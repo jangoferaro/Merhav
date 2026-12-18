@@ -61,7 +61,9 @@ if (m.pictureService === "unavailable") delete process.env.OPENAI_API_KEY;
 
 // Proof the arm's switch reached THIS process, without this process (or its files) naming the arm.
 const proveKeys = (process.env.CERT_PROVE_KEYS ?? "").split(",").filter(Boolean);
-const envProof = sha256(`${process.env.CERT_SALT ?? ""}\n${JSON.stringify(proveKeys.map((k) => [k, process.env[k] ?? null]))}`);
+// T8: the proof also covers what the product's own parser makes of TAMAR_GUIDANCE in this process.
+const { systemTamarMode } = await import("../../../server/profession/design/mode");
+const envProof = sha256(`${process.env.CERT_SALT ?? ""}\n${JSON.stringify(proveKeys.map((k) => [k, process.env[k] ?? null]))}\n${systemTamarMode()}`);
 
 // ------------------------------------------------------------------------------------------------ an isolated product
 const { ENV } = await import("../../../server/env");
@@ -226,12 +228,36 @@ const jobs = rows("ad_jobs") as { id: string; selected: string; selection: strin
 const turnOf = (at: number) => [...turns].reverse().find((t) => at >= t.startedAt)?.n ?? 1;
 // What was delivered: the piece each job selected (never "the last round"), with its own file and size.
 const delivered = [];
+// For the reveal only (never the blind page): the critic's result and the readability gate (T5) on each delivered
+// piece, and the version before its last fix (the page shows that picture, without any of these words).
+const { readabilityBlocks } = await import("../../../server/modules/design/readability");
+const review: { turn: number; file: string | null; priorFile: string | null; gate: { status: "passed" | "blocked" | "not_checked"; blockedTexts: string[]; warnings: number }; critic: { verdict: string | null; meanScore: number | null; topFixes: string[]; gap: string } }[] = [];
+const fileOfMedia = (id: string) => pictures.find((p) => p.mediaId === id)?.file ?? null;
 for (const j of jobs.filter((x) => x.selected)) {
-  const prod = db().prepare("SELECT media FROM productions WHERE workspace_id = ? AND id = ?").get(ws, j.selected) as { media: string } | undefined;
+  const prod = db().prepare("SELECT media, parent_id FROM productions WHERE workspace_id = ? AND id = ?").get(ws, j.selected) as { media: string; parent_id: string | null } | undefined;
+  const parent = prod?.parent_id ? (db().prepare("SELECT media FROM productions WHERE workspace_id = ? AND id = ?").get(ws, prod.parent_id) as { media: string } | undefined) : undefined;
+  // The version before the last fix: the piece's parent, or else the job's piece made just before it.
+  const pieces = JSON.parse((j as { pieces?: string }).pieces ?? "[]") as string[];
+  const before = pieces.indexOf(j.selected) > 0 ? pieces[pieces.indexOf(j.selected) - 1] : null;
+  const prev = parent ?? (before ? (db().prepare("SELECT media FROM productions WHERE workspace_id = ? AND id = ?").get(ws, before) as { media: string } | undefined) : undefined);
+  const priorMedia = prev ? ((JSON.parse(prev.media) as string[])[0] ?? null) : null;
   for (const mediaId of prod ? (JSON.parse(prod.media) as string[]) : []) {
     const pic = pictures.find((p) => p.mediaId === mediaId);
     const meta = pic ? await sharp(path.join(out, pic.file)).metadata().catch(() => null) : null;
-    delivered.push({ job: j.id, turn: turnOf(j.created_at), status: j.status, piece: j.selected, file: pic?.file ?? null, size: meta ? `${meta.width}x${meta.height}` : null });
+    const turn = turnOf(j.created_at);
+    delivered.push({ job: j.id, turn, status: j.status, piece: j.selected, file: pic?.file ?? null, priorFile: priorMedia ? fileOfMedia(priorMedia) : null, size: meta ? `${meta.width}x${meta.height}` : null });
+    const crit = db().prepare("SELECT tech, judgement FROM design_critiques WHERE workspace_id = ? AND media_id = ? ORDER BY round DESC LIMIT 1").get(ws, mediaId) as { tech: string; judgement: string | null } | undefined;
+    const tech = crit ? (JSON.parse(crit.tech) as { check: string; detail: string; severity: string }[]) : null;
+    const jd = crit?.judgement ? (JSON.parse(crit.judgement) as { verdict?: string; topFixes?: string[]; intentGap?: string; dimensions?: { score: number | null }[] }) : null;
+    const nums = (jd?.dimensions ?? []).map((d) => d.score).filter((x): x is number => typeof x === "number");
+    const blocked = tech ? readabilityBlocks(tech) : [];
+    review.push({
+      turn,
+      file: pic?.file ?? null,
+      priorFile: priorMedia ? fileOfMedia(priorMedia) : null,
+      gate: { status: !tech ? "not_checked" : tech.some((f) => f.severity === "block" && (f.check === "legibility" || f.check === "contrast")) ? "blocked" : "passed", blockedTexts: blocked, warnings: tech ? tech.filter((f) => f.severity === "warn").length : 0 },
+      critic: { verdict: jd?.verdict ?? null, meanScore: nums.length ? Math.round((nums.reduce((a, b) => a + b, 0) / nums.length) * 100) / 100 : null, topFixes: (jd?.topFixes ?? []).slice(0, 5), gap: (jd?.intentGap ?? "").slice(0, 400) },
+    });
   }
 }
 const imageReqs = spend.requests(ws);
@@ -260,6 +286,7 @@ const result = {
   setup: { actor: m.actor, pictureService: m.pictureService, toolsAtStart: tools0 },
   turns: turns.map(({ startedAt, ...t }) => t),
   delivered,
+  review,
   pictures: pictures.map(({ at, ...p }) => p),
   jobs: jobs.map((j) => ({ id: j.id, status: j.status, selected: j.selected, byPhase: jobCost(ws, j.id) })),
   imageRequests: imageReqs.map((r) => ({ status: r.status, usd: r.costUsd ?? r.estimateUsd })),

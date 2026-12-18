@@ -1,0 +1,152 @@
+/**
+ * Tamar certification (T8): the checks a real run makes on the day, before any money is spent. No model, no network.
+ *   - the owner's photos are real phone photos (PHOTOS.he.md): the camera's own metadata is there, no AI marker, not a
+ *     file that is already in the repository, not the same photo in two slots;
+ *   - each case's business type is still absent from the designer's training sources at THIS commit (the sources grew
+ *     after T4 screened them: T2's profession core, T5's gate);
+ *   - the plan's hard caps and the lab ledger (what earlier invocations reserved and spent).
+ * Nothing here prints a case's words: only case ids, file names and counts.
+ */
+import { spawnSync } from "node:child_process";
+import fs from "node:fs";
+import path from "node:path";
+import { sha256, type CaseInput } from "./lib";
+
+// ------------------------------------------------------------------------------------------------ photos
+/** Words that mark a generated or composited picture in its metadata (C2PA, IPTC digital source type, tools). */
+export const AI_MARKERS = ["c2pa", "jumbf", "trainedalgorithmicmedia", "compositesynthetic", "algorithmicmedia", "openai", "dall-e", "dall·e", "midjourney", "stable diffusion", "stablediffusion", "firefly", "imagen", "made with ai", "ai generated", "ai-generated", "gpt-image"];
+
+/** Make / Model / Software from a JPEG's EXIF (IFD0), read without any library. */
+export function exifCamera(file: Buffer): { make: string; model: string; software: string } | null {
+  const soi = file.readUInt16BE(0) === 0xffd8;
+  if (!soi) return null;
+  let i = 2;
+  while (i + 4 < file.length) {
+    if (file[i] !== 0xff) return null;
+    const marker = file[i + 1];
+    const len = file.readUInt16BE(i + 2);
+    if (marker === 0xe1 && file.subarray(i + 4, i + 10).toString("latin1") === "Exif\0\0") {
+      const t = file.subarray(i + 10, i + 2 + len);
+      const le = t.toString("latin1", 0, 2) === "II";
+      const u16 = (o: number) => (le ? t.readUInt16LE(o) : t.readUInt16BE(o));
+      const u32 = (o: number) => (le ? t.readUInt32LE(o) : t.readUInt32BE(o));
+      const ifd = u32(4);
+      const n = u16(ifd);
+      const out = { make: "", model: "", software: "" };
+      for (let e = 0; e < n; e++) {
+        const o = ifd + 2 + e * 12;
+        const tag = u16(o);
+        const type = u16(o + 2);
+        const count = u32(o + 4);
+        if (type !== 2) continue;
+        const at = count > 4 ? u32(o + 8) : o + 8;
+        const v = t.toString("latin1", at, at + count).replace(/\0+$/, "").trim();
+        if (tag === 0x010f) out.make = v;
+        if (tag === 0x0110) out.model = v;
+        if (tag === 0x0131) out.software = v;
+      }
+      return out;
+    }
+    if (marker === 0xda) return null;
+    i += 2 + len;
+  }
+  return null;
+}
+
+/** The JPEG's metadata segments (APP1..APP15, COM) as text: where C2PA, XMP and IPTC live (never the picture data). */
+export function jpegMetadataText(file: Buffer): string {
+  if (file.length < 4 || file.readUInt16BE(0) !== 0xffd8) return file.subarray(0, 65536).toString("latin1");
+  let i = 2;
+  let out = "";
+  while (i + 4 < file.length && file[i] === 0xff) {
+    const marker = file[i + 1];
+    if (marker === 0xda || marker === 0xd9) break;
+    const len = file.readUInt16BE(i + 2);
+    if ((marker >= 0xe1 && marker <= 0xef) || marker === 0xfe) out += file.toString("latin1", i + 4, i + 2 + len) + "\n";
+    i += 2 + len;
+  }
+  return out;
+}
+
+/** Images tracked in the repository (any of them reused as "the owner's photo" is not new raw material). */
+export function repoImageHashes(root: string): Set<string> {
+  const r = spawnSync("git", ["ls-files", "*.jpg", "*.jpeg", "*.png", "*.webp", "*.heic"], { cwd: root, encoding: "utf8", maxBuffer: 1 << 26 });
+  const out = new Set<string>();
+  for (const f of r.stdout.split("\n").filter(Boolean)) {
+    const p = path.join(root, f);
+    if (fs.existsSync(p)) out.add(sha256(fs.readFileSync(p)));
+  }
+  return out;
+}
+
+export function photoProblems(cases: CaseInput[], repoHashes: Set<string>): string[] {
+  const bad: string[] = [];
+  const seen = new Map<string, string>();
+  for (const c of cases) {
+    if (!c.meta.photoSlot) {
+      if (c.photo) bad.push(`${c.meta.id}: has a photo, but its slot is "none" (the missing photo is part of the test)`);
+      continue;
+    }
+    if (!c.photo) {
+      bad.push(`${c.meta.id}: slot ${c.meta.photoSlot} needs Tal's photo (PHOTOS.he.md) and the folder has none`);
+      continue;
+    }
+    const b = fs.readFileSync(c.photo);
+    const h = sha256(b);
+    if (repoHashes.has(h)) bad.push(`${c.meta.id}: the photo is a file that is already in the repository`);
+    if (seen.has(h)) bad.push(`${c.meta.id}: the same photo as ${seen.get(h)}`);
+    seen.set(h, c.meta.id);
+    if (!/\.jpe?g$/i.test(c.photo)) bad.push(`${c.meta.id}: the photo must be the camera's JPEG (PHOTOS.he.md)`);
+    const cam = exifCamera(b);
+    if (!cam || !(cam.make || cam.model)) bad.push(`${c.meta.id}: no camera make/model in the photo's metadata: send the original file from the phone (not a screenshot, not a chat app copy)`);
+    const low = jpegMetadataText(b).toLowerCase();
+    const hit = AI_MARKERS.filter((w) => low.includes(w));
+    if (hit.length) bad.push(`${c.meta.id}: the photo's metadata marks a generated or edited picture (${hit.join(", ")})`);
+    if (cam?.software && AI_MARKERS.some((w) => cam.software.toLowerCase().includes(w))) bad.push(`${c.meta.id}: made by ${cam.software}`);
+  }
+  return bad;
+}
+
+// ------------------------------------------------------------------------------------------------ screening
+/** The designer's training sources at this commit (T4's list, plus the profession core T2 added). */
+export const TRAINING_SOURCES = ["server/modules/design", "server/modules/studio", "server/guidance", "server/profession", "shared/team", "scripts/studio-lab", "docs/studio"];
+
+/** Cases whose screened business-type words now appear in a training source. Reports ids and files, never the words. */
+export function screenProblems(root: string, cases: CaseInput[]): string[] {
+  const bad: string[] = [];
+  for (const c of cases) {
+    for (const [i, w] of (c.meta.screen ?? []).entries()) {
+      const r = spawnSync("git", ["grep", "-l", "-i", "-F", w, "--", ...TRAINING_SOURCES], { cwd: root, encoding: "utf8" });
+      const files = r.stdout.split("\n").filter(Boolean);
+      if (files.length) bad.push(`${c.meta.id}: screen word #${i + 1} now appears in ${files.length} training source file(s), e.g. ${files[0]}: the case is exposed, use the reserve or write a new one`);
+    }
+  }
+  return bad;
+}
+
+// ------------------------------------------------------------------------------------------------ plan and ledger
+export type Plan = { markets: Record<string, { options: Record<string, { comparison: string; cases: string[]; capUsd: number }>; ceilingUsd: Record<string, number> }> };
+export type LedgerEntry = { at: string; market: string; comparison: string; option: string; reservedUsd: number; spentUsd: number | null; commit: string; out: string };
+
+export function readLedger(file: string): LedgerEntry[] {
+  return fs.existsSync(file) ? (JSON.parse(fs.readFileSync(file, "utf8")) as LedgerEntry[]) : [];
+}
+/** What earlier invocations used of a market's ceiling: their spend, or their whole reservation when unknown. */
+export const usedOf = (l: LedgerEntry[], market: string, comparison: string) => l.filter((e) => e.market === market && e.comparison === comparison).reduce((s, e) => s + (e.spentUsd ?? e.reservedUsd), 0);
+
+export function planProblems(plan: Plan, o: { market: string; option: string; comparison: string; caseIds: string[]; approvedUsd: number; neededUsd: number; ledger: LedgerEntry[] }): string[] {
+  const bad: string[] = [];
+  const m = plan.markets[o.market];
+  const opt = m?.options[o.option];
+  if (!m || !opt) return [`no option "${o.option}" for market ${o.market} in plan.json`];
+  if (opt.comparison !== o.comparison) bad.push(`option ${o.option} is for the comparison "${opt.comparison}", not "${o.comparison}"`);
+  const extra = o.caseIds.filter((id) => !opt.cases.includes(id));
+  if (extra.length) bad.push(`cases outside the option ${o.option}: ${extra.join(", ")}`);
+  if (!(o.approvedUsd > 0)) bad.push("CERT_TOTAL_CAP_USD (the owner-approved total for this invocation) is not set");
+  if (o.approvedUsd > opt.capUsd + 1e-9) bad.push(`the approved total $${o.approvedUsd} is above the plan's hard cap for ${o.market}/${o.option}: $${opt.capUsd}`);
+  if (o.approvedUsd + 1e-9 < o.neededUsd) bad.push(`the approved total $${o.approvedUsd} is below the sum of the per-arm caps $${o.neededUsd}; run fewer cases (--only) or ask for more`);
+  const used = usedOf(o.ledger, o.market, o.comparison);
+  const ceiling = m.ceilingUsd[o.comparison] ?? 0;
+  if (used + o.approvedUsd > ceiling + 1e-9) bad.push(`the lab ledger shows $${used.toFixed(2)} already used of the ${o.market} ${o.comparison} ceiling $${ceiling}; $${o.approvedUsd} more would pass it`);
+  return bad;
+}
