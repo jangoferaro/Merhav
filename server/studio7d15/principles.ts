@@ -65,3 +65,16 @@ export function nineFromCritique(blind: Partial<BlindSeen> | null, j: Partial<Ar
     { q: 9, answer: "unmeasured", from: "no critic field; needs a separate look at the piece without its effects" },
   ];
 }
+
+/**
+ * For track K1's agent-loop selector (not wired here): the package route that fits the studio agents when they work
+ * in their own chat loop (the owner talks to them, or the CEO hands them a task), chosen from server state only.
+ * The reduced ad pipeline and the concept-team tool are wired by this track (studioGuidance.ts).
+ */
+export const AGENT_LOOP_SUGGESTION: { agent: string; when: string; route: string }[] = [
+  { agent: "designer", when: "an ad job is open (ad_jobs), with the owner's photo", route: "studio.art" },
+  { agent: "designer", when: "an ad job is open without a photo (made picture)", route: "studio.demo" },
+  { agent: "creative", when: "a production of format reel / chat_film / word_film is being planned (productions)", route: "studio.storyboard" },
+  { agent: "creative", when: "any other production being planned", route: "marketing.concept" },
+  { agent: "copywriter", when: "writing a post or ad copy", route: "marketing.headline" },
+];
