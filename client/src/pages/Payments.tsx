@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Wallet } from "lucide-react";
 import { api, fmtDate } from "../lib/api";
 import { Badge, Button, Card, Empty, ErrorText, Input, PageHeader, Select, Spinner } from "../components/ui";
@@ -183,12 +183,42 @@ export default function Payments() {
   const [form, setForm] = useState({ customer_name: "", customer_contact: "", amount: "", description: "" });
   const [entry, setEntry] = useState({ action: "payment", amount: "", method: "" });
   const [error, setError] = useState<string | null>(null);
+  // 7D.14-T5: one click, one record. A double click recorded a hand payment twice: the buttons wait for the
+  // answer, and each money entry carries a key the server dedupes on (a retry after a lost answer is the same
+  // attempt, not a second payment). New requests are already deduped by the server (same customer, amount, day).
+  const [busy, setBusy] = useState(false);
+  // 7D.14-T5: a refused action on a request is shown in that request's card, next to the button used (it
+  // was shown only at the top of the page: off screen on a phone).
+  const [actError, setActError] = useState<string | null>(null);
+  const inFlight = useRef(false);
+  const attempt = useRef({ entry: "" });
+  // The same content again (a retry) is the same attempt; changed content is a new one.
+  const key = (k: "entry", content: unknown) => {
+    attempt.current[k] ||= `ui-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+    let h = 0;
+    for (const c of JSON.stringify(content)) h = (Math.imul(h, 31) + c.charCodeAt(0)) | 0;
+    return `${attempt.current[k]}-${(h >>> 0).toString(36)}`;
+  };
+  const guarded = async (f: () => Promise<void>) => {
+    if (inFlight.current) return;
+    inFlight.current = true;
+    setBusy(true);
+    try {
+      await f();
+    } finally {
+      inFlight.current = false;
+      setBusy(false);
+    }
+  };
   const load = () => api("/api/payments").then(setData).catch((e) => setError((e as { status?: number }).status === 403 ? L.ownerOnly : e.message));
   useEffect(() => {
     load();
   }, []);
-  const show = (id: string) => api(`/api/payments/${id}`).then(setOpen).catch((e) => setError(e.message));
-  const create = async () => {
+  const show = (id: string) => {
+    setActError(null);
+    return api(`/api/payments/${id}`).then(setOpen).catch((e) => setError(e.message));
+  };
+  const create = () => guarded(async () => {
     setError(null);
     try {
       const r = await api<{ request: Req }>("/api/payments", { method: "POST", body: form });
@@ -198,7 +228,7 @@ export default function Payments() {
     } catch (e) {
       setError((e as Error).message);
     }
-  };
+  });
   const importApps = async () => {
     setError(null);
     try {
@@ -208,18 +238,20 @@ export default function Payments() {
       setError((e as Error).message);
     }
   };
-  const act = async (action: string) => {
+  const act = (action: string) => guarded(async () => {
     if (!open) return;
     setError(null);
+    setActError(null);
     try {
-      const body = AMOUNT_ACTIONS.has(action) ? { amount: entry.amount, method: entry.method || undefined } : {};
+      const body = AMOUNT_ACTIONS.has(action) ? { amount: entry.amount, method: entry.method || undefined, idem_key: key("entry", [open.request.id, action, entry.amount, entry.method]) } : {};
       setOpen(await api(`/api/payments/${open.request.id}/${action}`, { method: "POST", body }));
+      attempt.current.entry = "";
       setEntry({ ...entry, amount: "" });
       load();
     } catch (e) {
-      setError((e as Error).message);
+      setActError((e as Error).message);
     }
-  };
+  });
   // 7D.13-R2: a spinner while loading (was an empty page); the error when loading failed.
   if (!data) return error ? <div className="p-6"><ErrorText error={error} /></div> : <Spinner />;
   return (
@@ -267,7 +299,7 @@ export default function Payments() {
           <Input aria-label={L.contact} placeholder={L.contact} dir="ltr" value={form.customer_contact} onChange={(e) => setForm({ ...form, customer_contact: e.target.value })} />
           <Input aria-label={`${L.amount} (${symbol(data.currency)})`} placeholder={`${L.amount} (${symbol(data.currency)})`} inputMode="decimal" value={form.amount} onChange={(e) => setForm({ ...form, amount: e.target.value })} />
           <Input aria-label={L.what} placeholder={L.what} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} />
-          <Button onClick={create} disabled={!form.customer_name || !form.amount}>{L.create}</Button>
+          <Button onClick={create} loading={busy} disabled={!form.customer_name || !form.amount}>{L.create}</Button>
         </div>
       </Card>
       {!data.requests.length ? (
@@ -307,9 +339,10 @@ export default function Payments() {
                 </Select>
                 <Input className="w-28" inputMode="decimal" aria-label={L.amount} placeholder={L.amount} value={entry.amount} onChange={(e) => setEntry({ ...entry, amount: e.target.value })} />
                 <Input className="w-28" aria-label={L.method} placeholder={L.method} value={entry.method} onChange={(e) => setEntry({ ...entry, method: e.target.value })} />
-                <Button onClick={() => act(entry.action)} disabled={!entry.amount}>{L.actions[entry.action as keyof typeof L.actions]}</Button>
+                <Button onClick={() => act(entry.action)} loading={busy} disabled={!entry.amount}>{L.actions[entry.action as keyof typeof L.actions]}</Button>
               </div>
-              <div className="mb-3 flex flex-wrap gap-2">
+              <div role="alert" aria-live="polite">{actError && <ErrorText error={actError} />}</div>
+              <div className="mb-3 mt-2 flex flex-wrap gap-2">
                 <Button variant="secondary" onClick={() => act("remind")}>{L.actions.remind}</Button>
                 {data.provider && <Button variant="secondary" onClick={() => act("link")}>{L.actions.link}</Button>}
                 {open.request.claim && <Button variant="secondary" onClick={() => act("dismiss-claim")}>{L.actions["dismiss-claim"]}</Button>}

@@ -31,10 +31,16 @@ export default function CalendarPage() {
   const { me } = useAuth();
   const [data, setData] = useState<Data | null>(null);
   const [newOpen, setNewOpen] = useState(false);
+  // 7D.14-T5: move a booking (the API existed, the page had no way to do it: the owner cancelled and re-booked).
+  const [moving, setMoving] = useState<Booking | null>(null);
+  // 7D.14-T5: approving a booking request is the owner's, or a staff member's with an explicit grant: the
+  // button is shown only to them (it was shown to everyone, and a refused click did nothing visible).
+  const [mayApprove, setMayApprove] = useState(me?.isOwner !== false);
   const { setup, reload: reloadSetup } = useSetup();
   const load = () => api<Data>("/api/calendar").then(setData);
   useEffect(() => {
     load();
+    api<{ kinds: string[] }>("/api/team/my-approvals").then((r) => setMayApprove(r.kinds.includes("bookings"))).catch(() => {});
   }, []);
   const byDay = useMemo(() => {
     const m = new Map<string, Booking[]>();
@@ -49,9 +55,14 @@ export default function CalendarPage() {
   const time = (ms: number) => new Date(ms).toLocaleTimeString(info.intl, { hour: "2-digit", minute: "2-digit", timeZone: info.timeZone });
   const setStatus = async (b: Booking, status: Booking["status"]) => {
     if (status === "cancelled" && !(await confirmDialog(t("calendar.cancelConfirm"), { danger: true }))) return;
-    const r = await api<{ customerNotice?: { state: string; reason?: string } }>(`/api/calendar/bookings/${b.id}`, { method: "PATCH", body: { status } });
-    // 7B F14: the customer's confirmation did not go: say so, never only "confirmed".
-    if (r?.customerNotice?.state === "failed") notify(t("calendar.confirmNotSent", { reason: r.customerNotice.reason ?? "" }));
+    // 7D.14-T5: a refusal (no permission, a lost connection) is shown; it used to be swallowed.
+    try {
+      const r = await api<{ customerNotice?: { state: string; reason?: string } }>(`/api/calendar/bookings/${b.id}`, { method: "PATCH", body: { status } });
+      // 7B F14: the customer's confirmation did not go: say so, never only "confirmed".
+      if (r?.customerNotice?.state === "failed") notify(t("calendar.confirmNotSent", { reason: r.customerNotice.reason ?? "" }));
+    } catch (e) {
+      notify((e as Error).message);
+    }
     load();
   };
 
@@ -72,7 +83,8 @@ export default function CalendarPage() {
                     {list.map((b) => (
                       <li key={b.id} className={cn("flex flex-wrap items-center gap-3 px-3 py-2 text-sm", b.status === "cancelled" && "opacity-50")}>
                         <span className="w-24 shrink-0 font-semibold tabular-nums">{time(b.starts_at)}–{time(b.ends_at)}</span>
-                        <span className="min-w-0 flex-1">
+                        {/* 7D.14-T5: at least ~9rem for the name on a phone (it was squeezed to a word per line); badges wrap below. */}
+                        <span className="min-w-[9rem] flex-1">
                           <span className="font-medium">{b.customer_name}</span>
                           {b.service && <span className="text-slate-500"> · {b.service}</span>}
                           {b.staff_id && setup && <span className="text-slate-500"> · {setup.staff.find((s) => s.id === b.staff_id)?.name}</span>}
@@ -84,12 +96,14 @@ export default function CalendarPage() {
                         <span className="text-xs text-slate-400">{t(`calendar.source.${b.source}` as MessageKey)}</span>
                         {b.status === "pending" && (
                           <span className="flex gap-1">
-                            <Button className="px-2 py-1 text-xs" onClick={() => setStatus(b, "confirmed")}>{t("calendar.confirm")}</Button>
+                            {mayApprove && <Button className="px-2 py-1 text-xs" onClick={() => setStatus(b, "confirmed")}>{t("calendar.confirm")}</Button>}
+                            <Button variant="ghost" className="px-2 py-1 text-xs" onClick={() => setMoving(b)}>{t("calendar.move")}</Button>
                             <Button variant="ghost" className="px-2 py-1 text-xs text-red-600" onClick={() => setStatus(b, "cancelled")}>{t("calendar.cancel")}</Button>
                           </span>
                         )}
                         {b.status === "confirmed" && (
-                          <span className="flex gap-1">
+                          <span className="flex flex-wrap gap-1">
+                            <Button variant="ghost" className="px-2 py-1 text-xs" onClick={() => setMoving(b)}>{t("calendar.move")}</Button>
                             <Button variant="ghost" className="px-2 py-1 text-xs" onClick={() => setStatus(b, "completed")}>{t("calendar.markCompleted")}</Button>
                             <Button variant="ghost" className="px-2 py-1 text-xs" onClick={() => setStatus(b, "no_show")}>{t("calendar.markNoShow")}</Button>
                             <Button variant="ghost" className="px-2 py-1 text-xs text-red-600" onClick={() => setStatus(b, "cancelled")}>{t("calendar.cancel")}</Button>
@@ -118,6 +132,7 @@ export default function CalendarPage() {
           {setup && <LodgingCard setup={setup} reload={reloadSetup} />}
         </div>
       </div>
+      {moving && <MoveBooking booking={moving} staff={(setup?.staff ?? []).filter((s) => s.active)} onClose={() => setMoving(null)} onDone={() => { setMoving(null); load(); }} />}
       {newOpen && <NewBooking services={data.services} staff={(setup?.staff ?? []).filter((s) => s.active)} onClose={() => setNewOpen(false)} onDone={() => { setNewOpen(false); load(); }} />}
     </div>
   );
@@ -253,6 +268,55 @@ function SettingsCard({ settings, onSaved, servicesCount }: { settings: BookingS
         {t("calendar.save")}
       </Button>
     </Card>
+  );
+}
+
+/** 7D.14-T5: the same booking at another day/time (and staff member); a taken time is refused in the form. */
+function MoveBooking({ booking, staff, onClose, onDone }: { booking: Booking; staff: Staff[]; onClose: () => void; onDone: () => void }) {
+  const { t, info } = useI18n();
+  const at = new Date(booking.starts_at);
+  const [f, setF] = useState({
+    date: todayIn(info.timeZone, booking.starts_at),
+    time: at.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", hour12: false, timeZone: info.timeZone }),
+    staff: booking.staff_id ?? "",
+  });
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  return (
+    <Modal open onClose={onClose} title={t("calendar.moveTitle", { name: booking.customer_name })}>
+      <form
+        className="space-y-3"
+        onSubmit={async (e) => {
+          e.preventDefault();
+          if (busy) return;
+          setBusy(true);
+          setError(null);
+          try {
+            await api(`/api/calendar/bookings/${booking.id}/move`, { body: { date: f.date, time: f.time, staff: f.staff || undefined } });
+            onDone();
+          } catch (err) {
+            setError((err as Error).message);
+          } finally {
+            setBusy(false);
+          }
+        }}
+      >
+        <div className="grid grid-cols-2 gap-3">
+          <div><Label>{t("calendar.form.date")}</Label><Input type="date" value={f.date} onChange={(e) => setF({ ...f, date: e.target.value })} required /></div>
+          <div><Label>{t("calendar.form.time")}</Label><Input type="time" value={f.time} onChange={(e) => setF({ ...f, time: e.target.value })} required /></div>
+        </div>
+        {staff.length > 0 && booking.staff_id && (
+          <div>
+            <Label>{t("setup.staffSelect")}</Label>
+            <Select value={f.staff} onChange={(e) => setF({ ...f, staff: e.target.value })}>
+              {staff.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
+            </Select>
+          </div>
+        )}
+        <ErrorText error={error} />
+        <Button type="submit" loading={busy}>{t("calendar.moveSave")}</Button>
+      </form>
+    </Modal>
   );
 }
 

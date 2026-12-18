@@ -1,0 +1,506 @@
+{
+ "rows": [
+  {
+   "flow": "screens",
+   "check": "welcome: direction, width, language",
+   "market": "he",
+   "device": "desktop",
+   "pass": true,
+   "detail": "",
+   "shot": "he-desktop-welcome.png"
+  },
+  {
+   "flow": "signup",
+   "check": "register form creates the business",
+   "market": "he",
+   "device": "desktop",
+   "pass": true,
+   "detail": "",
+   "shot": ""
+  },
+  {
+   "flow": "signup",
+   "check": "welcome questions: answer, skip, reach the phone question",
+   "market": "he",
+   "device": "desktop",
+   "pass": true,
+   "detail": "",
+   "shot": ""
+  },
+  {
+   "flow": "signup",
+   "check": "a phone number the server can't read says why (was: nothing happened)",
+   "market": "he",
+   "device": "desktop",
+   "pass": false,
+   "detail": "locator.waitFor: Timeout 5000ms exceeded.",
+   "shot": ""
+  },
+  {
+   "flow": "screens",
+   "check": "dashboard: direction, width, language",
+   "market": "he",
+   "device": "desktop",
+   "pass": true,
+   "detail": "",
+   "shot": "he-desktop-dashboard.png"
+  },
+  {
+   "flow": "signup",
+   "check": "'later' leads to the dashboard",
+   "market": "he",
+   "device": "desktop",
+   "pass": true,
+   "detail": "",
+   "shot": ""
+  },
+  {
+   "flow": "agents",
+   "check": "install the 31-agent team from the office",
+   "market": "he",
+   "device": "desktop",
+   "pass": true,
+   "detail": "31 agents",
+   "shot": ""
+  },
+  {
+   "flow": "screens",
+   "check": "calendar-empty: direction, width, language",
+   "market": "he",
+   "device": "desktop",
+   "pass": true,
+   "detail": "",
+   "shot": "he-desktop-calendar-empty.png"
+  },
+  {
+   "flow": "calendar set-up",
+   "check": "empty states before anything is set",
+   "market": "he",
+   "device": "desktop",
+   "pass": true,
+   "detail": "",
+   "shot": ""
+  },
+  {
+   "flow": "calendar set-up",
+   "check": "turn online booking on and save",
+   "market": "he",
+   "device": "desktop",
+   "pass": true,
+   "detail": "",
+   "shot": ""
+  },
+  {
+   "flow": "calendar set-up",
+   "check": "add two staff members",
+   "market": "he",
+   "device": "desktop",
+   "pass": true,
+   "detail": "",
+   "shot": ""
+  },
+  {
+   "flow": "calendar set-up",
+   "check": "add a room",
+   "market": "he",
+   "device": "desktop",
+   "pass": true,
+   "detail": "",
+   "shot": ""
+  },
+  {
+   "flow": "calendar set-up",
+   "check": "add a personal service (both staff) and a 3-seat class in the room",
+   "market": "he",
+   "device": "desktop",
+   "pass": true,
+   "detail": "שיעור קבוצתי 60 דק' · 3 מקומות דנה, רוני אולם 1",
+   "shot": ""
+  },
+  {
+   "flow": "screens",
+   "check": "calendar-setup: direction, width, language",
+   "market": "he",
+   "device": "desktop",
+   "pass": true,
+   "detail": "",
+   "shot": "he-desktop-calendar-setup.png"
+  },
+  {
+   "flow": "calendar set-up",
+   "check": "add a lodging unit",
+   "market": "he",
+   "device": "desktop",
+   "pass": true,
+   "detail": "",
+   "shot": ""
+  },
+  {
+   "flow": "bookings",
+   "check": "create a booking for a staff member",
+   "market": "he",
+   "device": "desktop",
+   "pass": true,
+   "detail": "10:00–10:45 לקוחה א · אימון אישי · דנה+972501234567 נקבע ידני הגיע לא הגיע ביטול",
+   "shot": ""
+  },
+  {
+   "flow": "bookings",
+   "check": "a conflicting booking is refused with a clear message in the form",
+   "market": "he",
+   "device": "desktop",
+   "pass": false,
+   "detail": "locator.waitFor: Timeout 5000ms exceeded.",
+   "shot": ""
+  },
+  {
+   "flow": "bookings",
+   "check": "double-clicking save books one seat, not two",
+   "market": "he",
+   "device": "desktop",
+   "pass": true,
+   "detail": "",
+   "shot": ""
+  },
+  {
+   "flow": "bookings",
+   "check": "move a booking to another time from the calendar",
+   "market": "he",
+   "device": "desktop",
+   "pass": false,
+   "detail": "there is no move action on the calendar page",
+   "shot": ""
+  },
+  {
+   "flow": "bookings",
+   "check": "moving onto a taken time says so and keeps the booking",
+   "market": "he",
+   "device": "desktop",
+   "pass": false,
+   "detail": "there is no move action on the calendar page",
+   "shot": ""
+  },
+  {
+   "flow": "screens",
+   "check": "calendar-bookings: direction, width, language",
+   "market": "he",
+   "device": "desktop",
+   "pass": true,
+   "detail": "",
+   "shot": "he-desktop-calendar-bookings.png"
+  },
+  {
+   "flow": "bookings",
+   "check": "cancel a booking (with a confirmation)",
+   "market": "he",
+   "device": "desktop",
+   "pass": true,
+   "detail": "",
+   "shot": ""
+  },
+  {
+   "flow": "approvals",
+   "check": "owner sets 'bookings wait for my approval'",
+   "market": "he",
+   "device": "desktop",
+   "pass": false,
+   "detail": "locator.waitFor: Error: strict mode violation: getByText('נשמר') resolved to 2 elements:",
+   "shot": ""
+  },
+  {
+   "flow": "public booking",
+   "check": "a visitor books מבקרת אתר (online booking page)",
+   "market": "he",
+   "device": "desktop",
+   "pass": true,
+   "detail": "הזמנה סטודיו נועה desktop קיבלנו את הבקשה! אימון אישי, יום א׳, 20 בדצמ׳ בשעה 09:00. השעה שמורה לך, ונאשר את התור בהקדם. מופעל על ידי BEESNESS.ai",
+   "shot": ""
+  },
+  {
+   "flow": "screens",
+   "check": "public-booking: direction, width, language",
+   "market": "he",
+   "device": "desktop",
+   "pass": true,
+   "detail": "",
+   "shot": "he-desktop-public-booking.png"
+  },
+  {
+   "flow": "public booking",
+   "check": "a visitor books מבקר שני (online booking page)",
+   "market": "he",
+   "device": "desktop",
+   "pass": true,
+   "detail": "הזמנה סטודיו נועה desktop קיבלנו את הבקשה! אימון אישי, יום א׳, 20 בדצמ׳ בשעה 09:00. השעה שמורה לך, ונאשר את התור בהקדם. מופעל על ידי BEESNESS.ai",
+   "shot": ""
+  },
+  {
+   "flow": "screens",
+   "check": "public-booking: direction, width, language",
+   "market": "he",
+   "device": "desktop",
+   "pass": true,
+   "detail": "",
+   "shot": "he-desktop-public-booking.png"
+  },
+  {
+   "flow": "approvals",
+   "check": "the owner sees the visitors' requests as pending, with approve buttons",
+   "market": "he",
+   "device": "desktop",
+   "pass": true,
+   "detail": "",
+   "shot": ""
+  },
+  {
+   "flow": "staff",
+   "check": "owner invites two staff members; each joins by the link",
+   "market": "he",
+   "device": "desktop",
+   "pass": true,
+   "detail": "",
+   "shot": ""
+  },
+  {
+   "flow": "staff",
+   "check": "a new staff member has no approval permission until the owner grants it",
+   "market": "he",
+   "device": "desktop",
+   "pass": true,
+   "detail": "",
+   "shot": ""
+  },
+  {
+   "flow": "staff",
+   "check": "owner grants 'booking requests' to one member (checkbox in Settings › Team)",
+   "market": "he",
+   "device": "desktop",
+   "pass": true,
+   "detail": "",
+   "shot": ""
+  },
+  {
+   "flow": "staff",
+   "check": "a member cannot change who approves (approval rules are the owner's)",
+   "market": "he",
+   "device": "desktop",
+   "pass": false,
+   "detail": "staff saw 'auto' as if saved, server kept 'approve', no error shown",
+   "shot": ""
+  },
+  {
+   "flow": "staff",
+   "check": "the granted member approves a pending request from the calendar",
+   "market": "he",
+   "device": "desktop",
+   "pass": true,
+   "detail": "",
+   "shot": ""
+  },
+  {
+   "flow": "staff",
+   "check": "a member without the permission sees no approve button (or a clear refusal)",
+   "market": "he",
+   "device": "desktop",
+   "pass": false,
+   "detail": "approve button shown, click refused by the server, nothing shown to the member",
+   "shot": ""
+  },
+  {
+   "flow": "staff",
+   "check": "the server refuses the non-granted member too (not only hidden)",
+   "market": "he",
+   "device": "desktop",
+   "pass": true,
+   "detail": "403 אישור הפעולה הזו שמור לבעל העסק, או לעובד שבעל העסק נתן לו הרשאה מפורשת לכך. מפתח API לא יכול לאשר.",
+   "shot": ""
+  },
+  {
+   "flow": "staff",
+   "check": "owner revokes the permission; the member loses the approve button",
+   "market": "he",
+   "device": "desktop",
+   "pass": false,
+   "detail": "locator.uncheck: Clicking the checkbox did not change its state",
+   "shot": ""
+  },
+  {
+   "flow": "staff",
+   "check": "staff do not see the payments menu or owner set-up controls",
+   "market": "he",
+   "device": "desktop",
+   "pass": true,
+   "detail": "",
+   "shot": ""
+  },
+  {
+   "flow": "approvals",
+   "check": "the owner approves the remaining request",
+   "market": "he",
+   "device": "desktop",
+   "pass": true,
+   "detail": "",
+   "shot": ""
+  },
+  {
+   "flow": "screens",
+   "check": "payments-empty: direction, width, language",
+   "market": "he",
+   "device": "desktop",
+   "pass": true,
+   "detail": "",
+   "shot": "he-desktop-payments-empty.png"
+  },
+  {
+   "flow": "payments",
+   "check": "empty state before any request",
+   "market": "he",
+   "device": "desktop",
+   "pass": true,
+   "detail": "",
+   "shot": ""
+  },
+  {
+   "flow": "payments",
+   "check": "create a request (₪300) by double-clicking: one request",
+   "market": "he",
+   "device": "desktop",
+   "pass": true,
+   "detail": "",
+   "shot": ""
+  },
+  {
+   "flow": "payments",
+   "check": "partial payment by hand (double-clicked): balance shown in the business's currency",
+   "market": "he",
+   "device": "desktop",
+   "pass": false,
+   "detail": "paid 200 after one double-clicked 100",
+   "shot": ""
+  },
+  {
+   "flow": "payments",
+   "check": "refund part, then pay the rest: status paid",
+   "market": "he",
+   "device": "desktop",
+   "pass": true,
+   "detail": "status partially_paid, balance 100",
+   "shot": ""
+  },
+  {
+   "flow": "payments",
+   "check": "a typing mistake in the amount is refused in the owner's language",
+   "market": "he",
+   "device": "desktop",
+   "pass": false,
+   "detail": "no error shown",
+   "shot": ""
+  },
+  {
+   "flow": "screens",
+   "check": "payments: direction, width, language",
+   "market": "he",
+   "device": "desktop",
+   "pass": true,
+   "detail": "",
+   "shot": "he-desktop-payments.png"
+  },
+  {
+   "flow": "payments",
+   "check": "the provider's signed webhook marks a request paid; the screen shows it",
+   "market": "he",
+   "device": "desktop",
+   "pass": true,
+   "detail": "webhook 200 {\"state\":\"applied\",\"reason\":\"\"}, replay 200 {\"state\":\"duplicate\",\"reason\":\"event already applied\"}; row: לקוח ב שולם יתרה ‏0.00 ‏₪ מתוך ‏80.00 ‏₪ · חבילת 10 אימונים",
+   "shot": ""
+  },
+  {
+   "flow": "agents",
+   "check": "owner pauses one agent from its page",
+   "market": "he",
+   "device": "desktop",
+   "pass": false,
+   "detail": "no pause action on the agent page",
+   "shot": ""
+  },
+  {
+   "flow": "agents",
+   "check": "the agents list marks it paused; the plan page lists it with resume",
+   "market": "he",
+   "device": "desktop",
+   "pass": false,
+   "detail": "no paused badge",
+   "shot": ""
+  },
+  {
+   "flow": "agents",
+   "check": "owner resumes it from its page",
+   "market": "he",
+   "device": "desktop",
+   "pass": false,
+   "detail": "no resume on the agent page",
+   "shot": ""
+  },
+  {
+   "flow": "costs",
+   "check": "the owner can open the model-cost report for the month",
+   "market": "he",
+   "device": "desktop",
+   "pass": false,
+   "detail": "no cost report screen for the owner (API /api/costs exists, no UI)",
+   "shot": ""
+  },
+  {
+   "flow": "errors",
+   "check": "server unreachable (502 from the proxy): the owner reads a clear message, typing kept",
+   "market": "he",
+   "device": "desktop",
+   "pass": false,
+   "detail": "no message",
+   "shot": ""
+  },
+  {
+   "flow": "errors",
+   "check": "connection lost (offline): a clear message, no blank page",
+   "market": "he",
+   "device": "desktop",
+   "pass": false,
+   "detail": "no message",
+   "shot": ""
+  },
+  {
+   "flow": "screens",
+   "check": "outbox: direction, width, language",
+   "market": "he",
+   "device": "desktop",
+   "pass": true,
+   "detail": "",
+   "shot": "he-desktop-outbox.png"
+  },
+  {
+   "flow": "screens",
+   "check": "settings: direction, width, language",
+   "market": "he",
+   "device": "desktop",
+   "pass": true,
+   "detail": "",
+   "shot": "he-desktop-settings.png"
+  },
+  {
+   "flow": "run",
+   "check": "no server errors (5xx) or page errors during the run",
+   "market": "he",
+   "device": "desktop",
+   "pass": false,
+   "detail": "owner HTTP 500 POST /api/onboarding/check | owner HTTP 500 POST /api/onboarding/check | עובד רגיל pageerror אין הרשאה | עובד רגיל pageerror אישור הפעולה הזו שמור לבעל העסק, או לעובד שבעל העסק נתן לו הרשאה מפורשת לכך. מפתח API לא יכול לאשר. | owner HTTP 502 POST /api/payments",
+   "shot": ""
+  }
+ ],
+ "errors": [
+  "owner HTTP 500 POST /api/onboarding/check",
+  "owner HTTP 500 POST /api/onboarding/check",
+  "עובד רגיל pageerror אין הרשאה",
+  "עובד רגיל pageerror אישור הפעולה הזו שמור לבעל העסק, או לעובד שבעל העסק נתן לו הרשאה מפורשת לכך. מפתח API לא יכול לאשר.",
+  "owner HTTP 502 POST /api/payments"
+ ]
+}

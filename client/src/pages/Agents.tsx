@@ -116,7 +116,8 @@ function AgentLine({ agent }: { agent: Agent }) {
     <Link href={`/agents/${agent.id}`} className="flex items-start gap-3">
       <div className="rounded-xl bg-brand-50 p-1.5 text-brand-600">{brand.key === "beesness" ? <AgentBee agent={agent} className="size-7" /> : agent.role === "manager" ? <Crown className="size-5" /> : <Bot className="size-5" />}</div>
       <div className="min-w-0 flex-1">
-        <div className="flex items-center gap-2">
+        {/* 7D.14-T5: badges wrap under the name on a phone (the name was squeezed to a word per line). */}
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
           <span className="font-semibold hover:text-brand-700">{agent.name}</span>
           {agent.role === "manager" ? <Badge color="brand">{t("agents.manager")}</Badge> : <Badge>{t("agents.specialist")}</Badge>}
           {agent.widget_enabled && <Badge color="green">{t("agents.onSite")}</Badge>}
