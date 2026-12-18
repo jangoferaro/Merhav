@@ -149,7 +149,7 @@ export function planUpgrade(workspaceId: string, release: Release): UpgradePlan 
   const d = db();
   d.exec("SAVEPOINT plan_upgrade");
   try {
-    return computePlan(workspaceId, release, runMigrations(workspaceId, null));
+    return computePlan(workspaceId, release, runMigrations(workspaceId, null, "", now(), release.id));
   } finally {
     d.exec("ROLLBACK TO plan_upgrade");
     d.exec("RELEASE plan_upgrade");
@@ -158,10 +158,10 @@ export function planUpgrade(workspaceId: string, release: Release): UpgradePlan 
 
 type MigrationRecord = (c: Change, migrationId: string) => void;
 /** Runs the business's pending platform migrations; with `record`, writes them down (a real upgrade). */
-function runMigrations(workspaceId: string, record: MigrationRecord | null, runId = "", at = now()) {
+function runMigrations(workspaceId: string, record: MigrationRecord | null, runId = "", at = now(), releaseId = "") {
   const locale = workspaceLocaleOf(workspaceId);
   const out: UpgradePlan["migrations"] = [];
-  for (const m of pendingMigrations(workspaceId)) {
+  for (const m of pendingMigrations(workspaceId, releaseId)) {
     const changes = m.run(workspaceId, locale, identifyAgents(workspaceId));
     if (record) {
       for (const c of changes) record(c, m.id);
@@ -386,7 +386,8 @@ export function applyUpgrade(workspaceId: string, release: Release, opts: ApplyO
           migrated++;
         },
         runId,
-        at
+        at,
+        release.id
       );
       const plan = computePlan(workspaceId, release, migrations);
       const res: ApplyResult = { status: "applied", runId, upgraded: 0, adopted: 0, added: 0, conflicts: 0, grantsWaiting: 0, migrated, routines: 0, plan };

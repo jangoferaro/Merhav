@@ -153,7 +153,9 @@ export function formatFrom(text: string): DesignFormat | null {
   return null;
 }
 
-export function buildDelivery(ws: string, i: { request: string; platform?: Platform; format?: DesignFormat; orderFormat?: DesignFormat; ownerRequirements?: string[]; budgetUsd?: number | null }): DeliverySpec {
+/** `language` (T19): an output language the owner explicitly asked for (the start_ad_job argument, offered only on
+ * the Hebrew language rule v3); absent, the business's language, as before. */
+export function buildDelivery(ws: string, i: { request: string; platform?: Platform; format?: DesignFormat; orderFormat?: DesignFormat; ownerRequirements?: string[]; budgetUsd?: number | null; language?: DeliverySpec["language"] }): DeliverySpec {
   const w = db().prepare("SELECT name, locale, profile, business_description, whatsapp_from FROM workspaces WHERE id = ?").get(ws) as { name: string; locale: string; profile: string; business_description: string | null; whatsapp_from: string | null };
   const fromText = platformFrom(i.request);
   const platform = i.platform ?? fromText.platform;
@@ -161,7 +163,7 @@ export function buildDelivery(ws: string, i: { request: string; platform?: Platf
   const format = i.orderFormat ?? ownerFormat ?? i.format ?? PLATFORMS[platform].format;
   const lockedBy: DeliverySpec["lockedBy"] = i.orderFormat ? "order" : ownerFormat || i.format ? "owner" : "platform_default";
   const spec = FORMAT_SPECS[format];
-  const language = w.locale === "it" ? "it" : w.locale === "en" ? "en" : "he";
+  const language = i.language ?? (w.locale === "it" ? "it" : w.locale === "en" ? "en" : "he");
   const b = businessFacts(parseProfile(w.profile), platform, { about: w.business_description ?? "", whatsappFrom: w.whatsapp_from ?? "" });
   return {
     platform,

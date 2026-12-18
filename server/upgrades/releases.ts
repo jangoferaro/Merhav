@@ -480,3 +480,18 @@ export const RELEASE_T12_DESIGNER_TRACK = {
     { id: "t9-italian", summary: "Giada: knowledge scoped to the Italian market, the business's own team names, Latin font order, layer help and tool texts without Hebrew conventions, impersonal stop line, no $ cost to the owner", markets: ["it"] as Locale[] },
   ],
 };
+
+/**
+ * T19 (owner decisions 4, item 5): the Hebrew language rule without the Italian clause where it is irrelevant
+ * (coreTexts.ts languageRule v3, Hebrew only). NOT RELEASED: the version is marked `unreleased`, so no other release
+ * carries its migration and a new business does not start on it. It reaches a business only when a person runs a
+ * rollout of THIS release (production still needs AGENT_UPGRADES=manual); rollback restores the business's recorded
+ * version byte for byte. No agent field changes; `targets` is empty. Like every release it also runs the platform
+ * migrations the business has not had yet (7D.1).
+ * `code`: the start_ad_job `language` argument is offered only to a business on v3 (nothing stored per business).
+ */
+export const RELEASE_T19_HE_LANGUAGE_RULE = {
+  id: "t19-he-language-rule",
+  targets: {} as Record<string, number>,
+  code: [{ id: "t19-output-language-arg", summary: "start_ad_job takes an explicit output language (only on the Hebrew language rule v3); the open job's language adds its grammar clause", markets: ["he"] as Locale[] }],
+};

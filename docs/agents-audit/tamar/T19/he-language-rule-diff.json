@@ -1,0 +1,723 @@
+{
+ "version": "languageRule v1 -> v3 (Hebrew, unreleased; release t19-he-language-rule)",
+ "clauseChars": 178,
+ "removedClause": "When writing Italian: agree adjectives about yourself with your name's gender, mirror the customer's tu or Lei for the whole conversation, and never use slash forms like caro/a.",
+ "hebrewKeys": 61,
+ "hebrewKeysChanged": 61,
+ "systemCharsSavedPerRequest": [
+  178
+ ],
+ "designerToolCharsAdded": 302,
+ "italianKeysChanged": 0,
+ "keys": {
+  "he:ceo:web": {
+   "system": {
+    "before": 11839,
+    "after": 11661,
+    "removed": "When writing Italian: agree adjectives about yourself with your name's gender, mirror the customer's tu or Lei for the whole conversation, and never use slash forms like caro/a."
+   },
+   "sha": [
+    "8bf3a3066d5d3e62",
+    "3534af77dde38515"
+   ]
+  },
+  "he:cmo:web": {
+   "system": {
+    "before": 5292,
+    "after": 5114,
+    "removed": "When writing Italian: agree adjectives about yourself with your name's gender, mirror the customer's tu or Lei for the whole conversation, and never use slash forms like caro/a."
+   },
+   "sha": [
+    "0fe9a40fde32ec2d",
+    "a5d97ed5618607c9"
+   ]
+  },
+  "he:cmo:routine": {
+   "system": {
+    "before": 5358,
+    "after": 5180,
+    "removed": "When writing Italian: agree adjectives about yourself with your name's gender, mirror the customer's tu or Lei for the whole conversation, and never use slash forms like caro/a."
+   },
+   "sha": [
+    "80752bdc10669bb1",
+    "828148e747fdff5d"
+   ]
+  },
+  "he:copywriter:web": {
+   "system": {
+    "before": 3679,
+    "after": 3501,
+    "removed": "When writing Italian: agree adjectives about yourself with your name's gender, mirror the customer's tu or Lei for the whole conversation, and never use slash forms like caro/a."
+   },
+   "sha": [
+    "0e07cfd3b34fa7b2",
+    "683bc14fc44f2dde"
+   ]
+  },
+  "he:copywriter:routine": {
+   "system": {
+    "before": 3745,
+    "after": 3567,
+    "removed": "When writing Italian: agree adjectives about yourself with your name's gender, mirror the customer's tu or Lei for the whole conversation, and never use slash forms like caro/a."
+   },
+   "sha": [
+    "93ada34402b40dde",
+    "dd02e8c97ff28b83"
+   ]
+  },
+  "he:social:web": {
+   "system": {
+    "before": 3706,
+    "after": 3528,
+    "removed": "When writing Italian: agree adjectives about yourself with your name's gender, mirror the customer's tu or Lei for the whole conversation, and never use slash forms like caro/a."
+   },
+   "sha": [
+    "f9910657c4bb8224",
+    "183dd465ad3657f8"
+   ]
+  },
+  "he:social:routine": {
+   "system": {
+    "before": 3772,
+    "after": 3594,
+    "removed": "When writing Italian: agree adjectives about yourself with your name's gender, mirror the customer's tu or Lei for the whole conversation, and never use slash forms like caro/a."
+   },
+   "sha": [
+    "d56e296821b5a30b",
+    "d7114d8a516f9d3f"
+   ]
+  },
+  "he:creative:web": {
+   "system": {
+    "before": 4138,
+    "after": 3960,
+    "removed": "When writing Italian: agree adjectives about yourself with your name's gender, mirror the customer's tu or Lei for the whole conversation, and never use slash forms like caro/a."
+   },
+   "sha": [
+    "2fbe0cbdfa722f03",
+    "0198d507838200fd"
+   ]
+  },
+  "he:creative:routine": {
+   "system": {
+    "before": 4204,
+    "after": 4026,
+    "removed": "When writing Italian: agree adjectives about yourself with your name's gender, mirror the customer's tu or Lei for the whole conversation, and never use slash forms like caro/a."
+   },
+   "sha": [
+    "c5b8387adf968557",
+    "af2456da5027895a"
+   ]
+  },
+  "he:seo:web": {
+   "system": {
+    "before": 4017,
+    "after": 3839,
+    "removed": "When writing Italian: agree adjectives about yourself with your name's gender, mirror the customer's tu or Lei for the whole conversation, and never use slash forms like caro/a."
+   },
+   "sha": [
+    "50b7e512e3c5d6fb",
+    "f69ee425241b198d"
+   ]
+  },
+  "he:seo:routine": {
+   "system": {
+    "before": 4083,
+    "after": 3905,
+    "removed": "When writing Italian: agree adjectives about yourself with your name's gender, mirror the customer's tu or Lei for the whole conversation, and never use slash forms like caro/a."
+   },
+   "sha": [
+    "55d46f300d165c10",
+    "29b7be694f188374"
+   ]
+  },
+  "he:ads:web": {
+   "system": {
+    "before": 3670,
+    "after": 3492,
+    "removed": "When writing Italian: agree adjectives about yourself with your name's gender, mirror the customer's tu or Lei for the whole conversation, and never use slash forms like caro/a."
+   },
+   "sha": [
+    "2ce52a2cba2f20ea",
+    "045a4d654527a89f"
+   ]
+  },
+  "he:ads:routine": {
+   "system": {
+    "before": 3736,
+    "after": 3558,
+    "removed": "When writing Italian: agree adjectives about yourself with your name's gender, mirror the customer's tu or Lei for the whole conversation, and never use slash forms like caro/a."
+   },
+   "sha": [
+    "2df2666bbb510ed4",
+    "18097bb9754205be"
+   ]
+  },
+  "he:email:web": {
+   "system": {
+    "before": 3877,
+    "after": 3699,
+    "removed": "When writing Italian: agree adjectives about yourself with your name's gender, mirror the customer's tu or Lei for the whole conversation, and never use slash forms like caro/a."
+   },
+   "sha": [
+    "74cc3ccd1ca11ec5",
+    "8e53767cc43ea1ee"
+   ]
+  },
+  "he:email:routine": {
+   "system": {
+    "before": 3943,
+    "after": 3765,
+    "removed": "When writing Italian: agree adjectives about yourself with your name's gender, mirror the customer's tu or Lei for the whole conversation, and never use slash forms like caro/a."
+   },
+   "sha": [
+    "a7127c64acb8c6cd",
+    "bd0b3b051ca1867c"
+   ]
+  },
+  "he:reputation:web": {
+   "system": {
+    "before": 4219,
+    "after": 4041,
+    "removed": "When writing Italian: agree adjectives about yourself with your name's gender, mirror the customer's tu or Lei for the whole conversation, and never use slash forms like caro/a."
+   },
+   "sha": [
+    "b67fd9dd181cf691",
+    "962f1916dea89013"
+   ]
+  },
+  "he:reputation:routine": {
+   "system": {
+    "before": 4285,
+    "after": 4107,
+    "removed": "When writing Italian: agree adjectives about yourself with your name's gender, mirror the customer's tu or Lei for the whole conversation, and never use slash forms like caro/a."
+   },
+   "sha": [
+    "049496c7a8f5da69",
+    "772ae19b93d13a3e"
+   ]
+  },
+  "he:brand:web": {
+   "system": {
+    "before": 3618,
+    "after": 3440,
+    "removed": "When writing Italian: agree adjectives about yourself with your name's gender, mirror the customer's tu or Lei for the whole conversation, and never use slash forms like caro/a."
+   },
+   "sha": [
+    "2d721a496c7c1614",
+    "61019fe37c293ccb"
+   ]
+  },
+  "he:brand:routine": {
+   "system": {
+    "before": 3684,
+    "after": 3506,
+    "removed": "When writing Italian: agree adjectives about yourself with your name's gender, mirror the customer's tu or Lei for the whole conversation, and never use slash forms like caro/a."
+   },
+   "sha": [
+    "65dbc1d9c6f8297e",
+    "2d3a96988abf25b6"
+   ]
+  },
+  "he:designer:web": {
+   "system": {
+    "before": 5093,
+    "after": 4915,
+    "removed": "When writing Italian: agree adjectives about yourself with your name's gender, mirror the customer's tu or Lei for the whole conversation, and never use slash forms like caro/a."
+   },
+   "tools": {
+    "added": "start_ad_job.language (optional)",
+    "chars": 151
+   },
+   "sha": [
+    "c33b4263f760e77f",
+    "cc0a6ccc55392d98"
+   ]
+  },
+  "he:designer:routine": {
+   "system": {
+    "before": 5159,
+    "after": 4981,
+    "removed": "When writing Italian: agree adjectives about yourself with your name's gender, mirror the customer's tu or Lei for the whole conversation, and never use slash forms like caro/a."
+   },
+   "tools": {
+    "added": "start_ad_job.language (optional)",
+    "chars": 151
+   },
+   "sha": [
+    "03875c4fe4b9aafe",
+    "e08a6a4be55b9c91"
+   ]
+  },
+  "he:cso:web": {
+   "system": {
+    "before": 4336,
+    "after": 4158,
+    "removed": "When writing Italian: agree adjectives about yourself with your name's gender, mirror the customer's tu or Lei for the whole conversation, and never use slash forms like caro/a."
+   },
+   "sha": [
+    "98c9a1df119c5a2a",
+    "ac223f604739698a"
+   ]
+  },
+  "he:cso:routine": {
+   "system": {
+    "before": 4402,
+    "after": 4224,
+    "removed": "When writing Italian: agree adjectives about yourself with your name's gender, mirror the customer's tu or Lei for the whole conversation, and never use slash forms like caro/a."
+   },
+   "sha": [
+    "f8ab88919285466d",
+    "8535c16830d14a08"
+   ]
+  },
+  "he:qualifier:web": {
+   "system": {
+    "before": 3611,
+    "after": 3433,
+    "removed": "When writing Italian: agree adjectives about yourself with your name's gender, mirror the customer's tu or Lei for the whole conversation, and never use slash forms like caro/a."
+   },
+   "sha": [
+    "a0a3629f33d273b4",
+    "9c916aca16cbf0e2"
+   ]
+  },
+  "he:qualifier:routine": {
+   "system": {
+    "before": 3677,
+    "after": 3499,
+    "removed": "When writing Italian: agree adjectives about yourself with your name's gender, mirror the customer's tu or Lei for the whole conversation, and never use slash forms like caro/a."
+   },
+   "sha": [
+    "6590c132435baf45",
+    "7f433e8e7bf1efc0"
+   ]
+  },
+  "he:setter:web": {
+   "system": {
+    "before": 3968,
+    "after": 3790,
+    "removed": "When writing Italian: agree adjectives about yourself with your name's gender, mirror the customer's tu or Lei for the whole conversation, and never use slash forms like caro/a."
+   },
+   "sha": [
+    "c1c4bdea5f63dd40",
+    "46334f8cc7c502ed"
+   ]
+  },
+  "he:setter:routine": {
+   "system": {
+    "before": 4034,
+    "after": 3856,
+    "removed": "When writing Italian: agree adjectives about yourself with your name's gender, mirror the customer's tu or Lei for the whole conversation, and never use slash forms like caro/a."
+   },
+   "sha": [
+    "e356b77fbfcc088e",
+    "90347b942a1e9b87"
+   ]
+  },
+  "he:proposals:web": {
+   "system": {
+    "before": 3592,
+    "after": 3414,
+    "removed": "When writing Italian: agree adjectives about yourself with your name's gender, mirror the customer's tu or Lei for the whole conversation, and never use slash forms like caro/a."
+   },
+   "sha": [
+    "aee791163a40966c",
+    "5a4bce56b0601854"
+   ]
+  },
+  "he:proposals:routine": {
+   "system": {
+    "before": 3658,
+    "after": 3480,
+    "removed": "When writing Italian: agree adjectives about yourself with your name's gender, mirror the customer's tu or Lei for the whole conversation, and never use slash forms like caro/a."
+   },
+   "sha": [
+    "ac9b2159f3e08b36",
+    "3ab60c85ca7d077e"
+   ]
+  },
+  "he:followup:web": {
+   "system": {
+    "before": 3653,
+    "after": 3475,
+    "removed": "When writing Italian: agree adjectives about yourself with your name's gender, mirror the customer's tu or Lei for the whole conversation, and never use slash forms like caro/a."
+   },
+   "sha": [
+    "2c28bde4bde4b992",
+    "853303cb40d78b05"
+   ]
+  },
+  "he:followup:routine": {
+   "system": {
+    "before": 3719,
+    "after": 3541,
+    "removed": "When writing Italian: agree adjectives about yourself with your name's gender, mirror the customer's tu or Lei for the whole conversation, and never use slash forms like caro/a."
+   },
+   "sha": [
+    "48965c8c58e5b76c",
+    "dcce4450cb5a6f14"
+   ]
+  },
+  "he:closer:web": {
+   "system": {
+    "before": 3620,
+    "after": 3442,
+    "removed": "When writing Italian: agree adjectives about yourself with your name's gender, mirror the customer's tu or Lei for the whole conversation, and never use slash forms like caro/a."
+   },
+   "sha": [
+    "79ec46129b86eaf8",
+    "6eb7e007748e5199"
+   ]
+  },
+  "he:closer:routine": {
+   "system": {
+    "before": 3686,
+    "after": 3508,
+    "removed": "When writing Italian: agree adjectives about yourself with your name's gender, mirror the customer's tu or Lei for the whole conversation, and never use slash forms like caro/a."
+   },
+   "sha": [
+    "de8e2ac02fce4967",
+    "ea8f20193da08408"
+   ]
+  },
+  "he:retention:web": {
+   "system": {
+    "before": 3847,
+    "after": 3669,
+    "removed": "When writing Italian: agree adjectives about yourself with your name's gender, mirror the customer's tu or Lei for the whole conversation, and never use slash forms like caro/a."
+   },
+   "sha": [
+    "602166f47baffe88",
+    "3f574468656a267f"
+   ]
+  },
+  "he:retention:routine": {
+   "system": {
+    "before": 3913,
+    "after": 3735,
+    "removed": "When writing Italian: agree adjectives about yourself with your name's gender, mirror the customer's tu or Lei for the whole conversation, and never use slash forms like caro/a."
+   },
+   "sha": [
+    "371d817ab81015b4",
+    "130d6fbcf77570ed"
+   ]
+  },
+  "he:cxo:web": {
+   "system": {
+    "before": 4448,
+    "after": 4270,
+    "removed": "When writing Italian: agree adjectives about yourself with your name's gender, mirror the customer's tu or Lei for the whole conversation, and never use slash forms like caro/a."
+   },
+   "sha": [
+    "fd642faa3fba8091",
+    "4524d2849bd7b57d"
+   ]
+  },
+  "he:cxo:routine": {
+   "system": {
+    "before": 4514,
+    "after": 4336,
+    "removed": "When writing Italian: agree adjectives about yourself with your name's gender, mirror the customer's tu or Lei for the whole conversation, and never use slash forms like caro/a."
+   },
+   "sha": [
+    "c1e7a2b0f0e91c05",
+    "10cb4554d9e699f0"
+   ]
+  },
+  "he:frontdesk:whatsapp": {
+   "system": {
+    "before": 6114,
+    "after": 5936,
+    "removed": "When writing Italian: agree adjectives about yourself with your name's gender, mirror the customer's tu or Lei for the whole conversation, and never use slash forms like caro/a."
+   },
+   "sha": [
+    "22d11222afb83cc4",
+    "f890f8f8d59f204f"
+   ]
+  },
+  "he:frontdesk:widget": {
+   "system": {
+    "before": 5869,
+    "after": 5691,
+    "removed": "When writing Italian: agree adjectives about yourself with your name's gender, mirror the customer's tu or Lei for the whole conversation, and never use slash forms like caro/a."
+   },
+   "sha": [
+    "fabec24e1685bac9",
+    "f8dc560f6c0c101c"
+   ]
+  },
+  "he:reminders:web": {
+   "system": {
+    "before": 3879,
+    "after": 3701,
+    "removed": "When writing Italian: agree adjectives about yourself with your name's gender, mirror the customer's tu or Lei for the whole conversation, and never use slash forms like caro/a."
+   },
+   "sha": [
+    "9985e0cce6f672ba",
+    "a7e4cd95e24d66f8"
+   ]
+  },
+  "he:reminders:routine": {
+   "system": {
+    "before": 3945,
+    "after": 3767,
+    "removed": "When writing Italian: agree adjectives about yourself with your name's gender, mirror the customer's tu or Lei for the whole conversation, and never use slash forms like caro/a."
+   },
+   "sha": [
+    "5f1c2e68ea95eea3",
+    "fe05a08192582d97"
+   ]
+  },
+  "he:care:web": {
+   "system": {
+    "before": 3826,
+    "after": 3648,
+    "removed": "When writing Italian: agree adjectives about yourself with your name's gender, mirror the customer's tu or Lei for the whole conversation, and never use slash forms like caro/a."
+   },
+   "sha": [
+    "cd6156d4c3d2e612",
+    "4e9431ccab718fa1"
+   ]
+  },
+  "he:care:routine": {
+   "system": {
+    "before": 3892,
+    "after": 3714,
+    "removed": "When writing Italian: agree adjectives about yourself with your name's gender, mirror the customer's tu or Lei for the whole conversation, and never use slash forms like caro/a."
+   },
+   "sha": [
+    "3f7c62d5533299d6",
+    "35f52eaa21d8fbde"
+   ]
+  },
+  "he:kb:web": {
+   "system": {
+    "before": 3893,
+    "after": 3715,
+    "removed": "When writing Italian: agree adjectives about yourself with your name's gender, mirror the customer's tu or Lei for the whole conversation, and never use slash forms like caro/a."
+   },
+   "sha": [
+    "4cdc469c6f4d9e03",
+    "5bf02673f25a235b"
+   ]
+  },
+  "he:kb:routine": {
+   "system": {
+    "before": 3959,
+    "after": 3781,
+    "removed": "When writing Italian: agree adjectives about yourself with your name's gender, mirror the customer's tu or Lei for the whole conversation, and never use slash forms like caro/a."
+   },
+   "sha": [
+    "2e063dda5b8f2ef6",
+    "f4861ebdffd1689b"
+   ]
+  },
+  "he:coo:web": {
+   "system": {
+    "before": 4817,
+    "after": 4639,
+    "removed": "When writing Italian: agree adjectives about yourself with your name's gender, mirror the customer's tu or Lei for the whole conversation, and never use slash forms like caro/a."
+   },
+   "sha": [
+    "2b92c999dc8c0ea9",
+    "b18c6b2e14d10a31"
+   ]
+  },
+  "he:coo:routine": {
+   "system": {
+    "before": 4883,
+    "after": 4705,
+    "removed": "When writing Italian: agree adjectives about yourself with your name's gender, mirror the customer's tu or Lei for the whole conversation, and never use slash forms like caro/a."
+   },
+   "sha": [
+    "25b675a8184fee01",
+    "be8b1420ffc0b853"
+   ]
+  },
+  "he:collections:web": {
+   "system": {
+    "before": 4539,
+    "after": 4361,
+    "removed": "When writing Italian: agree adjectives about yourself with your name's gender, mirror the customer's tu or Lei for the whole conversation, and never use slash forms like caro/a."
+   },
+   "sha": [
+    "be595ce0c41b30af",
+    "c00a851501676da7"
+   ]
+  },
+  "he:collections:routine": {
+   "system": {
+    "before": 4605,
+    "after": 4427,
+    "removed": "When writing Italian: agree adjectives about yourself with your name's gender, mirror the customer's tu or Lei for the whole conversation, and never use slash forms like caro/a."
+   },
+   "sha": [
+    "5ee50ebb2af0f44a",
+    "88c1a85c456fea56"
+   ]
+  },
+  "he:analyst:web": {
+   "system": {
+    "before": 3649,
+    "after": 3471,
+    "removed": "When writing Italian: agree adjectives about yourself with your name's gender, mirror the customer's tu or Lei for the whole conversation, and never use slash forms like caro/a."
+   },
+   "sha": [
+    "ea086b1e9a8fce54",
+    "772e66a7ce752de5"
+   ]
+  },
+  "he:analyst:routine": {
+   "system": {
+    "before": 3715,
+    "after": 3537,
+    "removed": "When writing Italian: agree adjectives about yourself with your name's gender, mirror the customer's tu or Lei for the whole conversation, and never use slash forms like caro/a."
+   },
+   "sha": [
+    "a85ec9427941919e",
+    "8f7d38433c3faf00"
+   ]
+  },
+  "he:pricing:web": {
+   "system": {
+    "before": 3572,
+    "after": 3394,
+    "removed": "When writing Italian: agree adjectives about yourself with your name's gender, mirror the customer's tu or Lei for the whole conversation, and never use slash forms like caro/a."
+   },
+   "sha": [
+    "8def812db8784643",
+    "fde4f0febbfc472e"
+   ]
+  },
+  "he:pricing:routine": {
+   "system": {
+    "before": 3638,
+    "after": 3460,
+    "removed": "When writing Italian: agree adjectives about yourself with your name's gender, mirror the customer's tu or Lei for the whole conversation, and never use slash forms like caro/a."
+   },
+   "sha": [
+    "10d3fe9af895225b",
+    "8bbb0399308cac7b"
+   ]
+  },
+  "he:suppliers:web": {
+   "system": {
+    "before": 3575,
+    "after": 3397,
+    "removed": "When writing Italian: agree adjectives about yourself with your name's gender, mirror the customer's tu or Lei for the whole conversation, and never use slash forms like caro/a."
+   },
+   "sha": [
+    "1854b9368dee5244",
+    "d3445a0459e8a41d"
+   ]
+  },
+  "he:suppliers:routine": {
+   "system": {
+    "before": 3641,
+    "after": 3463,
+    "removed": "When writing Italian: agree adjectives about yourself with your name's gender, mirror the customer's tu or Lei for the whole conversation, and never use slash forms like caro/a."
+   },
+   "sha": [
+    "38dd5abdfdad3de4",
+    "20fae8ef29d7d28c"
+   ]
+  },
+  "he:research:web": {
+   "system": {
+    "before": 3596,
+    "after": 3418,
+    "removed": "When writing Italian: agree adjectives about yourself with your name's gender, mirror the customer's tu or Lei for the whole conversation, and never use slash forms like caro/a."
+   },
+   "sha": [
+    "c21e61ec603df48b",
+    "199e89eab3bcf018"
+   ]
+  },
+  "he:research:routine": {
+   "system": {
+    "before": 3662,
+    "after": 3484,
+    "removed": "When writing Italian: agree adjectives about yourself with your name's gender, mirror the customer's tu or Lei for the whole conversation, and never use slash forms like caro/a."
+   },
+   "sha": [
+    "1ed65f2de541ed08",
+    "9828929916f226df"
+   ]
+  },
+  "he:hr:web": {
+   "system": {
+    "before": 3555,
+    "after": 3377,
+    "removed": "When writing Italian: agree adjectives about yourself with your name's gender, mirror the customer's tu or Lei for the whole conversation, and never use slash forms like caro/a."
+   },
+   "sha": [
+    "23690152058b2e23",
+    "bd21393ef39b4e40"
+   ]
+  },
+  "he:hr:routine": {
+   "system": {
+    "before": 3621,
+    "after": 3443,
+    "removed": "When writing Italian: agree adjectives about yourself with your name's gender, mirror the customer's tu or Lei for the whole conversation, and never use slash forms like caro/a."
+   },
+   "sha": [
+    "0cf0489d48127a8b",
+    "5125ab0648c6e620"
+   ]
+  },
+  "he:quality:web": {
+   "system": {
+    "before": 4060,
+    "after": 3882,
+    "removed": "When writing Italian: agree adjectives about yourself with your name's gender, mirror the customer's tu or Lei for the whole conversation, and never use slash forms like caro/a."
+   },
+   "sha": [
+    "8c07c66332b127c3",
+    "1d8dce97560f82d6"
+   ]
+  },
+  "he:quality:routine": {
+   "system": {
+    "before": 4126,
+    "after": 3948,
+    "removed": "When writing Italian: agree adjectives about yourself with your name's gender, mirror the customer's tu or Lei for the whole conversation, and never use slash forms like caro/a."
+   },
+   "sha": [
+    "f5a94ae414d3b27b",
+    "8ef30a21e7f83a37"
+   ]
+  }
+ },
+ "scenario2_hebrewWithItalianTarget": {
+  "he:designer:web": {
+   "system": "identical to version 1",
+   "italianClause": true,
+   "sha": "2b283b18aa0134c4"
+  },
+  "he:ceo:web": {
+   "system": "identical to version 1",
+   "italianClause": true,
+   "sha": "1c57f3ca2fce0403"
+  },
+  "he:copywriter:web": {
+   "system": "identical to version 1",
+   "italianClause": true,
+   "sha": "8c898d11ae54e28c"
+  },
+  "he:creative:web": {
+   "system": "identical to version 1",
+   "italianClause": true,
+   "sha": "cdf86f539badfdc6"
+  }
+ },
+ "scenario3_italian": {
+  "keys": 61,
+  "changed": 0
+ },
+ "off": {
+  "keys": 244,
+  "identicalToBeforeT19": 244
+ }
+}

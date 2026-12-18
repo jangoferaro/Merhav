@@ -16,7 +16,8 @@
  *                         is exactly the catalog's (so later routine versions can merge safely). Nothing
  *                         else about a routine changes: not on/off, not its schedule.
  *   core-text:<key>@<v>   T12: the business moves to version v of a runtime core text (coreTexts.ts), only in the
- *                         version's markets; a business already on it gets no change.
+ *                         version's markets; a business already on it gets no change. T19: a version not yet
+ *                         released is carried only by its own release (`onlyIn`).
  */
 import { db } from "../db";
 import type { Locale } from "../../shared/locale";
@@ -28,7 +29,8 @@ import type { Identified } from "./identify";
 
 export type Change = { table: "agents" | "routines" | "workspaces"; id: string; key: string; before: Record<string, unknown>; after: Record<string, unknown> };
 /** `markets`: the migration exists only for businesses of these markets (absent: every market). */
-export type Migration = { id: string; summary: string; markets?: Locale[]; run: (ws: string, locale: Locale, ids: Identified[]) => Change[] };
+/** `onlyIn` (T19): the migration is carried only by the release with this id (a version not yet released). */
+export type Migration = { id: string; summary: string; markets?: Locale[]; onlyIn?: string; run: (ws: string, locale: Locale, ids: Identified[]) => Change[] };
 
 const sure = (i: Identified) => !!i.key && (i.evidence === "recorded" || i.evidence === "exact" || i.evidence === "strong");
 
@@ -150,6 +152,7 @@ const coreTextMigrations: Migration[] = (Object.keys(CORE_TEXTS) as CoreTextKey[
       id: `core-text:${key}@${v.version}`,
       summary: `Core text ${key} v${v.version}: ${v.summary}`,
       markets: v.markets,
+      ...(v.unreleased ? { onlyIn: v.unreleased.release } : {}),
       run(ws: string) {
         const row = db().prepare("SELECT core_texts FROM workspaces WHERE id = ?").get(ws) as { core_texts: string } | undefined;
         if (!row) return [];
@@ -164,10 +167,11 @@ const coreTextMigrations: Migration[] = (Object.keys(CORE_TEXTS) as CoreTextKey[
 
 export const MIGRATIONS: Migration[] = [sharedRulesRuntime, legacyNames, routinesAdopt, ...coreTextMigrations];
 
-export function pendingMigrations(ws: string) {
+/** `releaseId`: the release being planned or applied; a migration with `onlyIn` is pending only for that release. */
+export function pendingMigrations(ws: string, releaseId = "") {
   const done = new Set((db().prepare("SELECT id FROM platform_migrations WHERE workspace_id = ?").all(ws) as { id: string }[]).map((r) => r.id));
   const locale = workspaceLocale(ws);
-  return MIGRATIONS.filter((m) => !done.has(m.id) && (!m.markets || m.markets.includes(locale)));
+  return MIGRATIONS.filter((m) => !done.has(m.id) && (!m.markets || m.markets.includes(locale)) && (!m.onlyIn || m.onlyIn === releaseId));
 }
 
 /** Rollback of one recorded change: only if the row still holds exactly what the migration wrote. */

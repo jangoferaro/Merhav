@@ -16,23 +16,40 @@
  *   2  only the market's own language clause. Shipped for Italy only (Giada review I-10: the Hebrew clause, with Hebrew
  *      words, reached every Italian agent). Hebrew stays on 1, byte for byte; moving Hebrew too is one entry in
  *      `markets` and goes through the same release.
+ *   3  T19 (owner decisions 4, item 5), Hebrew only, NOT RELEASED: only the Hebrew clause, plus the clause of an
+ *      explicit output language taken from structured state (the open ad job's delivery language, set by the
+ *      start_ad_job `language` argument): a Hebrew business whose owner asked for an Italian ad gets the Italian
+ *      clause, byte-identical to version 1. Never guessed from the name or from free text.
+ *
+ * `unreleased` (T19): a version that waits for the owner's approval. It reaches no business by itself:
+ *   - a new business does not start on it (latestCoreText skips it);
+ *   - its migration is carried ONLY by the named release (pendingMigrations), never by any other release;
+ *   - so with the code deployed nothing changes until a person runs that release's rollout (production still needs
+ *     AGENT_UPGRADES=manual). Approving it for new businesses is deleting `unreleased` (a reviewed code change).
  */
 import { db } from "../db";
-import { asLocale, type Locale } from "../../shared/locale";
+import { answerLanguageRule, asLocale, isLocale, type Locale } from "../../shared/locale";
 
 export type CoreTextKey = "languageRule";
-export type CoreTextVersion = { version: number; date: string; summary: string; markets: Locale[] };
+export type CoreTextVersion = { version: number; date: string; summary: string; markets: Locale[]; unreleased?: { release: string } };
 
 export const CORE_TEXTS: Record<CoreTextKey, CoreTextVersion[]> = {
   languageRule: [
     { version: 1, date: "2026-12-14", summary: "Answer language and the grammar clauses of every language (Hebrew and Italian) in every market", markets: ["he", "it"] },
     { version: 2, date: "2026-12-18", summary: "Answer language and the grammar clause of the market's own language only (no Hebrew clause for Italian agents)", markets: ["it"] },
+    {
+      version: 3,
+      date: "2026-12-18",
+      summary: "Hebrew: the Hebrew grammar clause only, plus the clause of an explicit output language (an ad job the owner asked for in Italian)",
+      markets: ["he"],
+      unreleased: { release: "t19-he-language-rule" },
+    },
   ],
 };
 
-/** The newest version of a text that exists for a market. */
+/** The newest released version of a text that exists for a market (what a new business starts on). */
 export function latestCoreText(key: CoreTextKey, locale: Locale) {
-  return Math.max(...CORE_TEXTS[key].filter((v) => v.markets.includes(locale)).map((v) => v.version));
+  return Math.max(...CORE_TEXTS[key].filter((v) => v.markets.includes(locale) && !v.unreleased).map((v) => v.version));
 }
 export const latestCoreTexts = (locale: Locale) => Object.fromEntries((Object.keys(CORE_TEXTS) as CoreTextKey[]).map((k) => [k, latestCoreText(k, locale)])) as Record<CoreTextKey, number>;
 
@@ -60,3 +77,32 @@ export function initCoreTexts(workspaceId: string, locale: unknown) {
 export function languageRuleGrammar(workspaceId: string, locale: unknown): "all" | "market" {
   return coreTextVersion(workspaceId, "languageRule", asLocale(locale)) >= 2 ? "market" : "all";
 }
+
+/**
+ * T19: the languages a business has explicitly asked its output in, other than its market's, from structured state
+ * only: the delivery language of the open ad job (ad_jobs.delivery.language, written by start_ad_job). Free text and
+ * the business's name are never read. Only a language with a grammar clause counts ("en" has none).
+ */
+export function explicitOutputLanguages(workspaceId: string, locale: unknown): Locale[] {
+  const r = db().prepare("SELECT delivery FROM ad_jobs WHERE workspace_id = ? AND status = 'open' ORDER BY created_at DESC, rowid DESC LIMIT 1").get(workspaceId) as { delivery?: string } | undefined;
+  let lang: unknown;
+  try {
+    lang = r?.delivery ? (JSON.parse(r.delivery) as { language?: unknown }).language : undefined;
+  } catch {
+    lang = undefined;
+  }
+  return isLocale(lang) && lang !== asLocale(locale) ? [lang] : [];
+}
+
+/**
+ * The whole answer-language sentence for this business (agents.ts, routes/brain.ts). Versions 1 and 2 give exactly
+ * what answerLanguageRule gave before T19 and read nothing more; only version 3 reads the open job's language.
+ */
+export function languageRuleFor(workspaceId: string, locale: unknown): string {
+  const v = coreTextVersion(workspaceId, "languageRule", asLocale(locale));
+  if (v >= 3) return answerLanguageRule(locale, "market", explicitOutputLanguages(workspaceId, locale));
+  return answerLanguageRule(locale, v >= 2 ? "market" : "all");
+}
+
+/** T19: whether this business is on the Hebrew language rule that can take an explicit output language (v3). */
+export const takesOutputLanguage = (workspaceId: string, locale: unknown) => coreTextVersion(workspaceId, "languageRule", asLocale(locale)) >= 3;
