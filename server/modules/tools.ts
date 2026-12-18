@@ -18,6 +18,7 @@ import { gbpConnected } from "./gbp";
 import { pendingDrafts, publishReply, skipReply } from "./reviews";
 import { customerPaymentTool, moneyMessageCheck, paymentTools } from "./paymentTools";
 import { stayTeamTools } from "./lodging";
+import { wsStamp } from "./localTime";
 type ToolKey = ToolKeyShared;
 
 /** Tool keys an agent can be given in its settings. */
@@ -176,7 +177,7 @@ export function buildTools(
           // a record from a public form, an import, the API or a customer conversation is (marked).
           // 7D.13-S: and a record of the business's own that a customer conversation or an API key edited since is outside again.
           const outside = rows.some((r) => r.created_by !== "user" || !TRUSTED_EDIT.has(r.updated_by ?? ""));
-          return (outside ? OUTSIDE_MARK : "") + JSON.stringify({ total, matching: all.length, returned: rows.length, truncated: rows.length < all.length, records: rows.map((r) => ({ id: r.id, created_at: new Date(r.created_at).toISOString(), ...r.data })) });
+          return (outside ? OUTSIDE_MARK : "") + JSON.stringify({ total, matching: all.length, returned: rows.length, truncated: rows.length < all.length, records: rows.map((r) => ({ id: r.id, created_at: wsStamp(workspaceId, r.created_at), ...r.data })) });
         },
       })
     );

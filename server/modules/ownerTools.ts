@@ -2,6 +2,7 @@ import { z } from "zod";
 import type { ToolImpl } from "../llm";
 import { UserError } from "../errors";
 import { wsText } from "../locale";
+import { wsDay } from "./localTime";
 
 /**
  * Tools for the agent the owner talks to directly (on WhatsApp or in the dashboard), so the owner can run
@@ -55,6 +56,12 @@ function ownerSendLine(r: { state: "sent" | "held" | "failed"; reason?: string }
   return `The ${what} is saved in the content studio, but sending it to the owner's WhatsApp failed (${String(r.reason ?? "").slice(0, 120)}). Do not make it again; tell the owner and offer to send it again.`;
 }
 
+/** 7D.17 N3: the day the plan's month renews, as the business's local date (not the UTC date of that instant). */
+export async function planRenewsDay(ws: string) {
+  const { renewsAt } = await import("./meters");
+  return wsDay(ws, renewsAt(ws));
+}
+
 export function ownerTools(ws: string): ToolImpl[] {
   return [
     {
@@ -83,7 +90,7 @@ export function ownerTools(ws: string): ToolImpl[] {
           previous30Days: pick(r.previous),
           now: briefNumbers(ws),
           planLeft: meters(ws).map((m) => ({ meter: m.key, left: m.left, of: m.limit })),
-          planRenews: new Date(renewsAt(ws)).toISOString().slice(0, 10),
+          planRenews: wsDay(ws, renewsAt(ws)),
         });
       },
     },

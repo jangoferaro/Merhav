@@ -20,6 +20,7 @@ const { registry } = await import("./registry");
 const { resetGuidanceTables } = await import("./control");
 const { stageGuide, STAGE_SETS, NO_GATES } = await import("./stages");
 const { ROLE_SITUATION } = await import("./situations");
+const { NOW_LINE_RE } = await import("../../shared/time"); // 7D.17 N3: the local date sentence
 
 type Req = Record<string, unknown>;
 type Reply = (p: Req, n: number) => Record<string, unknown>;
@@ -50,7 +51,7 @@ const roleAdvice = (loc: "he" | "it", kind: string) => {
   return sit && STAGE_SETS[sit] ? stageGuide({ situation: sit, locale: loc, mode: "apply", gates: { ...NO_GATES, salesOk: true } })!.text : advice(loc, EXPECTED[kind]);
 };
 const sysText = (r: Req) => (typeof r.system === "string" ? r.system : (r.system as { text: string }[]).map((b) => b.text).join("\n\n"));
-const norm = (r: Req) => ({ ...r, system: typeof r.system === "string" ? r.system.replace(/Today is \d{4}-\d{2}-\d{2}\./, "Today is DATE.") : r.system });
+const norm = (r: Req) => ({ ...r, system: typeof r.system === "string" ? r.system.replace(NOW_LINE_RE, "Today is DATE.") : r.system });
 
 async function business(market: "he" | "it", id: string) {
   db().prepare("INSERT INTO workspaces (id, name, locale, plan, created_at) VALUES (?,?,?,?,0)").run(id, "Studio Demo", market, "business");

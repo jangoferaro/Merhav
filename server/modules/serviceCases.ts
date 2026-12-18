@@ -17,6 +17,7 @@ import { normalizePhone } from "../../shared/phone";
 import { workspaceLocale } from "../locale";
 import { localeInfo } from "../../shared/locale";
 import { addDays, utcToZoned, zonedToUtc } from "../../shared/booking";
+import { wsStamp } from "./localTime";
 
 const CUSTOMER_CHANNELS = ["widget", "whatsapp", "email", "phone"];
 export type CaseState = "waiting_for_person" | "closed_unanswered" | "closed" | "back_to_ai";
@@ -68,11 +69,11 @@ export function listServiceCases(workspaceId: string, opts: { state?: "open" | "
       channel: r.channel,
       contact: r.contact || r.external_id.replace(/^whatsapp:/, "") || r.title,
       state,
-      handed_off_at: r.handoff_at ? new Date(r.handoff_at).toISOString() : null,
+      handed_off_at: r.handoff_at ? wsStamp(workspaceId, r.handoff_at) : null, // 7D.17 N3: local time, not UTC
       reason: r.handoff_summary.slice(0, 600),
       owner_notified: notice ? notice.status === "SUCCESS" : null,
       last_from: lastFrom,
-      last_at: last ? new Date(last.created_at).toISOString() : null,
+      last_at: last ? wsStamp(workspaceId, last.created_at) : null,
       last_text: last ? textOf(last.content).slice(0, 300) : "",
     });
   }
