@@ -16,7 +16,7 @@
  *   offer        a price or a discount the business does not have
  */
 import type { Inspection, Box } from "../studio/render";
-import { offerCheck, pricesIn } from "../../precedence";
+import { offerCheck, pricesIn, priceUnitFindings } from "../../precedence";
 import type { Profile } from "../../../shared/profile";
 import { bidiFaults } from "../visual/bidi";
 import { textSpacing, type TextBlock } from "../visual/textSpacing";
@@ -58,7 +58,7 @@ const q = (s: string) => `"${s.slice(0, 32)}"`;
 export type DesignIntent = { breaksFrame?: string[]; textBehind?: string[]; lowContrast?: string[]; lockups?: string[][]; dense?: boolean; /** T5: text layer id → declared text role (layers.ts TextLayer.role). */ roles?: Record<string, string> };
 const INFO = /\d|₪|€|\$|%/;
 
-export function techCheck(ins: Inspection, size: { w: number; h: number }, format: DesignFormat, opts: { profile?: Profile; needsLogo?: boolean; intent?: DesignIntent; ownerText?: string; brandName?: string } = {}): TechFinding[] {
+export function techCheck(ins: Inspection, size: { w: number; h: number }, format: DesignFormat, opts: { profile?: Profile; needsLogo?: boolean; intent?: DesignIntent; ownerText?: string; brandName?: string; /** T15, apply only: a verified price keeps its unit. */ units?: boolean } = {}): TechFinding[] {
   const spec = FORMAT_SPECS[format];
   const out: TechFinding[] = [];
   if (size.w !== spec.w || size.h !== spec.h) out.push({ check: "format", detail: `canvas ${size.w}x${size.h}, ${format} is ${spec.w}x${spec.h}`, severity: "block" });
@@ -116,6 +116,13 @@ export function techCheck(ins: Inspection, size: { w: number; h: number }, forma
       o.ok = o.unverified.length === 0 && o.unverifiedDiscounts.length === 0;
       out.push({ check: "offer", detail: `price ${fromOwner.join(", ")} is from the owner's own message in this request, not from the business details: suggest adding it there`, severity: "warn" });
     }
+    // The runs of one text layer are one line of reading (a price and its unit are often separate runs).
+    const byLayer = () => {
+      const m = new Map<string, string[]>();
+      ins.runs.forEach((r, i) => { const k = (r as { layer?: string }).layer ?? `#${i}`; m.set(k, [...(m.get(k) ?? []), r.text]); });
+      return [...m.values()].map((t) => t.join(" ")).join("\n");
+    };
+    if (opts.units) for (const f of priceUnitFindings(byLayer(), opts.profile)) out.push({ check: "offer", detail: f, severity: "block" });
     if (!o.ok) out.push({ check: "offer", detail: `not in the business's prices: ${[...o.unverified, ...o.unverifiedDiscounts.map((d) => `${d}%`)].join(", ")}. If the owner gave this price in the conversation, ask the owner to add it to the business details (or to confirm it): until then the piece stays a draft`, severity: "block" });
   }
   return out;

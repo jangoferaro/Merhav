@@ -21,8 +21,9 @@
 import { z } from "zod";
 import type { ToolImpl } from "../../llm";
 import type { DesignFormat } from "./techCheck";
-import { seeAsset } from "../visual/see";
+import { seeAsset, seeMedia } from "../visual/see";
 import { workspaceLocale } from "../../locale";
+import { tamarApply } from "../../profession/design/mode";
 
 export const VISUAL_TOOL_CATALOG = [
   { tool: "use_photo", when: "the owner sent or has a photo that fits", input: "media id", output: "asset id", cost: "free", limits: "this business's photos only", failure: "not found", recovery: "ask the owner for the photo", permission: "design" },
@@ -116,6 +117,8 @@ export function visualTools(ws: string, maker: string, quota: { take(subject: st
       const r = await renderStill(ws, maker, { format: i.format, html: "", subject: i.subject, request: i.request, rationale: i.rationale, directionsId: i.directions_id }, { ins, tech: extra, intent: L.checkIntent(doc), autofixed: fixed });
       if (r.reused) return `Already made (not made again): piece ${r.row.id}.`;
       kept.mediaId = r.mediaId;
+      // T15: the piece's layer document is kept with the piece, so a later task can open it (open_piece).
+      (await import("./pieceDoc")).rememberPieceDoc(ws, r.row.id, { subject: kept.subject, format: kept.format, request: kept.request, doc: kept.doc, mediaId: r.mediaId });
       // 7D.10 part 3: a fix is measured against what it asked, on the render, before anyone judges it.
       let measured = "";
       if (fix) {
@@ -138,6 +141,46 @@ export function visualTools(ws: string, maker: string, quota: { take(subject: st
       quota.refund?.(i.subject);
       return `Not rendered (no round used): the engine failed: ${(e as Error).message}. Nothing was made; fix what it names (or try again) with the same subject.`;
     }
+  };
+  /**
+   * T15, behind TAMAR_GUIDANCE=apply (off: the tool does not exist, the tool list is as it was). A fix of a piece
+   * from an earlier task (the owner's decision handed on by the CEO or marketing) opens that piece: its picture
+   * (a see mark, resolved and counted by the agent loop's image reservation like every picture), its kept layer
+   * document (loaded so read_layers and revise_layers work on it), its last critique and the owner's reason.
+   */
+  const openPieceTool = {
+    name: "open_piece",
+    description:
+      "Open a piece made in an earlier task (e.g. when the owner's fix of a piece is handed to you): shows its picture, loads its layer document so read_layers and revise_layers work on it with its subject, and gives its last critique and the owner's latest decision with their reason. Without piece_id it opens the version the owner chose in their latest fix decision. This business's pieces only. Free.",
+    schema: z.object({ piece_id: z.string().min(3).max(80).optional() }),
+    inputSchema: { type: "object", properties: { piece_id: { type: "string", description: "The piece id; leave out to open the version the owner's latest fix decision names" } } },
+    run: async (i: { piece_id?: string }) => {
+      const { openPiece, pendingFixPiece } = await import("./pieceDoc");
+      const fix = pendingFixPiece(ws);
+      const id = i.piece_id?.trim() || fix?.productionId || "";
+      if (!id) return "No piece named, and no fix decision of the owner is waiting: give the piece id (list_pieces shows them).";
+      const p = await openPiece(ws, id);
+      if (!p) return `Not found: no piece ${id} in this business. Check the id with list_pieces.`;
+      const out: string[] = [`Piece ${p.id} (${p.format}, status ${p.status}${p.mediaId ? `, picture ${p.mediaId}` : ""})${!i.piece_id && fix ? ": the version the owner chose for the fix" : ""}.`];
+      if (fix && fix.productionId !== p.id) out.push(`Note: the owner's latest fix decision is on piece ${fix.productionId}, not this one ("${fix.reason}"): open_piece without an id opens that version.`);
+      if (p.decision) out.push(`The owner's latest decision on it: ${p.decision.decision} (${p.decision.kind}), in their words: "${p.decision.reason}".`);
+      if (p.doc && (FORMATS as Record<string, unknown>)[p.doc.format]) {
+        const layers = ((p.doc.doc.layers as Record<string, unknown>[]) ?? []);
+        lastDoc.set(p.doc.subject.trim().toLocaleLowerCase(), { format: p.doc.format as DesignFormat, subject: p.doc.subject, request: p.doc.request, rationale: "opened from an earlier task", doc: p.doc.doc, mediaId: p.doc.mediaId });
+        out.push(
+          `Its layer document is loaded as subject "${p.doc.subject}" (${layers.length} layers): fix it with revise_layers and that subject, sending only what changes (a new round; the piece before stays as it is). Layers (bottom first):`,
+          ...layers.map((l) => `- ${l.id} ${l.kind} [${[l.x, l.y, l.w, l.h].map((n) => Math.round(Number(n ?? 0))).join(",")}]${l.protected ? " protected" : ""}${typeof l.text === "string" ? ` "${String(l.text).slice(0, 60)}"` : ""}`),
+        );
+      } else out.push("No layer document was kept for this piece (made before documents were kept, or not with compose_layers): compose it again with compose_layers from what you see in its picture.");
+      // T11's order (P10): the picture and her own look before the critique.
+      out.push(`Its picture is shown with this answer: look at it yourself before you read its critique below.${p.mediaId ? seeMedia(p.mediaId) : ""}`);
+      if (p.critique) {
+        const { fullCritique } = await import("../../profession/design/advise");
+        const parse = <T>(x: string | null): T | null => (x ? (JSON.parse(x) as T) : null);
+        out.push(`Its last critique ("${p.critique.subject}" round ${p.critique.round}):\n${fullCritique({ tech: parse<import("./techCheck").TechFinding[]>(p.critique.tech) ?? [], blind: parse(p.critique.blind), judgement: parse(p.critique.judgement) })}`);
+      } else out.push("No critique is kept for this piece.");
+      return out.join("\n");
+    },
   };
   return [
     {
@@ -393,5 +436,6 @@ export function visualTools(ws: string, maker: string, quota: { take(subject: st
         return `Hand-off ready (${h.layers.length} layers): ${h.layers.map((l) => `${l.id} [${l.kind}, depth ${l.depth}${l.protected ? ", protected" : ""}${l.motion.length ? ", " + l.motion.join("/") : ""}] plate ${l.plate}`).join("; ")}.`;
       },
     },
+    ...(tamarApply(ws) ? [openPieceTool] : []),
   ] as unknown as ToolImpl[];
 }

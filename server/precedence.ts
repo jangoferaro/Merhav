@@ -148,3 +148,33 @@ export function offerCheck(text: string, p: Profile): OfferCheck {
   const unverifiedDiscounts = [...new Set(discountsIn(text).filter((n) => !knownD.has(n)))];
   return { ok: unverified.length === 0 && unverifiedDiscounts.length === 0, unverified, unverifiedDiscounts };
 }
+
+/**
+ * T15 (called only behind TAMAR_GUIDANCE=apply): a verified price keeps its unit. A price on the design that the
+ * business has, shown with a rate unit (per pair, per hour, per person: he, it, en) that the business details do not
+ * give for that price, changes a verified fact (45 € for a one-hour service is not "45 € all'ora", nor "45 € a
+ * coppia"). A learned preference or a copy idea can change the layout, never the fact. The business side is the
+ * price field (and the service's name and notes) that holds this number; the design side is the text just after the
+ * price. Reads the design's text, never the business's free text for a signal.
+ */
+const UNITS: [string, RegExp][] = [
+  ["per pair", /לזוג|לזוגות|לכל זוג|per\s+coppia|a\s+coppia|alla\s+coppia|in\s+coppia|per\s+(?:a\s+)?(?:couple|pair)/i],
+  ["per hour", /לשעה|per\s+ora|all['’]\s?ora|l['’]\s?ora|\/\s?h\b|\/\s?ora|per\s+hour|an\s+hour|\/hr/i],
+  ["per person", /לאדם|למשתתף|לנפש|per\s+persona|a\s+persona|a\s+testa|per\s+person/i],
+];
+export function priceUnitFindings(text: string, p: Profile): string[] {
+  const out: string[] = [];
+  for (const m of text.matchAll(PRICE)) {
+    const n = num(m[2] ?? m[3]);
+    const after = text.slice((m.index ?? 0) + m[0].length, (m.index ?? 0) + m[0].length + 24).split("\n")[0];
+    const fields = p.services.filter((s) => (s.price.match(/\d{1,6}(?:[.,]\d{1,2})?/g) ?? []).map(num).includes(n));
+    if (!fields.length) continue; // not the business's price: the offer check speaks for it
+    for (const [unit, re] of UNITS) {
+      if (!re.test(after)) continue;
+      if (fields.some((s) => re.test(`${s.price} ${s.name} ${s.notes}`))) continue;
+      out.push(`the price ${m[0].trim()} is shown ${unit}, but the business details give it as "${fields.map((s) => `${s.name}: ${s.price}${s.duration ? ` (${s.duration})` : ""}`).join("; ")}": a verified price keeps its unit`);
+    }
+  }
+  return [...new Set(out)];
+}
+

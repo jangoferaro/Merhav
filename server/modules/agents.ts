@@ -248,6 +248,23 @@ export function buildSystemPrompt(agent: Agent, channel: string, specialists: Ag
     .join("\n\n");
 }
 
+/**
+ * T15, behind TAMAR_GUIDANCE=apply (off: the task is passed exactly as written). On the path owner → CEO → CMO →
+ * designer, the owner's photo reached the designer only if each model copied its media id into the task (T14 gap 6).
+ * The last hop to the designer now carries the ids the code saved from the owner's own pictures in this turn
+ * (ownerTurnPhotos, never a model's text), each checked as this business's owner photo (carry.ts ownerPhoto), and
+ * only those the task does not already name.
+ */
+export async function ownerPhotosForDesigner(ws: string, to: Agent, task: string): Promise<string> {
+  if (to.catalog_key !== "designer") return task;
+  const { tamarApply } = await import("../profession/design/mode");
+  if (!tamarApply(ws)) return task;
+  const { ownerTurnPhotos } = await import("./design/ownerWords");
+  const { ownerPhoto } = await import("../profession/design/carry");
+  const ids = ownerTurnPhotos().filter((id) => !task.includes(id) && ownerPhoto(ws, id));
+  return ids.length ? `${task}\n[The owner's photo${ids.length > 1 ? "s" : ""} from this request, attached by the system: ${ids.map((id) => `media:${id}`).join(", ")}]` : task;
+}
+
 function delegateTool(agent: Agent, specialists: Agent[], depth: number, onEvent?: (e: LoopEvent) => void, taint?: Taint): ToolImpl {
   const names = specialists.map((s) => s.name);
   return {
@@ -273,12 +290,13 @@ function delegateTool(agent: Agent, specialists: Agent[], depth: number, onEvent
         // never by the model). They go up with the answer, as a fixed block the model cannot rewrite,
         // and on to whoever delegated to this agent (Maya -> head -> specialist). Same business only.
         const { withAgentRun, recordAction, resultsBlock } = await import("../actionResults");
+        const task = await ownerPhotosForDesigner(agent.workspace_id, s, input.task);
         const { value: res, results } = await withAgentRun({ workspaceId: agent.workspace_id, agentId: s.id, delegatedBy: agent.id }, () =>
           runAgentTurn({
             agent: s,
             channel: "web",
             history: [],
-            userText: input.task,
+            userText: task,
             depth: depth + 1,
             // What the specialist reads counts for the whole chain: its answer comes back into this turn.
             taint,
@@ -537,6 +555,10 @@ export async function adStagesFor(ws: string) {
 }
 
 export async function keepOwnerPhotos(ws: string, images: { mime: string; base64: string }[]): Promise<string> {
+  return (await keepOwnerPhotoIds(ws, images)).note;
+}
+/** The same, with the ids the code saved (T15: they travel with the turn, not only in the text). */
+export async function keepOwnerPhotoIds(ws: string, images: { mime: string; base64: string }[]): Promise<{ note: string; ids: string[] }> {
   const { saveUpload } = await import("./studio");
   const ids: string[] = [];
   for (const [i, im] of images.slice(0, 4).entries()) {
@@ -546,7 +568,7 @@ export async function keepOwnerPhotos(ws: string, images: { mime: string; base64
       /* not an image we keep (type or size): the turn still sees it */
     }
   }
-  return ids.length ? `\n[The owner's photo${ids.length > 1 ? "s are" : " is"} saved with the business's photos: ${ids.map((id) => `media:${id}`).join(", ")}]` : "";
+  return { ids, note: ids.length ? `\n[The owner's photo${ids.length > 1 ? "s are" : " is"} saved with the business's photos: ${ids.map((id) => `media:${id}`).join(", ")}]` : "" };
 }
 
 export async function runAgentTurn(opts: TurnOpts & { actor?: Actor }) {
@@ -574,10 +596,15 @@ async function runAgentTurnAs(opts: TurnOpts) {
     if (kind === "customer" || !opts.byOwner) return await runTurn(opts);
     // 7D.4 part 6: the owner's photos are kept with the business's photos, so the team can work on them
     // (the designer brings them in by id); the turn still sees them directly.
-    if (opts.images?.length) opts = { ...opts, userText: opts.userText + (await keepOwnerPhotos(ws, opts.images)) };
+    let photoIds: string[] = [];
+    if (opts.images?.length) {
+      const kept = await keepOwnerPhotoIds(ws, opts.images);
+      photoIds = kept.ids;
+      opts = { ...opts, userText: opts.userText + kept.note };
+    }
     const { withAgentRun, ownerNotice } = await import("../actionResults");
     const { withOwnerWords } = await import("./design/ownerWords");
-    const { value: res, results } = await withAgentRun({ workspaceId: ws, agentId: opts.agent.id }, () => withOwnerWords(opts.userText, () => runTurn(opts)));
+    const { value: res, results } = await withAgentRun({ workspaceId: ws, agentId: opts.agent.id }, () => withOwnerWords(opts.userText, () => runTurn(opts), photoIds));
     const note = await ownerNotice(ws, results);
     if (!note) return res;
     opts.onEvent?.({ type: "text", delta: `\n\n${note}` });

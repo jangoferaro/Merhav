@@ -75,3 +75,18 @@ export async function brandDigest(ws: string): Promise<string> {
  */
 export const REAL_ORDER =
   "How the critique works in this product (this replaces \"look yourself, then ask for the critique\" in your instructions): you do not call critique_design. The system's critic judges every render as soon as it passes the measured check. The fixing stage then opens with your render first, then the measurements, then a request for your own look, and only after that the critique: form your own look from the picture before you read it.";
+
+/**
+ * T15: what this owner prefers, learned from their own decisions (layer owner_pref), kept through make and fix
+ * (T14 measured it only in the start_ad_job result, lost when the conversation restarts). This business's rows
+ * only (never a shared row, never another business's), the most confident first, at most 3, each cut short.
+ * It is the owner's data, like the owner's memory, not a doctrine principle: the N6 cap (at most 2 decision cards
+ * or Prime Brains rules a request) is untouched, the selection does not see it.
+ */
+export const OWNER_PREFS_MAX = 3;
+export async function ownerPrefsLine(ws: string): Promise<string> {
+  const { learningsFor } = await import("../../modules/design/learnings");
+  const ls = learningsFor(ws, ["owner_pref"]).filter((l) => l.workspace_id === ws).slice(0, OWNER_PREFS_MAX);
+  if (!ls.length) return "";
+  return `What this owner prefers (learned from their own decisions in this business; a preference to apply, not a rule over the brief, the facts or what the owner asks now; it may change how a fact is shown, never the fact: a price, its unit, a duration, an offer and a contact stay exactly as in the verified facts):\n${ls.map((l) => `- ${cut(l.statement, 200)} (confidence ${l.confidence.toFixed(1)})`).join("\n")}`;
+}
