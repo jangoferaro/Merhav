@@ -9,6 +9,8 @@ import { useI18n } from "../lib/i18n";
 import { Badge, Button, Card, ErrorText, PageHeader, Spinner, cn } from "../components/ui";
 import { AddonsSection } from "../components/AddonsSection";
 import { Meters } from "../components/MetersCard";
+import { ApiError } from "../lib/api";
+import { LEAD_CONFIRM, LeadPauseDialog, type Lead } from "../components/LeadPauseDialog";
 
 type Data = {
   plan: PlanKey;
@@ -44,6 +46,9 @@ function PausedAgents({ state, onChange }: { state: AgentsActive; onChange: () =
   const [picking, setPicking] = useState<{ id: string; name: string }[] | null>(null);
   const [keep, setKeep] = useState<Set<string>>(new Set());
   const [error, setError] = useState<string | null>(null);
+  // 7D.16-M4: leaving the team lead out of the active list pauses her: the same explanation and confirmation
+  // as on her page (the server asks for it with 409 confirm_team_lead).
+  const [lead, setLead] = useState<Lead | null>(null);
   const held = Boolean(state.hold && state.wouldPause?.length);
   if (!state.paused.length && !held) return null;
   const limit = state.limit;
@@ -54,7 +59,7 @@ function PausedAgents({ state, onChange }: { state: AgentsActive; onChange: () =
       setPicking(null);
       onChange();
     } catch (e) {
-      setError((e as Error).message);
+      if (!(e as { quiet?: boolean }).quiet) setError((e as Error).message);
     }
   };
   const startPicking = async () => {
@@ -110,7 +115,23 @@ function PausedAgents({ state, onChange }: { state: AgentsActive; onChange: () =
             ))}
           </div>
           <div className="flex gap-2">
-            <Button onClick={() => run(() => api("/api/agents-limit/choose", { body: { keep: [...keep] } }))}>{t("plan.paused.save")}</Button>
+            <Button
+              onClick={() =>
+                run(async () => {
+                  try {
+                    await api("/api/agents-limit/choose", { body: { keep: [...keep] } });
+                  } catch (e) {
+                    if (e instanceof ApiError && e.status === 409 && e.body?.code === "confirm_team_lead") {
+                      setLead(e.body.lead as Lead);
+                      throw Object.assign(new Error(""), { quiet: true });
+                    }
+                    throw e;
+                  }
+                })
+              }
+            >
+              {t("plan.paused.save")}
+            </Button>
             <Button variant="ghost" onClick={() => setPicking(null)}>{t("common.cancel")}</Button>
           </div>
         </div>
@@ -118,6 +139,17 @@ function PausedAgents({ state, onChange }: { state: AgentsActive; onChange: () =
         <Button variant="ghost" onClick={startPicking}>{t("plan.paused.choose")}</Button>
       )}
       <ErrorText error={error} />
+      <LeadPauseDialog
+        lead={lead}
+        open={!!lead}
+        onCancel={() => setLead(null)}
+        onConfirm={async () => {
+          await api("/api/agents-limit/choose", { body: { keep: [...keep], confirm: LEAD_CONFIRM } });
+          setLead(null);
+          setPicking(null);
+          onChange();
+        }}
+      />
     </Card>
   );
 }
@@ -143,7 +175,7 @@ export default function Plan() {
   const name = (k: PlanKey) => t(`plan.name.${k}` as MessageKey);
   const limit = (n: number) => (n >= UNLIMITED ? t("plan.unlimited") : num(n));
 
-  const bar = (label: MessageKey, used: number, max: number) => {
+  const bar = (label: MessageKey, used: number, max: number, atLimit?: MessageKey) => {
     const pct = max >= UNLIMITED ? 0 : Math.min(100, Math.round((used / Math.max(1, max)) * 100));
     return (
       <div key={label}>
@@ -154,6 +186,7 @@ export default function Plan() {
         <div className="h-2 rounded-full bg-slate-100" role="progressbar" aria-label={t(label)} aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
           <div className={cn("h-2 rounded-full", pct >= 90 ? "bg-red-500" : pct >= 70 ? "bg-amber-500" : "bg-brand-600")} style={{ width: `${pct}%` }} />
         </div>
+        {atLimit && max < UNLIMITED && <p className="mt-1 text-xs text-slate-500">{t(atLimit)}</p>}
       </div>
     );
   };
@@ -209,11 +242,12 @@ export default function Plan() {
         )}
         {!personal && <>
         <h3 className="text-sm font-medium text-slate-500">{t("meters.title")}</h3>
-        <Meters showMore={false} />
-        <div className="grid gap-4 border-t border-slate-100 pt-4 md:grid-cols-2">
-          {bar("plan.activeAgents", d.usage.agents, d.limits.agents)}
-          {bar("plan.apps", d.usage.apps, d.limits.apps)}
-          {bar("plan.docs", d.usage.docs, d.limits.docs)}
+        <Meters showMore={false} explain />
+        <h3 className="border-t border-slate-100 pt-4 text-sm font-medium text-slate-500">{t("plan.totalsTitle")}</h3>
+        <div className="grid gap-4 md:grid-cols-2">
+          {bar("plan.activeAgents", d.usage.agents, d.limits.agents, "plan.atLimit.agents")}
+          {bar("plan.apps", d.usage.apps, d.limits.apps, "plan.atLimit.apps")}
+          {bar("plan.docs", d.usage.docs, d.limits.docs, "plan.atLimit.docs")}
         </div>
         <p className="text-xs text-slate-500">{t("plan.aiNote")}</p>
         </>}

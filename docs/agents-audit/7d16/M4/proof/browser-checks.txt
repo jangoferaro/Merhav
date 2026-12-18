@@ -1,0 +1,130 @@
+PASS [he/android-small] costs · the owner is refused our AI cost in dollars by the server (/api/costs, /api/usage: 403) · costs 403, usage 403
+PASS [he/android-small] costs · no owner screen shows a dollar amount (dashboard, plan, payments, agents, settings, outbox, a team-lead page) · 8 screens, no $
+PASS [he/android-small] screens · m4-plan-quotas: direction, width, language
+PASS [he/android-small] quotas · plan page: every allowance shows used of included, what is left, what happens at the limit, the renewal date · aiReplies 0/150, teamTasks 0/20, media 0/20, recordings 0/5
+PASS [he/android-small] screens · m4-dashboard-new-owner-near: direction, width, language
+PASS [he/android-small] quotas · a new owner's dashboard (numbers hidden until the first steps) still shows the allowances near / at their end, and what happens
+PASS [he/android-small] screens · m4-dashboard-meters: direction, width, language
+PASS [he/android-small] quotas · dashboard, all shown: amber and red, and in words what happens now (without opening the plan)
+PASS [he/android-small] screens · m4-plan-quotas-used: direction, width, language
+PASS [he/android-small] quotas · plan page after the month's use: team tasks used up (red), customer replies amber; plans and prices unchanged · נוצלו 20 מתוך 20 הכלולים במסלול
+PASS [he/android-small] refund · request ₪300, ₪100 paid by hand
+PASS [he/android-small] refund · choosing 'refund' explains, before the click, what a refund is and that the balance does not change · החזר = כסף שכבר שולם וחוזר ללקוח. ההחזר מוריד את מה שנגבה, אבל לא משנה את היתרה: החלק שהוחזר נחשב סגור, לא נדרש שוב ולא נשלחת עליו תזכורת. אפשר להחזיר עד מה ששולם ועוד לא הוחזר. אם הלקוח עדיין צריך לש
+PASS [he/android-small] screens · m4-refund-card: direction, width, language
+PASS [he/android-small] refund · after a ₪50 refund the card says it was returned, why the balance stays ₪200, and what the business keeps · הוחזרו ‏50.00 ‏₪ ללקוח. היתרה לא גדלה בגלל ההחזר: החלק שהוחזר סגור ולא ייגבה שוב.
+PASS [he/android-small] screens · m4-lead-explain: direction, width, language
+PASS [he/android-small] lead · pausing the team lead opens the explanation: what stops, what goes on; the pause button is off until 'I understand'
+PASS [he/android-small] lead · without the confirmation the server refuses too (409), whatever the screen does · כדי להשהות את מאיה · מנכ"לית צריך לאשר במסך שלה שקראתם מה נעצר.
+PASS [he/android-small] screens · m4-lead-paused: direction, width, language
+PASS [he/android-small] lead · ticking 'I understand' and confirming pauses her; the page says what that means; resume brings her back
+PASS [he/android-small] lead · a staff member sees no pause on the team lead's page; the server refuses them (403) and our $ cost (403) · pause 403, costs 403
+PASS [he/android-small] run · no server errors (5xx) or page errors during the run
+PASS [he/desktop] costs · the owner is refused our AI cost in dollars by the server (/api/costs, /api/usage: 403) · costs 403, usage 403
+PASS [he/desktop] costs · no owner screen shows a dollar amount (dashboard, plan, payments, agents, settings, outbox, a team-lead page) · 8 screens, no $
+PASS [he/desktop] costs · the platform admin still opens the model-cost report, and reads one business's cost (/api/costs?ws=) · admin report on screen; one business 200
+PASS [he/desktop] screens · m4-plan-quotas: direction, width, language
+PASS [he/desktop] quotas · plan page: every allowance shows used of included, what is left, what happens at the limit, the renewal date · aiReplies 0/150, teamTasks 0/20, media 0/20, recordings 0/5
+PASS [he/desktop] screens · m4-dashboard-new-owner-near: direction, width, language
+PASS [he/desktop] quotas · a new owner's dashboard (numbers hidden until the first steps) still shows the allowances near / at their end, and what happens
+PASS [he/desktop] screens · m4-dashboard-meters: direction, width, language
+PASS [he/desktop] quotas · dashboard, all shown: amber and red, and in words what happens now (without opening the plan)
+PASS [he/desktop] screens · m4-plan-quotas-used: direction, width, language
+PASS [he/desktop] quotas · plan page after the month's use: team tasks used up (red), customer replies amber; plans and prices unchanged · נוצלו 20 מתוך 20 הכלולים במסלול
+PASS [he/desktop] refund · request ₪300, ₪100 paid by hand
+PASS [he/desktop] refund · choosing 'refund' explains, before the click, what a refund is and that the balance does not change · החזר = כסף שכבר שולם וחוזר ללקוח. ההחזר מוריד את מה שנגבה, אבל לא משנה את היתרה: החלק שהוחזר נחשב סגור, לא נדרש שוב ולא נשלחת עליו תזכורת. אפשר להחזיר עד מה ששולם ועוד לא הוחזר. אם הלקוח עדיין צריך לש
+PASS [he/desktop] screens · m4-refund-card: direction, width, language
+PASS [he/desktop] refund · after a ₪50 refund the card says it was returned, why the balance stays ₪200, and what the business keeps · הוחזרו ‏50.00 ‏₪ ללקוח. היתרה לא גדלה בגלל ההחזר: החלק שהוחזר סגור ולא ייגבה שוב.
+PASS [he/desktop] screens · m4-lead-explain: direction, width, language
+PASS [he/desktop] lead · pausing the team lead opens the explanation: what stops, what goes on; the pause button is off until 'I understand'
+PASS [he/desktop] lead · without the confirmation the server refuses too (409), whatever the screen does · כדי להשהות את מאיה · מנכ"לית צריך לאשר במסך שלה שקראתם מה נעצר.
+PASS [he/desktop] screens · m4-lead-paused: direction, width, language
+PASS [he/desktop] lead · ticking 'I understand' and confirming pauses her; the page says what that means; resume brings her back
+PASS [he/desktop] lead · plan page: leaving the team lead out of the active list asks for the same confirmation (cancel keeps her)
+PASS [he/desktop] lead · a staff member sees no pause on the team lead's page; the server refuses them (403) and our $ cost (403) · pause 403, costs 403
+PASS [he/desktop] run · no server errors (5xx) or page errors during the run
+PASS [he/iphone13] costs · the owner is refused our AI cost in dollars by the server (/api/costs, /api/usage: 403) · costs 403, usage 403
+PASS [he/iphone13] costs · no owner screen shows a dollar amount (dashboard, plan, payments, agents, settings, outbox, a team-lead page) · 8 screens, no $
+PASS [he/iphone13] screens · m4-plan-quotas: direction, width, language
+PASS [he/iphone13] quotas · plan page: every allowance shows used of included, what is left, what happens at the limit, the renewal date · aiReplies 0/150, teamTasks 0/20, media 0/20, recordings 0/5
+PASS [he/iphone13] screens · m4-dashboard-new-owner-near: direction, width, language
+PASS [he/iphone13] quotas · a new owner's dashboard (numbers hidden until the first steps) still shows the allowances near / at their end, and what happens
+PASS [he/iphone13] screens · m4-dashboard-meters: direction, width, language
+PASS [he/iphone13] quotas · dashboard, all shown: amber and red, and in words what happens now (without opening the plan)
+PASS [he/iphone13] screens · m4-plan-quotas-used: direction, width, language
+PASS [he/iphone13] quotas · plan page after the month's use: team tasks used up (red), customer replies amber; plans and prices unchanged · נוצלו 20 מתוך 20 הכלולים במסלול
+PASS [he/iphone13] refund · request ₪300, ₪100 paid by hand
+PASS [he/iphone13] refund · choosing 'refund' explains, before the click, what a refund is and that the balance does not change · החזר = כסף שכבר שולם וחוזר ללקוח. ההחזר מוריד את מה שנגבה, אבל לא משנה את היתרה: החלק שהוחזר נחשב סגור, לא נדרש שוב ולא נשלחת עליו תזכורת. אפשר להחזיר עד מה ששולם ועוד לא הוחזר. אם הלקוח עדיין צריך לש
+PASS [he/iphone13] screens · m4-refund-card: direction, width, language
+PASS [he/iphone13] refund · after a ₪50 refund the card says it was returned, why the balance stays ₪200, and what the business keeps · הוחזרו ‏50.00 ‏₪ ללקוח. היתרה לא גדלה בגלל ההחזר: החלק שהוחזר סגור ולא ייגבה שוב.
+PASS [he/iphone13] screens · m4-lead-explain: direction, width, language
+PASS [he/iphone13] lead · pausing the team lead opens the explanation: what stops, what goes on; the pause button is off until 'I understand'
+PASS [he/iphone13] lead · without the confirmation the server refuses too (409), whatever the screen does · כדי להשהות את מאיה · מנכ"לית צריך לאשר במסך שלה שקראתם מה נעצר.
+PASS [he/iphone13] screens · m4-lead-paused: direction, width, language
+PASS [he/iphone13] lead · ticking 'I understand' and confirming pauses her; the page says what that means; resume brings her back
+PASS [he/iphone13] lead · a staff member sees no pause on the team lead's page; the server refuses them (403) and our $ cost (403) · pause 403, costs 403
+PASS [he/iphone13] run · no server errors (5xx) or page errors during the run
+PASS [it/android-small] costs · the owner is refused our AI cost in dollars by the server (/api/costs, /api/usage: 403) · costs 403, usage 403
+PASS [it/android-small] costs · no owner screen shows a dollar amount (dashboard, plan, payments, agents, settings, outbox, a team-lead page) · 8 screens, no $
+PASS [it/android-small] screens · m4-plan-quotas: direction, width, language
+PASS [it/android-small] quotas · plan page: every allowance shows used of included, what is left, what happens at the limit, the renewal date · aiReplies 0/150, teamTasks 0/20, media 0/20, recordings 0/5
+PASS [it/android-small] screens · m4-dashboard-new-owner-near: direction, width, language
+PASS [it/android-small] quotas · a new owner's dashboard (numbers hidden until the first steps) still shows the allowances near / at their end, and what happens
+PASS [it/android-small] screens · m4-dashboard-meters: direction, width, language
+PASS [it/android-small] quotas · dashboard, all shown: amber and red, and in words what happens now (without opening the plan)
+PASS [it/android-small] screens · m4-plan-quotas-used: direction, width, language
+PASS [it/android-small] quotas · plan page after the month's use: team tasks used up (red), customer replies amber; plans and prices unchanged · Utilizzo: 20 su 20 inclusi nel piano
+PASS [it/android-small] refund · request €300, €100 paid by hand
+PASS [it/android-small] refund · choosing 'refund' explains, before the click, what a refund is and that the balance does not change · Rimborso = denaro già pagato che torna al cliente. Il rimborso riduce l'incassato ma non cambia il saldo: la parte rimborsata è chiusa, non viene richiesta di nuovo e non riceve promemoria. Puoi rimbo
+PASS [it/android-small] screens · m4-refund-card: direction, width, language
+PASS [it/android-small] refund · after a €50 refund the card says it was returned, why the balance stays €200, and what the business keeps · Rimborsati 50,00 € al cliente. Il saldo non aumenta per il rimborso: la parte rimborsata è chiusa e non verrà richiesta di nuovo.
+PASS [it/android-small] screens · m4-lead-explain: direction, width, language
+PASS [it/android-small] lead · pausing the team lead opens the explanation: what stops, what goes on; the pause button is off until 'I understand'
+PASS [it/android-small] lead · without the confirmation the server refuses too (409), whatever the screen does · Per mettere in pausa Chiara · Direttrice devi confermare nella sua pagina di aver letto cosa si ferma.
+PASS [it/android-small] screens · m4-lead-paused: direction, width, language
+PASS [it/android-small] lead · ticking 'I understand' and confirming pauses her; the page says what that means; resume brings her back
+PASS [it/android-small] lead · a staff member sees no pause on the team lead's page; the server refuses them (403) and our $ cost (403) · pause 403, costs 403
+PASS [it/android-small] run · no server errors (5xx) or page errors during the run
+PASS [it/desktop] costs · the owner is refused our AI cost in dollars by the server (/api/costs, /api/usage: 403) · costs 403, usage 403
+PASS [it/desktop] costs · no owner screen shows a dollar amount (dashboard, plan, payments, agents, settings, outbox, a team-lead page) · 8 screens, no $
+PASS [it/desktop] costs · the platform admin still opens the model-cost report, and reads one business's cost (/api/costs?ws=) · admin report on screen; one business 200
+PASS [it/desktop] screens · m4-plan-quotas: direction, width, language
+PASS [it/desktop] quotas · plan page: every allowance shows used of included, what is left, what happens at the limit, the renewal date · aiReplies 0/150, teamTasks 0/20, media 0/20, recordings 0/5
+PASS [it/desktop] screens · m4-dashboard-new-owner-near: direction, width, language
+PASS [it/desktop] quotas · a new owner's dashboard (numbers hidden until the first steps) still shows the allowances near / at their end, and what happens
+PASS [it/desktop] screens · m4-dashboard-meters: direction, width, language
+PASS [it/desktop] quotas · dashboard, all shown: amber and red, and in words what happens now (without opening the plan)
+PASS [it/desktop] screens · m4-plan-quotas-used: direction, width, language
+PASS [it/desktop] quotas · plan page after the month's use: team tasks used up (red), customer replies amber; plans and prices unchanged · Utilizzo: 20 su 20 inclusi nel piano
+PASS [it/desktop] refund · request €300, €100 paid by hand
+PASS [it/desktop] refund · choosing 'refund' explains, before the click, what a refund is and that the balance does not change · Rimborso = denaro già pagato che torna al cliente. Il rimborso riduce l'incassato ma non cambia il saldo: la parte rimborsata è chiusa, non viene richiesta di nuovo e non riceve promemoria. Puoi rimbo
+PASS [it/desktop] screens · m4-refund-card: direction, width, language
+PASS [it/desktop] refund · after a €50 refund the card says it was returned, why the balance stays €200, and what the business keeps · Rimborsati 50,00 € al cliente. Il saldo non aumenta per il rimborso: la parte rimborsata è chiusa e non verrà richiesta di nuovo.
+PASS [it/desktop] screens · m4-lead-explain: direction, width, language
+PASS [it/desktop] lead · pausing the team lead opens the explanation: what stops, what goes on; the pause button is off until 'I understand'
+PASS [it/desktop] lead · without the confirmation the server refuses too (409), whatever the screen does · Per mettere in pausa Chiara · Direttrice devi confermare nella sua pagina di aver letto cosa si ferma.
+PASS [it/desktop] screens · m4-lead-paused: direction, width, language
+PASS [it/desktop] lead · ticking 'I understand' and confirming pauses her; the page says what that means; resume brings her back
+PASS [it/desktop] lead · plan page: leaving the team lead out of the active list asks for the same confirmation (cancel keeps her)
+PASS [it/desktop] lead · a staff member sees no pause on the team lead's page; the server refuses them (403) and our $ cost (403) · pause 403, costs 403
+PASS [it/desktop] run · no server errors (5xx) or page errors during the run
+PASS [it/iphone13] costs · the owner is refused our AI cost in dollars by the server (/api/costs, /api/usage: 403) · costs 403, usage 403
+PASS [it/iphone13] costs · no owner screen shows a dollar amount (dashboard, plan, payments, agents, settings, outbox, a team-lead page) · 8 screens, no $
+PASS [it/iphone13] screens · m4-plan-quotas: direction, width, language
+PASS [it/iphone13] quotas · plan page: every allowance shows used of included, what is left, what happens at the limit, the renewal date · aiReplies 0/150, teamTasks 0/20, media 0/20, recordings 0/5
+PASS [it/iphone13] screens · m4-dashboard-new-owner-near: direction, width, language
+PASS [it/iphone13] quotas · a new owner's dashboard (numbers hidden until the first steps) still shows the allowances near / at their end, and what happens
+PASS [it/iphone13] screens · m4-dashboard-meters: direction, width, language
+PASS [it/iphone13] quotas · dashboard, all shown: amber and red, and in words what happens now (without opening the plan)
+PASS [it/iphone13] screens · m4-plan-quotas-used: direction, width, language
+PASS [it/iphone13] quotas · plan page after the month's use: team tasks used up (red), customer replies amber; plans and prices unchanged · Utilizzo: 20 su 20 inclusi nel piano
+PASS [it/iphone13] refund · request €300, €100 paid by hand
+PASS [it/iphone13] refund · choosing 'refund' explains, before the click, what a refund is and that the balance does not change · Rimborso = denaro già pagato che torna al cliente. Il rimborso riduce l'incassato ma non cambia il saldo: la parte rimborsata è chiusa, non viene richiesta di nuovo e non riceve promemoria. Puoi rimbo
+PASS [it/iphone13] screens · m4-refund-card: direction, width, language
+PASS [it/iphone13] refund · after a €50 refund the card says it was returned, why the balance stays €200, and what the business keeps · Rimborsati 50,00 € al cliente. Il saldo non aumenta per il rimborso: la parte rimborsata è chiusa e non verrà richiesta di nuovo.
+PASS [it/iphone13] screens · m4-lead-explain: direction, width, language
+PASS [it/iphone13] lead · pausing the team lead opens the explanation: what stops, what goes on; the pause button is off until 'I understand'
+PASS [it/iphone13] lead · without the confirmation the server refuses too (409), whatever the screen does · Per mettere in pausa Chiara · Direttrice devi confermare nella sua pagina di aver letto cosa si ferma.
+PASS [it/iphone13] screens · m4-lead-paused: direction, width, language
+PASS [it/iphone13] lead · ticking 'I understand' and confirming pauses her; the page says what that means; resume brings her back
+PASS [it/iphone13] lead · a staff member sees no pause on the team lead's page; the server refuses them (403) and our $ cost (403) · pause 403, costs 403
+PASS [it/iphone13] run · no server errors (5xx) or page errors during the run

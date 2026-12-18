@@ -1,0 +1,33 @@
+ ✓ server/regression-authz/matrix.test.ts (250 tests) 950ms
+ ✓ server/security7d13S/tenant.test.ts (9 tests) 1531ms
+   ✓ 7D.13-S tenant isolation > T1 he1's owner can't read or change any of it1's new rows by id (staff, services, rooms, time off, units, stays, bookings, payments) 327ms
+ ✓ server/payments/payments.test.ts (28 tests) 2646ms
+ ✓ server/upgrade7d14T1B/prodUpgrade.test.ts (20 tests) 1096ms
+ ✓ server/i18n.test.ts (13 tests) 718ms
+ ✓ server/plans7d13/agentLimit.test.ts (11 tests) 1395ms
+ ✓ server/plans.test.ts (5 tests) 324ms
+ ✓ server/payments/routes.test.ts (6 tests) 279ms
+ ✓ server/decisions7d14/defaults.test.ts (18 tests) 2308ms
+ ✓ server/payments/import.test.ts (8 tests) 587ms
+ ✓ server/economy7d14/requests.test.ts (3 tests) 2363ms
+   ✓ CACHE_SPLIT off: every agent request is byte-identical to the code before 7D.14 > system, tools and messages hash the same for every agent and channel in both markets 1092ms
+   ✓ CACHE_SPLIT=1: a stable cached prefix, the changing part after it > system is [stable + breakpoint, tail]; the date and the customer's details are only in the tail; the same sentences as before 872ms
+ ✓ server/ui7d16M4/ceoPause.test.ts (7 tests) 339ms
+ ✓ server/ui7d16M4/internalCosts.test.ts (3 tests) 990ms
+   ✓ 7D.16-M4: internal AI cost in dollars is the platform admin's only > no GET route the app's screens call gives the owner or staff a dollar cost 720ms
+ ✓ server/decisions7d14/preview.test.ts (4 tests) 449ms
+ ✓ server/decisions7d14/staff.test.ts (8 tests) 376ms
+ ✓ server/payments/separation.test.ts (4 tests) 314ms
+ ✓ server/payments/afterOutside.test.ts (6 tests) 470ms
+ ✓ server/plans7d13/landingPromises.test.ts (7 tests) 50ms
+ ✓ server/style-it.test.ts (8 tests) 61ms
+ ✓ client/src/pages/paymentsLoading.test.ts (3 tests) 7ms
+ ✓ client/src/components/navItems.test.ts (2 tests) 8ms
+ ✓ server/plans7d13/templateDuplicate.test.ts (6 tests) 482ms
+ ✓ server/ui7d16M4/quota.test.ts (2 tests) 4ms
+ ✓ server/payments/ownerScreenLocale7d13.test.ts (4 tests) 270ms
+ ✓ client/src/lib/apiErrors.test.ts (4 tests) 6ms
+ ✓ client/src/lib/dates.test.ts (4 tests) 17ms
+ ✓ client/src/lib/money.test.ts (2 tests) 19ms
+ Test Files  27 passed (27)
+      Tests  445 passed (445)

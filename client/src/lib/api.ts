@@ -2,7 +2,8 @@ import { fmtDateTime } from "@shared/i18n";
 import { getLocale, t } from "./i18n";
 
 export class ApiError extends Error {
-  constructor(message: string, public status: number, public errors?: string[]) {
+  /** 7D.16-M4: `body` is the server's JSON answer (e.g. a code that asks the screen for a confirmation). */
+  constructor(message: string, public status: number, public errors?: string[], public body?: Record<string, unknown>) {
     super(message);
   }
 }
@@ -31,7 +32,7 @@ export async function api<T = any>(path: string, opts: { method?: string; body?:
     throw new ApiError(failureText(0), 0);
   }
   const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new ApiError(failureText(res.status, typeof data.error === "string" ? data.error : undefined), res.status, data.errors);
+  if (!res.ok) throw new ApiError(failureText(res.status, typeof data.error === "string" ? data.error : undefined), res.status, data.errors, data);
   return data as T;
 }
 

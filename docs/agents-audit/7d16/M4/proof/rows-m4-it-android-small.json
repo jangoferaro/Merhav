@@ -1,0 +1,194 @@
+{
+ "rows": [
+  {
+   "flow": "costs",
+   "check": "the owner is refused our AI cost in dollars by the server (/api/costs, /api/usage: 403)",
+   "market": "it",
+   "device": "android-small",
+   "pass": true,
+   "detail": "costs 403, usage 403",
+   "shot": ""
+  },
+  {
+   "flow": "costs",
+   "check": "no owner screen shows a dollar amount (dashboard, plan, payments, agents, settings, outbox, a team-lead page)",
+   "market": "it",
+   "device": "android-small",
+   "pass": true,
+   "detail": "8 screens, no $",
+   "shot": ""
+  },
+  {
+   "flow": "screens",
+   "check": "m4-plan-quotas: direction, width, language",
+   "market": "it",
+   "device": "android-small",
+   "pass": true,
+   "detail": "",
+   "shot": "it-android-small-m4-plan-quotas.png"
+  },
+  {
+   "flow": "quotas",
+   "check": "plan page: every allowance shows used of included, what is left, what happens at the limit, the renewal date",
+   "market": "it",
+   "device": "android-small",
+   "pass": true,
+   "detail": "aiReplies 0/150, teamTasks 0/20, media 0/20, recordings 0/5",
+   "shot": ""
+  },
+  {
+   "flow": "screens",
+   "check": "m4-dashboard-new-owner-near: direction, width, language",
+   "market": "it",
+   "device": "android-small",
+   "pass": true,
+   "detail": "",
+   "shot": "it-android-small-m4-dashboard-new-owner-near.png"
+  },
+  {
+   "flow": "quotas",
+   "check": "a new owner's dashboard (numbers hidden until the first steps) still shows the allowances near / at their end, and what happens",
+   "market": "it",
+   "device": "android-small",
+   "pass": true,
+   "detail": "",
+   "shot": ""
+  },
+  {
+   "flow": "screens",
+   "check": "m4-dashboard-meters: direction, width, language",
+   "market": "it",
+   "device": "android-small",
+   "pass": true,
+   "detail": "",
+   "shot": "it-android-small-m4-dashboard-meters.png"
+  },
+  {
+   "flow": "quotas",
+   "check": "dashboard, all shown: amber and red, and in words what happens now (without opening the plan)",
+   "market": "it",
+   "device": "android-small",
+   "pass": true,
+   "detail": "",
+   "shot": ""
+  },
+  {
+   "flow": "screens",
+   "check": "m4-plan-quotas-used: direction, width, language",
+   "market": "it",
+   "device": "android-small",
+   "pass": true,
+   "detail": "",
+   "shot": "it-android-small-m4-plan-quotas-used.png"
+  },
+  {
+   "flow": "quotas",
+   "check": "plan page after the month's use: team tasks used up (red), customer replies amber; plans and prices unchanged",
+   "market": "it",
+   "device": "android-small",
+   "pass": true,
+   "detail": "Utilizzo: 20 su 20 inclusi nel piano",
+   "shot": ""
+  },
+  {
+   "flow": "refund",
+   "check": "request €300, €100 paid by hand",
+   "market": "it",
+   "device": "android-small",
+   "pass": true,
+   "detail": "",
+   "shot": ""
+  },
+  {
+   "flow": "refund",
+   "check": "choosing 'refund' explains, before the click, what a refund is and that the balance does not change",
+   "market": "it",
+   "device": "android-small",
+   "pass": true,
+   "detail": "Rimborso = denaro già pagato che torna al cliente. Il rimborso riduce l'incassato ma non cambia il saldo: la parte rimborsata è chiusa, non viene richiesta di nuovo e non riceve promemoria. Puoi rimborsare fino a quanto pagato e non ancora rimborsato. Se il cliente deve ancora pagarla, crea una nuova richiesta di pagamento.",
+   "shot": ""
+  },
+  {
+   "flow": "screens",
+   "check": "m4-refund-card: direction, width, language",
+   "market": "it",
+   "device": "android-small",
+   "pass": true,
+   "detail": "",
+   "shot": "it-android-small-m4-refund-card.png"
+  },
+  {
+   "flow": "refund",
+   "check": "after a €50 refund the card says it was returned, why the balance stays €200, and what the business keeps",
+   "market": "it",
+   "device": "android-small",
+   "pass": true,
+   "detail": "Rimborsati 50,00 € al cliente. Il saldo non aumenta per il rimborso: la parte rimborsata è chiusa e non verrà richiesta di nuovo.",
+   "shot": ""
+  },
+  {
+   "flow": "screens",
+   "check": "m4-lead-explain: direction, width, language",
+   "market": "it",
+   "device": "android-small",
+   "pass": true,
+   "detail": "",
+   "shot": "it-android-small-m4-lead-explain.png"
+  },
+  {
+   "flow": "lead",
+   "check": "pausing the team lead opens the explanation: what stops, what goes on; the pause button is off until 'I understand'",
+   "market": "it",
+   "device": "android-small",
+   "pass": true,
+   "detail": "",
+   "shot": ""
+  },
+  {
+   "flow": "lead",
+   "check": "without the confirmation the server refuses too (409), whatever the screen does",
+   "market": "it",
+   "device": "android-small",
+   "pass": true,
+   "detail": "Per mettere in pausa Chiara · Direttrice devi confermare nella sua pagina di aver letto cosa si ferma.",
+   "shot": ""
+  },
+  {
+   "flow": "screens",
+   "check": "m4-lead-paused: direction, width, language",
+   "market": "it",
+   "device": "android-small",
+   "pass": true,
+   "detail": "",
+   "shot": "it-android-small-m4-lead-paused.png"
+  },
+  {
+   "flow": "lead",
+   "check": "ticking 'I understand' and confirming pauses her; the page says what that means; resume brings her back",
+   "market": "it",
+   "device": "android-small",
+   "pass": true,
+   "detail": "",
+   "shot": ""
+  },
+  {
+   "flow": "lead",
+   "check": "a staff member sees no pause on the team lead's page; the server refuses them (403) and our $ cost (403)",
+   "market": "it",
+   "device": "android-small",
+   "pass": true,
+   "detail": "pause 403, costs 403",
+   "shot": ""
+  },
+  {
+   "flow": "run",
+   "check": "no server errors (5xx) or page errors during the run",
+   "market": "it",
+   "device": "android-small",
+   "pass": true,
+   "detail": "",
+   "shot": ""
+  }
+ ],
+ "errors": []
+}

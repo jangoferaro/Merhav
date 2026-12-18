@@ -10,18 +10,25 @@ type Meter = { key: string; unit: string; used: number; limit: number; left: num
 /**
  * Every monthly allowance in plain words: what is left first, big, then how much was used.
  * Amber from 80%, red when it ran out, and a link to add more right there.
+ * 7D.16-M4 ("בעל העסק יוכל לראות ניצול מכסות בצורה ברורה"): what happens when each one runs out (the plan page
+ * always; elsewhere once it is near the end), and the WhatsApp notes at 80% and at the end.
  */
-export function Meters({ showMore = true }: { showMore?: boolean }) {
+export function Meters({ showMore = true, explain = false, onlyNear = false }: { showMore?: boolean; explain?: boolean; onlyNear?: boolean }) {
   const { t, num, day } = useI18n();
   const [d, setD] = useState<{ meters: Meter[]; renewsAt: number } | null>(null);
   useEffect(() => {
     api<{ meters: Meter[]; renewsAt: number }>("/api/meters").then(setD).catch(() => {});
   }, []);
   if (!d) return null;
-  return (
+  // 7D.16-M4: a new owner's dashboard hides the numbers until the first steps are done; an allowance that is
+  // near its end (80%) or used up is still shown there (onlyNear), in its own card, so it never ends by surprise.
+  const near = (m: Meter) => m.left === 0 || m.used / Math.max(1, m.limit) >= 0.8;
+  const list = onlyNear ? d.meters.filter(near) : d.meters;
+  if (onlyNear && !list.length) return null;
+  const body = (
     <div className="space-y-4">
       <ul className="space-y-4">
-        {d.meters.map((m) => {
+        {list.map((m) => {
           const pct = Math.min(100, Math.round((m.used / Math.max(1, m.limit)) * 100));
           const out = m.left === 0;
           const tone = out ? "red" : pct >= 80 ? "amber" : "ok";
@@ -43,11 +50,24 @@ export function Meters({ showMore = true }: { showMore?: boolean }) {
                   <Link href="/plan" className="text-brand-600 underline">{t("meters.more")}</Link>
                 )}
               </div>
+              {(explain || tone !== "ok") && (
+                <p className={cn("mt-1 text-xs", tone === "red" ? "text-red-700" : "text-slate-500")}>
+                  <span className="font-medium">{t("meters.atLimitLabel")}</span> {t(`meters.atLimit.${m.key}` as MessageKey)}
+                </p>
+              )}
             </li>
           );
         })}
       </ul>
       <p className="text-xs text-slate-500">{t("meters.renews", { date: day(d.renewsAt) })}</p>
+      {explain && <p className="text-xs text-slate-500">{t("meters.alertsNote")}</p>}
+    </div>
+  );
+  if (!onlyNear) return body;
+  return (
+    <div className="mb-6 rounded-2xl border border-amber-300 bg-white p-5" data-testid="meters-near">
+      <h2 className="mb-3 font-semibold">{t("meters.title")}</h2>
+      {body}
     </div>
   );
 }
