@@ -1,0 +1,862 @@
+{
+ "he:ceo:web": {
+  "ids": [
+   "diagnose",
+   "position"
+  ],
+  "added": 349,
+  "system": 11845
+ },
+ "he:cmo:web": {
+  "ids": [
+   "audience",
+   "proof"
+  ],
+  "added": 338,
+  "system": 5040
+ },
+ "he:cmo:routine": {
+  "ids": [
+   "audience",
+   "proof"
+  ],
+  "added": 338,
+  "system": 5106
+ },
+ "he:copywriter:web": {
+  "ids": [
+   "benefit",
+   "proof"
+  ],
+  "added": 339,
+  "system": 3685
+ },
+ "he:copywriter:routine": {
+  "ids": [
+   "benefit",
+   "proof"
+  ],
+  "added": 339,
+  "system": 3751
+ },
+ "he:social:web": {
+  "ids": [
+   "audience",
+   "scene"
+  ],
+  "added": 321,
+  "system": 3658
+ },
+ "he:social:routine": {
+  "ids": [
+   "audience",
+   "scene"
+  ],
+  "added": 321,
+  "system": 3724
+ },
+ "he:creative:web": {
+  "ids": [],
+  "added": 0
+ },
+ "he:creative:routine": {
+  "ids": [],
+  "added": 0
+ },
+ "he:seo:web": {
+  "ids": [
+   "answer",
+   "proof"
+  ],
+  "added": 340,
+  "system": 4023
+ },
+ "he:seo:routine": {
+  "ids": [
+   "answer",
+   "proof"
+  ],
+  "added": 340,
+  "system": 4089
+ },
+ "he:ads:web": {
+  "ids": [
+   "launch",
+   "audience"
+  ],
+  "added": 335,
+  "system": 3676
+ },
+ "he:ads:routine": {
+  "ids": [
+   "launch",
+   "audience"
+  ],
+  "added": 335,
+  "system": 3742
+ },
+ "he:email:web": {
+  "ids": [
+   "reason",
+   "benefit"
+  ],
+  "added": 326,
+  "system": 3883
+ },
+ "he:email:routine": {
+  "ids": [
+   "reason",
+   "benefit"
+  ],
+  "added": 326,
+  "system": 3949
+ },
+ "he:reputation:web": {
+  "ids": [
+   "care",
+   "voice"
+  ],
+  "added": 341,
+  "system": 4225
+ },
+ "he:reputation:routine": {
+  "ids": [
+   "care",
+   "voice"
+  ],
+  "added": 341,
+  "system": 4291
+ },
+ "he:brand:web": {
+  "ids": [
+   "voice",
+   "distinct"
+  ],
+  "added": 341,
+  "system": 3624
+ },
+ "he:brand:routine": {
+  "ids": [
+   "voice",
+   "distinct"
+  ],
+  "added": 341,
+  "system": 3690
+ },
+ "he:designer:web": {
+  "ids": [],
+  "added": 0
+ },
+ "he:designer:routine": {
+  "ids": [],
+  "added": 0
+ },
+ "he:cso:web": {
+  "ids": [
+   "listen",
+   "scope"
+  ],
+  "added": 327,
+  "system": 4342
+ },
+ "he:cso:routine": {
+  "ids": [
+   "listen",
+   "scope"
+  ],
+  "added": 327,
+  "system": 4408
+ },
+ "he:qualifier:web": {
+  "ids": [
+   "fit",
+   "listen"
+  ],
+  "added": 323,
+  "system": 3617
+ },
+ "he:qualifier:routine": {
+  "ids": [
+   "fit",
+   "listen"
+  ],
+  "added": 323,
+  "system": 3683
+ },
+ "he:setter:web": {
+  "ids": [
+   "close",
+   "status"
+  ],
+  "added": 330,
+  "system": 3974
+ },
+ "he:setter:routine": {
+  "ids": [
+   "close",
+   "status"
+  ],
+  "added": 330,
+  "system": 4040
+ },
+ "he:proposals:web": {
+  "ids": [
+   "value",
+   "proof"
+  ],
+  "added": 336,
+  "system": 3598
+ },
+ "he:proposals:routine": {
+  "ids": [
+   "value",
+   "proof"
+  ],
+  "added": 336,
+  "system": 3664
+ },
+ "he:followup:web": {
+  "ids": [],
+  "added": 0
+ },
+ "he:followup:routine": {
+  "ids": [],
+  "added": 0
+ },
+ "he:closer:web": {
+  "ids": [
+   "objection",
+   "listen"
+  ],
+  "added": 310,
+  "system": 3626
+ },
+ "he:closer:routine": {
+  "ids": [
+   "objection",
+   "listen"
+  ],
+  "added": 310,
+  "system": 3692
+ },
+ "he:retention:web": {
+  "ids": [],
+  "added": 0
+ },
+ "he:retention:routine": {
+  "ids": [],
+  "added": 0
+ },
+ "he:cxo:web": {
+  "ids": [
+   "care",
+   "updates"
+  ],
+  "added": 352,
+  "system": 4454
+ },
+ "he:cxo:routine": {
+  "ids": [
+   "care",
+   "updates"
+  ],
+  "added": 352,
+  "system": 4520
+ },
+ "he:frontdesk:whatsapp": {
+  "ids": [],
+  "added": 0
+ },
+ "he:frontdesk:widget": {
+  "ids": [],
+  "added": 0
+ },
+ "he:reminders:web": {
+  "ids": [
+   "status",
+   "answer"
+  ],
+  "added": 325,
+  "system": 3885
+ },
+ "he:reminders:routine": {
+  "ids": [
+   "status",
+   "answer"
+  ],
+  "added": 325,
+  "system": 3951
+ },
+ "he:care:web": {
+  "ids": [
+   "care",
+   "status"
+  ],
+  "added": 339,
+  "system": 3832
+ },
+ "he:care:routine": {
+  "ids": [
+   "care",
+   "status"
+  ],
+  "added": 339,
+  "system": 3898
+ },
+ "he:kb:web": {
+  "ids": [
+   "answer",
+   "boundaries"
+  ],
+  "added": 329,
+  "system": 3899
+ },
+ "he:kb:routine": {
+  "ids": [
+   "answer",
+   "boundaries"
+  ],
+  "added": 329,
+  "system": 3965
+ },
+ "he:coo:web": {
+  "ids": [
+   "diagnose",
+   "status"
+  ],
+  "added": 336,
+  "system": 4823
+ },
+ "he:coo:routine": {
+  "ids": [
+   "diagnose",
+   "status"
+  ],
+  "added": 336,
+  "system": 4889
+ },
+ "he:collections:web": {
+  "ids": [
+   "status",
+   "answer"
+  ],
+  "added": 325,
+  "system": 4545
+ },
+ "he:collections:routine": {
+  "ids": [
+   "status",
+   "answer"
+  ],
+  "added": 325,
+  "system": 4611
+ },
+ "he:analyst:web": {
+  "ids": [
+   "diagnose"
+  ],
+  "added": 238,
+  "system": 3655
+ },
+ "he:analyst:routine": {
+  "ids": [
+   "diagnose"
+  ],
+  "added": 238,
+  "system": 3721
+ },
+ "he:pricing:web": {
+  "ids": [
+   "diagnose",
+   "position"
+  ],
+  "added": 349,
+  "system": 3578
+ },
+ "he:pricing:routine": {
+  "ids": [
+   "diagnose",
+   "position"
+  ],
+  "added": 349,
+  "system": 3644
+ },
+ "he:suppliers:web": {
+  "ids": [],
+  "added": 0
+ },
+ "he:suppliers:routine": {
+  "ids": [],
+  "added": 0
+ },
+ "he:research:web": {
+  "ids": [
+   "diagnose",
+   "proof"
+  ],
+  "added": 351,
+  "system": 3602
+ },
+ "he:research:routine": {
+  "ids": [
+   "diagnose",
+   "proof"
+  ],
+  "added": 351,
+  "system": 3668
+ },
+ "he:hr:web": {
+  "ids": [],
+  "added": 0
+ },
+ "he:hr:routine": {
+  "ids": [],
+  "added": 0
+ },
+ "he:quality:web": {
+  "ids": [
+   "proof",
+   "respect"
+  ],
+  "added": 335,
+  "system": 4066
+ },
+ "he:quality:routine": {
+  "ids": [
+   "proof",
+   "respect"
+  ],
+  "added": 335,
+  "system": 4132
+ },
+ "it:ceo:web": {
+  "ids": [
+   "diagnose",
+   "position"
+  ],
+  "added": 485,
+  "system": 14056
+ },
+ "it:cmo:web": {
+  "ids": [
+   "audience",
+   "proof"
+  ],
+  "added": 479,
+  "system": 6140
+ },
+ "it:cmo:routine": {
+  "ids": [
+   "audience",
+   "proof"
+  ],
+  "added": 479,
+  "system": 6206
+ },
+ "it:copywriter:web": {
+  "ids": [
+   "benefit",
+   "proof"
+  ],
+  "added": 458,
+  "system": 4304
+ },
+ "it:copywriter:routine": {
+  "ids": [
+   "benefit",
+   "proof"
+  ],
+  "added": 458,
+  "system": 4370
+ },
+ "it:social:web": {
+  "ids": [
+   "audience",
+   "scene"
+  ],
+  "added": 432,
+  "system": 4270
+ },
+ "it:social:routine": {
+  "ids": [
+   "audience",
+   "scene"
+  ],
+  "added": 432,
+  "system": 4336
+ },
+ "it:creative:web": {
+  "ids": [],
+  "added": 0
+ },
+ "it:creative:routine": {
+  "ids": [],
+  "added": 0
+ },
+ "it:seo:web": {
+  "ids": [
+   "answer",
+   "proof"
+  ],
+  "added": 433,
+  "system": 4883
+ },
+ "it:seo:routine": {
+  "ids": [
+   "answer",
+   "proof"
+  ],
+  "added": 433,
+  "system": 4949
+ },
+ "it:ads:web": {
+  "ids": [
+   "launch",
+   "audience"
+  ],
+  "added": 480,
+  "system": 4281
+ },
+ "it:ads:routine": {
+  "ids": [
+   "launch",
+   "audience"
+  ],
+  "added": 480,
+  "system": 4347
+ },
+ "it:email:web": {
+  "ids": [
+   "reason",
+   "benefit"
+  ],
+  "added": 419,
+  "system": 4704
+ },
+ "it:email:routine": {
+  "ids": [
+   "reason",
+   "benefit"
+  ],
+  "added": 419,
+  "system": 4770
+ },
+ "it:reputation:web": {
+  "ids": [
+   "care",
+   "voice"
+  ],
+  "added": 458,
+  "system": 5184
+ },
+ "it:reputation:routine": {
+  "ids": [
+   "care",
+   "voice"
+  ],
+  "added": 458,
+  "system": 5250
+ },
+ "it:brand:web": {
+  "ids": [
+   "voice",
+   "distinct"
+  ],
+  "added": 440,
+  "system": 4210
+ },
+ "it:brand:routine": {
+  "ids": [
+   "voice",
+   "distinct"
+  ],
+  "added": 440,
+  "system": 4276
+ },
+ "it:designer:web": {
+  "ids": [],
+  "added": 0
+ },
+ "it:designer:routine": {
+  "ids": [],
+  "added": 0
+ },
+ "it:cso:web": {
+  "ids": [
+   "listen",
+   "scope"
+  ],
+  "added": 430,
+  "system": 5188
+ },
+ "it:cso:routine": {
+  "ids": [
+   "listen",
+   "scope"
+  ],
+  "added": 430,
+  "system": 5254
+ },
+ "it:qualifier:web": {
+  "ids": [
+   "fit",
+   "listen"
+  ],
+  "added": 431,
+  "system": 4244
+ },
+ "it:qualifier:routine": {
+  "ids": [
+   "fit",
+   "listen"
+  ],
+  "added": 431,
+  "system": 4310
+ },
+ "it:setter:web": {
+  "ids": [
+   "close",
+   "status"
+  ],
+  "added": 437,
+  "system": 4757
+ },
+ "it:setter:routine": {
+  "ids": [
+   "close",
+   "status"
+  ],
+  "added": 437,
+  "system": 4823
+ },
+ "it:proposals:web": {
+  "ids": [
+   "value",
+   "proof"
+  ],
+  "added": 468,
+  "system": 4231
+ },
+ "it:proposals:routine": {
+  "ids": [
+   "value",
+   "proof"
+  ],
+  "added": 468,
+  "system": 4297
+ },
+ "it:followup:web": {
+  "ids": [],
+  "added": 0
+ },
+ "it:followup:routine": {
+  "ids": [],
+  "added": 0
+ },
+ "it:closer:web": {
+  "ids": [
+   "objection",
+   "listen"
+  ],
+  "added": 391,
+  "system": 4240
+ },
+ "it:closer:routine": {
+  "ids": [
+   "objection",
+   "listen"
+  ],
+  "added": 391,
+  "system": 4306
+ },
+ "it:retention:web": {
+  "ids": [],
+  "added": 0
+ },
+ "it:retention:routine": {
+  "ids": [],
+  "added": 0
+ },
+ "it:cxo:web": {
+  "ids": [
+   "care",
+   "updates"
+  ],
+  "added": 465,
+  "system": 5424
+ },
+ "it:cxo:routine": {
+  "ids": [
+   "care",
+   "updates"
+  ],
+  "added": 465,
+  "system": 5490
+ },
+ "it:frontdesk:whatsapp": {
+  "ids": [],
+  "added": 0
+ },
+ "it:frontdesk:widget": {
+  "ids": [],
+  "added": 0
+ },
+ "it:reminders:web": {
+  "ids": [
+   "status",
+   "answer"
+  ],
+  "added": 415,
+  "system": 4691
+ },
+ "it:reminders:routine": {
+  "ids": [
+   "status",
+   "answer"
+  ],
+  "added": 415,
+  "system": 4757
+ },
+ "it:care:web": {
+  "ids": [
+   "care",
+   "status"
+  ],
+  "added": 474,
+  "system": 4555
+ },
+ "it:care:routine": {
+  "ids": [
+   "care",
+   "status"
+  ],
+  "added": 474,
+  "system": 4621
+ },
+ "it:kb:web": {
+  "ids": [
+   "answer",
+   "boundaries"
+  ],
+  "added": 414,
+  "system": 4708
+ },
+ "it:kb:routine": {
+  "ids": [
+   "answer",
+   "boundaries"
+  ],
+  "added": 414,
+  "system": 4774
+ },
+ "it:coo:web": {
+  "ids": [
+   "diagnose",
+   "status"
+  ],
+  "added": 476,
+  "system": 5951
+ },
+ "it:coo:routine": {
+  "ids": [
+   "diagnose",
+   "status"
+  ],
+  "added": 476,
+  "system": 6017
+ },
+ "it:collections:web": {
+  "ids": [
+   "status",
+   "answer"
+  ],
+  "added": 415,
+  "system": 5566
+ },
+ "it:collections:routine": {
+  "ids": [
+   "status",
+   "answer"
+  ],
+  "added": 415,
+  "system": 5632
+ },
+ "it:analyst:web": {
+  "ids": [
+   "diagnose"
+  ],
+  "added": 323,
+  "system": 4258
+ },
+ "it:analyst:routine": {
+  "ids": [
+   "diagnose"
+  ],
+  "added": 323,
+  "system": 4324
+ },
+ "it:pricing:web": {
+  "ids": [
+   "diagnose",
+   "position"
+  ],
+  "added": 485,
+  "system": 4209
+ },
+ "it:pricing:routine": {
+  "ids": [
+   "diagnose",
+   "position"
+  ],
+  "added": 485,
+  "system": 4275
+ },
+ "it:suppliers:web": {
+  "ids": [],
+  "added": 0
+ },
+ "it:suppliers:routine": {
+  "ids": [],
+  "added": 0
+ },
+ "it:research:web": {
+  "ids": [
+   "diagnose",
+   "proof"
+  ],
+  "added": 494,
+  "system": 4235
+ },
+ "it:research:routine": {
+  "ids": [
+   "diagnose",
+   "proof"
+  ],
+  "added": 494,
+  "system": 4301
+ },
+ "it:hr:web": {
+  "ids": [],
+  "added": 0
+ },
+ "it:hr:routine": {
+  "ids": [],
+  "added": 0
+ },
+ "it:quality:web": {
+  "ids": [
+   "proof",
+   "respect"
+  ],
+  "added": 470,
+  "system": 4893
+ },
+ "it:quality:routine": {
+  "ids": [
+   "proof",
+   "respect"
+  ],
+  "added": 470,
+  "system": 4959
+ }
+}
