@@ -224,6 +224,21 @@ if (stills && !fs.existsSync(mark)) {
       });
     });
   });
+} else if (/^ab15he-\d+$/.test(order) && !fs.existsSync(mark)) {
+  // 7D.15 blind A/B pilot, Hebrew, 7 cases (approved once by the owner: hard cap $5.00 for every model call, the
+  // judge included). Same model in both arms; only the professional-guidance layer differs. The runner first repeats
+  // the free preflight in a child process without any key and stops unless it passes. transcripts.md is written
+  // before anything else; scores, key and costs stay in sealed/ until the owner has read the transcripts.
+  fs.writeFileSync(mark, new Date().toISOString());
+  const dir = path.join(out, "7d3", "ab15he");
+  fs.mkdirSync(dir, { recursive: true });
+  const keep = ["PATH", "HOME", "NODE_ENV", "ANTHROPIC_API_KEY", "TZ", "LANG"];
+  const env: Record<string, string> = Object.fromEntries(keep.filter((k) => process.env[k]).map((k) => [k, process.env[k]!]));
+  Object.assign(env, { K3_AB_REAL: "yes", DATA_DIR: path.join(dir, "data") });
+  const logFile = path.join(dir, "run.log");
+  const log = fs.openSync(logFile, "a");
+  const child = spawn("./node_modules/.bin/tsx", ["scripts/studio-lab/phase7d15/K3/run.mts", path.join(dir, "run"), "--market=he", "--approved-cap=5"], { stdio: ["ignore", log, log], env });
+  child.on("exit", (c) => fs.appendFileSync(logFile, `\nexit ${c} (${order})\n`));
 } else if ((fresh || resume) && !fs.existsSync(mark)) {
   fs.writeFileSync(mark, new Date().toISOString());
   const log = fs.openSync(path.join(out, "run.log"), "a");
