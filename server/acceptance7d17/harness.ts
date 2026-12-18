@@ -107,7 +107,9 @@ export async function business(market: Market, opts: Options = {}) {
   db().prepare("INSERT INTO workspaces (id, name, locale, plan, created_at, owner_whatsapp) VALUES (?,?,?,?,0,?)").run(m.ws, m.name, market, "business", opts.ownerWhatsapp === false ? "" : m.owner);
   // The owner's number verified with the business's code (as after the owner sent "🔑<code>" once).
   if (opts.ownerWhatsapp !== false) db().prepare("INSERT INTO owner_phone_verified (phone, workspace_id, at) VALUES (?,?,0)").run(m.owner, m.ws);
-  createUserWithMembership(m.ownerEmail, market === "he" ? "ליאת" : "Laura", "tramonto-verde-42", m.ws, "owner");
+  const uid = createUserWithMembership(m.ownerEmail, market === "he" ? "ליאת" : "Laura", "tramonto-verde-42", m.ws, "owner");
+  // The owner confirmed their e-mail (the product refuses customer sends before that).
+  db().prepare("UPDATE users SET email_verified = 1 WHERE id = ?").run(uid);
   const sent: Sent[] = [];
   setFetch((async (u: string, init: { body?: unknown }) => {
     const raw = String(init?.body ?? "");
