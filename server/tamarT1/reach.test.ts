@@ -85,8 +85,11 @@ describe("code facts: what the designer can receive", () => {
 
   it("vision: the reduced path shows Tamar the photo through the concept team's photo function (CONCEPT_PHOTO=0 would blind her too)", async () => {
     const p = src("server/modules/design/pipeline.ts");
-    expect(p).toMatch(/const photo = mediaId \? await photoForTeam\(ws, mediaId\)/);
-    expect(p).toMatch(/const pic = picId \? await photoForTeam\(ws, picId\)/);
+    // T2: the pipeline now asks designerPhoto (server/profession/design/advise.ts), which with TAMAR_GUIDANCE off (or
+    // CONCEPT_PHOTO not 0) returns exactly photoForTeam's answer; only in apply does it ignore CONCEPT_PHOTO=0.
+    expect(p).toMatch(/const photo = mediaId \? await designerPhoto\(ws, mediaId\)/);
+    expect(p).toMatch(/const pic = picId \? await \(o\.tamar \? designerPhoto\(ws, picId\) : photoForTeam\(ws, picId\)\)/);
+    expect(src("server/profession/design/advise.ts")).toMatch(/if \(tamarMode\(ws\) !== "apply" \|\| process\.env\.CONCEPT_PHOTO !== "0"\) return photoForTeam\(ws, mediaId\)/);
     const { photoForTeam, PHOTO_SIDE } = await import("../modules/design/concepts");
     expect(PHOTO_SIDE).toBe(768);
     const was = process.env.CONCEPT_PHOTO;

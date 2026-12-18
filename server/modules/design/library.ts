@@ -185,8 +185,8 @@ export function intake(input: unknown): IntakeResult {
 }
 
 /** The references that best match a query. Pending ones are left out unless asked for. */
-export function recallRefs(query: string, k = 4, opts: { includePending?: boolean } = {}) {
-  const q = queryTokens(query);
+export function recallRefs(query: string, k = 4, opts: { includePending?: boolean; tokens?: Parameters<typeof queryTokens>[1] } = {}) {
+  const q = queryTokens(query, opts.tokens);
   if (!q.size) return [];
   return allRefs()
     .filter((r) => opts.includePending || r.status === "analysed")

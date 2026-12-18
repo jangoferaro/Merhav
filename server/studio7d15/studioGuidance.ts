@@ -144,13 +144,17 @@ export const clearStudioGuidanceTrace = () => void TRACE.splice(0);
 export const estTokens = (chars: number) => Math.ceil(chars / 2.5);
 
 /** The full selection for a stage (for shadow records, tests and the cost measurement). */
-export function selectForStage(ws: string, stage: StudioStage, state: StageState = {}): StudioSelection {
+export function selectForStage(ws: string, stage: StudioStage, state: StageState = {}, opts: { maxRules?: number } = {}): StudioSelection {
   const mode = studioMode(ws, stage, state);
   const route = routeFor(stage, state);
   const none = (reason: string): StudioSelection => ({ stage, mode, route, ids: [], questions: false, version: POLICY_VERSION(), reason, text: "", chars: 0 });
   if (mode === "off") return none("off");
   const locale = workspaceLocale(ws) as string;
-  const maxRules = process.env.PROFESSIONAL_GUIDANCE_MAX_RULES === "1" ? 1 : 2;
+  const envMax = process.env.PROFESSIONAL_GUIDANCE_MAX_RULES === "1" ? 1 : 2;
+  // The design profession's cards share N6's cap with these rules (server/profession/design/select.ts): it may only
+  // lower the number, never raise it; 0 = its cards fill the cap and nothing of Prime Brains is sent.
+  const maxRules = opts.maxRules === 1 ? Math.min(1, envMax) : envMax;
+  if (opts.maxRules === 0) return none("cap_used_by_design_cards");
   // Guards from server state: the stage runs inside an owner-requested ad job (checked by the pipeline before this
   // call); nothing is blocked at this step; the work is the owner's own marketing material, not a message to a
   // customer (publishing or sending it stays behind the owner's approval and its own checks).
@@ -176,9 +180,9 @@ export function selectForStage(ws: string, stage: StudioStage, state: StageState
  * The advice for a stage's prompt: "" when off or shadow (and when nothing fits), so a prompt built as
  * [...parts, studioAdvice(...)].filter(Boolean) is byte-identical to before.
  */
-export function studioAdvice(ws: string, stage: StudioStage, state: StageState = {}): string {
+export function studioAdvice(ws: string, stage: StudioStage, state: StageState = {}, opts: { maxRules?: number } = {}): string {
   if (studioMode(ws, stage, state) === "off") return "";
-  const s = selectForStage(ws, stage, state);
+  const s = selectForStage(ws, stage, state, opts);
   return s.mode === "apply" ? s.text : "";
 }
 
