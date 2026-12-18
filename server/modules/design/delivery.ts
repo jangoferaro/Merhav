@@ -20,6 +20,8 @@ import { db } from "../../db";
 import { FORMAT_SPECS, type DesignFormat } from "./techCheck";
 import { readabilityBlocks } from "./readability";
 import { parseProfile, type Profile } from "../../../shared/profile";
+import { discountsIn } from "../../precedence";
+import { tamarApply } from "../../profession/design/mode";
 
 export const PLATFORMS = {
   instagram_feed: { format: "portrait", aspect: "4:5", note: "Instagram feed: 4:5 portrait shows largest in the feed" },
@@ -76,7 +78,26 @@ export type ContactChannel = {
 const WHATSAPP_WORDS = /whats\s?app|וואטסאפ|ווטסאפ|וואצאפ|ווצאפ|wa\.me/i;
 const PHONE_LIKE = /^\+?[\d\s\-()]{7,20}$/;
 
-export function contactChannels(p: Profile, platform: Platform, more: { about?: string; whatsappFrom?: string } = {}): ContactChannel[] {
+/**
+ * T15 (behind TAMAR_GUIDANCE=apply; off: none of this is read). Two structured fields the job card ignored:
+ *  bookingDetail  the owner's own "how to book" field (bookingInfo) holds exactly one phone-like number: that
+ *                 number, verbatim, is the channel's detail (WhatsApp when the same field names WhatsApp, else a
+ *                 phone), with source details_field. Never from the description, the FAQ or the chat; two numbers
+ *                 in the field are ambiguous and give no detail; a connected number or the phone field wins.
+ *  offers         the offer as the owner wrote it in the business details: a line of other policies, a service's
+ *                 notes or an FAQ answer that names a discount, read by the same code test the offer check
+ *                 (precedence.ts businessDiscounts / techCheck) already uses to accept a discount. Quoted, never
+ *                 rewritten or summarised; the line's field is named.
+ */
+export type FactsMore = { about?: string; whatsappFrom?: string; bookingDetail?: boolean; offers?: boolean };
+const NUMBER_TOKEN = /\+?\d[\d\s\-()]{5,18}\d/g;
+/** The one phone-like number in the owner's booking field, verbatim; null when there is none or more than one. */
+export function bookingNumber(bookingInfo: string): string | null {
+  const found = [...bookingInfo.matchAll(NUMBER_TOKEN)].map((m) => m[0].trim()).filter((t) => PHONE_LIKE.test(t) && (t.match(/\d/g) ?? []).length >= 7 && (t.match(/\d/g) ?? []).length <= 15);
+  return found.length === 1 ? found[0] : null;
+}
+
+export function contactChannels(p: Profile, platform: Platform, more: FactsMore = {}): ContactChannel[] {
   const out: ContactChannel[] = [];
   const phone = p.phone.trim();
   if (phone && PHONE_LIKE.test(phone)) out.push({ channel: "phone", exists: true, source: "details_field", verifiedDetail: phone, canSend: false });
@@ -87,8 +108,11 @@ export function contactChannels(p: Profile, platform: Platform, more: { about?: 
   // WhatsApp: a number connected to this business (its own line) is verified and can send; the owner's words alone
   // say the channel exists, nothing more (the phone field is not assumed to be the WhatsApp number).
   const wa = (more.whatsappFrom ?? "").replace(/^whatsapp:/, "").trim();
+  const booked = more.bookingDetail && !wa ? bookingNumber(p.bookingInfo) : null;
   if (wa) out.push({ channel: "whatsapp", exists: true, source: "connected_integration", verifiedDetail: wa, canSend: true });
+  else if (booked && WHATSAPP_WORDS.test(p.bookingInfo)) out.push({ channel: "whatsapp", exists: true, source: "details_field", verifiedDetail: booked, canSend: false });
   else {
+    if (booked && !out.some((c) => c.channel === "phone")) out.unshift({ channel: "phone", exists: true, source: "details_field", verifiedDetail: booked, canSend: false });
     const said = [more.about ?? "", p.bookingInfo, p.otherPolicies, p.escalation, ...p.faq.map((f) => f.a)].some((t) => WHATSAPP_WORDS.test(t));
     if (said) out.push({ channel: "whatsapp", exists: true, source: "owner_description", verifiedDetail: null, canSend: false });
   }
@@ -115,6 +139,7 @@ export function channelText(c: ContactChannel): string {
     case "facebook":
       return "Facebook messages / comments (the publishing channel)";
     case "whatsapp":
+      if (c.verifiedDetail && c.source === "details_field") return `WhatsApp ${c.verifiedDetail} (as the owner wrote it in the business details, how to book: copy it exactly)`;
       if (c.verifiedDetail) return `WhatsApp ${c.verifiedDetail} (connected: the business receives and answers there)`;
       if (c.source === "publishing_platform") return "a WhatsApp reply to the status (the publishing channel)";
       return "WhatsApp (the owner says in the business details that customers can write there; no WhatsApp contact detail is given: name the channel, write no digits)";
@@ -122,17 +147,30 @@ export function channelText(c: ContactChannel): string {
 }
 
 /** Verified facts and real contact channels, from the business details only. */
-export function businessFacts(p: Profile, platform: Platform, more: { about?: string; whatsappFrom?: string } = {}) {
+export function businessFacts(p: Profile, platform: Platform, more: FactsMore = {}) {
   const facts: string[] = [];
   for (const s of p.services) facts.push(`${s.name}${s.price ? ` — ${s.price}` : ""}${(s as { duration?: string }).duration ? ` (${(s as { duration?: string }).duration})` : ""} [business details: services]`);
   if (p.hours.trim()) facts.push(`hours: ${p.hours.trim()} [business details]`);
   if (p.address.trim()) facts.push(`address: ${p.address.trim()} [business details]`);
+  if (more.offers) facts.push(...offerFacts(p));
   const channels = contactChannels(p, platform, more);
   const contact = channels.map(channelText);
   const commitments: string[] = [];
   if (p.neverPromise.trim()) commitments.push(`never promise: ${p.neverPromise.trim()}`);
   if (p.cancellationPolicy.trim()) commitments.push(`cancellation: ${p.cancellationPolicy.trim().slice(0, 200)}`);
   return { facts, contact, channels, commitments };
+}
+
+/** T15: the offers the owner wrote in the business details (see FactsMore), quoted with their field; at most 3. */
+export function offerFacts(p: Profile): string[] {
+  const fields: [string, string][] = [["other policies", p.otherPolicies], ...p.services.map((s): [string, string] => [`services: ${s.name}`, s.notes]), ...p.faq.map((f): [string, string] => ["FAQ", f.a])];
+  const out: string[] = [];
+  for (const [field, text] of fields)
+    for (const part of (text ?? "").split(/\n|;\s|(?<=\D)\.\s/)) {
+      const t = part.replace(/\s+/g, " ").trim();
+      if (t && discountsIn(t).length && out.length < 3) out.push(`offer: ${t.length > 200 ? `${t.slice(0, 199)}…` : t} [business details: ${field}]`);
+    }
+  return out;
 }
 
 /** The platform from the owner's words, when they name one (else Instagram feed, the common case). */
@@ -162,7 +200,9 @@ export function buildDelivery(ws: string, i: { request: string; platform?: Platf
   const lockedBy: DeliverySpec["lockedBy"] = i.orderFormat ? "order" : ownerFormat || i.format ? "owner" : "platform_default";
   const spec = FORMAT_SPECS[format];
   const language = w.locale === "it" ? "it" : w.locale === "en" ? "en" : "he";
-  const b = businessFacts(parseProfile(w.profile), platform, { about: w.business_description ?? "", whatsappFrom: w.whatsapp_from ?? "" });
+  // T15: the offer and the booking field's number, behind TAMAR_GUIDANCE=apply (off: the call is as it was).
+  const t15 = tamarApply(ws) ? { bookingDetail: true, offers: true } : {};
+  const b = businessFacts(parseProfile(w.profile), platform, { about: w.business_description ?? "", whatsappFrom: w.whatsapp_from ?? "", ...t15 });
   return {
     platform,
     format,
