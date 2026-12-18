@@ -82,6 +82,55 @@ export function requestHasOutsideWords(ws: string, id: string): boolean {
 }
 const API_MARK = " (via API key)";
 
+/**
+ * 7D.17-N1: outside words that belong to known payment requests only (a customer's claim, a request written
+ * through an API key or linked to an outside record). The result is still marked as outside text (it starts
+ * with OUTSIDE_MARK, so any reader that does not know this form treats the whole turn as outside), followed
+ * by the ids it concerns. The guard (agents.ts) then keeps those requests, and every request of the same
+ * customer, out of reach, while the other customers' reminders and links still go (see afterOutside).
+ * Before 7D.17 one claim in list_open_balances blocked every reminder of a weekly routine (7D.16 pilot §2).
+ */
+const REQ_TAG = "requests:";
+const END = "\u2063";
+export const outsideOnRequests = (ids: string[]) => (ids.length ? `${OUTSIDE_MARK}${REQ_TAG}${[...new Set(ids)].join(",")}${END}` : "");
+/** null: not outside. requests undefined: outside text with no known scope (the whole turn). */
+export function readOutsideMark(out: string): { text: string; requests?: string[] } | null {
+  if (!out.startsWith(OUTSIDE_MARK)) return null;
+  const rest = out.slice(OUTSIDE_MARK.length);
+  const end = rest.startsWith(REQ_TAG) ? rest.indexOf(END) : -1;
+  if (end < 0) return { text: rest };
+  const ids = rest.slice(REQ_TAG.length, end).split(",").filter(Boolean);
+  return ids.length ? { text: rest.slice(end + 1), requests: ids } : { text: rest };
+}
+
+/** Who a request is for, as keys: its contact (phone or e-mail) and its name. One customer, one set. */
+function customerKeys(ws: string, r: { customer_name: string; customer_contact: string }) {
+  const c = r.customer_contact.trim();
+  return [`name:${r.customer_name.trim().toLowerCase()}`, ...(c ? [`to:${c.includes("@") ? c.toLowerCase() : normalizePhone(c, workspaceLocale(ws))}`] : [])];
+}
+
+/**
+ * "" when an action on request_id may go on although the outside words of `outside` (request ids) were read
+ * in this turn; otherwise why not. Refused: one of those requests, or any request of the same customer.
+ */
+export function outsideRequestRefusal(ws: string, requestId: string, outside: string[]): string {
+  const NOT = "Not done: text written by people outside the business was read in this request";
+  const r = P.getRequest(ws, requestId);
+  if (!r) return `${NOT}, and request ${requestId} was not found. Act only on requests you read from the ledger.`;
+  if (outside.includes(r.id))
+    return `${NOT} on this very request (the customer's own words, or text written from outside). It waits for the owner: they check it (record the payment, or dismiss the claim) in their own conversation. Tell the owner; the other customers' requests are not affected.`;
+  const mine = new Set(customerKeys(ws, r));
+  const same = outside.map((id) => P.getRequest(ws, id)).find((o) => o && customerKeys(ws, o).some((k) => mine.has(k)));
+  if (same) return `${NOT} on another request of this same customer (${same.id}): nothing is done for this customer in this request. It waits for the owner's check; tell the owner. The other customers' requests are not affected.`;
+  return "";
+}
+
+/**
+ * 7D.17-N1: the acting payment tools that may still run, for OTHER customers' requests, after outside words on
+ * some requests were read in the turn (agents.ts guardAfterOutsideText looks them up). Anything not here waits.
+ */
+export const afterOutside = new WeakMap<ToolImpl, (input: unknown, outside: string[], run: ToolImpl["run"]) => Promise<string>>();
+
 function fail(e: unknown): string {
   if (e instanceof P.PaymentError) return `Not done: ${e.message}`;
   throw e;
@@ -106,7 +155,8 @@ export function paymentTools(
           // A customer's own words ("I paid...") are outside text: marked, so the guard (agents.ts) keeps
           // them from steering an action in this request (7D.13-C2).
           // 7D.13-S: so are words written through an API key or from an outside record (requestHasOutsideWords).
-          const quoted = (ids: string[]) => (ids.some((x) => requestHasOutsideWords(ws, x)) ? OUTSIDE_MARK : "");
+          // 7D.17-N1: marked with the requests the words belong to, so only those (and their customer) wait.
+          const quoted = (ids: string[]) => outsideOnRequests(ids.filter((x) => requestHasOutsideWords(ws, x)));
           if (request_id) {
             try {
               return quoted([request_id]) + C.capabilityLine(ws) + "\n" + describeRequest(ws, request_id);
@@ -131,7 +181,7 @@ export function paymentTools(
           const sum: Record<string, number> = {};
           for (const r of rows) sum[r.currency] = (sum[r.currency] ?? 0) + r.balance;
           return (
-            (rows.some((r) => requestHasOutsideWords(ws, r.id)) ? OUTSIDE_MARK : "") +
+            outsideOnRequests(rows.filter((r) => requestHasOutsideWords(ws, r.id)).map((r) => r.id)) +
             C.capabilityLine(ws) +
             "\n" +
             rows
@@ -220,7 +270,11 @@ export function paymentTools(
     );
     // 7D.17-N10: only when the business's OWN provider is connected, available and allowed to make links.
     const caps = C.capabilitiesOf(ws);
-    if (caps.caps.includes("links")) out.push(paymentLinkTool(ws, caps, who));
+    if (caps.caps.includes("links")) {
+      out.push(paymentLinkTool(ws, caps, who));
+      // 7D.17-N1: a link (made by the business's own connected provider, never invented) for another customer's request.
+      afterOutside.set(out[out.length - 1], async (input, outside, run) => outsideRequestRefusal(ws, (input as { request_id: string }).request_id, outside) || run(input));
+    }
   }
   if (can.message) {
     out.push(
@@ -234,23 +288,37 @@ export function paymentTools(
           properties: { ...idSchema, channel: { type: "string", enum: ["whatsapp", "email"] }, to: { type: "string", description: "default: the contact on the request" }, note: { type: "string", description: "optional short note, no amounts" } },
           required: ["request_id"],
         },
-        run: async ({ request_id, channel, to, note }) => {
-          try {
-            const r = await P.prepareReminder(ws, request_id, { channel, to, note: note?.replace(/\d[\d.,]*\s*(₪|€|ils|eur|nis|שח|ש"ח|euro)/gi, "").trim(), agentId: who.agentId, actor: who.actor });
-            if (r.state === "blocked") return `No reminder: ${r.reason}.`;
-            const v = P.getRequest(ws, request_id)!;
-            const amount = money(ws, r.balance!, v.currency);
-            return r.state === "sent"
-              ? `Reminder for ${amount} sent (handed to the provider; delivery not confirmed).`
-              : r.state === "failed"
-                ? `Reminder for ${amount} NOT sent: ${r.reason}. It is in the outbox as failed (#${r.outbox_id}); tell the owner.`
-                : `Reminder for the current balance ${amount} waits in the outbox (#${r.outbox_id}) for the owner's approval:\n${r.body}`;
-          } catch (e) {
-            return fail(e);
-          }
-        },
+        run: async (i) => remind(i),
       })
     );
+    // 7D.17-N1: after outside words on SOME requests were read (agents.ts), a reminder still goes for another
+    // customer's request, only in the system's own text (no note: new words wait for the owner), to the
+    // contact on the request, and it waits for the owner's approval whatever their rule says.
+    afterOutside.set(out[out.length - 1], async (input, outside) => {
+      const i = input as { request_id: string; channel?: "whatsapp" | "email"; to?: string; note?: string };
+      const no = outsideRequestRefusal(ws, i.request_id, outside);
+      if (no) return no;
+      const r = P.getRequest(ws, i.request_id)!;
+      const key = (c: string) => (c.includes("@") ? c.trim().toLowerCase() : normalizePhone(c, workspaceLocale(ws)));
+      if ((i.note ?? "").trim() || (i.to && key(i.to) !== key(r.customer_contact)))
+        return "Not done: text written by people outside the business was read in this request, so a reminder now goes only in the system's own text to the contact on the request: call send_payment_reminder again without note and without to. Anything else waits for the owner's next message.";
+      return remind({ request_id: i.request_id, channel: i.channel }, true);
+    });
+    async function remind({ request_id, channel, to, note }: { request_id: string; channel?: "whatsapp" | "email"; to?: string; note?: string }, hold = false) {
+      try {
+        const r = await P.prepareReminder(ws, request_id, { channel, to, note: note?.replace(/\d[\d.,]*\s*(₪|€|ils|eur|nis|שח|ש"ח|euro)/gi, "").trim(), agentId: who.agentId, actor: who.actor, hold });
+        if (r.state === "blocked") return `No reminder: ${r.reason}.`;
+        const v = P.getRequest(ws, request_id)!;
+        const amount = money(ws, r.balance!, v.currency);
+        return r.state === "sent"
+          ? `Reminder for ${amount} sent (handed to the provider; delivery not confirmed).`
+          : r.state === "failed"
+            ? `Reminder for ${amount} NOT sent: ${r.reason}. It is in the outbox as failed (#${r.outbox_id}); tell the owner.`
+            : `Reminder for the current balance ${amount} waits in the outbox (#${r.outbox_id}) for the owner's approval:\n${r.body}`;
+      } catch (e) {
+        return fail(e);
+      }
+    }
   }
   if (can.owner) {
     // 7D.13-S: built only for the owner's own conversation, and checked again when it runs (authority.ts):
