@@ -49,7 +49,8 @@ export type StageGates = {
 export const NO_GATES: StageGates = { salesOk: false, options: 0, priced: 0, returning: false };
 export const RETURNING_DAYS = 30;
 
-type Line = { id: string; label: T; rules: string[]; when?: (g: StageGates) => boolean };
+/** `gate` = the text of `when`, hashed in the fingerprint (7D.17: function source differs between tsx and vitest). */
+type Line = { id: string; label: T; rules: string[]; when?: (g: StageGates) => boolean; gate?: string };
 type StageSet = { header: T; lines: Line[]; returning?: T };
 
 const CUSTOMER_HEADER: T = {
@@ -70,9 +71,9 @@ export const STAGE_SETS: Record<string, StageSet> = {
     lines: [
       { id: "interested", label: { he: "מתעניין או שואל שאלה", it: "Si informa o fa una domanda" }, rules: ["answer", "voice"] },
       { id: "disappointed", label: { he: "מאוכזב, מתלונן או בנושא רגיש (גובר על השאר)", it: "Deluso, si lamenta o tema delicato (prevale)" }, rules: ["care", "status"] },
-      { id: "comparing", label: { he: "מתלבט בין אפשרויות או מבקש המלצה", it: "Indeciso tra opzioni o chiede un consiglio" }, rules: ["recommend", "freedom"], when: (g) => g.salesOk && g.options >= 2 },
-      { id: "unsure", label: { he: "מתלבט או לא בטוח מה מתאים לו", it: "Indeciso o non sa cosa gli serve" }, rules: ["listen", "freedom"], when: (g) => g.salesOk && g.options < 2 },
-      { id: "price", label: { he: "שואל מחיר או משווה מחירים", it: "Chiede il prezzo o confronta prezzi" }, rules: ["quote", "answer"], when: (g) => g.salesOk && g.priced >= 1 },
+      { id: "comparing", label: { he: "מתלבט בין אפשרויות או מבקש המלצה", it: "Indeciso tra opzioni o chiede un consiglio" }, rules: ["recommend", "freedom"], when: (g) => g.salesOk && g.options >= 2, gate: "salesOk && options >= 2" },
+      { id: "unsure", label: { he: "מתלבט או לא בטוח מה מתאים לו", it: "Indeciso o non sa cosa gli serve" }, rules: ["listen", "freedom"], when: (g) => g.salesOk && g.options < 2, gate: "salesOk && options < 2" },
+      { id: "price", label: { he: "שואל מחיר או משווה מחירים", it: "Chiede il prezzo o confronta prezzi" }, rules: ["quote", "answer"], when: (g) => g.salesOk && g.priced >= 1, gate: "salesOk && priced >= 1" },
       { id: "ready", label: { he: "מוכן לרכוש או מבקש להזמין", it: "Pronto ad acquistare o chiede di prenotare" }, rules: ["close", "status"] },
     ],
     returning: {
@@ -184,7 +185,7 @@ export function doctrineVersion(situations: Record<string, { rules: string[] }>)
   const body = JSON.stringify({
     source: src ? { id: src.id, version: src.version, preamble: src.preamble, rules: src.rules.map((r) => [r.id, r.status, r.text]) } : null,
     situations: Object.fromEntries(Object.entries(situations).map(([k, v]) => [k, v.rules])),
-    stages: Object.fromEntries(Object.entries(STAGE_SETS).map(([k, v]) => [k, { header: v.header, returning: v.returning ?? null, lines: v.lines.map((l) => [l.id, l.label, l.rules, l.when ? String(l.when) : null]) }])),
+    stages: Object.fromEntries(Object.entries(STAGE_SETS).map(([k, v]) => [k, { header: v.header, returning: v.returning ?? null, lines: v.lines.map((l) => [l.id, l.label, l.rules, l.gate ?? null]) }])),
     selection: SELECTION,
   });
   const sha256 = createHash("sha256").update(body).digest("hex");

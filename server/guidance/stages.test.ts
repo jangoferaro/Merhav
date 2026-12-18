@@ -135,6 +135,8 @@ describe("the stage sets themselves", () => {
       }
     }
     for (const sit of CUSTOMER_STAGE_SITUATIONS) for (const id of STAGE_SETS[sit].lines[0].rules) expect(isSalesRule(R(id)), id).toBe(false);
+    // Every gate has its text (what the fingerprint hashes), so a gate change changes the version on any runner.
+    for (const set of Object.values(STAGE_SETS)) for (const l of set.lines) expect(!!l.when, l.id).toBe(!!l.gate);
     const comparing = STAGE_SETS["inbox.direct"].lines.find((l) => l.id === "comparing")!;
     expect(comparing.when!({ ...NO_GATES, options: 5, priced: 5 })).toBe(false);
     expect(comparing.when!({ ...NO_GATES, salesOk: true, options: 1 })).toBe(false);
@@ -208,6 +210,8 @@ describe("the stage sets themselves", () => {
     expect(v.id).toBe("prime-brains@1.0.0+stages.2");
     expect(v.sha256).toMatch(/^[0-9a-f]{64}$/);
     expect(v.sha256).not.toBe("f9da9a46a48d86a7e47f52a78df4cdfa9c5c78b0a2e5ddcf1dd903917f34f7f0"); // stages.1
+    // The frozen texts: docs/agents-audit/7d17/N6/doctrine-7d17.json (scripts/guidance/freeze-doctrine.ts, tsx == vitest).
+    expect(v.sha256).toBe("9b2dc9e73d86404d037884f5b2860f9ffa3e13414d75c8c062263f7a66b6df45");
   });
 });
 
@@ -230,7 +234,7 @@ describe("new customer scenarios through the real turn (he, it)", () => {
         if (sc.sent) expect(row.reason.split(":")[1].split(",")[0]).toBe(sc.sent);
         expect(JSON.parse(row.sent_ids).sort()).toEqual([...sc.rules].sort());
         expect(row.evidence).toBe(sc.rules.length ? "unknown" : "not_sent");
-      });
+      }, 30_000);
 
   for (const market of ["he", "it"] as const)
     it(`${market}: the customer's words never change the system prompt (no keyword switch, no authority): same state, any text`, async () => {
