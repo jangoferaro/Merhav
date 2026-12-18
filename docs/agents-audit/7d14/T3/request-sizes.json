@@ -1,0 +1,2126 @@
+{
+ "he:ceo:web": {
+  "off": {
+   "tools": 26361,
+   "systemStable": 0,
+   "systemTail": 11845,
+   "system": 11845,
+   "messages": 47,
+   "toolCount": 49
+  },
+  "on": {
+   "tools": 26361,
+   "systemStable": 11488,
+   "systemTail": 356,
+   "system": 11844,
+   "messages": 47,
+   "toolCount": 49
+  }
+ },
+ "he:cmo:web": {
+  "off": {
+   "tools": 5073,
+   "systemStable": 0,
+   "systemTail": 5040,
+   "system": 5040,
+   "messages": 47,
+   "toolCount": 10
+  },
+  "on": {
+   "tools": 5073,
+   "systemStable": 5019,
+   "systemTail": 20,
+   "system": 5039,
+   "messages": 47,
+   "toolCount": 10
+  }
+ },
+ "he:cmo:routine": {
+  "off": {
+   "tools": 5073,
+   "systemStable": 0,
+   "systemTail": 5106,
+   "system": 5106,
+   "messages": 47,
+   "toolCount": 10
+  },
+  "on": {
+   "tools": 5073,
+   "systemStable": 5085,
+   "systemTail": 20,
+   "system": 5105,
+   "messages": 47,
+   "toolCount": 10
+  }
+ },
+ "he:copywriter:web": {
+  "off": {
+   "tools": 885,
+   "systemStable": 0,
+   "systemTail": 3685,
+   "system": 3685,
+   "messages": 47,
+   "toolCount": 2
+  },
+  "on": {
+   "tools": 885,
+   "systemStable": 3664,
+   "systemTail": 20,
+   "system": 3684,
+   "messages": 47,
+   "toolCount": 2
+  }
+ },
+ "he:copywriter:routine": {
+  "off": {
+   "tools": 885,
+   "systemStable": 0,
+   "systemTail": 3751,
+   "system": 3751,
+   "messages": 47,
+   "toolCount": 2
+  },
+  "on": {
+   "tools": 885,
+   "systemStable": 3730,
+   "systemTail": 20,
+   "system": 3750,
+   "messages": 47,
+   "toolCount": 2
+  }
+ },
+ "he:social:web": {
+  "off": {
+   "tools": 889,
+   "systemStable": 0,
+   "systemTail": 3658,
+   "system": 3658,
+   "messages": 47,
+   "toolCount": 2
+  },
+  "on": {
+   "tools": 889,
+   "systemStable": 3637,
+   "systemTail": 20,
+   "system": 3657,
+   "messages": 47,
+   "toolCount": 2
+  }
+ },
+ "he:social:routine": {
+  "off": {
+   "tools": 889,
+   "systemStable": 0,
+   "systemTail": 3724,
+   "system": 3724,
+   "messages": 47,
+   "toolCount": 2
+  },
+  "on": {
+   "tools": 889,
+   "systemStable": 3703,
+   "systemTail": 20,
+   "system": 3723,
+   "messages": 47,
+   "toolCount": 2
+  }
+ },
+ "he:creative:web": {
+  "off": {
+   "tools": 7598,
+   "systemStable": 0,
+   "systemTail": 4144,
+   "system": 4144,
+   "messages": 47,
+   "toolCount": 10
+  },
+  "on": {
+   "tools": 7598,
+   "systemStable": 4123,
+   "systemTail": 20,
+   "system": 4143,
+   "messages": 47,
+   "toolCount": 10
+  }
+ },
+ "he:creative:routine": {
+  "off": {
+   "tools": 7598,
+   "systemStable": 0,
+   "systemTail": 4210,
+   "system": 4210,
+   "messages": 47,
+   "toolCount": 10
+  },
+  "on": {
+   "tools": 7598,
+   "systemStable": 4189,
+   "systemTail": 20,
+   "system": 4209,
+   "messages": 47,
+   "toolCount": 10
+  }
+ },
+ "he:seo:web": {
+  "off": {
+   "tools": 815,
+   "systemStable": 0,
+   "systemTail": 4023,
+   "system": 4023,
+   "messages": 47,
+   "toolCount": 3
+  },
+  "on": {
+   "tools": 815,
+   "systemStable": 4002,
+   "systemTail": 20,
+   "system": 4022,
+   "messages": 47,
+   "toolCount": 3
+  }
+ },
+ "he:seo:routine": {
+  "off": {
+   "tools": 815,
+   "systemStable": 0,
+   "systemTail": 4089,
+   "system": 4089,
+   "messages": 47,
+   "toolCount": 3
+  },
+  "on": {
+   "tools": 815,
+   "systemStable": 4068,
+   "systemTail": 20,
+   "system": 4088,
+   "messages": 47,
+   "toolCount": 3
+  }
+ },
+ "he:ads:web": {
+  "off": {
+   "tools": 409,
+   "systemStable": 0,
+   "systemTail": 3676,
+   "system": 3676,
+   "messages": 47,
+   "toolCount": 2
+  },
+  "on": {
+   "tools": 409,
+   "systemStable": 3655,
+   "systemTail": 20,
+   "system": 3675,
+   "messages": 47,
+   "toolCount": 2
+  }
+ },
+ "he:ads:routine": {
+  "off": {
+   "tools": 409,
+   "systemStable": 0,
+   "systemTail": 3742,
+   "system": 3742,
+   "messages": 47,
+   "toolCount": 2
+  },
+  "on": {
+   "tools": 409,
+   "systemStable": 3721,
+   "systemTail": 20,
+   "system": 3741,
+   "messages": 47,
+   "toolCount": 2
+  }
+ },
+ "he:email:web": {
+  "off": {
+   "tools": 6526,
+   "systemStable": 0,
+   "systemTail": 3883,
+   "system": 3883,
+   "messages": 47,
+   "toolCount": 11
+  },
+  "on": {
+   "tools": 6526,
+   "systemStable": 3862,
+   "systemTail": 20,
+   "system": 3882,
+   "messages": 47,
+   "toolCount": 11
+  }
+ },
+ "he:email:routine": {
+  "off": {
+   "tools": 6526,
+   "systemStable": 0,
+   "systemTail": 3949,
+   "system": 3949,
+   "messages": 47,
+   "toolCount": 11
+  },
+  "on": {
+   "tools": 6526,
+   "systemStable": 3928,
+   "systemTail": 20,
+   "system": 3948,
+   "messages": 47,
+   "toolCount": 11
+  }
+ },
+ "he:reputation:web": {
+  "off": {
+   "tools": 6526,
+   "systemStable": 0,
+   "systemTail": 4225,
+   "system": 4225,
+   "messages": 47,
+   "toolCount": 11
+  },
+  "on": {
+   "tools": 6526,
+   "systemStable": 4204,
+   "systemTail": 20,
+   "system": 4224,
+   "messages": 47,
+   "toolCount": 11
+  }
+ },
+ "he:reputation:routine": {
+  "off": {
+   "tools": 6526,
+   "systemStable": 0,
+   "systemTail": 4291,
+   "system": 4291,
+   "messages": 47,
+   "toolCount": 11
+  },
+  "on": {
+   "tools": 6526,
+   "systemStable": 4270,
+   "systemTail": 20,
+   "system": 4290,
+   "messages": 47,
+   "toolCount": 11
+  }
+ },
+ "he:brand:web": {
+  "off": {
+   "tools": 882,
+   "systemStable": 0,
+   "systemTail": 3624,
+   "system": 3624,
+   "messages": 47,
+   "toolCount": 2
+  },
+  "on": {
+   "tools": 882,
+   "systemStable": 3603,
+   "systemTail": 20,
+   "system": 3623,
+   "messages": 47,
+   "toolCount": 2
+  }
+ },
+ "he:brand:routine": {
+  "off": {
+   "tools": 882,
+   "systemStable": 0,
+   "systemTail": 3690,
+   "system": 3690,
+   "messages": 47,
+   "toolCount": 2
+  },
+  "on": {
+   "tools": 882,
+   "systemStable": 3669,
+   "systemTail": 20,
+   "system": 3689,
+   "messages": 47,
+   "toolCount": 2
+  }
+ },
+ "he:cso:web": {
+  "off": {
+   "tools": 4996,
+   "systemStable": 0,
+   "systemTail": 4342,
+   "system": 4342,
+   "messages": 47,
+   "toolCount": 10
+  },
+  "on": {
+   "tools": 4996,
+   "systemStable": 4321,
+   "systemTail": 20,
+   "system": 4341,
+   "messages": 47,
+   "toolCount": 10
+  }
+ },
+ "he:cso:routine": {
+  "off": {
+   "tools": 4996,
+   "systemStable": 0,
+   "systemTail": 4408,
+   "system": 4408,
+   "messages": 47,
+   "toolCount": 10
+  },
+  "on": {
+   "tools": 4996,
+   "systemStable": 4387,
+   "systemTail": 20,
+   "system": 4407,
+   "messages": 47,
+   "toolCount": 10
+  }
+ },
+ "he:qualifier:web": {
+  "off": {
+   "tools": 7390,
+   "systemStable": 0,
+   "systemTail": 3617,
+   "system": 3617,
+   "messages": 47,
+   "toolCount": 14
+  },
+  "on": {
+   "tools": 7390,
+   "systemStable": 3596,
+   "systemTail": 20,
+   "system": 3616,
+   "messages": 47,
+   "toolCount": 14
+  }
+ },
+ "he:qualifier:routine": {
+  "off": {
+   "tools": 7390,
+   "systemStable": 0,
+   "systemTail": 3683,
+   "system": 3683,
+   "messages": 47,
+   "toolCount": 14
+  },
+  "on": {
+   "tools": 7390,
+   "systemStable": 3662,
+   "systemTail": 20,
+   "system": 3682,
+   "messages": 47,
+   "toolCount": 14
+  }
+ },
+ "he:setter:web": {
+  "off": {
+   "tools": 7895,
+   "systemStable": 0,
+   "systemTail": 3974,
+   "system": 3974,
+   "messages": 47,
+   "toolCount": 15
+  },
+  "on": {
+   "tools": 7895,
+   "systemStable": 3953,
+   "systemTail": 20,
+   "system": 3973,
+   "messages": 47,
+   "toolCount": 15
+  }
+ },
+ "he:setter:routine": {
+  "off": {
+   "tools": 7895,
+   "systemStable": 0,
+   "systemTail": 4040,
+   "system": 4040,
+   "messages": 47,
+   "toolCount": 15
+  },
+  "on": {
+   "tools": 7895,
+   "systemStable": 4019,
+   "systemTail": 20,
+   "system": 4039,
+   "messages": 47,
+   "toolCount": 15
+  }
+ },
+ "he:proposals:web": {
+  "off": {
+   "tools": 4539,
+   "systemStable": 0,
+   "systemTail": 3598,
+   "system": 3598,
+   "messages": 47,
+   "toolCount": 9
+  },
+  "on": {
+   "tools": 4539,
+   "systemStable": 3577,
+   "systemTail": 20,
+   "system": 3597,
+   "messages": 47,
+   "toolCount": 9
+  }
+ },
+ "he:proposals:routine": {
+  "off": {
+   "tools": 4539,
+   "systemStable": 0,
+   "systemTail": 3664,
+   "system": 3664,
+   "messages": 47,
+   "toolCount": 9
+  },
+  "on": {
+   "tools": 4539,
+   "systemStable": 3643,
+   "systemTail": 20,
+   "system": 3663,
+   "messages": 47,
+   "toolCount": 9
+  }
+ },
+ "he:followup:web": {
+  "off": {
+   "tools": 9033,
+   "systemStable": 0,
+   "systemTail": 3659,
+   "system": 3659,
+   "messages": 47,
+   "toolCount": 15
+  },
+  "on": {
+   "tools": 9033,
+   "systemStable": 3638,
+   "systemTail": 20,
+   "system": 3658,
+   "messages": 47,
+   "toolCount": 15
+  }
+ },
+ "he:followup:routine": {
+  "off": {
+   "tools": 9033,
+   "systemStable": 0,
+   "systemTail": 3725,
+   "system": 3725,
+   "messages": 47,
+   "toolCount": 15
+  },
+  "on": {
+   "tools": 9033,
+   "systemStable": 3704,
+   "systemTail": 20,
+   "system": 3724,
+   "messages": 47,
+   "toolCount": 15
+  }
+ },
+ "he:closer:web": {
+  "off": {
+   "tools": 345,
+   "systemStable": 0,
+   "systemTail": 3626,
+   "system": 3626,
+   "messages": 47,
+   "toolCount": 1
+  },
+  "on": {
+   "tools": 345,
+   "systemStable": 3605,
+   "systemTail": 20,
+   "system": 3625,
+   "messages": 47,
+   "toolCount": 1
+  }
+ },
+ "he:closer:routine": {
+  "off": {
+   "tools": 345,
+   "systemStable": 0,
+   "systemTail": 3692,
+   "system": 3692,
+   "messages": 47,
+   "toolCount": 1
+  },
+  "on": {
+   "tools": 345,
+   "systemStable": 3671,
+   "systemTail": 20,
+   "system": 3691,
+   "messages": 47,
+   "toolCount": 1
+  }
+ },
+ "he:retention:web": {
+  "off": {
+   "tools": 6526,
+   "systemStable": 0,
+   "systemTail": 3853,
+   "system": 3853,
+   "messages": 47,
+   "toolCount": 11
+  },
+  "on": {
+   "tools": 6526,
+   "systemStable": 3832,
+   "systemTail": 20,
+   "system": 3852,
+   "messages": 47,
+   "toolCount": 11
+  }
+ },
+ "he:retention:routine": {
+  "off": {
+   "tools": 6526,
+   "systemStable": 0,
+   "systemTail": 3919,
+   "system": 3919,
+   "messages": 47,
+   "toolCount": 11
+  },
+  "on": {
+   "tools": 6526,
+   "systemStable": 3898,
+   "systemTail": 20,
+   "system": 3918,
+   "messages": 47,
+   "toolCount": 11
+  }
+ },
+ "he:cxo:web": {
+  "off": {
+   "tools": 4950,
+   "systemStable": 0,
+   "systemTail": 4454,
+   "system": 4454,
+   "messages": 47,
+   "toolCount": 10
+  },
+  "on": {
+   "tools": 4950,
+   "systemStable": 4433,
+   "systemTail": 20,
+   "system": 4453,
+   "messages": 47,
+   "toolCount": 10
+  }
+ },
+ "he:cxo:routine": {
+  "off": {
+   "tools": 4950,
+   "systemStable": 0,
+   "systemTail": 4520,
+   "system": 4520,
+   "messages": 47,
+   "toolCount": 10
+  },
+  "on": {
+   "tools": 4950,
+   "systemStable": 4499,
+   "systemTail": 20,
+   "system": 4519,
+   "messages": 47,
+   "toolCount": 10
+  }
+ },
+ "he:frontdesk:whatsapp": {
+  "off": {
+   "tools": 5865,
+   "systemStable": 0,
+   "systemTail": 5919,
+   "system": 5919,
+   "messages": 47,
+   "toolCount": 12
+  },
+  "on": {
+   "tools": 5865,
+   "systemStable": 5898,
+   "systemTail": 20,
+   "system": 5918,
+   "messages": 47,
+   "toolCount": 12
+  }
+ },
+ "he:frontdesk:widget": {
+  "off": {
+   "tools": 5865,
+   "systemStable": 0,
+   "systemTail": 5875,
+   "system": 5875,
+   "messages": 47,
+   "toolCount": 12
+  },
+  "on": {
+   "tools": 5865,
+   "systemStable": 5854,
+   "systemTail": 20,
+   "system": 5874,
+   "messages": 47,
+   "toolCount": 12
+  }
+ },
+ "he:reminders:web": {
+  "off": {
+   "tools": 9882,
+   "systemStable": 0,
+   "systemTail": 3885,
+   "system": 3885,
+   "messages": 47,
+   "toolCount": 17
+  },
+  "on": {
+   "tools": 9882,
+   "systemStable": 3864,
+   "systemTail": 20,
+   "system": 3884,
+   "messages": 47,
+   "toolCount": 17
+  }
+ },
+ "he:reminders:routine": {
+  "off": {
+   "tools": 9882,
+   "systemStable": 0,
+   "systemTail": 3951,
+   "system": 3951,
+   "messages": 47,
+   "toolCount": 17
+  },
+  "on": {
+   "tools": 9882,
+   "systemStable": 3930,
+   "systemTail": 20,
+   "system": 3950,
+   "messages": 47,
+   "toolCount": 17
+  }
+ },
+ "he:care:web": {
+  "off": {
+   "tools": 6526,
+   "systemStable": 0,
+   "systemTail": 3832,
+   "system": 3832,
+   "messages": 47,
+   "toolCount": 11
+  },
+  "on": {
+   "tools": 6526,
+   "systemStable": 3811,
+   "systemTail": 20,
+   "system": 3831,
+   "messages": 47,
+   "toolCount": 11
+  }
+ },
+ "he:care:routine": {
+  "off": {
+   "tools": 6526,
+   "systemStable": 0,
+   "systemTail": 3898,
+   "system": 3898,
+   "messages": 47,
+   "toolCount": 11
+  },
+  "on": {
+   "tools": 6526,
+   "systemStable": 3877,
+   "systemTail": 20,
+   "system": 3897,
+   "messages": 47,
+   "toolCount": 11
+  }
+ },
+ "he:kb:web": {
+  "off": {
+   "tools": 4539,
+   "systemStable": 0,
+   "systemTail": 3899,
+   "system": 3899,
+   "messages": 47,
+   "toolCount": 9
+  },
+  "on": {
+   "tools": 4539,
+   "systemStable": 3878,
+   "systemTail": 20,
+   "system": 3898,
+   "messages": 47,
+   "toolCount": 9
+  }
+ },
+ "he:kb:routine": {
+  "off": {
+   "tools": 4539,
+   "systemStable": 0,
+   "systemTail": 3965,
+   "system": 3965,
+   "messages": 47,
+   "toolCount": 9
+  },
+  "on": {
+   "tools": 4539,
+   "systemStable": 3944,
+   "systemTail": 20,
+   "system": 3964,
+   "messages": 47,
+   "toolCount": 9
+  }
+ },
+ "he:coo:web": {
+  "off": {
+   "tools": 4996,
+   "systemStable": 0,
+   "systemTail": 4823,
+   "system": 4823,
+   "messages": 47,
+   "toolCount": 10
+  },
+  "on": {
+   "tools": 4996,
+   "systemStable": 4802,
+   "systemTail": 20,
+   "system": 4822,
+   "messages": 47,
+   "toolCount": 10
+  }
+ },
+ "he:coo:routine": {
+  "off": {
+   "tools": 4996,
+   "systemStable": 0,
+   "systemTail": 4889,
+   "system": 4889,
+   "messages": 47,
+   "toolCount": 10
+  },
+  "on": {
+   "tools": 4996,
+   "systemStable": 4868,
+   "systemTail": 20,
+   "system": 4888,
+   "messages": 47,
+   "toolCount": 10
+  }
+ },
+ "he:collections:web": {
+  "off": {
+   "tools": 9377,
+   "systemStable": 0,
+   "systemTail": 4545,
+   "system": 4545,
+   "messages": 47,
+   "toolCount": 16
+  },
+  "on": {
+   "tools": 9377,
+   "systemStable": 4524,
+   "systemTail": 20,
+   "system": 4544,
+   "messages": 47,
+   "toolCount": 16
+  }
+ },
+ "he:collections:routine": {
+  "off": {
+   "tools": 9377,
+   "systemStable": 0,
+   "systemTail": 4611,
+   "system": 4611,
+   "messages": 47,
+   "toolCount": 16
+  },
+  "on": {
+   "tools": 9377,
+   "systemStable": 4590,
+   "systemTail": 20,
+   "system": 4610,
+   "messages": 47,
+   "toolCount": 16
+  }
+ },
+ "he:analyst:web": {
+  "off": {
+   "tools": 4195,
+   "systemStable": 0,
+   "systemTail": 3655,
+   "system": 3655,
+   "messages": 47,
+   "toolCount": 8
+  },
+  "on": {
+   "tools": 4195,
+   "systemStable": 3634,
+   "systemTail": 20,
+   "system": 3654,
+   "messages": 47,
+   "toolCount": 8
+  }
+ },
+ "he:analyst:routine": {
+  "off": {
+   "tools": 4195,
+   "systemStable": 0,
+   "systemTail": 3721,
+   "system": 3721,
+   "messages": 47,
+   "toolCount": 8
+  },
+  "on": {
+   "tools": 4195,
+   "systemStable": 3700,
+   "systemTail": 20,
+   "system": 3720,
+   "messages": 47,
+   "toolCount": 8
+  }
+ },
+ "he:pricing:web": {
+  "off": {
+   "tools": 4603,
+   "systemStable": 0,
+   "systemTail": 3578,
+   "system": 3578,
+   "messages": 47,
+   "toolCount": 10
+  },
+  "on": {
+   "tools": 4603,
+   "systemStable": 3557,
+   "systemTail": 20,
+   "system": 3577,
+   "messages": 47,
+   "toolCount": 10
+  }
+ },
+ "he:pricing:routine": {
+  "off": {
+   "tools": 4603,
+   "systemStable": 0,
+   "systemTail": 3644,
+   "system": 3644,
+   "messages": 47,
+   "toolCount": 10
+  },
+  "on": {
+   "tools": 4603,
+   "systemStable": 3623,
+   "systemTail": 20,
+   "system": 3643,
+   "messages": 47,
+   "toolCount": 10
+  }
+ },
+ "he:suppliers:web": {
+  "off": {
+   "tools": 7046,
+   "systemStable": 0,
+   "systemTail": 3581,
+   "system": 3581,
+   "messages": 47,
+   "toolCount": 13
+  },
+  "on": {
+   "tools": 7046,
+   "systemStable": 3560,
+   "systemTail": 20,
+   "system": 3580,
+   "messages": 47,
+   "toolCount": 13
+  }
+ },
+ "he:suppliers:routine": {
+  "off": {
+   "tools": 7046,
+   "systemStable": 0,
+   "systemTail": 3647,
+   "system": 3647,
+   "messages": 47,
+   "toolCount": 13
+  },
+  "on": {
+   "tools": 7046,
+   "systemStable": 3626,
+   "systemTail": 20,
+   "system": 3646,
+   "messages": 47,
+   "toolCount": 13
+  }
+ },
+ "he:research:web": {
+  "off": {
+   "tools": 409,
+   "systemStable": 0,
+   "systemTail": 3602,
+   "system": 3602,
+   "messages": 47,
+   "toolCount": 2
+  },
+  "on": {
+   "tools": 409,
+   "systemStable": 3581,
+   "systemTail": 20,
+   "system": 3601,
+   "messages": 47,
+   "toolCount": 2
+  }
+ },
+ "he:research:routine": {
+  "off": {
+   "tools": 409,
+   "systemStable": 0,
+   "systemTail": 3668,
+   "system": 3668,
+   "messages": 47,
+   "toolCount": 2
+  },
+  "on": {
+   "tools": 409,
+   "systemStable": 3647,
+   "systemTail": 20,
+   "system": 3667,
+   "messages": 47,
+   "toolCount": 2
+  }
+ },
+ "he:hr:web": {
+  "off": {
+   "tools": 345,
+   "systemStable": 0,
+   "systemTail": 3561,
+   "system": 3561,
+   "messages": 47,
+   "toolCount": 1
+  },
+  "on": {
+   "tools": 345,
+   "systemStable": 3540,
+   "systemTail": 20,
+   "system": 3560,
+   "messages": 47,
+   "toolCount": 1
+  }
+ },
+ "he:hr:routine": {
+  "off": {
+   "tools": 345,
+   "systemStable": 0,
+   "systemTail": 3627,
+   "system": 3627,
+   "messages": 47,
+   "toolCount": 1
+  },
+  "on": {
+   "tools": 345,
+   "systemStable": 3606,
+   "systemTail": 20,
+   "system": 3626,
+   "messages": 47,
+   "toolCount": 1
+  }
+ },
+ "he:quality:web": {
+  "off": {
+   "tools": 4539,
+   "systemStable": 0,
+   "systemTail": 4066,
+   "system": 4066,
+   "messages": 47,
+   "toolCount": 9
+  },
+  "on": {
+   "tools": 4539,
+   "systemStable": 4045,
+   "systemTail": 20,
+   "system": 4065,
+   "messages": 47,
+   "toolCount": 9
+  }
+ },
+ "he:quality:routine": {
+  "off": {
+   "tools": 4539,
+   "systemStable": 0,
+   "systemTail": 4132,
+   "system": 4132,
+   "messages": 47,
+   "toolCount": 9
+  },
+  "on": {
+   "tools": 4539,
+   "systemStable": 4111,
+   "systemTail": 20,
+   "system": 4131,
+   "messages": 47,
+   "toolCount": 9
+  }
+ },
+ "it:ceo:web": {
+  "off": {
+   "tools": 26440,
+   "systemStable": 0,
+   "systemTail": 14056,
+   "system": 14056,
+   "messages": 47,
+   "toolCount": 49
+  },
+  "on": {
+   "tools": 26440,
+   "systemStable": 13699,
+   "systemTail": 356,
+   "system": 14055,
+   "messages": 47,
+   "toolCount": 49
+  }
+ },
+ "it:cmo:web": {
+  "off": {
+   "tools": 5133,
+   "systemStable": 0,
+   "systemTail": 6140,
+   "system": 6140,
+   "messages": 47,
+   "toolCount": 10
+  },
+  "on": {
+   "tools": 5133,
+   "systemStable": 6119,
+   "systemTail": 20,
+   "system": 6139,
+   "messages": 47,
+   "toolCount": 10
+  }
+ },
+ "it:cmo:routine": {
+  "off": {
+   "tools": 5133,
+   "systemStable": 0,
+   "systemTail": 6206,
+   "system": 6206,
+   "messages": 47,
+   "toolCount": 10
+  },
+  "on": {
+   "tools": 5133,
+   "systemStable": 6185,
+   "systemTail": 20,
+   "system": 6205,
+   "messages": 47,
+   "toolCount": 10
+  }
+ },
+ "it:copywriter:web": {
+  "off": {
+   "tools": 909,
+   "systemStable": 0,
+   "systemTail": 4304,
+   "system": 4304,
+   "messages": 47,
+   "toolCount": 2
+  },
+  "on": {
+   "tools": 909,
+   "systemStable": 4283,
+   "systemTail": 20,
+   "system": 4303,
+   "messages": 47,
+   "toolCount": 2
+  }
+ },
+ "it:copywriter:routine": {
+  "off": {
+   "tools": 909,
+   "systemStable": 0,
+   "systemTail": 4370,
+   "system": 4370,
+   "messages": 47,
+   "toolCount": 2
+  },
+  "on": {
+   "tools": 909,
+   "systemStable": 4349,
+   "systemTail": 20,
+   "system": 4369,
+   "messages": 47,
+   "toolCount": 2
+  }
+ },
+ "it:social:web": {
+  "off": {
+   "tools": 907,
+   "systemStable": 0,
+   "systemTail": 4270,
+   "system": 4270,
+   "messages": 47,
+   "toolCount": 2
+  },
+  "on": {
+   "tools": 907,
+   "systemStable": 4249,
+   "systemTail": 20,
+   "system": 4269,
+   "messages": 47,
+   "toolCount": 2
+  }
+ },
+ "it:social:routine": {
+  "off": {
+   "tools": 907,
+   "systemStable": 0,
+   "systemTail": 4336,
+   "system": 4336,
+   "messages": 47,
+   "toolCount": 2
+  },
+  "on": {
+   "tools": 907,
+   "systemStable": 4315,
+   "systemTail": 20,
+   "system": 4335,
+   "messages": 47,
+   "toolCount": 2
+  }
+ },
+ "it:creative:web": {
+  "off": {
+   "tools": 7624,
+   "systemStable": 0,
+   "systemTail": 4931,
+   "system": 4931,
+   "messages": 47,
+   "toolCount": 10
+  },
+  "on": {
+   "tools": 7624,
+   "systemStable": 4910,
+   "systemTail": 20,
+   "system": 4930,
+   "messages": 47,
+   "toolCount": 10
+  }
+ },
+ "it:creative:routine": {
+  "off": {
+   "tools": 7624,
+   "systemStable": 0,
+   "systemTail": 4997,
+   "system": 4997,
+   "messages": 47,
+   "toolCount": 10
+  },
+  "on": {
+   "tools": 7624,
+   "systemStable": 4976,
+   "systemTail": 20,
+   "system": 4996,
+   "messages": 47,
+   "toolCount": 10
+  }
+ },
+ "it:seo:web": {
+  "off": {
+   "tools": 815,
+   "systemStable": 0,
+   "systemTail": 4883,
+   "system": 4883,
+   "messages": 47,
+   "toolCount": 3
+  },
+  "on": {
+   "tools": 815,
+   "systemStable": 4862,
+   "systemTail": 20,
+   "system": 4882,
+   "messages": 47,
+   "toolCount": 3
+  }
+ },
+ "it:seo:routine": {
+  "off": {
+   "tools": 815,
+   "systemStable": 0,
+   "systemTail": 4949,
+   "system": 4949,
+   "messages": 47,
+   "toolCount": 3
+  },
+  "on": {
+   "tools": 815,
+   "systemStable": 4928,
+   "systemTail": 20,
+   "system": 4948,
+   "messages": 47,
+   "toolCount": 3
+  }
+ },
+ "it:ads:web": {
+  "off": {
+   "tools": 409,
+   "systemStable": 0,
+   "systemTail": 4281,
+   "system": 4281,
+   "messages": 47,
+   "toolCount": 2
+  },
+  "on": {
+   "tools": 409,
+   "systemStable": 4260,
+   "systemTail": 20,
+   "system": 4280,
+   "messages": 47,
+   "toolCount": 2
+  }
+ },
+ "it:ads:routine": {
+  "off": {
+   "tools": 409,
+   "systemStable": 0,
+   "systemTail": 4347,
+   "system": 4347,
+   "messages": 47,
+   "toolCount": 2
+  },
+  "on": {
+   "tools": 409,
+   "systemStable": 4326,
+   "systemTail": 20,
+   "system": 4346,
+   "messages": 47,
+   "toolCount": 2
+  }
+ },
+ "it:email:web": {
+  "off": {
+   "tools": 6526,
+   "systemStable": 0,
+   "systemTail": 4704,
+   "system": 4704,
+   "messages": 47,
+   "toolCount": 11
+  },
+  "on": {
+   "tools": 6526,
+   "systemStable": 4683,
+   "systemTail": 20,
+   "system": 4703,
+   "messages": 47,
+   "toolCount": 11
+  }
+ },
+ "it:email:routine": {
+  "off": {
+   "tools": 6526,
+   "systemStable": 0,
+   "systemTail": 4770,
+   "system": 4770,
+   "messages": 47,
+   "toolCount": 11
+  },
+  "on": {
+   "tools": 6526,
+   "systemStable": 4749,
+   "systemTail": 20,
+   "system": 4769,
+   "messages": 47,
+   "toolCount": 11
+  }
+ },
+ "it:reputation:web": {
+  "off": {
+   "tools": 6526,
+   "systemStable": 0,
+   "systemTail": 5184,
+   "system": 5184,
+   "messages": 47,
+   "toolCount": 11
+  },
+  "on": {
+   "tools": 6526,
+   "systemStable": 5163,
+   "systemTail": 20,
+   "system": 5183,
+   "messages": 47,
+   "toolCount": 11
+  }
+ },
+ "it:reputation:routine": {
+  "off": {
+   "tools": 6526,
+   "systemStable": 0,
+   "systemTail": 5250,
+   "system": 5250,
+   "messages": 47,
+   "toolCount": 11
+  },
+  "on": {
+   "tools": 6526,
+   "systemStable": 5229,
+   "systemTail": 20,
+   "system": 5249,
+   "messages": 47,
+   "toolCount": 11
+  }
+ },
+ "it:brand:web": {
+  "off": {
+   "tools": 895,
+   "systemStable": 0,
+   "systemTail": 4210,
+   "system": 4210,
+   "messages": 47,
+   "toolCount": 2
+  },
+  "on": {
+   "tools": 895,
+   "systemStable": 4189,
+   "systemTail": 20,
+   "system": 4209,
+   "messages": 47,
+   "toolCount": 2
+  }
+ },
+ "it:brand:routine": {
+  "off": {
+   "tools": 895,
+   "systemStable": 0,
+   "systemTail": 4276,
+   "system": 4276,
+   "messages": 47,
+   "toolCount": 2
+  },
+  "on": {
+   "tools": 895,
+   "systemStable": 4255,
+   "systemTail": 20,
+   "system": 4275,
+   "messages": 47,
+   "toolCount": 2
+  }
+ },
+ "it:cso:web": {
+  "off": {
+   "tools": 5025,
+   "systemStable": 0,
+   "systemTail": 5188,
+   "system": 5188,
+   "messages": 47,
+   "toolCount": 10
+  },
+  "on": {
+   "tools": 5025,
+   "systemStable": 5167,
+   "systemTail": 20,
+   "system": 5187,
+   "messages": 47,
+   "toolCount": 10
+  }
+ },
+ "it:cso:routine": {
+  "off": {
+   "tools": 5025,
+   "systemStable": 0,
+   "systemTail": 5254,
+   "system": 5254,
+   "messages": 47,
+   "toolCount": 10
+  },
+  "on": {
+   "tools": 5025,
+   "systemStable": 5233,
+   "systemTail": 20,
+   "system": 5253,
+   "messages": 47,
+   "toolCount": 10
+  }
+ },
+ "it:qualifier:web": {
+  "off": {
+   "tools": 7390,
+   "systemStable": 0,
+   "systemTail": 4244,
+   "system": 4244,
+   "messages": 47,
+   "toolCount": 14
+  },
+  "on": {
+   "tools": 7390,
+   "systemStable": 4223,
+   "systemTail": 20,
+   "system": 4243,
+   "messages": 47,
+   "toolCount": 14
+  }
+ },
+ "it:qualifier:routine": {
+  "off": {
+   "tools": 7390,
+   "systemStable": 0,
+   "systemTail": 4310,
+   "system": 4310,
+   "messages": 47,
+   "toolCount": 14
+  },
+  "on": {
+   "tools": 7390,
+   "systemStable": 4289,
+   "systemTail": 20,
+   "system": 4309,
+   "messages": 47,
+   "toolCount": 14
+  }
+ },
+ "it:setter:web": {
+  "off": {
+   "tools": 7895,
+   "systemStable": 0,
+   "systemTail": 4757,
+   "system": 4757,
+   "messages": 47,
+   "toolCount": 15
+  },
+  "on": {
+   "tools": 7895,
+   "systemStable": 4736,
+   "systemTail": 20,
+   "system": 4756,
+   "messages": 47,
+   "toolCount": 15
+  }
+ },
+ "it:setter:routine": {
+  "off": {
+   "tools": 7895,
+   "systemStable": 0,
+   "systemTail": 4823,
+   "system": 4823,
+   "messages": 47,
+   "toolCount": 15
+  },
+  "on": {
+   "tools": 7895,
+   "systemStable": 4802,
+   "systemTail": 20,
+   "system": 4822,
+   "messages": 47,
+   "toolCount": 15
+  }
+ },
+ "it:proposals:web": {
+  "off": {
+   "tools": 4539,
+   "systemStable": 0,
+   "systemTail": 4231,
+   "system": 4231,
+   "messages": 47,
+   "toolCount": 9
+  },
+  "on": {
+   "tools": 4539,
+   "systemStable": 4210,
+   "systemTail": 20,
+   "system": 4230,
+   "messages": 47,
+   "toolCount": 9
+  }
+ },
+ "it:proposals:routine": {
+  "off": {
+   "tools": 4539,
+   "systemStable": 0,
+   "systemTail": 4297,
+   "system": 4297,
+   "messages": 47,
+   "toolCount": 9
+  },
+  "on": {
+   "tools": 4539,
+   "systemStable": 4276,
+   "systemTail": 20,
+   "system": 4296,
+   "messages": 47,
+   "toolCount": 9
+  }
+ },
+ "it:followup:web": {
+  "off": {
+   "tools": 9033,
+   "systemStable": 0,
+   "systemTail": 4328,
+   "system": 4328,
+   "messages": 47,
+   "toolCount": 15
+  },
+  "on": {
+   "tools": 9033,
+   "systemStable": 4307,
+   "systemTail": 20,
+   "system": 4327,
+   "messages": 47,
+   "toolCount": 15
+  }
+ },
+ "it:followup:routine": {
+  "off": {
+   "tools": 9033,
+   "systemStable": 0,
+   "systemTail": 4394,
+   "system": 4394,
+   "messages": 47,
+   "toolCount": 15
+  },
+  "on": {
+   "tools": 9033,
+   "systemStable": 4373,
+   "systemTail": 20,
+   "system": 4393,
+   "messages": 47,
+   "toolCount": 15
+  }
+ },
+ "it:closer:web": {
+  "off": {
+   "tools": 345,
+   "systemStable": 0,
+   "systemTail": 4240,
+   "system": 4240,
+   "messages": 47,
+   "toolCount": 1
+  },
+  "on": {
+   "tools": 345,
+   "systemStable": 4219,
+   "systemTail": 20,
+   "system": 4239,
+   "messages": 47,
+   "toolCount": 1
+  }
+ },
+ "it:closer:routine": {
+  "off": {
+   "tools": 345,
+   "systemStable": 0,
+   "systemTail": 4306,
+   "system": 4306,
+   "messages": 47,
+   "toolCount": 1
+  },
+  "on": {
+   "tools": 345,
+   "systemStable": 4285,
+   "systemTail": 20,
+   "system": 4305,
+   "messages": 47,
+   "toolCount": 1
+  }
+ },
+ "it:retention:web": {
+  "off": {
+   "tools": 6526,
+   "systemStable": 0,
+   "systemTail": 4616,
+   "system": 4616,
+   "messages": 47,
+   "toolCount": 11
+  },
+  "on": {
+   "tools": 6526,
+   "systemStable": 4595,
+   "systemTail": 20,
+   "system": 4615,
+   "messages": 47,
+   "toolCount": 11
+  }
+ },
+ "it:retention:routine": {
+  "off": {
+   "tools": 6526,
+   "systemStable": 0,
+   "systemTail": 4682,
+   "system": 4682,
+   "messages": 47,
+   "toolCount": 11
+  },
+  "on": {
+   "tools": 6526,
+   "systemStable": 4661,
+   "systemTail": 20,
+   "system": 4681,
+   "messages": 47,
+   "toolCount": 11
+  }
+ },
+ "it:cxo:web": {
+  "off": {
+   "tools": 4991,
+   "systemStable": 0,
+   "systemTail": 5424,
+   "system": 5424,
+   "messages": 47,
+   "toolCount": 10
+  },
+  "on": {
+   "tools": 4991,
+   "systemStable": 5403,
+   "systemTail": 20,
+   "system": 5423,
+   "messages": 47,
+   "toolCount": 10
+  }
+ },
+ "it:cxo:routine": {
+  "off": {
+   "tools": 4991,
+   "systemStable": 0,
+   "systemTail": 5490,
+   "system": 5490,
+   "messages": 47,
+   "toolCount": 10
+  },
+  "on": {
+   "tools": 4991,
+   "systemStable": 5469,
+   "systemTail": 20,
+   "system": 5489,
+   "messages": 47,
+   "toolCount": 10
+  }
+ },
+ "it:frontdesk:whatsapp": {
+  "off": {
+   "tools": 5865,
+   "systemStable": 0,
+   "systemTail": 7763,
+   "system": 7763,
+   "messages": 47,
+   "toolCount": 12
+  },
+  "on": {
+   "tools": 5865,
+   "systemStable": 7742,
+   "systemTail": 20,
+   "system": 7762,
+   "messages": 47,
+   "toolCount": 12
+  }
+ },
+ "it:frontdesk:widget": {
+  "off": {
+   "tools": 5865,
+   "systemStable": 0,
+   "systemTail": 7719,
+   "system": 7719,
+   "messages": 47,
+   "toolCount": 12
+  },
+  "on": {
+   "tools": 5865,
+   "systemStable": 7698,
+   "systemTail": 20,
+   "system": 7718,
+   "messages": 47,
+   "toolCount": 12
+  }
+ },
+ "it:reminders:web": {
+  "off": {
+   "tools": 9882,
+   "systemStable": 0,
+   "systemTail": 4691,
+   "system": 4691,
+   "messages": 47,
+   "toolCount": 17
+  },
+  "on": {
+   "tools": 9882,
+   "systemStable": 4670,
+   "systemTail": 20,
+   "system": 4690,
+   "messages": 47,
+   "toolCount": 17
+  }
+ },
+ "it:reminders:routine": {
+  "off": {
+   "tools": 9882,
+   "systemStable": 0,
+   "systemTail": 4757,
+   "system": 4757,
+   "messages": 47,
+   "toolCount": 17
+  },
+  "on": {
+   "tools": 9882,
+   "systemStable": 4736,
+   "systemTail": 20,
+   "system": 4756,
+   "messages": 47,
+   "toolCount": 17
+  }
+ },
+ "it:care:web": {
+  "off": {
+   "tools": 6526,
+   "systemStable": 0,
+   "systemTail": 4555,
+   "system": 4555,
+   "messages": 47,
+   "toolCount": 11
+  },
+  "on": {
+   "tools": 6526,
+   "systemStable": 4534,
+   "systemTail": 20,
+   "system": 4554,
+   "messages": 47,
+   "toolCount": 11
+  }
+ },
+ "it:care:routine": {
+  "off": {
+   "tools": 6526,
+   "systemStable": 0,
+   "systemTail": 4621,
+   "system": 4621,
+   "messages": 47,
+   "toolCount": 11
+  },
+  "on": {
+   "tools": 6526,
+   "systemStable": 4600,
+   "systemTail": 20,
+   "system": 4620,
+   "messages": 47,
+   "toolCount": 11
+  }
+ },
+ "it:kb:web": {
+  "off": {
+   "tools": 4539,
+   "systemStable": 0,
+   "systemTail": 4708,
+   "system": 4708,
+   "messages": 47,
+   "toolCount": 9
+  },
+  "on": {
+   "tools": 4539,
+   "systemStable": 4687,
+   "systemTail": 20,
+   "system": 4707,
+   "messages": 47,
+   "toolCount": 9
+  }
+ },
+ "it:kb:routine": {
+  "off": {
+   "tools": 4539,
+   "systemStable": 0,
+   "systemTail": 4774,
+   "system": 4774,
+   "messages": 47,
+   "toolCount": 9
+  },
+  "on": {
+   "tools": 4539,
+   "systemStable": 4753,
+   "systemTail": 20,
+   "system": 4773,
+   "messages": 47,
+   "toolCount": 9
+  }
+ },
+ "it:coo:web": {
+  "off": {
+   "tools": 5088,
+   "systemStable": 0,
+   "systemTail": 5951,
+   "system": 5951,
+   "messages": 47,
+   "toolCount": 10
+  },
+  "on": {
+   "tools": 5088,
+   "systemStable": 5930,
+   "systemTail": 20,
+   "system": 5950,
+   "messages": 47,
+   "toolCount": 10
+  }
+ },
+ "it:coo:routine": {
+  "off": {
+   "tools": 5088,
+   "systemStable": 0,
+   "systemTail": 6017,
+   "system": 6017,
+   "messages": 47,
+   "toolCount": 10
+  },
+  "on": {
+   "tools": 5088,
+   "systemStable": 5996,
+   "systemTail": 20,
+   "system": 6016,
+   "messages": 47,
+   "toolCount": 10
+  }
+ },
+ "it:collections:web": {
+  "off": {
+   "tools": 9377,
+   "systemStable": 0,
+   "systemTail": 5566,
+   "system": 5566,
+   "messages": 47,
+   "toolCount": 16
+  },
+  "on": {
+   "tools": 9377,
+   "systemStable": 5545,
+   "systemTail": 20,
+   "system": 5565,
+   "messages": 47,
+   "toolCount": 16
+  }
+ },
+ "it:collections:routine": {
+  "off": {
+   "tools": 9377,
+   "systemStable": 0,
+   "systemTail": 5632,
+   "system": 5632,
+   "messages": 47,
+   "toolCount": 16
+  },
+  "on": {
+   "tools": 9377,
+   "systemStable": 5611,
+   "systemTail": 20,
+   "system": 5631,
+   "messages": 47,
+   "toolCount": 16
+  }
+ },
+ "it:analyst:web": {
+  "off": {
+   "tools": 4195,
+   "systemStable": 0,
+   "systemTail": 4258,
+   "system": 4258,
+   "messages": 47,
+   "toolCount": 8
+  },
+  "on": {
+   "tools": 4195,
+   "systemStable": 4237,
+   "systemTail": 20,
+   "system": 4257,
+   "messages": 47,
+   "toolCount": 8
+  }
+ },
+ "it:analyst:routine": {
+  "off": {
+   "tools": 4195,
+   "systemStable": 0,
+   "systemTail": 4324,
+   "system": 4324,
+   "messages": 47,
+   "toolCount": 8
+  },
+  "on": {
+   "tools": 4195,
+   "systemStable": 4303,
+   "systemTail": 20,
+   "system": 4323,
+   "messages": 47,
+   "toolCount": 8
+  }
+ },
+ "it:pricing:web": {
+  "off": {
+   "tools": 4603,
+   "systemStable": 0,
+   "systemTail": 4209,
+   "system": 4209,
+   "messages": 47,
+   "toolCount": 10
+  },
+  "on": {
+   "tools": 4603,
+   "systemStable": 4188,
+   "systemTail": 20,
+   "system": 4208,
+   "messages": 47,
+   "toolCount": 10
+  }
+ },
+ "it:pricing:routine": {
+  "off": {
+   "tools": 4603,
+   "systemStable": 0,
+   "systemTail": 4275,
+   "system": 4275,
+   "messages": 47,
+   "toolCount": 10
+  },
+  "on": {
+   "tools": 4603,
+   "systemStable": 4254,
+   "systemTail": 20,
+   "system": 4274,
+   "messages": 47,
+   "toolCount": 10
+  }
+ },
+ "it:suppliers:web": {
+  "off": {
+   "tools": 7046,
+   "systemStable": 0,
+   "systemTail": 4189,
+   "system": 4189,
+   "messages": 47,
+   "toolCount": 13
+  },
+  "on": {
+   "tools": 7046,
+   "systemStable": 4168,
+   "systemTail": 20,
+   "system": 4188,
+   "messages": 47,
+   "toolCount": 13
+  }
+ },
+ "it:suppliers:routine": {
+  "off": {
+   "tools": 7046,
+   "systemStable": 0,
+   "systemTail": 4255,
+   "system": 4255,
+   "messages": 47,
+   "toolCount": 13
+  },
+  "on": {
+   "tools": 7046,
+   "systemStable": 4234,
+   "systemTail": 20,
+   "system": 4254,
+   "messages": 47,
+   "toolCount": 13
+  }
+ },
+ "it:research:web": {
+  "off": {
+   "tools": 409,
+   "systemStable": 0,
+   "systemTail": 4235,
+   "system": 4235,
+   "messages": 47,
+   "toolCount": 2
+  },
+  "on": {
+   "tools": 409,
+   "systemStable": 4214,
+   "systemTail": 20,
+   "system": 4234,
+   "messages": 47,
+   "toolCount": 2
+  }
+ },
+ "it:research:routine": {
+  "off": {
+   "tools": 409,
+   "systemStable": 0,
+   "systemTail": 4301,
+   "system": 4301,
+   "messages": 47,
+   "toolCount": 2
+  },
+  "on": {
+   "tools": 409,
+   "systemStable": 4280,
+   "systemTail": 20,
+   "system": 4300,
+   "messages": 47,
+   "toolCount": 2
+  }
+ },
+ "it:hr:web": {
+  "off": {
+   "tools": 345,
+   "systemStable": 0,
+   "systemTail": 4204,
+   "system": 4204,
+   "messages": 47,
+   "toolCount": 1
+  },
+  "on": {
+   "tools": 345,
+   "systemStable": 4183,
+   "systemTail": 20,
+   "system": 4203,
+   "messages": 47,
+   "toolCount": 1
+  }
+ },
+ "it:hr:routine": {
+  "off": {
+   "tools": 345,
+   "systemStable": 0,
+   "systemTail": 4270,
+   "system": 4270,
+   "messages": 47,
+   "toolCount": 1
+  },
+  "on": {
+   "tools": 345,
+   "systemStable": 4249,
+   "systemTail": 20,
+   "system": 4269,
+   "messages": 47,
+   "toolCount": 1
+  }
+ },
+ "it:quality:web": {
+  "off": {
+   "tools": 4539,
+   "systemStable": 0,
+   "systemTail": 4893,
+   "system": 4893,
+   "messages": 47,
+   "toolCount": 9
+  },
+  "on": {
+   "tools": 4539,
+   "systemStable": 4872,
+   "systemTail": 20,
+   "system": 4892,
+   "messages": 47,
+   "toolCount": 9
+  }
+ },
+ "it:quality:routine": {
+  "off": {
+   "tools": 4539,
+   "systemStable": 0,
+   "systemTail": 4959,
+   "system": 4959,
+   "messages": 47,
+   "toolCount": 9
+  },
+  "on": {
+   "tools": 4539,
+   "systemStable": 4938,
+   "systemTail": 20,
+   "system": 4958,
+   "messages": 47,
+   "toolCount": 9
+  }
+ }
+}
