@@ -21,6 +21,7 @@ import { workspaceLocale } from "../locale";
 import { currentScope, withBudgetScope } from "../modules/economy/budget";
 import { disabledRules, effectiveMode, guidanceOff, logGuidance, logTime } from "./control";
 import { selectGuidance, type Mode } from "./select";
+import { NO_GATES, STAGES_VERSION, defaultLineRules, stageGuide } from "./stages";
 import { CUSTOMER_CHANNELS, SITUATIONS, TOOL_SITUATION, customerState, preloadState, teamState, type TurnState } from "./situations";
 
 export type TurnGuidance = {
@@ -28,6 +29,8 @@ export type TurnGuidance = {
   situation: string | null;
   state: string;
   ids: string[];
+  /** 7D.16 M2: the stage lines offered (ids, never content); empty without a stage guide. */
+  stages: string[];
   /** The advice to add to the system prompt ('' in shadow, or when nothing fits). */
   text: string;
   /** Wraps the booking / payment / hand-off tools so their result carries a wording note (apply only). */
@@ -64,10 +67,17 @@ export async function turnGuidance(o: {
   const disabled = disabledRules(ws);
   const guards = { policyChecked: st.policyChecked, blocked: st.blocked, salesSuppressed: st.salesSuppressed, contactPermitted: st.contactPermitted, followupDue: st.followupDue, usefulUpdate: st.usefulUpdate };
   const sel = selectGuidance({ mode, locale, situation: st.situation ? SITUATIONS[st.situation] ?? null : null, role, disabled, ...guards });
+  // 7D.16 M2: where the situation has stage lines (stages.ts), the trusted gates decide which lines may be offered and
+  // the model picks one for the stage it recognises; the guards above still decide whether anything is given at all.
+  const stage = sel.ids.length ? stageGuide({ situation: st.situation, locale, mode, gates: st.gates ?? NO_GATES, disabled }) : null;
+  const ids = stage ? stage.ids : sel.ids;
+  const text = stage ? stage.text : sel.text;
   const scopeTask = currentScope().task || `t_${newId()}`;
-  const logId = logGuidance({ ws, agentKey: role, channel: o.channel, depth: o.depth, via: "turn", situation: st.situation ?? "", state: st.state, version: sel.version, mode, reason: sel.reason, ids: sel.ids, chars: sel.text.length, scopeTask });
-  const given = new Set(sel.ids);
-  const hadPreamble = sel.text.length > 0;
+  const logId = logGuidance({ ws, agentKey: role, channel: o.channel, depth: o.depth, via: "turn", situation: st.situation ?? "", state: st.state, version: stage ? `${sel.version}+${STAGES_VERSION}` : sel.version, mode, reason: stage ? `stages:${stage.lines.join(",")}` : sel.reason, ids, chars: text.length, scopeTask });
+  // A tool-result note adds what is new; with a stage guide only its neutral line counts as given (the others are
+  // conditional), so a booking / payment result still carries its 'status' note.
+  const given = new Set(stage ? defaultLineRules(st.situation) : sel.ids);
+  const hadPreamble = text.length > 0;
   const noted = new Set<string>();
 
   const wrapTools = (tools: ToolImpl[]) => {
@@ -109,5 +119,5 @@ export async function turnGuidance(o: {
     }
   };
 
-  return { mode, situation: st.situation, state: st.state, ids: sel.ids, text: mode === "apply" ? sel.text : "", wrapTools, run };
+  return { mode, situation: st.situation, state: st.state, ids, stages: stage?.lines ?? [], text: mode === "apply" ? text : "", wrapTools, run };
 }
