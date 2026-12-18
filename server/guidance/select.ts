@@ -26,7 +26,7 @@ export type Guards = {
 const own = (o: object, k: unknown): k is string => typeof k === "string" && Object.hasOwn(o, k);
 
 /** The package selector, ported as is (same reasons, same guards, same text). */
-export function selectPackage(src: Source, input: unknown): Selection {
+export function selectPackage(src: Source, input: unknown = {}): Selection {
   const empty = (reason: string): Selection => ({ version: src.version, reason, ids: [], text: "" });
   if (!input || typeof input !== "object") return empty("invalid");
   const i = input as Guards & { mode?: unknown; locale?: unknown; task?: unknown };

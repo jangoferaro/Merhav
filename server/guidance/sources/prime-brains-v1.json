@@ -1011,7 +1011,8 @@
    "promotional": false,
    "binding": true,
    "roles": [
-    "quality"
+    "quality",
+    "followup"
    ],
    "decision": "adopt",
    "reason": "Quality check of drafts: no shaming, fear, stereotypes or exploiting difficulty.",

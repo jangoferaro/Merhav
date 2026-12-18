@@ -111,6 +111,7 @@ export const TOOL_SITUATION: Record<string, string> = {
   create_payment_request: "operations.payment",
   create_payment_link: "operations.payment",
   note_payment_claim: "operations.payment",
+  customer_says_paid: "operations.payment",
   send_payment_reminder: "operations.payment",
   handoff_to_human: "service.handoff",
 };

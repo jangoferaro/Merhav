@@ -49,7 +49,7 @@ const M = {
   launch: { kind: "marketing", promotional: true, binding: true, roles: ["ads"], decision: "adopt", reason: "Ads: small distribution test and a way to measure quality leads; every budget and contact needs authorisation.", notWhen: [], check: "Campaign plans include a small test and a lead-quality measure; no spend without approval." },
   diagnose: { kind: "owner", promotional: false, binding: false, roles: ["ceo", "coo", "analyst", "pricing", "research"], decision: "adopt", reason: "Brief A: is the blocker exposure, selling or the offer; tie each hypothesis to data.", notWhen: [], check: "Recommendations name the data or the check behind them; no causal claim without data." },
   collaborate: { kind: "owner", promotional: false, binding: true, roles: [], decision: "not_wired", reason: "owner.review needs to know a piece is being presented for approval; the CEO's two slots went to diagnose + position. Its binding part (ask approval for substantive change) is already enforced by approvals in code.", notWhen: [], check: "-" },
-  respect: { kind: "marketing", promotional: false, binding: true, roles: ["quality"], decision: "adopt", reason: "Quality check of drafts: no shaming, fear, stereotypes or exploiting difficulty.", notWhen: [], check: "Quality flags fear / shame wording; zero such lines in approved drafts." },
+  respect: { kind: "marketing", promotional: false, binding: true, roles: ["quality", "followup"], decision: "adopt", reason: "Quality check of drafts: no shaming, fear, stereotypes or exploiting difficulty.", notWhen: [], check: "Quality flags fear / shame wording; zero such lines in approved drafts." },
 };
 
 const reels = {};
