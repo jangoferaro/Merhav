@@ -360,7 +360,8 @@ describe("free measurements and retrieval", () => {
     });
     expect(m.feedText.smallestInfo?.id).toBe("price");
     expect(m.feedText.schoolMin).toBe(28);
-    expect(m.feedText.techMin).toBe(22);
+    // T5 (owner-approved): the format check now binds at 28px for 1080 wide, the school minimum.
+    expect(m.feedText.techMin).toBe(28);
     expect(m.focal.id).toBe("hero");
     expect(m.focal.ringDelta).toBeGreaterThan(0.2);
     expect(m.blur.keepsOrder).toBe(true);
