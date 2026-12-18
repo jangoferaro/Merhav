@@ -12,7 +12,7 @@ import { workspaceLocale } from "../../locale";
 import { finishJob, getJob, jobCost, openJob, type AdJob } from "./adJob";
 import type { ArtJudgement } from "./blindCritic";
 
-type Pick = { productionId: string; mediaId: string; ready: boolean; tech: "passed" | "blocked"; art: "passed" | "fix_first" | "rethink" | "not_critiqued"; judgement: ArtJudgement | null; why: string; outcome?: string; next?: string; role?: "original" | "fix" };
+type Pick = { readability?: string[]; productionId: string; mediaId: string; ready: boolean; tech: "passed" | "blocked"; art: "passed" | "fix_first" | "rethink" | "not_critiqued"; judgement: ArtJudgement | null; why: string; outcome?: string; next?: string; role?: "original" | "fix" };
 
 /** The piece to show: the delivered one if the job was finished, else the best on evidence (as finish_ad_job ranks). */
 async function pickPiece(ws: string, j: AdJob): Promise<Pick | null> {
@@ -29,7 +29,7 @@ async function pickPiece(ws: string, j: AdJob): Promise<Pick | null> {
   const media = best.compared?.role === "original" ? best.compared.otherMediaId : best.mediaId;
   const row = db().prepare("SELECT judgement FROM design_critiques WHERE workspace_id = ? AND media_id = ? AND judgement IS NOT NULL ORDER BY round DESC LIMIT 1").get(ws, media) as { judgement: string } | undefined;
   const judgement = row ? (JSON.parse(row.judgement) as ArtJudgement) : null;
-  return { productionId: best.productionId, mediaId: best.mediaId, ready, tech: best.tech, art: best.art, judgement, why: c.why, outcome: c.outcome, next: c.next, role: best.compared?.role };
+  return { readability: best.readability, productionId: best.productionId, mediaId: best.mediaId, ready, tech: best.tech, art: best.art, judgement, why: c.why, outcome: c.outcome, next: c.next, role: best.compared?.role };
 }
 
 const T = {
@@ -38,6 +38,7 @@ const T = {
     ready: "המודעה מוכנה לאישורך.",
     draft: "המודעה עדיין לא מוכנה: זו טיוטה.",
     blocked: "יש בה בעיה טכנית שעוד לא תוקנה.",
+    unreadable: (xs: string) => `טקסט חשוב בה לא ייקרא טוב בטלפון (קטן מדי, דק מדי או חלש מול הרקע): ${xs}. לכן היא נשארת טיוטה, ועדיין אפשר לראות אותה.`,
     notCritiqued: "היא עוד לא עברה ביקורת מקצועית.",
     fixes: (n: number) => `המבקר ביקש ${n === 1 ? "תיקון אחד" : `${n} תיקונים`} לפני שהיא מוכנה.`,
     critic: "המבקר:",
@@ -58,6 +59,7 @@ const T = {
     ready: "L'annuncio è pronto per la tua approvazione.",
     draft: "L'annuncio non è ancora pronto: è una bozza.",
     blocked: "Ha un problema tecnico non ancora corretto.",
+    unreadable: (xs: string) => `Un testo importante non si legge bene sul telefono (troppo piccolo, troppo sottile o poco staccato dallo sfondo): ${xs}. Per questo resta una bozza, che puoi comunque vedere.`,
     notCritiqued: "Non è ancora passato dalla revisione professionale.",
     fixes: (n: number) => `Il revisore ha chiesto ${n === 1 ? "una correzione" : `${n} correzioni`} prima che sia pronto.`,
     critic: "Il revisore:",
@@ -74,6 +76,9 @@ const T = {
     nextLine: (s: string) => `Prossimo passo consigliato: ${s}.`,
   },
 };
+
+/** T5: the owner's line when meaningful text failed the readability gate (the piece stays a draft, still shown). */
+export const readabilityLine = (locale: "he" | "it", texts: string[]) => T[locale].unreadable(texts.slice(0, 3).map((x) => `"${x}"`).join(", "));
 
 export type JobStatus = { text: string; jobId: string; ready: boolean; pieceId: string | null; mediaId: string | null };
 
@@ -101,7 +106,7 @@ export async function jobStatusMessage(ws: string, o: { jobId?: string; stopped?
     else if (p.outcome && p.role === "original") lines.push(t.keptOriginal);
     else if (p.outcome && p.role === "fix") lines.push(t.tookFix);
     if (!(p.outcome && !p.ready && lines.length && lines[lines.length - 1] === t.noneReady)) lines.push(p.ready ? t.ready : t.draft);
-    if (p.tech === "blocked") lines.push(t.blocked);
+    if (p.tech === "blocked") lines.push(p.readability?.length ? readabilityLine(t === T.it ? "it" : "he", p.readability) : t.blocked);
     if (p.art === "not_critiqued") lines.push(t.notCritiqued);
     if (p.judgement?.forOwner?.trim()) lines.push(`${t.critic} ${p.judgement.forOwner.trim()}`);
     else if (!p.ready && p.judgement?.topFixes.length) lines.push(t.fixes(p.judgement.topFixes.length));

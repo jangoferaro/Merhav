@@ -169,7 +169,7 @@ export function ownerTools(ws: string): ToolImpl[] {
       name: "make_instagram_carousel",
       description:
         "Make an Instagram carousel (6-8 slides in the business's brand: colours, fonts, logo) with its caption, from a topic, an idea or an article's text, " +
-        "as a DRAFT for the owner's approval (nothing is sent until they say yes). Offer it for useful tips, a service explained, a list, or an article from the blog.",
+        "as a DRAFT for the owner's approval (nothing is sent until they say yes). Offer it for useful tips, a service explained, a list, or an article from the blog. A single designed ad, post or story is the designer's: hand it on with delegate_task to the marketing head, naming the designer.",
       schema: z.object({ topic: z.string().min(3).max(8000) }),
       inputSchema: { type: "object", properties: { topic: { type: "string", description: "What it's about, with the points to make (or the article's text)" } }, required: ["topic"] },
       run: async ({ topic }: { topic: string }) => makeDraft(ws, "carousel", topic, "carousel"),
@@ -179,7 +179,7 @@ export function ownerTools(ws: string): ToolImpl[] {
       description:
         "Make a short video ad (about 10 seconds, feed size, the brand's colours, fonts and sound), the way a top studio does: the brief is cracked first (the customer, their tension, the truth, the one promise), " +
         "three ideas are judged and the strongest chosen, and the idea picks the format. Made as a DRAFT for the owner's approval; nothing is sent until they say yes. " +
-        "This is the one to use whenever the owner wants a video, a reel or an ad; use make_chat_video or make_word_video only when they ask for that exact format.",
+        "This is the one to use whenever the owner wants a video, a reel or a video ad; use make_chat_video or make_word_video only when they ask for that exact format. A still ad, post or story (with or without the owner's photo) is the designer's: hand it on with delegate_task to the marketing head, naming the designer.",
       schema: z.object({ topic: z.string().min(3).max(2000) }),
       inputSchema: { type: "object", properties: { topic: { type: "string", description: "What the ad is for: the service, the moment, the goal, anything the owner said about it" } }, required: ["topic"] },
       run: async ({ topic }: { topic: string }) => makeDraft(ws, "ad", topic, "video"),

@@ -124,6 +124,11 @@ export const TextLayer = z.object({
   text: z.string().max(2000).optional(),
   runs: z.array(Run).max(40).optional(),
   lang: z.enum(["he", "it", "en"]),
+  /**
+   * T5: what this text is, declared by the designer (structured, never guessed from the words). price, terms, brand
+   * and cta can never be exempted from the readability gate; decorative exempts text that is none of those.
+   */
+  role: z.enum(["headline", "message", "price", "terms", "brand", "cta", "contact", "decorative"]).optional(),
   dir: z.enum(["rtl", "ltr", "auto"]).optional(),
   family: z.string().max(60),
   size: n(4, 2000),
@@ -271,6 +276,16 @@ const LayerDocBase = z.object({
 });
 export const LayerDoc = z.preprocess(expandShorthand, LayerDocBase);
 export type LayerDocT = z.infer<typeof LayerDoc>;
+
+/** T5: the declared role of every text layer (at any depth), for the readability gate. */
+export function textRolesOf(doc: LayerDocT): Record<string, string> {
+  const out: Record<string, string> = {};
+  const walk = (ls: LayerT[]) => { for (const l of ls) { if (l.kind === "text" && l.role) out[l.id] = l.role; if (l.kind === "group") walk(l.children); } };
+  walk(doc.layers);
+  return out;
+}
+/** T5: the intent the technical check reads, with the declared text roles. */
+export const checkIntent = (doc: LayerDocT) => ({ ...doc.intent, roles: textRolesOf(doc) });
 
 // ---- compiler ----------------------------------------------------------------------------------
 
@@ -675,7 +690,8 @@ function layerHtml(ctx: Ctx, l: LayerT, z: number): string {
   return `<div data-layer="${l.id}" data-kind="${l.kind}"${l.protected ? ' data-protected="1"' : ""} style="${box}">${underEffects(ctx, l, imgUrl, l.kind === "group" ? "" : inner)}${content}</div>`;
 }
 
-const FIT_AND_PROBE = `(async () => {
+/** T5: exported so the readability check measures text at its fitted size (inspectPage prepare). */
+export const FIT_AND_PROBE = `(async () => {
   await document.fonts.ready;
   // Fit text after the real font has loaded: binary search on the size until the longest line fills the box.
   for (const t of document.querySelectorAll("[data-text]")) {

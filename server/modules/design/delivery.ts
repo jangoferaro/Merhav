@@ -18,6 +18,7 @@ import sharp from "sharp";
 import fs from "node:fs";
 import { db } from "../../db";
 import { FORMAT_SPECS, type DesignFormat } from "./techCheck";
+import { readabilityBlocks } from "./readability";
 import { parseProfile, type Profile } from "../../../shared/profile";
 
 export const PLATFORMS = {
@@ -230,6 +231,8 @@ export type Version = {
   score: number | null;
   states: VersionState[];
   /** 7D.10: what the comparison after a fix said about this version (it covers both: the original and the fix). */
+  /** T5: texts that failed the readability gate on this version (only when there are some). */
+  readability?: string[];
   compared?: { outcome: (typeof import("./blindCritic").OUTCOMES)[number]; next: string; role: "original" | "fix"; score10: number; publishable: boolean; meetsRequirements: boolean; material: string[]; otherMediaId: string; why: string };
 };
 
@@ -255,7 +258,8 @@ export async function versionsOf(ws: string, pieces: string[], selected = "", ow
     if (id === selected && tech === "passed" && art !== "fix_first" && art !== "rethink") states.push("awaiting_owner");
     if (owner[id] === "approve") states.push("approved_for_publish");
     if (owner[id] === "reject") states.push("rejected");
-    out.push({ productionId: id, mediaId, subject: row?.subject ?? "", round: row?.round ?? 0, tech, art, score: nums.length ? Math.round((nums.reduce((s, x) => s + x, 0) / nums.length) * 100) / 100 : null, states });
+    const unread = row ? readabilityBlocks(JSON.parse(row.tech) as { check: string; detail: string; severity: string }[]) : [];
+    out.push({ productionId: id, mediaId, subject: row?.subject ?? "", round: row?.round ?? 0, tech, art, score: nums.length ? Math.round((nums.reduce((s, x) => s + x, 0) / nums.length) * 100) / 100 : null, states, ...(unread.length ? { readability: unread } : {}) });
   }
   // 7D.10: the comparison after a fix is stored with the fix's critique; it speaks about both versions.
   for (const v of out) {

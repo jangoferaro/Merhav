@@ -14,7 +14,7 @@ const { installTeam } = await import("../modules/team");
 const { saveAgent, getAgent, runAgentTurn } = await import("../modules/agents");
 const { catalogContent, catalogEntry, latestVersion } = await import("../upgrades/catalog");
 const { applyUpgrade, planUpgrade, rollbackUpgrade } = await import("../upgrades/engine");
-const { RELEASE_7D13, RELEASES_7D13, RELEASE_7D13_BOOKING, RELEASE_7D13P } = await import("../upgrades/releases");
+const { RELEASE_7D13, RELEASES_7D13, RELEASE_7D13_BOOKING, RELEASE_7D13P, RELEASE_T5_HANDOFF } = await import("../upgrades/releases");
 const { pick } = await import("../upgrades/merge");
 const { deniedTools } = await import("../precedence");
 const { fresh, makeLegacy, snapshotBusiness, agentByKey } = await import("../upgrades/tests/setup");
@@ -72,7 +72,8 @@ describe("7D.13-D release on old businesses", () => {
     // Made before versioning: every agent is adopted at its version (creative was already at its 7D.1 v2, coo at
     // its 7D.13-C2 v2, the setter at its 7D.13-D2 v2, seo and the front desk at their 7D.13-P v2: installed at the
     // newest); only the targeted kinds move to 2.
-    const elsewhere = new Set(["creative", "coo", ...Object.keys(RELEASE_7D13_BOOKING.targets), ...Object.keys(RELEASE_7D13P.targets)]);
+    // T5: cmo and social are installed at their hand-off routing v2 (RELEASE_T5_HANDOFF).
+    const elsewhere = new Set(["creative", "coo", ...Object.keys(RELEASE_7D13_BOOKING.targets), ...Object.keys(RELEASE_7D13P.targets), ...Object.keys(RELEASE_T5_HANDOFF.targets)]);
     expect(plan.agents.filter((a) => a.to === 2 && !elsewhere.has(a.key)).map((a) => a.key).sort()).toEqual([...KEYS].sort());
     expect(plan.agents.find((a) => a.key === "coo")).toMatchObject({ from: 2, to: 2 });
     expect(plan.agents.filter((a) => a.to !== 2 || elsewhere.has(a.key)).every((a) => a.to === a.from || a.to === 1 || a.key === "creative")).toBe(true);

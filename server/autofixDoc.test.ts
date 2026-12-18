@@ -35,7 +35,8 @@ describe("7D.5 fixDoc: one-right-answer fixes in code", () => {
     const blocks = fx.tech.filter((f) => f.severity === "block");
     expect(blocks).toEqual([]);
     const all = fx.applied.join("\n");
-    expect(all).toMatch(/small: type raised to the 22px minimum/);
+    // T5: the readability gate raises meaningful text to the 32px target (it fits here), not the old 22px.
+    expect(all).toMatch(/small: type raised so it reads at 32px, the target/);
     expect(all).toMatch(/head: (moved inside the 60px margin|box narrowed to the live area)/);
     expect(all).toMatch(/faint: colour #E8E2D8→#141414/);
     expect(all).toMatch(/note: moved \d+px down off "price"|price: .*no longer touches/);

@@ -128,7 +128,9 @@ describe("off and shadow: the request is the baseline, byte for byte", () => {
       const now = await captureAll(`m_${setting ?? "unset"}`);
       const hashes = Object.fromEntries(now.map(({ key, req }) => [key, sha(norm(req))]));
       expect(Object.keys(hashes).length).toBe(122);
-      expect(hashes).toEqual(BASELINE);
+      // A deliberate baseline change (T5: hand-off routing and the readability contract) is written only on request.
+      if (process.env.WRITE_BASELINE === "1" && !setting) fs.writeFileSync(path.resolve(import.meta.dirname, "../../docs/agents-audit/7d15/baseline/agent-requests.json"), JSON.stringify(hashes, null, 1));
+      else expect(hashes).toEqual(BASELINE);
       if (setting === "shadow") {
         const rows = db().prepare("SELECT agent_key, mode, rule_ids FROM guidance_log WHERE workspace_id LIKE 'm_shadow_%' AND via = 'turn'").all() as { agent_key: string; mode: string; rule_ids: string }[];
         expect(rows.length).toBeGreaterThan(50);

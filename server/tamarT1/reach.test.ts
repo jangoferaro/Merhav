@@ -103,13 +103,19 @@ describe("code facts: what the designer can receive", () => {
     expect(fs.existsSync(path.join(ROOT, "server/modules/design/refs/visuals"))).toBe(false);
   });
 
-  it("peers: the marketing head is told that only Creative & Studio (Alon) makes ready posts; the owner-facing decide_piece tells the CEO to use ask_teammate, which the CEO does not have", async () => {
+  it("peers (T1 finding, fixed by T5): the installed marketing head routes designed stills to the designer; decide_piece names delegate_task, not ask_teammate (which the CEO does not have)", async () => {
     const { TEAM_HE } = await import("../../shared/team/he");
     const cmo = TEAM_HE.members.find((m) => m.key === "cmo")!;
+    // Version 1 (history) still has the old routing; the catalog's newest version, which installs, does not.
     expect(cmo.instructions).toContain("רק קריאייטיב וסטודיו יוצר אותם");
+    const { catalogContent, latestVersion } = await import("../upgrades/catalog");
+    const now = catalogContent("cmo", "he", latestVersion("cmo"))!.instructions;
+    expect(now).not.toContain("רק קריאייטיב וסטודיו יוצר אותם");
+    expect(now).toContain("עוברים למעצבת הראשית");
     const { PEER_KINDS } = await import("../modules/agents");
     expect(PEER_KINDS.has("ceo")).toBe(false);
-    expect(src("server/modules/studio/productionTools.ts")).toContain("Now pass the change to the designer (ask_teammate)");
+    expect(src("server/modules/studio/productionTools.ts")).not.toContain("Now pass the change to the designer (ask_teammate)");
+    expect(src("server/modules/studio/productionTools.ts")).toContain("Now hand the change on ${await handoffRoute(ws, row.agent_id)}");
   });
 });
 
