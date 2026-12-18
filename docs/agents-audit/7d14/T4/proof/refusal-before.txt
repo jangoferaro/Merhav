@@ -1,0 +1,6 @@
+   × 7D.14-T4 acceptance scenarios ('he1') [code-proof of plumbing; scripted model] > 5 another agent's mistake: the setter's booking is refused but it tells the chain 'booked': what reaches the owner 565ms
+     → expected 'Booked ✔' to contain 'System-verified action results'
+   × 7D.14-T4 acceptance scenarios ('it1') [code-proof of plumbing; scripted model] > 5 another agent's mistake: the setter's booking is refused but it tells the chain 'booked': what reaches the owner 130ms
+     → expected 'Booked ✔' to contain 'System-verified action results'
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  2 failed | 19 skipped (21)
