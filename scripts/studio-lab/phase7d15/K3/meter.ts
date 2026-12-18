@@ -7,7 +7,9 @@
  * computed with the product's own price table (llm.ts costOf), the same one the budget ledger uses.
  * Nothing here changes a request: the wrapper only times the call and reads `usage` from the response.
  */
-export type Phase = "agent" | "judge" | "preflight";
+import { AsyncLocalStorage } from "node:async_hooks";
+
+export type Phase = "agent" | "judge" | "preflight" | "calibration";
 export type CallRec = {
   case: string;
   arm: string;
@@ -43,6 +45,31 @@ export type CallRec = {
   worstUsd?: number;
   /** what stays held for an unknown outcome (= worstUsd), 0 otherwise */
   heldUsd?: number;
+  /** 7D.17: the API answered but the response carried no usage (tokens then read 0: never a real zero, flagged) */
+  usageMissing?: boolean;
+  /** 7D.17: set by the fixed meter (one record per API request). Records without it come from the 7D.16 meter. */
+  oneRecordPerRequest?: boolean;
+};
+/**
+ * 7D.17: one tool call as the model made it and as the product answered it: name, the full arguments, the full result
+ * (as the model received it), error flag. Read from the API traffic itself (the model's tool_use blocks in a response,
+ * the tool_result blocks in the next request), so nothing in the product has to change. Stored raw only in memory;
+ * what is sealed or shown goes through redact() (contact details and secrets masked consistently).
+ */
+export type ToolCallRec = {
+  case: string;
+  arm: string;
+  phase: Phase;
+  id: string;
+  name: string;
+  input: unknown;
+  /** the full result text the model received; null when the turn ended before a result was sent back */
+  result: string | null;
+  isError: boolean;
+  /** sha256 prefix of the system text of the call that asked for it (the lead agent vs a delegated specialist) */
+  systemHash: string;
+  /** seq of the call whose response asked for the tool */
+  askedAt?: number;
 };
 type Usage = { input_tokens?: number | null; output_tokens?: number | null; cache_read_input_tokens?: number | null; cache_creation_input_tokens?: number | null };
 type Params = Record<string, unknown>;
@@ -64,6 +91,9 @@ export class Meter {
   /** tool events between calls (state changes are read from them) */
   marks: Mark[] = [];
   refused: { ctx: Ctx; worstUsd: number; committedUsd: number; why: string }[] = [];
+  /** 7D.17: every tool call of the run, full arguments and full results (raw, in memory) */
+  toolCalls: ToolCallRec[] = [];
+  private toolById = new Map<string, ToolCallRec>();
   private nextSeq = 0;
   /** Requests seen, kept in full only when keepRequests is on (preflight / dry run): dummy data only. */
   requests: { ctx: Ctx; params: Params }[] = [];
@@ -106,8 +136,9 @@ export class Meter {
   note(tool: string) {
     this.marks.push({ seq: this.nextSeq, ...this.ctx, tool });
   }
-  record(params: Params, usage: Usage | undefined, t0: number, ok: boolean, res?: { seq: number; worst: number }, err?: unknown) {
+  record(params: Params, usage: Usage | undefined, t0: number, ok: boolean, res?: { seq: number; worst: number }, err?: unknown, response?: unknown) {
     if (res) this.inflight.delete(res.seq);
+    this.captureTools(params, response, res?.seq);
     const model = String(params.model ?? "");
     const u = usage ?? {};
     const rec = {
@@ -138,6 +169,8 @@ export class Meter {
       state,
       worstUsd: Math.round(worst * 1e6) / 1e6,
       heldUsd: state === "unknown" ? Math.round(worst * 1e6) / 1e6 : 0,
+      ...(ok && !usage ? { usageMissing: true } : {}),
+      oneRecordPerRequest: true,
     });
     if (this.keepRequests) this.requests.push({ ctx: { ...this.ctx }, params });
   }
@@ -152,34 +185,83 @@ export class Meter {
     wrapStream(c.beta.messages, "stream");
   }
   /** internal: called by the wrappers */
-  _rec(params: Params, usage: Usage | undefined, t0: number, ok: boolean, res?: { seq: number; worst: number }, err?: unknown) {
-    this.record(params, usage, t0, ok, res, err);
+  _rec(params: Params, usage: Usage | undefined, t0: number, ok: boolean, res?: { seq: number; worst: number }, err?: unknown, response?: unknown) {
+    this.record(params, usage, t0, ok, res, err, response);
   }
+  /**
+   * 7D.17: tool calls from the traffic. A request carries the whole conversation so far: every assistant tool_use
+   * (name + full input) and every user tool_result (full content) already exchanged; a response carries the tool_use
+   * blocks the model asks for now. Each tool call is kept once (by its tool_use id), with the first full result seen.
+   */
+  private captureTools(params: Params, response: unknown, seq?: number) {
+    const sys = typeof params.system === "string" ? params.system : JSON.stringify(params.system ?? "");
+    const sh = this.hash(sys).slice(0, 16);
+    const use = (b: { id?: unknown; name?: unknown; input?: unknown }, at?: number) => {
+      const id = String(b.id ?? "");
+      if (!id || this.toolById.has(id)) return;
+      const r: ToolCallRec = { ...this.ctx, id, name: String(b.name ?? ""), input: b.input ?? null, result: null, isError: false, systemHash: sh, ...(at !== undefined ? { askedAt: at } : {}) };
+      this.toolById.set(id, r);
+      this.toolCalls.push(r);
+    };
+    const msgs = (params.messages as { role?: string; content?: unknown }[] | undefined) ?? [];
+    for (const m of msgs) {
+      if (!Array.isArray(m.content)) continue;
+      for (const b of m.content as Record<string, unknown>[]) {
+        if (m.role === "assistant" && b.type === "tool_use") use(b);
+        if (m.role === "user" && b.type === "tool_result") {
+          const r = this.toolById.get(String(b.tool_use_id ?? ""));
+          if (r && r.result === null) {
+            r.result = contentText(b.content);
+            r.isError = b.is_error === true;
+          }
+        }
+      }
+    }
+    const content = (response as { content?: Record<string, unknown>[] } | undefined)?.content;
+    if (Array.isArray(content)) for (const b of content) if (b.type === "tool_use") use(b, seq);
+  }
+}
+
+function contentText(c: unknown): string {
+  if (typeof c === "string") return c;
+  if (Array.isArray(c)) return c.map((x) => (x && typeof x === "object" && (x as { type?: string }).type === "text" ? String((x as { text?: unknown }).text ?? "") : JSON.stringify(x))).join("\n");
+  return c == null ? "" : JSON.stringify(c);
 }
 
 let active: Meter | null = null;
 export const uninstallMeter = () => {
   active = null;
 };
+/**
+ * 7D.17 fix of the double record: the SDK's own helpers call other wrapped methods of the same client
+ * (messages.stream -> messages.create({stream:true}); messages.parse -> messages.create). Each of those inner calls is
+ * the SAME HTTP request as the outer one. The 7D.16 meter recorded both: a streamed agent call twice (the inner record
+ * with no usage: 0 tokens, $0, and it landed first, so the "first call" overhead read +0), and a judge call twice with
+ * identical usage (the judge's cost doubled; the cap guard also reserved every call's worst case twice).
+ * Now a call made while a wrapped call is already running in the same async context is passed through untouched:
+ * one API request = one precheck = one record.
+ */
+const inside = new AsyncLocalStorage<boolean>();
 type Fn = ((...a: unknown[]) => unknown) & { __k3?: boolean };
 function wrapAwait(obj: Record<string, unknown>, name: string) {
   const orig = obj[name] as Fn | undefined;
   if (!orig || orig.__k3) return;
   const w: Fn = (p: unknown, ...rest: unknown[]) => {
+    if (inside.getStore()) return orig.call(obj, p, ...rest);
     const m = active;
     // 7D.16: the cap guard runs BEFORE the call leaves (a refused call is not sent: nothing billed, nothing held)
     const res = m?.precheck(p as Params);
     const t0 = performance.now();
     let pr: Promise<{ usage?: Usage }>;
     try {
-      pr = orig.call(obj, p, ...rest) as Promise<{ usage?: Usage }>;
+      pr = inside.run(true, () => orig.call(obj, p, ...rest)) as Promise<{ usage?: Usage }>;
     } catch (e) {
       m?._rec(p as Params, undefined, t0, false, res, e);
       throw e;
     }
     // keep the SDK's own promise object (it has helpers); only observe its outcome
     Promise.resolve(pr).then(
-      (r) => m?._rec(p as Params, r?.usage, t0, true, res),
+      (r) => m?._rec(p as Params, r?.usage, t0, true, res, undefined, r),
       (e) => m?._rec(p as Params, undefined, t0, false, res, e)
     );
     return pr;
@@ -191,12 +273,13 @@ function wrapStream(obj: Record<string, unknown>, name: string) {
   const orig = obj[name] as Fn | undefined;
   if (!orig || orig.__k3) return;
   const w: Fn = (p: unknown, ...rest: unknown[]) => {
+    if (inside.getStore()) return orig.call(obj, p, ...rest);
     const m = active;
     const res = m?.precheck(p as Params);
     const t0 = performance.now();
     let s: { finalMessage: () => Promise<{ usage?: Usage }> };
     try {
-      s = orig.call(obj, p, ...rest) as typeof s;
+      s = inside.run(true, () => orig.call(obj, p, ...rest)) as typeof s;
     } catch (e) {
       m?._rec(p as Params, undefined, t0, false, res, e);
       throw e;
@@ -206,7 +289,7 @@ function wrapStream(obj: Record<string, unknown>, name: string) {
     s.finalMessage = async () => {
       try {
         const r = await fin();
-        if (!done) m?._rec(p as Params, r?.usage, t0, true, res);
+        if (!done) m?._rec(p as Params, r?.usage, t0, true, res, undefined, r);
         done = true;
         return r;
       } catch (e) {
@@ -317,4 +400,39 @@ export function serviceCost(calls: CallRec[], marks: Mark[], turns: TurnLite[], 
     calls: rows.reduce((a, r) => a + r.calls, 0),
     rows,
   };
+}
+
+// ---------------------------------------------------------------- 7D.17: reading records made by the 7D.16 meter
+export type RecKind = "unique" | "zero_shadow" | "priced_duplicate";
+/**
+ * Classifies the records of a sealed run made before the 7D.17 fix, so the pilot can be reconstructed from its saved
+ * data (and a new run's records pass through untouched: every record "unique").
+ *  - zero_shadow: the inner messages.create({stream:true}) of a streamed call: same request hash as a priced record,
+ *    its seq is the outer call's seq + 1, and it carries no usage (0 tokens, $0);
+ *  - priced_duplicate: the inner messages.create of messages.parse: same request hash, seq = outer + 1, the very same
+ *    usage numbers (one HTTP request, recorded twice).
+ * Anything else is a unique API request. Nothing is dropped silently: the caller gets the kind of every record.
+ */
+export function classifyRecords(calls: CallRec[]): { rec: CallRec; kind: RecKind; twinSeq: number | null }[] {
+  const bySeq = new Map<number, CallRec>();
+  for (const c of calls) if (c.seq !== undefined) bySeq.set(c.seq, c);
+  const zero = (c: CallRec) => c.input + c.output + c.cacheRead + c.cacheWrite === 0;
+  const same = (a: CallRec, b: CallRec) => a.input === b.input && a.output === b.output && a.cacheRead === b.cacheRead && a.cacheWrite === b.cacheWrite;
+  return calls.map((c) => {
+    // a record of the fixed meter is one request by construction (two identical requests in a row stay two)
+    if (c.oneRecordPerRequest) return { rec: c, kind: "unique" as const, twinSeq: null };
+    const outer = c.seq !== undefined ? bySeq.get(c.seq - 1) : undefined;
+    if (outer && outer !== c && outer.requestHash === c.requestHash && outer.case === c.case && outer.arm === c.arm && outer.phase === c.phase) {
+      if (zero(c) && !zero(outer)) return { rec: c, kind: "zero_shadow" as const, twinSeq: outer.seq ?? null };
+      if (same(c, outer) && !zero(c)) return { rec: c, kind: "priced_duplicate" as const, twinSeq: outer.seq ?? null };
+    }
+    return { rec: c, kind: "unique" as const, twinSeq: null };
+  });
+}
+/** The API requests of a run, one record each (7D.16 double records removed, see classifyRecords), in seq order. */
+export function uniqueCalls(calls: CallRec[]): CallRec[] {
+  return classifyRecords(calls)
+    .filter((x) => x.kind === "unique")
+    .map((x) => x.rec)
+    .sort((a, b) => (a.seq ?? 0) - (b.seq ?? 0));
 }

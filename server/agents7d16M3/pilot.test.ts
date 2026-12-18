@@ -15,6 +15,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
+import crypto from "node:crypto";
 const H = await import("../../scripts/studio-lab/phase7d15/K3/harness");
 const M = await import("../../scripts/studio-lab/phase7d15/K3/meter");
 const J = await import("../../scripts/studio-lab/phase7d15/K3/judge");
@@ -26,35 +27,42 @@ const price = (u: { model?: string | null; input: number; output: number; cacheR
 const call = (o: Partial<import("../../scripts/studio-lab/phase7d15/K3/meter").CallRec>) =>
   ({ case: "c1", arm: "A", phase: "agent", model: "claude-opus-5-5", input: 1000, output: 100, cacheWrite: 0, cacheRead: 0, latencyMs: 10, usd: 0.006, requestHash: "x", systemChars: 10, messageChars: 10, toolNames: [], ok: true, state: "measured", ...o }) as import("../../scripts/studio-lab/phase7d15/K3/meter").CallRec;
 
-describe("7D.16-M3: frozen arms and judge", () => {
-  it("he and it: arm A == the 7D.15 baseline snapshot, arm B == its freeze, judge == its freeze; cache and every other parameter identical", async () => {
-    for (const market of ["he", "it"] as const) {
-      const pre = await H.preflight(H.selectCases(market, "", true), H.DEFAULT_MODEL, tmp(`m3pf-${market}-`));
-      expect(pre.verdict).toMatch(/^PASS/);
-      const f = H.checkFreeze(pre, market, H.selectCases(market));
-      expect(f.problems, market).toEqual([]);
-      expect(f.ok).toBe(true);
-      const snap = JSON.parse(fs.readFileSync(path.join(H.REPO, H.FREEZE_DIR, `armA-${market}.json`), "utf8"));
-      expect(snap.code).toBe("4ff5603"); // recorded on the 7D.15 baseline code, before any 7D.16 merge
-      for (const r of pre.rows) {
-        expect(r.sameCache && r.sameOtherParams && r.sameTools && r.sameModel, r.case).toBe(true);
-        expect(r.removedChars, r.case).toBe(0);
-      }
-    }
-  }, 120_000);
-  it("a B text that differs from the freeze, or a changed arm A, is refused (simulated by a stub)", async () => {
+describe("7D.16-M3: frozen arms and judge (7D.17: the 7D.16 freeze is historical, checked on its own code)", () => {
+  // 7D.17 (changed on purpose, see docs/agents-audit/7d17/N5/RESULTS.md): product fixes of 7D.17 (N2's
+  // list_service_cases text) change today's requests, so the 7D.16 freeze no longer matches HEAD, and it must not be
+  // edited (evidence). It is verified against the code the pilot ran on (92b5058); the next real test gets its own
+  // freeze (--freeze-next, docs/agents-audit/7d17/freeze), and a real run still refuses on any difference.
+  const scratch = tmp("m3hist-");
+  it("the historical freeze files are byte-unchanged", () => {
+    for (const [f, want] of Object.entries(H.HISTORICAL_FREEZE_SHA)) expect(crypto.createHash("sha256").update(fs.readFileSync(path.join(H.REPO, H.HISTORICAL_FREEZE_DIR, f))).digest("hex"), f).toBe(want);
+    const snap = JSON.parse(fs.readFileSync(path.join(H.REPO, H.FREEZE_DIR, "armA-he.json"), "utf8"));
+    expect(snap.code).toBe("4ff5603"); // recorded on the 7D.15 baseline code, before any 7D.16 merge
+  });
+  for (const market of ["he", "it"] as const)
+    it(`${market}: on its own code (${H.HISTORICAL_FREEZE_CODE}) arm A == the 7D.15 baseline snapshot and arm B == its freeze, every sealed case`, () => {
+      const r = H.verifyHistoricalFreeze(market, scratch);
+      expect(r.problems, market).toEqual([]);
+      expect(r.ok).toBe(true);
+      expect(r.cases).toBe(12);
+    }, 300_000);
+  it("today's code against a fresh freeze: identical; a changed B text or arm A is refused; the historical freeze is never rewritten", async () => {
     const cs = H.selectCases("he", "fd-angry");
     const pre = await H.preflight(cs, H.DEFAULT_MODEL, tmp("m3pfx-"));
+    for (const r of pre.rows) expect(r.sameCache && r.sameOtherParams && r.sameTools && r.sameModel && r.removedChars === 0, r.case).toBe(true);
+    const fz = tmp("m3fz-");
+    H.freezeNext(pre, "he", false, fz);
+    expect(H.checkFreeze(pre, "he", cs, fz).problems).toEqual([]);
     const b = { ...pre, rows: pre.rows.map((r) => ({ ...r, addedSha: "0".repeat(32) })) };
-    expect(H.checkFreeze(b, "he", cs).problems.join(";")).toMatch(/B's added text changed on he-fd-angry/);
+    expect(H.checkFreeze(b, "he", cs, fz).problems.join(";")).toMatch(/B's added text changed on he-fd-angry/);
     const a = { ...pre, rows: pre.rows.map((r) => ({ ...r, offHash: "f".repeat(32) })) };
-    expect(H.checkFreeze(a, "he", cs).problems.join(";")).toMatch(/arm A changed on he-fd-angry/);
+    expect(H.checkFreeze(a, "he", cs, fz).problems.join(";")).toMatch(/arm A changed on he-fd-angry/);
     expect(() => H.freezeA(pre, "he")).toThrow(/never overwritten/);
+    expect(() => H.freezeB(pre, "he")).toThrow(/historical/);
   }, 60_000);
   it("the judge version does not depend on the runner (file-based, tsx == vitest)", () => {
-    const j = JSON.parse(fs.readFileSync(path.join(H.REPO, H.FREEZE_DIR, "judge.json"), "utf8"));
-    expect(J.JUDGE_VERSION).toBe(j.judgeVersion);
-  });
+    const r = spawnSync(process.execPath, [path.join(H.REPO, "node_modules/tsx/dist/cli.mjs"), "-e", `import("${path.join(H.REPO, "scripts/studio-lab/phase7d15/K3/judge.ts")}").then((m) => console.log(m.JUDGE_VERSION))`], { encoding: "utf8", timeout: 60_000 });
+    expect(r.stdout.trim()).toBe(J.JUDGE_VERSION);
+  }, 70_000);
 });
 
 describe("7D.16-M3: plan with B's measured text, the $5.00 approval", () => {
@@ -185,7 +193,11 @@ describe("7D.16-M3: judge and blindness", () => {
 describe("7D.16-M3: the blind page and the dry run [SIMULATED]", () => {
   it("he dry run: frozen versions, page written with every field, neutral labels, no arm / score / cost; reveal joins the cost of service", async () => {
     const out = tmp("m3dry-");
-    const s = await H.runAB(base({ out, dry: true, market: "he" }));
+    // 7D.17: the dry run checks a fresh freeze of today's code (the next real test's is the integrator's)
+    const fz = tmp("m3dryfz-");
+    H.freezeNext(await H.preflight(H.selectCases("he", "", true), H.DEFAULT_MODEL, tmp("m3drypf-")), "he", false, fz);
+    process.env.K3_FREEZE_DIR = fz;
+    const s = await H.runAB(base({ out, dry: true, market: "he" })).finally(() => delete process.env.K3_FREEZE_DIR);
     expect(s.freeze).toBe("frozen versions");
     expect(s.capUsd).toBeLessThanOrEqual(5);
     const html = fs.readFileSync(s.page, "utf8");
