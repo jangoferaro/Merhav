@@ -15,6 +15,7 @@
  * A skip is written to the activity log with the reason, so the owner sees the routine did not run and why.
  */
 import { db } from "../../db";
+import { wsDay } from "../localTime";
 
 export type SkipReason = "noRecords" | "noUpcoming" | "codeReminds" | "quietWeek";
 
@@ -39,7 +40,8 @@ function codeRemindsBookings(ws: string): boolean {
   }
 }
 const hasRecords = (ws: string) => any("SELECT 1 FROM records WHERE workspace_id = ? LIMIT 1", ws);
-const ymd = (t: number) => new Date(t).toISOString().slice(0, 10);
+/** 7D.17 N3: stays are booked by local dates, so the window is counted in the business's days, not UTC's. */
+const ymd = (ws: string, t: number) => wsDay(ws, t);
 
 export function routineSkip(ws: string, agentKey: string, at: number = Date.now()): SkipReason | null {
   switch (agentKey) {
@@ -48,7 +50,7 @@ export function routineSkip(ws: string, agentKey: string, at: number = Date.now(
       // turned day-before reminders off; then the routine's own drafts are the reminders, and it runs.
       const upcoming =
         (!codeRemindsBookings(ws) && any("SELECT 1 FROM bookings WHERE workspace_id = ? AND status IN ('confirmed','pending') AND starts_at BETWEEN ? AND ? LIMIT 1", ws, at, at + 2 * DAY)) ||
-        any("SELECT 1 FROM stays WHERE workspace_id = ? AND status <> 'cancelled' AND check_in BETWEEN ? AND ? LIMIT 1", ws, ymd(at), ymd(at + 2 * DAY));
+        any("SELECT 1 FROM stays WHERE workspace_id = ? AND status <> 'cancelled' AND check_in BETWEEN ? AND ? LIMIT 1", ws, ymd(ws, at), ymd(ws, at + 2 * DAY));
       if (upcoming || hasRecords(ws)) return null;
       return any("SELECT 1 FROM bookings WHERE workspace_id = ? AND status IN ('confirmed','pending') AND starts_at BETWEEN ? AND ? LIMIT 1", ws, at, at + 2 * DAY) ? "codeReminds" : "noUpcoming";
     }

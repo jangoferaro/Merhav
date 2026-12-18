@@ -1,5 +1,6 @@
 import { inflateRawSync } from "node:zlib";
-import { wsText } from "../locale";
+import { workspaceLocale, wsText } from "../locale";
+import { fmtDay } from "../../shared/i18n";
 import { assertAi, assertRoom, countAiReply } from "../plans";
 import { pdfToText } from "../llm";
 import { rateLimit } from "../auth";
@@ -97,7 +98,7 @@ export async function takeOwnerDocument(ws: string, mime: string, data: Buffer, 
   if (!text) return "(The owner sent a file, but no text could be read from it. Tell them in one line, kindly, and suggest a PDF or a photo of it.)";
   // A caption that is just the file's name ("מחירון 2027.pdf") is its title; else a dated one.
   const named = /\.(pdf|docx?|txt|csv)$/i.test(caption.trim()) ? caption.trim() : "";
-  const title = named || wsText(ws, "wa.doc.title", { date: new Date().toLocaleDateString("he-IL") });
+  const title = named || wsText(ws, "wa.doc.title", { date: fmtDay(workspaceLocale(ws), Date.now()) });
   const { addDocument } = await import("./brain");
   addDocument(ws, title, text, ext, true);
   const { tellBusiness } = await import("./profileTalk");

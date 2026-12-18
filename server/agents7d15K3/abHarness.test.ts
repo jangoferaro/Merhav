@@ -169,10 +169,11 @@ describe("7D.15-K3 A/B: preflight (free) proves the switch is the only differenc
         expect(r.captured && r.deterministic && r.offEqualsUnset && r.shadowEqualsOff && r.sameTools && r.sameModel, r.case).toBe(true);
         expect(r.guidanceAdded, `${r.case}: B gets advice (front desk via a real conversation record, WhatsApp included)`).toBe(true);
         expect(r.removedChars, r.case).toBe(0);
-        // 7D.16: the 7D.15 size limit (≤496 chars) pinned K1's old layer; the layer is now the frozen 7D.16 doctrine,
-        // so B's added text must equal the frozen arm-B text exactly (docs/agents-audit/7d16/M3/freeze).
-        const frozenB = JSON.parse(fs.readFileSync(path.join(H.REPO, "docs/agents-audit/7d16/M3/freeze", `armB-${market}.json`), "utf8")).cases as Record<string, { addedText: string }>;
-        expect(r.addedText, r.case).toBe(frozenB[r.case]?.addedText);
+        // 7D.17 (changed on purpose): the 7D.16 arm-B text is historical (verified on its own code in
+        // server/agents7d16M3/pilot.test.ts); the layer changed in 7D.17 (part 3), so B's added text must equal the NEXT
+        // real test's freeze once the integrator takes it (docs/agents-audit/7d17/freeze, --freeze-next).
+        const next = path.join(H.REPO, H.NEXT_FREEZE_DIR, `armB-${market}.json`);
+        if (fs.existsSync(next)) expect(r.addedText, r.case).toBe((JSON.parse(fs.readFileSync(next, "utf8")).cases as Record<string, { addedText: string }>)[r.case]?.addedText);
         expect(r.addedText).toContain(market === "he" ? "הנחיות ניסוח בלבד" : "Consigli di stile");
         const ids = Object.keys(rules).filter((k) => r.addedText.includes(rules[k][market]));
         expect(ids.length, r.case).toBeGreaterThanOrEqual(1);

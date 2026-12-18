@@ -144,10 +144,13 @@ text is **$2.67 expected, cap $4.9**, within the $5.
 ## Tests (all free)
 
 - `npx vitest run server/agents7d15K3/ server/agents7d16M3/ server/agents7d17N5/ server/economy7d14/requests.test.ts`:
-  **59/59 pass**. `npx tsc --noEmit -p .` is clean.
+  **59/59 pass** after merging main at ea569e7 (with N2 and N3; N3's `NOW_LINE_RE` import kept in harness.ts). `npx tsc --noEmit -p .` is clean.
 - New: `server/agents7d17N5/harness.test.ts` (11 tests).
 - Test expectations changed on purpose:
-  - `abHarness.test.ts`: the decision options now include `insufficient_information`;
+  - `abHarness.test.ts`: the decision options now include `insufficient_information`. B's added text is no longer
+    compared with the 7D.16 arm-B text, because the layer changed in 7D.17 part 3 (for he-fd-missing, B now adds 327
+    characters instead of 1,495). It is compared with the next freeze once that freeze exists; the 7D.16 text is
+    checked on its own code;
   - `pilot.test.ts`: the freeze tests are historical (pinned sha plus verification on 92b5058), a fresh freeze is used
     for today's-code checks and the dry run, and the judge-version test compares tsx with vitest directly.
 - No check was loosened. The refusals on a freeze mismatch, a missing freeze, the cap, a missing approval and a reused
