@@ -13,12 +13,19 @@
  *   checks; the owner's photo next to every delivered piece; and the owner's eight-dimension answers.
  * REVEAL.json has the counts, per dimension and configuration. It never says the designer is ready: readiness is the
  * owner's decision, on work she made herself in the product.
+ *
+ * T24 (owner decisions 5): it also refuses a sheet with a mark out of 10 that has no justification, and a comparison
+ * whose criteria (criteria.json, frozen by page.mts before the first look) differ from the criteria in the code or in
+ * the sheet. Then it reports, per criterion of this market, pass / fail / not proven (criteria.ts: the absolute bar on
+ * the works with the core active, the homepage rule, publishable briefs, the preference on the three original briefs
+ * with the deterioration rule, the fourth pair's focused fix, and the earlier criteria). A report: the owner decides.
  */
 import fs from "node:fs";
 import path from "node:path";
 import sharp from "sharp";
 import { lockCode, openBox, sha256 } from "./lib";
 import { DIMENSIONS, FAILURE_DIMENSIONS } from "./blind";
+import { isAfterFacts, SCORE_DIMS, criteriaSha, evaluate, scoreKey, unjustified } from "./criteria";
 
 const args = process.argv.slice(2);
 const [outArg, sheetArg] = args.filter((a) => !a.startsWith("--"));
@@ -30,13 +37,21 @@ const refuse = (reason: string) => {
 };
 
 const run = JSON.parse(fs.readFileSync(path.join(outDir, "run.json"), "utf8")) as { dry: boolean; keySha256: string; commit: string; designerFingerprint: string; market?: string; comparison?: string };
-const sheet = JSON.parse(fs.readFileSync(path.resolve(sheetArg), "utf8")) as { seal: string; lock: string; pairLocks?: Record<string, string>; judgements: Record<string, string> };
+const sheet = JSON.parse(fs.readFileSync(path.resolve(sheetArg), "utf8")) as { seal: string; lock: string; pairLocks?: Record<string, string>; criteria?: string; judgements: Record<string, string> };
 if (!sheet.lock) refuse("the sheet is not locked");
 if (sheet.seal !== run.keySha256) refuse("the sheet belongs to another comparison");
 if (lockCode(sheet.seal, sheet.judgements) !== sheet.lock) refuse("the lock code does not match the answers: something changed after locking");
 // Each pair's blind answers, as they were when its facts were opened (the page computes the same code).
-const blindOf = (p: string) => Object.fromEntries(Object.keys(sheet.judgements).sort().filter((k) => k.startsWith(`${p}.`) && !/\.(wrong|publish_after)$/.test(k)).map((k) => [k, sheet.judgements[k]]));
+const blindOf = (p: string) => Object.fromEntries(Object.keys(sheet.judgements).sort().filter((k) => k.startsWith(`${p}.`) && !isAfterFacts(k)).map((k) => [k, sheet.judgements[k]]));
 for (const [p, code] of Object.entries(sheet.pairLocks ?? {})) if (sha256(`${sheet.seal}\n${JSON.stringify(blindOf(p))}`).slice(0, 16) !== code) refuse(`pair ${p}: a blind answer changed after its facts were opened`);
+// T24: every mark needs its justification; the criteria are the ones frozen before the first look.
+const noWhy = unjustified(sheet.judgements);
+if (noWhy.length) refuse(`a mark without a justification: ${noWhy.slice(0, 6).join(", ")}${noWhy.length > 6 ? " …" : ""}`);
+const critFile = path.join(outDir, "criteria.json");
+if (!fs.existsSync(critFile)) refuse("no criteria.json: the criteria are frozen by page.mts before anyone looks");
+const frozen = JSON.parse(fs.readFileSync(critFile, "utf8")) as { sha256: string };
+if (frozen.sha256 !== criteriaSha()) refuse("the criteria in the code changed after the page was built");
+if (sheet.criteria && sheet.criteria !== frozen.sha256) refuse("the sheet was filled against other criteria");
 
 type Cfg = { he?: string };
 const key = JSON.parse(openBox(fs.readFileSync(path.join(outDir, "key.box")), fs.readFileSync(privPath, "utf8")).toString("utf8")) as { key: Record<string, string>; expectedProof: Record<string, string>; switchKeys: string[]; comparison?: string; configs?: Record<string, Cfg & { env: Record<string, string> }> };
@@ -69,7 +84,10 @@ for (const p of pairs) {
   const J = sheet.judgements;
   const pref = J[`${p.pair}.pref`];
   const chosen = pref === "א" || pref === "ב" ? key.key[p.labels[pref]] : null;
-  if (chosen) tally[chosen]++;
+  // The follow-up (the fourth pair) has no preference question: it is the focused-fix check (T24).
+  if (p.turn === 2) {
+    /* not counted */
+  } else if (chosen) tally[chosen]++;
   else if (pref === "tie" || pref === "none" || pref === "no_evidence") tally[pref]++;
   else tally.unanswered++;
   let sides = "";
@@ -92,7 +110,8 @@ for (const p of pairs) {
     const imgs = await Promise.all(mine.map((d) => thumb(path.join(outDir, "runs", id, d.file!))));
     const reviews = (r?.review ?? []).filter((x) => x.turn === p.turn);
     const notes = r?.turns[p.turn - 1]?.reply ?? "";
-    sideRows.push({ label, arm, status: r?.jobs.map((j) => j.status) ?? [], delivered: mine.length, cost: r?.cost.label ?? "no result", usd: r?.cost.guardUsd ?? null, seconds: r?.seconds ?? null, firstCallCacheRead: r?.firstCallCacheRead ?? null, switchReached: proofOk, concepts: r?.concepts ?? "off", checks: r?.checks ?? [], errors: r?.turns.map((t) => t.error).filter(Boolean) ?? [], designerNotes: notes, critic: reviews.map((x) => x.critic), gate: reviews.map((x) => x.gate) });
+    const marks = Object.fromEntries(SCORE_DIMS.map((d) => [d.key, J[scoreKey(p.pair, label, d)] ?? null]));
+    sideRows.push({ label, arm, marks, homepage: J[`${p.pair}.${label}.after.homepage`] ?? null, status: r?.jobs.map((j) => j.status) ?? [], delivered: mine.length, cost: r?.cost.label ?? "no result", usd: r?.cost.guardUsd ?? null, seconds: r?.seconds ?? null, firstCallCacheRead: r?.firstCallCacheRead ?? null, switchReached: proofOk, concepts: r?.concepts ?? "off", checks: r?.checks ?? [], errors: r?.turns.map((t) => t.error).filter(Boolean) ?? [], designerNotes: notes, critic: reviews.map((x) => x.critic), gate: reviews.map((x) => x.gate) });
     sides += `<section><h3>${label} = ${esc(HE(arm))}${proofOk ? "" : " · <b>המתג לא הגיע לתהליך: הזוג פסול</b>"}</h3>
 ${src ? `<p>מקור${r?.photoIsPlaceholder ? " (תמונת חיווט, לא צילום עסק)" : ""}:</p><img src="${await thumb(path.join(outDir, "runs", id, src.file))}">` : "<p>אין צילום מקור</p>"}
 <p>תוצאה:</p>${imgs.length ? imgs.map((s) => `<img src="${s}">`).join("") : "<p><i>לא נמסרה עבודה</i></p>"}
@@ -105,7 +124,21 @@ ${(r?.turns ?? []).map((t, i) => (t.error ? `<li>הודעה ${i + 1} נעצרה:
   rows.push({ pair: p.pair, case: p.case, market: p.market ?? null, kind: p.kind, acceptance: p.acceptance, turn: p.turn, pref, chosenConfig: chosen, reason: J[`${p.pair}.reason`] ?? "", blindLocked: !!sheet.pairLocks?.[p.pair], sides: sideRows });
   html += `<article><h2>${p.pair} · ${p.market === "it" ? "איטליה" : "ישראל"} · מקרה ${esc(p.case)} (${esc(p.kind)}, הודעה ${p.turn})</h2><p>ההכרעה שלך: <b>${esc(pref ?? "לא נענה")}</b>${chosen ? ` = ${esc(HE(chosen))}` : ""} · ${esc(J[`${p.pair}.reason`] ?? "")}</p>${sides}</article>`;
 }
-const summary = { dry: run.dry, market: run.market ?? null, comparison: key.comparison ?? run.comparison ?? "main", commit: run.commit, designerFingerprint: run.designerFingerprint, lock: sheet.lock, preferred: tally, publishBlind: publish, publishAfterFacts: publishAfter, dimensions: dims, pairs: rows, readiness: "not decided here: the owner decides, on work the designer made herself in the product, that he would publish (Acceptance.md)" };
+// The criteria, per market, as a report (criteria.ts). control = today's designer, treatment = the core active.
+const order = (key as { arms?: { comparisons?: Record<string, string[]> } }).arms?.comparisons?.[key.comparison ?? run.comparison ?? "main"] ?? names;
+const [control, treatment] = order;
+const resOf = new Map<string, Res | null>();
+const sideInfo = (pair: string, label: "א" | "ב") => {
+  const p = pairs.find((x) => x.pair === pair)!;
+  const id = p.labels[label];
+  if (!resOf.has(id)) resOf.set(id, read(id));
+  const r = resOf.get(id);
+  const mine = (r?.delivered ?? []).filter((d) => d.turn === p.turn && d.file);
+  const reviews = (r?.review ?? []).filter((x) => x.turn === p.turn);
+  return { shownReady: mine.some((d) => d.status === "ready_for_owner"), gateBlocked: reviews.some((x) => x.gate.status === "blocked") };
+};
+const crit = evaluate({ pairs, armOf: key.key, J: sheet.judgements, control, treatment, side: sideInfo });
+const summary = { dry: run.dry, market: run.market ?? null, comparison: key.comparison ?? run.comparison ?? "main", commit: run.commit, designerFingerprint: run.designerFingerprint, lock: sheet.lock, criteria: { note: "a report: pass / fail / not proven per criterion of this market (criteria.ts, CRITERIA.he.md). The owner decides.", sha256: frozen.sha256, control, treatment, briefs: crit.briefs, list: crit.criteria }, preferred: tally, publishBlind: publish, publishAfterFacts: publishAfter, dimensions: dims, pairs: rows, readiness: "not decided here: the owner decides, on work the designer made herself in the product, that he would publish (Acceptance.md)" };
 fs.writeFileSync(path.join(outDir, "REVEAL.json"), JSON.stringify(summary, null, 2));
 const dimRows = [...DIMENSIONS, ...FAILURE_DIMENSIONS.filter((d) => !DIMENSIONS.some((x) => x.key === d.key))]
   .map((d) => `<tr><td>${esc(d.name)}</td>${names.map((n) => { const c = dims[d.key]?.[n]; return `<td>${c ? `כן ${c.yes} · חלקית ${c.partly} · לא ${c.no} · חסרה ראיה ${c.no_evidence}${c.na ? ` · לא רלוונטי ${c.na}` : ""}` : "-"}</td>`; }).join("")}</tr>`)
@@ -119,6 +152,9 @@ ${run.dry ? `<p class="banner">הדמיה בלבד: מודל מדומה. אין 
 <p>קוד נעילה: <code>${esc(sheet.lock)}</code> · קומיט: <code>${esc(run.commit.slice(0, 12))}</code></p>
 <p>העדפות: ${names.map((n) => `${esc(HE(n))} ${tally[n]}`).join(" · ")} · תיקו ${tally.tie} · אף אחת ${tally.none} · חסרה ראיה ${tally.no_evidence} · לא נענה ${tally.unanswered}</p>
 <table><tr><th>ממד</th>${names.map((n) => `<th>${esc(HE(n))}</th>`).join("")}</tr>${dimRows}</table>
+<h2>הקריטריונים של השוק הזה (דוח בלבד, ההחלטה שלך)</h2>
+<table><tr><th>קריטריון</th><th>תוצאה</th></tr>${crit.criteria.map((c) => `<tr><td>${esc(c.he)}</td><td><b>${c.status === "pass" ? "עומד" : c.status === "fail" ? "לא עומד" : "לא הוכח"}</b></td></tr>`).join("")}</table>
+<p>הפירוט המלא לכל קריטריון נמצא ב־REVEAL.json, בשדה criteria.</p>
 <p>הדף הזה לא קובע שהמעצבת מוכנה. ההחלטה שלך, על עבודות שהיא יצרה בעצמה בתוך המוצר.</p>
 ${html}</body></html>`
 );

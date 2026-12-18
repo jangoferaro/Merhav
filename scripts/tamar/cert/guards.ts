@@ -125,7 +125,14 @@ export function screenProblems(root: string, cases: CaseInput[]): string[] {
 }
 
 // ------------------------------------------------------------------------------------------------ plan and ledger
-export type Plan = { markets: Record<string, { options: Record<string, { comparison: string; cases: string[]; capUsd: number }>; ceilingUsd: Record<string, number> }> };
+export type Plan = { markets: Record<string, { options: Record<string, { comparison: string; cases: string[]; capUsd: number; disabled?: string }>; ceilingUsd: Record<string, number>; marketCeilingUsd?: number }> };
+
+/**
+ * The owner's approved budget per market (owner decisions 5): $12.90, the recommended option, and no reserve. A hard
+ * limit in the code as well as in plan.json: an edited plan cannot raise it. Raising it needs the owner's approval and
+ * a change here.
+ */
+export const APPROVED_MARKET_USD = 12.9;
 export type LedgerEntry = { at: string; market: string; comparison: string; option: string; reservedUsd: number; spentUsd: number | null; commit: string; out: string };
 
 export function readLedger(file: string): LedgerEntry[] {
@@ -139,6 +146,9 @@ export function planProblems(plan: Plan, o: { market: string; option: string; co
   const m = plan.markets[o.market];
   const opt = m?.options[o.option];
   if (!m || !opt) return [`no option "${o.option}" for market ${o.market} in plan.json`];
+  if (opt.disabled) bad.push(`option ${o.option} is disabled: ${opt.disabled}`);
+  if (o.approvedUsd > APPROVED_MARKET_USD + 1e-9) bad.push(`the approved total $${o.approvedUsd} is above the owner's budget of $${APPROVED_MARKET_USD} per market`);
+  if (opt.capUsd > APPROVED_MARKET_USD + 1e-9) bad.push(`plan.json gives ${o.market}/${o.option} a cap of $${opt.capUsd}, above the owner's budget of $${APPROVED_MARKET_USD} per market`);
   if (opt.comparison !== o.comparison) bad.push(`option ${o.option} is for the comparison "${opt.comparison}", not "${o.comparison}"`);
   const extra = o.caseIds.filter((id) => !opt.cases.includes(id));
   if (extra.length) bad.push(`cases outside the option ${o.option}: ${extra.join(", ")}`);
@@ -148,5 +158,9 @@ export function planProblems(plan: Plan, o: { market: string; option: string; co
   const used = usedOf(o.ledger, o.market, o.comparison);
   const ceiling = m.ceilingUsd[o.comparison] ?? 0;
   if (used + o.approvedUsd > ceiling + 1e-9) bad.push(`the lab ledger shows $${used.toFixed(2)} already used of the ${o.market} ${o.comparison} ceiling $${ceiling}; $${o.approvedUsd} more would pass it`);
+  // One budget per market, across every comparison and invocation (the owner approved $12.90 per market in all).
+  const marketCeiling = Math.min(m.marketCeilingUsd ?? APPROVED_MARKET_USD, APPROVED_MARKET_USD);
+  const usedAll = o.ledger.filter((e) => e.market === o.market).reduce((s, e) => s + (e.spentUsd ?? e.reservedUsd), 0);
+  if (usedAll + o.approvedUsd > marketCeiling + 1e-9) bad.push(`the lab ledger shows $${usedAll.toFixed(2)} already used of the ${o.market} market budget $${marketCeiling}; $${o.approvedUsd} more would pass it`);
   return bad;
 }
