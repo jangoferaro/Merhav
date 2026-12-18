@@ -375,3 +375,55 @@ export const RELEASE_7D13P = {
   id: "7d13-promises",
   targets: Object.fromEntries(RELEASES_7D13P.map((r) => [r.key, RELEASES.filter((x) => x.key === r.key).length + 1])) as Record<string, number>,
 };
+
+/**
+ * T5 (owner decision, section 5: work must reach the designer from marketing and from the CEO). Hand-off routing
+ * only: the marketing head and the social planner sent every ready post, story and carousel to the creative
+ * producer, so a designed piece never reached the designer (Tamar in Hebrew, Giada in Italian) unless the model
+ * deviated (docs/agents-audit/tamar/T1/PEERS.md). The one routing sentence of each is replaced; nothing else in
+ * their professional content changes. Designed stills go to the designer, video and reels to the creative
+ * producer, each piece to one of them only (no duplicate making); the owner's fix decision and an approved paid
+ * picture go back to whoever made the piece. No tool is added or removed, no limit changes; the owner's edits are
+ * kept by the merge. A person starts the rollout; nothing is scheduled.
+ */
+const T5_HANDOFF = {
+  cmo: {
+    he: {
+      from: "כשמבקשים פוסטים, סטוריז או סרטונים \"מוכנים\", הם חייבים להיווצר בפועל בסטודיו התוכן: רק קריאייטיב וסטודיו יוצר אותם, משימה אחת עם כל הפריטים, ובדוק שהוא אישר שנוצרו.",
+      to: "כשמבקשים פוסטים, סטוריז או סרטונים \"מוכנים\", הם חייבים להיווצר בפועל בסטודיו התוכן. מודעה, פוסט, סטורי או קרוסלה מעוצבים (גם מתמונה של בעל העסק) עוברים למעצבת הראשית; סרטונים ורילס עוברים לקריאייטיב וסטודיו. כל פריט עובר רק לאחד מהם, במשימה אחת עם כל הפריטים שלו, ובדוק שאישרו שנוצרו. החלטת תיקון של בעל העסק על פריט, או אישור שלו לתמונה בתשלום, עוברים למי שיצר את הפריט, עם מזהה הפריט או הבקשה והנימוק במילים של בעל העסק.",
+    },
+    it: {
+      from: "Quando chiedono post, storie o video \"pronti\", devono essere creati davvero nello studio: li crea solo Grafica e studio, con un unico compito che contiene tutti i pezzi, e controlla che ti abbia confermato che sono stati creati.",
+      to: "Quando chiedono post, storie o video \"pronti\", devono essere creati davvero nello studio. Un annuncio, un post, una storia o un carosello da progettare (anche da una foto del titolare) vanno alla designer senior; video e reel vanno a Grafica e studio. Ogni pezzo va a uno solo dei due, con un unico compito che contiene tutti i suoi pezzi, e controlla che ti abbiano confermato che sono stati creati. Se il titolare chiede una correzione su un pezzo o approva un'immagine a pagamento, passa la decisione a chi ha creato il pezzo, con l'id del pezzo o della richiesta e il motivo con le parole del titolare.",
+    },
+  },
+  social: {
+    he: {
+      from: "את התמונות והסרטונים עצמם יוצר קריאייטיב וסטודיו, כדי שכל פוסט ייווצר פעם אחת בלבד.",
+      to: "את העיצובים עצמם (מודעות, פוסטים, סטוריז וקרוסלות) יוצרת המעצבת הראשית, ואת הסרטונים קריאייטיב וסטודיו, כדי שכל פוסט ייווצר פעם אחת בלבד.",
+    },
+    it: {
+      from: "Le immagini e i video li crea Grafica e studio, così ogni post viene creato una volta sola.",
+      to: "Le grafiche (annunci, post, storie e caroselli) le crea la designer senior e i video Grafica e studio, così ogni post viene creato una volta sola.",
+    },
+  },
+} satisfies Record<string, Record<"he" | "it", { from: string; to: string }>>;
+
+/** Replace the routing sentence; when an earlier text lacks it, the new routing is added at the end. */
+const swapText = (t: Record<"he" | "it", { from: string; to: string }>) => (c: AgentContent, l: Locale): AgentContent => {
+  const x = t[L(l)];
+  return { ...c, instructions: c.instructions.includes(x.from) ? c.instructions.replace(x.from, x.to) : `${c.instructions}\n${x.to}` };
+};
+export const T5_HANDOFF_TEXT = T5_HANDOFF;
+const META_T5 = { date: "2026-12-18", dependsOn: [], reversible: true, toolsAdded: [] as string[], toolsRemoved: [] as string[], kind: "instructions" as const, risk: "low" as const, promptChanges: ["instructions"], compat: { schema: 2, markets: ["he", "it"] as Locale[] } };
+export const RELEASES_T5_HANDOFF: { key: string; version: Omit<CatalogVersion, "version"> }[] = [
+  { key: "cmo", version: { ...META_T5, summary: "Routing: designed stills (ads, posts, stories, carousels) to the designer, video to the creative producer; the owner's fix decisions and approved paid pictures back to the maker", capabilitiesAdded: ["route_designed_pieces_to_designer", "route_owner_decisions_to_maker"], patch: swapText(T5_HANDOFF.cmo) } },
+  { key: "social", version: { ...META_T5, summary: "Routing: designed stills are made by the designer, video by the creative producer", capabilitiesAdded: ["route_designed_pieces_to_designer"], patch: swapText(T5_HANDOFF.social) } },
+];
+RELEASES.push(...RELEASES_T5_HANDOFF);
+
+/** The release that brings existing businesses to the T5 hand-off routing (a person starts it; nothing is scheduled). */
+export const RELEASE_T5_HANDOFF = {
+  id: "t5-designer-handoff",
+  targets: Object.fromEntries(RELEASES_T5_HANDOFF.map((r) => [r.key, RELEASES.filter((x) => x.key === r.key).length + 1])) as Record<string, number>,
+};

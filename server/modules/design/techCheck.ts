@@ -4,8 +4,10 @@
  *
  *   overflow     text outside the canvas or cut by its box
  *   overlap      two different text blocks on top of each other; text over the logo
- *   legibility   text too small for the format
- *   contrast     WCAG ratio of the text over what is really under it (4.5 body, 3 for large type)
+ *   legibility   T5 readability gate: effective size (after transforms) against 28px@1080 (block) and 32px (warn),
+ *                letter body height, thin weights, line spacing, density (readability.ts)
+ *   contrast     WCAG ratio of the text over what is really under it (4.5 body, 3 for large type): blocks for
+ *                meaningful text (T5)
  *   rtl          Hebrew set left-to-right, or drawn in a fallback font
  *   safe_zone    text where the platform's interface covers it (stories/reels top and bottom)
  *   resolution   an image shown larger than its pixels (blurry), a canvas below the format size
@@ -18,12 +20,15 @@ import { offerCheck, pricesIn } from "../../precedence";
 import type { Profile } from "../../../shared/profile";
 import { bidiFaults } from "../visual/bidi";
 import { textSpacing, type TextBlock } from "../visual/textSpacing";
+import { readability } from "./readability";
 
+// T5 (owner decision): minText 28 px for meaningful text at 1080 (was 22 for post and portrait, as a warning) and a
+// 32 px target for running marketing text; see readability.ts for the scaling and what is measured.
 export const FORMAT_SPECS = {
-  post: { w: 1080, h: 1080, margin: 60, safeTop: 0, safeBottom: 0, minText: 22 },
-  portrait: { w: 1080, h: 1350, margin: 60, safeTop: 0, safeBottom: 0, minText: 22 },
-  story: { w: 1080, h: 1920, margin: 64, safeTop: 250, safeBottom: 340, minText: 28 },
-  reel_frame: { w: 1080, h: 1920, margin: 64, safeTop: 220, safeBottom: 420, minText: 28 },
+  post: { w: 1080, h: 1080, margin: 60, safeTop: 0, safeBottom: 0, minText: 28, targetText: 32 },
+  portrait: { w: 1080, h: 1350, margin: 60, safeTop: 0, safeBottom: 0, minText: 28, targetText: 32 },
+  story: { w: 1080, h: 1920, margin: 64, safeTop: 250, safeBottom: 340, minText: 28, targetText: 32 },
+  reel_frame: { w: 1080, h: 1920, margin: 64, safeTop: 220, safeBottom: 420, minText: 28, targetText: 32 },
 } as const;
 export type DesignFormat = keyof typeof FORMAT_SPECS;
 
@@ -50,7 +55,7 @@ const q = (s: string) => `"${s.slice(0, 32)}"`;
  * hide behind an object is not a contrast fault, decorative type is not body text. Any of those that
  * carries a price, a date or a number is still checked in full (information must stay readable).
  */
-export type DesignIntent = { breaksFrame?: string[]; textBehind?: string[]; lowContrast?: string[]; lockups?: string[][] };
+export type DesignIntent = { breaksFrame?: string[]; textBehind?: string[]; lowContrast?: string[]; lockups?: string[][]; dense?: boolean; /** T5: text layer id → declared text role (layers.ts TextLayer.role). */ roles?: Record<string, string> };
 const INFO = /\d|₪|€|\$|%/;
 
 export function techCheck(ins: Inspection, size: { w: number; h: number }, format: DesignFormat, opts: { profile?: Profile; needsLogo?: boolean; intent?: DesignIntent; ownerText?: string; brandName?: string } = {}): TechFinding[] {
@@ -68,18 +73,10 @@ export function techCheck(ins: Inspection, size: { w: number; h: number }, forma
     // 7D.5: a line that fell out of its own text box (under the box, onto what is below it).
     else if (t.host && !by(opts.intent?.breaksFrame, t) && (b.y1 > t.host.y1 + t.size * 0.35 || b.y0 < t.host.y0 - t.size * 0.35)) out.push({ check: "overflow", detail: `${q(t.text)} falls out of its text box (${Math.round(Math.max(b.y1 - t.host.y1, t.host.y0 - b.y0))}px)`, severity: "warn" });
     else if (b.x0 < spec.margin * k - 1 || b.x1 > size.w - spec.margin * k + 1) out.push({ check: "overflow", detail: `${q(t.text)} sits in the side margin (${Math.round(b.x0)}-${Math.round(b.x1)})`, severity: "warn" });
-    // Text drawn as part of an object (a label on a bottle, data-role=art) is artwork: placement is checked, not size or contrast.
-    if (!t.inArt && t.size < spec.minText * k) out.push({ check: "legibility", detail: `${q(t.text)} at ${Math.round(t.size / k)}px is under ${spec.minText}px for a ${format}`, severity: "warn" });
+    // T5: size, letter body, weight, line spacing and contrast are the readability gate's (readability.ts, below).
     if (by(opts.intent?.breaksFrame, t)) {
       // Declared: this type is cropped by the frame on purpose. Kept as a note, not a fault.
       for (const f of out.splice(out0)) out.push({ ...f, severity: "warn", detail: `${f.detail} (declared on purpose: type breaking the frame)` });
-    }
-    if (t.contrast != null && !t.inArt && (by(opts.intent?.textBehind, t) || by(opts.intent?.lowContrast, t))) {
-      if (t.contrast < 1.5) out.push({ check: "contrast", detail: `${q(t.text)} contrast ${t.contrast}:1 (declared on purpose: ${by(opts.intent?.textBehind, t) ? "partly hidden behind an object" : "decorative type"}; the critic judges whether it still reads)`, severity: "warn" });
-    } else if (t.contrast != null && !t.inArt) {
-      const large = t.size / k >= 48 || (t.size / k >= 36 && t.weight >= 700);
-      const need = large ? 3 : 4.5;
-      if (t.contrast < need) out.push({ check: "contrast", detail: `${q(t.text)} contrast ${t.contrast}:1 against what is under it (needs ${need}:1)`, severity: t.contrast < need * 0.7 ? "block" : "warn" });
     }
     if (HEB.test(t.text) && t.dir !== "rtl") out.push({ check: "rtl", detail: `${q(t.text)} is Hebrew set left-to-right`, severity: "block" });
     if (HEB.test(t.text) && !t.font) out.push({ check: "rtl", detail: `${q(t.text)} Hebrew in a fallback font`, severity: "block" });
@@ -87,6 +84,9 @@ export function techCheck(ins: Inspection, size: { w: number; h: number }, forma
     if (t.visualLtr && reversedRange(t.visualLtr)) out.push({ check: "rtl", detail: `${q(t.text)} reads as "${t.visualLtr.trim().slice(0, 30)}": the range is reversed on screen`, severity: "block" });
     if (ins.logo && !t.inLogo && meets(b, ins.logo)) out.push({ check: "overlap", detail: `${q(t.text)} on the logo`, severity: "block" });
   }
+  // T5: the readability gate. Meaningful text under the minimum, in a hairline at small size or under the contrast it
+  // needs blocks "ready"; decorative marks are honoured only for text that is not price, terms, brand or CTA.
+  for (const f of readability(ins.runs, { formatW: spec.w, formatH: spec.h, k, brandName: opts.brandName, lowContrast: opts.intent?.lowContrast, textBehind: opts.intent?.textBehind, dense: opts.intent?.dense, roles: opts.intent?.roles })) out.push({ check: f.check, detail: f.detail, severity: f.severity });
   // Different text blocks on top of each other (runs of one element wrap and may touch: not counted).
   for (let i = 0; i < ins.runs.length; i++)
     for (let j = i + 1; j < ins.runs.length; j++) {

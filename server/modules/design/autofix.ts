@@ -3,7 +3,8 @@
  *
  * Takes the body HTML a model wrote and the findings of the product's own technical check, and fixes only what has
  * one right answer:
- *   - legibility: text under the format's minimum size is raised to the minimum;
+ *   - legibility (T5): text under the 32px target is raised to it, or to the 28px minimum when the target does not
+ *     fit (sizes are set so the text reads at that size after its transforms); what still fails is reported;
  *   - contrast: the text colour is changed to the first of (the spec's ink, near black, near white) that passes;
  *   - overflow: text that runs out of the canvas, is cut by its box or sits in the side margin is made 8% smaller,
  *     up to five times.
@@ -15,6 +16,8 @@ import { inspectPage, fontCss } from "../studio/render";
 import { techCheck, FORMAT_SPECS, type DesignFormat, type DesignIntent, type TechFinding } from "./techCheck";
 import { fontsFor } from "./fonts";
 import { roleOf, ROLE_GAP, TOUCH_CSS, FEED_CSS_WIDTH } from "../visual/textSpacing";
+import { readThresholds, essentialWhy, decorativeMark } from "./readability";
+import { textRolesOf } from "../visual/layers";
 import { db } from "../../db";
 import type { Profile } from "../../../shared/profile";
 import type { LayerDocT, LayerT } from "../visual/layers";
@@ -76,7 +79,7 @@ export async function localFix(market: "he" | "it", format: DesignFormat, body: 
   const s = FORMAT_SPECS[format];
   const applied: string[] = [];
   let html = body;
-  let { tech } = await measure(market, format, html, opts.profile, { intent: opts.intent, ownerText: opts.ownerText });
+  let { tech, ins } = await measure(market, format, html, opts.profile, { intent: opts.intent, ownerText: opts.ownerText });
   const tried = new Map<string, number>();
   for (let i = 0; i < (opts.rounds ?? 6); i++) {
     const todo = tech.filter(localKind);
@@ -87,7 +90,13 @@ export async function localFix(market: "he" | "it", format: DesignFormat, body: 
       const key = `${f.check}:${text}`;
       const n = tried.get(key) ?? 0;
       tried.set(key, n + 1);
-      if (f.check === "legibility" && n === 0) changes.push({ text, css: { "font-size": `${s.minText}px` } });
+      if (f.check === "legibility" && n < 2) {
+        // T5: raise to the 32px target first, the 28px minimum if the target did not fit; the size is set so the text
+        // reads at that size after its transforms (font size × measured effective/font ratio).
+        const run = ins.runs.find((x) => x.text.replace(/\s+/g, " ").includes(text) && text);
+        const want = n === 0 ? s.targetText : s.minText;
+        if (run && (run.eff ?? run.size) < want - 0.25) changes.push({ text, css: { "font-size": `${Math.ceil((run.size * want) / (run.eff ?? run.size))}px` } });
+      }
       else if (f.check === "contrast") {
         const inks = [opts.ink, "#141414", "#FAFAF7"].filter(Boolean) as string[];
         if (n < inks.length) changes.push({ text, css: { color: inks[n] } });
@@ -98,7 +107,7 @@ export async function localFix(market: "he" | "it", format: DesignFormat, body: 
     if (!r.hits.length) break;
     html = r.body;
     applied.push(...changes.filter((c) => r.hits.includes(c.text.replace(/\s+/g, " ").trim())).map((c) => `${c.shrink ? "smaller" : Object.entries(c.css).map(([k, v]) => `${k}:${v}`)[0]} "${c.text}"`));
-    tech = (await measure(market, format, html, opts.profile, { intent: opts.intent, ownerText: opts.ownerText })).tech;
+    ({ tech, ins } = await measure(market, format, html, opts.profile, { intent: opts.intent, ownerText: opts.ownerText }));
   }
   return { html, applied, tech, left: tech.filter((f) => !localKind(f) || f.severity === "block") };
 }
@@ -177,16 +186,19 @@ export function brandNameOf(ws: string): string | undefined {
 }
 
 export async function fixDoc(ws: string, input: LayerDocT, format: DesignFormat, opts: { profile?: Profile; ownerText?: string; ink?: string; rounds?: number; brandName?: string } = {}): Promise<DocFix> {
-  const { compile } = await import("../visual/layers");
+  const { compile, checkIntent, FIT_AND_PROBE } = await import("../visual/layers");
   const spec = FORMAT_SPECS[format];
-  const W = input.width, H = input.height, k = W / spec.w, m = spec.margin * k, minT = spec.minText * k;
+  const W = input.width, H = input.height, k = W / spec.w, m = spec.margin * k;
+  // T5: the readability gate's minimum and target, scaled to this canvas (narrow side), in canvas px.
+  const th = readThresholds(spec.w, spec.h);
+  const minT = th.min * k, targetT = th.target * k;
   let doc = structuredClone(input);
   const applied: string[] = [...relativeGroupChildren(doc)];
   const orig = new Map<string, number>();
   walk(doc.layers, (l) => { if (l.kind === "text") orig.set(l.id, l.size); });
   const measureDoc = async (d: LayerDocT) => {
-    const ins = await inspectPage(compile(ws, d).html, W, H);
-    return { ins, tech: techCheck(ins, { w: W, h: H }, format, { profile: opts.profile, intent: d.intent, ownerText: opts.ownerText, brandName: opts.brandName ?? brandNameOf(ws) }) };
+    const ins = await inspectPage(compile(ws, d).html, W, H, { prepare: FIT_AND_PROBE });
+    return { ins, tech: techCheck(ins, { w: W, h: H }, format, { profile: opts.profile, intent: checkIntent(d), ownerText: opts.ownerText, brandName: opts.brandName ?? brandNameOf(ws) }) };
   };
   let cur = await measureDoc(doc);
   const rounds: FixRound[] = [];
@@ -199,7 +211,7 @@ export async function fixDoc(ws: string, input: LayerDocT, format: DesignFormat,
     const s0 = score(cur.tech);
     if (!s0.blocks && !cur.tech.some((f) => localKind(f))) { stopped = s0.warns ? "only findings that are design decisions are left" : "clean"; break; }
     const next = structuredClone(doc);
-    const changes = planDocFixes(next, cur.ins, { W, H, m, minT, orig, ink: opts.ink, tries });
+    const changes = planDocFixes(next, cur.ins, { W, H, m, minT, targetT, orig, ink: opts.ink, tries, brandName: opts.brandName ?? brandNameOf(ws) });
     if (!changes.length) { stopped = "no fix with one right answer is left (the rest is the designer's call)"; break; }
     if (changes.every((ch) => triedChanges.has(ch.what))) { stopped = "the same fixes came back without helping"; break; }
     changes.forEach((ch) => triedChanges.add(ch.what));
@@ -247,7 +259,7 @@ const rgbLum = (css: string) => {
 const ratio = (a: number, b: number) => (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
 
 /** The changes to try, each one a closure on a document (applied to `doc` at once as the batch). */
-function planDocFixes(doc: LayerDocT, ins: Inspection, c: { W: number; H: number; m: number; minT: number; orig: Map<string, number>; ink?: string; tries: Map<string, number> }): Change[] {
+function planDocFixes(doc: LayerDocT, ins: Inspection, c: { W: number; H: number; m: number; minT: number; targetT: number; orig: Map<string, number>; ink?: string; tries: Map<string, number>; brandName?: string }): Change[] {
   const out: Change[] = [];
   const add = (what: string, fn: (l: TextL) => void, id: string) => {
     const apply = (d: LayerDocT) => { const l = layerIn(d, id); if (l && l.kind === "text") fn(l); };
@@ -266,14 +278,26 @@ function planDocFixes(doc: LayerDocT, ins: Inspection, c: { W: number; H: number
   });
   const touched = new Set<string>();
   const n = (key: string) => { const v = c.tries.get(key) ?? 0; c.tries.set(key, v + 1); return v; };
+  const rctx = { roles: textRolesOf(doc), lowContrast: intent.lowContrast, brandName: c.brandName };
+  /** Effective size per font px of a layer (its scale, its group's, fitting): the gate measures after transforms. */
+  const ratioOf = (runs: InspectRun[]) => { const r = runs.find((x) => x.eff != null && x.size > 0); return r ? r.eff! / r.size : 1; };
   for (const t of texts) {
     const { l } = t;
-    const floor = Math.max(c.minT, 0.75 * (c.orig.get(l.id) ?? l.size));
-    // Legibility: raise to the minimum (runs too).
-    if (l.fit === "none" && t.runs.some((x) => x.size < c.minT - 0.5)) {
-      add(`${l.id}: type raised to the ${Math.round(c.minT)}px minimum (was ${Math.round(l.size)}px)`, (x) => { x.size = Math.max(x.size, c.minT); if (x.runs) for (const r of x.runs) if (r.size != null && r.size < c.minT) r.size = c.minT; }, l.id);
-      touched.add(l.id);
-      continue;
+    const s = ratioOf(t.runs) || 1;
+    const floor = Math.max(c.minT / s, 0.75 * (c.orig.get(l.id) ?? l.size));
+    // Legibility (T5): meaningful text under the 32px target is raised to it; if that did not fit (the pass was not
+    // kept), the next pass raises it to the 28px minimum; what still fails is left for the designer (reported).
+    const meaningful = t.runs.filter((x) => essentialWhy(x, rctx) || !decorativeMark(x, rctx));
+    const effMin = meaningful.length ? Math.min(...meaningful.map((x) => x.eff ?? x.size)) : Infinity;
+    if (l.fit === "none" && effMin < c.targetT - 0.5) {
+      const tryN = n(`leg:${l.id}`);
+      const want = tryN === 0 ? c.targetT : tryN === 1 ? c.minT : 0;
+      if (want && effMin < want - 0.5) {
+        const need = want / s;
+        add(`${l.id}: type raised so it reads at ${Math.round(want)}px, the ${want === c.targetT ? "target" : "minimum"} (was ${Math.round(effMin)}px)`, (x) => { x.size = Math.max(x.size, Math.ceil(need)); if (x.runs) for (const r of x.runs) if (r.size != null && r.size < need) r.size = Math.ceil(need); }, l.id);
+        touched.add(l.id);
+        continue;
+      }
     }
     // Overflow: out of the canvas, cut by its box, or wider/taller than its box.
     const boxAbs = { y1: t.oy + l.y + l.h };
@@ -286,7 +310,7 @@ function planDocFixes(doc: LayerDocT, ins: Inspection, c: { W: number; H: number
       const size = Math.max(floor, Math.floor(l.size * Math.min(0.95, Math.min(fw, fh) * 0.98)));
       if (size < l.size - 0.5) {
         const k = size / l.size;
-        add(`${l.id}: ${Math.round(l.size)}→${size}px to fit its box (floor ${Math.round(floor)}px keeps the hierarchy)`, (x) => { x.size = size; if (x.runs) for (const r of x.runs) if (r.size != null) r.size = Math.max(c.minT, Math.round(r.size * k)); }, l.id);
+        add(`${l.id}: ${Math.round(l.size)}→${size}px to fit its box (floor ${Math.round(floor)}px keeps the hierarchy)`, (x) => { x.size = size; if (x.runs) for (const r of x.runs) if (r.size != null) r.size = Math.max(c.minT / s, Math.round(r.size * k)); }, l.id);
         touched.add(l.id);
       } else {
         // At the floor: give the box room instead (taller first, then wider within the live area).
@@ -306,11 +330,13 @@ function planDocFixes(doc: LayerDocT, ins: Inspection, c: { W: number; H: number
       } else add(`${l.id}: box narrowed to the live area (${Math.round(l.w)}→${Math.round(live)}px)`, (x) => { x.x = c.m; x.w = live; }, l.id);
     }
     // Contrast: the ink (brand, near black, near white) that reads best on what is really under the text.
-    if (typeof l.fill === "string" && !intent.lowContrast.includes(l.id) && !intent.textBehind.includes(l.id)) {
-      const low = t.runs.find((x): x is InspectRun & { contrast: number } => { if (x.contrast == null) return false; const large = x.size >= 48 || (x.size >= 36 && x.weight >= 700); return x.contrast < (large ? 3 : 4.5); });
+    // T5: a decorative mark does not exempt price, terms, brand or call to action.
+    if (typeof l.fill === "string" && ((!intent.lowContrast.includes(l.id) && !intent.textBehind.includes(l.id)) || t.runs.some((x) => essentialWhy(x, rctx)))) {
+      const low = t.runs.find((x): x is InspectRun & { contrast: number } => { if (x.contrast == null) return false; const e = x.eff ?? x.size; const large = e >= 48 || (e >= 36 && x.weight >= 700); return x.contrast < (large ? 3 : 4.5); });
       const Lt = low ? rgbLum(low.color) : null;
       if (low && Lt != null) {
-        const need = low.size >= 48 || (low.size >= 36 && low.weight >= 700) ? 3 : 4.5;
+        const le = low.eff ?? low.size;
+        const need = le >= 48 || (le >= 36 && low.weight >= 700) ? 3 : 4.5;
         // The background's luminance, from the measured ratio: darker than light text, lighter than dark text.
         const Lb = Lt > 0.18 ? Math.max(0, (Lt + 0.05) / low.contrast - 0.05) : Math.min(1, low.contrast * (Lt + 0.05) - 0.05);
         const options = [c.ink, "#141414", "#FAFAF7", "#FFFFFF", "#000000"].filter((v): v is string => !!v && lum(v) != null);
@@ -349,7 +375,8 @@ function planDocFixes(doc: LayerDocT, ins: Inspection, c: { W: number; H: number
       const bottom = up.parent ? up.parent.h : c.H - c.m;
       const top = up.parent ? 0 : c.m;
       const big = up.l.size >= low.l.size ? up : low;
-      const floor = Math.max(c.minT, 0.75 * (c.orig.get(big.l.id) ?? big.l.size));
+      const bs = ratioOf(big.runs) || 1;
+      const floor = Math.max(c.minT / bs, 0.75 * (c.orig.get(big.l.id) ?? big.l.size));
       // One remedy per pass, a different one each pass: move the lower block, move the upper one, make the
       // larger type smaller (within its floor).
       const remedies: (() => boolean)[] = [
@@ -359,7 +386,7 @@ function planDocFixes(doc: LayerDocT, ins: Inspection, c: { W: number; H: number
           const size = Math.max(floor, Math.floor(big.l.size * 0.86));
           if (touched.has(big.l.id) || size >= big.l.size - 0.5) return false;
           const k = size / big.l.size;
-          add(`${big.l.id}: ${Math.round(big.l.size)}→${size}px so it no longer touches "${(big === up ? low : up).l.id}" (floor ${Math.round(floor)}px)`, (x) => { x.size = size; if (x.runs) for (const r of x.runs) if (r.size != null) r.size = Math.max(c.minT, Math.round(r.size * k)); }, big.l.id);
+          add(`${big.l.id}: ${Math.round(big.l.size)}→${size}px so it no longer touches "${(big === up ? low : up).l.id}" (floor ${Math.round(floor)}px)`, (x) => { x.size = size; if (x.runs) for (const r of x.runs) if (r.size != null) r.size = Math.max(c.minT / bs, Math.round(r.size * k)); }, big.l.id);
           touched.add(big.l.id);
           return true;
         },

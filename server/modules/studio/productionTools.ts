@@ -95,6 +95,21 @@ export function productionTools(ws: string, maker: string, given?: Engines): Too
 }
 
 /** The owner's side: approve, send to their WhatsApp, publish. Only approved pieces leave the business. */
+/**
+ * T5 (owner decision, section 5): how a decision reaches the agent who must act on it. The owner-facing agent (the
+ * CEO) has delegate_task to its department heads, not ask_teammate, so the hand-off names the real route: the head
+ * of the maker's department, then the maker (the designer unless the piece was made by someone else). Read from
+ * the business's own team (structured: agent ids, catalog keys, managers), never from free text.
+ */
+export async function handoffRoute(ws: string, makerId?: string): Promise<string> {
+  const { listAgents } = await import("../agents");
+  const team = listAgents(ws).filter((a) => !a.paused);
+  const maker = (makerId && team.find((a) => a.id === makerId)) || team.find((a) => a.catalog_key === "designer");
+  if (!maker) return "with delegate_task to the department head who manages the designer";
+  const head = maker.parent_id ? team.find((a) => a.id === maker.parent_id) : undefined;
+  return head && head.parent_id ? `with delegate_task to ${head.name}, asking that ${maker.name} does it` : `with delegate_task to ${maker.name}`;
+}
+
 export function ownerProductionTools(ws: string): ToolImpl[] {
   return [
     {
@@ -113,7 +128,7 @@ export function ownerProductionTools(ws: string): ToolImpl[] {
     {
       name: "decide_piece",
       description:
-        "The owner's decision on a piece, with the reason in their words: approve, reject, or fix (ask for a change). Ask why in one short question if they did not say. kind says what the reason is about: taste (what this owner likes), brand (how this brand looks), quality (a professional fault: a typo, unreadable text, a bad cut-out), unsure. The reason is kept and the designer works from it next time. For a fix, then pass the change to the designer.",
+        "The owner's decision on a piece, with the reason in their words: approve, reject, or fix (ask for a change). Ask why in one short question if they did not say. kind says what the reason is about: taste (what this owner likes), brand (how this brand looks), quality (a professional fault: a typo, unreadable text, a bad cut-out), unsure. The reason is kept and the designer works from it next time. For a fix, then hand the change to whoever made the piece with delegate_task, as the result says.",
       schema: z.object({ id: z.string().max(80), decision: z.enum(["approve", "reject", "fix"]), reason: z.string().max(500), kind: z.enum(["taste", "brand", "quality", "unsure"]) }),
       inputSchema: {
         type: "object",
@@ -134,13 +149,13 @@ export function ownerProductionTools(ws: string): ToolImpl[] {
         const { recordDecision } = await import("../design/adJob");
         const r = recordDecision(ws, { productionId: i.id, decision: i.decision, reason: i.reason, kind: i.kind });
         const kept = r.learned ? ` The reason is kept for this business (${{ owner_pref: "the owner's taste", brand_pref: "the brand", hypothesis: "to verify, not a rule yet" }[r.learned as "owner_pref"]}).` : " No reason given: ask the owner why, so the next piece can use it.";
-        return `${state}${kept}${i.decision === "fix" ? " Now pass the change to the designer (ask_teammate) with the piece id." : ""}`;
+        return `${state}${kept}${i.decision === "fix" ? ` Now hand the change on ${await handoffRoute(ws, row.agent_id)}: piece ${i.id}, the owner's reason in their words, and that it is a fix of that piece (a new round, not a new piece).` : ""}`;
       },
     },
     {
       name: "picture_spend",
       description:
-        "The designer's requests for paid pictures (an AI picture or an AI edit): list them, or approve / decline one when the owner says so in this conversation, in their own words. Never approve on your own. Say what it is for and what it may cost before asking.",
+        "The designer's requests for paid pictures (an AI picture or an AI edit): list them, or approve / decline one when the owner says so in this conversation, in their own words. Never approve on your own. Say what it is for and what it may cost before asking. After a decision, hand it to the designer with delegate_task, as the result says.",
       schema: z.object({ action: z.enum(["list", "approve", "decline"]), id: z.string().regex(/^[a-f0-9]{16}$/).optional() }),
       inputSchema: { type: "object", properties: { action: { type: "string", enum: ["list", "approve", "decline"] }, id: { type: "string" } }, required: ["action"] },
       run: async (i: { action: "list" | "approve" | "decline"; id?: string }) => {
@@ -152,7 +167,8 @@ export function ownerProductionTools(ws: string): ToolImpl[] {
         if (!i.id) return "Say which request (its id from list).";
         try {
           $.decideSpend(ws, i.id, i.action === "approve", "owner");
-          return i.action === "approve" ? `Approved ${i.id}. Tell the designer she may make it (ask_teammate), with this request id.` : `Declined ${i.id}. Tell the designer to keep to the free tools.`;
+          const route = await handoffRoute(ws);
+          return i.action === "approve" ? `Approved ${i.id}. Hand it on ${route}: request ${i.id} is approved and may be made now (make_ai_image or edit_ai_image with this id).` : `Declined ${i.id}. Hand it on ${route}: request ${i.id} is declined; keep to the free tools.`;
         } catch (e) {
           return `Not changed: ${(e as Error).message}.`;
         }

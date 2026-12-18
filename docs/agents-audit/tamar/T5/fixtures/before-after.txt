@@ -1,0 +1,60 @@
+## he-1080-sizes (1080x1350)
+measured: "כותרת ראשית" font 110 → eff 110 (xh 0.59, wght 800); "שורת מידע בגודל" font 24 → eff 24 (xh 0.58, wght 500); "24" font 24 → eff 24 (xh 0.53, wght 500); "שורת מידע בגודל" font 30 → eff 30 (xh 0.58, wght 500); "30" font 30 → eff 30 (xh 0.53, wght 500); "שורת מידע בגודל" font 34 → eff 34 (xh 0.58, wght 500); "34" font 34 → eff 34 (xh 0.53, wght 500); "בכפוף לתקנון האתר" font 20 → eff 20 (xh 0.58, wght 500)
+BEFORE (pre-T5 rule): warn legibility "בכפוף לתקנון האתר" 20px → ready-eligible
+AFTER (T5 gate):
+  - block legibility "שורת מידע בגודל 24" at 24px is under the 28px minimum for meaningful text (about 8.7 CSS px in a phone feed; target 32px)
+  - warn legibility "שורת מידע בגודל 30" at 30px is under the 32px target for running marketing text (about 10.8 CSS px in a phone feed)
+  - block legibility "בכפוף לתקנון האתר" at 20px is under the 28px minimum for meaningful text (about 7.2 CSS px in a phone feed; target 32px)
+→ DRAFT (ready blocked)
+AUTOFIX (code, no model): s24: type raised so it reads at 32px, the target (was 24px); s30: type raised so it reads at 32px, the target (was 30px); terms: type raised so it reads at 32px, the target (was 20px) [clean] → readability clean
+
+## it-1080-scaled-group (1080x1350)
+measured: "Pane caldo" font 110 → eff 110 (xh 0.52, wght 800); "Solo il sabato, fi" font 44 → eff 24.2 (xh 0.52, wght 500); "13" font 44 → eff 24.2 (xh 0.52, wght 500); "Prenota al banco" font 44 → eff 24.2 (xh 0.52, wght 500)
+BEFORE (pre-T5 rule): clean → ready-eligible
+AFTER (T5 gate):
+  - block legibility "Solo il sabato, fino alle 13" at 24.2px (font 44px, drawn at 24.2px after scaling/fitting) is under the 28px minimum for meaningful text (about 8.7 CSS px in a phone feed; target 32px)
+  - block legibility "Prenota al banco" at 24.2px (font 44px, drawn at 24.2px after scaling/fitting) is under the 28px minimum for meaningful text (about 8.7 CSS px in a phone feed; target 32px)
+→ DRAFT (ready blocked)
+AUTOFIX (code, no model): p: type raised so it reads at 32px, the target (was 24px); cta: type raised so it reads at 32px, the target (was 24px) [clean] → readability clean
+
+## he-fit-box (1080x1350)
+measured: "סדנת קיץ" font 110 → eff 110 (xh 0.59, wght 800); "כל הפרטים והתנאים " font 20 → eff 19.97 (xh 0.58, wght 500)
+BEFORE (pre-T5 rule): warn legibility "כל הפרטים והתנאים המלאים" 20px → ready-eligible
+AFTER (T5 gate):
+  - block legibility "כל הפרטים והתנאים המלאים בקישור " at 20px is under the 28px minimum for meaningful text (about 7.2 CSS px in a phone feed; target 32px)
+→ DRAFT (ready blocked)
+AUTOFIX (code, no model): nothing [no fix with one right answer is left (the rest is the designer's call)] → still blocked: "כל הפרטים והתנאים המלאים בקישור " at 20px is under the 28px minimum f
+
+## it-thin-and-pale (1080x1350)
+measured: "Cena per due" font 110 → eff 110 (xh 0.52, wght 800); "menù degustazione " font 36 → eff 36 (xh 0.52, wght 100); "45 €" font 36 → eff 36 (xh 0.52, wght 100); "aperto tutti i gio" font 40 → eff 40 (xh 0.52, wght 500)
+BEFORE (pre-T5 rule): block contrast "aperto tutti i giorni" 1.31:1 → draft
+AFTER (T5 gate):
+  - block legibility "menù degustazione a 45 €" is set in a hairline/thin weight (100) at 36px: it breaks up in a phone feed (about 13.0 CSS px in a phone feed); use 400 or heavier, or set it at 56px or more
+  - block contrast "aperto tutti i giorni" contrast 1.31:1 against what is under it (needs 4.5:1; about 14.4 CSS px in a phone feed)
+→ DRAFT (ready blocked)
+AUTOFIX (code, no model): pale: colour #D9D2C6→#141414 (contrast 1.31:1 → about 9.4:1, needs 4.5:1) [no fix with one right answer is left (the rest is the designer's call)] → still blocked: "menù degustazione a 45 €" is set in a hairline/thin weight (100) at 3
+
+## he-decorative-price (1080x1350)
+measured: "ארוחת בוקר" font 110 → eff 110 (xh 0.59, wght 800); "· · ·" font 18 → eff 18 (xh 0.53, wght 500); "89" font 18 → eff 18 (xh 0.53, wght 500); "₪" font 18 → eff 18 (xh 0.53, wght 500); "קפה דוגמה" font 18 → eff 18 (xh 0.58, wght 500)
+BEFORE (pre-T5 rule): warn legibility "· · ·" 18px | warn legibility "89" 18px | warn legibility "₪" 18px | warn legibility "קפה דוגמה" 18px → ready-eligible
+AFTER (T5 gate):
+  - warn legibility "89 ₪" is marked decorative (intent.lowContrast) but it is a number, price or percentage: the mark is ignored, because price, terms, brand and call to action are always checked in full
+  - block legibility "89 ₪" at 18px is under the 28px minimum for meaningful text (about 6.5 CSS px in a phone feed; target 32px)
+  - warn legibility "קפה דוגמה" is marked decorative (intent.lowContrast) but it is the brand (the business's name): the mark is ignored, because price, terms, brand and call to action are always checked in full
+  - block legibility "קפה דוגמה" at 18px is under the 28px minimum for meaningful text (about 6.5 CSS px in a phone feed; target 32px)
+→ DRAFT (ready blocked)
+AUTOFIX (code, no model): price: type raised so it reads at 32px, the target (was 18px); brand: type raised so it reads at 32px, the target (was 18px) [no fix with one right answer is left (the rest is the designer's call)] → readability clean
+
+## he-540-export (540x675)
+measured: "כותרת" font 55 → eff 55 (xh 0.59, wght 800); "שורה בגודל" font 13 → eff 13 (xh 0.58, wght 500); "13" font 13 → eff 13 (xh 0.53, wght 500); "על" font 13 → eff 13 (xh 0.58, wght 500); "540" font 13 → eff 13 (xh 0.53, wght 500); "שורה בגודל" font 16 → eff 16 (xh 0.58, wght 500); "16" font 16 → eff 16 (xh 0.53, wght 500); "על" font 16 → eff 16 (xh 0.58, wght 500); "540" font 16 → eff 16 (xh 0.53, wght 500)
+BEFORE (pre-T5 rule): clean → ready-eligible
+AFTER (T5 gate):
+  - block legibility "שורה בגודל 13 על 540" at 26px [13px on this 540px-wide canvas, measured at the 1080px delivery width] is under the 28px minimum for meaningful text (about 9.4 CSS px in a phone feed; target 32px)
+→ DRAFT (ready blocked)
+
+## it-2160-hires (2160x2700)
+measured: "Gelato" font 220 → eff 220 (xh 0.52, wght 800); "Testo a" font 48 → eff 48 (xh 0.52, wght 500); "48" font 48 → eff 48 (xh 0.52, wght 500); "px su" font 48 → eff 48 (xh 0.52, wght 500); "2160" font 48 → eff 48 (xh 0.52, wght 500); "Testo a" font 64 → eff 64 (xh 0.52, wght 500); "64" font 64 → eff 64 (xh 0.52, wght 500); "px su" font 64 → eff 64 (xh 0.52, wght 500); "2160" font 64 → eff 64 (xh 0.52, wght 500)
+BEFORE (pre-T5 rule): clean → ready-eligible
+AFTER (T5 gate):
+  - block legibility "Testo a 48 px su 2160" at 24px [48px on this 2160px-wide canvas, measured at the 1080px delivery width] is under the 28px minimum for meaningful text (about 8.7 CSS px in a phone feed; target 32px)
+→ DRAFT (ready blocked)

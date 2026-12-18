@@ -52,7 +52,9 @@ describe("7D.13-P release on old businesses", () => {
         expect({ ...v2, instructions: "" }).toEqual({ ...v1, instructions: "" });
       }
     }
-    for (const k of ["copywriter", "social", "designer"]) expect(latestVersion(k)).toBe(1);
+    for (const k of ["copywriter", "designer"]) expect(latestVersion(k)).toBe(1);
+    // T5: social moved to v2 for the hand-off routing (RELEASE_T5_HANDOFF), not by 7D.13-P.
+    expect(RELEASES_7D13P.some((r) => r.key === "social")).toBe(false);
   });
 
   it("he1 (legacy): the renamed seo and the front desk's own line kept, the new lines arrive where nobody wrote, rollback exact", async () => {

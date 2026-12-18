@@ -97,7 +97,7 @@ describe("render_still: measured, saved as a draft, fixed in rounds", () => {
       expect(after.reused).toBe(false);
       if (after.reused) return;
       expect(after.tech.filter((f) => ["contrast", "legibility"].includes(f.check))).toEqual([]);
-      expect(after.autofixed.join(" ")).toMatch(/font-size:22px.*color:/);
+      expect(after.autofixed.join(" ")).toMatch(/font-size:32px.*color:/); // T5: raised to the 32px target
     } finally {
       process.env.DESIGN_AUTOFIX = "0";
     }
