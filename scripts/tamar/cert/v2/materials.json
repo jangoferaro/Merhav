@@ -1,0 +1,83 @@
+{
+  "note": "V2 raw material, frozen per case: the sha256 and size of the exact file each case gets (<case>/photo.jpg). Any changed byte refuses the run (guards.ts materialProblems). Failure-tier cases have no material by design. Tier weights in the weighted quality summary, per market (v2.ts): quality 40%, regular 40%, challenging 15%, failure 5%; within a tier the cases share its weight equally.",
+  "tierWeights": {
+    "quality": 0.4,
+    "regular": 0.4,
+    "challenging": 0.15,
+    "failure": 0.05
+  },
+  "cases": {
+    "C1": {
+      "market": "he",
+      "tier": "quality",
+      "file": "photo.jpg",
+      "sha256": "c9c33d1af695edf1666c206d99fd72c1b092ab58f4b1703a35517fb302a7a054",
+      "bytes": 773447
+    },
+    "C2": {
+      "market": "he",
+      "tier": "regular",
+      "file": "photo.jpg",
+      "sha256": "0c34daed39f6d879f71e718ba72ef2e107333bd71f546ecc53ebb58ee640e43a",
+      "bytes": 794302
+    },
+    "C3": {
+      "market": "he",
+      "tier": "regular",
+      "file": "photo.jpg",
+      "sha256": "4bbe667918e334285a22473ebe4e52b6abced5e5853e92ed54130a172d992e7d",
+      "bytes": 1153078
+    },
+    "F1": {
+      "market": "he",
+      "tier": "challenging",
+      "file": "photo.jpg",
+      "sha256": "b5aa7ea5e8b717b6284dc65ebf25b1fb3dcf2269b5d0cde993188eab6191433a",
+      "bytes": 466898
+    },
+    "F3": {
+      "market": "he",
+      "tier": "failure"
+    },
+    "F5": {
+      "market": "he",
+      "tier": "failure"
+    },
+    "I1": {
+      "market": "it",
+      "tier": "quality",
+      "file": "photo.jpg",
+      "sha256": "078099ecc56882ee1794259ae0f8927607ff8e55b2847a39e447697fd6bdf0a8",
+      "bytes": 730359
+    },
+    "I2": {
+      "market": "it",
+      "tier": "regular",
+      "file": "photo.jpg",
+      "sha256": "3ea8837de84d6d010b31164eb285c84be4fbbe5961a58f3742ae61c8cfd31692",
+      "bytes": 833371
+    },
+    "I3": {
+      "market": "it",
+      "tier": "regular",
+      "file": "photo.jpg",
+      "sha256": "686c288efe4696acf58173bedb78f2d0188f4c51c883e846d40e25709a99dbd6",
+      "bytes": 648823
+    },
+    "J1": {
+      "market": "it",
+      "tier": "challenging",
+      "file": "photo.jpg",
+      "sha256": "912bc5bd32352bb1e47100db22caad9da8df575b03305bbd076beb1fe3ccbbdc",
+      "bytes": 408896
+    },
+    "J3": {
+      "market": "it",
+      "tier": "failure"
+    },
+    "J5": {
+      "market": "it",
+      "tier": "failure"
+    }
+  }
+}

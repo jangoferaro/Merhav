@@ -133,7 +133,11 @@ const YESNO: [string, string][] = [["yes", "כן"], ["no", "לא"]];
 const FIXANS: [string, string][] = [["yes", "כן"], ["no", "לא"], ["no_evidence", "חסרה ראיה"]];
 const SCALE: [string, string][] = Array.from({ length: 11 }, (_, i) => [String(i), String(i)]);
 
-export function blindPage(views: PairView[], h: { seal: string; simulated: boolean; title: string; criteria?: string }): string {
+export function blindPage(views: PairView[], h: { seal: string; simulated: boolean; title: string; criteria?: string; material?: boolean }): string {
+  // V2: the case's image is the raw material of the test, named neutrally (never "the owner's photo").
+  const SRC = h.material ? "חומר הגלם" : "צילום המקור של בעל העסק";
+  const NO_SRC = h.material ? "אין חומר גלם בעבודה הזאת." : "אין צילום מקור בעבודה הזאת.";
+  const OPENS = h.material ? "את חומר הגלם" : "את צילום המקור";
   const ta = (id: string, q: string, rows = 2) => `<label class="q"><span>${esc(q)}</span><textarea rows="${rows}" data-k="${id}"></textarea></label>`;
   const radios = (id: string, opts: [string, string][]) => `<div class="radios">${opts.map(([v, t]) => `<label><input type="radio" name="${id}" value="${v}" data-k="${id}"> ${esc(t)}</label>`).join("")}</div>`;
   const imgs = (xs: string[]) => xs.map((s) => `<img class="feed" src="${s}" alt="">`).join("");
@@ -142,8 +146,11 @@ export function blindPage(views: PairView[], h: { seal: string; simulated: boole
   const anchors = (d: ScoreDim, market: string) =>
     `<ul class="anc">${anchorLevels(d.anchorsHe).map((n) => `<li><b>${n}</b>: ${esc(d.anchorsHe[n]!)}</li>`).join("")}</ul>` +
     (market === "it" ? `<div class="anc" lang="it" dir="ltr"><b>${esc(d.it)}</b><ul>${anchorLevels(d.anchorsIt).map((n) => `<li><b>${n}</b>: ${esc(d.anchorsIt[n]!)}</li>`).join("")}</ul></div>` : "");
+  // The owner's professional questions (criteria.ts PRO_QUESTIONS): guidance for the same mark, not a new one.
+  const asks = (d: ScoreDim, market: string) =>
+    d.askHe?.length ? `<ul class="ask">${d.askHe.map((q) => `<li>${esc(q)}</li>`).join("")}${market === "it" ? (d.askIt ?? []).map((q) => `<li lang="it" dir="ltr">${esc(q)}</li>`).join("") : ""}</ul>` : "";
   const mark = (pair: string, label: string, d: ScoreDim, market: string) =>
-    `<div class="dim mark"><p class="dq"><b>${esc(d.he)}</b>: כמה מתוך 10?</p>${anchors(d, market)}<div class="radios scale">${SCALE.map(([v, t]) => `<label><input type="radio" name="${scoreKey(pair, label, d)}" value="${v}" data-k="${scoreKey(pair, label, d)}"> ${t}</label>`).join("")}</div>${ta(justKey(pair, label, d), "נימוק: מה רואים בעבודה שמצדיק את המספר? (חובה)", 1)}</div>`;
+    `<div class="dim mark"><p class="dq"><b>${esc(d.he)}</b>: כמה מתוך 10?</p>${asks(d, market)}${anchors(d, market)}<div class="radios scale">${SCALE.map(([v, t]) => `<label><input type="radio" name="${scoreKey(pair, label, d)}" value="${v}" data-k="${scoreKey(pair, label, d)}"> ${t}</label>`).join("")}</div>${ta(justKey(pair, label, d), "נימוק: מה רואים בעבודה שמצדיק את המספר? (חובה)", 1)}</div>`;
   const body = views
     .map((v, i) => {
       const failure = v.kind === "failure";
@@ -180,7 +187,7 @@ ${earlier}</fieldset>`;
         .join("");
       // Stage 3: in a <template>, so it is not part of the page (nor of find-in-page) until the pair is locked.
       const facts = `<template class="facts"><div class="pro"><h3>העובדות והדרישות (נפתחו אחרי נעילת הזוג)</h3>
-${v.pro.photo ? `<p class="lbl">צילום המקור של בעל העסק</p><img class="src" src="${v.pro.photo}" alt="">` : `<p class="lbl">אין צילום מקור בעבודה הזאת.</p>`}
+${v.pro.photo ? `<p class="lbl">${SRC}</p><img class="src" src="${v.pro.photo}" alt="">` : `<p class="lbl">${NO_SRC}</p>`}
 <p class="lbl">מה בעל העסק כתב</p><blockquote ${L}>${esc(v.pro.brief)}</blockquote>
 ${v.pro.followup ? `<p class="lbl">ההודעה הבאה באותה שיחה</p><blockquote ${L}>${esc(v.pro.followup)}</blockquote>` : ""}
 <p class="lbl">העובדות המאומתות של העסק</p><ul>${v.pro.facts.map(([k, f]) => `<li><span class="fk">${esc(k)}</span><div ${L}>${esc(f)}</div></li>`).join("")}</ul>
@@ -225,12 +232,12 @@ textarea[readonly]{opacity:.75}.pro ul{padding-inline-start:18px}
 fieldset{border:1px solid var(--line);border-radius:10px;margin:10px 0}.radios label{display:inline-block;margin:4px 10px 4px 0}
 button{font:inherit;padding:10px 14px;border-radius:10px;border:0;background:var(--acc);color:#fff;margin:8px 12px}
 button[disabled]{opacity:.5}.hidden{display:none}#sheet{width:100%;font:13px/1.4 ui-monospace,monospace}
-.anc{font-size:.85rem;color:var(--mut);margin:2px 0;padding-inline-start:18px}.anc ul{padding-inline-start:18px;margin:2px 0}.scale label{margin:2px 6px 2px 0}.lockmsg{color:var(--warn)}
+.anc{font-size:.85rem;color:var(--mut);margin:2px 0;padding-inline-start:18px}.anc ul{padding-inline-start:18px;margin:2px 0}.scale label{margin:2px 6px 2px 0}.lockmsg{color:var(--warn)}.ask{font-size:.9rem;margin:2px 0;padding-inline-start:18px}
 </style></head><body>
 <header><h1>${esc(h.title)}</h1>
 ${h.simulated ? `<div class="banner">הדמיה בלבד: מודל מדומה ושירות תמונות מדומה. הדף בודק את הצורה בלבד, ואין לשפוט לפיו איכות.</div>` : ""}
 <p class="note">בכל זוג: שתי עבודות לאותה בקשה, א ו־ב. הסדר הוגרל לכל זוג. אין כאן שמות, נימוקים או זהות הגרסה.</p>
-<p class="note">שלב 1: רק מסתכלים, כמו בפיד. שלב 2: השאלון, עדיין בלי עובדות. שלב 3: נעילת הזוג פותחת את צילום המקור, העובדות והדרישות. בסוף: "נעילת השיפוט", ואז מעתיקים את הגיליון.</p>
+<p class="note">שלב 1: רק מסתכלים, כמו בפיד. שלב 2: השאלון, עדיין בלי עובדות. שלב 3: נעילת הזוג פותחת ${OPENS}, העובדות והדרישות. בסוף: "נעילת השיפוט", ואז מעתיקים את הגיליון.</p>
 <p class="note">בכל עבודה של בריף: כמה מתוך 10 בכל ממד, לפי העוגנים 6 / 8 / 10 שמופיעים ליד השאלה. כל מספר צריך נימוק שמצביע על משהו שרואים בעבודה. בלי נימוק אי אפשר לנעול.</p>
 <p class="note">התשובות נשמרות רק בדפדפן הזה. חותם: <code>${esc(h.seal.slice(0, 16))}</code>${h.criteria ? ` · קוד הקריטריונים: <code>${esc(h.criteria.slice(0, 16))}</code>` : ""}</p></header>
 <main>
@@ -310,6 +317,9 @@ export const STATUS_PHRASES = ["לא ייקרא טוב בטלפון", "נשאר�
  * and file names only.
  */
 export function contentLeaks(html: string, outDir: string, failureReplies: string[] = []): string[] {
+  // The pictures' base64 is not text the reviewer reads: a real photo's data happens to contain "$4" or "9usd"
+  // (V2 dry run: about 30 such hits per page), which refused every page with real pictures. Checked without it.
+  html = html.replace(/data:image\/[a-z+]+;base64,[A-Za-z0-9+/=]+/g, "data:image");
   let page = html;
   for (const r of failureReplies) if (r.trim()) page = page.split(esc(r.trim())).join("");
   const found: string[] = [];

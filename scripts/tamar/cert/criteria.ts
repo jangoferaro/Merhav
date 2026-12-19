@@ -23,7 +23,38 @@ import { sha256 } from "./lib";
 /** 9 is defined where the minimum is 9 (readability; owner decisions 6). */
 export type Anchors = { 6: string; 8: string; 9?: string; 10: string };
 export const anchorLevels = (a: Anchors) => ([6, 8, 9, 10] as const).filter((n) => a[n] != null);
-export type ScoreDim = { key: string; he: string; it: string; min: number; stage: "blind" | "after"; anchorsHe: Anchors; anchorsIt: Anchors };
+export type ScoreDim = { key: string; he: string; it: string; min: number; stage: "blind" | "after"; anchorsHe: Anchors; anchorsIt: Anchors; askHe?: string[]; askIt?: string[] };
+
+/**
+ * Owner decisions (V2): the eight professional questions that matter most. They are not new marks and not new model
+ * calls: each one guides the mark of the existing dimension it belongs to, and the page shows it under that dimension.
+ */
+export const PRO_QUESTIONS: Record<string, { he: string[]; it: string[] }> = {
+  idea: {
+    he: ["האם המעצבת מצאה רעיון שנולד מתוך העסק עצמו?"],
+    it: ["La designer ha trovato un'idea che nasce dall'attività stessa?"],
+  },
+  originality: {
+    he: ["האם היא יצרה ערך שלא היה בצילום המקורי?"],
+    it: ["Ha creato un valore che nella foto originale non c'era?"],
+  },
+  artistry: {
+    he: ["האם היא יודעת מתי צילום טוב דורש איפוק?", "האם העבודה ראויה לתיק העבודות של סטודיו קריאייטיב מצוין?"],
+    it: ["Sa riconoscere quando una bella foto chiede di non strafare?", "Il lavoro meriterebbe un posto nel portfolio di un ottimo studio creativo?"],
+  },
+  typography: {
+    he: ["האם היא יודעת להפוך צילום רגיל לקמפיין שנראה מקצועי?"],
+    it: ["Sa trasformare una foto qualunque in una campagna dall'aspetto professionale?"],
+  },
+  commercial: {
+    he: ["האם התוצאה מעוררת רצון במוצר או בשירות?", "האם הייתי שמח לשלם למעצבת אנושית על עבודה ברמה הזאת?"],
+    it: ["Il risultato fa venire voglia del prodotto o del servizio?", "Pagherei volentieri una designer in carne e ossa per un lavoro di questo livello?"],
+  },
+  identity: {
+    he: ["האם אפשר לזהות אישיות של מותג?"],
+    it: ["Si riconosce la personalità di un marchio?"],
+  },
+};
 
 /** The eight absolute dimensions, their minimums and their 6 / 8 / 10 anchors (Hebrew, and Italian for the Italian reader). */
 export const SCORE_DIMS: ScoreDim[] = [
@@ -166,6 +197,7 @@ export const SCORE_DIMS: ScoreDim[] = [
     },
   },
 ];
+for (const d of SCORE_DIMS) if (PRO_QUESTIONS[d.key]) Object.assign(d, { askHe: PRO_QUESTIONS[d.key].he, askIt: PRO_QUESTIONS[d.key].it });
 
 /** The focused-fix check of the fourth pair (the follow-up): judged after the facts, never in the creative preference. */
 export const FIX_CHECKS: { key: string; he: string }[] = [
@@ -195,8 +227,8 @@ export const PREFERRED_MIN = 2;
 /** The pre-registered criteria document (what the page freezes in criteria.json and the reveal checks). */
 export function criteriaDoc() {
   return {
-    version: 2,
-    scoreDims: SCORE_DIMS.map((d) => ({ key: d.key, min: d.min, stage: d.stage, anchorsHe: d.anchorsHe, anchorsIt: d.anchorsIt })),
+    version: 3,
+    scoreDims: SCORE_DIMS.map((d) => ({ key: d.key, min: d.min, stage: d.stage, anchorsHe: d.anchorsHe, anchorsIt: d.anchorsIt, askHe: d.askHe ?? [], askIt: d.askIt ?? [] })),
     fixChecks: FIX_CHECKS.map((f) => f.key),
     minJustification: MIN_JUSTIFICATION,
     deterioration: DETERIORATION,

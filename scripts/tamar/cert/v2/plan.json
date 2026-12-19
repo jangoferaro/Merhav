@@ -1,0 +1,21 @@
+{
+  "note": "V2 experiment plan, enforced by run-cert.mts --set=v2 in a real run (docs/agents-audit/tamar/FINAL/V2.he.md). One option per market, \"v2\", with exactly its six cases. The owner's budget is unchanged: $12.90 per market, $25.80 in all, no reserve and no post-fix add-on. 'marketCeilingUsd' is the most a market can ever spend across every invocation and comparison (the lab ledger CERT_LEDGER adds up what each invocation reserved); guards.ts also refuses any value above APPROVED_MARKET_USD. Changing this file changes the plan: it needs the owner's approval like the money itself.",
+  "markets": {
+    "he": {
+      "options": {
+        "v2": { "comparison": "main", "cases": ["C1", "C2", "C3", "F1", "F3", "F5"], "capUsd": 12.9 },
+        "postfix": { "comparison": "postfix", "cases": ["C1", "C2", "C3"], "capUsd": 0, "disabled": "not approved: the market budget is $12.90 in all (owner decisions 5)" }
+      },
+      "ceilingUsd": { "main": 12.9, "postfix": 0 },
+      "marketCeilingUsd": 12.9
+    },
+    "it": {
+      "options": {
+        "v2": { "comparison": "main", "cases": ["I1", "I2", "I3", "J1", "J3", "J5"], "capUsd": 12.9 },
+        "postfix": { "comparison": "postfix", "cases": ["I1", "I2", "I3"], "capUsd": 0, "disabled": "not approved: the market budget is $12.90 in all (owner decisions 5)" }
+      },
+      "ceilingUsd": { "main": 12.9, "postfix": 0 },
+      "marketCeilingUsd": 12.9
+    }
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "note": "V2 freeze: what a V2 run must match. The sealed manifest (every box and plaintext hash), the frozen raw material (materials.json), the plan, and the criteria code (criteria.ts criteriaSha, version 3). Any change needs the owner's approval.",
+  "manifestSha256": "2f10e7f5e013917cc7081aa556e956753601f8613197492f1ca7f2e6b5902bb4",
+  "boxes": {
+    "F3": "fe811d9b4567cce2cfc623524f714db286b7381e403b4aea0c8fbbff05ecde30",
+    "F5": "79c503261d432124359a4a4638fa4ab21d8ce5dfdddbb1c1c550618c1df45b10",
+    "J3": "f9d0a01b5614b0b1e34a443a733f546f97d78c5b6d50e0dc1db8b09718985329",
+    "J5": "c7277e9fbaa6a3ab762379f87c42d2da75574aa605a157132b058f6646668e37",
+    "C1": "3885f535c1064aba98e9f6d7568a5391b1f36ae41482832571dcce46f17211f9",
+    "C2": "cfeed82d05e6151937bd2221324743b561c07cb0b517cc8f0039f24c2da85e22",
+    "C3": "d2b48b587b97c4e105ec2f6f4e025d931be36a60dc7b7b45d130125db019c405",
+    "F1": "6897a80dc464caf519a0b63c41f771ff36b9a16f65d1aec597d1a41302f33140",
+    "I1": "964807faa0d34ca0456388b07b3d00be196cdf0cf14e8e89d6ebd018dfe68685",
+    "I2": "9357043b8a33e5a0dbee1a9a5f526414c9702762836ed7aa5e59a3026a7156c3",
+    "I3": "4d0629fd1ac2c70c882da53149ea0fd2bc1406ff7d0c2b9df90c2ca3f7cd6f65",
+    "J1": "275c9dd393cd12c6d8ce509490810f6bf04532824c8b28d665844e0daaf25133"
+  },
+  "materialsSha256": "8d10b878f9f5196a64c6a96357ac485ab5c183814d4576b33faf94f6fd6f0cce",
+  "planSha256": "87ada3e56cb74754513021da707d95bba35e951a7ccfd2dfb4a71475075c5f7c",
+  "criteriaSha256": "9b1b871668f1bfecbdb5a695a3c41cbf870d1f496c8c0a9a70731e1d1866525a",
+  "publicKeySha256": "6ffee0081002cccd67636a635cebb6216948c6739be63bfc7ae6a16acb019441"
+}

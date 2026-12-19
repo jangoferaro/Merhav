@@ -7,6 +7,13 @@
  *       [--plan=minimal|recommended]  (reserve, postfix: disabled, not approved) [--only=C1,C2] [--arms=arms.json] [--plan-file=plan.json]
  *       [--manifest=scripts/tamar/cert/sealed/MANIFEST.json] [--seal-pub=scripts/studio-lab/phase7d3/seal.pub.pem]
  *       [--shared-concepts]   both arms of a case get the same concept proposals (the first arm's, recorded)
+ *       [--set=v2] [--materials=scripts/tamar/cert/v2/materials.json]
+ *
+ * --set=v2 (the V2 set, docs/agents-audit/tamar/FINAL/V2.he.md): the defaults become v2/sealed/MANIFEST.json and
+ * v2/plan.json, and the raw material of each case is checked by materialProblems (guards.ts: the frozen sha256 of
+ * v2/materials.json, dry and real) instead of photoProblems. Both arms also record the sha256 of every image sent to a
+ * model (result.json imagesSeen). Everything else (arms, randomness, blindness, ledger, budget, refusals) is the same.
+ * Without --set the run is V1, unchanged.
  *
  * The comparisons (arms.json): "main" = today's designer (TAMAR_GUIDANCE=off) vs the profession core
  * (TAMAR_GUIDANCE=apply); "postfix" (optional add-on) = the core vs the core plus T6's post-fix look
@@ -33,7 +40,8 @@ import fs from "node:fs";
 import path from "node:path";
 import { listCases, opaqueId, sealBox, sha256, shuffle, verifyAgainstManifest, SEAL_PUB_DEFAULT, type Manifest } from "./lib";
 import { armProblems, guidanceMode, GUIDANCE, type ArmsFile } from "./switches";
-import { photoProblems, planProblems, readLedger, repoImageHashes, screenProblems, type LedgerEntry, type Plan } from "./guards";
+import { materialProblems, photoProblems, planProblems, readLedger, repoImageHashes, screenProblems, type LedgerEntry, type Materials, type Plan } from "./guards";
+import { tiersOf, V2_DEFAULTS } from "./v2";
 
 const args = process.argv.slice(2);
 const flag = (k: string, d: string) => args.find((a) => a.startsWith(`--${k}=`))?.slice(k.length + 3) ?? d;
@@ -47,6 +55,9 @@ const refuse = (reason: string) => {
   console.error(`refused: ${reason}`);
   process.exit(2);
 };
+const set = flag("set", "v1");
+if (set !== "v1" && set !== "v2") refuse("--set=v1 or --set=v2");
+const v2 = set === "v2";
 if (fs.existsSync(out) && fs.readdirSync(out).length) refuse(`${out} is not empty: every comparison gets a new folder`);
 fs.mkdirSync(path.join(out, "runs"), { recursive: true });
 
@@ -69,7 +80,14 @@ let cases = listCases(casesDir).filter((c) => (!only.length || only.includes(c.m
 if (!cases.length) refuse(`no ${market} cases`);
 const otherMarket = listCases(casesDir).filter((c) => only.includes(c.meta.id) && c.business.market !== market);
 if (otherMarket.length) refuse(`--only names cases of another market (${otherMarket.map((c) => c.meta.id).join(", ")}): never pool two markets`);
-const manifestFile = path.resolve(flag("manifest", path.join(root, "scripts/tamar/cert/sealed/MANIFEST.json")));
+const manifestFile = path.resolve(flag("manifest", path.join(root, v2 ? V2_DEFAULTS.manifest : "scripts/tamar/cert/sealed/MANIFEST.json")));
+const materialsFile = v2 ? path.resolve(flag("materials", path.join(root, V2_DEFAULTS.materials))) : "";
+const materials = v2 ? (JSON.parse(fs.readFileSync(materialsFile, "utf8")) as Materials) : null;
+if (materials) {
+  // V2: the raw material is checked in a dry run too (it is what the dry run proves reaches the models).
+  const mp = await materialProblems(cases, materials, repoImageHashes(root));
+  if (mp.length) refuse(mp.join("; "));
+}
 let manifestCheck: string[] | "not checked (dry)" = "not checked (dry)";
 const totalCapNeeded = Math.round(cases.reduce((s, c) => s + 2 * c.meta.capUsd, 0) * 100) / 100;
 const option = flag("plan", "");
@@ -81,7 +99,7 @@ if (!dry) {
   if (!option) refuse("--plan=<option> (plan.json): a real run is one of the options the owner approved");
   if (!ledgerFile) refuse("CERT_LEDGER (the lab's spend ledger for this experiment) is not set");
   ledger = readLedger(ledgerFile);
-  const plan = JSON.parse(fs.readFileSync(path.resolve(flag("plan-file", path.join(root, "scripts/tamar/cert/plan.json"))), "utf8")) as Plan;
+  const plan = JSON.parse(fs.readFileSync(path.resolve(flag("plan-file", path.join(root, v2 ? V2_DEFAULTS.plan : "scripts/tamar/cert/plan.json"))), "utf8")) as Plan;
   const pp = planProblems(plan, { market, option, comparison, caseIds: cases.map((c) => c.meta.id), approvedUsd: total, neededUsd: totalCapNeeded, ledger });
   if (pp.length) refuse(pp.join("; "));
   if (dirty) refuse("the working tree has uncommitted changes: the baseline must be exactly the commit");
@@ -90,8 +108,10 @@ if (!dry) {
   if (manifestCheck.length) refuse(`the cases are not the sealed ones: ${manifestCheck.join("; ")}`);
   const screened = screenProblems(root, cases);
   if (screened.length) refuse(screened.join("; "));
-  const photos = photoProblems(cases, repoImageHashes(root));
-  if (photos.length) refuse(photos.join("; "));
+  if (!v2) {
+    const photos = photoProblems(cases, repoImageHashes(root));
+    if (photos.length) refuse(photos.join("; "));
+  }
 }
 
 const { fingerprint } = await import("../../studio-lab/phase7d4ad/fingerprint");
@@ -133,6 +153,9 @@ for (const [i, c] of cases.entries()) {
       env.CERT_CONCEPTS_FILE = path.join(out, "concepts", `${c.meta.id}.json`);
     } else delete env.CERT_CONCEPTS_FILE;
     for (const k of switchKeys) if (!(k in arms.configs[arm].env)) delete env[k];
+    // V2: both arms record the images sent to the models (the same setting in both; V1 never records).
+    if (v2) env.CERT_IMAGES_SEEN = "1";
+    else delete env.CERT_IMAGES_SEEN;
     const r = spawnSync("npx", ["tsx", path.join(root, "scripts/tamar/cert/run-one.mts"), c.dir, path.join(out, "runs", run), ...(dry ? ["--dry"] : [])], { cwd: root, env, encoding: "utf8", timeout: 20 * 60 * 1000 });
     const resFile = path.join(out, "runs", run, "result.json");
     const res = fs.existsSync(resFile) ? (JSON.parse(fs.readFileSync(resFile, "utf8")) as { envProof: string; cost: { guardUsd: number } }) : null;
@@ -177,6 +200,7 @@ const meta = {
   spentUsd: dry ? 0 : Math.round(spent * 1e4) / 1e4,
   runs: runs.map(({ usd, ...r }) => r), // per-run cost stays out of the open files until the reveal
   keySha256: sha256(fs.readFileSync(path.join(out, "key.box"))),
+  ...(v2 ? { set: "v2", materials: { file: path.relative(root, materialsFile), sha256: sha256(fs.readFileSync(materialsFile)), check: "passed" }, tiers: tiersOf(materials!, market) } : {}),
 };
 fs.writeFileSync(path.join(out, "run.json"), JSON.stringify(meta, null, 2));
 console.log(JSON.stringify({ dry, cases: meta.cases, runs: runs.length, failed: runs.filter((r) => !r.ok).map((r) => `${r.case}: ${r.note.slice(0, 120)}`), spentUsd: meta.spentUsd, unreadSwitch: unread }));

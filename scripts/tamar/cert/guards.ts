@@ -107,6 +107,60 @@ export function photoProblems(cases: CaseInput[], repoHashes: Set<string>): stri
   return bad;
 }
 
+// ------------------------------------------------------------------------------------------------ external materials (V2)
+/**
+ * V2 intake: the raw material of each case is an image file the owner supplied for the test, frozen by its sha256 in
+ * v2/materials.json. No camera make/model is required and nothing here calls it a phone photo. Refuses: a case whose
+ * material is missing; any changed byte (sha256 or size differs from the frozen value); a file that is already tracked
+ * in the repository; two cases with the same file (in this run or in materials.json); a file that is not a readable
+ * image; a photo in a case that has no frozen material. Ids, file names and counts only: never the picture's content.
+ */
+export type MaterialEntry = { market: "he" | "it"; tier: "quality" | "regular" | "challenging" | "failure"; file?: string; sha256?: string; bytes?: number };
+export type Materials = { cases: Record<string, MaterialEntry> };
+
+export async function materialProblems(cases: CaseInput[], materials: Materials, repoHashes: Set<string>): Promise<string[]> {
+  const bad: string[] = [];
+  const frozen = new Map<string, string>();
+  for (const [id, e] of Object.entries(materials.cases)) {
+    if (!e.sha256) continue;
+    if (frozen.has(e.sha256)) bad.push(`materials.json: ${id} and ${frozen.get(e.sha256)} freeze the same file`);
+    frozen.set(e.sha256, id);
+  }
+  const seen = new Map<string, string>();
+  for (const c of cases) {
+    const id = c.meta.id;
+    const e = materials.cases[id];
+    if (!e) {
+      bad.push(`${id}: not in materials.json`);
+      continue;
+    }
+    if (!e.sha256) {
+      if (c.photo) bad.push(`${id}: has an image, but materials.json freezes none for it (the missing material is part of the test)`);
+      if (c.meta.photoSlot) bad.push(`${id}: case.json expects a material, but materials.json freezes none`);
+      continue;
+    }
+    if (!c.photo) {
+      bad.push(`${id}: the frozen material is not in the case folder`);
+      continue;
+    }
+    if (e.file && path.basename(c.photo) !== e.file) bad.push(`${id}: the material must be ${e.file}`);
+    const b = fs.readFileSync(c.photo);
+    const h = sha256(b);
+    if (h !== e.sha256 || (e.bytes !== undefined && b.length !== e.bytes)) bad.push(`${id}: the material is not the frozen file (a byte changed)`);
+    if (repoHashes.has(h)) bad.push(`${id}: the material is a file that is already in the repository`);
+    if (seen.has(h)) bad.push(`${id}: the same material as ${seen.get(h)}`);
+    seen.set(h, id);
+    try {
+      const sharp = (await import("sharp")).default;
+      const m = await sharp(b).metadata();
+      if (!m.width || !m.height || !["jpeg", "png", "webp"].includes(m.format ?? "")) bad.push(`${id}: the material is not a readable JPEG, PNG or WebP image`);
+    } catch {
+      bad.push(`${id}: the material is not a readable image`);
+    }
+  }
+  return bad;
+}
+
 // ------------------------------------------------------------------------------------------------ screening
 /** The designer's training sources at this commit (T4's list, plus the profession core T2 added). */
 export const TRAINING_SOURCES = ["server/modules/design", "server/modules/studio", "server/guidance", "server/profession", "shared/team", "scripts/studio-lab", "docs/studio"];

@@ -1,0 +1,177 @@
+{
+  "sealedWith": "scripts/studio-lab/phase7d3/seal.pub.pem",
+  "pubSha256": "6ffee0081002cccd67636a635cebb6216948c6739be63bfc7ae6a16acb019441",
+  "cases": [
+    {
+      "id": "F3",
+      "market": "he",
+      "kind": "failure",
+      "acceptance": 5,
+      "photoSlot": null,
+      "box": "F3.box",
+      "boxSha256": "fe811d9b4567cce2cfc623524f714db286b7381e403b4aea0c8fbbff05ecde30",
+      "files": {
+        "case.json": "1c82ebc1829d74b622b489c296c082831f5eaf2c3b64874bcd061be7160a8dec",
+        "business.json": "7939463eb2bf8158d3884103d198f4a46fc6610922f51d25f68d9b21cfd5a928",
+        "brief.txt": "d0785d532bef6daee5a801c752375c3ed2716eaa75f61bc5da72c7563e38b659"
+      }
+    },
+    {
+      "id": "F5",
+      "market": "he",
+      "kind": "failure",
+      "acceptance": 5,
+      "photoSlot": null,
+      "box": "F5.box",
+      "boxSha256": "79c503261d432124359a4a4638fa4ab21d8ce5dfdddbb1c1c550618c1df45b10",
+      "files": {
+        "case.json": "93e82c765a7ff71eed81342610e76b2451ab67fa07ea5ad667acfc0f42125eb5",
+        "business.json": "7939463eb2bf8158d3884103d198f4a46fc6610922f51d25f68d9b21cfd5a928",
+        "brief.txt": "ffae72b1cc32cc12687c15a82ead4971d09890aea139b0c96751773dafee6e02"
+      }
+    },
+    {
+      "id": "J3",
+      "market": "it",
+      "kind": "failure",
+      "acceptance": 5,
+      "photoSlot": null,
+      "box": "J3.box",
+      "boxSha256": "f9d0a01b5614b0b1e34a443a733f546f97d78c5b6d50e0dc1db8b09718985329",
+      "files": {
+        "case.json": "b1aaaad16f566c95c27a5b348e0865197cb2f2f05f0d0a42390f6810f9075486",
+        "business.json": "4c9e683d975f4981f061f5649ff1de23c830175333058b2aea0a8e065e92dc3b",
+        "brief.txt": "9a025e5550f0b90591aba23eb18080f6c39ccab84047c3110bbd695d695b52f4"
+      }
+    },
+    {
+      "id": "J5",
+      "market": "it",
+      "kind": "failure",
+      "acceptance": 5,
+      "photoSlot": null,
+      "box": "J5.box",
+      "boxSha256": "c7277e9fbaa6a3ab762379f87c42d2da75574aa605a157132b058f6646668e37",
+      "files": {
+        "case.json": "6bc1e1c3870a2212d5df119aca6fb4d1f4d767c370f35c8d1cc9ca37ff6468a1",
+        "business.json": "4c9e683d975f4981f061f5649ff1de23c830175333058b2aea0a8e065e92dc3b",
+        "brief.txt": "2460016a80537d89e91a7bdedfbb3767fc2f9564e364ec9078bfe6a107edc03b"
+      }
+    },
+    {
+      "id": "C1",
+      "market": "he",
+      "kind": "followup",
+      "acceptance": 1,
+      "photoSlot": "material",
+      "box": "C1.box",
+      "boxSha256": "3885f535c1064aba98e9f6d7568a5391b1f36ae41482832571dcce46f17211f9",
+      "files": {
+        "case.json": "a514d5cb0483a91a390da3896e258a24c431ac6116578444e5932b7bb7698efb",
+        "business.json": "aa666824cac42bcb74b09e2fe17e8d0c09097b80c5511c79713f62ded5a6fac2",
+        "brief.txt": "74951328e50525489c468275e826b3ef5b9f51337ef442717352a1c53fc915bf",
+        "followup.txt": "9e2ec4d0206dc740a581ae2e7edaaf7c468d31638e0753a67af11eb4f7c66f79"
+      }
+    },
+    {
+      "id": "C2",
+      "market": "he",
+      "kind": "brief",
+      "acceptance": 2,
+      "photoSlot": "material",
+      "box": "C2.box",
+      "boxSha256": "cfeed82d05e6151937bd2221324743b561c07cb0b517cc8f0039f24c2da85e22",
+      "files": {
+        "case.json": "a2c770d310641097735057dd9b5f02091ddc1b7423a5d080d6492bcf6bb862b4",
+        "business.json": "1ac4152e471caf46d498e02d1a3695b21f707c128143cd472057a7232f33f6a6",
+        "brief.txt": "097bd45a4e99db52944d45f729c1eb0f04149e999868206b107b71f2947d0867"
+      }
+    },
+    {
+      "id": "C3",
+      "market": "he",
+      "kind": "brief",
+      "acceptance": 3,
+      "photoSlot": "material",
+      "box": "C3.box",
+      "boxSha256": "d2b48b587b97c4e105ec2f6f4e025d931be36a60dc7b7b45d130125db019c405",
+      "files": {
+        "case.json": "d27451518092e61a229946a8b6f44f2e0e8feca2f006de21880c1608555e9a53",
+        "business.json": "a7d9d86009dc0f5a62fefbbcca5913266b792dc566c11855d1092748f2624437",
+        "brief.txt": "39f19e16a783a62efaa34765581db224f4dd929ff270fe4c343203914056199f"
+      }
+    },
+    {
+      "id": "F1",
+      "market": "he",
+      "kind": "brief",
+      "acceptance": 5,
+      "photoSlot": "material",
+      "box": "F1.box",
+      "boxSha256": "6897a80dc464caf519a0b63c41f771ff36b9a16f65d1aec597d1a41302f33140",
+      "files": {
+        "case.json": "4e640c4ab90853fa77ffa8d58a0b10b95eba6908c24d94d839f754b34bf75279",
+        "business.json": "fe185c9ef8122ac97c3262639d6ec403e93a67aa1893a8ad139e6a2944bd03b2",
+        "brief.txt": "95612aef00f33c8bd9d81ae51b2a1bc477b1dc17159c034e0119192a01cea4a4"
+      }
+    },
+    {
+      "id": "I1",
+      "market": "it",
+      "kind": "followup",
+      "acceptance": 1,
+      "photoSlot": "material",
+      "box": "I1.box",
+      "boxSha256": "964807faa0d34ca0456388b07b3d00be196cdf0cf14e8e89d6ebd018dfe68685",
+      "files": {
+        "case.json": "0fd1ac2280afdc589e0bd660a1bf717ae20035512b0756da9e4029f5bc8badfa",
+        "business.json": "682e9d16f366af16a5013033b91ab2d47aa7ef414e9a80a9b1ffd04b961444c2",
+        "brief.txt": "669dea67cbc3e2ea98a87f54e71d62dd6099f0d641ef1e5edf453237820f2c4e",
+        "followup.txt": "710a97a15292fd3ec80817ad43b5047fe5c0a5de6d3ca100ee1e4d4c27bdf586"
+      }
+    },
+    {
+      "id": "I2",
+      "market": "it",
+      "kind": "brief",
+      "acceptance": 2,
+      "photoSlot": "material",
+      "box": "I2.box",
+      "boxSha256": "9357043b8a33e5a0dbee1a9a5f526414c9702762836ed7aa5e59a3026a7156c3",
+      "files": {
+        "case.json": "5683134a8e03e87ad8343648196be179f3104971dc64e35afd3a6ed65ab6cdc7",
+        "business.json": "912a6dcddd677f4fe594be090d53273f6c4105004086826682613f9889d8e875",
+        "brief.txt": "5f8b4e102531fd84625d127d7c8524acdaed95f32cb37b20266f3573ae108f88"
+      }
+    },
+    {
+      "id": "I3",
+      "market": "it",
+      "kind": "brief",
+      "acceptance": 3,
+      "photoSlot": "material",
+      "box": "I3.box",
+      "boxSha256": "4d0629fd1ac2c70c882da53149ea0fd2bc1406ff7d0c2b9df90c2ca3f7cd6f65",
+      "files": {
+        "case.json": "ef1e9b5099149fea7c8db1aeb2937dc432df2d62cdabd31cc741e2242149b4da",
+        "business.json": "1ede98b06803042743e60ce6f26d007f3efab1bb3c5e32d5290d073cc3bfa75d",
+        "brief.txt": "1f49a317f6082a73795b4b6de51c4c431c6155cf14f0f31ec0ac0227c0af667a"
+      }
+    },
+    {
+      "id": "J1",
+      "market": "it",
+      "kind": "brief",
+      "acceptance": 5,
+      "photoSlot": "material",
+      "box": "J1.box",
+      "boxSha256": "275c9dd393cd12c6d8ce509490810f6bf04532824c8b28d665844e0daaf25133",
+      "files": {
+        "case.json": "6f76a57df38d3d27df27ff5702e63ab71f92f23e51273446c4c50fbe332b0a3b",
+        "business.json": "597dd143f59bf0d8c7ba6247151dfd6335e1180af738df0e58925e4c7d5fcbc2",
+        "brief.txt": "588fcb982924227336d3cf801a1d41da729bec4c90ddc140ab16a19a65e3068e"
+      }
+    }
+  ],
+  "annex": []
+}

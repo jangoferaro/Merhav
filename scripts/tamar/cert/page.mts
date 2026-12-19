@@ -20,11 +20,12 @@ import { criteriaDoc, criteriaSha } from "./criteria";
 {
   const [outArg, casesArg] = process.argv.slice(2);
   const outDir = path.resolve(outArg);
-  const run = JSON.parse(fs.readFileSync(path.join(outDir, "run.json"), "utf8")) as { dry: boolean; keySha256: string; market?: string };
+  const run = JSON.parse(fs.readFileSync(path.join(outDir, "run.json"), "utf8")) as { dry: boolean; keySha256: string; market?: string; set?: string };
   const views = await collectPairs(outDir, path.resolve(casesArg));
   const title = run.market === "it" ? "Giada · השוואה עיוורת של עבודות (איטליה)" : "תמר · השוואה עיוורת של עבודות (ישראל)";
   const crit = criteriaSha();
-  const h = { seal: run.keySha256, simulated: run.dry, title, criteria: crit };
+  // V2: the case's image is named neutrally on the page ("חומר הגלם").
+  const h = { seal: run.keySha256, simulated: run.dry, title, criteria: crit, ...(run.set === "v2" ? { material: true } : {}) };
   const leaks = pageLeaks(views, h);
   if (leaks.length) {
     console.error(`refused: the page structure names ${leaks.join(", ")}`);

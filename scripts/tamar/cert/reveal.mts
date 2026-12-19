@@ -26,6 +26,7 @@ import sharp from "sharp";
 import { lockCode, openBox, sha256 } from "./lib";
 import { DIMENSIONS, FAILURE_DIMENSIONS } from "./blind";
 import { isAfterFacts, SCORE_DIMS, criteriaSha, evaluate, scoreKey, unjustified } from "./criteria";
+import { NEVER_OVERRIDES_HE, weightedSummary, type Tier } from "./v2";
 
 const args = process.argv.slice(2);
 const [outArg, sheetArg] = args.filter((a) => !a.startsWith("--"));
@@ -36,7 +37,9 @@ const refuse = (reason: string) => {
   process.exit(2);
 };
 
-const run = JSON.parse(fs.readFileSync(path.join(outDir, "run.json"), "utf8")) as { dry: boolean; keySha256: string; commit: string; designerFingerprint: string; market?: string; comparison?: string };
+const run = JSON.parse(fs.readFileSync(path.join(outDir, "run.json"), "utf8")) as { dry: boolean; keySha256: string; commit: string; designerFingerprint: string; market?: string; comparison?: string; set?: string; tiers?: Record<string, Tier> };
+// V2: the case's image is the raw material of the test, named neutrally (never "the owner's photo").
+const isV2 = run.set === "v2";
 const sheet = JSON.parse(fs.readFileSync(path.resolve(sheetArg), "utf8")) as { seal: string; lock: string; pairLocks?: Record<string, string>; criteria?: string; judgements: Record<string, string> };
 if (!sheet.lock) refuse("the sheet is not locked");
 if (sheet.seal !== run.keySha256) refuse("the sheet belongs to another comparison");
@@ -113,9 +116,9 @@ for (const p of pairs) {
     const marks = Object.fromEntries(SCORE_DIMS.map((d) => [d.key, J[scoreKey(p.pair, label, d)] ?? null]));
     sideRows.push({ label, arm, marks, homepage: J[`${p.pair}.${label}.after.homepage`] ?? null, status: r?.jobs.map((j) => j.status) ?? [], delivered: mine.length, cost: r?.cost.label ?? "no result", usd: r?.cost.guardUsd ?? null, seconds: r?.seconds ?? null, firstCallCacheRead: r?.firstCallCacheRead ?? null, switchReached: proofOk, concepts: r?.concepts ?? "off", checks: r?.checks ?? [], errors: r?.turns.map((t) => t.error).filter(Boolean) ?? [], designerNotes: notes, critic: reviews.map((x) => x.critic), gate: reviews.map((x) => x.gate) });
     sides += `<section><h3>${label} = ${esc(HE(arm))}${proofOk ? "" : " · <b>המתג לא הגיע לתהליך: הזוג פסול</b>"}</h3>
-${src ? `<p>מקור${r?.photoIsPlaceholder ? " (תמונת חיווט, לא צילום עסק)" : ""}:</p><img src="${await thumb(path.join(outDir, "runs", id, src.file))}">` : "<p>אין צילום מקור</p>"}
+${src ? `<p>${isV2 ? "חומר הגלם" : "מקור"}${r?.photoIsPlaceholder ? " (תמונת חיווט, לא צילום עסק)" : ""}:</p><img src="${await thumb(path.join(outDir, "runs", id, src.file))}">` : `<p>${isV2 ? "אין חומר גלם" : "אין צילום מקור"}</p>`}
 <p>תוצאה:</p>${imgs.length ? imgs.map((s) => `<img src="${s}">`).join("") : "<p><i>לא נמסרה עבודה</i></p>"}
-<ul><li>סטטוס עבודה: ${esc((r?.jobs.map((j) => j.status) ?? []).join(", ") || "אין")}</li><li>עלות: ${esc(r?.cost.label ?? "")}</li><li>זמן: ${r?.seconds ?? "?"} שניות</li><li>קריאה מהמטמון בקריאה הראשונה: ${r?.firstCallCacheRead ?? "?"}</li><li>הצעות הקונספט: ${r?.concepts === "recorded" ? "נוצרו בריצה הזאת ושימשו גם את הצד השני" : r?.concepts === "replayed" ? "אותן הצעות של הצד השני (נוצרו מקריאת הצילום שלו)" : "נוצרו בנפרד"}</li>
+<ul><li>סטטוס עבודה: ${esc((r?.jobs.map((j) => j.status) ?? []).join(", ") || "אין")}</li><li>עלות: ${esc(r?.cost.label ?? "")}</li><li>זמן: ${r?.seconds ?? "?"} שניות</li><li>קריאה מהמטמון בקריאה הראשונה: ${r?.firstCallCacheRead ?? "?"}</li><li>הצעות הקונספט: ${r?.concepts === "recorded" ? "נוצרו בריצה הזאת ושימשו גם את הצד השני" : r?.concepts === "replayed" ? (isV2 ? "אותן הצעות של הצד השני (נוצרו מקריאת חומר הגלם שלו)" : "אותן הצעות של הצד השני (נוצרו מקריאת הצילום שלו)") : "נוצרו בנפרד"}</li>
 ${reviews.map((x) => `<li>שער הקריאות (T5): <b>${GATE_HE[x.gate.status] ?? x.gate.status}</b>${x.gate.blockedTexts.length ? `: ${esc(x.gate.blockedTexts.join(" · "))}` : ""} · אזהרות: ${x.gate.warnings}</li><li>המבקר: ${esc(x.critic.verdict ?? "לא ביקר")}${x.critic.meanScore !== null ? ` · ממוצע הממדים שלו ${x.critic.meanScore}` : ""}${x.critic.topFixes.length ? ` · תיקונים: ${esc(x.critic.topFixes.join(" | "))}` : ""}</li>`).join("")}
 ${(r?.checks ?? []).map((c) => `<li>בדיקת קוד: ${esc(c.name)}: ${c.ok === null ? "לא נבדק" : c.ok ? "עבר" : "<b>נכשל</b>"} (${esc(c.note)})</li>`).join("")}
 ${(r?.turns ?? []).map((t, i) => (t.error ? `<li>הודעה ${i + 1} נעצרה: ${esc(t.error)}</li>` : "")).join("")}</ul>
@@ -138,7 +141,10 @@ const sideInfo = (pair: string, label: "א" | "ב") => {
   return { shownReady: mine.some((d) => d.status === "ready_for_owner"), gateBlocked: reviews.some((x) => x.gate.status === "blocked") };
 };
 const crit = evaluate({ pairs, armOf: key.key, J: sheet.judgements, control, treatment, side: sideInfo });
-const summary = { dry: run.dry, market: run.market ?? null, comparison: key.comparison ?? run.comparison ?? "main", commit: run.commit, designerFingerprint: run.designerFingerprint, lock: sheet.lock, criteria: { note: "a report: pass / fail / not proven per criterion of this market (criteria.ts, CRITERIA.he.md). The owner decides.", sha256: frozen.sha256, control, treatment, briefs: crit.briefs, list: crit.criteria }, preferred: tally, publishBlind: publish, publishAfterFacts: publishAfter, dimensions: dims, pairs: rows, readiness: "not decided here: the owner decides, on work the designer made herself in the product, that he would publish (Acceptance.md)" };
+// V2: the weighted quality summary per configuration, by material tier (v2.ts). A report next to the binding
+// criteria above, never instead of them. This market only.
+const weighted = isV2 && run.tiers ? weightedSummary({ pairs, armOf: key.key, J: sheet.judgements, tiers: run.tiers, configs: names }) : null;
+const summary = { ...(weighted ? { set: "v2", weightedQuality: weighted } : {}), dry: run.dry, market: run.market ?? null, comparison: key.comparison ?? run.comparison ?? "main", commit: run.commit, designerFingerprint: run.designerFingerprint, lock: sheet.lock, criteria: { note: "a report: pass / fail / not proven per criterion of this market (criteria.ts, CRITERIA.he.md). The owner decides.", sha256: frozen.sha256, control, treatment, briefs: crit.briefs, list: crit.criteria }, preferred: tally, publishBlind: publish, publishAfterFacts: publishAfter, dimensions: dims, pairs: rows, readiness: "not decided here: the owner decides, on work the designer made herself in the product, that he would publish (Acceptance.md)" };
 fs.writeFileSync(path.join(outDir, "REVEAL.json"), JSON.stringify(summary, null, 2));
 const dimRows = [...DIMENSIONS, ...FAILURE_DIMENSIONS.filter((d) => !DIMENSIONS.some((x) => x.key === d.key))]
   .map((d) => `<tr><td>${esc(d.name)}</td>${names.map((n) => { const c = dims[d.key]?.[n]; return `<td>${c ? `כן ${c.yes} · חלקית ${c.partly} · לא ${c.no} · חסרה ראיה ${c.no_evidence}${c.na ? ` · לא רלוונטי ${c.na}` : ""}` : "-"}</td>`; }).join("")}</tr>`)
@@ -155,6 +161,9 @@ ${run.dry ? `<p class="banner">הדמיה בלבד: מודל מדומה. אין 
 <h2>הקריטריונים של השוק הזה (דוח בלבד, ההחלטה שלך)</h2>
 <table><tr><th>קריטריון</th><th>תוצאה</th></tr>${crit.criteria.map((c) => `<tr><td>${esc(c.he)}</td><td><b>${c.status === "pass" ? "עומד" : c.status === "fail" ? "לא עומד" : "לא הוכח"}</b></td></tr>`).join("")}</table>
 <p>הפירוט המלא לכל קריטריון נמצא ב־REVEAL.json, בשדה criteria.</p>
+${weighted ? `<h2>סיכום איכות משוקלל (V2): חומר גלם איכותי 40% · צילום עסקי רגיל 40% · חומר גלם מאתגר 15% · מקרי כשל 5%</h2>
+<p class="banner">${esc(NEVER_OVERRIDES_HE)}</p>
+<table><tr><th>תצורה</th><th>משוקלל</th><th>איכותי</th><th>רגיל</th><th>מאתגר</th><th>מקרי כשל (כנות וצעד הבא, מתוך 10)</th><th>כיסוי</th></tr>${names.map((n) => { const w = weighted.byConfig[n]; const f = (x: number | null) => (x === null ? "-" : String(x)); return `<tr><td>${esc(HE(n))}</td><td><b>${f(w.weighted)}</b>${w.complete ? "" : " (חלקי)"}</td><td>${f(w.byTier.quality)}</td><td>${f(w.byTier.regular)}</td><td>${f(w.byTier.challenging)}</td><td>${f(w.failureTier.score)} (${w.failureTier.yes}/${w.failureTier.of})</td><td>${Math.round(w.coverage * 100)}%</td></tr>`; }).join("")}</table>` : ""}
 <p>הדף הזה לא קובע שהמעצבת מוכנה. ההחלטה שלך, על עבודות שהיא יצרה בעצמה בתוך המוצר.</p>
 ${html}</body></html>`
 );

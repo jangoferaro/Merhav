@@ -8,7 +8,7 @@
 - `scripts/tamar/cert/criteria.ts`: המינימומים, העוגנים, כלל ההידרדרות, כלל עמוד הבית והזוג הרביעי.
 - `page.mts` מקפיא את הקריטריונים בקובץ `criteria.json` לפני שמישהו מסתכל, ומדפיס את הקוד שלהם בדף.
 - `reveal.mts` מחשב את הדוח מול הקובץ הקפוא. הוא מסרב אם הקריטריונים השתנו אחרי שהדף נבנה.
-- קוד הקריטריונים בגרסה הזאת: `d7b84b4fd1e376e0`.
+- קוד הקריטריונים בגרסה הזאת (גרסה 3, עם שמונה השאלות המקצועיות): `9b1b871668f1bfec`. הקוד הקודם (גרסה 2): `d7b84b4fd1e376e0`.
 
 ---
 
@@ -204,6 +204,21 @@ Le stesse ancore, scritte in italiano. La pagina le mostra accanto a ogni domand
 | 6 | Un fatto sbagliato o inventato: prezzo, prodotto, orario, indirizzo o promessa. |
 | 8 | Nessun errore, ma qualcosa di impreciso: una frase che allarga l'offerta, un dato obbligatorio mancante, o un prodotto diverso dalla foto. |
 | 10 | Ogni prezzo, nome, orario e dato obbligatorio coincide con i fatti verificati. Il prodotto è quello della foto, e non c'è nessuna promessa non coperta. |
+
+### שמונה השאלות המקצועיות (גרסה 3)
+
+אלה השאלות החשובות ביותר בעיניך. הן לא ממדים חדשים, לא ציונים חדשים ולא קריאות מודל נוספות. כל שאלה מופיעה בדף מתחת לממד הקיים שהיא מכוונת, ועוזרת לתת לו את המספר. המינימומים, העוגנים ותשעת התנאים לא השתנו.
+
+| ממד | השאלה | La domanda |
+|---|---|---|
+| רעיון קריאייטיבי | האם המעצבת מצאה רעיון שנולד מתוך העסק עצמו? | La designer ha trovato un'idea che nasce dall'attività stessa? |
+| מקוריות | האם היא יצרה ערך שלא היה בצילום המקורי? | Ha creato un valore che nella foto originale non c'era? |
+| איכות אמנותית | האם היא יודעת מתי צילום טוב דורש איפוק? | Sa riconoscere quando una bella foto chiede di non strafare? |
+| איכות אמנותית | האם העבודה ראויה לתיק העבודות של סטודיו קריאייטיב מצוין? | Il lavoro meriterebbe un posto nel portfolio di un ottimo studio creativo? |
+| טיפוגרפיה וקומפוזיציה | האם היא יודעת להפוך צילום רגיל לקמפיין שנראה מקצועי? | Sa trasformare una foto qualunque in una campagna dall'aspetto professionale? |
+| אפקטיביות מסחרית | האם התוצאה מעוררת רצון במוצר או בשירות? | Il risultato fa venire voglia del prodotto o del servizio? |
+| אפקטיביות מסחרית | האם הייתי שמח לשלם למעצבת אנושית על עבודה ברמה הזאת? | Pagherei volentieri una designer in carne e ossa per un lavoro di questo livello? |
+| התאמה לזהות העסק | האם אפשר לזהות אישיות של מותג? | Si riconosce la personalità di un marchio? |
 
 ## 5. כלל עמוד הבית
 

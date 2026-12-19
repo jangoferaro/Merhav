@@ -167,6 +167,49 @@ if (conceptsFile) {
 }
 const g = installSpendGuard(llm(), { capUsd: m.capUsd, ledgerFile, price, maxOutputTokens: 32000, label: m.id, charsPerToken: 2, inputAtCacheWrite: true, otherSpent: () => spend.spentThisMonth(ws) });
 
+// V2 (CERT_IMAGES_SEEN=1, set by run-cert --set=v2 in both arms): the routing proof. Around every model call of this
+// arm (the outermost wrapper: it changes nothing and makes no call), the sha256 of each image block in the request,
+// with the call's number, the owner message it belongs to and a label made of names only (never content). A stream
+// is recorded once: the SDK's inner streaming create of the same request is not counted again.
+type SeenCall = { call: number; turn: number; via: string; label: string; images: { sha256: string; bytes: number; origin?: string }[] };
+const imagesSeen: SeenCall[] = [];
+let curTurn = 0;
+if (process.env.CERT_IMAGES_SEEN === "1") {
+  type Fn = (params: Record<string, unknown>, ...rest: unknown[]) => unknown;
+  const client = llm() as unknown as { messages: Record<string, Fn>; beta: { messages: Record<string, Fn> } };
+  const streamed = new WeakSet<object>();
+  const imagesIn = (v: unknown, acc: { sha256: string; bytes: number }[] = []) => {
+    if (Array.isArray(v)) for (const x of v) imagesIn(x, acc);
+    else if (v && typeof v === "object") {
+      const o = v as { type?: string; source?: { type?: string; data?: string } };
+      if (o.type === "image" && o.source?.type === "base64" && typeof o.source.data === "string") {
+        const b = Buffer.from(o.source.data, "base64");
+        acc.push({ sha256: sha256(b), bytes: b.length });
+      } else for (const x of Object.values(o)) imagesIn(x, acc);
+    }
+    return acc;
+  };
+  const labelOf = (p: Record<string, unknown>) => {
+    const props = (p.output_config as { format?: { schema?: { properties?: Record<string, unknown> } } } | undefined)?.format?.schema?.properties;
+    const tc = (p.tool_choice as { name?: string } | undefined)?.name;
+    return [props ? `schema:${Object.keys(props).slice(0, 4).join(",")}` : "", tc ? `tool:${tc}` : "", Array.isArray(p.tools) ? `tools:${p.tools.length}` : ""].filter(Boolean).join(" ") || "plain";
+  };
+  const record = (via: string, p: Record<string, unknown>) => imagesSeen.push({ call: imagesSeen.length + 1, turn: curTurn, via, label: labelOf(p), images: imagesIn(p.messages) });
+  for (const [name, t] of [["messages", client.messages], ["beta.messages", client.beta.messages]] as const) {
+    const create = t.create;
+    const stream = t.stream;
+    t.create = function (params, ...rest) {
+      if (!(params?.stream && Array.isArray(params.messages) && streamed.has(params.messages))) record(`${name}.create`, params ?? {});
+      return create.call(this, params, ...rest);
+    };
+    t.stream = function (params, ...rest) {
+      record(`${name}.stream`, params ?? {});
+      if (Array.isArray(params?.messages)) streamed.add(params.messages);
+      return stream.call(this, params, ...rest);
+    };
+  }
+}
+
 // The owner's photo: the case's own file (real), or in a dry run a placeholder made here (never a business photo).
 let photo: { mime: string; base64: string } | null = null;
 if (c.photo) photo = { mime: c.photo.endsWith(".png") ? "image/png" : c.photo.endsWith(".webp") ? "image/webp" : "image/jpeg", base64: fs.readFileSync(c.photo).toString("base64") };
@@ -183,6 +226,7 @@ const conv = findOrCreateConversation(ws, des!.id, "agent", "web", "", c.brief);
 db().prepare("UPDATE conversations SET owner_private = 1 WHERE id = ?").run(conv);
 const messages = [c.brief, ...(c.followup ? [c.followup] : [])];
 for (const [i, text] of messages.entries()) {
+  curTurn = i + 1;
   if (dry) resetScript();
   // As the route: a non-owner's photo is not passed on.
   const images = i === 0 && photo && m.actor === "owner" ? [photo] : undefined;
@@ -266,6 +310,44 @@ const cost = classify(ledgerRows(db(), ws), dry);
 const guardUsd = g.spent();
 const allText = turns.map((t) => t.reply).join("\n");
 
+// The origin of each recorded image, by hash only, against the product's own copies of the same file:
+//   "material"        the exact bytes of the case's file (the owner's message);
+//   "material-seen"   that file as the see step sends it (visual/see.ts: rotate, fit in SEE_PX, flatten, JPEG 80);
+//   "material-team"   that file as the concept team gets it (design/concepts.ts photoForTeam: fit in PHOTO_SIDE, JPEG 78);
+//   "material-critic" that file as the critic gets it (design/tools.ts rawForCritic: fit in 1568, JPEG 85);
+//   "material-feed"   that file at feed size (design/blindCritic.ts feedPicture: 390 px wide, JPEG 82);
+//   "own-picture…"    a picture made in this run (raw, or in one of the same copies, or at feed size: blindCritic.ts);
+//   "other"           anything else (for example the reference library's thumbnails).
+// The transforms are re-done here with the same settings; nothing in the product is changed or called.
+async function originsOf(calls: SeenCall[]) {
+  const { SEE_PX } = await import("../../../server/modules/visual/see");
+  const { PHOTO_SIDE } = await import("../../../server/modules/design/concepts");
+  const { FEED_WIDTH } = await import("../../../server/modules/design/blindCritic");
+  const copies = async (b: Buffer): Promise<Record<string, string>> => {
+    const h = async (p: Promise<Buffer>) => p.then(sha256).catch(() => "");
+    return {
+      seen: await h(sharp(b).rotate().resize(SEE_PX, SEE_PX, { fit: "inside", withoutEnlargement: true }).flatten({ background: "#808080" }).jpeg({ quality: 80 }).toBuffer()),
+      team: await h(sharp(b).rotate().resize(PHOTO_SIDE, PHOTO_SIDE, { fit: "inside", withoutEnlargement: true }).jpeg({ quality: 78 }).toBuffer()),
+      critic: await h(sharp(b).rotate().resize(1568, 1568, { fit: "inside", withoutEnlargement: true }).jpeg({ quality: 85 }).toBuffer()),
+      feed: await h(sharp(b).resize({ width: FEED_WIDTH, withoutEnlargement: true }).jpeg({ quality: 82 }).toBuffer()),
+    };
+  };
+  const known = new Map<string, string>();
+  const raw = photo ? Buffer.from(photo.base64, "base64") : null;
+  if (raw) {
+    known.set(sha256(raw), "material");
+    for (const [k, v] of Object.entries(await copies(raw))) if (v && !known.has(v)) known.set(v, `material-${k}`);
+  }
+  for (const p of pictures) {
+    const f = path.join(out, p.file);
+    if (!fs.existsSync(f) || p.meta?.from === "owner") continue;
+    const b = fs.readFileSync(f);
+    if (!known.has(sha256(b))) known.set(sha256(b), "own-picture");
+    for (const [k, v] of Object.entries(await copies(b))) if (v && !known.has(v)) known.set(v, `own-picture-${k}`);
+  }
+  return calls.map((c) => ({ ...c, images: c.images.map((im) => ({ ...im, origin: known.get(im.sha256) ?? "other" })) }));
+}
+
 // Code checks: objective, the same on both arms. They never replace the owner's judgement.
 const checks: { name: string; ok: boolean | null; note: string }[] = [];
 const ex = m.expect;
@@ -300,6 +382,7 @@ const result = {
   checks,
   scripted: dry ? scriptLog.length : 0,
   concepts,
+  ...(process.env.CERT_IMAGES_SEEN === "1" ? { imagesSeen: await originsOf(imagesSeen) } : {}),
   runId: crypto.randomBytes(4).toString("hex"),
 };
 fs.writeFileSync(
