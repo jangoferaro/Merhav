@@ -258,6 +258,24 @@ if (stills && !fs.existsSync(mark)) {
     // now has its own file, written after the manifest, so lab.log stays as hashed.
     child.on("exit", (c) => { try { fs.writeFileSync(path.join(res, "lab.exit"), `exit ${c} (${order})\n`); } catch { console.log(`CERTV2|exit ${c} (${order}), exit file not writable`); } });
   }
+} else if (/^spot-\d+$/.test(order) && !fs.existsSync(mark)) {
+  // Studio close-out spot test (approved once by the owner, 2026-12-19: hard cumulative cap $7.00 for everything, G1,
+  // K1 and G2 of the final set only, one arm: today's designer with the guidance layer off). lab-spot.mts checks its own
+  // freeze (SPOT.json, APPROVED_SPOT) and repeats every free readiness check, a keyless dry run included, before any
+  // spend. It reuses final/lab-bundle.box (sealed for this lab's key). Each spot-<n> has its own private folder (cases,
+  // ledger; never served) and its own results folder 7d3/spot-<n> (served only sealed, see below).
+  if (!fs.existsSync("scripts/tamar/cert/final/lab-bundle.box") || !fs.existsSync("scripts/tamar/cert/spot/SPOT.json")) console.log("SPOT|NOT STARTED: the bundle or the spot freeze is not in this image");
+  else {
+    fs.writeFileSync(mark, new Date().toISOString());
+    const res = path.join(out, "7d3", order);
+    const priv = path.join(certPriv, order);
+    fs.mkdirSync(res, { recursive: true });
+    fs.mkdirSync(priv, { recursive: true, mode: 0o700 });
+    const log = fs.openSync(path.join(res, "lab.log"), "a");
+    const child = spawn("./node_modules/.bin/tsx", ["scripts/tamar/cert/spot/lab-spot.mts", certKeyFile, priv, res], { stdio: ["ignore", log, log], env: process.env });
+    // The exit line has its own file, written after the evidence manifest (as certv2).
+    child.on("exit", (c) => { try { fs.writeFileSync(path.join(res, "lab.exit"), `exit ${c} (${order})\n`); } catch { console.log(`SPOT|exit ${c} (${order}), exit file not writable`); } });
+  }
 } else if (/^ab15he-\d+$/.test(order) && !fs.existsSync(mark)) {
   // 7D.15 blind A/B pilot, Hebrew, 7 cases (approved once by the owner: hard cap $5.00 for every model call, the
   // judge included). Same model in both arms; only the professional-guidance layer differs. The runner first repeats

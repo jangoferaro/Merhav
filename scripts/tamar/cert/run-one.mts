@@ -3,7 +3,10 @@
  * The orchestrator (run-cert.mts) starts it twice per case, once per arm, with the same arguments; the only
  * difference between the two processes is the arm's environment switch (arms.json). It never learns which arm it is.
  *
- *   tsx scripts/tamar/cert/run-one.mts <caseDir> <outDir> [--dry] [--heavy=1]
+ *   tsx scripts/tamar/cert/run-one.mts <caseDir> <outDir> [--dry] [--heavy=1] [--cap-usd=<n>]
+ *
+ * --cap-usd (the studio spot test, spot/lab-spot.mts): this run's hard cap instead of case.json capUsd, for the spend
+ * guard and the product's own ledger alike. Without it, nothing changes.
  *
  * The owner's words (and photo, if the case has one) reach Tamar the way the product's own chat route sends them
  * (server/routes/agents.ts POST /agents/:id/chat): a conversation of the business with her, owner-private, the
@@ -37,7 +40,9 @@ const refuse = (reason: string) => {
 };
 
 const c = loadCase(path.resolve(caseArg));
-const m = c.meta;
+const capArg = args.find((a) => a.startsWith("--cap-usd="))?.slice(10);
+if (capArg !== undefined && !(Number(capArg) > 0 && Number.isFinite(Number(capArg)))) refuse(`--cap-usd=${capArg} is not a positive amount`);
+const m = capArg === undefined ? c.meta : { ...c.meta, capUsd: Number(capArg) };
 
 // ------------------------------------------------------------------------------------------------ money and network
 if (!dry) {
@@ -366,7 +371,8 @@ const result = {
   photoIsPlaceholder: dry && !c.photo && !!m.photoSlot,
   caps: { perArmUsd: m.capUsd, pictureAllowanceUsd: m.pictureAllowanceUsd },
   setup: { actor: m.actor, pictureService: m.pictureService, toolsAtStart: tools0 },
-  turns: turns.map(({ startedAt, ...t }) => t),
+  // startedAt (ms epoch) lets a checker split the ledger by turn (spot/check.ts); nothing else reads it.
+  turns,
   delivered,
   review,
   pictures: pictures.map(({ at, ...p }) => p),
