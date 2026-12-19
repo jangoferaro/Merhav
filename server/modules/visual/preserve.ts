@@ -359,6 +359,17 @@ export function splitAt(doc: LayerDocT, id: string): { below: LayerDocT; above: 
   return { below, above, aboveIds };
 }
 
+/** The same document with only the named layers drawn (inside their groups; a named group draws all of it). */
+export function onlyLayers(doc: LayerDocT, ids: Set<string>): LayerDocT {
+  const keep = (ls: LayerT[], inside: boolean): LayerT[] =>
+    ls.map((l) => {
+      const on = inside || ids.has(l.id);
+      if (l.kind === "group") return { ...l, children: keep(l.children, on) } as LayerT;
+      return { ...l, hidden: l.hidden || !on } as LayerT;
+    });
+  return { ...doc, layers: keep(doc.layers, false) };
+}
+
 /** What lies over a product: the share of its solid pixels covered, of its centre, by which layers, and whether declared. */
 export function coverOf(productAlpha: Buffer, aboveAlpha: Buffer, w: number, h: number, by: string[], declared: { layer: string; why: string }[]): CoverReport {
   let solid = 0, covered = 0, x0 = w, y0 = h, x1 = -1, y1 = -1;
@@ -455,6 +466,32 @@ export async function checkDoc(ws: string, finalPng: Buffer, doc: LayerDocT): Pr
         const wide = await sharp(solid, { raw: { width: doc.width, height: doc.height, channels: 1 } }).blur(6).extractChannel(0).raw().toBuffer();
         for (let i = 0; i < wide.length; i++) wide[i] = wide[i] >= 8 ? 255 : 0;
         const fin = await checkLayer(ws, finalPng, at, canvas, { solo, transformed: groupMoved, exclude: wide });
+        if (own.verdict !== "changed" && fin.verdict === "changed") {
+          // Close-out F4: the product itself is as photographed and only the picture as shown differs. When the
+          // see-through layers over it (a shade so a headline reads) were declared in intent.covers with why, that
+          // tint is a declared cover, counted and classed with the same limits (the owner reviews a large one), not
+          // a change of the product. Only the declared layers are excused: anything else that still tints it blocks.
+          const declaredIds = new Set(doc.intent.covers.filter((c) => c.product === l.id).map((c) => c.layer));
+          if (declaredIds.size) {
+            const declA = await alpha(await render(onlyLayers(above, declaredIds), true));
+            const wash = Buffer.alloc(declA.length);
+            for (let i = 0; i < declA.length; i++) wash[i] = declA[i] >= 8 ? 255 : 0;
+            const wideWash = await sharp(wash, { raw: { width: doc.width, height: doc.height, channels: 1 } }).blur(6).extractChannel(0).raw().toBuffer();
+            const both = Buffer.alloc(wide.length);
+            for (let i = 0; i < both.length; i++) both[i] = wide[i] || wideWash[i] >= 8 ? 255 : 0;
+            const rest = await checkLayer(ws, finalPng, at, canvas, { solo, transformed: groupMoved, exclude: both });
+            if (rest.verdict !== "changed") {
+              const seen = Buffer.alloc(overA.length);
+              for (let i = 0; i < seen.length; i++) seen[i] = overA[i] >= 128 || wash[i] ? 255 : 0;
+              const c2 = coverOf(await alpha(await solo()), seen, doc.width, doc.height, cover.by, doc.intent.covers.filter((c) => c.product === l.id));
+              const tint = `see-through layers declared over it tint the product as shown (${fin.changedPct}% of its pixels differ in the final picture, edges ${Math.round((fin.edgeMatch ?? 1) * 100)}%); counted with the cover`;
+              out.push({ ...own, cover: { ...c2, note: `${c2.note}; ${tint}` }, finalChangedPct: fin.changedPct, note: `${own.note} The product itself is as photographed; ${tint}.` });
+              continue;
+            }
+          }
+          out.push({ ...fin, cover, finalChangedPct: fin.changedPct, note: `${fin.note} The product itself is as photographed: a layer over it tints it as shown. If that is meant (a shade so the text reads), declare that layer in intent.covers with why; otherwise move it off the product.` });
+          continue;
+        }
         const shown = own.verdict === "changed" || fin.verdict !== "changed" ? own : fin;
         out.push({ ...shown, cover, finalChangedPct: fin.changedPct });
       }
