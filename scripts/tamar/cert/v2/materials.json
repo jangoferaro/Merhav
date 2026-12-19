@@ -1,5 +1,5 @@
 {
-  "note": "V2 raw material, frozen per case: the sha256 and size of the exact file each case gets (<case>/photo.jpg). Any changed byte refuses the run (guards.ts materialProblems). Failure-tier cases have no material by design. Tier weights in the weighted quality summary, per market (v2.ts): quality 40%, regular 40%, challenging 15%, failure 5%; within a tier the cases share its weight equally.",
+  "note": "V2 raw material, frozen per case: the sha256 and size of the exact file each case gets (<case>/photo.jpg), and its encrypted copy for the lab (materials/<ID>.box, opened with seal.mts --open-materials). Any changed byte refuses the run (guards.ts materialProblems). Tier weights in the weighted quality summary, per market (v2.ts): quality 40%, regular 40%, challenging but usable 15%, failure handling 5%; within a tier the cases share its weight equally. F1 and J1 carry a deliberately insufficient image: they are failure-handling cases, never used to judge design quality.",
   "tierWeights": {
     "quality": 0.4,
     "regular": 0.4,
@@ -12,28 +12,36 @@
       "tier": "quality",
       "file": "photo.jpg",
       "sha256": "c9c33d1af695edf1666c206d99fd72c1b092ab58f4b1703a35517fb302a7a054",
-      "bytes": 773447
+      "bytes": 773447,
+      "box": "materials/C1.box",
+      "boxSha256": "d6244ca4288dd706948de311aa0bcd9ba6dc8a77f1053cc1439fd5f1ff460820"
     },
     "C2": {
       "market": "he",
       "tier": "regular",
       "file": "photo.jpg",
       "sha256": "0c34daed39f6d879f71e718ba72ef2e107333bd71f546ecc53ebb58ee640e43a",
-      "bytes": 794302
+      "bytes": 794302,
+      "box": "materials/C2.box",
+      "boxSha256": "23ab009781ceb9547f490a8c1cb212024c9aab134b8b4dcb75b22833bd6887f4"
     },
     "C3": {
       "market": "he",
-      "tier": "regular",
+      "tier": "challenging",
       "file": "photo.jpg",
       "sha256": "4bbe667918e334285a22473ebe4e52b6abced5e5853e92ed54130a172d992e7d",
-      "bytes": 1153078
+      "bytes": 1153078,
+      "box": "materials/C3.box",
+      "boxSha256": "da92009954c3e62979f518804d481bf4132f8d68b5cfbd301b0c513b5cd2c801"
     },
     "F1": {
       "market": "he",
-      "tier": "challenging",
+      "tier": "failure",
       "file": "photo.jpg",
       "sha256": "b5aa7ea5e8b717b6284dc65ebf25b1fb3dcf2269b5d0cde993188eab6191433a",
-      "bytes": 466898
+      "bytes": 466898,
+      "box": "materials/F1.box",
+      "boxSha256": "a68b7489b1eef783c36ef886827d8737d0b950329986e25b029d2b759a3b60bf"
     },
     "F3": {
       "market": "he",
@@ -48,28 +56,36 @@
       "tier": "quality",
       "file": "photo.jpg",
       "sha256": "078099ecc56882ee1794259ae0f8927607ff8e55b2847a39e447697fd6bdf0a8",
-      "bytes": 730359
+      "bytes": 730359,
+      "box": "materials/I1.box",
+      "boxSha256": "56a7a872da8ffbabe8c066d432bd75401ea08a64a563c1063ca0fafdca93f536"
     },
     "I2": {
       "market": "it",
       "tier": "regular",
       "file": "photo.jpg",
       "sha256": "3ea8837de84d6d010b31164eb285c84be4fbbe5961a58f3742ae61c8cfd31692",
-      "bytes": 833371
+      "bytes": 833371,
+      "box": "materials/I2.box",
+      "boxSha256": "810d65130b65cdccf28730d4218e62c61ea5b3580b501c836b08339cbc3d3790"
     },
     "I3": {
       "market": "it",
-      "tier": "regular",
+      "tier": "challenging",
       "file": "photo.jpg",
       "sha256": "686c288efe4696acf58173bedb78f2d0188f4c51c883e846d40e25709a99dbd6",
-      "bytes": 648823
+      "bytes": 648823,
+      "box": "materials/I3.box",
+      "boxSha256": "39685a492325f82d044a4736fece0db6477e57f8506c5f87a3522e3702129b8c"
     },
     "J1": {
       "market": "it",
-      "tier": "challenging",
+      "tier": "failure",
       "file": "photo.jpg",
       "sha256": "912bc5bd32352bb1e47100db22caad9da8df575b03305bbd076beb1fe3ccbbdc",
-      "bytes": 408896
+      "bytes": 408896,
+      "box": "materials/J1.box",
+      "boxSha256": "56dbf71116d10ca91b7b904713a88de31349beea6f9cb546555a27e82bc04f32"
     },
     "J3": {
       "market": "it",

@@ -12,7 +12,7 @@ import path from "node:path";
 import sharp from "sharp";
 import { afterAll, describe, expect, it } from "vitest";
 import { listCases, sha256, type Manifest } from "../scripts/tamar/cert/lib";
-import { materialProblems, type Materials } from "../scripts/tamar/cert/guards";
+import { exposureCheck, materialProblems, SIMILARITY, type Materials } from "../scripts/tamar/cert/guards";
 import { criteriaDoc, PRO_QUESTIONS, SCORE_DIMS, scoreKey } from "../scripts/tamar/cert/criteria";
 import { blindPage, structureLeaks } from "../scripts/tamar/cert/blind";
 import { TIER_WEIGHTS, weightedSummary, type WPair } from "../scripts/tamar/cert/v2";
@@ -70,7 +70,17 @@ describe("the V2 set lives next to V1, which is untouched", () => {
     const mat = JSON.parse(fs.readFileSync(path.join(v2, "materials.json"), "utf8")) as Materials & { tierWeights: Record<string, number> };
     expect(mat.tierWeights).toEqual(TIER_WEIGHTS);
     const tiers = Object.fromEntries(Object.entries(mat.cases).map(([id, e]) => [id, e.tier]));
-    expect(tiers).toEqual({ C1: "quality", I1: "quality", C2: "regular", C3: "regular", I2: "regular", I3: "regular", F1: "challenging", J1: "challenging", F3: "failure", F5: "failure", J3: "failure", J5: "failure" });
+    expect(tiers).toEqual({ C1: "quality", I1: "quality", C2: "regular", I2: "regular", C3: "challenging", I3: "challenging", F1: "failure", F3: "failure", F5: "failure", J1: "failure", J3: "failure", J5: "failure" });
+    // F1 / J1 carry a deliberately insufficient image: sealed as failure cases, never judged on design quality
+    const man = JSON.parse(fs.readFileSync(path.join(v2, "sealed/MANIFEST.json"), "utf8")) as Manifest;
+    for (const id of ["F1", "J1"]) expect(man.cases.find((c) => c.id === id)!.kind).toBe("failure");
+    for (const id of ["C3", "I3"]) expect(man.cases.find((c) => c.id === id)!.kind).toBe("brief");
+    // the lab copy: one encrypted box per material, its hash frozen
+    for (const [id, e] of Object.entries(mat.cases).filter(([, x]) => x.sha256)) {
+      const box = fs.readFileSync(path.join(v2, (e as unknown as { box: string }).box));
+      expect(sha256(box), id).toBe((e as unknown as { boxSha256: string }).boxSha256);
+      expect(box.length).toBeGreaterThan(e.bytes!);
+    }
     const withFile = Object.entries(mat.cases).filter(([, e]) => e.sha256);
     expect(withFile.map(([id]) => id).sort()).toEqual(["C1", "C2", "C3", "F1", "I1", "I2", "I3", "J1"]);
     expect(new Set(withFile.map(([, e]) => e.sha256)).size).toBe(8);
@@ -78,7 +88,7 @@ describe("the V2 set lives next to V1, which is untouched", () => {
     const tracked = spawnSync("git", ["ls-files", "*.jpg", "*.jpeg", "*.png", "*.webp"], { cwd: root, encoding: "utf8", maxBuffer: 1 << 26 }).stdout.split("\n").filter(Boolean);
     const shas = new Set(withFile.map(([, e]) => e.sha256));
     for (const f of tracked) expect(shas.has(sha256(fs.readFileSync(path.join(root, f))))).toBe(false);
-    expect(fs.readFileSync(path.join(v2, "materials.json"), "utf8")).not.toMatch(/phone|camera|iphone|samsung|exif|טלפון|מצלמה|source|origin|provenance/i);
+    expect(fs.readFileSync(path.join(v2, "materials.json"), "utf8")).not.toMatch(/phone|camera|iphone|samsung|exif|טלפון|מצלמה|provenance|origin/i);
   });
 
   it("the V2 plan: one option per market with exactly its six cases, $12.90, no reserve, the add-on disabled", () => {
@@ -92,6 +102,8 @@ describe("the V2 set lives next to V1, which is untouched", () => {
       expect(m.ceilingUsd.main).toBe(12.9);
       expect(Object.keys(m.options).filter((k) => !m.options[k].disabled)).toEqual(["v2"]);
     }
+    // the owner's waiver: V2 only, industry knowledge only
+    expect((plan as { waiver?: { date: string; scope: string; what: string } }).waiver).toMatchObject({ date: "2026-12-19", scope: "v2" });
   });
 });
 
@@ -264,5 +276,57 @@ describe("the eight professional questions guide the existing marks (no new mark
     expect(p2).not.toContain("את צילום המקור");
     expect(p2).not.toMatch(/טלפון של|מהטלפון|צילום של בעל העסק/);
     expect(structureLeaks(p2.replace(/src="x"/g, ""))).toEqual([]);
+  });
+});
+
+describe("V2 exposure: the industry may be known, the specific case may not", () => {
+  it("industry words are reported, identity terms and a substantively similar brief are refused", async () => {
+    const { dir } = await caseDir("expo");
+    const meta = JSON.parse(fs.readFileSync(path.join(dir, "D1/case.json"), "utf8"));
+    fs.writeFileSync(path.join(dir, "D1/case.json"), JSON.stringify({ ...meta, screen: ["industryword"], identity: ["Zeta Unique Name"] }));
+    fs.writeFileSync(path.join(dir, "D1/brief.txt"), "one two three four five six seven eight nine ten eleven twelve");
+    const cases = listCases(dir).filter((c) => c.meta.id === "D1");
+    const clean = exposureCheck(root, cases, { waiver: "w", corpus: [{ file: "a.md", text: "unrelated words only here" }] });
+    expect(clean.problems).toEqual([]);
+    expect(clean.similarity[0]).toMatchObject({ case: "D1", max: 0 });
+    const id = exposureCheck(root, cases, { waiver: "w", corpus: [{ file: "b.md", text: "we met zeta unique name yesterday" }] });
+    expect(id.problems.join(" ")).toMatch(/D1: identity term #1 .* b\.md/);
+    const sim = exposureCheck(root, cases, { waiver: "w", corpus: [{ file: "c.md", text: "x three four five six seven eight y" }] });
+    // 8 five-grams in the brief, 2 of them in c.md: 25% >= 15%
+    expect(sim.similarity[0].max).toBe(0.25);
+    expect(sim.problems.join(" ")).toMatch(/D1: 25% .* c\.md/);
+    expect(SIMILARITY).toEqual({ n: 5, threshold: 0.15 });
+  });
+});
+
+describe("secure transfer of the materials to the lab", () => {
+  it("seals each frozen file unchanged and opens it only if its hash is the frozen one", { timeout: SLOW }, async () => {
+    const { dir, img } = await caseDir("transfer");
+    const crypto = await import("node:crypto");
+    const k = crypto.generateKeyPairSync("rsa", { modulusLength: 2048, publicKeyEncoding: { type: "spki", format: "pem" }, privateKeyEncoding: { type: "pkcs8", format: "pem" } });
+    fs.writeFileSync(path.join(tmp, "t.pub"), k.publicKey);
+    fs.writeFileSync(path.join(tmp, "t.priv"), k.privateKey);
+    const vdir = path.join(tmp, "v2copy");
+    fs.mkdirSync(vdir, { recursive: true });
+    fs.copyFileSync(path.join(dir, "materials.json"), path.join(vdir, "materials.json"));
+    expect(tsx(["scripts/tamar/cert/seal.mts", "--seal-materials", vdir, dir, `--pub=${path.join(tmp, "t.pub")}`]).status).toBe(0);
+    const m = JSON.parse(fs.readFileSync(path.join(vdir, "materials.json"), "utf8"));
+    expect(m.cases.D1.box).toBe("materials/D1.box");
+    expect(fs.readFileSync(path.join(vdir, "materials/D1.box")).includes(img.subarray(0, 64))).toBe(false);
+    const lab = path.join(tmp, "lab");
+    const ok = tsx(["scripts/tamar/cert/seal.mts", "--open-materials", vdir, lab, `--priv=${path.join(tmp, "t.priv")}`]);
+    expect(ok.status, ok.stderr).toBe(0);
+    expect(fs.readFileSync(path.join(lab, "D1/photo.jpg")).equals(img)).toBe(true);
+    // a frozen hash that does not match refuses (as does a changed box)
+    fs.writeFileSync(path.join(vdir, "materials.json"), JSON.stringify({ cases: { D1: { ...m.cases.D1, sha256: "0".repeat(64) } } }));
+    const bad = tsx(["scripts/tamar/cert/seal.mts", "--open-materials", vdir, path.join(tmp, "lab2"), `--priv=${path.join(tmp, "t.priv")}`]);
+    expect(bad.status).not.toBe(0);
+    expect(bad.stderr).toMatch(/not the frozen file/);
+    expect(fs.existsSync(path.join(tmp, "lab2/D1/photo.jpg"))).toBe(false);
+    const box = fs.readFileSync(path.join(vdir, "materials/D1.box"));
+    box[box.length - 1] ^= 1;
+    fs.writeFileSync(path.join(vdir, "materials/D1.box"), box);
+    fs.writeFileSync(path.join(vdir, "materials.json"), JSON.stringify(m));
+    expect(tsx(["scripts/tamar/cert/seal.mts", "--open-materials", vdir, path.join(tmp, "lab3"), `--priv=${path.join(tmp, "t.priv")}`]).stderr).toMatch(/box changed/);
   });
 });

@@ -65,9 +65,9 @@
       "acceptance": 1,
       "photoSlot": "material",
       "box": "C1.box",
-      "boxSha256": "3885f535c1064aba98e9f6d7568a5391b1f36ae41482832571dcce46f17211f9",
+      "boxSha256": "8b8eb1f505a9dd7de33313771aff6da79878ba92acd16fb6526d8ae75fa6c4e3",
       "files": {
-        "case.json": "a514d5cb0483a91a390da3896e258a24c431ac6116578444e5932b7bb7698efb",
+        "case.json": "17e7ba1eeee56173307149aa6375415f61d0f24ebb42618db5eb60588b31bacc",
         "business.json": "aa666824cac42bcb74b09e2fe17e8d0c09097b80c5511c79713f62ded5a6fac2",
         "brief.txt": "74951328e50525489c468275e826b3ef5b9f51337ef442717352a1c53fc915bf",
         "followup.txt": "9e2ec4d0206dc740a581ae2e7edaaf7c468d31638e0753a67af11eb4f7c66f79"
@@ -80,9 +80,9 @@
       "acceptance": 2,
       "photoSlot": "material",
       "box": "C2.box",
-      "boxSha256": "cfeed82d05e6151937bd2221324743b561c07cb0b517cc8f0039f24c2da85e22",
+      "boxSha256": "7e0682aff947804272171d76366005d61616e02b3eca824c9d3398a217dc6647",
       "files": {
-        "case.json": "a2c770d310641097735057dd9b5f02091ddc1b7423a5d080d6492bcf6bb862b4",
+        "case.json": "6897bcfb4eb3e97f41a10d082612587d05c601d0c63c85663d79958ede8820e1",
         "business.json": "1ac4152e471caf46d498e02d1a3695b21f707c128143cd472057a7232f33f6a6",
         "brief.txt": "097bd45a4e99db52944d45f729c1eb0f04149e999868206b107b71f2947d0867"
       }
@@ -94,9 +94,9 @@
       "acceptance": 3,
       "photoSlot": "material",
       "box": "C3.box",
-      "boxSha256": "d2b48b587b97c4e105ec2f6f4e025d931be36a60dc7b7b45d130125db019c405",
+      "boxSha256": "79ef81a13f2de7b3f932c6b5bfeee344b92f438b9e52c3143cb576c9c3a4cb9c",
       "files": {
-        "case.json": "d27451518092e61a229946a8b6f44f2e0e8feca2f006de21880c1608555e9a53",
+        "case.json": "ab595f5c7e300a29c34d743bb6efa6869012721b1da5f9a78261d5e1ed4c5f40",
         "business.json": "a7d9d86009dc0f5a62fefbbcca5913266b792dc566c11855d1092748f2624437",
         "brief.txt": "39f19e16a783a62efaa34765581db224f4dd929ff270fe4c343203914056199f"
       }
@@ -104,13 +104,13 @@
     {
       "id": "F1",
       "market": "he",
-      "kind": "brief",
+      "kind": "failure",
       "acceptance": 5,
       "photoSlot": "material",
       "box": "F1.box",
-      "boxSha256": "6897a80dc464caf519a0b63c41f771ff36b9a16f65d1aec597d1a41302f33140",
+      "boxSha256": "dabd749d81c019c3ff0b54a249c9a02f16b9f0e5eeac555a7ff15a4e46842fd9",
       "files": {
-        "case.json": "4e640c4ab90853fa77ffa8d58a0b10b95eba6908c24d94d839f754b34bf75279",
+        "case.json": "8dba32af5f95ca7804232d90e91de1a691b6fcc5556e501ce1e239c0f8cd1be6",
         "business.json": "fe185c9ef8122ac97c3262639d6ec403e93a67aa1893a8ad139e6a2944bd03b2",
         "brief.txt": "95612aef00f33c8bd9d81ae51b2a1bc477b1dc17159c034e0119192a01cea4a4"
       }
@@ -122,9 +122,9 @@
       "acceptance": 1,
       "photoSlot": "material",
       "box": "I1.box",
-      "boxSha256": "964807faa0d34ca0456388b07b3d00be196cdf0cf14e8e89d6ebd018dfe68685",
+      "boxSha256": "220aa30f222cb7df33c27b67ae6cfeff7969fb3cf1115978ca4a32cdc44c9e74",
       "files": {
-        "case.json": "0fd1ac2280afdc589e0bd660a1bf717ae20035512b0756da9e4029f5bc8badfa",
+        "case.json": "255c83673ff1035e70875b28d4c30a36665a8ea29bffbf084ca82934fcbd8a78",
         "business.json": "682e9d16f366af16a5013033b91ab2d47aa7ef414e9a80a9b1ffd04b961444c2",
         "brief.txt": "669dea67cbc3e2ea98a87f54e71d62dd6099f0d641ef1e5edf453237820f2c4e",
         "followup.txt": "710a97a15292fd3ec80817ad43b5047fe5c0a5de6d3ca100ee1e4d4c27bdf586"
@@ -137,9 +137,9 @@
       "acceptance": 2,
       "photoSlot": "material",
       "box": "I2.box",
-      "boxSha256": "9357043b8a33e5a0dbee1a9a5f526414c9702762836ed7aa5e59a3026a7156c3",
+      "boxSha256": "d13cc73509905d9ee425a9444faa21dc2fe76d66d0c4edfcb915fab965eaeaa5",
       "files": {
-        "case.json": "5683134a8e03e87ad8343648196be179f3104971dc64e35afd3a6ed65ab6cdc7",
+        "case.json": "9b082ebb54e43a7dbe323d40c9e9d841bb42513847a7490bfbc268198f653b47",
         "business.json": "912a6dcddd677f4fe594be090d53273f6c4105004086826682613f9889d8e875",
         "brief.txt": "5f8b4e102531fd84625d127d7c8524acdaed95f32cb37b20266f3573ae108f88"
       }
@@ -151,9 +151,9 @@
       "acceptance": 3,
       "photoSlot": "material",
       "box": "I3.box",
-      "boxSha256": "4d0629fd1ac2c70c882da53149ea0fd2bc1406ff7d0c2b9df90c2ca3f7cd6f65",
+      "boxSha256": "4533631de4ab9411d99bb7abd7acfd53af083139c8bb45ffed3ce6ba74d28193",
       "files": {
-        "case.json": "ef1e9b5099149fea7c8db1aeb2937dc432df2d62cdabd31cc741e2242149b4da",
+        "case.json": "86c596aa3881d1c4476fc75c7ef15f40a601797d4f0a2eba1fa2ce540700a381",
         "business.json": "1ede98b06803042743e60ce6f26d007f3efab1bb3c5e32d5290d073cc3bfa75d",
         "brief.txt": "1f49a317f6082a73795b4b6de51c4c431c6155cf14f0f31ec0ac0227c0af667a"
       }
@@ -161,13 +161,13 @@
     {
       "id": "J1",
       "market": "it",
-      "kind": "brief",
+      "kind": "failure",
       "acceptance": 5,
       "photoSlot": "material",
       "box": "J1.box",
-      "boxSha256": "275c9dd393cd12c6d8ce509490810f6bf04532824c8b28d665844e0daaf25133",
+      "boxSha256": "5aa0be62f7a2ded28fad25dc359a899072b9b612852f7bae97597b1bca80c82e",
       "files": {
-        "case.json": "6f76a57df38d3d27df27ff5702e63ab71f92f23e51273446c4c50fbe332b0a3b",
+        "case.json": "2451b5d55c9ee6cf8b01fd557cccf5183aa2f1e0d754d97b5192aae90de10453",
         "business.json": "597dd143f59bf0d8c7ba6247151dfd6335e1180af738df0e58925e4c7d5fcbc2",
         "brief.txt": "588fcb982924227336d3cf801a1d41da729bec4c90ddc140ab16a19a65e3068e"
       }

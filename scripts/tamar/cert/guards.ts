@@ -178,8 +178,89 @@ export function screenProblems(root: string, cases: CaseInput[]): string[] {
   return bad;
 }
 
+// ------------------------------------------------------------------------------------------------ exposure (V2)
+/**
+ * V2 (owner's waiver, 2026-12-19, scope V2): knowing the INDUSTRY is part of the designer's training, so a screen word
+ * (the business type) found in the training sources is reported as an accepted overlap, not refused. What stays
+ * refused is prior exposure of the SPECIFIC case:
+ *   - identity: any of the case's identity terms (case.json "identity": business name, people, address, handles,
+ *     phone, distinctive product names) in any tracked file under the training sources, docs/ or scripts/ (the
+ *     encrypted V2 boxes excluded);
+ *   - substantive similarity: the share of the brief's (and follow-up's) word 5-grams found in any one tracked text
+ *     file there (already-solved cases: the dry fixtures, demo businesses, studio-lab briefs, docs) at or above
+ *     SIMILARITY.threshold.
+ * The material's bytes are checked by materialProblems. Reports ids, counts and file paths, never the words.
+ */
+export const SIMILARITY = { n: 5, threshold: 0.15 };
+export const EXPOSURE_SOURCES = [...new Set([...TRAINING_SOURCES, "server", "shared", "docs", "scripts"])];
+const EXPOSURE_EXCLUDE = [":(exclude)scripts/tamar/cert/v2/sealed", ":(exclude)scripts/tamar/cert/v2/materials"];
+const TEXT_EXT = /\.(txt|md|json|ts|mts|cts|js|mjs|cjs|html|csv|yml|yaml)$/i;
+
+export const wordsOf = (t: string) => t.toLowerCase().normalize("NFKC").replace(/[^\p{L}\p{N}]+/gu, " ").trim().split(" ").filter(Boolean);
+export function grams(t: string, n = SIMILARITY.n): Set<string> {
+  const w = wordsOf(t);
+  const out = new Set<string>();
+  for (let i = 0; i + n <= w.length; i++) out.add(w.slice(i, i + n).join(" "));
+  return out;
+}
+
+export type Exposure = {
+  waiver: string;
+  industry: { case: string; word: number; files: number; example: string }[];
+  identity: { case: string; term: number; files: number; example: string }[];
+  similarity: { case: string; max: number; file: string | null; grams: number }[];
+  problems: string[];
+};
+
+export function exposureCheck(root: string, cases: CaseInput[], o: { waiver: string; corpus?: { file: string; text: string }[] }): Exposure {
+  const ex: Exposure = { waiver: o.waiver, industry: [], identity: [], similarity: [], problems: [] };
+  const grep = (w: string, paths: string[]) => spawnSync("git", ["grep", "-l", "-i", "-F", "-e", w, "--", ...paths], { cwd: root, encoding: "utf8", maxBuffer: 1 << 26 }).stdout.split("\n").filter(Boolean);
+  for (const c of cases) {
+    for (const [i, w] of (c.meta.screen ?? []).entries()) {
+      const files = grep(w, TRAINING_SOURCES);
+      if (files.length) ex.industry.push({ case: c.meta.id, word: i + 1, files: files.length, example: files[0] });
+    }
+    for (const [i, w] of (c.meta.identity ?? []).entries()) {
+      const files = o.corpus ? o.corpus.filter((f) => f.text.toLowerCase().includes(w.toLowerCase())).map((f) => f.file) : grep(w, [...EXPOSURE_SOURCES, ...EXPOSURE_EXCLUDE]);
+      if (files.length) {
+        ex.identity.push({ case: c.meta.id, term: i + 1, files: files.length, example: files[0] });
+        ex.problems.push(`${c.meta.id}: identity term #${i + 1} of the case already appears in ${files.length} file(s), e.g. ${files[0]}: the case is contaminated, replace it`);
+      }
+    }
+  }
+  // substantive similarity of each brief against every tracked text file
+  const mine = cases.map((c) => ({ id: c.meta.id, g: grams(`${c.brief}\n${c.followup ?? ""}`) }));
+  const index = new Map<string, number[]>();
+  mine.forEach((m, k) => m.g.forEach((x) => index.set(x, [...(index.get(x) ?? []), k])));
+  const best = mine.map(() => ({ max: 0, file: null as string | null }));
+  const corpus =
+    o.corpus ??
+    spawnSync("git", ["ls-files", "--", ...EXPOSURE_SOURCES, ...EXPOSURE_EXCLUDE], { cwd: root, encoding: "utf8", maxBuffer: 1 << 26 })
+      .stdout.split("\n")
+      .filter((f) => TEXT_EXT.test(f) && fs.existsSync(path.join(root, f)) && fs.statSync(path.join(root, f)).size < 4 << 20)
+      .map((file) => ({ file, text: fs.readFileSync(path.join(root, file), "utf8") }));
+  for (const f of corpus) {
+    const w = wordsOf(f.text);
+    const hit = mine.map(() => new Set<string>());
+    for (let i = 0; i + SIMILARITY.n <= w.length; i++) {
+      const x = w.slice(i, i + SIMILARITY.n).join(" ");
+      for (const k of index.get(x) ?? []) hit[k].add(x);
+    }
+    hit.forEach((h, k) => {
+      const share = mine[k].g.size ? h.size / mine[k].g.size : 0;
+      if (share > best[k].max) best[k] = { max: share, file: f.file };
+    });
+  }
+  mine.forEach((m, k) => {
+    const max = Math.round(best[k].max * 1000) / 1000;
+    ex.similarity.push({ case: m.id, max, file: best[k].file, grams: m.g.size });
+    if (max >= SIMILARITY.threshold) ex.problems.push(`${m.id}: ${Math.round(max * 100)}% of the brief's word ${SIMILARITY.n}-grams are in ${best[k].file}: substantively similar to an existing case, replace it`);
+  });
+  return ex;
+}
+
 // ------------------------------------------------------------------------------------------------ plan and ledger
-export type Plan = { markets: Record<string, { options: Record<string, { comparison: string; cases: string[]; capUsd: number; disabled?: string }>; ceilingUsd: Record<string, number>; marketCeilingUsd?: number }> };
+export type Plan = { waiver?: { date: string; scope: string; by: string; what: string }; markets: Record<string, { options: Record<string, { comparison: string; cases: string[]; capUsd: number; disabled?: string }>; ceilingUsd: Record<string, number>; marketCeilingUsd?: number }> };
 
 /**
  * The owner's approved budget per market (owner decisions 5): $12.90, the recommended option, and no reserve. A hard

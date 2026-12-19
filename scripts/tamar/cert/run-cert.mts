@@ -13,6 +13,8 @@
  * v2/plan.json, and the raw material of each case is checked by materialProblems (guards.ts: the frozen sha256 of
  * v2/materials.json, dry and real) instead of photoProblems. Both arms also record the sha256 of every image sent to a
  * model (result.json imagesSeen). Everything else (arms, randomness, blindness, ledger, budget, refusals) is the same.
+ * V2 also replaces the business-type screen by exposureCheck when v2/plan.json carries the owner's waiver (2026-12-19):
+ * the industry may be known (reported in run.json), the specific case may not (identity terms, brief similarity).
  * Without --set the run is V1, unchanged.
  *
  * The comparisons (arms.json): "main" = today's designer (TAMAR_GUIDANCE=off) vs the profession core
@@ -40,7 +42,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { listCases, opaqueId, sealBox, sha256, shuffle, verifyAgainstManifest, SEAL_PUB_DEFAULT, type Manifest } from "./lib";
 import { armProblems, guidanceMode, GUIDANCE, type ArmsFile } from "./switches";
-import { materialProblems, photoProblems, planProblems, readLedger, repoImageHashes, screenProblems, type LedgerEntry, type Materials, type Plan } from "./guards";
+import { exposureCheck, materialProblems, photoProblems, planProblems, readLedger, repoImageHashes, screenProblems, type Exposure, type LedgerEntry, type Materials, type Plan } from "./guards";
 import { tiersOf, V2_DEFAULTS } from "./v2";
 
 const args = process.argv.slice(2);
@@ -89,6 +91,7 @@ if (materials) {
   if (mp.length) refuse(mp.join("; "));
 }
 let manifestCheck: string[] | "not checked (dry)" = "not checked (dry)";
+let exposure: Exposure | "not checked (dry)" = "not checked (dry)";
 const totalCapNeeded = Math.round(cases.reduce((s, c) => s + 2 * c.meta.capUsd, 0) * 100) / 100;
 const option = flag("plan", "");
 const ledgerFile = process.env.CERT_LEDGER ? path.resolve(process.env.CERT_LEDGER) : "";
@@ -106,8 +109,14 @@ if (!dry) {
   const m = JSON.parse(fs.readFileSync(manifestFile, "utf8")) as Manifest;
   manifestCheck = verifyAgainstManifest({ ...m, cases: m.cases.filter((x) => cases.some((c) => c.meta.id === x.id)) }, casesDir);
   if (manifestCheck.length) refuse(`the cases are not the sealed ones: ${manifestCheck.join("; ")}`);
-  const screened = screenProblems(root, cases);
-  if (screened.length) refuse(screened.join("; "));
+  if (v2 && plan.waiver?.scope === "v2") {
+    // V2, the owner's waiver: the industry may be known (reported, accepted); the specific case may not (refused).
+    exposure = exposureCheck(root, cases, { waiver: `${plan.waiver.date} ${plan.waiver.by}: ${plan.waiver.what}` });
+    if (exposure.problems.length) refuse(exposure.problems.join("; "));
+  } else {
+    const screened = screenProblems(root, cases);
+    if (screened.length) refuse(screened.join("; "));
+  }
   if (!v2) {
     const photos = photoProblems(cases, repoImageHashes(root));
     if (photos.length) refuse(photos.join("; "));
@@ -200,7 +209,7 @@ const meta = {
   spentUsd: dry ? 0 : Math.round(spent * 1e4) / 1e4,
   runs: runs.map(({ usd, ...r }) => r), // per-run cost stays out of the open files until the reveal
   keySha256: sha256(fs.readFileSync(path.join(out, "key.box"))),
-  ...(v2 ? { set: "v2", materials: { file: path.relative(root, materialsFile), sha256: sha256(fs.readFileSync(materialsFile)), check: "passed" }, tiers: tiersOf(materials!, market) } : {}),
+  ...(v2 ? { set: "v2", materials: { file: path.relative(root, materialsFile), sha256: sha256(fs.readFileSync(materialsFile)), check: "passed" }, tiers: tiersOf(materials!, market), waiver: (JSON.parse(fs.readFileSync(path.resolve(flag("plan-file", path.join(root, V2_DEFAULTS.plan))), "utf8")) as Plan).waiver ?? null, exposure } : {}),
 };
 fs.writeFileSync(path.join(out, "run.json"), JSON.stringify(meta, null, 2));
 console.log(JSON.stringify({ dry, cases: meta.cases, runs: runs.length, failed: runs.filter((r) => !r.ok).map((r) => `${r.case}: ${r.note.slice(0, 120)}`), spentUsd: meta.spentUsd, unreadSwitch: unread }));

@@ -70,6 +70,9 @@ export type CaseMeta = {
   expect: { delivered?: boolean; noPaidPicture?: boolean; maxUsd?: number; keepFacts?: string[]; formats?: string[] };
   /** Business type words that must not appear in Tamar's training sources (screened before sealing). */
   screen?: string[];
+  /** V2: the simulated business's own identity (name, people, address, handles, phone, distinctive product names):
+   *  none of it may appear anywhere in the repository before the run (guards.ts exposureCheck). */
+  identity?: string[];
   /** What the professional reviewer is told the binding requirements are (shown only after the blind stage). */
   requirements: string[];
 };
