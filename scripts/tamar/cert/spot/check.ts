@@ -211,7 +211,11 @@ export function checkCase(caseId: string, runDir: string, business: Record<strin
         textSource = "the art critic's reading of the same pixels (blind.textRead)";
       }
     }
-    return { turn: d.turn, format: d.size ? (FMT_OF_SIZE[d.size] ?? null) : null, size: d.size, status: d.status, file: d.file, mediaId, sha256: h, texts, textSource, piece: d.piece };
+    // The turn the delivered piece was made in (its production's time, when the run recorded each turn's start): a
+    // job opened in turn 1 and finished with a new piece in turn 2 delivered in turn 2. Else run-one's job turn.
+    const starts = res.turns.map((t) => t.startedAt);
+    const turn = prod && starts.every((x) => typeof x === "number") ? ([...res.turns].reverse().find((t) => prod.created_at >= t.startedAt!)?.n ?? d.turn) : d.turn;
+    return { turn, format: d.size ? (FMT_OF_SIZE[d.size] ?? null) : null, size: d.size, status: d.status, file: d.file, mediaId, sha256: h, texts, textSource, piece: d.piece };
   });
 
   // ------------------------------------------------------------------ per turn: formats and prices
