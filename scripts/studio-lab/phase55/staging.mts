@@ -244,11 +244,17 @@ if (stills && !fs.existsSync(mark)) {
   if (!fs.existsSync("scripts/tamar/cert/v2/lab-bundle.box") || !fs.existsSync("scripts/tamar/cert/v2/PREFLIGHT.json")) console.log("CERTV2|NOT STARTED: the bundle or the preflight is not in this image");
   else {
     fs.writeFileSync(mark, new Date().toISOString());
-    const res = path.join(out, "7d3", "certv2");
+    // Run 1 (certv2-1) ended on a full disk; each later run (owner, 2026-12-19) gets its own private folder, ledger
+    // and results folder, so nothing of an earlier run is reused or overwritten. The lab key stays the same.
+    const n = Number(order.slice("certv2-".length));
+    const res = path.join(out, "7d3", n === 1 ? "certv2" : `certv2-${n}`);
+    const priv = n === 1 ? certPriv : path.join(certPriv, `run-${n}`);
     fs.mkdirSync(res, { recursive: true });
+    fs.mkdirSync(priv, { recursive: true, mode: 0o700 });
     const log = fs.openSync(path.join(res, "lab.log"), "a");
-    const child = spawn("./node_modules/.bin/tsx", ["scripts/tamar/cert/lab-v2.mts", certKeyFile, certPriv, res], { stdio: ["ignore", log, log], env: process.env });
-    child.on("exit", (c) => fs.appendFileSync(path.join(res, "lab.log"), `\nexit ${c} (${order})\n`));
+    const child = spawn("./node_modules/.bin/tsx", ["scripts/tamar/cert/lab-v2.mts", certKeyFile, priv, res], { stdio: ["ignore", log, log], env: process.env });
+    // A full disk must not take the server down with it.
+    child.on("exit", (c) => { try { fs.appendFileSync(path.join(res, "lab.log"), `\nexit ${c} (${order})\n`); } catch { console.log(`CERTV2|exit ${c} (${order}), log not writable`); } });
   }
 } else if (/^ab15he-\d+$/.test(order) && !fs.existsSync(mark)) {
   // 7D.15 blind A/B pilot, Hebrew, 7 cases (approved once by the owner: hard cap $5.00 for every model call, the

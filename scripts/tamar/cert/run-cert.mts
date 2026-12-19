@@ -165,12 +165,28 @@ if (!dry) {
   fs.writeFileSync(ledgerFile, JSON.stringify(ledger, null, 2));
 }
 cases = shuffle(cases);
-for (const [i, c] of cases.entries()) {
+// Every draw (case order, arm order, run ids, labels) is made, and the key and pairs are written, BEFORE the first
+// run: a crash later (a full disk, 2026-12-19) can no longer lose which configuration made which run.
+const draws = cases.map((c, i) => {
   const order = shuffle<Arm>([armA, armB]);
   const ids: Record<Arm, string> = { [armA]: opaqueId("r"), [armB]: opaqueId("r") };
+  for (const arm of order) key[ids[arm]] = arm;
+  for (const turn of c.followup ? [1, 2] : [1]) {
+    const lab = shuffle([ids[armA], ids[armB]]);
+    const kind = c.followup && turn === 1 ? "brief" : c.meta.kind;
+    pairs.push({ pair: `p${String(i + 1).padStart(2, "0")}${turn === 2 ? "b" : ""}`, case: c.meta.id, market: c.business.market, kind, acceptance: turn === 2 ? 4 : c.followup ? 1 : c.meta.acceptance, turn, labels: { א: lab[0], ב: lab[1] }, ranFirst: ids[order[0]] });
+  }
+  return { c, order, ids };
+});
+const pub = fs.readFileSync(path.resolve(flag("seal-pub", path.join(root, SEAL_PUB_DEFAULT))), "utf8");
+const keyDoc = { salt, key, expectedProof, switchKeys, comparison, configs: { [armA]: arms.configs[armA], [armB]: arms.configs[armB] }, arms, fingerprint: { sha256: fp.sha256, model: fp.model } };
+const keyBox = sealBox(Buffer.from(JSON.stringify(keyDoc)), pub);
+fs.writeFileSync(path.join(out, "key.box"), keyBox);
+if (!fs.readFileSync(path.join(out, "key.box")).equals(keyBox)) refuse("the key could not be written whole: nothing was run");
+fs.writeFileSync(path.join(out, "pairs.json"), JSON.stringify(pairs, null, 2));
+for (const { c, order, ids } of draws) {
   for (const arm of order) {
     const run = ids[arm];
-    key[run] = arm;
     // Never start a run whose own cap does not fit in what is left of the approved total.
     if (!dry && spent + c.meta.capUsd > total + 1e-9) {
       runs.push({ run, case: c.meta.id, ok: false, note: `not started: $${spent.toFixed(4)} spent, its cap $${c.meta.capUsd} would pass the total $${total}`, usd: 0 });
@@ -198,17 +214,8 @@ for (const [i, c] of cases.entries()) {
     }
     if (!dry && res && !proofOk) refuse("an arm's switch did not reach its process: stopping before more money is spent");
   }
-  for (const turn of c.followup ? [1, 2] : [1]) {
-    const lab = shuffle([ids[armA], ids[armB]]);
-    const kind = c.followup && turn === 1 ? "brief" : c.meta.kind;
-    pairs.push({ pair: `p${String(i + 1).padStart(2, "0")}${turn === 2 ? "b" : ""}`, case: c.meta.id, market: c.business.market, kind, acceptance: turn === 2 ? 4 : c.followup ? 1 : c.meta.acceptance, turn, labels: { א: lab[0], ב: lab[1] }, ranFirst: ids[order[0]] });
-  }
 }
 
-const pub = fs.readFileSync(path.resolve(flag("seal-pub", path.join(root, SEAL_PUB_DEFAULT))), "utf8");
-const keyDoc = { salt, key, expectedProof, switchKeys, comparison, configs: { [armA]: arms.configs[armA], [armB]: arms.configs[armB] }, arms, fingerprint: { sha256: fp.sha256, model: fp.model } };
-fs.writeFileSync(path.join(out, "key.box"), sealBox(Buffer.from(JSON.stringify(keyDoc)), pub));
-fs.writeFileSync(path.join(out, "pairs.json"), JSON.stringify(pairs, null, 2));
 const meta = {
   dry,
   at: new Date().toISOString(),

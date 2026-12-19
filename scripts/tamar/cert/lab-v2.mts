@@ -84,8 +84,14 @@ const run = (args: string[], env: Record<string, string>, label: string) => {
 for (const market of ["he", "it"]) {
   // The dry run has no key at all: it cannot spend.
   if (!run(["scripts/tamar/cert/run-cert.mts", cases, path.join(privDir, `dry-${market}`), `--market=${market}`, "--set=v2", "--dry"], { DATA_DIR: path.join(privDir, `dry-data-${market}`) }, `dry-${market}`)) stop(`${market}: the free dry run failed (dry-${market}.log)`);
-  step(`${market}: free dry run passed`);
+  // The rehearsal's own files (no key, no model, about 180 MB a market) are not evidence: they filled the disk once.
+  for (const d of [`dry-${market}`, `dry-data-${market}`]) fs.rmSync(path.join(privDir, d), { recursive: true, force: true });
+  step(`${market}: free dry run passed (its rehearsal files removed)`);
 }
+// Room for the real run (about 12 MB a run, 24 runs) with a wide margin; else stop before any spend.
+const freeMb = Math.floor((() => { const s = fs.statfsSync(resDir); return s.bavail * s.bsize; })() / 1e6);
+if (freeMb < 700) stop(`only ${freeMb} MB free on the disk: at least 700 MB before the real run`);
+step(`disk: ${freeMb} MB free`);
 
 // ------------------------------------------------------------------ 3. the real run, one market after the other
 const real = { ANTHROPIC_API_KEY: process.env.ANTHROPIC_API_KEY!, OPENAI_API_KEY: process.env.OPENAI_API_KEY!, CERT_REAL: "yes", CERT_LEDGER: ledger, CERT_TOTAL_CAP_USD: "12.9" };
