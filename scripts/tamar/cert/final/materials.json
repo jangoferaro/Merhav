@@ -1,0 +1,91 @@
+{
+  "note": "FINAL raw material: filled in when the owner's photos arrive (sha256 and size of each exact file, then sealed with seal.mts --seal-materials). Tier weights as V2: quality 40%, regular 40%, challenging 15%, failure 5%. H1 and L1 carry a deliberately insufficient image: failure handling only.",
+  "tierWeights": {
+    "quality": 0.4,
+    "regular": 0.4,
+    "challenging": 0.15,
+    "failure": 0.05
+  },
+  "cases": {
+    "G1": {
+      "market": "he",
+      "tier": "quality",
+      "file": "photo.jpg",
+      "sha256": "",
+      "bytes": 0,
+      "pending": "the owner's photo (PHOTOS.he.md); frozen here before the run"
+    },
+    "G2": {
+      "market": "he",
+      "tier": "regular",
+      "file": "photo.jpg",
+      "sha256": "",
+      "bytes": 0,
+      "pending": "the owner's photo (PHOTOS.he.md); frozen here before the run"
+    },
+    "G3": {
+      "market": "he",
+      "tier": "challenging",
+      "file": "photo.jpg",
+      "sha256": "",
+      "bytes": 0,
+      "pending": "the owner's photo (PHOTOS.he.md); frozen here before the run"
+    },
+    "H1": {
+      "market": "he",
+      "tier": "failure",
+      "file": "photo.jpg",
+      "sha256": "",
+      "bytes": 0,
+      "pending": "the owner's photo (PHOTOS.he.md); frozen here before the run"
+    },
+    "H3": {
+      "market": "he",
+      "tier": "failure"
+    },
+    "H5": {
+      "market": "he",
+      "tier": "failure"
+    },
+    "K1": {
+      "market": "it",
+      "tier": "quality",
+      "file": "photo.jpg",
+      "sha256": "",
+      "bytes": 0,
+      "pending": "the owner's photo (PHOTOS.he.md); frozen here before the run"
+    },
+    "K2": {
+      "market": "it",
+      "tier": "regular",
+      "file": "photo.jpg",
+      "sha256": "",
+      "bytes": 0,
+      "pending": "the owner's photo (PHOTOS.he.md); frozen here before the run"
+    },
+    "K3": {
+      "market": "it",
+      "tier": "challenging",
+      "file": "photo.jpg",
+      "sha256": "",
+      "bytes": 0,
+      "pending": "the owner's photo (PHOTOS.he.md); frozen here before the run"
+    },
+    "L1": {
+      "market": "it",
+      "tier": "failure",
+      "file": "photo.jpg",
+      "sha256": "",
+      "bytes": 0,
+      "pending": "the owner's photo (PHOTOS.he.md); frozen here before the run"
+    },
+    "L3": {
+      "market": "it",
+      "tier": "failure"
+    },
+    "L5": {
+      "market": "it",
+      "tier": "failure"
+    }
+  }
+}

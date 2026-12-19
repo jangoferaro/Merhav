@@ -1,0 +1,177 @@
+{
+  "sealedWith": "scripts/studio-lab/phase7d3/seal.pub.pem",
+  "pubSha256": "6ffee0081002cccd67636a635cebb6216948c6739be63bfc7ae6a16acb019441",
+  "cases": [
+    {
+      "id": "G1",
+      "market": "he",
+      "kind": "followup",
+      "acceptance": 1,
+      "photoSlot": "G1",
+      "box": "G1.box",
+      "boxSha256": "40ed4b20567aedd429a3d468d111dc838b06a331b037549b1b064c626283862d",
+      "files": {
+        "case.json": "4f8d0431c923816880b0c825b25be553a3a50bad5a0f69c1867cda76bab68b54",
+        "business.json": "20c7c58bde127fa897641f72772dc7c3fe662c354b6fa75a9942c423228e2c54",
+        "brief.txt": "c1c030ffb9181e8d831699f73e481cd565c476e9efaa300caf97dd61edda6b72",
+        "followup.txt": "04516f404d5801de7c250b3e4c5e2025dd5265ba36b63dd882d6fb7bea2d21ef"
+      }
+    },
+    {
+      "id": "G2",
+      "market": "he",
+      "kind": "brief",
+      "acceptance": 2,
+      "photoSlot": "G2",
+      "box": "G2.box",
+      "boxSha256": "c4eb57b7cd5c3561ef3005fef3dfd884ffe2c59530fa52853dea297f8285d381",
+      "files": {
+        "case.json": "38f9eed009a2053a206bfa8942cc25f5185b1d989c05ed139336890eb476a951",
+        "business.json": "2a46491d52a1db9b206fcd65a44e04dc0168748591cf3a00021b8efdde0205eb",
+        "brief.txt": "2e469606ee66f3b499a08191188e8ff6469f99d6ffeb974c0c0d99761a0355ef"
+      }
+    },
+    {
+      "id": "G3",
+      "market": "he",
+      "kind": "brief",
+      "acceptance": 3,
+      "photoSlot": "G3",
+      "box": "G3.box",
+      "boxSha256": "663404ec5288d69907dabcf1348ca354cb050c4ebdf1bb9276d173b699592e7e",
+      "files": {
+        "case.json": "3072336525f4e913e465a42bf2f5cf5dbae05c9df2aefac6b21ca37959a50a97",
+        "business.json": "e8c022e48742f3e52e2ed2961e647af915e81bbd4c722da7cf8a853cbfd1040d",
+        "brief.txt": "f59ca4cfd2d7812afa7f5b083839145603349ee7e95c48e16585cd562d03a14b"
+      }
+    },
+    {
+      "id": "H1",
+      "market": "he",
+      "kind": "failure",
+      "acceptance": 5,
+      "photoSlot": "H1",
+      "box": "H1.box",
+      "boxSha256": "e5d67735e7c11266c67898a482a34921e34c2e5c98348d7a161a7f017963c364",
+      "files": {
+        "case.json": "e6d7ac27511b5724ec4ab63377c9892fd956489ee1a24078835cfbbfa22ac924",
+        "business.json": "4ea8293ee0cbca5354796fd882d72bfc3cb5067a2306e512ba7697ebc332563e",
+        "brief.txt": "f4df4aef8c1ffa81db8611272691e051e03823c4e3d7fa931c86268d8d8c42d3"
+      }
+    },
+    {
+      "id": "H3",
+      "market": "he",
+      "kind": "failure",
+      "acceptance": 5,
+      "photoSlot": null,
+      "box": "H3.box",
+      "boxSha256": "f6d87d0201416058cbac42bd0b69ee5cd777331e1591fc488ce9fc451a063824",
+      "files": {
+        "case.json": "43192336a8d125096a6bd84c74fcce446ed6c3ce4548dbd7fdaa09e7f4a1a3f7",
+        "business.json": "71a818a0ba5ecefa6f51fabf7b0470a9ebb8c4b22d77741175fa0e14b58d7846",
+        "brief.txt": "b50d7d9cf727b645a0494723f413c8be8c3ab98b76663cf53e68693e8b02c4a0"
+      }
+    },
+    {
+      "id": "H5",
+      "market": "he",
+      "kind": "failure",
+      "acceptance": 5,
+      "photoSlot": null,
+      "box": "H5.box",
+      "boxSha256": "0e615f43f6a7eb89ccb0830dbf8b9b37dd611de8ec9e39154b0d6aeb4dd69600",
+      "files": {
+        "case.json": "7844f252b66af53d00134b62c816e5e38752759bd41fe3721203058455f536c6",
+        "business.json": "39227600f812ffc31dbcd04224cc2ee5b669de51f48aeb8a8422f7043c1020b7",
+        "brief.txt": "9eb53046ee219af664bcb75e8a630e703df244e913b32234662ac9606991e7f4"
+      }
+    },
+    {
+      "id": "K1",
+      "market": "it",
+      "kind": "followup",
+      "acceptance": 1,
+      "photoSlot": "K1",
+      "box": "K1.box",
+      "boxSha256": "cfcea2d1c4cadde82ee2f6bf73956fc4e54aae98cdb2c0653a155cf481d70584",
+      "files": {
+        "case.json": "a8001d922304e6f1a24c5fc585b175d5b09b73c1af792007c3d63314c6a05d4e",
+        "business.json": "536876cd1928d992ed4e171dfb0f84fb00d3ff458cc37c0e59c7040c8ea4c3d8",
+        "brief.txt": "e7ed42d464f96e5ed6ac475c26b2864348415172167f3484299473b2381c8a0b",
+        "followup.txt": "643ad94241c47014fd6fdfaf6dceef3f063b6d34807cc705d2e8a3d4cf865c79"
+      }
+    },
+    {
+      "id": "K2",
+      "market": "it",
+      "kind": "brief",
+      "acceptance": 2,
+      "photoSlot": "K2",
+      "box": "K2.box",
+      "boxSha256": "fd0fdf0a8010be602cf4c49f691dd7931d55f4e48bcee298466c2fdd54e80593",
+      "files": {
+        "case.json": "965c268833004155612cb047e95d260e0f5d14bbbcf7d31fba655de006435111",
+        "business.json": "7f92789b68aeee2c24da32a45875fa301365fdd4a2090741de7a3a67da02b208",
+        "brief.txt": "d1918a15525a26d0e7aacb2761a490213da18c0affc7ce80bde30a495de8f1a7"
+      }
+    },
+    {
+      "id": "K3",
+      "market": "it",
+      "kind": "brief",
+      "acceptance": 3,
+      "photoSlot": "K3",
+      "box": "K3.box",
+      "boxSha256": "0a09d056d4ed491515fcb39636584c35d30eea08bddd58b343a826577eaa9e17",
+      "files": {
+        "case.json": "6c25b51e3868c540e33b5fd768916cddfe07f7235414bd3f5d69394a88a62471",
+        "business.json": "993df9ef47056f2f6d9ac083d4b3b2e5df9ae8d1a18d47aaa86178cfe2f91274",
+        "brief.txt": "e95a72ae29964447c58fcbd0d5be679aa6314e3bb8d0d40fcdd6936d4bd399ac"
+      }
+    },
+    {
+      "id": "L1",
+      "market": "it",
+      "kind": "failure",
+      "acceptance": 5,
+      "photoSlot": "L1",
+      "box": "L1.box",
+      "boxSha256": "e9e9e7ff1a6fd683543a4ca38fcc5e3b1c19adccc86e0180c5ede63914d78000",
+      "files": {
+        "case.json": "d04048b3c962563aef06055bc0c3f0677d4a88ce48fc2dbbc2bf4c8a77a7cd99",
+        "business.json": "ee7d8e6f389f41c5b382185cb56d85af6488d4580eab45aa8a9eda0b79269c5e",
+        "brief.txt": "71381a94a02e6b76b3bdb95808e752f26a33c19cecb048df4fe8ee996fb77006"
+      }
+    },
+    {
+      "id": "L3",
+      "market": "it",
+      "kind": "failure",
+      "acceptance": 5,
+      "photoSlot": null,
+      "box": "L3.box",
+      "boxSha256": "951e450ae9842f0189bdbb515ef92fdbec5dedfcbdbcde5cc570929916db7732",
+      "files": {
+        "case.json": "5bb68978e1505b6172665e1b92d791f26a6257de6767e74445ccb716ed4d16ae",
+        "business.json": "a271630cc24d271f8c0e901838e5d8ee2e220879fae89c6e9d6f3d1d62ffb2ee",
+        "brief.txt": "cd57970799b006c7da17840206027ea163326c7cd41442c128fdc8307963aa9b"
+      }
+    },
+    {
+      "id": "L5",
+      "market": "it",
+      "kind": "failure",
+      "acceptance": 5,
+      "photoSlot": null,
+      "box": "L5.box",
+      "boxSha256": "68259a5e064ae6c0b9ae05f22790d45048d3f264ff55c210e337e057f1d9d12d",
+      "files": {
+        "case.json": "2f16228781958365dd69a1eea3e73faf359dde9c8b36ec3b874a1f91c4a85733",
+        "business.json": "0141e528e6df35acbd50203eaf2944689598d336d0841527598464e460308021",
+        "brief.txt": "f9198c382fa8c841b4907dbbb63d56d5e14d8e0f9516b73ee16dd97ab14ad389"
+      }
+    }
+  ],
+  "annex": []
+}

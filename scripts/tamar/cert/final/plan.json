@@ -1,0 +1,51 @@
+{
+  "note": "FINAL acceptance plan (one run, new businesses, both markets). Same structure, criteria, tiers, blindness order and caps as V2: $12.90 per market, $25.80 in all, no reserve. Cases: final/sealed (G/H he, K/L it). Changing this file needs the owner's approval like the money itself.",
+  "waiver": {
+    "date": "2026-12-19",
+    "scope": "v2",
+    "by": "owner",
+    "what": "industry knowledge only: in V2 the designer may know the business type (it is part of her training), so a business-type word found in the training sources is reported and accepted. Prior exposure of the specific case (its material, simulated business identity, brief or a solution prepared for the test) and substantive similarity to an already-solved case stay refused (guards.ts exposureCheck)."
+  },
+  "markets": {
+    "he": {
+      "options": {
+        "final": {
+          "comparison": "main",
+          "cases": [
+            "G1",
+            "G2",
+            "G3",
+            "H1",
+            "H3",
+            "H5"
+          ],
+          "capUsd": 12.9
+        }
+      },
+      "ceilingUsd": {
+        "main": 12.9
+      },
+      "marketCeilingUsd": 12.9
+    },
+    "it": {
+      "options": {
+        "final": {
+          "comparison": "main",
+          "cases": [
+            "K1",
+            "K2",
+            "K3",
+            "L1",
+            "L3",
+            "L5"
+          ],
+          "capUsd": 12.9
+        }
+      },
+      "ceilingUsd": {
+        "main": 12.9
+      },
+      "marketCeilingUsd": 12.9
+    }
+  }
+}
