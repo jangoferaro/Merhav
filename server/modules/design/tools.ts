@@ -32,6 +32,8 @@ import { toolboxText } from "./toolbox";
 import { ownerWords } from "./ownerWords";
 import { fontsFor, familiesText } from "./fonts";
 import { adTools } from "./adTools";
+import { systemTamarMode } from "../../profession/design/mode";
+import { withChatNotes } from "../../profession/design/chat";
 import { addPiece, enterPhase, linkDirections, openJob, similarToPrevious } from "./adJob";
 
 /**
@@ -101,7 +103,7 @@ export async function renderStill(ws: string, maker: string, input: { format: De
     {
       copyPiece: async () => {
         const ins = pre ? pre.ins : await inspectPage(page, spec.w, spec.h);
-        tech = techCheck(ins, { w: spec.w, h: spec.h }, input.format, { profile, intent: pre?.intent, ownerText: ownerWords(), brandName: (await import("./autofix")).brandNameOf(ws) });
+        tech = techCheck(ins, { w: spec.w, h: spec.h }, input.format, { profile, intent: pre?.intent, ownerText: ownerWords(), brandName: (await import("./autofix")).brandNameOf(ws), ...((await import("../../profession/design/mode")).tamarApply(ws) ? { units: true, deals: true } : {}) });
         if (pre) tech.push(...pre.tech);
         if (missing.length) tech.push({ check: "resolution", detail: `pictures not found in this business: ${missing.join(", ")}`, severity: "block" });
         const { saveUpload } = await import("../studio");
@@ -239,8 +241,13 @@ export function designTools(ws: string, maker: string): ToolImpl[] {
       schema: z.object({ query: z.string().min(2).max(300) }),
       inputSchema: { type: "object", properties: { query: { type: "string" } }, required: ["query"] },
       run: async ({ query }: { query: string }) => {
-        const school = recallSchool(query, 6, locale);
-        const refs = recallRefs(query, 3);
+        // The design profession (TAMAR_GUIDANCE=apply): stems, literal brief words, the handbook, a kept record.
+        const { tamarApply } = await import("../../profession/design/mode");
+        const P = tamarApply(ws) ? await import("../../profession/design/recall") : null;
+        const tok = P?.recallOpts(ws) ?? undefined;
+        const school = recallSchool(query, 6, locale, tok);
+        // T9: only what reaches this business's market, in that market's version (school above, references here).
+        const refs = recallRefs(query, 3, { ...(tok ? { tokens: tok } : {}), market: locale });
         // 7D.5: in an ad job, what was retrieved is kept on the job (a direction that applies one names it).
         const open = openJob(ws);
         if (open && refs.length) {
@@ -248,11 +255,16 @@ export function designTools(ws: string, maker: string): ToolImpl[] {
           recordRetrieved(ws, open.id, refs.map((r) => ({ id: r.id, facet: "brief" as const, score: 0, principle: r.principle.slice(0, 240), industry: r.industries.join(", ") || r.area, evidence: r.evidence })));
         }
         const own = learningsText(learningsFor(ws).slice(0, 12));
-        return [
+        const parts = [
           school.length ? `Design school:\n${school.map((h) => `- [${h.title}, ${h.kind}] ${h.text}`).join("\n")}` : "Design school: nothing matched; try other words.",
           refs.length ? `References (learn the principle, never copy the look):\n${refs.map(refText).join("\n---\n")}` : "References: none matched.",
           own ? `This business's learnings:\n${own}` : "This business's learnings: none yet.",
-        ].join("\n\n");
+        ];
+        if (P) {
+          const extra = P.afterRecall(ws, open?.id ?? null, { query, school, refs, text: parts.join("\n\n") });
+          if (extra) parts.splice(2, 0, extra);
+        }
+        return parts.join("\n\n");
       },
     },
     {
@@ -351,8 +363,8 @@ export function designTools(ws: string, maker: string): ToolImpl[] {
     {
       name: "render_still",
       description:
-        `Render your design of a still (post 1080x1080, portrait 1080x1350, story or reel key frame 1080x1920) from your own HTML/CSS body: the market's fonts and direction are set, these open-licence families are embedded when your CSS names them: ${familiesText()}. The network is off, the business's own photos are used as src="media:<id>". ` +
-        "It is measured (overflow, overlaps, contrast over the real background, Hebrew RTL, safe zones, resolution, logo, prices) and saved as a DRAFT piece for the owner. A fix is a new round with the same subject: before and after are both kept.",
+        `Render your design of a still (post 1080x1080, portrait 1080x1350, story or reel key frame 1080x1920) from your own HTML/CSS body: the market's fonts and direction are set, these open-licence families are embedded when your CSS names them: ${familiesText(locale)}. The network is off, the business's own photos are used as src="media:<id>". ` +
+        `It is measured (overflow, overlaps, contrast over the real background, ${locale === "he" ? "Hebrew RTL" : "reading order of price and time ranges"}, safe zones, resolution, logo, prices) and saved as a DRAFT piece for the owner. A fix is a new round with the same subject: before and after are both kept.`,
       schema: z.object({ format: z.enum(["post", "portrait", "story", "reel_frame"]), subject: z.string().min(3).max(120), request: z.string().min(3).max(1000), html: z.string().min(20).max(120_000), rationale: z.string().min(10).max(2000), directions_id: z.string().optional() }),
       inputSchema: {
         type: "object",
@@ -460,12 +472,13 @@ export function designTools(ws: string, maker: string): ToolImpl[] {
       description: "What your tools can and cannot do right now, honestly (ready / not connected / not available / costs money).",
       schema: z.object({}),
       inputSchema: { type: "object", properties: {} },
-      run: async () => toolboxText(),
+      run: async () => toolboxText(locale),
     },
     ...visualTools(ws, maker, quota),
     ...adTools(ws),
   ] as unknown as ToolImpl[];
-  return autoCritique(ws, list);
+  // The design profession's chat notes (TAMAR_GUIDANCE; off: the list as it was).
+  return systemTamarMode() === "off" ? autoCritique(ws, list) : withChatNotes(ws, autoCritique(ws, list));
 }
 
 /** On unless DESIGN_AUTO_CRITIQUE=0. */
@@ -506,6 +519,18 @@ export function autoCritique(ws: string, list: ToolImpl[]): ToolImpl[] {
         } catch (e) {
           if (!isBudgetStop(e)) throw e;
           return `${out}\n\nCRITIQUE: not run. The money left for this job cannot pay the critic; the render is saved as an uncritiqued draft.`;
+        }
+        // T18 (G149/G150, apply only): the render's own text no longer asks her to run the critic it already ran, and the
+        // critique carries its id, round and picture, so every later statement can be tied to this exact version.
+        // T20 kept this under apply (the readiness rule itself is in every mode): no repeat critique is already
+        // unconditional in code (critiquePolicy returns the stored critique of the same picture, 0 calls, in every
+        // mode), and the id is a label; neither decides "ready". Moving them would rewrite every auto-critiqued render
+        // result in the off arm, also when the critic does not contradict itself (docs/agents-audit/tamar/T20/RESULTS.md).
+        const { tamarApply } = await import("../../profession/design/mode");
+        if (tamarApply(ws)) {
+          const r = rounds(ws, i.subject).filter((x) => x.mediaId === m[1] && x.judgement).at(-1);
+          const shown = out.replace(/ Then run critique_design on picture \S+; for a fix/, " The system already sent this picture to the critic (its critique is below; do not ask for it again); for a fix").replace("This is your render: look at it yourself before asking the critic.", "This is your render.");
+          return `${shown}\n\nCRITIQUE${r ? ` ${r.id} (round ${r.round}, picture ${m[1]})` : ` of picture ${m[1]}`}, run by the system on this render, no call of yours was needed:\n${c}\nNext: if the verdict is fix_first, send only the changes with revise_layers (it is critiqued again the same way); if ready_for_owner, finish the job.`;
         }
         return `${out}\n\nCRITIQUE (run by the system on this render, no call of yours was needed):\n${c}\nNext: if the verdict is fix_first, send only the changes with revise_layers (it is critiqued again the same way); if ready_for_owner, finish the job.`;
       },

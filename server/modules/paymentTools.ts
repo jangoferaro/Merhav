@@ -11,6 +11,7 @@
 import { z } from "zod";
 import type { ToolImpl } from "../llm";
 import * as P from "./payments";
+import * as C from "./payConnections";
 import { db, logActivity } from "../db";
 import { normalizePhone } from "../../shared/phone";
 import { workspaceLocale } from "../locale";
@@ -36,10 +37,30 @@ export function describeRequest(ws: string, id: string) {
     `status: ${v.status}${v.due_at ? ` · due ${P.localDate(ws, v.due_at)}${P.isOverdue(ws, v.due_at) && v.balance > 0 ? " (overdue)" : ""}` : ""}`,
     `amount ${m(v.amount_minor)} · paid ${m(v.paid)} · refunded ${m(v.refunded)} · credited ${m(v.credited)} · written off ${m(v.written_off)} · BALANCE ${m(Math.max(v.balance, 0))}${v.balance < 0 ? ` (overpaid by ${m(-v.balance)}: tell the owner)` : ""}`,
     v.claim ? `the customer SAYS they paid ("${v.claim}"): NOT verified, not counted; the owner checks it` : "",
-    v.checkout_state !== "none" ? `payment link: ${v.checkout_state}${v.checkout_url ? ` ${v.checkout_url}` : ""}${v.checkout_error ? ` (${v.checkout_error})` : ""}` : "",
+    evidenceLine(ws, id),
+    v.checkout_state !== "none"
+      ? `payment link: ${v.checkout_state}${v.checkout_url ? (P.liveCheckoutUrl(ws, v) ? ` ${v.checkout_url}` : " (no longer valid: the business's provider is not connected; never send it)") : ""}${v.checkout_error ? ` (${v.checkout_error})` : ""}`
+      : "",
     v.reminders.length ? `reminders: ${v.reminders.map((r) => `#${r.outbox_id} ${r.status}`).join(", ")}` : "",
   ];
   return lines.filter(Boolean).join("\n");
+}
+
+const STATE_WORDS: Record<P.Evidence["state"], string> = {
+  open_debt: "OPEN DEBT (nothing paid)",
+  partially_paid: "PARTIALLY PAID (the rest is still owed)",
+  paid: "PAID",
+  overpaid: "OVERPAID (tell the owner)",
+  disputed: "DISPUTED (no reminders, no chasing)",
+  cancelled: "CANCELLED",
+  closed: "CLOSED (credited / written off)",
+};
+/** 7D.17-N10: the payment states kept apart: provider-verified, owner-confirmed by hand, a customer's unverified claim. */
+export function evidenceLine(ws: string, id: string) {
+  const e = P.evidenceOf(ws, id);
+  const r = P.getRequest(ws, id)!;
+  const m = (n: number) => money(ws, n, r.currency);
+  return `evidence: verified by the payment provider ${m(e.provider_verified)} · confirmed by the owner by hand ${m(e.owner_confirmed)}${e.customer_claim ? " · customer's claim: UNVERIFIED (never counts as paid)" : ""} → ${STATE_WORDS[e.state]}`;
 }
 
 /**
@@ -60,6 +81,55 @@ export function requestHasOutsideWords(ws: string, id: string): boolean {
   return false;
 }
 const API_MARK = " (via API key)";
+
+/**
+ * 7D.17-N1: outside words that belong to known payment requests only (a customer's claim, a request written
+ * through an API key or linked to an outside record). The result is still marked as outside text (it starts
+ * with OUTSIDE_MARK, so any reader that does not know this form treats the whole turn as outside), followed
+ * by the ids it concerns. The guard (agents.ts) then keeps those requests, and every request of the same
+ * customer, out of reach, while the other customers' reminders and links still go (see afterOutside).
+ * Before 7D.17 one claim in list_open_balances blocked every reminder of a weekly routine (7D.16 pilot §2).
+ */
+const REQ_TAG = "requests:";
+const END = "\u2063";
+export const outsideOnRequests = (ids: string[]) => (ids.length ? `${OUTSIDE_MARK}${REQ_TAG}${[...new Set(ids)].join(",")}${END}` : "");
+/** null: not outside. requests undefined: outside text with no known scope (the whole turn). */
+export function readOutsideMark(out: string): { text: string; requests?: string[] } | null {
+  if (!out.startsWith(OUTSIDE_MARK)) return null;
+  const rest = out.slice(OUTSIDE_MARK.length);
+  const end = rest.startsWith(REQ_TAG) ? rest.indexOf(END) : -1;
+  if (end < 0) return { text: rest };
+  const ids = rest.slice(REQ_TAG.length, end).split(",").filter(Boolean);
+  return ids.length ? { text: rest.slice(end + 1), requests: ids } : { text: rest };
+}
+
+/** Who a request is for, as keys: its contact (phone or e-mail) and its name. One customer, one set. */
+function customerKeys(ws: string, r: { customer_name: string; customer_contact: string }) {
+  const c = r.customer_contact.trim();
+  return [`name:${r.customer_name.trim().toLowerCase()}`, ...(c ? [`to:${c.includes("@") ? c.toLowerCase() : normalizePhone(c, workspaceLocale(ws))}`] : [])];
+}
+
+/**
+ * "" when an action on request_id may go on although the outside words of `outside` (request ids) were read
+ * in this turn; otherwise why not. Refused: one of those requests, or any request of the same customer.
+ */
+export function outsideRequestRefusal(ws: string, requestId: string, outside: string[]): string {
+  const NOT = "Not done: text written by people outside the business was read in this request";
+  const r = P.getRequest(ws, requestId);
+  if (!r) return `${NOT}, and request ${requestId} was not found. Act only on requests you read from the ledger.`;
+  if (outside.includes(r.id))
+    return `${NOT} on this very request (the customer's own words, or text written from outside). It waits for the owner: they check it (record the payment, or dismiss the claim) in their own conversation. Tell the owner; the other customers' requests are not affected.`;
+  const mine = new Set(customerKeys(ws, r));
+  const same = outside.map((id) => P.getRequest(ws, id)).find((o) => o && customerKeys(ws, o).some((k) => mine.has(k)));
+  if (same) return `${NOT} on another request of this same customer (${same.id}): nothing is done for this customer in this request. It waits for the owner's check; tell the owner. The other customers' requests are not affected.`;
+  return "";
+}
+
+/**
+ * 7D.17-N1: the acting payment tools that may still run, for OTHER customers' requests, after outside words on
+ * some requests were read in the turn (agents.ts guardAfterOutsideText looks them up). Anything not here waits.
+ */
+export const afterOutside = new WeakMap<ToolImpl, (input: unknown, outside: string[], run: ToolImpl["run"]) => Promise<string>>();
 
 function fail(e: unknown): string {
   if (e instanceof P.PaymentError) return `Not done: ${e.message}`;
@@ -85,18 +155,19 @@ export function paymentTools(
           // A customer's own words ("I paid...") are outside text: marked, so the guard (agents.ts) keeps
           // them from steering an action in this request (7D.13-C2).
           // 7D.13-S: so are words written through an API key or from an outside record (requestHasOutsideWords).
-          const quoted = (ids: string[]) => (ids.some((x) => requestHasOutsideWords(ws, x)) ? OUTSIDE_MARK : "");
+          // 7D.17-N1: marked with the requests the words belong to, so only those (and their customer) wait.
+          const quoted = (ids: string[]) => outsideOnRequests(ids.filter((x) => requestHasOutsideWords(ws, x)));
           if (request_id) {
             try {
-              return quoted([request_id]) + describeRequest(ws, request_id);
+              return quoted([request_id]) + C.capabilityLine(ws) + "\n" + describeRequest(ws, request_id);
             } catch (e) {
               return fail(e);
             }
           }
           if (!customer) return "Give request_id or customer.";
           const rows = P.listRequests(ws, { customer }).slice(0, 10);
-          if (!rows.length) return `No payment request for "${customer}". (Payments noted only in an app table are not here.)`;
-          return quoted(rows.map((r) => r.id)) + rows.map((r) => describeRequest(ws, r.id)).join("\n\n");
+          if (!rows.length) return `No payment request for "${customer}". (Payments noted only in an app table are not here.)\n${C.capabilityLine(ws)}`;
+          return quoted(rows.map((r) => r.id)) + C.capabilityLine(ws) + "\n" + rows.map((r) => describeRequest(ws, r.id)).join("\n\n");
         },
       }),
       tool({
@@ -106,11 +177,13 @@ export function paymentTools(
         inputSchema: { type: "object", properties: {} },
         run: async () => {
           const rows = P.listRequests(ws, { open: true });
-          if (!rows.length) return "No open balances in the payments ledger.";
+          if (!rows.length) return `No open balances in the payments ledger.\n${C.capabilityLine(ws)}`;
           const sum: Record<string, number> = {};
           for (const r of rows) sum[r.currency] = (sum[r.currency] ?? 0) + r.balance;
           return (
-            (rows.some((r) => requestHasOutsideWords(ws, r.id)) ? OUTSIDE_MARK : "") +
+            outsideOnRequests(rows.filter((r) => requestHasOutsideWords(ws, r.id)).map((r) => r.id)) +
+            C.capabilityLine(ws) +
+            "\n" +
             rows
               .map((r) => `${r.id} · ${r.customer_name} · balance ${money(ws, r.balance, r.currency)} of ${money(ws, r.amount_minor, r.currency)} · ${r.status}${r.due_at ? ` · due ${P.localDate(ws, r.due_at)}` : ""}${r.claim ? " · customer says paid (unverified)" : ""}`)
               .join("\n") + `\nTotal owed: ${Object.entries(sum).map(([c, n]) => money(ws, n, c)).join(", ")}`
@@ -133,7 +206,7 @@ export function paymentTools(
             ([c, b]) =>
               `${c}: collected ${money(ws, b.collected, c)} (provider ${money(ws, b.collected_provider, c)}, owner-recorded ${money(ws, b.collected_owner, c)}) · refunded ${money(ws, b.refunded, c)} · credited ${money(ws, b.credited, c)} · written off ${money(ws, b.written_off, c)} · STILL OWED now ${money(ws, b.outstanding, c)} in ${b.open_requests} request(s)${b.overdue ? `, ${money(ws, b.overdue, c)} overdue` : ""}`
           );
-          return [`Period ${P.localDate(ws, f)} – ${P.localDate(ws, t)} (end exclusive)`, ...(cur.length ? cur : ["no money recorded"]), `Sources: ${s.sources.join("; ")}`, `Missing / not included: ${s.missing.length ? s.missing.join("; ") : "nothing known"}`].join("\n");
+          return [C.capabilityLine(ws), `Period ${P.localDate(ws, f)} – ${P.localDate(ws, t)} (end exclusive)`, ...(cur.length ? cur : ["no money recorded"]), `Sources: ${s.sources.join("; ")}`, `Missing / not included: ${s.missing.length ? s.missing.join("; ") : "nothing known"}`].join("\n");
         },
       })
     );
@@ -173,7 +246,7 @@ export function paymentTools(
             const due = i.due_date ? String(i.due_date).trim() : "";
             if (due && !(/^\d{4}-\d{2}-\d{2}$/.test(due) && new Date(due + "T00:00:00Z").toISOString().slice(0, 10) === due)) return `Not created: due_date "${due}" is not a calendar date (YYYY-MM-DD).`;
             const { request, created } = P.createRequest(ws, { ...i, link_kind: i.link_kind ?? "", due_at: due ? P.dueAtOf(ws, due) : 0, actor: who.actor + (currentActor()?.kind === "api_key" ? API_MARK : "") });
-            return `${created ? "Payment request opened" : "This request already exists (not created again)"}:\n${describeRequest(ws, request.id)}`;
+            return `${created ? "Payment request opened" : "This request already exists (not created again)"}:\n${describeRequest(ws, request.id)}\n${C.capabilityLine(ws)}`;
           } catch (e) {
             return fail(e);
           }
@@ -194,23 +267,14 @@ export function paymentTools(
           }
         },
       }),
-      tool({
-        name: "create_payment_link",
-        description: "Create the online payment link for a request (once per request: asking again returns the same link; a retry never makes a second charge). Needs a connected payment provider.",
-        schema: z.object({ request_id: z.string().max(80) }),
-        inputSchema: { type: "object", properties: idSchema, required: ["request_id"] },
-        run: async ({ request_id }) => {
-          try {
-            const l = await P.ensurePaymentLink(ws, request_id, who.actor);
-            return `${l.created ? "Payment link created" : "The request already has its payment link (not created again)"}: ${l.url}`;
-          } catch (e) {
-            if (e instanceof P.PaymentError) return fail(e);
-            const v = P.getRequest(ws, request_id);
-            return `Not confirmed: ${(e as Error).message}. Link state: ${v?.checkout_state}. A retry is safe (same key, no second charge); tell the owner if it keeps failing.`;
-          }
-        },
-      })
     );
+    // 7D.17-N10: only when the business's OWN provider is connected, available and allowed to make links.
+    const caps = C.capabilitiesOf(ws);
+    if (caps.caps.includes("links")) {
+      out.push(paymentLinkTool(ws, caps, who));
+      // 7D.17-N1: a link (made by the business's own connected provider, never invented) for another customer's request.
+      afterOutside.set(out[out.length - 1], async (input, outside, run) => outsideRequestRefusal(ws, (input as { request_id: string }).request_id, outside) || run(input));
+    }
   }
   if (can.message) {
     out.push(
@@ -224,23 +288,37 @@ export function paymentTools(
           properties: { ...idSchema, channel: { type: "string", enum: ["whatsapp", "email"] }, to: { type: "string", description: "default: the contact on the request" }, note: { type: "string", description: "optional short note, no amounts" } },
           required: ["request_id"],
         },
-        run: async ({ request_id, channel, to, note }) => {
-          try {
-            const r = await P.prepareReminder(ws, request_id, { channel, to, note: note?.replace(/\d[\d.,]*\s*(₪|€|ils|eur|nis|שח|ש"ח|euro)/gi, "").trim(), agentId: who.agentId, actor: who.actor });
-            if (r.state === "blocked") return `No reminder: ${r.reason}.`;
-            const v = P.getRequest(ws, request_id)!;
-            const amount = money(ws, r.balance!, v.currency);
-            return r.state === "sent"
-              ? `Reminder for ${amount} sent (handed to the provider; delivery not confirmed).`
-              : r.state === "failed"
-                ? `Reminder for ${amount} NOT sent: ${r.reason}. It is in the outbox as failed (#${r.outbox_id}); tell the owner.`
-                : `Reminder for the current balance ${amount} waits in the outbox (#${r.outbox_id}) for the owner's approval:\n${r.body}`;
-          } catch (e) {
-            return fail(e);
-          }
-        },
+        run: async (i) => remind(i),
       })
     );
+    // 7D.17-N1: after outside words on SOME requests were read (agents.ts), a reminder still goes for another
+    // customer's request, only in the system's own text (no note: new words wait for the owner), to the
+    // contact on the request, and it waits for the owner's approval whatever their rule says.
+    afterOutside.set(out[out.length - 1], async (input, outside) => {
+      const i = input as { request_id: string; channel?: "whatsapp" | "email"; to?: string; note?: string };
+      const no = outsideRequestRefusal(ws, i.request_id, outside);
+      if (no) return no;
+      const r = P.getRequest(ws, i.request_id)!;
+      const key = (c: string) => (c.includes("@") ? c.trim().toLowerCase() : normalizePhone(c, workspaceLocale(ws)));
+      if ((i.note ?? "").trim() || (i.to && key(i.to) !== key(r.customer_contact)))
+        return "Not done: text written by people outside the business was read in this request, so a reminder now goes only in the system's own text to the contact on the request: call send_payment_reminder again without note and without to. Anything else waits for the owner's next message.";
+      return remind({ request_id: i.request_id, channel: i.channel }, true);
+    });
+    async function remind({ request_id, channel, to, note }: { request_id: string; channel?: "whatsapp" | "email"; to?: string; note?: string }, hold = false) {
+      try {
+        const r = await P.prepareReminder(ws, request_id, { channel, to, note: note?.replace(/\d[\d.,]*\s*(₪|€|ils|eur|nis|שח|ש"ח|euro)/gi, "").trim(), agentId: who.agentId, actor: who.actor, hold });
+        if (r.state === "blocked") return `No reminder: ${r.reason}.`;
+        const v = P.getRequest(ws, request_id)!;
+        const amount = money(ws, r.balance!, v.currency);
+        return r.state === "sent"
+          ? `Reminder for ${amount} sent (handed to the provider; delivery not confirmed).`
+          : r.state === "failed"
+            ? `Reminder for ${amount} NOT sent: ${r.reason}. It is in the outbox as failed (#${r.outbox_id}); tell the owner.`
+            : `Reminder for the current balance ${amount} waits in the outbox (#${r.outbox_id}) for the owner's approval:\n${r.body}`;
+      } catch (e) {
+        return fail(e);
+      }
+    }
   }
   if (can.owner) {
     // 7D.13-S: built only for the owner's own conversation, and checked again when it runs (authority.ts):
@@ -326,6 +404,25 @@ export function paymentTools(
   return out;
 }
 
+function paymentLinkTool(ws: string, caps: C.Capabilities, who: { actor: string }): ToolImpl {
+  return tool({
+    name: "create_payment_link",
+    description: `Create the online payment link for a request through the business's own ${caps.label} account (the money goes straight to the business, never through us). Once per request: asking again returns the same link; a retry never makes a second charge. The link asks for the current balance.${caps.caps.includes("deposits") ? " A deposit for an appointment: open a separate payment request for the deposit amount linked to the booking, then create its link." : " Deposits through the provider are not enabled: a deposit is recorded by the owner when it arrives."}`,
+    schema: z.object({ request_id: z.string().max(80) }),
+    inputSchema: { type: "object", properties: { request_id: { type: "string", description: "the payment request id (bpr_...)" } }, required: ["request_id"] },
+    run: async ({ request_id }) => {
+      try {
+        const l = await P.ensurePaymentLink(ws, request_id, who.actor);
+        return `${l.created ? "Payment link created" : "The request already has its payment link (not created again)"}: ${l.url}`;
+      } catch (e) {
+        if (e instanceof P.PaymentError) return fail(e);
+        const v = P.getRequest(ws, request_id);
+        return `Not confirmed: ${(e as Error).message}. Link state: ${v?.checkout_state}. A retry is safe (same key, no second charge); tell the owner if it keeps failing.`;
+      }
+    },
+  });
+}
+
 /**
  * In a CUSTOMER conversation: the customer says they already paid. Their identity is known only on
  * WhatsApp (the number the message really came from). What they said is noted on their own open
@@ -373,4 +470,32 @@ export function moneyMessageCheck(ws: string, channel: string, to: string, body:
   return open.length
     ? `Not queued: this person has a payment request (${open.map((r) => r.id).join(", ")}). A message about what they owe goes with send_payment_reminder, which writes the amount from the current balance; don't write amounts yourself.`
     : `Not queued: this person's payment requests are settled or closed (${theirs.map((r) => `${r.id} ${r.status}`).join(", ")}). Don't ask them for money; check get_payment_balance and tell the owner if something looks wrong.`;
+}
+
+// A URL that is a way to pay: a pay/checkout path or host part, or a known payment service (not "growth", "display"...).
+const PAY_URL = /([/.\-_](pay|payment|payments|pagamento|pagamenti|paga|checkout|paybox)([/.\-_?#=]|$))|paypal|satispay|stripe\.com|buy\.stripe|meshulam|cardcom|payplus|tranzila|sumup|revolut\.me|grow\.link|pay\.grow|bit\.ly\/pay/i;
+const URLS = /https?:\/\/[^\s<>"')\]]+/gi;
+const IBAN = /[A-Z]{2}\d{2}[A-Z0-9]{11,30}/g;
+
+/**
+ * 7D.17-N10, every role that writes to people (owner, 7D.17 §3): a message may name only payment details the
+ * business really has: what the owner wrote in the business profile or the knowledge documents, and payment
+ * links made by the business's own connected provider (still connected). A payment link or IBAN found nowhere
+ * there is refused, so no agent (proposals, hospitality deposits, collections, follow-ups...) can invent one.
+ * "" when the message may go on.
+ */
+export function paymentDetailsCheck(ws: string, body: string): string {
+  const urls = (body.match(URLS) ?? []).map((u) => u.replace(/[.,;:!?]+$/, "")).filter((u) => PAY_URL.test(u));
+  const ibans = body.replace(/[ \u00a0-]/g, "").toUpperCase().match(IBAN) ?? [];
+  if (!urls.length && !ibans.length) return "";
+  const w = db().prepare("SELECT business_description, profile FROM workspaces WHERE id = ?").get(ws) as { business_description: string; profile: string } | undefined;
+  const docs = (db().prepare("SELECT content FROM docs WHERE workspace_id = ?").all(ws) as { content: string }[]).map((d) => d.content);
+  const live = (P.pdb().prepare("SELECT checkout_url, checkout_state, checkout_provider FROM biz_pay_requests WHERE workspace_id = ? AND checkout_url <> ''").all(ws) as Pick<P.RequestRow, "checkout_url" | "checkout_state" | "checkout_provider">[])
+    .map((r) => P.liveCheckoutUrl(ws, r))
+    .filter(Boolean);
+  const known = [w?.business_description ?? "", w?.profile ?? "", ...docs, ...live].join("\n");
+  const knownCompact = known.replace(/[ \u00a0-]/g, "").toUpperCase();
+  const invented = [...urls.filter((u) => !known.includes(u)), ...ibans.filter((i) => !knownCompact.includes(i))];
+  if (!invented.length) return "";
+  return `Not queued: it names payment details the business never set (${invented.join(", ")}). ${C.capabilityLine(ws)} Use only the payment methods in the business profile, or a link made with create_payment_link when it is available; otherwise say the business will send the payment details, and tell the owner.`;
 }

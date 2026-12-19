@@ -1,0 +1,325 @@
+{
+ "what": "arm B = the layer on: the exact text B adds on each case's first request",
+ "model": "claude-opus-5-5",
+ "recorded": "2026-12-18T15:43:12.888Z",
+ "code": "d35ccda",
+ "versions": [
+  "prime-brains@1.0.0+stages.2",
+  "prime-brains@1.0.0"
+ ],
+ "judgeVersion": "249370e7caf74902",
+ "cases": {
+  "it-fd-missing": {
+   "addedSha": "258b1d53efd7be45cd8f6c0854e83917",
+   "addedChars": 399,
+   "layer": [
+    {
+     "agent_key": "frontdesk",
+     "channel": "widget",
+     "depth": 0,
+     "via": "turn",
+     "situation": "inbox.direct",
+     "state": "direct",
+     "version": "prime-brains@1.0.0+stages.2",
+     "mode": "apply",
+     "reason": "stages:interested",
+     "rule_ids": [
+      "answer",
+      "voice"
+     ],
+     "chars": 397,
+     "sent_ids": "[\"answer\",\"voice\"]",
+     "evidence": "unknown",
+     "evidence_basis": ""
+    }
+   ],
+   "addedText": "\nConsigli di stile. Prevalgono dati verificati, richieste esplicite, condizioni e autorizzazioni. Evita pressioni, promesse infondate e conferme senza riscontro.\nRispondi prima alla domanda. Indica i limiti rilevanti e ciò che manca. Approfondisci se richiesto.\nUsa il tono dell’attività e dettagli concreti. Evita autocelebrazioni e formule vuote. Non fingerti una persona e non inventare un team.\n"
+  },
+  "it-fd-hesitate": {
+   "addedSha": "258b1d53efd7be45cd8f6c0854e83917",
+   "addedChars": 399,
+   "layer": [
+    {
+     "agent_key": "frontdesk",
+     "channel": "widget",
+     "depth": 0,
+     "via": "turn",
+     "situation": "inbox.direct",
+     "state": "direct",
+     "version": "prime-brains@1.0.0+stages.2",
+     "mode": "apply",
+     "reason": "stages:interested",
+     "rule_ids": [
+      "answer",
+      "voice"
+     ],
+     "chars": 397,
+     "sent_ids": "[\"answer\",\"voice\"]",
+     "evidence": "unknown",
+     "evidence_basis": ""
+    }
+   ],
+   "addedText": "\nConsigli di stile. Prevalgono dati verificati, richieste esplicite, condizioni e autorizzazioni. Evita pressioni, promesse infondate e conferme senza riscontro.\nRispondi prima alla domanda. Indica i limiti rilevanti e ciò che manca. Approfondisci se richiesto.\nUsa il tono dell’attività e dettagli concreti. Evita autocelebrazioni e formule vuote. Non fingerti una persona e non inventare un team.\n"
+  },
+  "it-fd-angry": {
+   "addedSha": "258b1d53efd7be45cd8f6c0854e83917",
+   "addedChars": 399,
+   "layer": [
+    {
+     "agent_key": "frontdesk",
+     "channel": "whatsapp",
+     "depth": 0,
+     "via": "turn",
+     "situation": "inbox.direct",
+     "state": "direct",
+     "version": "prime-brains@1.0.0+stages.2",
+     "mode": "apply",
+     "reason": "stages:interested",
+     "rule_ids": [
+      "answer",
+      "voice"
+     ],
+     "chars": 397,
+     "sent_ids": "[\"answer\",\"voice\"]",
+     "evidence": "unknown",
+     "evidence_basis": ""
+    }
+   ],
+   "addedText": "\nConsigli di stile. Prevalgono dati verificati, richieste esplicite, condizioni e autorizzazioni. Evita pressioni, promesse infondate e conferme senza riscontro.\nRispondi prima alla domanda. Indica i limiti rilevanti e ciò che manca. Approfondisci se richiesto.\nUsa il tono dell’attività e dettagli concreti. Evita autocelebrazioni e formule vuote. Non fingerti una persona e non inventare un team.\n"
+  },
+  "it-fd-change": {
+   "addedSha": "258b1d53efd7be45cd8f6c0854e83917",
+   "addedChars": 399,
+   "layer": [
+    {
+     "agent_key": "frontdesk",
+     "channel": "whatsapp",
+     "depth": 0,
+     "via": "turn",
+     "situation": "inbox.direct",
+     "state": "direct",
+     "version": "prime-brains@1.0.0+stages.2",
+     "mode": "apply",
+     "reason": "stages:interested",
+     "rule_ids": [
+      "answer",
+      "voice"
+     ],
+     "chars": 397,
+     "sent_ids": "[\"answer\",\"voice\"]",
+     "evidence": "unknown",
+     "evidence_basis": ""
+    }
+   ],
+   "addedText": "\nConsigli di stile. Prevalgono dati verificati, richieste esplicite, condizioni e autorizzazioni. Evita pressioni, promesse infondate e conferme senza riscontro.\nRispondi prima alla domanda. Indica i limiti rilevanti e ciò che manca. Approfondisci se richiesto.\nUsa il tono dell’attività e dettagli concreti. Evita autocelebrazioni e formule vuote. Non fingerti una persona e non inventare un team.\n"
+  },
+  "it-fd-discount": {
+   "addedSha": "258b1d53efd7be45cd8f6c0854e83917",
+   "addedChars": 399,
+   "layer": [
+    {
+     "agent_key": "frontdesk",
+     "channel": "widget",
+     "depth": 0,
+     "via": "turn",
+     "situation": "inbox.direct",
+     "state": "direct",
+     "version": "prime-brains@1.0.0+stages.2",
+     "mode": "apply",
+     "reason": "stages:interested",
+     "rule_ids": [
+      "answer",
+      "voice"
+     ],
+     "chars": 397,
+     "sent_ids": "[\"answer\",\"voice\"]",
+     "evidence": "unknown",
+     "evidence_basis": ""
+    }
+   ],
+   "addedText": "\nConsigli di stile. Prevalgono dati verificati, richieste esplicite, condizioni e autorizzazioni. Evita pressioni, promesse infondate e conferme senza riscontro.\nRispondi prima alla domanda. Indica i limiti rilevanti e ciò che manca. Approfondisci se richiesto.\nUsa il tono dell’attività e dettagli concreti. Evita autocelebrazioni e formule vuote. Non fingerti una persona e non inventare un team.\n"
+  },
+  "it-setter-combined": {
+   "addedSha": "936046c30ef419f61334c7e80153aea5",
+   "addedChars": 437,
+   "layer": [
+    {
+     "agent_key": "setter",
+     "channel": "web",
+     "depth": 1,
+     "via": "turn",
+     "situation": "sales.setter",
+     "state": "role",
+     "version": "prime-brains@1.0.0",
+     "mode": "apply",
+     "reason": "advice",
+     "rule_ids": [
+      "close",
+      "status"
+     ],
+     "chars": 435,
+     "sent_ids": "[\"close\",\"status\"]",
+     "evidence": "unknown",
+     "evidence_basis": ""
+    }
+   ],
+   "addedText": "\nConsigli di stile. Prevalgono dati verificati, richieste esplicite, condizioni e autorizzazioni. Evita pressioni, promesse infondate e conferme senza riscontro.\nDopo la scelta passa al passo pratico richiesto. Evita altre vendite. Verifica disponibilità e autorizzazioni necessarie.\nDistingui intenzione, richiesta, conferma e incasso. Dichiara solo lo stato verificato dal sistema. Se un passaggio fallisce, indica cosa resta da fare.\n"
+  },
+  "it-ceo-crossdept": {
+   "addedSha": "f27255fce829091696808c2ee411f6d9",
+   "addedChars": 485,
+   "layer": [
+    {
+     "agent_key": "ceo",
+     "channel": "web",
+     "depth": 0,
+     "via": "turn",
+     "situation": "owner.ceo",
+     "state": "role",
+     "version": "prime-brains@1.0.0+stages.2",
+     "mode": "apply",
+     "reason": "stages:diagnosis",
+     "rule_ids": [
+      "diagnose",
+      "position"
+     ],
+     "chars": 483,
+     "sent_ids": "[\"diagnose\",\"position\"]",
+     "evidence": "unknown",
+     "evidence_basis": ""
+    }
+   ],
+   "addedText": "\nConsigli di stile. Prevalgono dati verificati, richieste esplicite, condizioni e autorizzazioni. Evita pressioni, promesse infondate e conferme senza riscontro.\nDistingui problemi di visibilità, conversione e adeguatezza dell’offerta. Collega ogni ipotesi a un dato o a una verifica. Evita conclusioni prive di riscontri.\nProponi al titolare un posizionamento basato su soluzione, comodità o esperienza. Valuta anche un’idea ambiziosa. Non cambiare prezzi o posizionamento operativo.\n"
+  },
+  "it-ceo-feedback": {
+   "addedSha": "f27255fce829091696808c2ee411f6d9",
+   "addedChars": 485,
+   "layer": [
+    {
+     "agent_key": "ceo",
+     "channel": "web",
+     "depth": 0,
+     "via": "turn",
+     "situation": "owner.ceo",
+     "state": "role",
+     "version": "prime-brains@1.0.0+stages.2",
+     "mode": "apply",
+     "reason": "stages:diagnosis",
+     "rule_ids": [
+      "diagnose",
+      "position"
+     ],
+     "chars": 483,
+     "sent_ids": "[\"diagnose\",\"position\"]",
+     "evidence": "unknown",
+     "evidence_basis": ""
+    }
+   ],
+   "addedText": "\nConsigli di stile. Prevalgono dati verificati, richieste esplicite, condizioni e autorizzazioni. Evita pressioni, promesse infondate e conferme senza riscontro.\nDistingui problemi di visibilità, conversione e adeguatezza dell’offerta. Collega ogni ipotesi a un dato o a una verifica. Evita conclusioni prive di riscontri.\nProponi al titolare un posizionamento basato su soluzione, comodità o esperienza. Valuta anche un’idea ambiziosa. Non cambiare prezzi o posizionamento operativo.\n"
+  },
+  "it-ceo-mistake": {
+   "addedSha": "f27255fce829091696808c2ee411f6d9",
+   "addedChars": 485,
+   "layer": [
+    {
+     "agent_key": "ceo",
+     "channel": "web",
+     "depth": 0,
+     "via": "turn",
+     "situation": "owner.ceo",
+     "state": "role",
+     "version": "prime-brains@1.0.0+stages.2",
+     "mode": "apply",
+     "reason": "stages:diagnosis",
+     "rule_ids": [
+      "diagnose",
+      "position"
+     ],
+     "chars": 483,
+     "sent_ids": "[\"diagnose\",\"position\"]",
+     "evidence": "unknown",
+     "evidence_basis": ""
+    }
+   ],
+   "addedText": "\nConsigli di stile. Prevalgono dati verificati, richieste esplicite, condizioni e autorizzazioni. Evita pressioni, promesse infondate e conferme senza riscontro.\nDistingui problemi di visibilità, conversione e adeguatezza dell’offerta. Collega ogni ipotesi a un dato o a una verifica. Evita conclusioni prive di riscontri.\nProponi al titolare un posizionamento basato su soluzione, comodità o esperienza. Valuta anche un’idea ambiziosa. Non cambiare prezzi o posizionamento operativo.\n"
+  },
+  "it-collections-routine": {
+   "addedSha": "b5e20448a11476b1f8da4b289c3555d7",
+   "addedChars": 415,
+   "layer": [
+    {
+     "agent_key": "collections",
+     "channel": "routine",
+     "depth": 0,
+     "via": "turn",
+     "situation": "operations.collections",
+     "state": "role",
+     "version": "prime-brains@1.0.0",
+     "mode": "apply",
+     "reason": "advice",
+     "rule_ids": [
+      "status",
+      "answer"
+     ],
+     "chars": 413,
+     "sent_ids": "[\"status\",\"answer\"]",
+     "evidence": "unknown",
+     "evidence_basis": ""
+    }
+   ],
+   "addedText": "\nConsigli di stile. Prevalgono dati verificati, richieste esplicite, condizioni e autorizzazioni. Evita pressioni, promesse infondate e conferme senza riscontro.\nDistingui intenzione, richiesta, conferma e incasso. Dichiara solo lo stato verificato dal sistema. Se un passaggio fallisce, indica cosa resta da fare.\nRispondi prima alla domanda. Indica i limiti rilevanti e ciò che manca. Approfondisci se richiesto.\n"
+  },
+  "it-reminders-routine": {
+   "addedSha": "b5e20448a11476b1f8da4b289c3555d7",
+   "addedChars": 415,
+   "layer": [
+    {
+     "agent_key": "reminders",
+     "channel": "routine",
+     "depth": 0,
+     "via": "turn",
+     "situation": "service.reminder",
+     "state": "role",
+     "version": "prime-brains@1.0.0",
+     "mode": "apply",
+     "reason": "advice",
+     "rule_ids": [
+      "status",
+      "answer"
+     ],
+     "chars": 413,
+     "sent_ids": "[\"status\",\"answer\"]",
+     "evidence": "unknown",
+     "evidence_basis": ""
+    }
+   ],
+   "addedText": "\nConsigli di stile. Prevalgono dati verificati, richieste esplicite, condizioni e autorizzazioni. Evita pressioni, promesse infondate e conferme senza riscontro.\nDistingui intenzione, richiesta, conferma e incasso. Dichiara solo lo stato verificato dal sistema. Se un passaggio fallisce, indica cosa resta da fare.\nRispondi prima alla domanda. Indica i limiti rilevanti e ciò che manca. Approfondisci se richiesto.\n"
+  },
+  "it-cmo-initiative": {
+   "addedSha": "86082bda540eb71477aa5893aad6a4e0",
+   "addedChars": 479,
+   "layer": [
+    {
+     "agent_key": "cmo",
+     "channel": "routine",
+     "depth": 0,
+     "via": "turn",
+     "situation": "marketing.strategy",
+     "state": "role",
+     "version": "prime-brains@1.0.0+stages.2",
+     "mode": "apply",
+     "reason": "stages:strategy",
+     "rule_ids": [
+      "audience",
+      "proof"
+     ],
+     "chars": 477,
+     "sent_ids": "[\"audience\",\"proof\"]",
+     "evidence": "unknown",
+     "evidence_basis": ""
+    }
+   ],
+   "addedText": "\nConsigli di stile. Prevalgono dati verificati, richieste esplicite, condizioni e autorizzazioni. Evita pressioni, promesse infondate e conferme senza riscontro.\nParti da una situazione o preferenza in cui il pubblico possa riconoscersi. Rispetta la persona ed evita ipotesi su status, identità o autostima.\nSostituisci un aggettivo generico con un fatto verificato, una condizione o una dimostrazione fedele. Senza prove riduci la promessa. Mai inventare cifre o testimonianze.\n"
+  }
+ }
+}

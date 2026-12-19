@@ -1,0 +1,1326 @@
+[
+ {
+  "name": "search_knowledge",
+  "description": "Search the business's own documents (policies, prices, FAQs, procedures, notes). Use short keyword queries; call several times with different words if the first search misses.",
+  "input_schema": {
+   "type": "object",
+   "properties": {
+    "query": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "query"
+   ]
+  },
+  "eager_input_streaming": true
+ },
+ {
+  "name": "create_social_content",
+  "description": "Create a finished social media post (square image), story (vertical image) or short video (9:16 reel) in the business's content studio, with caption and hashtags. It is saved as a draft for the owner to download and publish; nothing is posted automatically. Create exactly the pieces you were asked for, one call per piece: never extra variants, a second format (story, reel) or a retry of a piece that was already created.",
+  "input_schema": {
+   "type": "object",
+   "properties": {
+    "topic": {
+     "type": "string",
+     "description": "What the content promotes or says, concrete: the offer, service, event or tip"
+    },
+    "format": {
+     "type": "string",
+     "enum": [
+      "post",
+      "story",
+      "reel"
+     ]
+    },
+    "photo_required": {
+     "type": "boolean",
+     "description": "true when the owner asked for a photo/picture and a text-only design would not do. Then, if the photo cannot be made, nothing is delivered."
+    }
+   },
+   "required": [
+    "topic",
+    "format"
+   ]
+  },
+  "eager_input_streaming": true
+ },
+ {
+  "name": "change_video_music",
+  "description": "Change the background music of a video the studio made (a reel): new original music, optionally in a direction the owner gave (calmer, more energetic, more festive...), or no music at all. Use only when the owner asks about the music of a video. The video becomes a new draft (new id).",
+  "input_schema": {
+   "type": "object",
+   "properties": {
+    "media_id": {
+     "type": "string",
+     "description": "The video's id; leave out for the latest video"
+    },
+    "direction": {
+     "type": "string",
+     "description": "In English, a few words: mood, instruments, tempo, as the owner asked. Never name an artist, band, song or film."
+    },
+    "none": {
+     "type": "boolean",
+     "description": "true to remove the music"
+    }
+   }
+  },
+  "eager_input_streaming": true
+ },
+ {
+  "name": "plan_production",
+  "description": "Build the professional brief for a piece (post, story, carousel, reel, chat film, word film, video ad) from the owner's simple request, before anything is made. Fill what you can as a creative director (goal, audience, insight, promise, concept, art direction, CTA...); the platform adds the business's verified prices, its brand, the constraints and the cost. Free: nothing is made.",
+  "input_schema": {
+   "type": "object",
+   "properties": {
+    "request": {
+     "type": "string",
+     "description": "What the owner asked, in their words"
+    },
+    "format": {
+     "type": "string",
+     "enum": [
+      "post",
+      "story",
+      "carousel",
+      "reel",
+      "chat_film",
+      "word_film",
+      "ad"
+     ]
+    },
+    "goal": {
+     "type": "string"
+    },
+    "audience": {
+     "type": "string"
+    },
+    "insight": {
+     "type": "string",
+     "description": "A true observation the audience would nod at"
+    },
+    "promise": {
+     "type": "string",
+     "description": "The one thing promised, at most 8 words"
+    },
+    "message": {
+     "type": "string"
+    },
+    "concept": {
+     "type": "string",
+     "description": "The creative idea in one line"
+    },
+    "artDirection": {
+     "type": "string"
+    },
+    "visualLanguage": {
+     "type": "string"
+    },
+    "emotion": {
+     "type": "string"
+    },
+    "script": {
+     "type": "string"
+    },
+    "storyboard": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "existingAssets": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "description": "Ids of the business's own pictures to use"
+    },
+    "assetsToCreate": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "typography": {
+     "type": "string"
+    },
+    "motion": {
+     "type": "string"
+    },
+    "sound": {
+     "type": "string"
+    },
+    "cta": {
+     "type": "string"
+    },
+    "length": {
+     "type": "string"
+    },
+    "constraints": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    }
+   },
+   "required": [
+    "request",
+    "format"
+   ]
+  },
+  "eager_input_streaming": true
+ },
+ {
+  "name": "produce_piece",
+  "description": "Make one piece from its brief and save it as a DRAFT for the owner, then check it (prices against the business's list, files). Nothing is sent or published: the owner approves first. The same piece asked twice (by you or another agent) is made once: you get the existing draft back.",
+  "input_schema": {
+   "type": "object",
+   "properties": {
+    "request": {
+     "type": "string",
+     "description": "What the owner asked, in their words"
+    },
+    "format": {
+     "type": "string",
+     "enum": [
+      "post",
+      "story",
+      "carousel",
+      "reel",
+      "chat_film",
+      "word_film",
+      "ad"
+     ]
+    },
+    "goal": {
+     "type": "string"
+    },
+    "audience": {
+     "type": "string"
+    },
+    "insight": {
+     "type": "string",
+     "description": "A true observation the audience would nod at"
+    },
+    "promise": {
+     "type": "string",
+     "description": "The one thing promised, at most 8 words"
+    },
+    "message": {
+     "type": "string"
+    },
+    "concept": {
+     "type": "string",
+     "description": "The creative idea in one line"
+    },
+    "artDirection": {
+     "type": "string"
+    },
+    "visualLanguage": {
+     "type": "string"
+    },
+    "emotion": {
+     "type": "string"
+    },
+    "script": {
+     "type": "string"
+    },
+    "storyboard": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "existingAssets": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "description": "Ids of the business's own pictures to use"
+    },
+    "assetsToCreate": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "typography": {
+     "type": "string"
+    },
+    "motion": {
+     "type": "string"
+    },
+    "sound": {
+     "type": "string"
+    },
+    "cta": {
+     "type": "string"
+    },
+    "length": {
+     "type": "string"
+    },
+    "constraints": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    }
+   },
+   "required": [
+    "request",
+    "format"
+   ]
+  },
+  "eager_input_streaming": true
+ },
+ {
+  "name": "revise_piece",
+  "description": "Make a new version of a piece from notes (fix a price, a word, the look). The old version stays.",
+  "input_schema": {
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string"
+    },
+    "notes": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "id",
+    "notes"
+   ]
+  },
+  "eager_input_streaming": true
+ },
+ {
+  "name": "list_pieces",
+  "description": "The business's latest pieces and where each stands (draft, in review, needs changes, approved, sent...).",
+  "input_schema": {
+   "type": "object",
+   "properties": {}
+  },
+  "eager_input_streaming": true
+ },
+ {
+  "name": "recall_design_knowledge",
+  "description": "Retrieve what you know for this brief: design-school principles, common failures and checks; analysed reference works (with what to learn without copying); and this business's own learnings (owner and brand preferences, tested findings). Short keyword queries in English or the business's language.",
+  "input_schema": {
+   "type": "object",
+   "properties": {
+    "query": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "query"
+   ]
+  },
+  "eager_input_streaming": true
+ },
+ {
+  "name": "brand_visual_language",
+  "description": "Read the business's visual language and brand kit (action get), or save a change as a new version (action save; lists replace, so you can remove an item). source: owner = the owner agreed to it (it binds every piece); proposal = your own suggestion (it is read as a suggestion until the owner agrees). Do not turn the choices of one piece (its background colour, its layout) into the brand's rules on your own. Rules are what every piece keeps; range is where campaigns may differ.",
+  "input_schema": {
+   "type": "object",
+   "properties": {
+    "action": {
+     "type": "string",
+     "enum": [
+      "get",
+      "save"
+     ]
+    },
+    "patch": {
+     "type": "object"
+    },
+    "note": {
+     "type": "string"
+    },
+    "source": {
+     "type": "string",
+     "enum": [
+      "owner",
+      "proposal"
+     ],
+     "description": "owner = the owner agreed; proposal = your suggestion"
+    }
+   },
+   "required": [
+    "action"
+   ]
+  },
+  "eager_input_streaming": true
+ },
+ {
+  "name": "propose_directions",
+  "description": "Before significant creative work: give at least three directions that differ in substance (idea and composition, not only colours and fonts), each with pros, cons and whether it needs a paid image. They are checked; directions that are too similar come back with what to change. Nothing is made.",
+  "input_schema": {
+   "type": "object",
+   "properties": {
+    "brief": {
+     "type": "string"
+    },
+    "directions": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "name": {
+        "type": "string"
+       },
+       "idea": {
+        "type": "string"
+       },
+       "composition": {
+        "type": "string"
+       },
+       "typography": {
+        "type": "string"
+       },
+       "color": {
+        "type": "string"
+       },
+       "materiality": {
+        "type": "string"
+       },
+       "imagery": {
+        "type": "string"
+       },
+       "emotion": {
+        "type": "string"
+       },
+       "pros": {
+        "type": "string"
+       },
+       "cons": {
+        "type": "string"
+       },
+       "cost": {
+        "type": "string",
+        "enum": [
+         "free",
+         "paid"
+        ]
+       },
+       "concept": {
+        "type": "object",
+        "description": "The advertising concept (required in an ad job): the human insight, the customer's need, the promise the business can credibly make (its details only), what is seen, the copy's role, the execution, the estimated cost",
+        "properties": {
+         "insight": {
+          "type": "string"
+         },
+         "need": {
+          "type": "string"
+         },
+         "promise": {
+          "type": "string"
+         },
+         "seen": {
+          "type": "string"
+         },
+         "copyRole": {
+          "type": "string"
+         },
+         "execution": {
+          "type": "string"
+         },
+         "costEstimate": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "insight",
+         "need",
+         "promise",
+         "seen",
+         "copyRole",
+         "execution",
+         "costEstimate"
+        ]
+       }
+      },
+      "required": [
+       "name",
+       "idea",
+       "composition",
+       "typography",
+       "color",
+       "materiality",
+       "imagery",
+       "emotion",
+       "pros",
+       "cons",
+       "cost"
+      ]
+     }
+    }
+   },
+   "required": [
+    "brief",
+    "directions"
+   ]
+  },
+  "eager_input_streaming": true
+ },
+ {
+  "name": "choose_direction",
+  "description": "Record which direction is produced and why: fit to the goal, the audience and the brand, how distinct it is from what this business and its competitors usually show, and cost. \"Clear\", \"legible\" or \"safe\" are not reasons on their own: every direction must be legible. If you pass over the boldest direction, say what it lacked.",
+  "input_schema": {
+   "type": "object",
+   "properties": {
+    "directions_id": {
+     "type": "string"
+    },
+    "index": {
+     "type": "integer"
+    },
+    "name": {
+     "type": "string",
+     "description": "The chosen direction's name, as listed"
+    },
+    "reason": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "directions_id",
+    "index",
+    "reason"
+   ]
+  },
+  "eager_input_streaming": true
+ },
+ {
+  "name": "render_still",
+  "description": "Render your design of a still (post 1080x1080, portrait 1080x1350, story or reel key frame 1080x1920) from your own HTML/CSS body: the market's fonts and direction are set, these open-licence families are embedded when your CSS names them: Heebo (Hebrew): neutral Hebrew/Latin sans, 100-900; Rubik (Hebrew): rounded-corner sans, friendly; Assistant (Hebrew): light humanist Hebrew sans; IBM Plex Sans Hebrew (Hebrew): technical, precise; Noto Sans Hebrew (Hebrew): workhorse sans; Noto Serif Hebrew (Hebrew): book serif; Frank Ruhl Libre (Hebrew): classic Hebrew serif (after Frank-Rühl); David Libre (Hebrew): classic Hebrew serif; Suez One (Hebrew): heavy slab display; Secular One (Hebrew): bold display sans; Karantina (Hebrew): condensed poster display; Miriam Libre (Hebrew): geometric sans; Alef (Hebrew): plain sans; Varela Round (Hebrew): round, soft; Playpen Sans Hebrew (Hebrew): handwritten, warm, for children; Gveret Levin (Hebrew): handwritten marker; Bellefair (Hebrew): refined serif display; Tinos (Hebrew): Times-metric serif; Arimo (Hebrew): Arial-metric sans; Cormorant Garamond: high-contrast Garamond display; Fraunces: soft old-style display, italics; Playfair Display: high-contrast serif; Bona Nova (Hebrew): Polish-tradition serif with Hebrew; DM Serif Display: display serif; DM Sans: geometric grotesk; Manrope: modern grotesk; Inter: UI grotesk; Anton: condensed impact; Bebas Neue: condensed caps; Fredoka (Hebrew): rounded, playful; Libertinus Serif: book serif; Cardo (Hebrew): scholarly serif. The network is off, the business's own photos are used as src=\"media:<id>\". It is measured (overflow, overlaps, contrast over the real background, Hebrew RTL, safe zones, resolution, logo, prices) and saved as a DRAFT piece for the owner. A fix is a new round with the same subject: before and after are both kept.",
+  "input_schema": {
+   "type": "object",
+   "properties": {
+    "format": {
+     "type": "string",
+     "enum": [
+      "post",
+      "portrait",
+      "story",
+      "reel_frame"
+     ]
+    },
+    "subject": {
+     "type": "string",
+     "description": "A short name for this piece; use the same one for its fixes"
+    },
+    "request": {
+     "type": "string",
+     "description": "What was asked, in the asker's words"
+    },
+    "html": {
+     "type": "string",
+     "description": "The body's HTML with inline <style>; mark the logo with data-role=logo"
+    },
+    "rationale": {
+     "type": "string",
+     "description": "Why it looks like this (the critic reads it only after looking)"
+    },
+    "directions_id": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "format",
+    "subject",
+    "request",
+    "html",
+    "rationale"
+   ]
+  },
+  "eager_input_streaming": true
+ },
+ {
+  "name": "critique_design",
+  "description": "The independent critic looks at the rendered picture first without your rationale, then judges ten art dimensions with visible evidence and gives concrete fixes. Only works on a picture that exists; it never judges from a description.",
+  "input_schema": {
+   "type": "object",
+   "properties": {
+    "media_id": {
+     "type": "string"
+    },
+    "subject": {
+     "type": "string"
+    },
+    "brief": {
+     "type": "string"
+    },
+    "rationale": {
+     "type": "string"
+    },
+    "intent": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "description": "what you did on purpose (e.g. typeOnly, noCta, a dark palette, a cropped headline), so the critic judges it as a choice"
+    }
+   },
+   "required": [
+    "media_id",
+    "subject",
+    "brief",
+    "rationale"
+   ]
+  },
+  "eager_input_streaming": true
+ },
+ {
+  "name": "record_design_learning",
+  "description": "Keep something learned for this business, in its layer: owner_pref (what this owner likes/rejects), brand_pref (how this brand looks), hypothesis (to test), tested (with its test), business_result (with numbers). One owner's reaction stays this business's preference: it never becomes a general rule. Give a way to test it again.",
+  "input_schema": {
+   "type": "object",
+   "properties": {
+    "layer": {
+     "type": "string",
+     "enum": [
+      "general",
+      "owner_pref",
+      "brand_pref",
+      "hypothesis",
+      "tested",
+      "business_result"
+     ]
+    },
+    "statement": {
+     "type": "string"
+    },
+    "source": {
+     "type": "string",
+     "enum": [
+      "school",
+      "reference",
+      "professional_critique",
+      "owner_feedback",
+      "approved_version",
+      "rejected_version",
+      "ab_test",
+      "performance"
+     ]
+    },
+    "source_ref": {
+     "type": "string"
+    },
+    "confidence": {
+     "type": "number"
+    },
+    "retest": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "layer",
+    "statement",
+    "source",
+    "confidence",
+    "retest"
+   ]
+  },
+  "eager_input_streaming": true
+ },
+ {
+  "name": "design_toolbox",
+  "description": "What your tools can and cannot do right now, honestly (ready / not connected / not available / costs money).",
+  "input_schema": {
+   "type": "object",
+   "properties": {}
+  },
+  "eager_input_streaming": true
+ },
+ {
+  "name": "visual_catalog",
+  "description": "What the visual engine can do right now, with cost, limits and how each tool fails. Read it before planning a piece that needs photos, cut-outs, AI pictures or layered composition.",
+  "input_schema": {
+   "type": "object",
+   "properties": {}
+  },
+  "eager_input_streaming": true
+ },
+ {
+  "name": "use_photo",
+  "description": "Bring one of this business's photos (media id from the library or the owner's message) into the visual engine. Free. Returns an asset id for process_image, cut_out and compose_layers.",
+  "input_schema": {
+   "type": "object",
+   "properties": {
+    "media_id": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "media_id"
+   ]
+  },
+  "eager_input_streaming": true
+ },
+ {
+  "name": "process_image",
+  "description": "Photo operations, in order, each saved as a new asset (the source is never changed; the same recipe gives the same result): crop{x,y,w,h}, smart_crop{w,h,strategy attention|entropy|center}, aspect{ratio '4:5'}, resize{w,h,fit}, extend{top,bottom,left,right,color}, exposure{ev}, brightness{amount}, contrast{amount}, saturation{amount}, hue{degrees}, color_balance{r,g,b}, temperature{amount -1..1}, sharpen{sigma}, blur{sigma}, grain{amount,size,seed}, vignette{strength,radius}, opacity{value}, mask{maskId,invert,feather}, selective_color{hueFrom,hueTo,saturation,lightness,hueShift}, drop_shadow{dx,dy,blur,opacity,color} and reflection{height,opacity,gap,blur} (both need a cut-out), format{type png|jpeg|webp|avif,quality}. Free, local, about a second.",
+  "input_schema": {
+   "type": "object",
+   "properties": {
+    "asset_id": {
+     "type": "string"
+    },
+    "steps": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "op": {
+        "type": "string"
+       },
+       "params": {
+        "type": "object"
+       }
+      },
+      "required": [
+       "op"
+      ]
+     }
+    }
+   },
+   "required": [
+    "asset_id",
+    "steps"
+   ]
+  },
+  "eager_input_streaming": true
+ },
+ {
+  "name": "cut_out",
+  "description": "Separate the object from its background, locally and free. Plain backgrounds work by colour. For any other photo give box (x,y,w,h in % of the picture, as you see it, a little loose around the object): a local segmentation model (SAM 2.1 tiny, on the CPU, about 2-3 s the first time for a photo, then about 0.1 s per correction) finds the object's outline, irregular shapes and busy backgrounds included. Correct it with points: keep (part of the object it missed) or remove (background it took), in % of the picture; grow (+px) or shrink (-px) the edge. For an object whose outline IS a simple shape (a plate or pizza from above: ellipse; a box or poster: rect; a phone or card: rounded) shape + box draws the outline exactly. The answer reports the model's confidence and why a cut is weak: 'rough' means do not present it as a clean cut-out; fix it with points, or use the photo whole.",
+  "input_schema": {
+   "type": "object",
+   "properties": {
+    "asset_id": {
+     "type": "string"
+    },
+    "shape": {
+     "type": "string",
+     "enum": [
+      "ellipse",
+      "rect",
+      "rounded"
+     ]
+    },
+    "box": {
+     "type": "object",
+     "properties": {
+      "x": {
+       "type": "number"
+      },
+      "y": {
+       "type": "number"
+      },
+      "w": {
+       "type": "number"
+      },
+      "h": {
+       "type": "number"
+      }
+     },
+     "required": [
+      "x",
+      "y",
+      "w",
+      "h"
+     ]
+    },
+    "points": {
+     "type": "array",
+     "description": "corrections in % of the picture; keep:true = belongs to the object, keep:false = background",
+     "items": {
+      "type": "object",
+      "properties": {
+       "x": {
+        "type": "number"
+       },
+       "y": {
+        "type": "number"
+       },
+       "keep": {
+        "type": "boolean"
+       }
+      },
+      "required": [
+       "x",
+       "y",
+       "keep"
+      ]
+     }
+    },
+    "grow": {
+     "type": "number",
+     "description": "grow (+) or shrink (-) the edge, px"
+    },
+    "feather": {
+     "type": "number"
+    },
+    "radius": {
+     "type": "number",
+     "description": "corner radius for rounded, % of the shorter side"
+    }
+   },
+   "required": [
+    "asset_id"
+   ]
+  },
+  "eager_input_streaming": true
+ },
+ {
+  "name": "inspect_photo",
+  "description": "Check an owner's photo before building on it: size for the format, sharpness, exposure, colour cast, noise. Free, about 0.1 s. Answers usable yes / with fixes / no, and for each fault whether to fix it locally (process_image), ask the owner for another photo, or plan an AI edit. It measures technique only: clutter, styling and angle you judge by looking at the picture.",
+  "input_schema": {
+   "type": "object",
+   "properties": {
+    "asset_id": {
+     "type": "string"
+    },
+    "format": {
+     "type": "string",
+     "enum": [
+      "post",
+      "portrait",
+      "story",
+      "reel_frame"
+     ]
+    }
+   },
+   "required": [
+    "asset_id"
+   ]
+  },
+  "eager_input_streaming": true
+ },
+ {
+  "name": "compose_layers",
+  "description": "Build and render the design from layers, then check it: technical (overflow, contrast over the real pixels, Hebrew direction and bidi of prices and times, fonts loaded, offers), and the real product unchanged. Saved as a DRAFT piece for the owner (nothing is sent). Free, 1-3 s. Counts toward the render limits like render_still. Then run critique_design on the picture.\nA layer document: {width,height,background,layers:[...],intent,caption,defaults}. Write short: box:[x,y,w,h] instead of x,y,w,h; defaults:{text:{lang,family,fill,...},shape:{...}} applies to every layer of that kind that does not set the field. Layers draw in order (later on top). Every layer: id, x,y,w,h (px, may go outside the canvas), rotate, anchor{x,y 0..1}, scale, flip, opacity, blend (normal multiply screen overlay soft-light hard-light color-burn color-dodge difference exclusion luminosity color saturation hue darken lighten), mask{shape rect|ellipse|path, inset[4%], radius, d, assetId (alpha/luminance), fade{angle,from,to}, invert}, effects[], protected, motion{role, depth 0..1, options[]}.\nCoordinates: x,y,w,h are pixels on the canvas, [0,0] top-left. Inside a group, a child's x,y are measured from the group's own top-left corner (a group at [560,28] with a child at [0,0] draws the child at 560,28); the group's rotate/scale turn all its children around the group's anchor. A mask's inset and fade are % of its own layer; a mask assetId is stretched over the layer's box. Prices, times and Latin words inside Hebrew are kept whole and in order by the engine (write them as you want them read: \"420 ₪\", \"MP4\", \"10:00-13:00\").\nKinds: image{assetId, fit cover|contain|fill|none, focal{x,y %}} · text{text (\"\\n\" = your line break) or runs[{text,family,weight,size,italic,color,tracking,axes,case,baseline}], lang he|it|en, family, size, weight, italic, axes{wght,wdth,opsz,SOFT,WONK}, tracking (em), leading, align start|center|end|justify, valign, case, wrap balance|pretty|manual|normal, fit none|width|box (fills the box with the real font), hanging, fill (colour | gradient | {assetId} = photo inside the letters), stroke{color,width}, path{d,startOffset} (text on a path), glyphs[{i,dx,dy,rotate,scale,color}] (lettering)} · shape{shape rect|ellipse|path|line, d, fill (colour|gradient), stroke, radius} · vector{viewBox [minX,minY,w,h], paths[{d,fill,stroke,strokeWidth}]} (a colour may be \"none\") · gradient{gradient{type linear|radial|conic, angle, at, stops[{color,at}]}} · texture{texture noise|paper|halftone|grid|lines|risograph|canvas, color, amount, scale, seed} · group{children[], clip}.\nEffects: contact_shadow, cast_shadow (needs a cut-out), drop_shadow, reflection, directional_light, light_bounce, dof, glow, grain, paper, print{halftone|misregister}, glass, metallic{gold|silver|copper|chrome|bronze}, adjust.\nIntent (declare what is on purpose, so the check reads it as a choice, not a fault): noHeadline, noCta (the action goes in the caption), oneWord, typeOnly, fullBleed, breaksFrame[layer ids], textBehind[text layer ids hidden by an object], lowContrast[decorative text ids], lockups[[text ids set tight on purpose as one unit]], dense. Separate text blocks (brand, price, call to action, headline) are measured for the room between them. Prices, dates and numbers are always checked in full.\nVariable fonts: Fraunces Var (wght, opsz 9-144, SOFT, WONK), Inter Var (wght, opsz), Heebo Var, Rubik Var (Hebrew, wght), Noto Serif Hebrew Var (wght, wdth 62.5-100), plus the static families of render_still.\nA protected layer (the real product) may be placed, scaled and shadowed; never recoloured, filtered, blended or cut.",
+  "input_schema": {
+   "type": "object",
+   "properties": {
+    "format": {
+     "type": "string",
+     "enum": [
+      "post",
+      "portrait",
+      "story",
+      "reel_frame"
+     ]
+    },
+    "subject": {
+     "type": "string",
+     "description": "A short name for this piece; the same one for its fix"
+    },
+    "request": {
+     "type": "string",
+     "description": "What was asked, in the asker's words"
+    },
+    "rationale": {
+     "type": "string"
+    },
+    "doc": {
+     "type": "object",
+     "description": "The layer document (see the tool description)"
+    },
+    "directions_id": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "format",
+    "subject",
+    "request",
+    "rationale",
+    "doc"
+   ]
+  },
+  "eager_input_streaming": true
+ },
+ {
+  "name": "read_layers",
+  "description": "Read a layer document you composed in this task (it is kept outside the conversation): without ids, one line per layer (id, kind, box, text); with ids, those layers in full. Use it before revise_layers to see the ids and fields you change.",
+  "input_schema": {
+   "type": "object",
+   "properties": {
+    "subject": {
+     "type": "string"
+    },
+    "ids": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "description": "Layer ids to read in full (leave out for the list)"
+    }
+   },
+   "required": [
+    "subject"
+   ]
+  },
+  "eager_input_streaming": true
+ },
+ {
+  "name": "revise_layers",
+  "description": "Fix a piece you composed in this task by sending only what changes, not the whole document again (much cheaper): set{id,...fields} changes fields of a layer, remove 'id', add{layer} with after 'id' (null = at the bottom), move 'id' after 'id' (null = bottom), doc{background,intent,caption}. Renders the new round with the same subject (before and after are both kept) and the same checks. Counts toward the render limits.",
+  "input_schema": {
+   "type": "object",
+   "properties": {
+    "subject": {
+     "type": "string"
+    },
+    "rationale": {
+     "type": "string",
+     "description": "What the fix changes and why"
+    },
+    "changes": {
+     "type": "array",
+     "items": {
+      "type": "object"
+     }
+    }
+   },
+   "required": [
+    "subject",
+    "rationale",
+    "changes"
+   ]
+  },
+  "eager_input_streaming": true
+ },
+ {
+  "name": "plan_ai_image",
+  "description": "Brief an AI picture as a photographer or illustrator would, and ask the owner for its cost. Kinds: product, food, lifestyle, architecture, fashion, conceptual, still_life, macro, cinematic, art_illustration, editorial_illustration, hand_illustration, texture, background, collage, isolated_object, concept_art, surreal. Spec: subject, environment, angle, distance, lens, lighting, palette, materiality, depthOfField, mood, composition, textFree[{zone,share}] (where your type will go), format, brand{colors,avoid,notes}, transparent, quality. The model never writes text or logos: you set them in compose_layers. Returns the brief, the estimate and the request (usually awaiting the owner's approval). Free to plan.",
+  "input_schema": {
+   "type": "object",
+   "properties": {
+    "spec": {
+     "type": "object"
+    },
+    "purpose": {
+     "type": "string",
+     "description": "What the picture is for, in the owner's terms"
+    },
+    "owner_asks_first": {
+     "type": "boolean",
+     "description": "true when the owner said to be asked before any spend: the request then waits for them even inside their allowance"
+    }
+   },
+   "required": [
+    "spec",
+    "purpose"
+   ]
+  },
+  "eager_input_streaming": true
+ },
+ {
+  "name": "make_ai_image",
+  "description": "Make the AI picture planned with plan_ai_image, with its approved request id and the same spec. Paid (the approved amount at most). The original is kept apart from the sized copy, with prompt, model and cost.",
+  "input_schema": {
+   "type": "object",
+   "properties": {
+    "request_id": {
+     "type": "string"
+    },
+    "spec": {
+     "type": "object"
+    }
+   },
+   "required": [
+    "request_id",
+    "spec"
+   ]
+  },
+  "eager_input_streaming": true
+ },
+ {
+  "name": "derive_formats",
+  "description": "One good picture for every format: post 1:1, portrait/carousel 4:5, story 9:16, landscape 16:9, cut from the same original by where the eye goes (no new picture, free). Says how much of the picture each format keeps and whether it was enlarged.",
+  "input_schema": {
+   "type": "object",
+   "properties": {
+    "asset_id": {
+     "type": "string"
+    },
+    "formats": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "enum": [
+       "post",
+       "portrait",
+       "story",
+       "landscape",
+       "carousel"
+      ]
+     }
+    }
+   },
+   "required": [
+    "asset_id",
+    "formats"
+   ]
+  },
+  "eager_input_streaming": true
+ },
+ {
+  "name": "plan_ai_edit",
+  "description": "Plan an AI edit (the same spec as edit_ai_image) and ask the owner for its real cost: the estimate counts the input pictures, so it is higher than a new picture of the same size. Free to plan. Returns the estimate and the spend request (usually awaiting the owner's approval); then edit_ai_image with that request id and the same spec.",
+  "input_schema": {
+   "type": "object",
+   "properties": {
+    "spec": {
+     "type": "object"
+    },
+    "purpose": {
+     "type": "string",
+     "description": "What the edit is for, in the owner's terms"
+    },
+    "owner_asks_first": {
+     "type": "boolean",
+     "description": "true when the owner said to be asked before any spend: the request then waits for them even inside their allowance"
+    }
+   },
+   "required": [
+    "spec",
+    "purpose"
+   ]
+  },
+  "eager_input_streaming": true
+ },
+ {
+  "name": "edit_ai_image",
+  "description": "AI edit, paid, with an approved request: replace_environment / set_for_product (the real product from cut_out stays as photographed; the model paints only around it, then the original is laid back on top and checked), remove_element (box), fill_background, outpaint (grow), relight. Spec: kind, sourceId, productId, box, grow, instruction, references[], quality.",
+  "input_schema": {
+   "type": "object",
+   "properties": {
+    "request_id": {
+     "type": "string"
+    },
+    "spec": {
+     "type": "object"
+    }
+   },
+   "required": [
+    "request_id",
+    "spec"
+   ]
+  },
+  "eager_input_streaming": true
+ },
+ {
+  "name": "animation_handoff",
+  "description": "Prepare a layered design for motion: each layer drawn alone on transparency in place (plates), with depth, anchors, masks, light, protected areas, provenance and the motion options you set. Free. Use when the piece will become a reel, story or film.",
+  "input_schema": {
+   "type": "object",
+   "properties": {
+    "format": {
+     "type": "string",
+     "enum": [
+      "post",
+      "portrait",
+      "story",
+      "reel_frame"
+     ]
+    },
+    "doc": {
+     "type": "object"
+    }
+   },
+   "required": [
+    "format",
+    "doc"
+   ]
+  },
+  "eager_input_streaming": true
+ },
+ {
+  "name": "start_ad_job",
+  "description": "Start an ad from the owner's photo. Write down what you understood: what the business sells here (sells), for whom (audience), the business goal (goal), what will make a viewer stop scrolling (stopper), what will make them want it (desire), what is unique to this business (unique). Write \"unknown\" for anything the owner did not say and you cannot find in the business's profile: never invent it; ask the owner if it matters. Returns this owner's earlier decisions and this business's learnings to work from. Free.",
+  "input_schema": {
+   "type": "object",
+   "properties": {
+    "kind": {
+     "type": "string",
+     "enum": [
+      "new",
+      "adapt"
+     ],
+     "description": "new: a new campaign or a new original ad (it starts with the concept step: Alon and Adi). adapt: a price change, another size, a text fix, or an existing campaign adapted (no new concept). Default new."
+    },
+    "request": {
+     "type": "string",
+     "description": "What the owner asked, in their words"
+    },
+    "media_id": {
+     "type": "string",
+     "description": "The owner's photo (leave it out when the owner gave no photo: never use another picture as theirs)"
+    },
+    "platform": {
+     "type": "string",
+     "enum": [
+      "instagram_feed",
+      "instagram_square",
+      "instagram_story",
+      "instagram_reel_cover",
+      "facebook_feed",
+      "whatsapp_status"
+     ],
+     "description": "Where it will be published, when the owner said so (else read from their words; Instagram feed by default)"
+    },
+    "sells": {
+     "type": "string"
+    },
+    "audience": {
+     "type": "string"
+    },
+    "goal": {
+     "type": "string"
+    },
+    "stopper": {
+     "type": "string"
+    },
+    "desire": {
+     "type": "string"
+    },
+    "unique": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "request",
+    "sells",
+    "audience",
+    "goal",
+    "stopper",
+    "desire",
+    "unique"
+   ]
+  },
+  "eager_input_streaming": true
+ },
+ {
+  "name": "assess_photo",
+  "description": "Write your own reading of the photo you have looked at (after use_photo): composition and angle, light and shadow, colours and textures, how good the product looks, distractions, commercial potential, what can be improved and how, fit to the brand's visual language. The free measurement (size, sharpness, exposure, colour cast, noise) is added next to it. Be specific to what is in this photo.",
+  "input_schema": {
+   "type": "object",
+   "properties": {
+    "asset_id": {
+     "type": "string"
+    },
+    "composition": {
+     "type": "string"
+    },
+    "light": {
+     "type": "string"
+    },
+    "color_texture": {
+     "type": "string"
+    },
+    "product_quality": {
+     "type": "string"
+    },
+    "distractions": {
+     "type": "string"
+    },
+    "commercial_potential": {
+     "type": "string"
+    },
+    "improvements": {
+     "type": "string"
+    },
+    "brand_fit": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "asset_id",
+    "composition",
+    "light",
+    "color_texture",
+    "product_quality",
+    "distractions",
+    "commercial_potential",
+    "improvements",
+    "brand_fit"
+   ]
+  },
+  "eager_input_streaming": true
+ },
+ {
+  "name": "ask_concept_team",
+  "description": "Ask Alon (creative lead) and Adi (copywriter) for three advertising concepts for this job, in ONE combined call (not three agent turns): Alon finds the human insight and the idea, Adi says what the words do. Each concept comes with the craft fields, so you can weigh and choose it like your own directions. In a new ad (a new campaign or a new original ad) this is the concept step, before anything else: you then weigh their concepts as the art director and choose one with your reason, or reject them in writing (reject_concepts) and ask again or write your own. Not for an adaptation (price, size, text, an existing campaign). Costs one model call; reads your brief, your photo reading, the business's verified facts and the references retrieved for this brief.",
+  "input_schema": {
+   "type": "object",
+   "properties": {
+    "question": {
+     "type": "string",
+     "description": "What you need from them: where the idea is stuck, what the owner cares about"
+    },
+    "principle": {
+     "type": "string",
+     "description": "References by principle (short words, English reaches most of the library)"
+    },
+    "emotion": {
+     "type": "string",
+     "description": "References by the feeling wanted"
+    },
+    "composition": {
+     "type": "string",
+     "description": "References by composition"
+    },
+    "execution": {
+     "type": "string",
+     "description": "References by execution style"
+    }
+   },
+   "required": [
+    "question"
+   ]
+  },
+  "eager_input_streaming": true
+ },
+ {
+  "name": "reject_concepts",
+  "description": "Reject all the concepts on the table (the team's or yours), in writing: what is wrong with them for this brief (the insight, the promise, the idea, the fit), not only taste. next: ask_team_again (Alon and Adi get your reason; at most 2 team rounds in a job) or write_own (then propose_directions).",
+  "input_schema": {
+   "type": "object",
+   "properties": {
+    "directions_id": {
+     "type": "string"
+    },
+    "reason": {
+     "type": "string",
+     "description": "Why none of them works for this brief"
+    },
+    "next": {
+     "type": "string",
+     "enum": [
+      "ask_team_again",
+      "write_own"
+     ]
+    }
+   },
+   "required": [
+    "directions_id",
+    "reason",
+    "next"
+   ]
+  },
+  "eager_input_streaming": true
+ },
+ {
+  "name": "choose_method",
+  "description": "How this ad will be made, chosen for this photo and this idea (not by the kind of business). Methods (one or a combination): original_photo, local_processing, background_removal, code_environment, ai_environment, ai_still_edit, photo_with_illustration, creative_typography, collage. Prefer what we have and free tools: the photo itself, local processing, cut-out, a set built in code, type. ai_environment and ai_still_edit cost money: choose them only when they add real artistic value, with paid_reason and why_not_free; then plan_ai_image (the owner approves the cost). After choose_direction.",
+  "input_schema": {
+   "type": "object",
+   "properties": {
+    "methods": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "enum": [
+       "original_photo",
+       "local_processing",
+       "background_removal",
+       "code_environment",
+       "ai_environment",
+       "ai_still_edit",
+       "photo_with_illustration",
+       "creative_typography",
+       "collage"
+      ]
+     }
+    },
+    "reason": {
+     "type": "string"
+    },
+    "paid_reason": {
+     "type": "string"
+    },
+    "why_not_free": {
+     "type": "string"
+    },
+    "alternatives": {
+     "type": "array",
+     "description": "The professional alternatives you weighed (needed when a method's tool is not fully usable here): option and your verdict on it",
+     "items": {
+      "type": "object",
+      "properties": {
+       "option": {
+        "type": "string"
+       },
+       "verdict": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "option",
+       "verdict"
+      ]
+     }
+    }
+   },
+   "required": [
+    "methods",
+    "reason"
+   ]
+  },
+  "eager_input_streaming": true
+ },
+ {
+  "name": "finish_ad_job",
+  "description": "Deliver the job: name the piece (production id) you choose to show the owner and say in two lines what the idea is. The choice is checked: the file's real size must be the job's format; a piece that failed (blocked, or sent back by the critic) cannot replace an earlier one that passed; a piece the critic sent back (fix_first) is delivered as NOT READY (a draft with what is left), never as ready. Returns the cost by phase. Nothing is sent: the owner approves, rejects or asks for a fix.",
+  "input_schema": {
+   "type": "object",
+   "properties": {
+    "piece_id": {
+     "type": "string"
+    },
+    "summary": {
+     "type": "string"
+    },
+    "left": {
+     "type": "string",
+     "description": "If the piece still needs work: exactly what is left"
+    }
+   },
+   "required": [
+    "piece_id",
+    "summary"
+   ]
+  },
+  "eager_input_streaming": true
+ },
+ {
+  "name": "ask_teammate",
+  "description": "Ask a colleague in your department for their part (the idea, the words, a visual) and get their answer back. They do not become your manager or your report. Each colleague at most once per task; write a complete, self-contained request.",
+  "input_schema": {
+   "type": "object",
+   "properties": {
+    "teammate": {
+     "type": "string",
+     "enum": [
+      "עדי · קופירייטינג",
+      "שירה · סושיאל",
+      "אלון · קריאייטיב וסטודיו",
+      "תום · אסטרטגיית מותג"
+     ]
+    },
+    "request": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "teammate",
+    "request"
+   ]
+  },
+  "eager_input_streaming": true
+ }
+]

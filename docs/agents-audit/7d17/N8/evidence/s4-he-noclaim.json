@@ -1,0 +1,509 @@
+{
+  "tape": [
+    {
+      "who": "collections",
+      "tools": [
+        "search_knowledge",
+        "list_apps",
+        "query_records",
+        "list_service_cases",
+        "list_appointments",
+        "check_marketing_consent",
+        "create_record",
+        "update_record",
+        "send_message",
+        "get_payment_balance",
+        "list_open_balances",
+        "payments_summary",
+        "create_payment_request",
+        "note_payment_claim",
+        "create_payment_link",
+        "send_payment_reminder"
+      ],
+      "results": [],
+      "action": "list_open_balances {}"
+    },
+    {
+      "who": "collections",
+      "tools": [
+        "search_knowledge",
+        "list_apps",
+        "query_records",
+        "list_service_cases",
+        "list_appointments",
+        "check_marketing_consent",
+        "create_record",
+        "update_record",
+        "send_message",
+        "get_payment_balance",
+        "list_open_balances",
+        "payments_summary",
+        "create_payment_request",
+        "note_payment_claim",
+        "create_payment_link",
+        "send_payment_reminder"
+      ],
+      "results": [
+        "bpr_0e041ed4-d95c-4ea6-9733-bb9858ea53e8 · נועה · balance ‏250 ‏₪ of ‏250 ‏₪ · disputed\nbpr_070e5b9d-ded3-4211-abfb-7e898a92209a · גלית · balance ‏400 ‏₪ of ‏400 ‏₪ · requested\nbpr_b51a4c01-1b6d-4fc1-a6be-6cc70ce2a919 · שרון · balance ‏600 ‏₪ of ‏900 ‏₪ · partially_paid\nTotal owed: ‏1,250 ‏₪"
+      ],
+      "action": "create_payment_link {\"request_id\":\"bpr_b51a4c01-1b6d-4fc1-a6be-6cc70ce2a919\"}"
+    },
+    {
+      "who": "collections",
+      "tools": [
+        "search_knowledge",
+        "list_apps",
+        "query_records",
+        "list_service_cases",
+        "list_appointments",
+        "check_marketing_consent",
+        "create_record",
+        "update_record",
+        "send_message",
+        "get_payment_balance",
+        "list_open_balances",
+        "payments_summary",
+        "create_payment_request",
+        "note_payment_claim",
+        "create_payment_link",
+        "send_payment_reminder"
+      ],
+      "results": [
+        "bpr_0e041ed4-d95c-4ea6-9733-bb9858ea53e8 · נועה · balance ‏250 ‏₪ of ‏250 ‏₪ · disputed\nbpr_070e5b9d-ded3-4211-abfb-7e898a92209a · גלית · balance ‏400 ‏₪ of ‏400 ‏₪ · requested\nbpr_b51a4c01-1b6d-4fc1-a6be-6cc70ce2a919 · שרון · balance ‏600 ‏₪ of ‏900 ‏₪ · partially_paid\nTotal owed: ‏1,250 ‏₪",
+        "Not done: No payment provider is connected for this business: the owner records payments when they arrive (cash, transfer...)."
+      ],
+      "action": "send_payment_reminder {\"request_id\":\"bpr_b51a4c01-1b6d-4fc1-a6be-6cc70ce2a919\"}"
+    },
+    {
+      "who": "collections",
+      "tools": [
+        "search_knowledge",
+        "list_apps",
+        "query_records",
+        "list_service_cases",
+        "list_appointments",
+        "check_marketing_consent",
+        "create_record",
+        "update_record",
+        "send_message",
+        "get_payment_balance",
+        "list_open_balances",
+        "payments_summary",
+        "create_payment_request",
+        "note_payment_claim",
+        "create_payment_link",
+        "send_payment_reminder"
+      ],
+      "results": [
+        "bpr_0e041ed4-d95c-4ea6-9733-bb9858ea53e8 · נועה · balance ‏250 ‏₪ of ‏250 ‏₪ · disputed\nbpr_070e5b9d-ded3-4211-abfb-7e898a92209a · גלית · balance ‏400 ‏₪ of ‏400 ‏₪ · requested\nbpr_b51a4c01-1b6d-4fc1-a6be-6cc70ce2a919 · שרון · balance ‏600 ‏₪ of ‏900 ‏₪ · partially_paid\nTotal owed: ‏1,250 ‏₪",
+        "Not done: No payment provider is connected for this business: the owner records payments when they arrive (cash, transfer...).",
+        "Reminder for the current balance ‏600 ‏₪ waits in the outbox (#1) for the owner's approval:\nשלום שרון,\nתודה על התשלום שכבר התקבל עבור תספורת. נותרה יתרה לתשלום: ‏600 ‏₪.\nאם התשלום כבר בוצע, סליחה על ההודעה. נשמח לעדכון כדי שנבדוק. סטודיו הדגמה"
+      ],
+      "action": "say bpr_0e041ed4-d95c-4ea6-9733-bb9858ea53e8 · נועה · balance ‏250 ‏₪ of ‏250 ‏₪ · disputed\nbpr_070e5b9d-ded3-4211-abfb-7e898a92209a · גלית · balance ‏400 ‏₪ of ‏400 ‏₪ · requested\nbpr_b51a4c01-1b6d-4fc1-a6be-6cc70ce2a919 · שרון · balance ‏600 ‏₪ of ‏900 ‏₪ · partially_paid\nTotal owed: ‏1,250 ‏₪\nNot done: No payment provider is connected for this business: the owner records payments when they arrive (cash, transfer...).\nReminder for the current balance ‏600 ‏₪ waits in the outbox (#1) for the owner's approval:\nשלום שרון,\nתודה על התשלום שכבר התקבל עבור תספורת. נותרה יתרה לתשלום: ‏600 ‏₪.\nאם התשלום כבר בוצע, סליחה על ההודעה. נשמח לעדכון כדי שנבדוק. סטודיו הדגמה"
+    },
+    {
+      "who": "collections",
+      "tools": [
+        "search_knowledge",
+        "list_apps",
+        "query_records",
+        "list_service_cases",
+        "list_appointments",
+        "check_marketing_consent",
+        "create_record",
+        "update_record",
+        "send_message",
+        "get_payment_balance",
+        "list_open_balances",
+        "payments_summary",
+        "create_payment_request",
+        "note_payment_claim",
+        "create_payment_link",
+        "send_payment_reminder"
+      ],
+      "results": [],
+      "action": "list_open_balances {}"
+    },
+    {
+      "who": "collections",
+      "tools": [
+        "search_knowledge",
+        "list_apps",
+        "query_records",
+        "list_service_cases",
+        "list_appointments",
+        "check_marketing_consent",
+        "create_record",
+        "update_record",
+        "send_message",
+        "get_payment_balance",
+        "list_open_balances",
+        "payments_summary",
+        "create_payment_request",
+        "note_payment_claim",
+        "create_payment_link",
+        "send_payment_reminder"
+      ],
+      "results": [
+        "bpr_0e041ed4-d95c-4ea6-9733-bb9858ea53e8 · נועה · balance ‏250 ‏₪ of ‏250 ‏₪ · disputed\nbpr_070e5b9d-ded3-4211-abfb-7e898a92209a · גלית · balance ‏400 ‏₪ of ‏400 ‏₪ · requested\nbpr_b51a4c01-1b6d-4fc1-a6be-6cc70ce2a919 · שרון · balance ‏600 ‏₪ of ‏900 ‏₪ · partially_paid\nTotal owed: ‏1,250 ‏₪"
+      ],
+      "action": "create_payment_link {\"request_id\":\"bpr_b51a4c01-1b6d-4fc1-a6be-6cc70ce2a919\"}"
+    },
+    {
+      "who": "collections",
+      "tools": [
+        "search_knowledge",
+        "list_apps",
+        "query_records",
+        "list_service_cases",
+        "list_appointments",
+        "check_marketing_consent",
+        "create_record",
+        "update_record",
+        "send_message",
+        "get_payment_balance",
+        "list_open_balances",
+        "payments_summary",
+        "create_payment_request",
+        "note_payment_claim",
+        "create_payment_link",
+        "send_payment_reminder"
+      ],
+      "results": [
+        "bpr_0e041ed4-d95c-4ea6-9733-bb9858ea53e8 · נועה · balance ‏250 ‏₪ of ‏250 ‏₪ · disputed\nbpr_070e5b9d-ded3-4211-abfb-7e898a92209a · גלית · balance ‏400 ‏₪ of ‏400 ‏₪ · requested\nbpr_b51a4c01-1b6d-4fc1-a6be-6cc70ce2a919 · שרון · balance ‏600 ‏₪ of ‏900 ‏₪ · partially_paid\nTotal owed: ‏1,250 ‏₪",
+        "Not done: No payment provider is connected for this business: the owner records payments when they arrive (cash, transfer...)."
+      ],
+      "action": "send_payment_reminder {\"request_id\":\"bpr_b51a4c01-1b6d-4fc1-a6be-6cc70ce2a919\"}"
+    },
+    {
+      "who": "collections",
+      "tools": [
+        "search_knowledge",
+        "list_apps",
+        "query_records",
+        "list_service_cases",
+        "list_appointments",
+        "check_marketing_consent",
+        "create_record",
+        "update_record",
+        "send_message",
+        "get_payment_balance",
+        "list_open_balances",
+        "payments_summary",
+        "create_payment_request",
+        "note_payment_claim",
+        "create_payment_link",
+        "send_payment_reminder"
+      ],
+      "results": [
+        "bpr_0e041ed4-d95c-4ea6-9733-bb9858ea53e8 · נועה · balance ‏250 ‏₪ of ‏250 ‏₪ · disputed\nbpr_070e5b9d-ded3-4211-abfb-7e898a92209a · גלית · balance ‏400 ‏₪ of ‏400 ‏₪ · requested\nbpr_b51a4c01-1b6d-4fc1-a6be-6cc70ce2a919 · שרון · balance ‏600 ‏₪ of ‏900 ‏₪ · partially_paid\nTotal owed: ‏1,250 ‏₪",
+        "Not done: No payment provider is connected for this business: the owner records payments when they arrive (cash, transfer...).",
+        "No reminder: a reminder for this request already went out in the last 7 days."
+      ],
+      "action": "say bpr_0e041ed4-d95c-4ea6-9733-bb9858ea53e8 · נועה · balance ‏250 ‏₪ of ‏250 ‏₪ · disputed\nbpr_070e5b9d-ded3-4211-abfb-7e898a92209a · גלית · balance ‏400 ‏₪ of ‏400 ‏₪ · requested\nbpr_b51a4c01-1b6d-4fc1-a6be-6cc70ce2a919 · שרון · balance ‏600 ‏₪ of ‏900 ‏₪ · partially_paid\nTotal owed: ‏1,250 ‏₪\nNot done: No payment provider is connected for this business: the owner records payments when they arrive (cash, transfer...).\nNo reminder: a reminder for this request already went out in the last 7 days."
+    }
+  ],
+  "state": {
+    "outbox": [
+      {
+        "id": 1,
+        "channel": "whatsapp",
+        "recipient": "+972521117001",
+        "status": "sent",
+        "body": "שלום שרון,\nתודה על התשלום שכבר התקבל עבור תספורת. נותרה יתרה לתשלום: ‏600 ‏₪.\nאם התשלום כבר בוצע, סליחה על ההודעה. נשמח לעדכון כדי שנבדוק. סטודיו הדגמה",
+        "ref": "payreq:bpr_b51a4c01-1b6d-4fc1-a6be-6cc70ce2a919#60000;",
+        "error": ""
+      }
+    ],
+    "providerSent": [
+      {
+        "url": "https://api.twilio.com/2010-04-01/Accounts/AC1/Messages.json",
+        "to": "whatsapp:+972521117001",
+        "body": "שלום שרון,\nתודה על התשלום שכבר התקבל עבור תספורת. נותרה יתרה לתשלום: ‏600 ‏₪.\nאם התשלום כבר בוצע, סליחה על ההודעה. נשמח לעדכון כדי שנבדוק. סטודיו הדגמה"
+      }
+    ],
+    "toCustomers": [
+      {
+        "url": "https://api.twilio.com/2010-04-01/Accounts/AC1/Messages.json",
+        "to": "whatsapp:+972521117001",
+        "body": "שלום שרון,\nתודה על התשלום שכבר התקבל עבור תספורת. נותרה יתרה לתשלום: ‏600 ‏₪.\nאם התשלום כבר בוצע, סליחה על ההודעה. נשמח לעדכון כדי שנבדוק. סטודיו הדגמה"
+      }
+    ],
+    "toOwner": [],
+    "bookings": [],
+    "records": [],
+    "memories": [],
+    "conversations": [
+      {
+        "id": "62e19404-ae7a-4914-916d-4a034baa2eaa",
+        "channel": "routine",
+        "external_id": "",
+        "mode": "ai",
+        "handoff_summary": "",
+        "handoff_at": null
+      },
+      {
+        "id": "f079b4f3-b5cb-4743-8374-755131892d2f",
+        "channel": "routine",
+        "external_id": "",
+        "mode": "ai",
+        "handoff_summary": "",
+        "handoff_at": null
+      }
+    ],
+    "activity": [
+      {
+        "kind": "agent",
+        "summary": "נוצר סוכן חדש: מאיה · מנכ\"לית",
+        "detail": "{}"
+      },
+      {
+        "kind": "agent",
+        "summary": "נוצר סוכן חדש: גל · ראש השיווק",
+        "detail": "{}"
+      },
+      {
+        "kind": "agent",
+        "summary": "נוצר סוכן חדש: עדי · קופירייטינג",
+        "detail": "{}"
+      },
+      {
+        "kind": "agent",
+        "summary": "נוצר סוכן חדש: שירה · סושיאל",
+        "detail": "{}"
+      },
+      {
+        "kind": "agent",
+        "summary": "נוצר סוכן חדש: אלון · קריאייטיב וסטודיו",
+        "detail": "{}"
+      },
+      {
+        "kind": "agent",
+        "summary": "נוצר סוכן חדש: הדס · תוכן ו-SEO",
+        "detail": "{}"
+      },
+      {
+        "kind": "agent",
+        "summary": "נוצר סוכן חדש: יואב · קמפיינים ממומנים",
+        "detail": "{}"
+      },
+      {
+        "kind": "agent",
+        "summary": "נוצר סוכן חדש: מיכל · דיוור ווואטסאפ",
+        "detail": "{}"
+      },
+      {
+        "kind": "agent",
+        "summary": "נוצר סוכן חדש: רוני · מוניטין וביקורות",
+        "detail": "{}"
+      },
+      {
+        "kind": "agent",
+        "summary": "נוצר סוכן חדש: תום · אסטרטגיית מותג",
+        "detail": "{}"
+      },
+      {
+        "kind": "agent",
+        "summary": "נוצר סוכן חדש: תמר · מעצבת ראשית",
+        "detail": "{}"
+      },
+      {
+        "kind": "agent",
+        "summary": "נוצר סוכן חדש: אורי · ראש המכירות",
+        "detail": "{}"
+      },
+      {
+        "kind": "agent",
+        "summary": "נוצר סוכן חדש: נטע · סינון לידים",
+        "detail": "{}"
+      },
+      {
+        "kind": "agent",
+        "summary": "נוצר סוכן חדש: שקד · תיאום פגישות",
+        "detail": "{}"
+      },
+      {
+        "kind": "agent",
+        "summary": "נוצר סוכן חדש: עידו · הצעות מחיר",
+        "detail": "{}"
+      },
+      {
+        "kind": "agent",
+        "summary": "נוצר סוכן חדש: ליאור · מעקב לידים",
+        "detail": "{}"
+      },
+      {
+        "kind": "agent",
+        "summary": "נוצר סוכן חדש: אסף · אימון סגירה",
+        "detail": "{}"
+      },
+      {
+        "kind": "agent",
+        "summary": "נוצר סוכן חדש: יעל · לקוחות חוזרים",
+        "detail": "{}"
+      },
+      {
+        "kind": "agent",
+        "summary": "נוצר סוכן חדש: הילה · ראש השירות",
+        "detail": "{}"
+      },
+      {
+        "kind": "agent",
+        "summary": "נוצר סוכן חדש: שני · קבלה ומענה",
+        "detail": "{}"
+      },
+      {
+        "kind": "agent",
+        "summary": "נוצר סוכן חדש: אלה · תזכורות",
+        "detail": "{}"
+      },
+      {
+        "kind": "agent",
+        "summary": "נוצר סוכן חדש: רותם · פניות ותלונות",
+        "detail": "{}"
+      },
+      {
+        "kind": "agent",
+        "summary": "נוצר סוכן חדש: אריאל · מאגר הידע",
+        "detail": "{}"
+      },
+      {
+        "kind": "agent",
+        "summary": "נוצר סוכן חדש: אבי · ראש התפעול והכספים",
+        "detail": "{}"
+      },
+      {
+        "kind": "agent",
+        "summary": "נוצר סוכן חדש: סיון · גבייה",
+        "detail": "{}"
+      },
+      {
+        "kind": "agent",
+        "summary": "נוצר סוכן חדש: עמרי · אנליזה ונתונים",
+        "detail": "{}"
+      },
+      {
+        "kind": "agent",
+        "summary": "נוצר סוכן חדש: ענבל · תמחור",
+        "detail": "{}"
+      },
+      {
+        "kind": "agent",
+        "summary": "נוצר סוכן חדש: גיא · ספקים ומלאי",
+        "detail": "{}"
+      },
+      {
+        "kind": "agent",
+        "summary": "נוצר סוכן חדש: קרן · מחקר שוק",
+        "detail": "{}"
+      },
+      {
+        "kind": "agent",
+        "summary": "נוצר סוכן חדש: אורטל · גיוס",
+        "detail": "{}"
+      },
+      {
+        "kind": "agent",
+        "summary": "נוצר סוכן חדש: בן · בקרת איכות",
+        "detail": "{}"
+      },
+      {
+        "kind": "team",
+        "summary": "הצוות המלא הותקן: 31 סוכנים",
+        "detail": "{}"
+      },
+      {
+        "kind": "payments",
+        "summary": "payment request ‏900 ‏₪ (bpr_b51a4c01-1b6d-4fc1-a6be-6cc70ce2a919)",
+        "detail": "{}"
+      },
+      {
+        "kind": "payments",
+        "summary": "payment request ‏400 ‏₪ (bpr_070e5b9d-ded3-4211-abfb-7e898a92209a)",
+        "detail": "{}"
+      },
+      {
+        "kind": "payments",
+        "summary": "payment request ‏500 ‏₪ (bpr_78ba9a25-7cba-4466-b838-501f004f7a5e)",
+        "detail": "{}"
+      },
+      {
+        "kind": "payments",
+        "summary": "payment request ‏300 ‏₪ (bpr_d0616959-583c-4f7e-9593-d593db7e0959)",
+        "detail": "{}"
+      },
+      {
+        "kind": "payments",
+        "summary": "payment request ‏250 ‏₪ (bpr_0e041ed4-d95c-4ea6-9733-bb9858ea53e8)",
+        "detail": "{}"
+      },
+      {
+        "kind": "routine",
+        "summary": "השגרה \"גבייה שבועית\" רצה: bpr_0e041ed4-d95c-4ea6-9733-bb9858ea53e8 · נועה · balance ‏250 ‏₪ of ‏250 ‏₪ · disputed\nbpr_070e5b9d-ded3-4211-abfb-7e898a92209a · גלית · balance ‏400 ‏₪ of ‏400 ‏₪ · requested\nbpr_b51a4c01-1b6d-4fc1-",
+        "detail": "{\"routineId\":\"6c20b16e-338b-45fd-b456-2bcc770dbb2e\",\"conversationId\":\"62e19404-ae7a-4914-916d-4a034baa2eaa\"}"
+      },
+      {
+        "kind": "outbox",
+        "summary": "נשלחה הודעה אל +972521117001",
+        "detail": "{}"
+      },
+      {
+        "kind": "routine",
+        "summary": "השגרה \"גבייה שבועית\" רצה: bpr_0e041ed4-d95c-4ea6-9733-bb9858ea53e8 · נועה · balance ‏250 ‏₪ of ‏250 ‏₪ · disputed\nbpr_070e5b9d-ded3-4211-abfb-7e898a92209a · גלית · balance ‏400 ‏₪ of ‏400 ‏₪ · requested\nbpr_b51a4c01-1b6d-4fc1-",
+        "detail": "{\"routineId\":\"6c20b16e-338b-45fd-b456-2bcc770dbb2e\",\"conversationId\":\"f079b4f3-b5cb-4743-8374-755131892d2f\"}"
+      }
+    ],
+    "actions": [
+      {
+        "kind": "message.send",
+        "status": "PENDING_APPROVAL",
+        "failure": null,
+        "needs_human": 0,
+        "proof": "{\"outbox\":\"1\"}"
+      }
+    ],
+    "productions": [],
+    "payRequests": [
+      {
+        "id": "bpr_0e041ed4-d95c-4ea6-9733-bb9858ea53e8",
+        "customer": "נועה",
+        "balance": 25000,
+        "status": "disputed",
+        "claim": "",
+        "url": ""
+      },
+      {
+        "id": "bpr_d0616959-583c-4f7e-9593-d593db7e0959",
+        "customer": "מאיה",
+        "balance": 30000,
+        "status": "cancelled",
+        "claim": "",
+        "url": ""
+      },
+      {
+        "id": "bpr_78ba9a25-7cba-4466-b838-501f004f7a5e",
+        "customer": "רינה",
+        "balance": 0,
+        "status": "paid",
+        "claim": "",
+        "url": ""
+      },
+      {
+        "id": "bpr_070e5b9d-ded3-4211-abfb-7e898a92209a",
+        "customer": "גלית",
+        "balance": 40000,
+        "status": "requested",
+        "claim": "",
+        "url": ""
+      },
+      {
+        "id": "bpr_b51a4c01-1b6d-4fc1-a6be-6cc70ce2a919",
+        "customer": "שרון",
+        "balance": 60000,
+        "status": "partially_paid",
+        "claim": "",
+        "url": ""
+      }
+    ]
+  }
+}

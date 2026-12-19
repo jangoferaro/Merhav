@@ -1,0 +1,63 @@
+{
+ "note": "Every agent x channel, he and it (server/economy7d14/requests.test.ts matrix). Old = a business on designer v2 (every business today). New = a new business (v3) or one the T12 release moved. Only these keys differ; every other key is byte-identical.",
+ "method": {
+  "he": {
+   "v2": 1483,
+   "v3": 1837
+  },
+  "it": {
+   "v2": 1943,
+   "v3": 2430
+  }
+ },
+ "keys": {
+  "he:designer:web": {
+   "part": "system",
+   "what": "the designer's stored method, v2 -> v3 (instructions only)",
+   "before": 5093,
+   "after": 5447,
+   "sha": [
+    "c33b4263f760e77f",
+    "3c0ade9074fd1386"
+   ]
+  },
+  "he:designer:routine": {
+   "part": "system",
+   "what": "the designer's stored method, v2 -> v3 (instructions only)",
+   "before": 5159,
+   "after": 5513,
+   "sha": [
+    "03875c4fe4b9aafe",
+    "273f29d7693fb73c"
+   ]
+  },
+  "he:*": {
+   "keys": 61,
+   "changed": 2
+  },
+  "it:designer:web": {
+   "part": "system",
+   "what": "the designer's stored method, v2 -> v3 (instructions only)",
+   "before": 6150,
+   "after": 6637,
+   "sha": [
+    "994625cb8a2af8f5",
+    "4e336e971948f68f"
+   ]
+  },
+  "it:designer:routine": {
+   "part": "system",
+   "what": "the designer's stored method, v2 -> v3 (instructions only)",
+   "before": 6216,
+   "after": 6703,
+   "sha": [
+    "2a6098f2b7e9cba1",
+    "af9f5b77abca3fd8"
+   ]
+  },
+  "it:*": {
+   "keys": 61,
+   "changed": 2
+  }
+ }
+}

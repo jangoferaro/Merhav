@@ -20,6 +20,7 @@ const { registry } = await import("./registry");
 const { resetGuidanceTables } = await import("./control");
 const { stageGuide, STAGE_SETS, NO_GATES } = await import("./stages");
 const { ROLE_SITUATION } = await import("./situations");
+const { NOW_LINE_RE } = await import("../../shared/time"); // 7D.17 N3: the local date sentence
 
 type Req = Record<string, unknown>;
 type Reply = (p: Req, n: number) => Record<string, unknown>;
@@ -50,7 +51,7 @@ const roleAdvice = (loc: "he" | "it", kind: string) => {
   return sit && STAGE_SETS[sit] ? stageGuide({ situation: sit, locale: loc, mode: "apply", gates: { ...NO_GATES, salesOk: true } })!.text : advice(loc, EXPECTED[kind]);
 };
 const sysText = (r: Req) => (typeof r.system === "string" ? r.system : (r.system as { text: string }[]).map((b) => b.text).join("\n\n"));
-const norm = (r: Req) => ({ ...r, system: typeof r.system === "string" ? r.system.replace(/Today is \d{4}-\d{2}-\d{2}\./, "Today is DATE.") : r.system });
+const norm = (r: Req) => ({ ...r, system: typeof r.system === "string" ? r.system.replace(NOW_LINE_RE, "Today is DATE.") : r.system });
 
 async function business(market: "he" | "it", id: string) {
   db().prepare("INSERT INTO workspaces (id, name, locale, plan, created_at) VALUES (?,?,?,?,0)").run(id, "Studio Demo", market, "business");
@@ -82,19 +83,20 @@ const BASELINE = JSON.parse(fs.readFileSync(path.resolve(import.meta.dirname, ".
 
 /** What each agent kind gets in apply on its own channels (role default; the front desk: a new customer conversation). */
 const EXPECTED: Record<string, string[]> = {
-  // 7D.16 M2: roles with a stage guide get all the rules of its lines (one line applies at a time).
-  ceo: ["diagnose", "position", "collaborate"],
-  cmo: ["audience", "proof", "frame", "benefit", "friction", "care", "voice"],
-  copywriter: ["benefit", "proof", "frame", "friction", "care", "voice"],
+  // 7D.17 N6 (behaviour change on purpose): a role with a stage set gets ONE line, its neutral first line (= its
+  // 7D.15 pair), unless trusted state establishes another task kind (none does today). 7D.16 sent the whole menu.
+  ceo: ["diagnose", "position"],
+  cmo: ["audience", "proof"],
+  copywriter: ["benefit", "proof"],
   social: ["audience", "scene"],
   creative: [],
   seo: ["answer", "proof"],
   ads: ["launch", "audience"],
   email: ["reason", "benefit"],
   reputation: ["care", "voice"],
-  brand: ["voice", "distinct", "frame"],
+  brand: ["voice", "distinct"],
   designer: [],
-  cso: ["listen", "scope", "freedom"],
+  cso: ["listen", "scope"],
   qualifier: ["fit", "listen"],
   setter: ["close", "status"],
   proposals: ["value", "proof"],
@@ -111,7 +113,7 @@ const EXPECTED: Record<string, string[]> = {
   coo: ["diagnose", "status"],
   collections: ["status", "answer"],
   analyst: ["diagnose"],
-  pricing: ["diagnose", "position", "collaborate"],
+  pricing: ["diagnose", "position"],
   suppliers: [],
   research: ["diagnose", "proof"],
   hr: [],
@@ -126,7 +128,9 @@ describe("off and shadow: the request is the baseline, byte for byte", () => {
       const now = await captureAll(`m_${setting ?? "unset"}`);
       const hashes = Object.fromEntries(now.map(({ key, req }) => [key, sha(norm(req))]));
       expect(Object.keys(hashes).length).toBe(122);
-      expect(hashes).toEqual(BASELINE);
+      // A deliberate baseline change (T5: hand-off routing and the readability contract) is written only on request.
+      if (process.env.WRITE_BASELINE === "1" && !setting) fs.writeFileSync(path.resolve(import.meta.dirname, "../../docs/agents-audit/7d15/baseline/agent-requests.json"), JSON.stringify(hashes, null, 1));
+      else expect(hashes).toEqual(BASELINE);
       if (setting === "shadow") {
         const rows = db().prepare("SELECT agent_key, mode, rule_ids FROM guidance_log WHERE workspace_id LIKE 'm_shadow_%' AND via = 'turn'").all() as { agent_key: string; mode: string; rule_ids: string }[];
         expect(rows.length).toBeGreaterThan(50);
@@ -248,7 +252,8 @@ const addedIds = (req: Req, loc: "he" | "it") => {
   return pb().rules.filter((r) => tail.includes(r.text[loc])).map((r) => r.id);
 };
 
-const DIRECT = ["answer", "voice", "care", "status", "listen", "freedom", "close"];
+// 7D.17 N6: a plain conversation (verified or not) gets the neutral line only (7D.16: the stage menu, 7 rules here).
+const DIRECT = ["answer", "voice"];
 describe("customer channels: the state decides, complaint and money beat everything, never anything promotional", () => {
   for (const market of ["he", "it"] as const) {
     const ws = `cust_${market}`;
@@ -257,10 +262,10 @@ describe("customer channels: the state decides, complaint and money beat everyth
     const book = (id: string, status: string, conv: string | null, ph = phone, at = future + Math.floor(Math.random() * 5000) * 36e5) =>
       db().prepare("INSERT INTO bookings (id, workspace_id, service, customer_name, phone, starts_at, ends_at, status, conversation_id, created_at) VALUES (?,?,?,?,?,?,?,?,?,?)").run(id, ws, "cut", "Dana Demo", ph, at, at + 36e5, status, conv, Date.now());
     const states: [string, Parameters<typeof frontDeskTurn>[2], string[]][] = [
-      // 7D.16 M2: a plain conversation gets the stage guide. These businesses have no catalog: nothing to recommend
-      // or quote, so 'unsure' (listen, freedom) instead of 'comparing', and no price line.
+      // 7D.17 N6 (behaviour change on purpose): a plain conversation gets ONE line, the neutral answer + voice; the
+      // 7D.16 menu (care, status, listen, freedom, close beside it) is no longer sent.
       ["a new conversation (a direct question)", {}, DIRECT],
-      ["the contact opted out of marketing: service still answered, nothing commercial (no sales-like line)", { contact: market === "he" ? "+972500000043" : "+393331234568", setup: () => db().prepare("INSERT INTO marketing_optouts (workspace_id, contact, at) VALUES (?,?,?)").run(ws, market === "he" ? "+972500000043" : "+393331234568", Date.now()) }, ["answer", "voice", "care", "status", "close"]],
+      ["the contact opted out of marketing: service still answered, nothing commercial (no sales-like line)", { contact: market === "he" ? "+972500000043" : "+393331234568", setup: () => db().prepare("INSERT INTO marketing_optouts (workspace_id, contact, at) VALUES (?,?,?)").run(ws, market === "he" ? "+972500000043" : "+393331234568", Date.now()) }, ["answer", "voice"]],
       ["the conversation was handed to a person (complaint / asked for a human)", { setup: (c) => db().prepare("UPDATE conversations SET handoff_at = ? WHERE id = ?").run(Date.now(), c) }, ["care", "status"]],
       ["the same contact has another conversation waiting for a person", { contact: market === "he" ? "+972500000044" : "+393331234569", setup: (_c, ag) => db().prepare("INSERT INTO conversations (id, workspace_id, agent_id, channel, external_id, contact, mode, created_at, updated_at) VALUES (?,?,?,?,?,?,?,?,?)").run(`other_${market}`, ws, ag, "whatsapp", `whatsapp:${market === "he" ? "+972500000044" : "+393331234569"}`, market === "he" ? "+972500000044" : "+393331234569", "human", Date.now(), Date.now()) }, ["care", "status"]],
       ["a booking of this contact was cancelled", { contact: market === "he" ? "+972500000045" : "+393331234570", setup: () => book(`cx_${market}`, "cancelled", null, market === "he" ? "+972500000045" : "+393331234570") }, ["status", "terms"]],

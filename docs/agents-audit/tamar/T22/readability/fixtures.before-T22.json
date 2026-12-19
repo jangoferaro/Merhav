@@ -1,0 +1,5904 @@
+{
+ "generated": "scripts/tamar/t14-readability.mts (local, no model, no network)",
+ "engine": "Chromium via playwright-core (server/modules/studio/render.ts inspectPage); gate: server/modules/design/techCheck.ts + readability.ts",
+ "fixtures": [
+  {
+   "name": "he-transforms",
+   "market": "he",
+   "format": "portrait 1080x1350",
+   "path": "compose_layers",
+   "covers": [
+    "effective size: group scale",
+    "effective size: layer scale",
+    "price inside a scaled group"
+   ],
+   "thresholds": {
+    "min": 28,
+    "target": 32,
+    "feedCssWidth": 390
+   },
+   "measuredBefore": [
+    {
+     "text": "בוקר של שבת",
+     "font": 110,
+     "eff": 110,
+     "xh": 0.59,
+     "wght": 800,
+     "contrast": 16.09,
+     "box": [
+      335,
+      80,
+      1000,
+      241
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "קרואסון חמאה וקפה הפוך",
+     "font": 44,
+     "eff": 26.4,
+     "xh": 0.58,
+     "wght": 500,
+     "contrast": 16.09,
+     "box": [
+      716,
+      415,
+      1000,
+      454
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "רק ב-",
+     "font": 44,
+     "eff": 26.4,
+     "xh": 0.59,
+     "wght": 700,
+     "contrast": 16.09,
+     "box": [
+      939,
+      481,
+      1000,
+      520
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "29",
+     "font": 44,
+     "eff": 26.4,
+     "xh": 0.53,
+     "wght": 700,
+     "contrast": 16.09,
+     "box": [
+      908,
+      481,
+      939,
+      520
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "₪",
+     "font": 44,
+     "eff": 26.4,
+     "xh": 0.53,
+     "wght": 700,
+     "contrast": 16.09,
+     "box": [
+      877,
+      481,
+      908,
+      520
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "כל יום משש בבוקר",
+     "font": 40,
+     "eff": 32,
+     "xh": 0.58,
+     "wght": 500,
+     "contrast": 16.09,
+     "box": [
+      750,
+      894,
+      1000,
+      941
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "קפה דוגמה",
+     "font": 40,
+     "eff": 40,
+     "xh": 0.59,
+     "wght": 700,
+     "contrast": 16.09,
+     "box": [
+      809,
+      1172,
+      1000,
+      1231
+     ],
+     "role": "",
+     "lines": 1
+    }
+   ],
+   "gateBefore": {
+    "verdict": "draft",
+    "findings": [
+     "block legibility: \"קרואסון חמאה וקפה הפוך\" at 26.4px (font 44px, drawn at 26.4px after scaling/fitting) is under the 28px minimum for meaningful text (about 9.5 CSS px in a phone feed; target 32px)",
+     "block legibility: \"רק ב- 29 ₪\" at 26.4px (font 44px, drawn at 26.4px after scaling/fitting) is under the 28px minimum for meaningful text (about 9.5 CSS px in a phone feed; target 32px)"
+    ]
+   },
+   "autofix": "msg: type raised so it reads at 32px, the target (was 26px); price: type raised so it reads at 32px, the target (was 26px)",
+   "measuredAfter": [
+    {
+     "text": "בוקר של שבת",
+     "font": 110,
+     "eff": 110,
+     "xh": 0.59,
+     "wght": 800,
+     "contrast": 16.09,
+     "box": [
+      335,
+      80,
+      1000,
+      241
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "קרואסון חמאה וקפה הפוך",
+     "font": 54,
+     "eff": 32.4,
+     "xh": 0.58,
+     "wght": 500,
+     "contrast": 16.09,
+     "box": [
+      651,
+      413,
+      1000,
+      461
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "רק ב-",
+     "font": 54,
+     "eff": 32.4,
+     "xh": 0.59,
+     "wght": 700,
+     "contrast": 16.09,
+     "box": [
+      925,
+      479,
+      1000,
+      527
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "29",
+     "font": 54,
+     "eff": 32.4,
+     "xh": 0.53,
+     "wght": 700,
+     "contrast": 16.09,
+     "box": [
+      887,
+      479,
+      925,
+      527
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "₪",
+     "font": 54,
+     "eff": 32.4,
+     "xh": 0.53,
+     "wght": 700,
+     "contrast": 16.09,
+     "box": [
+      849,
+      479,
+      887,
+      527
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "כל יום משש בבוקר",
+     "font": 40,
+     "eff": 32,
+     "xh": 0.58,
+     "wght": 500,
+     "contrast": 16.09,
+     "box": [
+      750,
+      894,
+      1000,
+      941
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "קפה דוגמה",
+     "font": 40,
+     "eff": 40,
+     "xh": 0.59,
+     "wght": 700,
+     "contrast": 16.09,
+     "box": [
+      809,
+      1172,
+      1000,
+      1231
+     ],
+     "role": "",
+     "lines": 1
+    }
+   ],
+   "gateAfter": {
+    "verdict": "ready-eligible",
+    "findings": [],
+    "readabilityBlocks": []
+   },
+   "designerSees": "Rendered portrait in 238 ms (piece pr_4c061abc-9833-473e-b65f-2d4985a774a8, picture 694a9d57-fbf9-4c6e-8ac6-7b2774f59dac, layered asset 54241379f0d620597f50406f). Type as set: h 110px 1 line(s); msg 54px 1 line(s); price 54px 1 line(s); note 40px 1 line(s); brand 40px 1 line(s).\nFixed in code before measuring (1 local pass; clean) (not a design round; your next patch applies to this fixed document): msg: type raised so it reads at 32px, the target (was 26px); price: type raised so it reads at 32px, the target (was 26px).\nTechnical findings:\nnone\nDraft waiting for the owner's approval; nothing was sent. Then run critique_design on picture 694a9d57-fbf9-4c6e-8ac6-7b2774f59dac; for a fix send only the changes with revise_layers.\nThis is your render: look at it yourself before asking the critic.[her render, attached as an image]",
+   "ownerMessage": "המודעה עדיין לא מוכנה: זו טיוטה.\nהיא עוד לא עברה ביקורת מקצועית.\nלא נשלח כלום. אפשר לאשר, לדחות או לבקש תיקון.",
+   "pieceId": "pr_4c061abc-9833-473e-b65f-2d4985a774a8",
+   "images": {
+    "before": "img/he-transforms.before.png",
+    "beforePhone": "img/he-transforms.before.phone.png",
+    "after": "img/he-transforms.png",
+    "afterPhone": "img/he-transforms.phone.png"
+   }
+  },
+  {
+   "name": "it-transforms",
+   "market": "it",
+   "format": "portrait 1080x1350",
+   "path": "compose_layers",
+   "covers": [
+    "effective size: group scale",
+    "effective size: layer scale",
+    "price inside a scaled group"
+   ],
+   "thresholds": {
+    "min": 28,
+    "target": 32,
+    "feedCssWidth": 390
+   },
+   "measuredBefore": [
+    {
+     "text": "Colazione al bar",
+     "font": 104,
+     "eff": 104,
+     "xh": 0.52,
+     "wght": 800,
+     "contrast": 16.09,
+     "box": [
+      80,
+      94,
+      863,
+      220
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "Cornetto e cappuccino",
+     "font": 44,
+     "eff": 26.4,
+     "xh": 0.52,
+     "wght": 500,
+     "contrast": 16.09,
+     "box": [
+      80,
+      418,
+      347,
+      451
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "a soli",
+     "font": 44,
+     "eff": 26.4,
+     "xh": 0.52,
+     "wght": 700,
+     "contrast": 16.09,
+     "box": [
+      80,
+      484,
+      148,
+      517
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "2,80 €",
+     "font": 44,
+     "eff": 26.4,
+     "xh": 0.52,
+     "wght": 700,
+     "contrast": 16.09,
+     "box": [
+      148,
+      484,
+      226,
+      517
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "Tutti i giorni dalle",
+     "font": 40,
+     "eff": 32,
+     "xh": 0.52,
+     "wght": 500,
+     "contrast": 16.09,
+     "box": [
+      80,
+      898,
+      325,
+      937
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "7",
+     "font": 40,
+     "eff": 32,
+     "xh": 0.52,
+     "wght": 500,
+     "contrast": 16.09,
+     "box": [
+      325,
+      898,
+      342,
+      937
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "Caffè Esempio",
+     "font": 40,
+     "eff": 40,
+     "xh": 0.52,
+     "wght": 700,
+     "contrast": 16.09,
+     "box": [
+      80,
+      1177,
+      349,
+      1226
+     ],
+     "role": "",
+     "lines": 1
+    }
+   ],
+   "gateBefore": {
+    "verdict": "draft",
+    "findings": [
+     "block legibility: \"Cornetto e cappuccino\" at 26.4px (font 44px, drawn at 26.4px after scaling/fitting) is under the 28px minimum for meaningful text (about 9.5 CSS px in a phone feed; target 32px)",
+     "block legibility: \"a soli 2,80 €\" at 26.4px (font 44px, drawn at 26.4px after scaling/fitting) is under the 28px minimum for meaningful text (about 9.5 CSS px in a phone feed; target 32px)"
+    ]
+   },
+   "autofix": "msg: type raised so it reads at 32px, the target (was 26px); price: type raised so it reads at 32px, the target (was 26px)",
+   "measuredAfter": [
+    {
+     "text": "Colazione al bar",
+     "font": 104,
+     "eff": 104,
+     "xh": 0.52,
+     "wght": 800,
+     "contrast": 16.09,
+     "box": [
+      80,
+      94,
+      863,
+      220
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "Cornetto e cappuccino",
+     "font": 54,
+     "eff": 32.4,
+     "xh": 0.52,
+     "wght": 500,
+     "contrast": 16.09,
+     "box": [
+      80,
+      418,
+      408,
+      457
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "a soli",
+     "font": 54,
+     "eff": 32.4,
+     "xh": 0.52,
+     "wght": 700,
+     "contrast": 16.09,
+     "box": [
+      80,
+      484,
+      163,
+      523
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "2,80 €",
+     "font": 54,
+     "eff": 32.4,
+     "xh": 0.52,
+     "wght": 700,
+     "contrast": 16.09,
+     "box": [
+      163,
+      484,
+      260,
+      523
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "Tutti i giorni dalle",
+     "font": 40,
+     "eff": 32,
+     "xh": 0.52,
+     "wght": 500,
+     "contrast": 16.09,
+     "box": [
+      80,
+      898,
+      325,
+      937
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "7",
+     "font": 40,
+     "eff": 32,
+     "xh": 0.52,
+     "wght": 500,
+     "contrast": 16.09,
+     "box": [
+      325,
+      898,
+      342,
+      937
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "Caffè Esempio",
+     "font": 40,
+     "eff": 40,
+     "xh": 0.52,
+     "wght": 700,
+     "contrast": 16.09,
+     "box": [
+      80,
+      1177,
+      349,
+      1226
+     ],
+     "role": "",
+     "lines": 1
+    }
+   ],
+   "gateAfter": {
+    "verdict": "ready-eligible",
+    "findings": [],
+    "readabilityBlocks": []
+   },
+   "designerSees": "Rendered portrait in 388 ms (piece pr_176dd32c-ac37-41d8-b4e6-04f0971023e3, picture 7345c620-bd25-49ad-9a79-4bfdae716a17, layered asset 81d14ab0a4a5d046952cd066). Type as set: h 104px 1 line(s); msg 54px 1 line(s); price 54px 1 line(s); note 40px 1 line(s); brand 40px 1 line(s).\nFixed in code before measuring (1 local pass; clean) (not a design round; your next patch applies to this fixed document): msg: type raised so it reads at 32px, the target (was 26px); price: type raised so it reads at 32px, the target (was 26px).\nTechnical findings:\nnone\nDraft waiting for the owner's approval; nothing was sent. Then run critique_design on picture 7345c620-bd25-49ad-9a79-4bfdae716a17; for a fix send only the changes with revise_layers.\nThis is your render: look at it yourself before asking the critic.[her render, attached as an image]",
+   "ownerMessage": "L’annuncio è ancora in bozza.\nManca ancora la revisione professionale dell’annuncio.\nNon è stato inviato nulla. Puoi approvare, rifiutare o chiedere una correzione.",
+   "pieceId": "pr_176dd32c-ac37-41d8-b4e6-04f0971023e3",
+   "images": {
+    "before": "img/it-transforms.before.png",
+    "beforePhone": "img/it-transforms.before.phone.png",
+    "after": "img/it-transforms.png",
+    "afterPhone": "img/it-transforms.phone.png"
+   }
+  },
+  {
+   "name": "he-fit-autoshrink",
+   "market": "he",
+   "format": "post 1080x1080",
+   "path": "compose_layers",
+   "covers": [
+    "effective size: fit/auto-shrink (fit: box)",
+    "terms role"
+   ],
+   "thresholds": {
+    "min": 28,
+    "target": 32,
+    "feedCssWidth": 390
+   },
+   "measuredBefore": [
+    {
+     "text": "סדנת לאטה ארט",
+     "font": 110,
+     "eff": 110,
+     "xh": 0.59,
+     "wght": 800,
+     "contrast": 16.09,
+     "box": [
+      218,
+      80,
+      1000,
+      241
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "ההרשמה מראש, מספר המקומות מוגבל, בכפוף לתקנון",
+     "font": 19,
+     "eff": 18.97,
+     "xh": 0.58,
+     "wght": 500,
+     "contrast": 16.09,
+     "box": [
+      80,
+      816,
+      500,
+      844
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "הרשמה בקישור שבביו",
+     "font": 44,
+     "eff": 44,
+     "xh": 0.59,
+     "wght": 700,
+     "contrast": 16.09,
+     "box": [
+      579,
+      911,
+      1000,
+      976
+     ],
+     "role": "",
+     "lines": 1
+    }
+   ],
+   "gateBefore": {
+    "verdict": "draft",
+    "findings": [
+     "block legibility: \"ההרשמה מראש, מספר המקומות מוגבל,\" at 19px is under the 28px minimum for meaningful text (about 6.9 CSS px in a phone feed; target 32px)"
+    ]
+   },
+   "autofix": "nothing",
+   "measuredAfter": [
+    {
+     "text": "סדנת לאטה ארט",
+     "font": 110,
+     "eff": 110,
+     "xh": 0.59,
+     "wght": 800,
+     "contrast": 16.09,
+     "box": [
+      218,
+      80,
+      1000,
+      241
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "ההרשמה מראש, מספר המקומות מוגבל, בכפוף לתקנון",
+     "font": 19,
+     "eff": 18.97,
+     "xh": 0.58,
+     "wght": 500,
+     "contrast": 16.09,
+     "box": [
+      80,
+      816,
+      500,
+      844
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "הרשמה בקישור שבביו",
+     "font": 44,
+     "eff": 44,
+     "xh": 0.59,
+     "wght": 700,
+     "contrast": 16.09,
+     "box": [
+      579,
+      911,
+      1000,
+      976
+     ],
+     "role": "",
+     "lines": 1
+    }
+   ],
+   "gateAfter": {
+    "verdict": "draft",
+    "findings": [
+     "block legibility: \"ההרשמה מראש, מספר המקומות מוגבל,\" at 19px is under the 28px minimum for meaningful text (about 6.9 CSS px in a phone feed; target 32px)"
+    ],
+    "readabilityBlocks": [
+     "ההרשמה מראש, מספר המקומות מוגבל,"
+    ]
+   },
+   "designerSees": "Rendered post in 230 ms (piece pr_076436c3-dba6-411a-9026-1f9dbcf1a9fe, picture 100b3141-f02c-4389-931f-a171241bef4e, layered asset df63d9812425bcf658d24d11). Type as set: h 110px 1 line(s); terms 19px 1 line(s); cta 44px 1 line(s).\nTechnical findings:\n- [block] legibility: \"ההרשמה מראש, מספר המקומות מוגבל,\" at 19px is under the 28px minimum for meaningful text (about 6.9 CSS px in a phone feed; target 32px)\nBlocking problems the code could not fix: fix them and render again with the same subject (a technical fix round, not a design round). Then run critique_design on picture 100b3141-f02c-4389-931f-a171241bef4e; for a fix send only the changes with revise_layers.\nThis is your render: look at it yourself before asking the critic.[her render, attached as an image]",
+   "ownerMessage": "המודעה עדיין לא מוכנה: זו טיוטה.\nבטלפון קשה לקרוא את \"ההרשמה מראש, מספר המקומות מוגבל,\". אפשר לראות את המודעה, אבל היא נשארת טיוטה.\nהיא עוד לא עברה ביקורת מקצועית.\nלא נשלח כלום. אפשר לאשר, לדחות או לבקש תיקון.",
+   "pieceId": "pr_076436c3-dba6-411a-9026-1f9dbcf1a9fe",
+   "images": {
+    "before": "img/he-fit-autoshrink.before.png",
+    "beforePhone": "img/he-fit-autoshrink.before.phone.png",
+    "after": "img/he-fit-autoshrink.png",
+    "afterPhone": "img/he-fit-autoshrink.phone.png"
+   }
+  },
+  {
+   "name": "it-fit-autoshrink",
+   "market": "it",
+   "format": "post 1080x1080",
+   "path": "compose_layers",
+   "covers": [
+    "effective size: fit/auto-shrink (fit: box)",
+    "cta role"
+   ],
+   "thresholds": {
+    "min": 28,
+    "target": 32,
+    "feedCssWidth": 390
+   },
+   "measuredBefore": [
+    {
+     "text": "Corso di latte art",
+     "font": 100,
+     "eff": 100,
+     "xh": 0.52,
+     "wght": 800,
+     "contrast": 16.09,
+     "box": [
+      80,
+      94,
+      863,
+      215
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "Prenota al numero",
+     "font": 18.5,
+     "eff": 18.45,
+     "xh": 0.52,
+     "wght": 500,
+     "contrast": 16.09,
+     "box": [
+      80,
+      819,
+      243,
+      841
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "055",
+     "font": 18.5,
+     "eff": 18.45,
+     "xh": 0.52,
+     "wght": 500,
+     "contrast": 16.09,
+     "box": [
+      243,
+      819,
+      277,
+      841
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "123",
+     "font": 18.5,
+     "eff": 18.45,
+     "xh": 0.52,
+     "wght": 500,
+     "contrast": 16.09,
+     "box": [
+      281,
+      819,
+      312,
+      841
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "4567",
+     "font": 18.5,
+     "eff": 18.45,
+     "xh": 0.52,
+     "wght": 500,
+     "contrast": 16.09,
+     "box": [
+      316,
+      819,
+      361,
+      841
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "entro venerdì",
+     "font": 18.5,
+     "eff": 18.45,
+     "xh": 0.52,
+     "wght": 500,
+     "contrast": 16.09,
+     "box": [
+      361,
+      819,
+      480,
+      841
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "Posti limitati, iscrizione obbligatoria",
+     "font": 40,
+     "eff": 40,
+     "xh": 0.52,
+     "wght": 500,
+     "contrast": 16.09,
+     "box": [
+      80,
+      917,
+      699,
+      966
+     ],
+     "role": "",
+     "lines": 1
+    }
+   ],
+   "gateBefore": {
+    "verdict": "draft",
+    "findings": [
+     "block legibility: \"Prenota al numero 055 123 4567 e\" at 18.5px is under the 28px minimum for meaningful text (about 6.7 CSS px in a phone feed; target 32px)"
+    ]
+   },
+   "autofix": "nothing",
+   "measuredAfter": [
+    {
+     "text": "Corso di latte art",
+     "font": 100,
+     "eff": 100,
+     "xh": 0.52,
+     "wght": 800,
+     "contrast": 16.09,
+     "box": [
+      80,
+      94,
+      863,
+      215
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "Prenota al numero",
+     "font": 18.5,
+     "eff": 18.45,
+     "xh": 0.52,
+     "wght": 500,
+     "contrast": 16.09,
+     "box": [
+      80,
+      819,
+      243,
+      841
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "055",
+     "font": 18.5,
+     "eff": 18.45,
+     "xh": 0.52,
+     "wght": 500,
+     "contrast": 16.09,
+     "box": [
+      243,
+      819,
+      277,
+      841
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "123",
+     "font": 18.5,
+     "eff": 18.45,
+     "xh": 0.52,
+     "wght": 500,
+     "contrast": 16.09,
+     "box": [
+      281,
+      819,
+      312,
+      841
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "4567",
+     "font": 18.5,
+     "eff": 18.45,
+     "xh": 0.52,
+     "wght": 500,
+     "contrast": 16.09,
+     "box": [
+      316,
+      819,
+      361,
+      841
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "entro venerdì",
+     "font": 18.5,
+     "eff": 18.45,
+     "xh": 0.52,
+     "wght": 500,
+     "contrast": 16.09,
+     "box": [
+      361,
+      819,
+      480,
+      841
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "Posti limitati, iscrizione obbligatoria",
+     "font": 40,
+     "eff": 40,
+     "xh": 0.52,
+     "wght": 500,
+     "contrast": 16.09,
+     "box": [
+      80,
+      917,
+      699,
+      966
+     ],
+     "role": "",
+     "lines": 1
+    }
+   ],
+   "gateAfter": {
+    "verdict": "draft",
+    "findings": [
+     "block legibility: \"Prenota al numero 055 123 4567 e\" at 18.5px is under the 28px minimum for meaningful text (about 6.7 CSS px in a phone feed; target 32px)"
+    ],
+    "readabilityBlocks": [
+     "Prenota al numero 055 123 4567 e"
+    ]
+   },
+   "designerSees": "Rendered post in 495 ms (piece pr_8711b308-eb4e-4404-a905-46f879b31e2d, picture a8edfc92-b107-4513-a4a4-4befde6af786, layered asset 948f521965fb338822fa1943). Type as set: h 100px 1 line(s); cta 18px 1 line(s); msg 40px 1 line(s).\nTechnical findings:\n- [block] legibility: \"Prenota al numero 055 123 4567 e\" at 18.5px is under the 28px minimum for meaningful text (about 6.7 CSS px in a phone feed; target 32px)\nBlocking problems the code could not fix: fix them and render again with the same subject (a technical fix round, not a design round). Then run critique_design on picture a8edfc92-b107-4513-a4a4-4befde6af786; for a fix send only the changes with revise_layers.\nThis is your render: look at it yourself before asking the critic.[her render, attached as an image]",
+   "ownerMessage": "L’annuncio è ancora in bozza.\nSul telefono si fa fatica a leggere «Prenota al numero 055 123 4567 e». Puoi vedere l’annuncio, ma resta in bozza.\nManca ancora la revisione professionale dell’annuncio.\nNon è stato inviato nulla. Puoi approvare, rifiutare o chiedere una correzione.",
+   "pieceId": "pr_8711b308-eb4e-4404-a905-46f879b31e2d",
+   "images": {
+    "before": "img/it-fit-autoshrink.before.png",
+    "beforePhone": "img/it-fit-autoshrink.before.phone.png",
+    "after": "img/it-fit-autoshrink.png",
+    "afterPhone": "img/it-fit-autoshrink.phone.png"
+   }
+  },
+  {
+   "name": "he-export-540",
+   "market": "he",
+   "format": "portrait 1080x1350",
+   "path": "direct",
+   "covers": [
+    "export resize: a 540x675 canvas delivered as 1080x1350 (k = 0.5)"
+   ],
+   "thresholds": {
+    "min": 28,
+    "target": 32,
+    "feedCssWidth": 390
+   },
+   "canvas": {
+    "w": 540,
+    "h": 675
+   },
+   "measuredBefore": [
+    {
+     "text": "בוקר טוב",
+     "font": 55,
+     "eff": 55,
+     "xh": 0.59,
+     "wght": 800,
+     "contrast": 16.09,
+     "box": [
+      291,
+      39,
+      500,
+      120
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "קפה ומאפה ב-",
+     "font": 13,
+     "eff": 13,
+     "xh": 0.58,
+     "wght": 500,
+     "contrast": 16.09,
+     "box": [
+      422,
+      297,
+      500,
+      316
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "19",
+     "font": 13,
+     "eff": 13,
+     "xh": 0.53,
+     "wght": 500,
+     "contrast": 16.09,
+     "box": [
+      407,
+      297,
+      422,
+      316
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "₪",
+     "font": 13,
+     "eff": 13,
+     "xh": 0.53,
+     "wght": 500,
+     "contrast": 16.09,
+     "box": [
+      392,
+      297,
+      407,
+      316
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "פתוח כל יום משש",
+     "font": 16,
+     "eff": 16,
+     "xh": 0.58,
+     "wght": 500,
+     "contrast": 16.09,
+     "box": [
+      380,
+      396,
+      500,
+      420
+     ],
+     "role": "",
+     "lines": 1
+    }
+   ],
+   "gateBefore": {
+    "verdict": "draft",
+    "findings": [
+     "block legibility: \"קפה ומאפה ב- 19 ₪\" at 26px [13px on this 540px-wide canvas, measured at the 1080px delivery width] is under the 28px minimum for meaningful text (about 9.4 CSS px in a phone feed; target 32px)"
+    ]
+   },
+   "autofix": "not applied (direct gate measurement; compose_layers always draws at the format size, so this canvas never reaches the code autofix)",
+   "gateAfter": null,
+   "ownerMessage": "בטלפון קשה לקרוא את \"קפה ומאפה ב- 19 ₪\". אפשר לראות את המודעה, אבל היא נשארת טיוטה.",
+   "ownerMessageNote": "the owner line ownerMessage.ts writes for these findings (readabilityLine)",
+   "images": {
+    "before": "img/he-export-540.png",
+    "beforePhone": "img/he-export-540.phone.png",
+    "after": null,
+    "afterPhone": null
+   }
+  },
+  {
+   "name": "it-export-2160",
+   "market": "it",
+   "format": "portrait 1080x1350",
+   "path": "direct",
+   "covers": [
+    "export resize: a 2160x2700 master delivered as 1080x1350 (k = 2)"
+   ],
+   "thresholds": {
+    "min": 28,
+    "target": 32,
+    "feedCssWidth": 390
+   },
+   "canvas": {
+    "w": 2160,
+    "h": 2700
+   },
+   "measuredBefore": [
+    {
+     "text": "Buongiorno",
+     "font": 210,
+     "eff": 210,
+     "xh": 0.52,
+     "wght": 800,
+     "contrast": 16.09,
+     "box": [
+      160,
+      188,
+      1317,
+      442
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "Cornetto e caffè a",
+     "font": 48,
+     "eff": 48,
+     "xh": 0.52,
+     "wght": 500,
+     "contrast": 16.09,
+     "box": [
+      160,
+      896,
+      551,
+      955
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "2,50 €",
+     "font": 48,
+     "eff": 48,
+     "xh": 0.52,
+     "wght": 500,
+     "contrast": 16.09,
+     "box": [
+      551,
+      896,
+      690,
+      955
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "Aperti tutti i giorni dalle",
+     "font": 64,
+     "eff": 64,
+     "xh": 0.52,
+     "wght": 500,
+     "contrast": 16.09,
+     "box": [
+      160,
+      1196,
+      826,
+      1273
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "7",
+     "font": 64,
+     "eff": 64,
+     "xh": 0.52,
+     "wght": 500,
+     "contrast": 16.09,
+     "box": [
+      826,
+      1196,
+      860,
+      1273
+     ],
+     "role": "",
+     "lines": 1
+    }
+   ],
+   "gateBefore": {
+    "verdict": "draft",
+    "findings": [
+     "block legibility: \"Cornetto e caffè a 2,50 €\" at 24px [48px on this 2160px-wide canvas, measured at the 1080px delivery width] is under the 28px minimum for meaningful text (about 8.7 CSS px in a phone feed; target 32px)"
+    ]
+   },
+   "autofix": "not applied (direct gate measurement; compose_layers always draws at the format size, so this canvas never reaches the code autofix)",
+   "gateAfter": null,
+   "ownerMessage": "Sul telefono si fa fatica a leggere «Cornetto e caffè a 2,50 €». Puoi vedere l’annuncio, ma resta in bozza.",
+   "ownerMessageNote": "the owner line ownerMessage.ts writes for these findings (readabilityLine)",
+   "images": {
+    "before": "img/it-export-2160.png",
+    "beforePhone": "img/it-export-2160.phone.png",
+    "after": null,
+    "afterPhone": null
+   }
+  },
+  {
+   "name": "he-overlap-text",
+   "market": "he",
+   "format": "portrait 1080x1350",
+   "path": "compose_layers",
+   "covers": [
+    "overlap: text over text"
+   ],
+   "thresholds": {
+    "min": 28,
+    "target": 32,
+    "feedCssWidth": 390
+   },
+   "measuredBefore": [
+    {
+     "text": "קפה קר בקיץ",
+     "font": 120,
+     "eff": 120,
+     "xh": 0.59,
+     "wght": 800,
+     "contrast": 16.09,
+     "box": [
+      308,
+      277,
+      1000,
+      454
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "רק",
+     "font": 64,
+     "eff": 64,
+     "xh": 0.59,
+     "wght": 700,
+     "contrast": 7.41,
+     "box": [
+      911,
+      328,
+      1000,
+      422
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "16",
+     "font": 64,
+     "eff": 64,
+     "xh": 0.53,
+     "wght": 700,
+     "contrast": 7.41,
+     "box": [
+      837,
+      328,
+      911,
+      422
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "₪",
+     "font": 64,
+     "eff": 64,
+     "xh": 0.53,
+     "wght": 700,
+     "contrast": 7.41,
+     "box": [
+      762,
+      328,
+      837,
+      422
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "קפה דוגמה",
+     "font": 40,
+     "eff": 40,
+     "xh": 0.59,
+     "wght": 700,
+     "contrast": 16.09,
+     "box": [
+      809,
+      1172,
+      1000,
+      1231
+     ],
+     "role": "",
+     "lines": 1
+    }
+   ],
+   "gateBefore": {
+    "verdict": "draft",
+    "findings": [
+     "block overlap: \"קפה קר בקיץ\" and \"רק\" overlap",
+     "block overlap: \"קפה קר בקיץ\" and \"16\" overlap",
+     "block overlap: \"קפה קר בקיץ\" and \"₪\" overlap"
+    ]
+   },
+   "autofix": "price: moved 111px down off \"h\"",
+   "measuredAfter": [
+    {
+     "text": "קפה קר בקיץ",
+     "font": 120,
+     "eff": 120,
+     "xh": 0.59,
+     "wght": 800,
+     "contrast": 16.09,
+     "box": [
+      308,
+      277,
+      1000,
+      454
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "רק",
+     "font": 64,
+     "eff": 64,
+     "xh": 0.59,
+     "wght": 700,
+     "contrast": 7.41,
+     "box": [
+      911,
+      439,
+      1000,
+      533
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "16",
+     "font": 64,
+     "eff": 64,
+     "xh": 0.53,
+     "wght": 700,
+     "contrast": 7.41,
+     "box": [
+      837,
+      439,
+      911,
+      533
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "₪",
+     "font": 64,
+     "eff": 64,
+     "xh": 0.53,
+     "wght": 700,
+     "contrast": 7.41,
+     "box": [
+      762,
+      439,
+      837,
+      533
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "קפה דוגמה",
+     "font": 40,
+     "eff": 40,
+     "xh": 0.59,
+     "wght": 700,
+     "contrast": 16.09,
+     "box": [
+      809,
+      1172,
+      1000,
+      1231
+     ],
+     "role": "",
+     "lines": 1
+    }
+   ],
+   "gateAfter": {
+    "verdict": "ready-eligible",
+    "findings": [],
+    "readabilityBlocks": []
+   },
+   "designerSees": "Rendered portrait in 304 ms (piece pr_61a6c6d3-f073-4cfc-88bd-2767155a0362, picture 3b24d5b5-06d7-4343-a043-a97c95f6ac12, layered asset 9684f88a1de3cd86cf5a4f83). Type as set: h 120px 1 line(s); price 64px 1 line(s) OVERFLOWS its box; brand 40px 1 line(s).\nFixed in code before measuring (1 local pass; clean) (not a design round; your next patch applies to this fixed document): price: moved 111px down off \"h\".\nTechnical findings:\nnone\nDraft waiting for the owner's approval; nothing was sent. Then run critique_design on picture 3b24d5b5-06d7-4343-a043-a97c95f6ac12; for a fix send only the changes with revise_layers.\nThis is your render: look at it yourself before asking the critic.[her render, attached as an image]",
+   "ownerMessage": "המודעה עדיין לא מוכנה: זו טיוטה.\nהיא עוד לא עברה ביקורת מקצועית.\nלא נשלח כלום. אפשר לאשר, לדחות או לבקש תיקון.",
+   "pieceId": "pr_61a6c6d3-f073-4cfc-88bd-2767155a0362",
+   "images": {
+    "before": "img/he-overlap-text.before.png",
+    "beforePhone": "img/he-overlap-text.before.phone.png",
+    "after": "img/he-overlap-text.png",
+    "afterPhone": "img/he-overlap-text.phone.png"
+   }
+  },
+  {
+   "name": "it-overlap-product",
+   "market": "it",
+   "format": "portrait 1080x1350",
+   "path": "compose_layers",
+   "covers": [
+    "overlap: text over the protected product"
+   ],
+   "thresholds": {
+    "min": 28,
+    "target": 32,
+    "feedCssWidth": 390
+   },
+   "measuredBefore": [
+    {
+     "text": "Il nostro olio",
+     "font": 100,
+     "eff": 100,
+     "xh": 0.52,
+     "wght": 800,
+     "contrast": 14.29,
+     "box": [
+      80,
+      74,
+      656,
+      195
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "Bottiglia",
+     "font": 56,
+     "eff": 56,
+     "xh": 0.52,
+     "wght": 700,
+     "contrast": 3,
+     "box": [
+      180,
+      696,
+      405,
+      764
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "0,75",
+     "font": 56,
+     "eff": 56,
+     "xh": 0.52,
+     "wght": 700,
+     "contrast": 14.88,
+     "box": [
+      405,
+      696,
+      516,
+      764
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "l a",
+     "font": 56,
+     "eff": 56,
+     "xh": 0.52,
+     "wght": 700,
+     "contrast": 14.88,
+     "box": [
+      516,
+      696,
+      597,
+      764
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "14,90 €",
+     "font": 56,
+     "eff": 56,
+     "xh": 0.52,
+     "wght": 700,
+     "contrast": 3,
+     "box": [
+      597,
+      696,
+      786,
+      764
+     ],
+     "role": "",
+     "lines": 1
+    }
+   ],
+   "gateBefore": {
+    "verdict": "ready-eligible",
+    "findings": []
+   },
+   "autofix": "nothing",
+   "measuredAfter": [
+    {
+     "text": "Il nostro olio",
+     "font": 100,
+     "eff": 100,
+     "xh": 0.52,
+     "wght": 800,
+     "contrast": 14.29,
+     "box": [
+      80,
+      74,
+      656,
+      195
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "Bottiglia",
+     "font": 56,
+     "eff": 56,
+     "xh": 0.52,
+     "wght": 700,
+     "contrast": 3,
+     "box": [
+      180,
+      696,
+      405,
+      764
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "0,75",
+     "font": 56,
+     "eff": 56,
+     "xh": 0.52,
+     "wght": 700,
+     "contrast": 14.88,
+     "box": [
+      405,
+      696,
+      516,
+      764
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "l a",
+     "font": 56,
+     "eff": 56,
+     "xh": 0.52,
+     "wght": 700,
+     "contrast": 14.88,
+     "box": [
+      516,
+      696,
+      597,
+      764
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "14,90 €",
+     "font": 56,
+     "eff": 56,
+     "xh": 0.52,
+     "wght": 700,
+     "contrast": 3,
+     "box": [
+      597,
+      696,
+      786,
+      764
+     ],
+     "role": "",
+     "lines": 1
+    }
+   ],
+   "gateAfter": {
+    "verdict": "ready-eligible",
+    "findings": [],
+    "readabilityBlocks": []
+   },
+   "designerSees": "Rendered portrait in 2047 ms (piece pr_d22a6aef-1e6a-4870-8314-31193f711207, picture 167f46c4-02de-4c9d-b50f-48f156781165, layered asset 6d3c989148ae28ac1bd9a7ce). Type as set: h 100px 1 line(s); price 56px 1 line(s).\nProduct check:\n- product: unchanged (0% of its pixels, edges 91%), checked directly before the layers over it · from the photograph: as photographed · cover: overlay (2.5% of the product, 4% of its centre; a small graphic layer over an edge of the product (allowed)). the product's pixels are as photographed\nTechnical findings:\nnone\nDraft waiting for the owner's approval; nothing was sent. Then run critique_design on picture 167f46c4-02de-4c9d-b50f-48f156781165; for a fix send only the changes with revise_layers.\nThis is your render: look at it yourself before asking the critic.[her render, attached as an image]",
+   "ownerMessage": "L’annuncio è ancora in bozza.\nManca ancora la revisione professionale dell’annuncio.\nNon è stato inviato nulla. Puoi approvare, rifiutare o chiedere una correzione.",
+   "pieceId": "pr_d22a6aef-1e6a-4870-8314-31193f711207",
+   "images": {
+    "before": "img/it-overlap-product.before.png",
+    "beforePhone": "img/it-overlap-product.before.phone.png",
+    "after": "img/it-overlap-product.png",
+    "afterPhone": "img/it-overlap-product.phone.png"
+   }
+  },
+  {
+   "name": "he-overlap-product-heavy",
+   "market": "he",
+   "format": "portrait 1080x1350",
+   "path": "compose_layers",
+   "covers": [
+    "overlap: heavy type over the protected product (cover check)"
+   ],
+   "thresholds": {
+    "min": 28,
+    "target": 32,
+    "feedCssWidth": 390
+   },
+   "measuredBefore": [
+    {
+     "text": "השמן שלנו",
+     "font": 100,
+     "eff": 100,
+     "xh": 0.59,
+     "wght": 800,
+     "contrast": 14.29,
+     "box": [
+      507,
+      61,
+      1000,
+      208
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "רק",
+     "font": 190,
+     "eff": 190,
+     "xh": 0.6,
+     "wght": 900,
+     "contrast": 1.13,
+     "box": [
+      670,
+      605,
+      940,
+      884
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "49",
+     "font": 190,
+     "eff": 190,
+     "xh": 0.53,
+     "wght": 900,
+     "contrast": 1.13,
+     "box": [
+      449,
+      605,
+      670,
+      884
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "₪",
+     "font": 190,
+     "eff": 190,
+     "xh": 0.53,
+     "wght": 900,
+     "contrast": 1.13,
+     "box": [
+      213,
+      605,
+      449,
+      884
+     ],
+     "role": "",
+     "lines": 1
+    }
+   ],
+   "gateBefore": {
+    "verdict": "draft",
+    "findings": [
+     "block contrast: \"רק 49 ₪\" contrast 1.13:1 against what is under it (needs 3:1; about 68.6 CSS px in a phone feed)"
+    ]
+   },
+   "autofix": "price: colour #C0392B→#141414 (contrast 1.13:1 → about 3.8:1, needs 3:1)",
+   "measuredAfter": [
+    {
+     "text": "השמן שלנו",
+     "font": 100,
+     "eff": 100,
+     "xh": 0.59,
+     "wght": 800,
+     "contrast": 14.29,
+     "box": [
+      507,
+      61,
+      1000,
+      208
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "רק",
+     "font": 190,
+     "eff": 190,
+     "xh": 0.6,
+     "wght": 900,
+     "contrast": 3,
+     "box": [
+      670,
+      605,
+      940,
+      884
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "49",
+     "font": 190,
+     "eff": 190,
+     "xh": 0.53,
+     "wght": 900,
+     "contrast": 3,
+     "box": [
+      449,
+      605,
+      670,
+      884
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "₪",
+     "font": 190,
+     "eff": 190,
+     "xh": 0.53,
+     "wght": 900,
+     "contrast": 3,
+     "box": [
+      213,
+      605,
+      449,
+      884
+     ],
+     "role": "",
+     "lines": 1
+    }
+   ],
+   "gateAfter": {
+    "verdict": "draft",
+    "findings": [
+     "block resolution: product: protected product covered without a declared reason: 8.2% of the product (20.4% of its centre) is covered by price and no cover was declared: declare it in intent.covers with why (a sticker on a blank label, a tag on the box) or move the layer off the product"
+    ],
+    "readabilityBlocks": []
+   },
+   "designerSees": "Rendered portrait in 1455 ms (piece pr_890b9885-9ed8-4555-bdfb-7ead2438829b, picture 12f58ff4-d839-4ad4-b1b3-caff81ded41a, layered asset dae7e5637118fa3af9a8c07b). Type as set: h 100px 1 line(s); price 190px 1 line(s).\nFixed in code before measuring (1 local pass; clean) (not a design round; your next patch applies to this fixed document): price: colour #C0392B→#141414 (contrast 1.13:1 → about 3.8:1, needs 3:1).\nProduct check:\n- product: unchanged (0% of its pixels, edges 91%), checked directly before the layers over it · from the photograph: as photographed · cover: undeclared (8.2% of the product, 20.4% of its centre; 8.2% of the product (20.4% of its centre) is covered by price and no cover was declared: declare it in intent.covers with why (a sticker on a blank label, a tag on the box) or move the layer off the product). the product's pixels are as photographed\nTechnical findings:\n- [block] resolution: product: protected product covered without a declared reason: 8.2% of the product (20.4% of its centre) is covered by price and no cover was declared: declare it in intent.covers with why (a sticker on a blank label, a tag on the box) or move the layer off the product\nBlocking problems the code could not fix: fix them and render again with the same subject (a technical fix round, not a design round). Then run critique_design on picture 12f58ff4-d839-4ad4-b1b3-caff81ded41a; for a fix send only the changes with revise_layers.\nThis is your render: look at it yourself before asking the critic.[her render, attached as an image]",
+   "ownerMessage": "המודעה עדיין לא מוכנה: זו טיוטה.\nיש בה בעיה טכנית שעוד לא תוקנה.\nהיא עוד לא עברה ביקורת מקצועית.\nלא נשלח כלום. אפשר לאשר, לדחות או לבקש תיקון.",
+   "pieceId": "pr_890b9885-9ed8-4555-bdfb-7ead2438829b",
+   "images": {
+    "before": "img/he-overlap-product-heavy.before.png",
+    "beforePhone": "img/he-overlap-product-heavy.before.phone.png",
+    "after": "img/he-overlap-product-heavy.png",
+    "afterPhone": "img/he-overlap-product-heavy.phone.png"
+   }
+  },
+  {
+   "name": "he-clip-canvas",
+   "market": "he",
+   "format": "portrait 1080x1350",
+   "path": "compose_layers",
+   "covers": [
+    "overlap: text clipped by the canvas"
+   ],
+   "thresholds": {
+    "min": 28,
+    "target": 32,
+    "feedCssWidth": 390
+   },
+   "measuredBefore": [
+    {
+     "text": "מבצע סוף שבוע",
+     "font": 110,
+     "eff": 110,
+     "xh": 0.59,
+     "wght": 800,
+     "contrast": 16.09,
+     "box": [
+      235,
+      80,
+      1000,
+      241
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "הזמינו עכשיו באתר",
+     "font": 64,
+     "eff": 64,
+     "xh": 0.59,
+     "wght": 700,
+     "contrast": 16.09,
+     "box": [
+      871,
+      688,
+      1400,
+      782
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "קפה דוגמה",
+     "font": 40,
+     "eff": 40,
+     "xh": 0.59,
+     "wght": 700,
+     "contrast": 16.09,
+     "box": [
+      809,
+      1172,
+      1000,
+      1231
+     ],
+     "role": "",
+     "lines": 1
+    }
+   ],
+   "gateBefore": {
+    "verdict": "draft",
+    "findings": [
+     "block overflow: \"הזמינו עכשיו באתר\" runs outside the canvas"
+    ]
+   },
+   "autofix": "cta: 64→53px to fit its box (floor 48px keeps the hierarchy); cta: moved inside the 60px margin (x 500→120)",
+   "measuredAfter": [
+    {
+     "text": "מבצע סוף שבוע",
+     "font": 110,
+     "eff": 110,
+     "xh": 0.59,
+     "wght": 800,
+     "contrast": 16.09,
+     "box": [
+      235,
+      80,
+      1000,
+      241
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "הזמינו עכשיו באתר",
+     "font": 53,
+     "eff": 53,
+     "xh": 0.59,
+     "wght": 700,
+     "contrast": 16.09,
+     "box": [
+      582,
+      690,
+      1020,
+      768
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "קפה דוגמה",
+     "font": 40,
+     "eff": 40,
+     "xh": 0.59,
+     "wght": 700,
+     "contrast": 16.09,
+     "box": [
+      809,
+      1172,
+      1000,
+      1231
+     ],
+     "role": "",
+     "lines": 1
+    }
+   ],
+   "gateAfter": {
+    "verdict": "ready-eligible",
+    "findings": [],
+    "readabilityBlocks": []
+   },
+   "designerSees": "Rendered portrait in 216 ms (piece pr_e01655e3-8c33-4da5-9b44-b67f849571fd, picture 41c95449-9db9-480f-a0ad-72aadaf789e0, layered asset ddab6b1d1fa555248e8ca565). Type as set: h 110px 1 line(s); cta 53px 1 line(s); brand 40px 1 line(s).\nFixed in code before measuring (1 local pass; clean) (not a design round; your next patch applies to this fixed document): cta: 64→53px to fit its box (floor 48px keeps the hierarchy); cta: moved inside the 60px margin (x 500→120).\nTechnical findings:\nnone\nDraft waiting for the owner's approval; nothing was sent. Then run critique_design on picture 41c95449-9db9-480f-a0ad-72aadaf789e0; for a fix send only the changes with revise_layers.\nThis is your render: look at it yourself before asking the critic.[her render, attached as an image]",
+   "ownerMessage": "המודעה עדיין לא מוכנה: זו טיוטה.\nהיא עוד לא עברה ביקורת מקצועית.\nלא נשלח כלום. אפשר לאשר, לדחות או לבקש תיקון.",
+   "pieceId": "pr_e01655e3-8c33-4da5-9b44-b67f849571fd",
+   "images": {
+    "before": "img/he-clip-canvas.before.png",
+    "beforePhone": "img/he-clip-canvas.before.phone.png",
+    "after": "img/he-clip-canvas.png",
+    "afterPhone": "img/he-clip-canvas.phone.png"
+   }
+  },
+  {
+   "name": "it-story-safe-area",
+   "market": "it",
+   "format": "story 1080x1920",
+   "path": "compose_layers",
+   "covers": [
+    "text under the story's interface (safe area)",
+    "1080x1920 story"
+   ],
+   "thresholds": {
+    "min": 28,
+    "target": 32,
+    "feedCssWidth": 390
+   },
+   "measuredBefore": [
+    {
+     "text": "Aperitivo a",
+     "font": 64,
+     "eff": 64,
+     "xh": 0.52,
+     "wght": 700,
+     "contrast": 16.09,
+     "box": [
+      80,
+      86,
+      414,
+      163
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "8 €",
+     "font": 64,
+     "eff": 64,
+     "xh": 0.52,
+     "wght": 700,
+     "contrast": 16.09,
+     "box": [
+      414,
+      86,
+      509,
+      163
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "Venerdì sera",
+     "font": 120,
+     "eff": 120,
+     "xh": 0.52,
+     "wght": 800,
+     "contrast": 16.09,
+     "box": [
+      80,
+      693,
+      790,
+      838
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "Prenota al bancone",
+     "font": 56,
+     "eff": 56,
+     "xh": 0.52,
+     "wght": 700,
+     "contrast": 16.09,
+     "box": [
+      80,
+      1696,
+      579,
+      1764
+     ],
+     "role": "",
+     "lines": 1
+    }
+   ],
+   "gateBefore": {
+    "verdict": "warning",
+    "findings": [
+     "warn safe_zone: \"Aperitivo a\" where the app's interface covers it",
+     "warn safe_zone: \"8 €\" where the app's interface covers it",
+     "warn safe_zone: \"Prenota al bancone\" where the app's interface covers it"
+    ]
+   },
+   "autofix": "nothing",
+   "measuredAfter": [
+    {
+     "text": "Aperitivo a",
+     "font": 64,
+     "eff": 64,
+     "xh": 0.52,
+     "wght": 700,
+     "contrast": 16.09,
+     "box": [
+      80,
+      86,
+      414,
+      163
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "8 €",
+     "font": 64,
+     "eff": 64,
+     "xh": 0.52,
+     "wght": 700,
+     "contrast": 16.09,
+     "box": [
+      414,
+      86,
+      509,
+      163
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "Venerdì sera",
+     "font": 120,
+     "eff": 120,
+     "xh": 0.52,
+     "wght": 800,
+     "contrast": 16.09,
+     "box": [
+      80,
+      693,
+      790,
+      838
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "Prenota al bancone",
+     "font": 56,
+     "eff": 56,
+     "xh": 0.52,
+     "wght": 700,
+     "contrast": 16.09,
+     "box": [
+      80,
+      1696,
+      579,
+      1764
+     ],
+     "role": "",
+     "lines": 1
+    }
+   ],
+   "gateAfter": {
+    "verdict": "warning",
+    "findings": [
+     "warn safe_zone: \"Aperitivo a\" where the app's interface covers it",
+     "warn safe_zone: \"8 €\" where the app's interface covers it",
+     "warn safe_zone: \"Prenota al bancone\" where the app's interface covers it"
+    ],
+    "readabilityBlocks": []
+   },
+   "designerSees": "Rendered story in 382 ms (piece pr_23fd5266-aac0-4a7e-9509-a4fef38ce841, picture 2f66a204-b9b2-4cd2-a8c5-0961eda8a74a, layered asset 33f46d1378c607674625c888). Type as set: price 64px 1 line(s); h 120px 1 line(s); cta 56px 1 line(s).\nTechnical findings:\n- [warn] safe_zone: \"Aperitivo a\" where the app's interface covers it\n- [warn] safe_zone: \"8 €\" where the app's interface covers it\n- [warn] safe_zone: \"Prenota al bancone\" where the app's interface covers it\nDraft waiting for the owner's approval; nothing was sent. Then run critique_design on picture 2f66a204-b9b2-4cd2-a8c5-0961eda8a74a; for a fix send only the changes with revise_layers.\nThis is your render: look at it yourself before asking the critic.[her render, attached as an image]",
+   "ownerMessage": "L’annuncio è ancora in bozza.\nManca ancora la revisione professionale dell’annuncio.\nNon è stato inviato nulla. Puoi approvare, rifiutare o chiedere una correzione.",
+   "pieceId": "pr_23fd5266-aac0-4a7e-9509-a4fef38ce841",
+   "images": {
+    "before": "img/it-story-safe-area.before.png",
+    "beforePhone": "img/it-story-safe-area.before.phone.png",
+    "after": "img/it-story-safe-area.png",
+    "afterPhone": "img/it-story-safe-area.phone.png"
+   }
+  },
+  {
+   "name": "he-story-safe-area",
+   "market": "he",
+   "format": "story 1080x1920",
+   "path": "compose_layers",
+   "covers": [
+    "text under the story's interface (safe area)",
+    "1080x1920 story"
+   ],
+   "thresholds": {
+    "min": 28,
+    "target": 32,
+    "feedCssWidth": 390
+   },
+   "measuredBefore": [
+    {
+     "text": "ערב ג'אז",
+     "font": 130,
+     "eff": 130,
+     "xh": 0.59,
+     "wght": 800,
+     "contrast": 16.09,
+     "box": [
+      530,
+      676,
+      1000,
+      867
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "כניסה",
+     "font": 64,
+     "eff": 64,
+     "xh": 0.59,
+     "wght": 700,
+     "contrast": 16.09,
+     "box": [
+      821,
+      1708,
+      1000,
+      1802
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "40",
+     "font": 64,
+     "eff": 64,
+     "xh": 0.53,
+     "wght": 700,
+     "contrast": 16.09,
+     "box": [
+      747,
+      1708,
+      821,
+      1802
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "₪",
+     "font": 64,
+     "eff": 64,
+     "xh": 0.53,
+     "wght": 700,
+     "contrast": 16.09,
+     "box": [
+      672,
+      1708,
+      747,
+      1802
+     ],
+     "role": "",
+     "lines": 1
+    }
+   ],
+   "gateBefore": {
+    "verdict": "warning",
+    "findings": [
+     "warn safe_zone: \"כניסה\" where the app's interface covers it",
+     "warn safe_zone: \"40\" where the app's interface covers it",
+     "warn safe_zone: \"₪\" where the app's interface covers it"
+    ]
+   },
+   "autofix": "nothing",
+   "measuredAfter": [
+    {
+     "text": "ערב ג'אז",
+     "font": 130,
+     "eff": 130,
+     "xh": 0.59,
+     "wght": 800,
+     "contrast": 16.09,
+     "box": [
+      530,
+      676,
+      1000,
+      867
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "כניסה",
+     "font": 64,
+     "eff": 64,
+     "xh": 0.59,
+     "wght": 700,
+     "contrast": 16.09,
+     "box": [
+      821,
+      1708,
+      1000,
+      1802
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "40",
+     "font": 64,
+     "eff": 64,
+     "xh": 0.53,
+     "wght": 700,
+     "contrast": 16.09,
+     "box": [
+      747,
+      1708,
+      821,
+      1802
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "₪",
+     "font": 64,
+     "eff": 64,
+     "xh": 0.53,
+     "wght": 700,
+     "contrast": 16.09,
+     "box": [
+      672,
+      1708,
+      747,
+      1802
+     ],
+     "role": "",
+     "lines": 1
+    }
+   ],
+   "gateAfter": {
+    "verdict": "warning",
+    "findings": [
+     "warn safe_zone: \"כניסה\" where the app's interface covers it",
+     "warn safe_zone: \"40\" where the app's interface covers it",
+     "warn safe_zone: \"₪\" where the app's interface covers it"
+    ],
+    "readabilityBlocks": []
+   },
+   "designerSees": "Rendered story in 257 ms (piece pr_9519dcee-a190-4bb2-9713-42fc090dd0e2, picture c5dfa3a6-6f25-4902-9f1d-84c637ff2f99, layered asset dadde25148f650129fccaf05). Type as set: h 130px 1 line(s); price 64px 1 line(s).\nTechnical findings:\n- [warn] safe_zone: \"כניסה\" where the app's interface covers it\n- [warn] safe_zone: \"40\" where the app's interface covers it\n- [warn] safe_zone: \"₪\" where the app's interface covers it\nDraft waiting for the owner's approval; nothing was sent. Then run critique_design on picture c5dfa3a6-6f25-4902-9f1d-84c637ff2f99; for a fix send only the changes with revise_layers.\nThis is your render: look at it yourself before asking the critic.[her render, attached as an image]",
+   "ownerMessage": "המודעה עדיין לא מוכנה: זו טיוטה.\nהיא עוד לא עברה ביקורת מקצועית.\nלא נשלח כלום. אפשר לאשר, לדחות או לבקש תיקון.",
+   "pieceId": "pr_9519dcee-a190-4bb2-9713-42fc090dd0e2",
+   "images": {
+    "before": "img/he-story-safe-area.before.png",
+    "beforePhone": "img/he-story-safe-area.before.phone.png",
+    "after": "img/he-story-safe-area.png",
+    "afterPhone": "img/he-story-safe-area.phone.png"
+   }
+  },
+  {
+   "name": "he-busy-photo",
+   "market": "he",
+   "format": "portrait 1080x1350",
+   "path": "compose_layers",
+   "covers": [
+    "contrast on a busy photo (real pixels)",
+    "a scrim that passes"
+   ],
+   "thresholds": {
+    "min": 28,
+    "target": 32,
+    "feedCssWidth": 390
+   },
+   "measuredBefore": [
+    {
+     "text": "פתחנו סניף חדש",
+     "font": 96,
+     "eff": 96,
+     "xh": 0.59,
+     "wght": 800,
+     "contrast": 1.47,
+     "box": [
+      296,
+      102,
+      1000,
+      243
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "קפה, מאפים וארוחות בוקר",
+     "font": 44,
+     "eff": 44,
+     "xh": 0.58,
+     "wght": 500,
+     "contrast": 1.64,
+     "box": [
+      518,
+      511,
+      1000,
+      576
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "ארוחת בוקר ב-",
+     "font": 56,
+     "eff": 56,
+     "xh": 0.59,
+     "wght": 700,
+     "contrast": 18.42,
+     "box": [
+      633,
+      1049,
+      980,
+      1132
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "59",
+     "font": 56,
+     "eff": 56,
+     "xh": 0.53,
+     "wght": 700,
+     "contrast": 18.42,
+     "box": [
+      569,
+      1049,
+      633,
+      1132
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "₪",
+     "font": 56,
+     "eff": 56,
+     "xh": 0.53,
+     "wght": 700,
+     "contrast": 18.42,
+     "box": [
+      503,
+      1049,
+      569,
+      1132
+     ],
+     "role": "",
+     "lines": 1
+    }
+   ],
+   "gateBefore": {
+    "verdict": "draft",
+    "findings": [
+     "block contrast: \"פתחנו סניף חדש\" contrast 1.47:1 against what is under it (needs 3:1; about 34.7 CSS px in a phone feed)",
+     "block contrast: \"קפה, מאפים וארוחות בוקר\" contrast 1.64:1 against what is under it (needs 4.5:1; about 15.9 CSS px in a phone feed)"
+    ]
+   },
+   "autofix": "nothing",
+   "measuredAfter": [
+    {
+     "text": "פתחנו סניף חדש",
+     "font": 96,
+     "eff": 96,
+     "xh": 0.59,
+     "wght": 800,
+     "contrast": 1.47,
+     "box": [
+      296,
+      102,
+      1000,
+      243
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "קפה, מאפים וארוחות בוקר",
+     "font": 44,
+     "eff": 44,
+     "xh": 0.58,
+     "wght": 500,
+     "contrast": 1.64,
+     "box": [
+      518,
+      511,
+      1000,
+      576
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "ארוחת בוקר ב-",
+     "font": 56,
+     "eff": 56,
+     "xh": 0.59,
+     "wght": 700,
+     "contrast": 18.42,
+     "box": [
+      633,
+      1049,
+      980,
+      1132
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "59",
+     "font": 56,
+     "eff": 56,
+     "xh": 0.53,
+     "wght": 700,
+     "contrast": 18.42,
+     "box": [
+      569,
+      1049,
+      633,
+      1132
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "₪",
+     "font": 56,
+     "eff": 56,
+     "xh": 0.53,
+     "wght": 700,
+     "contrast": 18.42,
+     "box": [
+      503,
+      1049,
+      569,
+      1132
+     ],
+     "role": "",
+     "lines": 1
+    }
+   ],
+   "gateAfter": {
+    "verdict": "draft",
+    "findings": [
+     "block contrast: \"פתחנו סניף חדש\" contrast 1.47:1 against what is under it (needs 3:1; about 34.7 CSS px in a phone feed)",
+     "block contrast: \"קפה, מאפים וארוחות בוקר\" contrast 1.64:1 against what is under it (needs 4.5:1; about 15.9 CSS px in a phone feed)"
+    ],
+    "readabilityBlocks": [
+     "פתחנו סניף חדש",
+     "קפה, מאפים וארוחות בוקר"
+    ]
+   },
+   "designerSees": "Rendered portrait in 355 ms (piece pr_15a68065-4b13-4442-8c6a-d44ee4ce40e9, picture 5294eda6-30b7-4ba5-b7bf-29b8a2b1e03d, layered asset cabe54b594069fb77cc14cd9). Type as set: h 96px 1 line(s); msg 44px 1 line(s); price 56px 1 line(s).\nTechnical findings:\n- [block] contrast: \"פתחנו סניף חדש\" contrast 1.47:1 against what is under it (needs 3:1; about 34.7 CSS px in a phone feed)\n- [block] contrast: \"קפה, מאפים וארוחות בוקר\" contrast 1.64:1 against what is under it (needs 4.5:1; about 15.9 CSS px in a phone feed)\nBlocking problems the code could not fix: fix them and render again with the same subject (a technical fix round, not a design round). Then run critique_design on picture 5294eda6-30b7-4ba5-b7bf-29b8a2b1e03d; for a fix send only the changes with revise_layers.\nThis is your render: look at it yourself before asking the critic.[her render, attached as an image]",
+   "ownerMessage": "המודעה עדיין לא מוכנה: זו טיוטה.\nבטלפון קשה לקרוא את \"פתחנו סניף חדש\", \"קפה, מאפים וארוחות בוקר\". אפשר לראות את המודעה, אבל היא נשארת טיוטה.\nהיא עוד לא עברה ביקורת מקצועית.\nלא נשלח כלום. אפשר לאשר, לדחות או לבקש תיקון.",
+   "pieceId": "pr_15a68065-4b13-4442-8c6a-d44ee4ce40e9",
+   "images": {
+    "before": "img/he-busy-photo.before.png",
+    "beforePhone": "img/he-busy-photo.before.phone.png",
+    "after": "img/he-busy-photo.png",
+    "afterPhone": "img/he-busy-photo.phone.png"
+   }
+  },
+  {
+   "name": "it-busy-photo",
+   "market": "it",
+   "format": "portrait 1080x1350",
+   "path": "compose_layers",
+   "covers": [
+    "contrast on a busy photo (real pixels)",
+    "a scrim that passes"
+   ],
+   "thresholds": {
+    "min": 28,
+    "target": 32,
+    "feedCssWidth": 390
+   },
+   "measuredBefore": [
+    {
+     "text": "Nuova apertura",
+     "font": 96,
+     "eff": 96,
+     "xh": 0.52,
+     "wght": 800,
+     "contrast": 1.47,
+     "box": [
+      80,
+      114,
+      785,
+      230
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "Caffè, dolci e colazioni",
+     "font": 44,
+     "eff": 44,
+     "xh": 0.52,
+     "wght": 500,
+     "contrast": 1.66,
+     "box": [
+      80,
+      517,
+      515,
+      571
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "Colazione a",
+     "font": 56,
+     "eff": 56,
+     "xh": 0.52,
+     "wght": 700,
+     "contrast": 18.42,
+     "box": [
+      100,
+      1056,
+      413,
+      1124
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "6,50 €",
+     "font": 56,
+     "eff": 56,
+     "xh": 0.52,
+     "wght": 700,
+     "contrast": 18.42,
+     "box": [
+      413,
+      1056,
+      578,
+      1124
+     ],
+     "role": "",
+     "lines": 1
+    }
+   ],
+   "gateBefore": {
+    "verdict": "draft",
+    "findings": [
+     "block contrast: \"Nuova apertura\" contrast 1.47:1 against what is under it (needs 3:1; about 34.7 CSS px in a phone feed)",
+     "block contrast: \"Caffè, dolci e colazioni\" contrast 1.66:1 against what is under it (needs 4.5:1; about 15.9 CSS px in a phone feed)"
+    ]
+   },
+   "autofix": "nothing",
+   "measuredAfter": [
+    {
+     "text": "Nuova apertura",
+     "font": 96,
+     "eff": 96,
+     "xh": 0.52,
+     "wght": 800,
+     "contrast": 1.47,
+     "box": [
+      80,
+      114,
+      785,
+      230
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "Caffè, dolci e colazioni",
+     "font": 44,
+     "eff": 44,
+     "xh": 0.52,
+     "wght": 500,
+     "contrast": 1.66,
+     "box": [
+      80,
+      517,
+      515,
+      571
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "Colazione a",
+     "font": 56,
+     "eff": 56,
+     "xh": 0.52,
+     "wght": 700,
+     "contrast": 18.42,
+     "box": [
+      100,
+      1056,
+      413,
+      1124
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "6,50 €",
+     "font": 56,
+     "eff": 56,
+     "xh": 0.52,
+     "wght": 700,
+     "contrast": 18.42,
+     "box": [
+      413,
+      1056,
+      578,
+      1124
+     ],
+     "role": "",
+     "lines": 1
+    }
+   ],
+   "gateAfter": {
+    "verdict": "draft",
+    "findings": [
+     "block contrast: \"Nuova apertura\" contrast 1.47:1 against what is under it (needs 3:1; about 34.7 CSS px in a phone feed)",
+     "block contrast: \"Caffè, dolci e colazioni\" contrast 1.66:1 against what is under it (needs 4.5:1; about 15.9 CSS px in a phone feed)"
+    ],
+    "readabilityBlocks": [
+     "Nuova apertura",
+     "Caffè, dolci e colazioni"
+    ]
+   },
+   "designerSees": "Rendered portrait in 542 ms (piece pr_2f49f744-8374-49f9-8673-e4bbe2396a4b, picture 9f68eb9e-99e7-4154-bc3a-74c200b6915e, layered asset 7e6de3b1bf3dbc5f29b8b8a0). Type as set: h 96px 1 line(s); msg 44px 1 line(s); price 56px 1 line(s).\nTechnical findings:\n- [block] contrast: \"Nuova apertura\" contrast 1.47:1 against what is under it (needs 3:1; about 34.7 CSS px in a phone feed)\n- [block] contrast: \"Caffè, dolci e colazioni\" contrast 1.66:1 against what is under it (needs 4.5:1; about 15.9 CSS px in a phone feed)\nBlocking problems the code could not fix: fix them and render again with the same subject (a technical fix round, not a design round). Then run critique_design on picture 9f68eb9e-99e7-4154-bc3a-74c200b6915e; for a fix send only the changes with revise_layers.\nThis is your render: look at it yourself before asking the critic.[her render, attached as an image]",
+   "ownerMessage": "L’annuncio è ancora in bozza.\nSul telefono si fa fatica a leggere «Nuova apertura» e «Caffè, dolci e colazioni». Puoi vedere l’annuncio, ma resta in bozza.\nManca ancora la revisione professionale dell’annuncio.\nNon è stato inviato nulla. Puoi approvare, rifiutare o chiedere una correzione.",
+   "pieceId": "pr_2f49f744-8374-49f9-8673-e4bbe2396a4b",
+   "images": {
+    "before": "img/it-busy-photo.before.png",
+    "beforePhone": "img/it-busy-photo.before.phone.png",
+    "after": "img/it-busy-photo.png",
+    "afterPhone": "img/it-busy-photo.phone.png"
+   }
+  },
+  {
+   "name": "he-weights",
+   "market": "he",
+   "format": "portrait 1080x1350",
+   "path": "compose_layers",
+   "covers": [
+    "hairline weight (100)",
+    "light weight (300)"
+   ],
+   "thresholds": {
+    "min": 28,
+    "target": 32,
+    "feedCssWidth": 390
+   },
+   "measuredBefore": [
+    {
+     "text": "תפריט ערב",
+     "font": 110,
+     "eff": 110,
+     "xh": 0.59,
+     "wght": 800,
+     "contrast": 16.09,
+     "box": [
+      478,
+      80,
+      1000,
+      241
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "מנות ערב מהמטבח הפתוח",
+     "font": 44,
+     "eff": 44,
+     "xh": 0.57,
+     "wght": 100,
+     "contrast": 16.09,
+     "box": [
+      560,
+      491,
+      1000,
+      556
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "בכל ימות השבוע מהשעה שש",
+     "font": 30,
+     "eff": 30,
+     "xh": 0.58,
+     "wght": 300,
+     "contrast": 16.09,
+     "box": [
+      650,
+      694,
+      1000,
+      738
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "מנה ראשונה מ-",
+     "font": 56,
+     "eff": 56,
+     "xh": 0.57,
+     "wght": 100,
+     "contrast": 16.09,
+     "box": [
+      676,
+      889,
+      1000,
+      972
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "42",
+     "font": 56,
+     "eff": 56,
+     "xh": 0.53,
+     "wght": 100,
+     "contrast": 16.09,
+     "box": [
+      614,
+      889,
+      676,
+      972
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "₪",
+     "font": 56,
+     "eff": 56,
+     "xh": 0.53,
+     "wght": 100,
+     "contrast": 16.09,
+     "box": [
+      560,
+      889,
+      614,
+      972
+     ],
+     "role": "",
+     "lines": 1
+    }
+   ],
+   "gateBefore": {
+    "verdict": "draft",
+    "findings": [
+     "block legibility: \"מנות ערב מהמטבח הפתוח\" is set in a hairline/thin weight (100) at 44px: it breaks up in a phone feed (about 15.9 CSS px in a phone feed); use 400 or heavier, or set it at 56px or more",
+     "warn legibility: \"בכל ימות השבוע מהשעה שש\" at 30px is under the 32px target for running marketing text (about 10.8 CSS px in a phone feed)",
+     "warn legibility: \"בכל ימות השבוע מהשעה שש\" is light (300) at 30px: weak in a phone feed (about 10.8 CSS px in a phone feed)"
+    ]
+   },
+   "autofix": "light: type raised so it reads at 32px, the target (was 30px)",
+   "measuredAfter": [
+    {
+     "text": "תפריט ערב",
+     "font": 110,
+     "eff": 110,
+     "xh": 0.59,
+     "wght": 800,
+     "contrast": 16.09,
+     "box": [
+      478,
+      80,
+      1000,
+      241
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "מנות ערב מהמטבח הפתוח",
+     "font": 44,
+     "eff": 44,
+     "xh": 0.57,
+     "wght": 100,
+     "contrast": 16.09,
+     "box": [
+      560,
+      491,
+      1000,
+      556
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "בכל ימות השבוע מהשעה שש",
+     "font": 32,
+     "eff": 32,
+     "xh": 0.58,
+     "wght": 300,
+     "contrast": 16.09,
+     "box": [
+      626,
+      694,
+      1000,
+      741
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "מנה ראשונה מ-",
+     "font": 56,
+     "eff": 56,
+     "xh": 0.57,
+     "wght": 100,
+     "contrast": 16.09,
+     "box": [
+      676,
+      889,
+      1000,
+      972
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "42",
+     "font": 56,
+     "eff": 56,
+     "xh": 0.53,
+     "wght": 100,
+     "contrast": 16.09,
+     "box": [
+      614,
+      889,
+      676,
+      972
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "₪",
+     "font": 56,
+     "eff": 56,
+     "xh": 0.53,
+     "wght": 100,
+     "contrast": 16.09,
+     "box": [
+      560,
+      889,
+      614,
+      972
+     ],
+     "role": "",
+     "lines": 1
+    }
+   ],
+   "gateAfter": {
+    "verdict": "draft",
+    "findings": [
+     "block legibility: \"מנות ערב מהמטבח הפתוח\" is set in a hairline/thin weight (100) at 44px: it breaks up in a phone feed (about 15.9 CSS px in a phone feed); use 400 or heavier, or set it at 56px or more"
+    ],
+    "readabilityBlocks": [
+     "מנות ערב מהמטבח הפתוח"
+    ]
+   },
+   "designerSees": "Rendered portrait in 234 ms (piece pr_b0a633c6-a4ef-42bb-9629-a19241b62633, picture e8d53e5d-8131-4fe2-a65b-a93c222e15e5, layered asset 35b069fa04dc3c3bcb19641e). Type as set: h 110px 1 line(s); thin 44px 1 line(s); light 32px 1 line(s); price 56px 1 line(s).\nFixed in code before measuring (1 local pass; no fix with one right answer is left (the rest is the designer's call)) (not a design round; your next patch applies to this fixed document): light: type raised so it reads at 32px, the target (was 30px).\nTechnical findings:\n- [block] legibility: \"מנות ערב מהמטבח הפתוח\" is set in a hairline/thin weight (100) at 44px: it breaks up in a phone feed (about 15.9 CSS px in a phone feed); use 400 or heavier, or set it at 56px or more\nBlocking problems the code could not fix: fix them and render again with the same subject (a technical fix round, not a design round). Then run critique_design on picture e8d53e5d-8131-4fe2-a65b-a93c222e15e5; for a fix send only the changes with revise_layers.\nThis is your render: look at it yourself before asking the critic.[her render, attached as an image]",
+   "ownerMessage": "המודעה עדיין לא מוכנה: זו טיוטה.\nבטלפון קשה לקרוא את \"מנות ערב מהמטבח הפתוח\". אפשר לראות את המודעה, אבל היא נשארת טיוטה.\nהיא עוד לא עברה ביקורת מקצועית.\nלא נשלח כלום. אפשר לאשר, לדחות או לבקש תיקון.",
+   "pieceId": "pr_b0a633c6-a4ef-42bb-9629-a19241b62633",
+   "images": {
+    "before": "img/he-weights.before.png",
+    "beforePhone": "img/he-weights.before.phone.png",
+    "after": "img/he-weights.png",
+    "afterPhone": "img/he-weights.phone.png"
+   }
+  },
+  {
+   "name": "it-weights",
+   "market": "it",
+   "format": "portrait 1080x1350",
+   "path": "compose_layers",
+   "covers": [
+    "hairline weight (wght 100)",
+    "light weight (wght 300)"
+   ],
+   "thresholds": {
+    "min": 28,
+    "target": 32,
+    "feedCssWidth": 390
+   },
+   "measuredBefore": [
+    {
+     "text": "Menù della sera",
+     "font": 104,
+     "eff": 104,
+     "xh": 0.52,
+     "wght": 800,
+     "contrast": 16.09,
+     "box": [
+      80,
+      94,
+      852,
+      220
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "Piatti dalla cucina a vista",
+     "font": 44,
+     "eff": 44,
+     "xh": 0.52,
+     "wght": 100,
+     "contrast": 16.09,
+     "box": [
+      80,
+      497,
+      497,
+      551
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "Tutti i giorni dalle diciotto",
+     "font": 30,
+     "eff": 30,
+     "xh": 0.52,
+     "wght": 300,
+     "contrast": 16.09,
+     "box": [
+      80,
+      698,
+      392,
+      734
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "Antipasti da",
+     "font": 56,
+     "eff": 56,
+     "xh": 0.52,
+     "wght": 100,
+     "contrast": 16.09,
+     "box": [
+      80,
+      896,
+      352,
+      964
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "9 €",
+     "font": 56,
+     "eff": 56,
+     "xh": 0.52,
+     "wght": 100,
+     "contrast": 16.09,
+     "box": [
+      352,
+      896,
+      428,
+      964
+     ],
+     "role": "",
+     "lines": 1
+    }
+   ],
+   "gateBefore": {
+    "verdict": "draft",
+    "findings": [
+     "block legibility: \"Piatti dalla cucina a vista\" is set in a hairline/thin weight (100) at 44px: it breaks up in a phone feed (about 15.9 CSS px in a phone feed); use 400 or heavier, or set it at 56px or more",
+     "warn legibility: \"Tutti i giorni dalle diciotto\" at 30px is under the 32px target for running marketing text (about 10.8 CSS px in a phone feed)",
+     "warn legibility: \"Tutti i giorni dalle diciotto\" is light (300) at 30px: weak in a phone feed (about 10.8 CSS px in a phone feed)"
+    ]
+   },
+   "autofix": "light: type raised so it reads at 32px, the target (was 30px)",
+   "measuredAfter": [
+    {
+     "text": "Menù della sera",
+     "font": 104,
+     "eff": 104,
+     "xh": 0.52,
+     "wght": 800,
+     "contrast": 16.09,
+     "box": [
+      80,
+      94,
+      852,
+      220
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "Piatti dalla cucina a vista",
+     "font": 44,
+     "eff": 44,
+     "xh": 0.52,
+     "wght": 100,
+     "contrast": 16.09,
+     "box": [
+      80,
+      497,
+      497,
+      551
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "Tutti i giorni dalle diciotto",
+     "font": 32,
+     "eff": 32,
+     "xh": 0.52,
+     "wght": 300,
+     "contrast": 16.09,
+     "box": [
+      80,
+      698,
+      408,
+      737
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "Antipasti da",
+     "font": 56,
+     "eff": 56,
+     "xh": 0.52,
+     "wght": 100,
+     "contrast": 16.09,
+     "box": [
+      80,
+      896,
+      352,
+      964
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "9 €",
+     "font": 56,
+     "eff": 56,
+     "xh": 0.52,
+     "wght": 100,
+     "contrast": 16.09,
+     "box": [
+      352,
+      896,
+      428,
+      964
+     ],
+     "role": "",
+     "lines": 1
+    }
+   ],
+   "gateAfter": {
+    "verdict": "draft",
+    "findings": [
+     "block legibility: \"Piatti dalla cucina a vista\" is set in a hairline/thin weight (100) at 44px: it breaks up in a phone feed (about 15.9 CSS px in a phone feed); use 400 or heavier, or set it at 56px or more"
+    ],
+    "readabilityBlocks": [
+     "Piatti dalla cucina a vista"
+    ]
+   },
+   "designerSees": "Rendered portrait in 573 ms (piece pr_392ede5a-e9e7-4d26-90d2-694df012cc87, picture 5a5d748c-2f9e-49d2-bc75-e2e3a571c2be, layered asset 6e7ee9326a2d6e8dc417609f). Type as set: h 104px 1 line(s); thin 44px 1 line(s); light 32px 1 line(s); price 56px 1 line(s).\nFixed in code before measuring (1 local pass; no fix with one right answer is left (the rest is the designer's call)) (not a design round; your next patch applies to this fixed document): light: type raised so it reads at 32px, the target (was 30px).\nTechnical findings:\n- [block] legibility: \"Piatti dalla cucina a vista\" is set in a hairline/thin weight (100) at 44px: it breaks up in a phone feed (about 15.9 CSS px in a phone feed); use 400 or heavier, or set it at 56px or more\nBlocking problems the code could not fix: fix them and render again with the same subject (a technical fix round, not a design round). Then run critique_design on picture 5a5d748c-2f9e-49d2-bc75-e2e3a571c2be; for a fix send only the changes with revise_layers.\nThis is your render: look at it yourself before asking the critic.[her render, attached as an image]",
+   "ownerMessage": "L’annuncio è ancora in bozza.\nSul telefono si fa fatica a leggere «Piatti dalla cucina a vista». Puoi vedere l’annuncio, ma resta in bozza.\nManca ancora la revisione professionale dell’annuncio.\nNon è stato inviato nulla. Puoi approvare, rifiutare o chiedere una correzione.",
+   "pieceId": "pr_392ede5a-e9e7-4d26-90d2-694df012cc87",
+   "images": {
+    "before": "img/it-weights.before.png",
+    "beforePhone": "img/it-weights.before.phone.png",
+    "after": "img/it-weights.png",
+    "afterPhone": "img/it-weights.phone.png"
+   }
+  },
+  {
+   "name": "he-bidi-layers",
+   "market": "he",
+   "format": "portrait 1080x1350",
+   "path": "compose_layers",
+   "covers": [
+    "Hebrew RTL with numerals, ₪, Latin words and punctuation (layer engine isolates them)"
+   ],
+   "thresholds": {
+    "min": 28,
+    "target": 32,
+    "feedCssWidth": 390
+   },
+   "measuredBefore": [
+    {
+     "text": "מבצע חנוכה!",
+     "font": 104,
+     "eff": 104,
+     "xh": 0.59,
+     "wght": 800,
+     "contrast": 16.09,
+     "box": [
+      424,
+      70,
+      1000,
+      223
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "2",
+     "font": 48,
+     "eff": 48,
+     "xh": 0.53,
+     "wght": 700,
+     "contrast": 16.09,
+     "box": [
+      972,
+      321,
+      1000,
+      391
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "סופגניות ב-",
+     "font": 48,
+     "eff": 48,
+     "xh": 0.59,
+     "wght": 700,
+     "contrast": 16.09,
+     "box": [
+      723,
+      321,
+      972,
+      391
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "18",
+     "font": 48,
+     "eff": 48,
+     "xh": 0.53,
+     "wght": 700,
+     "contrast": 16.09,
+     "box": [
+      668,
+      321,
+      723,
+      391
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "₪",
+     "font": 48,
+     "eff": 48,
+     "xh": 0.53,
+     "wght": 700,
+     "contrast": 16.09,
+     "box": [
+      611,
+      321,
+      668,
+      391
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": ", עד",
+     "font": 48,
+     "eff": 48,
+     "xh": 0.59,
+     "wght": 700,
+     "contrast": 16.09,
+     "box": [
+      519,
+      321,
+      611,
+      391
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "31.12",
+     "font": 48,
+     "eff": 48,
+     "xh": 0.53,
+     "wght": 700,
+     "contrast": 16.09,
+     "box": [
+      395,
+      321,
+      519,
+      391
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": ".",
+     "font": 48,
+     "eff": 48,
+     "xh": 0.53,
+     "wght": 700,
+     "contrast": 16.09,
+     "box": [
+      381,
+      321,
+      395,
+      391
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "פתוח א׳–ה׳,",
+     "font": 48,
+     "eff": 48,
+     "xh": 0.58,
+     "wght": 500,
+     "contrast": 16.09,
+     "box": [
+      753,
+      461,
+      1000,
+      531
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "07:00–13:00",
+     "font": 48,
+     "eff": 48,
+     "xh": 0.53,
+     "wght": 500,
+     "contrast": 16.09,
+     "box": [
+      480,
+      461,
+      753,
+      531
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "הזמנות ב-",
+     "font": 44,
+     "eff": 44,
+     "xh": 0.58,
+     "wght": 500,
+     "contrast": 16.09,
+     "box": [
+      824,
+      601,
+      1000,
+      666
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "WhatsApp",
+     "font": 44,
+     "eff": 44,
+     "xh": 0.53,
+     "wght": 500,
+     "contrast": 16.09,
+     "box": [
+      621,
+      601,
+      824,
+      666
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "או ב-",
+     "font": 44,
+     "eff": 44,
+     "xh": 0.58,
+     "wght": 500,
+     "contrast": 16.09,
+     "box": [
+      568,
+      601,
+      1000,
+      714
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "Instagram",
+     "font": 44,
+     "eff": 44,
+     "xh": 0.53,
+     "wght": 500,
+     "contrast": 16.09,
+     "box": [
+      763,
+      649,
+      963,
+      714
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "(@",
+     "font": 44,
+     "eff": 44,
+     "xh": 0.53,
+     "wght": 500,
+     "contrast": 16.09,
+     "box": [
+      698,
+      649,
+      763,
+      714
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "cafe_demo",
+     "font": 44,
+     "eff": 44,
+     "xh": 0.53,
+     "wght": 500,
+     "contrast": 16.09,
+     "box": [
+      480,
+      649,
+      698,
+      714
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": ").",
+     "font": 44,
+     "eff": 44,
+     "xh": 0.53,
+     "wght": 500,
+     "contrast": 16.09,
+     "box": [
+      453,
+      649,
+      480,
+      714
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "Espresso",
+     "font": 44,
+     "eff": 44,
+     "xh": 0.53,
+     "wght": 500,
+     "contrast": 16.09,
+     "box": [
+      819,
+      811,
+      1000,
+      876
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "כפול:",
+     "font": 44,
+     "eff": 44,
+     "xh": 0.58,
+     "wght": 500,
+     "contrast": 16.09,
+     "box": [
+      697,
+      811,
+      819,
+      876
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "12₪",
+     "font": 44,
+     "eff": 44,
+     "xh": 0.53,
+     "wght": 500,
+     "contrast": 16.09,
+     "box": [
+      609,
+      811,
+      697,
+      876
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "בלבד;",
+     "font": 44,
+     "eff": 44,
+     "xh": 0.58,
+     "wght": 500,
+     "contrast": 16.09,
+     "box": [
+      495,
+      811,
+      609,
+      876
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "20%",
+     "font": 44,
+     "eff": 44,
+     "xh": 0.53,
+     "wght": 500,
+     "contrast": 16.09,
+     "box": [
+      918,
+      859,
+      1000,
+      924
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "הנחה לסטודנטים.",
+     "font": 44,
+     "eff": 44,
+     "xh": 0.58,
+     "wght": 500,
+     "contrast": 16.09,
+     "box": [
+      587,
+      859,
+      918,
+      924
+     ],
+     "role": "",
+     "lines": 1
+    }
+   ],
+   "gateBefore": {
+    "verdict": "warning",
+    "findings": [
+     "warn overflow: \"20%\" falls out of its text box (24px)",
+     "warn overflow: \"הנחה לסטודנטים.\" falls out of its text box (24px)"
+    ]
+   },
+   "autofix": "p4: 44→33px to fit its box (floor 33px keeps the hierarchy)",
+   "measuredAfter": [
+    {
+     "text": "מבצע חנוכה!",
+     "font": 104,
+     "eff": 104,
+     "xh": 0.59,
+     "wght": 800,
+     "contrast": 16.09,
+     "box": [
+      424,
+      70,
+      1000,
+      223
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "2",
+     "font": 48,
+     "eff": 48,
+     "xh": 0.53,
+     "wght": 700,
+     "contrast": 16.09,
+     "box": [
+      972,
+      321,
+      1000,
+      391
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "סופגניות ב-",
+     "font": 48,
+     "eff": 48,
+     "xh": 0.59,
+     "wght": 700,
+     "contrast": 16.09,
+     "box": [
+      723,
+      321,
+      972,
+      391
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "18",
+     "font": 48,
+     "eff": 48,
+     "xh": 0.53,
+     "wght": 700,
+     "contrast": 16.09,
+     "box": [
+      668,
+      321,
+      723,
+      391
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "₪",
+     "font": 48,
+     "eff": 48,
+     "xh": 0.53,
+     "wght": 700,
+     "contrast": 16.09,
+     "box": [
+      611,
+      321,
+      668,
+      391
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": ", עד",
+     "font": 48,
+     "eff": 48,
+     "xh": 0.59,
+     "wght": 700,
+     "contrast": 16.09,
+     "box": [
+      519,
+      321,
+      611,
+      391
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "31.12",
+     "font": 48,
+     "eff": 48,
+     "xh": 0.53,
+     "wght": 700,
+     "contrast": 16.09,
+     "box": [
+      395,
+      321,
+      519,
+      391
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": ".",
+     "font": 48,
+     "eff": 48,
+     "xh": 0.53,
+     "wght": 700,
+     "contrast": 16.09,
+     "box": [
+      381,
+      321,
+      395,
+      391
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "פתוח א׳–ה׳,",
+     "font": 48,
+     "eff": 48,
+     "xh": 0.58,
+     "wght": 500,
+     "contrast": 16.09,
+     "box": [
+      753,
+      461,
+      1000,
+      531
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "07:00–13:00",
+     "font": 48,
+     "eff": 48,
+     "xh": 0.53,
+     "wght": 500,
+     "contrast": 16.09,
+     "box": [
+      480,
+      461,
+      753,
+      531
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "הזמנות ב-",
+     "font": 44,
+     "eff": 44,
+     "xh": 0.58,
+     "wght": 500,
+     "contrast": 16.09,
+     "box": [
+      824,
+      601,
+      1000,
+      666
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "WhatsApp",
+     "font": 44,
+     "eff": 44,
+     "xh": 0.53,
+     "wght": 500,
+     "contrast": 16.09,
+     "box": [
+      621,
+      601,
+      824,
+      666
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "או ב-",
+     "font": 44,
+     "eff": 44,
+     "xh": 0.58,
+     "wght": 500,
+     "contrast": 16.09,
+     "box": [
+      568,
+      601,
+      1000,
+      714
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "Instagram",
+     "font": 44,
+     "eff": 44,
+     "xh": 0.53,
+     "wght": 500,
+     "contrast": 16.09,
+     "box": [
+      763,
+      649,
+      963,
+      714
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "(@",
+     "font": 44,
+     "eff": 44,
+     "xh": 0.53,
+     "wght": 500,
+     "contrast": 16.09,
+     "box": [
+      698,
+      649,
+      763,
+      714
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "cafe_demo",
+     "font": 44,
+     "eff": 44,
+     "xh": 0.53,
+     "wght": 500,
+     "contrast": 16.09,
+     "box": [
+      480,
+      649,
+      698,
+      714
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": ").",
+     "font": 44,
+     "eff": 44,
+     "xh": 0.53,
+     "wght": 500,
+     "contrast": 16.09,
+     "box": [
+      453,
+      649,
+      480,
+      714
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "Espresso",
+     "font": 33,
+     "eff": 33,
+     "xh": 0.53,
+     "wght": 500,
+     "contrast": 16.09,
+     "box": [
+      864,
+      813,
+      1000,
+      862
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "כפול:",
+     "font": 33,
+     "eff": 33,
+     "xh": 0.58,
+     "wght": 500,
+     "contrast": 16.09,
+     "box": [
+      773,
+      813,
+      864,
+      862
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "12₪",
+     "font": 33,
+     "eff": 33,
+     "xh": 0.53,
+     "wght": 500,
+     "contrast": 16.09,
+     "box": [
+      707,
+      813,
+      773,
+      862
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "בלבד;",
+     "font": 33,
+     "eff": 33,
+     "xh": 0.58,
+     "wght": 500,
+     "contrast": 16.09,
+     "box": [
+      613,
+      813,
+      707,
+      862
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "20%",
+     "font": 33,
+     "eff": 33,
+     "xh": 0.53,
+     "wght": 500,
+     "contrast": 16.09,
+     "box": [
+      552,
+      813,
+      613,
+      862
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "הנחה לסטודנטים.",
+     "font": 33,
+     "eff": 33,
+     "xh": 0.58,
+     "wght": 500,
+     "contrast": 16.09,
+     "box": [
+      303,
+      813,
+      552,
+      862
+     ],
+     "role": "",
+     "lines": 1
+    }
+   ],
+   "gateAfter": {
+    "verdict": "ready-eligible",
+    "findings": [],
+    "readabilityBlocks": []
+   },
+   "designerSees": "Rendered portrait in 269 ms (piece pr_4a7408d2-7355-4840-826f-2625870ed043, picture 6bfdbd7c-8a22-4fe1-8972-848b36bf7d38, layered asset f66765a1d228be3f84365eb2). Type as set: h 104px 1 line(s); p1 48px 1 line(s); p2 48px 1 line(s); p3 44px 1 line(s); p4 33px 1 line(s).\nFixed in code before measuring (1 local pass; clean) (not a design round; your next patch applies to this fixed document): p4: 44→33px to fit its box (floor 33px keeps the hierarchy).\nTechnical findings:\nnone\nDraft waiting for the owner's approval; nothing was sent. Then run critique_design on picture 6bfdbd7c-8a22-4fe1-8972-848b36bf7d38; for a fix send only the changes with revise_layers.\nThis is your render: look at it yourself before asking the critic.[her render, attached as an image]",
+   "ownerMessage": "המודעה עדיין לא מוכנה: זו טיוטה.\nהיא עוד לא עברה ביקורת מקצועית.\nלא נשלח כלום. אפשר לאשר, לדחות או לבקש תיקון.",
+   "pieceId": "pr_4a7408d2-7355-4840-826f-2625870ed043",
+   "images": {
+    "before": "img/he-bidi-layers.before.png",
+    "beforePhone": "img/he-bidi-layers.before.phone.png",
+    "after": "img/he-bidi-layers.png",
+    "afterPhone": "img/he-bidi-layers.phone.png"
+   }
+  },
+  {
+   "name": "he-bidi-raw-html",
+   "market": "he",
+   "format": "portrait 1080x1350",
+   "path": "render_still",
+   "covers": [
+    "Hebrew bidi fault in raw HTML (no isolation): a reversed time range, a split price"
+   ],
+   "thresholds": {
+    "min": 28,
+    "target": 32,
+    "feedCssWidth": 390
+   },
+   "measuredBefore": [
+    {
+     "text": "שעות חדשות",
+     "font": 104,
+     "eff": 104,
+     "xh": 0.59,
+     "wght": 800,
+     "contrast": 16.09,
+     "box": [
+      395,
+      80,
+      1000,
+      233
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "פתוח 09:00–13:00 בימי שישי",
+     "font": 52,
+     "eff": 52,
+     "xh": 0.58,
+     "wght": 400,
+     "contrast": 16.09,
+     "box": [
+      350,
+      313,
+      1000,
+      389
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "ארוחת בוקר זוגית רק 89 ₪ כולל שתייה",
+     "font": 52,
+     "eff": 52,
+     "xh": 0.58,
+     "wght": 400,
+     "contrast": 16.09,
+     "box": [
+      491,
+      429,
+      1000,
+      581
+     ],
+     "role": "",
+     "lines": 2
+    },
+    {
+     "text": "הזמנות: WhatsApp 050-1234567",
+     "font": 48,
+     "eff": 48,
+     "xh": 0.58,
+     "wght": 400,
+     "contrast": 16.09,
+     "box": [
+      323,
+      621,
+      1000,
+      691
+     ],
+     "role": "",
+     "lines": 1
+    }
+   ],
+   "bidi": [
+    {
+     "logical": "שעות חדשות",
+     "screenLinesLtr": [
+      "תושדח תועש"
+     ]
+    },
+    {
+     "logical": "פתוח 09:00–13:00 בימי שישי",
+     "screenLinesLtr": [
+      "ישיש ימיב 13:00–09:00 חותפ"
+     ]
+    },
+    {
+     "logical": "ארוחת בוקר זוגית רק 89 ₪ כולל שתייה",
+     "screenLinesLtr": [
+      "89 קר תיגוז רקוב תחורא",
+      "הייתש ללוכ ₪"
+     ]
+    },
+    {
+     "logical": "הזמנות: WhatsApp 050-1234567",
+     "screenLinesLtr": [
+      "WhatsApp 050-1234567 :תונמזה"
+     ]
+    }
+   ],
+   "gateBefore": {
+    "verdict": "draft",
+    "findings": [
+     "block rtl: \"פתוח 09:00–13:00 בימי שישי\" reads as \"ישיש ימיב 13:00–09:00 חותפ\": the range is reversed on screen"
+    ]
+   },
+   "autofix": "nothing",
+   "gateAfter": {
+    "verdict": "draft",
+    "findings": [
+     "block rtl: \"פתוח 09:00–13:00 בימי שישי\" reads as \"ישיש ימיב 13:00–09:00 חותפ\": the range is reversed on screen"
+    ],
+    "readabilityBlocks": []
+   },
+   "designerSeesFindings": [
+    "[block] rtl: \"פתוח 09:00–13:00 בימי שישי\" reads as \"ישיש ימיב 13:00–09:00 חותפ\": the range is reversed on screen"
+   ],
+   "ownerMessage": "המודעה עדיין לא מוכנה: זו טיוטה.\nיש בה בעיה טכנית שעוד לא תוקנה.\nהיא עוד לא עברה ביקורת מקצועית.\nלא נשלח כלום. אפשר לאשר, לדחות או לבקש תיקון.",
+   "ownerMessageNote": "render_still: the real renderStill on an open ad job, then the real jobStatusMessage on that piece",
+   "images": {
+    "before": "img/he-bidi-raw-html.before.png",
+    "beforePhone": "img/he-bidi-raw-html.before.phone.png",
+    "after": "img/he-bidi-raw-html.png",
+    "afterPhone": "img/he-bidi-raw-html.phone.png"
+   }
+  },
+  {
+   "name": "it-typography-layers",
+   "market": "it",
+   "format": "portrait 1080x1350",
+   "path": "compose_layers",
+   "covers": [
+    "Italian LTR with €, decimals, apostrophes (straight and curly), a time range"
+   ],
+   "thresholds": {
+    "min": 28,
+    "target": 32,
+    "feedCssWidth": 390
+   },
+   "measuredBefore": [
+    {
+     "text": "L’offerta dell’estate",
+     "font": 92,
+     "eff": 92,
+     "xh": 0.52,
+     "wght": 800,
+     "contrast": 16.09,
+     "box": [
+      80,
+      85,
+      913,
+      196
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "Due caffè e un cornetto a soli",
+     "font": 48,
+     "eff": 48,
+     "xh": 0.52,
+     "wght": 700,
+     "contrast": 16.09,
+     "box": [
+      80,
+      326,
+      403,
+      438
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "3,50 €",
+     "font": 48,
+     "eff": 48,
+     "xh": 0.52,
+     "wght": 700,
+     "contrast": 16.09,
+     "box": [
+      403,
+      379,
+      545,
+      438
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "Dall'",
+     "font": 44,
+     "eff": 44,
+     "xh": 0.52,
+     "wght": 500,
+     "contrast": 16.09,
+     "box": [
+      80,
+      557,
+      165,
+      611
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "1",
+     "font": 44,
+     "eff": 44,
+     "xh": 0.52,
+     "wght": 500,
+     "contrast": 16.09,
+     "box": [
+      165,
+      557,
+      181,
+      611
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "al",
+     "font": 44,
+     "eff": 44,
+     "xh": 0.52,
+     "wght": 500,
+     "contrast": 16.09,
+     "box": [
+      181,
+      557,
+      235,
+      611
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "15",
+     "font": 44,
+     "eff": 44,
+     "xh": 0.52,
+     "wght": 500,
+     "contrast": 16.09,
+     "box": [
+      235,
+      557,
+      277,
+      611
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "luglio, ore",
+     "font": 44,
+     "eff": 44,
+     "xh": 0.52,
+     "wght": 500,
+     "contrast": 16.09,
+     "box": [
+      277,
+      557,
+      485,
+      611
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "8:30–12:30",
+     "font": 44,
+     "eff": 44,
+     "xh": 0.52,
+     "wght": 500,
+     "contrast": 16.09,
+     "box": [
+      485,
+      557,
+      703,
+      611
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "Sconto del",
+     "font": 48,
+     "eff": 48,
+     "xh": 0.52,
+     "wght": 500,
+     "contrast": 16.09,
+     "box": [
+      80,
+      696,
+      319,
+      755
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "20%",
+     "font": 48,
+     "eff": 48,
+     "xh": 0.52,
+     "wght": 500,
+     "contrast": 16.09,
+     "box": [
+      319,
+      696,
+      418,
+      755
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "— solo",
+     "font": 48,
+     "eff": 48,
+     "xh": 0.52,
+     "wght": 500,
+     "contrast": 16.09,
+     "box": [
+      418,
+      696,
+      589,
+      755
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "12,90 €",
+     "font": 48,
+     "eff": 48,
+     "xh": 0.52,
+     "wght": 500,
+     "contrast": 16.09,
+     "box": [
+      589,
+      696,
+      745,
+      755
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "Un po’ di dolcezza all’italiana",
+     "font": 44,
+     "eff": 44,
+     "xh": 0.52,
+     "wght": 500,
+     "contrast": 16.09,
+     "box": [
+      80,
+      837,
+      634,
+      891
+     ],
+     "role": "",
+     "lines": 1
+    }
+   ],
+   "gateBefore": {
+    "verdict": "ready-eligible",
+    "findings": []
+   },
+   "autofix": "nothing",
+   "measuredAfter": [
+    {
+     "text": "L’offerta dell’estate",
+     "font": 92,
+     "eff": 92,
+     "xh": 0.52,
+     "wght": 800,
+     "contrast": 16.09,
+     "box": [
+      80,
+      85,
+      913,
+      196
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "Due caffè e un cornetto a soli",
+     "font": 48,
+     "eff": 48,
+     "xh": 0.52,
+     "wght": 700,
+     "contrast": 16.09,
+     "box": [
+      80,
+      326,
+      403,
+      438
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "3,50 €",
+     "font": 48,
+     "eff": 48,
+     "xh": 0.52,
+     "wght": 700,
+     "contrast": 16.09,
+     "box": [
+      403,
+      379,
+      545,
+      438
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "Dall'",
+     "font": 44,
+     "eff": 44,
+     "xh": 0.52,
+     "wght": 500,
+     "contrast": 16.09,
+     "box": [
+      80,
+      557,
+      165,
+      611
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "1",
+     "font": 44,
+     "eff": 44,
+     "xh": 0.52,
+     "wght": 500,
+     "contrast": 16.09,
+     "box": [
+      165,
+      557,
+      181,
+      611
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "al",
+     "font": 44,
+     "eff": 44,
+     "xh": 0.52,
+     "wght": 500,
+     "contrast": 16.09,
+     "box": [
+      181,
+      557,
+      235,
+      611
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "15",
+     "font": 44,
+     "eff": 44,
+     "xh": 0.52,
+     "wght": 500,
+     "contrast": 16.09,
+     "box": [
+      235,
+      557,
+      277,
+      611
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "luglio, ore",
+     "font": 44,
+     "eff": 44,
+     "xh": 0.52,
+     "wght": 500,
+     "contrast": 16.09,
+     "box": [
+      277,
+      557,
+      485,
+      611
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "8:30–12:30",
+     "font": 44,
+     "eff": 44,
+     "xh": 0.52,
+     "wght": 500,
+     "contrast": 16.09,
+     "box": [
+      485,
+      557,
+      703,
+      611
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "Sconto del",
+     "font": 48,
+     "eff": 48,
+     "xh": 0.52,
+     "wght": 500,
+     "contrast": 16.09,
+     "box": [
+      80,
+      696,
+      319,
+      755
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "20%",
+     "font": 48,
+     "eff": 48,
+     "xh": 0.52,
+     "wght": 500,
+     "contrast": 16.09,
+     "box": [
+      319,
+      696,
+      418,
+      755
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "— solo",
+     "font": 48,
+     "eff": 48,
+     "xh": 0.52,
+     "wght": 500,
+     "contrast": 16.09,
+     "box": [
+      418,
+      696,
+      589,
+      755
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "12,90 €",
+     "font": 48,
+     "eff": 48,
+     "xh": 0.52,
+     "wght": 500,
+     "contrast": 16.09,
+     "box": [
+      589,
+      696,
+      745,
+      755
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "Un po’ di dolcezza all’italiana",
+     "font": 44,
+     "eff": 44,
+     "xh": 0.52,
+     "wght": 500,
+     "contrast": 16.09,
+     "box": [
+      80,
+      837,
+      634,
+      891
+     ],
+     "role": "",
+     "lines": 1
+    }
+   ],
+   "gateAfter": {
+    "verdict": "ready-eligible",
+    "findings": [],
+    "readabilityBlocks": []
+   },
+   "designerSees": "Rendered portrait in 525 ms (piece pr_466ce374-aa06-4dea-9246-4153bc1173d7, picture bb18052a-a12a-4f97-b6bc-1654d8be7f25, layered asset 4debf3649a07efa5251e9d3a). Type as set: h 92px 1 line(s); p1 48px 1 line(s); p2 44px 1 line(s); p3 48px 1 line(s); p4 44px 1 line(s).\nTechnical findings:\nnone\nDraft waiting for the owner's approval; nothing was sent. Then run critique_design on picture bb18052a-a12a-4f97-b6bc-1654d8be7f25; for a fix send only the changes with revise_layers.\nThis is your render: look at it yourself before asking the critic.[her render, attached as an image]",
+   "ownerMessage": "L’annuncio è ancora in bozza.\nManca ancora la revisione professionale dell’annuncio.\nNon è stato inviato nulla. Puoi approvare, rifiutare o chiedere una correzione.",
+   "pieceId": "pr_466ce374-aa06-4dea-9246-4153bc1173d7",
+   "images": {
+    "before": "img/it-typography-layers.before.png",
+    "beforePhone": "img/it-typography-layers.before.phone.png",
+    "after": "img/it-typography-layers.png",
+    "afterPhone": "img/it-typography-layers.phone.png"
+   }
+  },
+  {
+   "name": "it-price-raw-html",
+   "market": "it",
+   "format": "portrait 1080x1350",
+   "path": "render_still",
+   "covers": [
+    "Italian price split over two lines in raw HTML (the € alone on the next line)"
+   ],
+   "thresholds": {
+    "min": 28,
+    "target": 32,
+    "feedCssWidth": 390
+   },
+   "measuredBefore": [
+    {
+     "text": "L'aperitivo",
+     "font": 100,
+     "eff": 100,
+     "xh": 0.55,
+     "wght": 800,
+     "contrast": 16.09,
+     "box": [
+      80,
+      80,
+      604,
+      201
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "Spritz e stuzzichini 12,90 €",
+     "font": 56,
+     "eff": 56,
+     "xh": 0.55,
+     "wght": 400,
+     "contrast": 16.09,
+     "box": [
+      80,
+      281,
+      520,
+      485
+     ],
+     "role": "",
+     "lines": 3
+    },
+    {
+     "text": "Dalle 18:00 alle 21:00",
+     "font": 48,
+     "eff": 48,
+     "xh": 0.55,
+     "wght": 400,
+     "contrast": 16.09,
+     "box": [
+      80,
+      525,
+      558,
+      584
+     ],
+     "role": "",
+     "lines": 1
+    }
+   ],
+   "bidi": [
+    {
+     "logical": "L'aperitivo",
+     "screenLinesLtr": [
+      "L'aperitivo"
+     ]
+    },
+    {
+     "logical": "Spritz e stuzzichini 12,90 €",
+     "screenLinesLtr": [
+      "Spritz e",
+      "stuzzichini 12,90",
+      "€"
+     ]
+    },
+    {
+     "logical": "Dalle 18:00 alle 21:00",
+     "screenLinesLtr": [
+      "Dalle 18:00 alle 21:00"
+     ]
+    }
+   ],
+   "gateBefore": {
+    "verdict": "ready-eligible",
+    "findings": []
+   },
+   "autofix": "nothing",
+   "gateAfter": {
+    "verdict": "ready-eligible",
+    "findings": [],
+    "readabilityBlocks": []
+   },
+   "designerSeesFindings": [],
+   "ownerMessage": "L’annuncio è ancora in bozza.\nManca ancora la revisione professionale dell’annuncio.\nNon è stato inviato nulla. Puoi approvare, rifiutare o chiedere una correzione.",
+   "ownerMessageNote": "render_still: the real renderStill on an open ad job, then the real jobStatusMessage on that piece",
+   "images": {
+    "before": "img/it-price-raw-html.before.png",
+    "beforePhone": "img/it-price-raw-html.before.phone.png",
+    "after": "img/it-price-raw-html.png",
+    "afterPhone": "img/it-price-raw-html.phone.png"
+   }
+  },
+  {
+   "name": "t22-he-story-grouped-price",
+   "market": "he",
+   "format": "story 1080x1920",
+   "path": "compose_layers",
+   "covers": [
+    "T22: price under the story's interface that the autofix cannot move (inside a group)",
+    "owner's reason names the price"
+   ],
+   "thresholds": {
+    "min": 28,
+    "target": 32,
+    "feedCssWidth": 390
+   },
+   "measuredBefore": [
+    {
+     "text": "ערב ג'אז",
+     "font": 130,
+     "eff": 130,
+     "xh": 0.59,
+     "wght": 800,
+     "contrast": 16.09,
+     "box": [
+      530,
+      676,
+      1000,
+      867
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "כניסה",
+     "font": 64,
+     "eff": 64,
+     "xh": 0.59,
+     "wght": 700,
+     "contrast": 16.09,
+     "box": [
+      821,
+      1668,
+      1000,
+      1762
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "40",
+     "font": 64,
+     "eff": 64,
+     "xh": 0.53,
+     "wght": 700,
+     "contrast": 16.09,
+     "box": [
+      747,
+      1668,
+      821,
+      1762
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "₪",
+     "font": 64,
+     "eff": 64,
+     "xh": 0.53,
+     "wght": 700,
+     "contrast": 16.09,
+     "box": [
+      672,
+      1668,
+      747,
+      1762
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "הזמנה בקישור בביו",
+     "font": 48,
+     "eff": 48,
+     "xh": 0.58,
+     "wght": 500,
+     "contrast": 16.09,
+     "box": [
+      624,
+      1761,
+      1000,
+      1831
+     ],
+     "role": "",
+     "lines": 1
+    }
+   ],
+   "gateBefore": {
+    "verdict": "warning",
+    "findings": [
+     "warn safe_zone: \"כניסה\" where the app's interface covers it",
+     "warn safe_zone: \"40\" where the app's interface covers it",
+     "warn safe_zone: \"₪\" where the app's interface covers it",
+     "warn safe_zone: \"הזמנה בקישור בביו\" where the app's interface covers it"
+    ]
+   },
+   "autofix": "nothing",
+   "measuredAfter": [
+    {
+     "text": "ערב ג'אז",
+     "font": 130,
+     "eff": 130,
+     "xh": 0.59,
+     "wght": 800,
+     "contrast": 16.09,
+     "box": [
+      530,
+      676,
+      1000,
+      867
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "כניסה",
+     "font": 64,
+     "eff": 64,
+     "xh": 0.59,
+     "wght": 700,
+     "contrast": 16.09,
+     "box": [
+      821,
+      1668,
+      1000,
+      1762
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "40",
+     "font": 64,
+     "eff": 64,
+     "xh": 0.53,
+     "wght": 700,
+     "contrast": 16.09,
+     "box": [
+      747,
+      1668,
+      821,
+      1762
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "₪",
+     "font": 64,
+     "eff": 64,
+     "xh": 0.53,
+     "wght": 700,
+     "contrast": 16.09,
+     "box": [
+      672,
+      1668,
+      747,
+      1762
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "הזמנה בקישור בביו",
+     "font": 48,
+     "eff": 48,
+     "xh": 0.58,
+     "wght": 500,
+     "contrast": 16.09,
+     "box": [
+      624,
+      1761,
+      1000,
+      1831
+     ],
+     "role": "",
+     "lines": 1
+    }
+   ],
+   "gateAfter": {
+    "verdict": "warning",
+    "findings": [
+     "warn safe_zone: \"כניסה\" where the app's interface covers it",
+     "warn safe_zone: \"40\" where the app's interface covers it",
+     "warn safe_zone: \"₪\" where the app's interface covers it",
+     "warn safe_zone: \"הזמנה בקישור בביו\" where the app's interface covers it"
+    ],
+    "readabilityBlocks": []
+   },
+   "designerSees": "Rendered story in 334 ms (piece pr_275c6229-992f-4865-9afa-50ba26631104, picture 75720efe-49cd-4ee0-92bf-af1372163773, layered asset b74f0733397628fe26b654e3). Type as set: h 130px 1 line(s); price 64px 1 line(s); cta 48px 1 line(s).\nTechnical findings:\n- [warn] safe_zone: \"כניסה\" where the app's interface covers it\n- [warn] safe_zone: \"40\" where the app's interface covers it\n- [warn] safe_zone: \"₪\" where the app's interface covers it\n- [warn] safe_zone: \"הזמנה בקישור בביו\" where the app's interface covers it\nDraft waiting for the owner's approval; nothing was sent. Then run critique_design on picture 75720efe-49cd-4ee0-92bf-af1372163773; for a fix send only the changes with revise_layers.\nThis is your render: look at it yourself before asking the critic.[her render, attached as an image]",
+   "ownerMessage": "המודעה עדיין לא מוכנה: זו טיוטה.\nהיא עוד לא עברה ביקורת מקצועית.\nלא נשלח כלום. אפשר לאשר, לדחות או לבקש תיקון.",
+   "pieceId": "pr_275c6229-992f-4865-9afa-50ba26631104",
+   "images": {
+    "before": "img/t22-he-story-grouped-price.before.png",
+    "beforePhone": "img/t22-he-story-grouped-price.before.phone.png",
+    "after": "img/t22-he-story-grouped-price.png",
+    "afterPhone": "img/t22-he-story-grouped-price.phone.png"
+   }
+  },
+  {
+   "name": "t22-it-story-grouped-cta",
+   "market": "it",
+   "format": "story 1080x1920",
+   "path": "compose_layers",
+   "covers": [
+    "T22: call to action under the story's interface that the autofix cannot move (inside a group)",
+    "owner's reason names the CTA"
+   ],
+   "thresholds": {
+    "min": 28,
+    "target": 32,
+    "feedCssWidth": 390
+   },
+   "measuredBefore": [
+    {
+     "text": "Venerdì jazz",
+     "font": 120,
+     "eff": 120,
+     "xh": 0.52,
+     "wght": 800,
+     "contrast": 16.09,
+     "box": [
+      80,
+      693,
+      772,
+      838
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "Ingresso",
+     "font": 64,
+     "eff": 64,
+     "xh": 0.52,
+     "wght": 700,
+     "contrast": 16.09,
+     "box": [
+      80,
+      1676,
+      349,
+      1753
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "8 €",
+     "font": 64,
+     "eff": 64,
+     "xh": 0.52,
+     "wght": 700,
+     "contrast": 16.09,
+     "box": [
+      349,
+      1676,
+      445,
+      1753
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "Prenota al bancone",
+     "font": 48,
+     "eff": 48,
+     "xh": 0.52,
+     "wght": 500,
+     "contrast": 16.09,
+     "box": [
+      80,
+      1766,
+      491,
+      1825
+     ],
+     "role": "",
+     "lines": 1
+    }
+   ],
+   "gateBefore": {
+    "verdict": "warning",
+    "findings": [
+     "warn safe_zone: \"Ingresso\" where the app's interface covers it",
+     "warn safe_zone: \"8 €\" where the app's interface covers it",
+     "warn safe_zone: \"Prenota al bancone\" where the app's interface covers it"
+    ]
+   },
+   "autofix": "nothing",
+   "measuredAfter": [
+    {
+     "text": "Venerdì jazz",
+     "font": 120,
+     "eff": 120,
+     "xh": 0.52,
+     "wght": 800,
+     "contrast": 16.09,
+     "box": [
+      80,
+      693,
+      772,
+      838
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "Ingresso",
+     "font": 64,
+     "eff": 64,
+     "xh": 0.52,
+     "wght": 700,
+     "contrast": 16.09,
+     "box": [
+      80,
+      1676,
+      349,
+      1753
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "8 €",
+     "font": 64,
+     "eff": 64,
+     "xh": 0.52,
+     "wght": 700,
+     "contrast": 16.09,
+     "box": [
+      349,
+      1676,
+      445,
+      1753
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "Prenota al bancone",
+     "font": 48,
+     "eff": 48,
+     "xh": 0.52,
+     "wght": 500,
+     "contrast": 16.09,
+     "box": [
+      80,
+      1766,
+      491,
+      1825
+     ],
+     "role": "",
+     "lines": 1
+    }
+   ],
+   "gateAfter": {
+    "verdict": "warning",
+    "findings": [
+     "warn safe_zone: \"Ingresso\" where the app's interface covers it",
+     "warn safe_zone: \"8 €\" where the app's interface covers it",
+     "warn safe_zone: \"Prenota al bancone\" where the app's interface covers it"
+    ],
+    "readabilityBlocks": []
+   },
+   "designerSees": "Rendered story in 496 ms (piece pr_e28fc0d7-62aa-451c-a2b8-7c0e8763bac6, picture 004973b4-7376-4441-b362-eb9d36e01066, layered asset b51afa9345427d3efa290fc5). Type as set: h 120px 1 line(s); price 64px 1 line(s); cta 48px 1 line(s).\nTechnical findings:\n- [warn] safe_zone: \"Ingresso\" where the app's interface covers it\n- [warn] safe_zone: \"8 €\" where the app's interface covers it\n- [warn] safe_zone: \"Prenota al bancone\" where the app's interface covers it\nDraft waiting for the owner's approval; nothing was sent. Then run critique_design on picture 004973b4-7376-4441-b362-eb9d36e01066; for a fix send only the changes with revise_layers.\nThis is your render: look at it yourself before asking the critic.[her render, attached as an image]",
+   "ownerMessage": "L’annuncio è ancora in bozza.\nManca ancora la revisione professionale dell’annuncio.\nNon è stato inviato nulla. Puoi approvare, rifiutare o chiedere una correzione.",
+   "pieceId": "pr_e28fc0d7-62aa-451c-a2b8-7c0e8763bac6",
+   "images": {
+    "before": "img/t22-it-story-grouped-cta.before.png",
+    "beforePhone": "img/t22-it-story-grouped-cta.before.phone.png",
+    "after": "img/t22-it-story-grouped-cta.png",
+    "afterPhone": "img/t22-it-story-grouped-cta.phone.png"
+   }
+  },
+  {
+   "name": "t22-he-story-raw-html",
+   "market": "he",
+   "format": "story 1080x1920",
+   "path": "render_still",
+   "covers": [
+    "T22: raw-HTML story with the price and the call to action under the interface"
+   ],
+   "thresholds": {
+    "min": 28,
+    "target": 32,
+    "feedCssWidth": 390
+   },
+   "measuredBefore": [
+    {
+     "text": "ערב ג'אז",
+     "font": 120,
+     "eff": 120,
+     "xh": 0.59,
+     "wght": 800,
+     "contrast": 16.09,
+     "box": [
+      566,
+      760,
+      1000,
+      937
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "כניסה",
+     "font": 60,
+     "eff": 60,
+     "xh": 0.59,
+     "wght": 700,
+     "contrast": 16.09,
+     "box": [
+      832,
+      1700,
+      1000,
+      1788
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "40 ₪",
+     "font": 60,
+     "eff": 60,
+     "xh": 0.53,
+     "wght": 700,
+     "contrast": 16.09,
+     "box": [
+      692,
+      1700,
+      832,
+      1788
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "· הזמנה בביו",
+     "font": 60,
+     "eff": 60,
+     "xh": 0.59,
+     "wght": 700,
+     "contrast": 16.09,
+     "box": [
+      363,
+      1700,
+      692,
+      1788
+     ],
+     "role": "",
+     "lines": 1
+    }
+   ],
+   "bidi": [
+    {
+     "logical": "ערב ג'אז",
+     "screenLinesLtr": [
+      "זא'ג ברע"
+     ]
+    },
+    {
+     "logical": "כניסה 40 ₪ · הזמנה בביו",
+     "screenLinesLtr": [
+      "ויבב הנמזה · ₪ 40 הסינכ"
+     ]
+    }
+   ],
+   "gateBefore": {
+    "verdict": "warning",
+    "findings": [
+     "warn safe_zone: \"כניסה\" where the app's interface covers it",
+     "warn safe_zone: \"40 ₪\" where the app's interface covers it",
+     "warn safe_zone: \"· הזמנה בביו\" where the app's interface covers it"
+    ]
+   },
+   "autofix": "nothing",
+   "gateAfter": {
+    "verdict": "warning",
+    "findings": [
+     "warn safe_zone: \"כניסה\" where the app's interface covers it",
+     "warn safe_zone: \"40 ₪\" where the app's interface covers it",
+     "warn safe_zone: \"· הזמנה בביו\" where the app's interface covers it"
+    ],
+    "readabilityBlocks": []
+   },
+   "designerSeesFindings": [
+    "[warn] safe_zone: \"כניסה\" where the app's interface covers it",
+    "[warn] safe_zone: \"40 ₪\" where the app's interface covers it",
+    "[warn] safe_zone: \"· הזמנה בביו\" where the app's interface covers it"
+   ],
+   "ownerMessage": "המודעה עדיין לא מוכנה: זו טיוטה.\nהיא עוד לא עברה ביקורת מקצועית.\nלא נשלח כלום. אפשר לאשר, לדחות או לבקש תיקון.",
+   "ownerMessageNote": "render_still: the real renderStill on an open ad job, then the real jobStatusMessage on that piece",
+   "images": {
+    "before": "img/t22-he-story-raw-html.before.png",
+    "beforePhone": "img/t22-he-story-raw-html.before.phone.png",
+    "after": "img/t22-he-story-raw-html.png",
+    "afterPhone": "img/t22-he-story-raw-html.phone.png"
+   }
+  },
+  {
+   "name": "t22-it-story-raw-html",
+   "market": "it",
+   "format": "story 1080x1920",
+   "path": "render_still",
+   "covers": [
+    "T22: raw-HTML story with the price under the interface (top)"
+   ],
+   "thresholds": {
+    "min": 28,
+    "target": 32,
+    "feedCssWidth": 390
+   },
+   "measuredBefore": [
+    {
+     "text": "Aperitivo a",
+     "font": 60,
+     "eff": 60,
+     "xh": 0.55,
+     "wght": 700,
+     "contrast": 16.09,
+     "box": [
+      80,
+      110,
+      413,
+      182
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "8 €",
+     "font": 60,
+     "eff": 60,
+     "xh": 0.55,
+     "wght": 700,
+     "contrast": 16.09,
+     "box": [
+      413,
+      110,
+      507,
+      182
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "Venerdì sera",
+     "font": 120,
+     "eff": 120,
+     "xh": 0.55,
+     "wght": 800,
+     "contrast": 16.09,
+     "box": [
+      80,
+      760,
+      828,
+      905
+     ],
+     "role": "",
+     "lines": 1
+    }
+   ],
+   "bidi": [
+    {
+     "logical": "Aperitivo a 8 €",
+     "screenLinesLtr": [
+      "Aperitivo a 8 €"
+     ]
+    },
+    {
+     "logical": "Venerdì sera",
+     "screenLinesLtr": [
+      "Venerdì sera"
+     ]
+    }
+   ],
+   "gateBefore": {
+    "verdict": "warning",
+    "findings": [
+     "warn safe_zone: \"Aperitivo a\" where the app's interface covers it",
+     "warn safe_zone: \"8 €\" where the app's interface covers it"
+    ]
+   },
+   "autofix": "nothing",
+   "gateAfter": {
+    "verdict": "warning",
+    "findings": [
+     "warn safe_zone: \"Aperitivo a\" where the app's interface covers it",
+     "warn safe_zone: \"8 €\" where the app's interface covers it"
+    ],
+    "readabilityBlocks": []
+   },
+   "designerSeesFindings": [
+    "[warn] safe_zone: \"Aperitivo a\" where the app's interface covers it",
+    "[warn] safe_zone: \"8 €\" where the app's interface covers it"
+   ],
+   "ownerMessage": "L’annuncio è ancora in bozza.\nManca ancora la revisione professionale dell’annuncio.\nNon è stato inviato nulla. Puoi approvare, rifiutare o chiedere una correzione.",
+   "ownerMessageNote": "render_still: the real renderStill on an open ad job, then the real jobStatusMessage on that piece",
+   "images": {
+    "before": "img/t22-it-story-raw-html.before.png",
+    "beforePhone": "img/t22-it-story-raw-html.before.phone.png",
+    "after": "img/t22-it-story-raw-html.png",
+    "afterPhone": "img/t22-it-story-raw-html.phone.png"
+   }
+  },
+  {
+   "name": "t22-it-price-split-br",
+   "market": "it",
+   "format": "portrait 1080x1350",
+   "path": "render_still",
+   "covers": [
+    "T22: price broken by a <br> (number and € on two lines): blocks, the local fix cannot join it"
+   ],
+   "thresholds": {
+    "min": 28,
+    "target": 32,
+    "feedCssWidth": 390
+   },
+   "measuredBefore": [
+    {
+     "text": "L'aperitivo",
+     "font": 100,
+     "eff": 100,
+     "xh": 0.55,
+     "wght": 800,
+     "contrast": 16.09,
+     "box": [
+      80,
+      80,
+      604,
+      201
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "Spritz 12,90",
+     "font": 64,
+     "eff": 64,
+     "xh": 0.55,
+     "wght": 700,
+     "contrast": 16.09,
+     "box": [
+      80,
+      281,
+      454,
+      358
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "€",
+     "font": 64,
+     "eff": 64,
+     "xh": 0.55,
+     "wght": 700,
+     "contrast": 16.09,
+     "box": [
+      80,
+      358,
+      124,
+      435
+     ],
+     "role": "",
+     "lines": 1
+    }
+   ],
+   "bidi": [
+    {
+     "logical": "L'aperitivo",
+     "screenLinesLtr": [
+      "L'aperitivo"
+     ]
+    },
+    {
+     "logical": "Spritz 12,90 / €",
+     "screenLinesLtr": [
+      "Spritz 12,90",
+      "€"
+     ]
+    }
+   ],
+   "gateBefore": {
+    "verdict": "ready-eligible",
+    "findings": []
+   },
+   "autofix": "nothing",
+   "gateAfter": {
+    "verdict": "ready-eligible",
+    "findings": [],
+    "readabilityBlocks": []
+   },
+   "designerSeesFindings": [],
+   "ownerMessage": "L’annuncio è ancora in bozza.\nManca ancora la revisione professionale dell’annuncio.\nNon è stato inviato nulla. Puoi approvare, rifiutare o chiedere una correzione.",
+   "ownerMessageNote": "render_still: the real renderStill on an open ad job, then the real jobStatusMessage on that piece",
+   "images": {
+    "before": "img/t22-it-price-split-br.before.png",
+    "beforePhone": "img/t22-it-price-split-br.before.phone.png",
+    "after": "img/t22-it-price-split-br.png",
+    "afterPhone": "img/t22-it-price-split-br.phone.png"
+   }
+  },
+  {
+   "name": "t22-he-price-split-br",
+   "market": "he",
+   "format": "portrait 1080x1350",
+   "path": "render_still",
+   "covers": [
+    "T22: Hebrew price broken by a <br> (89 and ₪ on two lines)"
+   ],
+   "thresholds": {
+    "min": 28,
+    "target": 32,
+    "feedCssWidth": 390
+   },
+   "measuredBefore": [
+    {
+     "text": "ארוחת בוקר",
+     "font": 104,
+     "eff": 104,
+     "xh": 0.59,
+     "wght": 800,
+     "contrast": 16.09,
+     "box": [
+      472,
+      80,
+      1000,
+      233
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "זוגית 89",
+     "font": 64,
+     "eff": 64,
+     "xh": 0.59,
+     "wght": 700,
+     "contrast": 16.09,
+     "box": [
+      775,
+      313,
+      1000,
+      407
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "₪",
+     "font": 64,
+     "eff": 64,
+     "xh": 0.53,
+     "wght": 700,
+     "contrast": 16.09,
+     "box": [
+      940,
+      407,
+      1000,
+      501
+     ],
+     "role": "",
+     "lines": 1
+    }
+   ],
+   "bidi": [
+    {
+     "logical": "ארוחת בוקר",
+     "screenLinesLtr": [
+      "רקוב תחורא"
+     ]
+    },
+    {
+     "logical": "זוגית 89 / ₪",
+     "screenLinesLtr": [
+      "89 תיגוז",
+      "₪"
+     ]
+    }
+   ],
+   "gateBefore": {
+    "verdict": "ready-eligible",
+    "findings": []
+   },
+   "autofix": "nothing",
+   "gateAfter": {
+    "verdict": "ready-eligible",
+    "findings": [],
+    "readabilityBlocks": []
+   },
+   "designerSeesFindings": [],
+   "ownerMessage": "המודעה עדיין לא מוכנה: זו טיוטה.\nהיא עוד לא עברה ביקורת מקצועית.\nלא נשלח כלום. אפשר לאשר, לדחות או לבקש תיקון.",
+   "ownerMessageNote": "render_still: the real renderStill on an open ad job, then the real jobStatusMessage on that piece",
+   "images": {
+    "before": "img/t22-he-price-split-br.before.png",
+    "beforePhone": "img/t22-he-price-split-br.before.phone.png",
+    "after": "img/t22-he-price-split-br.png",
+    "afterPhone": "img/t22-he-price-split-br.phone.png"
+   }
+  },
+  {
+   "name": "t22-he-price-two-sizes",
+   "market": "he",
+   "format": "portrait 1080x1350",
+   "path": "render_still",
+   "covers": [
+    "T22 guard: a price set in two sizes on one baseline (420 large, ₪ small) is NOT a split"
+   ],
+   "thresholds": {
+    "min": 28,
+    "target": 32,
+    "feedCssWidth": 390
+   },
+   "measuredBefore": [
+    {
+     "text": "סדנה זוגית",
+     "font": 96,
+     "eff": 96,
+     "xh": 0.59,
+     "wght": 800,
+     "contrast": 16.09,
+     "box": [
+      549,
+      80,
+      1000,
+      221
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "420",
+     "font": 220,
+     "eff": 220,
+     "xh": 0.53,
+     "wght": 800,
+     "contrast": 16.09,
+     "box": [
+      618,
+      301,
+      1000,
+      625
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "₪",
+     "font": 60,
+     "eff": 60,
+     "xh": 0.53,
+     "wght": 800,
+     "contrast": 16.09,
+     "box": [
+      557,
+      469,
+      614,
+      557
+     ],
+     "role": "",
+     "lines": 1
+    }
+   ],
+   "bidi": [
+    {
+     "logical": "סדנה זוגית",
+     "screenLinesLtr": [
+      "תיגוז הנדס"
+     ]
+    },
+    {
+     "logical": "420 ₪",
+     "screenLinesLtr": [
+      "420",
+      "₪"
+     ]
+    }
+   ],
+   "gateBefore": {
+    "verdict": "ready-eligible",
+    "findings": []
+   },
+   "autofix": "nothing",
+   "gateAfter": {
+    "verdict": "ready-eligible",
+    "findings": [],
+    "readabilityBlocks": []
+   },
+   "designerSeesFindings": [],
+   "ownerMessage": "המודעה עדיין לא מוכנה: זו טיוטה.\nהיא עוד לא עברה ביקורת מקצועית.\nלא נשלח כלום. אפשר לאשר, לדחות או לבקש תיקון.",
+   "ownerMessageNote": "render_still: the real renderStill on an open ad job, then the real jobStatusMessage on that piece",
+   "images": {
+    "before": "img/t22-he-price-two-sizes.before.png",
+    "beforePhone": "img/t22-he-price-two-sizes.before.phone.png",
+    "after": "img/t22-he-price-two-sizes.png",
+    "afterPhone": "img/t22-he-price-two-sizes.phone.png"
+   }
+  },
+  {
+   "name": "t22-it-price-two-sizes",
+   "market": "it",
+   "format": "portrait 1080x1350",
+   "path": "render_still",
+   "covers": [
+    "T22 guard: a price in two sizes on one baseline (12,90 large, € small) is NOT a split"
+   ],
+   "thresholds": {
+    "min": 28,
+    "target": 32,
+    "feedCssWidth": 390
+   },
+   "measuredBefore": [
+    {
+     "text": "Il tagliando",
+     "font": 96,
+     "eff": 96,
+     "xh": 0.55,
+     "wght": 800,
+     "contrast": 16.09,
+     "box": [
+      80,
+      80,
+      603,
+      196
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "45",
+     "font": 200,
+     "eff": 200,
+     "xh": 0.55,
+     "wght": 800,
+     "contrast": 16.09,
+     "box": [
+      80,
+      276,
+      344,
+      518
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": ",00 €",
+     "font": 60,
+     "eff": 60,
+     "xh": 0.55,
+     "wght": 800,
+     "contrast": 16.09,
+     "box": [
+      344,
+      412,
+      501,
+      484
+     ],
+     "role": "",
+     "lines": 1
+    }
+   ],
+   "bidi": [
+    {
+     "logical": "Il tagliando",
+     "screenLinesLtr": [
+      "Il tagliando"
+     ]
+    },
+    {
+     "logical": "45,00 €",
+     "screenLinesLtr": [
+      "45",
+      ",00 €"
+     ]
+    }
+   ],
+   "gateBefore": {
+    "verdict": "ready-eligible",
+    "findings": []
+   },
+   "autofix": "nothing",
+   "gateAfter": {
+    "verdict": "ready-eligible",
+    "findings": [],
+    "readabilityBlocks": []
+   },
+   "designerSeesFindings": [],
+   "ownerMessage": "L’annuncio è ancora in bozza.\nManca ancora la revisione professionale dell’annuncio.\nNon è stato inviato nulla. Puoi approvare, rifiutare o chiedere una correzione.",
+   "ownerMessageNote": "render_still: the real renderStill on an open ad job, then the real jobStatusMessage on that piece",
+   "images": {
+    "before": "img/t22-it-price-two-sizes.before.png",
+    "beforePhone": "img/t22-it-price-two-sizes.before.phone.png",
+    "after": "img/t22-it-price-two-sizes.png",
+    "afterPhone": "img/t22-it-price-two-sizes.phone.png"
+   }
+  },
+  {
+   "name": "t22-he-overlap-raw-html",
+   "market": "he",
+   "format": "portrait 1080x1350",
+   "path": "render_still",
+   "covers": [
+    "T22: two texts on top of each other (raw HTML): the owner reads which"
+   ],
+   "thresholds": {
+    "min": 28,
+    "target": 32,
+    "feedCssWidth": 390
+   },
+   "measuredBefore": [
+    {
+     "text": "קפה קר בקיץ",
+     "font": 120,
+     "eff": 120,
+     "xh": 0.59,
+     "wght": 800,
+     "contrast": 16.09,
+     "box": [
+      308,
+      300,
+      1000,
+      477
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "רק",
+     "font": 64,
+     "eff": 64,
+     "xh": 0.59,
+     "wght": 700,
+     "contrast": 7.41,
+     "box": [
+      911,
+      330,
+      1000,
+      424
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "16 ₪",
+     "font": 64,
+     "eff": 64,
+     "xh": 0.53,
+     "wght": 700,
+     "contrast": 7.41,
+     "box": [
+      762,
+      330,
+      911,
+      424
+     ],
+     "role": "",
+     "lines": 1
+    }
+   ],
+   "bidi": [
+    {
+     "logical": "קפה קר בקיץ",
+     "screenLinesLtr": [
+      "ץיקב רק הפק"
+     ]
+    },
+    {
+     "logical": "רק 16 ₪",
+     "screenLinesLtr": [
+      "₪ 16 קר"
+     ]
+    }
+   ],
+   "gateBefore": {
+    "verdict": "draft",
+    "findings": [
+     "block overlap: \"קפה קר בקיץ\" and \"רק\" overlap",
+     "block overlap: \"קפה קר בקיץ\" and \"16 ₪\" overlap"
+    ]
+   },
+   "autofix": "nothing",
+   "gateAfter": {
+    "verdict": "draft",
+    "findings": [
+     "block overlap: \"קפה קר בקיץ\" and \"רק\" overlap",
+     "block overlap: \"קפה קר בקיץ\" and \"16 ₪\" overlap"
+    ],
+    "readabilityBlocks": []
+   },
+   "designerSeesFindings": [
+    "[block] overlap: \"קפה קר בקיץ\" and \"רק\" overlap",
+    "[block] overlap: \"קפה קר בקיץ\" and \"16 ₪\" overlap"
+   ],
+   "ownerMessage": "המודעה עדיין לא מוכנה: זו טיוטה.\nיש בה בעיה טכנית שעוד לא תוקנה.\nהיא עוד לא עברה ביקורת מקצועית.\nלא נשלח כלום. אפשר לאשר, לדחות או לבקש תיקון.",
+   "ownerMessageNote": "render_still: the real renderStill on an open ad job, then the real jobStatusMessage on that piece",
+   "images": {
+    "before": "img/t22-he-overlap-raw-html.before.png",
+    "beforePhone": "img/t22-he-overlap-raw-html.before.phone.png",
+    "after": "img/t22-he-overlap-raw-html.png",
+    "afterPhone": "img/t22-he-overlap-raw-html.phone.png"
+   }
+  },
+  {
+   "name": "t22-it-overlap-raw-html",
+   "market": "it",
+   "format": "portrait 1080x1350",
+   "path": "render_still",
+   "covers": [
+    "T22: two texts on top of each other (raw HTML): the owner reads which"
+   ],
+   "thresholds": {
+    "min": 28,
+    "target": 32,
+    "feedCssWidth": 390
+   },
+   "measuredBefore": [
+    {
+     "text": "Caffè freddo",
+     "font": 120,
+     "eff": 120,
+     "xh": 0.55,
+     "wght": 800,
+     "contrast": 16.09,
+     "box": [
+      80,
+      300,
+      825,
+      445
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "Solo",
+     "font": 64,
+     "eff": 64,
+     "xh": 0.55,
+     "wght": 700,
+     "contrast": 7.41,
+     "box": [
+      80,
+      330,
+      233,
+      407
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "3 €",
+     "font": 64,
+     "eff": 64,
+     "xh": 0.55,
+     "wght": 700,
+     "contrast": 7.41,
+     "box": [
+      233,
+      330,
+      333,
+      407
+     ],
+     "role": "",
+     "lines": 1
+    }
+   ],
+   "bidi": [
+    {
+     "logical": "Caffè freddo",
+     "screenLinesLtr": [
+      "Caffè freddo"
+     ]
+    },
+    {
+     "logical": "Solo 3 €",
+     "screenLinesLtr": [
+      "Solo 3 €"
+     ]
+    }
+   ],
+   "gateBefore": {
+    "verdict": "draft",
+    "findings": [
+     "block overlap: \"Caffè freddo\" and \"Solo\" overlap",
+     "block overlap: \"Caffè freddo\" and \"3 €\" overlap"
+    ]
+   },
+   "autofix": "nothing",
+   "gateAfter": {
+    "verdict": "draft",
+    "findings": [
+     "block overlap: \"Caffè freddo\" and \"Solo\" overlap",
+     "block overlap: \"Caffè freddo\" and \"3 €\" overlap"
+    ],
+    "readabilityBlocks": []
+   },
+   "designerSeesFindings": [
+    "[block] overlap: \"Caffè freddo\" and \"Solo\" overlap",
+    "[block] overlap: \"Caffè freddo\" and \"3 €\" overlap"
+   ],
+   "ownerMessage": "L’annuncio è ancora in bozza.\nUn problema tecnico impedisce di completare l’annuncio.\nManca ancora la revisione professionale dell’annuncio.\nNon è stato inviato nulla. Puoi approvare, rifiutare o chiedere una correzione.",
+   "ownerMessageNote": "render_still: the real renderStill on an open ad job, then the real jobStatusMessage on that piece",
+   "images": {
+    "before": "img/t22-it-overlap-raw-html.before.png",
+    "beforePhone": "img/t22-it-overlap-raw-html.before.phone.png",
+    "after": "img/t22-it-overlap-raw-html.png",
+    "afterPhone": "img/t22-it-overlap-raw-html.phone.png"
+   }
+  },
+  {
+   "name": "t22-it-overlap-product-heavy",
+   "market": "it",
+   "format": "portrait 1080x1350",
+   "path": "compose_layers",
+   "covers": [
+    "T22: heavy price over the protected product: the owner reads which text covers it"
+   ],
+   "thresholds": {
+    "min": 28,
+    "target": 32,
+    "feedCssWidth": 390
+   },
+   "measuredBefore": [
+    {
+     "text": "Il nostro olio",
+     "font": 100,
+     "eff": 100,
+     "xh": 0.52,
+     "wght": 800,
+     "contrast": 14.29,
+     "box": [
+      80,
+      74,
+      656,
+      195
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "Solo",
+     "font": 170,
+     "eff": 170,
+     "xh": 0.52,
+     "wght": 900,
+     "contrast": 3,
+     "box": [
+      140,
+      630,
+      542,
+      836
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "14 €",
+     "font": 170,
+     "eff": 170,
+     "xh": 0.52,
+     "wght": 900,
+     "contrast": 3,
+     "box": [
+      542,
+      630,
+      877,
+      836
+     ],
+     "role": "",
+     "lines": 1
+    }
+   ],
+   "gateBefore": {
+    "verdict": "ready-eligible",
+    "findings": []
+   },
+   "autofix": "nothing",
+   "measuredAfter": [
+    {
+     "text": "Il nostro olio",
+     "font": 100,
+     "eff": 100,
+     "xh": 0.52,
+     "wght": 800,
+     "contrast": 14.29,
+     "box": [
+      80,
+      74,
+      656,
+      195
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "Solo",
+     "font": 170,
+     "eff": 170,
+     "xh": 0.52,
+     "wght": 900,
+     "contrast": 3,
+     "box": [
+      140,
+      630,
+      542,
+      836
+     ],
+     "role": "",
+     "lines": 1
+    },
+    {
+     "text": "14 €",
+     "font": 170,
+     "eff": 170,
+     "xh": 0.52,
+     "wght": 900,
+     "contrast": 3,
+     "box": [
+      542,
+      630,
+      877,
+      836
+     ],
+     "role": "",
+     "lines": 1
+    }
+   ],
+   "gateAfter": {
+    "verdict": "draft",
+    "findings": [
+     "block resolution: product: protected product covered without a declared reason: 10% of the product (13.7% of its centre) is covered by price and no cover was declared: declare it in intent.covers with why (a sticker on a blank label, a tag on the box) or move the layer off the product"
+    ],
+    "readabilityBlocks": []
+   },
+   "designerSees": "Rendered portrait in 1663 ms (piece pr_220dc809-228e-4901-822c-9aa79d19bcf4, picture 2706a2ad-cd16-422b-a622-bc4f60dc0193, layered asset 7eced5737d5bb57a8c324900). Type as set: h 100px 1 line(s); price 170px 1 line(s).\nProduct check:\n- product: unchanged (0% of its pixels, edges 91%), checked directly before the layers over it · from the photograph: as photographed · cover: undeclared (10% of the product, 13.7% of its centre; 10% of the product (13.7% of its centre) is covered by price and no cover was declared: declare it in intent.covers with why (a sticker on a blank label, a tag on the box) or move the layer off the product). the product's pixels are as photographed\nTechnical findings:\n- [block] resolution: product: protected product covered without a declared reason: 10% of the product (13.7% of its centre) is covered by price and no cover was declared: declare it in intent.covers with why (a sticker on a blank label, a tag on the box) or move the layer off the product\nBlocking problems the code could not fix: fix them and render again with the same subject (a technical fix round, not a design round). Then run critique_design on picture 2706a2ad-cd16-422b-a622-bc4f60dc0193; for a fix send only the changes with revise_layers.\nThis is your render: look at it yourself before asking the critic.[her render, attached as an image]",
+   "ownerMessage": "L’annuncio è ancora in bozza.\nUn problema tecnico impedisce di completare l’annuncio.\nManca ancora la revisione professionale dell’annuncio.\nNon è stato inviato nulla. Puoi approvare, rifiutare o chiedere una correzione.",
+   "pieceId": "pr_220dc809-228e-4901-822c-9aa79d19bcf4",
+   "images": {
+    "before": "img/t22-it-overlap-product-heavy.before.png",
+    "beforePhone": "img/t22-it-overlap-product-heavy.before.phone.png",
+    "after": "img/t22-it-overlap-product-heavy.png",
+    "afterPhone": "img/t22-it-overlap-product-heavy.phone.png"
+   }
+  }
+ ]
+}

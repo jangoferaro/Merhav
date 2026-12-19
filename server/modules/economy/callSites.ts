@@ -58,6 +58,7 @@ export const SITES: Site[] = [
   S("design_plan", "server/modules/design/pipeline.ts", "anthropic", "structured", "ad plan", ["judgement"], "advanced", BU),
   S("design_produce", "server/modules/design/pipeline.ts", "anthropic", "structured", "ad layer document", ["judgement", "public"], "advanced", BU),
   S("design_fix", "server/modules/design/pipeline.ts", "anthropic", "structured", "ad fix", ["judgement", "public"], "advanced", BU),
+  S("design_postfix_look", "server/profession/design/postfix.ts", "anthropic", "structured", "the designer's look at her post-fix render (TAMAR_POSTFIX_LOOK, default off)", ["judgement"], "advanced", BU),
   S("eval", "server/modules/evaljudge.ts", "anthropic", "structured", "eval judge", ["judgement"], "advanced", BU),
   S("gbp:reply", "server/modules/gbp.ts", "anthropic", "structured", "public reply to a Google review", ["customer-words", "public", "legal"], "advanced", BU),
   S("google-kit", "server/modules/googleKit.ts", "anthropic", "structured", "Google listing texts from known facts", ["public"], "advanced", BU),

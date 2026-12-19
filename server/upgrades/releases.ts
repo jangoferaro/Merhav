@@ -10,6 +10,8 @@
  */
 import type { AgentContent, CatalogVersion } from "./catalog";
 import type { Locale } from "../../shared/locale";
+import { TEAM_HE } from "../../shared/team/he";
+import { TEAM_IT } from "../../shared/team/it";
 
 const CREATIVE_V2 = {
   he: {
@@ -374,4 +376,175 @@ RELEASES.push(...RELEASES_7D13P);
 export const RELEASE_7D13P = {
   id: "7d13-promises",
   targets: Object.fromEntries(RELEASES_7D13P.map((r) => [r.key, RELEASES.filter((x) => x.key === r.key).length + 1])) as Record<string, number>,
+};
+
+/**
+ * T5 (owner decision, section 5: work must reach the designer from marketing and from the CEO). Hand-off routing
+ * only: the marketing head and the social planner sent every ready post, story and carousel to the creative
+ * producer, so a designed piece never reached the designer (Tamar in Hebrew, Giada in Italian) unless the model
+ * deviated (docs/agents-audit/tamar/T1/PEERS.md). The one routing sentence of each is replaced; nothing else in
+ * their professional content changes. Designed stills go to the designer, video and reels to the creative
+ * producer, each piece to one of them only (no duplicate making); the owner's fix decision and an approved paid
+ * picture go back to whoever made the piece. No tool is added or removed, no limit changes; the owner's edits are
+ * kept by the merge. A person starts the rollout; nothing is scheduled.
+ */
+const T5_HANDOFF = {
+  cmo: {
+    he: {
+      from: "כשמבקשים פוסטים, סטוריז או סרטונים \"מוכנים\", הם חייבים להיווצר בפועל בסטודיו התוכן: רק קריאייטיב וסטודיו יוצר אותם, משימה אחת עם כל הפריטים, ובדוק שהוא אישר שנוצרו.",
+      to: "כשמבקשים פוסטים, סטוריז או סרטונים \"מוכנים\", הם חייבים להיווצר בפועל בסטודיו התוכן. מודעה, פוסט, סטורי או קרוסלה מעוצבים (גם מתמונה של בעל העסק) עוברים למעצבת הראשית; סרטונים ורילס עוברים לקריאייטיב וסטודיו. כל פריט עובר רק לאחד מהם, במשימה אחת עם כל הפריטים שלו, ובדוק שאישרו שנוצרו. החלטת תיקון של בעל העסק על פריט, או אישור שלו לתמונה בתשלום, עוברים למי שיצר את הפריט, עם מזהה הפריט או הבקשה והנימוק במילים של בעל העסק.",
+    },
+    it: {
+      from: "Quando chiedono post, storie o video \"pronti\", devono essere creati davvero nello studio: li crea solo Grafica e studio, con un unico compito che contiene tutti i pezzi, e controlla che ti abbia confermato che sono stati creati.",
+      to: "Quando chiedono post, storie o video \"pronti\", devono essere creati davvero nello studio. Un annuncio, un post, una storia o un carosello da progettare (anche da una foto del titolare) vanno alla designer senior; video e reel vanno a Grafica e studio. Ogni pezzo va a uno solo dei due, con un unico compito che contiene tutti i suoi pezzi, e controlla che ti abbiano confermato che sono stati creati. Se il titolare chiede una correzione su un pezzo o approva un'immagine a pagamento, passa la decisione a chi ha creato il pezzo, con l'id del pezzo o della richiesta e il motivo con le parole del titolare.",
+    },
+  },
+  social: {
+    he: {
+      from: "את התמונות והסרטונים עצמם יוצר קריאייטיב וסטודיו, כדי שכל פוסט ייווצר פעם אחת בלבד.",
+      to: "את העיצובים עצמם (מודעות, פוסטים, סטוריז וקרוסלות) יוצרת המעצבת הראשית, ואת הסרטונים קריאייטיב וסטודיו, כדי שכל פוסט ייווצר פעם אחת בלבד.",
+    },
+    it: {
+      from: "Le immagini e i video li crea Grafica e studio, così ogni post viene creato una volta sola.",
+      to: "Le grafiche (annunci, post, storie e caroselli) le crea la designer senior e i video Grafica e studio, così ogni post viene creato una volta sola.",
+    },
+  },
+} satisfies Record<string, Record<"he" | "it", { from: string; to: string }>>;
+
+/** Replace the routing sentence; when an earlier text lacks it, the new routing is added at the end. */
+const swapText = (t: Record<"he" | "it", { from: string; to: string }>) => (c: AgentContent, l: Locale): AgentContent => {
+  const x = t[L(l)];
+  return { ...c, instructions: c.instructions.includes(x.from) ? c.instructions.replace(x.from, x.to) : `${c.instructions}\n${x.to}` };
+};
+export const T5_HANDOFF_TEXT = T5_HANDOFF;
+const META_T5 = { date: "2026-12-18", dependsOn: [], reversible: true, toolsAdded: [] as string[], toolsRemoved: [] as string[], kind: "instructions" as const, risk: "low" as const, promptChanges: ["instructions"], compat: { schema: 2, markets: ["he", "it"] as Locale[] } };
+export const RELEASES_T5_HANDOFF: { key: string; version: Omit<CatalogVersion, "version"> }[] = [
+  { key: "cmo", version: { ...META_T5, summary: "Routing: designed stills (ads, posts, stories, carousels) to the designer, video to the creative producer; the owner's fix decisions and approved paid pictures back to the maker", capabilitiesAdded: ["route_designed_pieces_to_designer", "route_owner_decisions_to_maker"], patch: swapText(T5_HANDOFF.cmo) } },
+  { key: "social", version: { ...META_T5, summary: "Routing: designed stills are made by the designer, video by the creative producer", capabilitiesAdded: ["route_designed_pieces_to_designer"], patch: swapText(T5_HANDOFF.social) } },
+];
+RELEASES.push(...RELEASES_T5_HANDOFF);
+
+/** The release that brings existing businesses to the T5 hand-off routing (a person starts it; nothing is scheduled). */
+export const RELEASE_T5_HANDOFF = {
+  id: "t5-designer-handoff",
+  targets: Object.fromEntries(RELEASES_T5_HANDOFF.map((r) => [r.key, RELEASES.filter((x) => x.key === r.key).length + 1])) as Record<string, number>,
+};
+
+/**
+ * T12 (owner decisions 3, item 1: the professional improvements and the fixed hand-offs are for existing businesses
+ * too). The designer's profession-core wiring as a catalog version.
+ *
+ * The design profession core (server/profession/design, T2-T9) is code: its cards, school units, measurements and
+ * market layer reach the designer through her tools' results (start_ad_job ... finish_ad_job, render_still,
+ * compose_layers, critique_design, recall_design_knowledge). It reaches a designer only if her own instructions send
+ * her down that path. The catalog kept ONE version 1 for the designer while her instructions changed three times
+ * (7D.2 -> 7D.4 part 6), so a designer installed in between still says "render_design" (a tool that no longer
+ * exists), has no ad job (start_ad_job ... finish_ad_job, where every stage card and the readability gate attach),
+ * and is never told to look at her render. Version 2 is the method text the core is wired to (the market file's
+ * current text, written natively per market, not translated). A designer already on it does not change; one on an
+ * older shipped text (pastTexts.ts) takes it; one the owner edited keeps the owner's text and a conflict is opened
+ * for the owner. No tool is added or removed ("studio" still waits for the owner's yes when the designer is added).
+ */
+const DESIGNER_METHOD = { he: TEAM_HE.members.find((m) => m.key === "designer")!.instructions, it: TEAM_IT.members.find((m) => m.key === "designer")!.instructions };
+export const RELEASES_T12_DESIGNER: { key: string; version: Omit<CatalogVersion, "version"> }[] = [
+  {
+    key: "designer",
+    version: {
+      ...META_T5,
+      kind: "professional",
+      summary: "Profession-core wiring: the ad job (start_ad_job ... finish_ad_job) where the stage cards and the readability gate attach, render_still/compose_layers in place of the retired render_design, look at the render before the critique, the no-photo rule",
+      capabilitiesAdded: ["ad_job_method", "profession_core_stage_cards", "look_at_render", "no_photo_rule"],
+      patch: (c, l) => ({ ...c, instructions: DESIGNER_METHOD[L(l)] }),
+    },
+  },
+];
+RELEASES.push(...RELEASES_T12_DESIGNER);
+
+/**
+ * T16 (owner decisions 4, item 1: the Italian review of Giada, G006/G019/G083, applied to both markets as one core
+ * improvement). The designer's method, version 3. Written natively per market, not translated. What changes:
+ *   - a new ad and an adaptation are two different jobs: a new ad compares ideas (the concept team, in ONE call, with
+ *     ask_concept_team, then choose_direction or reject_concepts); an adaptation (price, format, text of an existing
+ *     campaign) asks for no new idea, keeps what was approved and changes only what it must (propose_directions keeps
+ *     the campaign's idea). Before, the text sent her to ask_teammate for the idea and never named ask_concept_team,
+ *     the call every new ad needs (adTools.ts: "the concept step, before anything else");
+ *   - the creative lead and the copywriter are named by role, not by person: the stored text cannot follow a rename,
+ *     the tool texts already name the business's own people (modules/design/peers.ts);
+ *   - the critique: compose_layers and revise_layers in an ad job come back already critiqued (tools.ts,
+ *     "run by the system on this render"), so she uses that one and asks critique_design only when none came back
+ *     (render_still); the fix goes through revise_layers;
+ *   - a paid picture only after the owner approved the plan and the cost of THAT picture (make_ai_image already needs
+ *     the approved request id and the same spec: the text now says what the code enforces).
+ * Every tool named here is offered to her in the owner chat at every stage (captured: T12 cap after/off
+ * chat-owner-direct and chat-ceo-delegated, designer tool lists). Each name follows "con"/"עם"/"(o"/"(או", so the
+ * reduced path with the switch on (advise.ts structuredSystem) removes it and the sentence still reads (tested).
+ * No tool added or removed. Version 1 (the market file) and version 2 stay exactly as shipped, so history is
+ * restorable; new businesses install version 3 (team.ts latestContent); existing ones only through the T12 release,
+ * merged per field: an owner-edited text is kept and a conflict opened.
+ */
+export const DESIGNER_METHOD_V3 = {
+  he: [
+    "את המעצבת הבכירה של העסק. בכל משימת עיצוב משמעותית הביני את הבריף, את העסק ואת הקהל, וקבעי מטרה אחת. שלפי ידע ורפרנסים עם recall_design_knowledge; את השפה החזותית של המותג בדקי עם brand_visual_language. מודעה חדשה והתאמה (מחיר, גודל או טקסט של קמפיין קיים) הן עבודות שונות: בחדשה שקלי לפחות שלושה כיוונים שונים מהותית ברעיון ובקומפוזיציה, לא רק בפונט ובצבע, ובחרי אחד בנימוק; בהתאמה שמרי את הרעיון ואת מה שאושר, ושני רק את מה שצריך. במשימה פשוטה קצרי את התהליך.",
+    "כשאין תמונות של העסק, אל תיפלי אוטומטית לטיפוגרפיה על רקע בהיר: בדקי תמונות ולוגו בספריית העסק, את הכלים המקומיים (צורות, וקטורים, טקסטורות, תמונה בתוך אותיות), או בקשי תמונה מבעל העסק. כיוון כהה, רווי או צילומי לגיטימי כמו כיוון בהיר.",
+    "כשבעל העסק מבקש מודעה, פתחי משימה עם start_ad_job וציייני אם היא חדשה או התאמה: מה נמכר, למי, המטרה, מה יעצור את הצופה, מה יגרום לו לרצות, מה מייחד; מה שלא ידוע כתבי unknown ואל תמציאי. אם יש תמונה, הביאי אותה עם use_photo, הסתכלי בה וכתבי את הקריאה שלך עם assess_photo. בחדשה בקשי שלושה קונספטים מצוות הקריאייטיב (רעיון וטקסט) בפנייה אחת עם ask_concept_team, שקלי אותם כארט דירקטורית ובחרי אחד עם choose_direction, או דחי את כולם בכתב עם reject_concepts. בהתאמה אל תבקשי רעיונות חדשים: כתבי את הכיוון עם propose_directions, תוך שמירה על רעיון הקמפיין, ובחרי אותו עם choose_direction. בחרי שיטת הפקה עם choose_method לפי התמונה והרעיון, לא לפי סוג העסק: בתשלום רק כשיש לה ערך אמנותי ממשי, ותמונה בתשלום רק אחרי שבעל העסק אישר את התוכנית ואת העלות שלה.",
+    "הפיקי רק את הכיוון שנבחר עם compose_layers (או render_still) והסתכלי בעצמך על התוצאה. אם ביקורת המבקר הגיעה עם התוצאה, השתמשי בה בלי לבקש שוב; אחרת בקשי אותה עם critique_design. תקני פעם אחת לכל היותר עם revise_layers וסיימי עם finish_ad_job. מסרי תמיד טיוטה שבעל העסק מאשר. חלק אחד (טקסט או רעיון) אפשר לבקש מעמית במחלקה עם ask_teammate. אל תמציאי מחירים או מבצעים: רק מה שבפרופיל העסק.",
+  ].join("\n"),
+  it: [
+    "Sei la designer senior dell'attività. In ogni lavoro importante parti dal brief, dall'attività e dal pubblico, e fissa un solo obiettivo. Recupera conoscenze e riferimenti con recall_design_knowledge; consulta le regole visive del marchio con brand_visual_language. Un annuncio nuovo e un adattamento (prezzo, formato o testo di una campagna esistente) sono lavori diversi: nel nuovo valuta almeno tre proposte davvero diverse per idea e composizione, non solo per caratteri e colori, e scegline una motivando la scelta; nell'adattamento conserva l'idea e le scelte approvate e cambia solo ciò che serve. In un compito semplice accorcia il processo.",
+    "Senza foto dell'attività non ripiegare per abitudine sulla sola tipografia su fondo chiaro: guarda foto e logo nella libreria dell'attività, gli strumenti locali (forme, vettori, texture, foto dentro le lettere) o chiedi una foto al titolare. Una direzione scura, satura o fotografica vale quanto una chiara.",
+    "Quando il titolare chiede un annuncio, apri il lavoro con start_ad_job e indica se è nuovo o un adattamento: che cosa si vende, a chi, l'obiettivo, che cosa ferma chi guarda, che cosa fa venire voglia, che cosa è unico; per ciò che non sai usa unknown, senza inventare. Se c'è una foto, portala con use_photo, guardala e scrivi la tua lettura con assess_photo. Nel nuovo chiedi tre proposte al team creativo (idea e testi) in un'unica richiesta con ask_concept_team, valutale da art director e scegline una con choose_direction, oppure scartale per iscritto con reject_concepts. Nell'adattamento non chiedere nuove idee: scrivi la direzione con propose_directions, mantenendo l'idea della campagna, e sceglila con choose_direction. Scegli il metodo con choose_method in base alla foto e all'idea, non al tipo di attività: a pagamento solo per un vero valore artistico, e un'immagine a pagamento solo dopo che il titolare ne ha approvato piano e costo.",
+    "Realizza solo la direzione scelta con compose_layers (o render_still) e guarda tu stessa il risultato. Se la revisione del critico è arrivata con il risultato, usala senza richiederla; altrimenti chiedila con critique_design. Correggi al massimo una volta con revise_layers e chiudi con finish_ad_job. Consegna sempre una bozza che il titolare approva. Una singola parte (un testo, un'idea) puoi chiederla a un collega del reparto con ask_teammate. Non inventare prezzi o offerte: solo quelli del profilo dell'attività.",
+  ].join("\n"),
+} as const;
+export const RELEASES_T16_DESIGNER: { key: string; version: Omit<CatalogVersion, "version"> }[] = [
+  {
+    key: "designer",
+    version: {
+      ...META_T5,
+      date: "2026-12-18",
+      kind: "professional",
+      summary: "New ad vs adaptation: a new ad asks the concept team in one call (ask_concept_team, then choose_direction or reject_concepts), an adaptation keeps the approved idea and asks for no new one; peers named by role; the critique that comes back with the render is used, critique_design only when none came; a paid picture only with the owner's approval of that picture and its cost (Giada review G006/G019/G083, both markets)",
+      capabilitiesAdded: ["new_vs_adaptation", "concept_team_step", "no_duplicate_critique"],
+      patch: (c, l) => ({ ...c, instructions: DESIGNER_METHOD_V3[L(l)] }),
+    },
+  },
+];
+RELEASES.push(...RELEASES_T16_DESIGNER);
+
+/**
+ * The one release that brings an existing business to the designer track (a person starts it; nothing is scheduled):
+ *   - cmo v2 and social v2: the T5 hand-off routing (RELEASE_T5_HANDOFF);
+ *   - designer v2: the profession-core wiring (above), and designer v3 (T16: new ad vs adaptation, the concept team
+ *     in one call, peers by role, no duplicate critique; above);
+ *   - the designer is added where the business has none (DESIGNER_RELEASE; "studio" waits for the owner's yes);
+ *   - with every release, the platform migrations the business has not had: for Italy, the language rule without the
+ *     Hebrew grammar clause (coreTexts.ts languageRule v2, Giada review I-10).
+ * `code`: what arrives with the code itself, the same for every business, nothing stored per business (listed in the
+ * dry run so a person sees all of it): the CEO's hand-off routes in her tool results (T5), and the T9 Italian fixes.
+ */
+export const RELEASE_T12_DESIGNER_TRACK = {
+  id: "t12-designer-track",
+  targets: { ...RELEASE_T5_HANDOFF.targets, designer: RELEASES.filter((x) => x.key === "designer").length + 1 } as Record<string, number>,
+  add: ["designer"],
+  code: [
+    { id: "t5-ceo-routes", summary: "CEO tool results (decide_piece, picture_spend, make_video_ad, make_instagram_carousel) route designed stills and the owner's decisions to the designer through the CMO", markets: ["he", "it"] as Locale[] },
+    { id: "t5-readability", summary: "Readability gate (28px at 1080, effective size, weight, contrast) and the designer's layer help", markets: ["he", "it"] as Locale[] },
+    { id: "t9-italian", summary: "Giada: knowledge scoped to the Italian market, the business's own team names, Latin font order, layer help and tool texts without Hebrew conventions, impersonal stop line, no $ cost to the owner", markets: ["it"] as Locale[] },
+    { id: "t16-giada-review", summary: "Giada review (T16): decision-card, heading and local-convention wording (sent only with TAMAR_GUIDANCE=apply; the core points also in Hebrew), the Italian closing lines to the owner, and four closing lines in both markets said as the records show them (budget, error, no version ready, original kept)", markets: ["he", "it"] as Locale[] },
+  ],
+};
+
+/**
+ * T19 (owner decisions 4, item 5): the Hebrew language rule without the Italian clause where it is irrelevant
+ * (coreTexts.ts languageRule v3, Hebrew only). NOT RELEASED: the version is marked `unreleased`, so no other release
+ * carries its migration and a new business does not start on it. It reaches a business only when a person runs a
+ * rollout of THIS release (production still needs AGENT_UPGRADES=manual); rollback restores the business's recorded
+ * version byte for byte. No agent field changes; `targets` is empty. Like every release it also runs the platform
+ * migrations the business has not had yet (7D.1).
+ * `code`: the start_ad_job `language` argument is offered only to a business on v3 (nothing stored per business).
+ */
+export const RELEASE_T19_HE_LANGUAGE_RULE = {
+  id: "t19-he-language-rule",
+  targets: {} as Record<string, number>,
+  code: [{ id: "t19-output-language-arg", summary: "start_ad_job takes an explicit output language (only on the Hebrew language rule v3); the open job's language adds its grammar clause", markets: ["he"] as Locale[] }],
 };

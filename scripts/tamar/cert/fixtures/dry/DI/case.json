@@ -1,0 +1,1 @@
+{ "id": "DI", "kind": "brief", "acceptance": 1, "photoSlot": "PX", "capUsd": 1.5, "pictureAllowanceUsd": 0.1, "pictureService": "ok", "actor": "owner", "expect": { "delivered": true, "maxUsd": 1.5 }, "requirements": ["חיווט בלבד: עסק באיטליה"] }

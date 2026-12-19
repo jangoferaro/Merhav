@@ -77,7 +77,7 @@ export default function BookingPage({ token }: { token: string }) {
   if (!info) return <Spinner />;
   const days = Array.from({ length: Math.min(14, info.maxDaysAhead) }, (_, i) => addDays(today, i));
   if (!days.includes(date)) days.push(date);
-  const dayLabel = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString(loc.intl, { weekday: "short", day: "numeric", month: "short" });
+  const dayLabel = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString(loc.intl, { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" });
 
   return (
     <main className="min-h-full bg-gradient-to-b from-brand-50 to-transparent">

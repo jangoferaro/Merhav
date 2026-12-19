@@ -1,0 +1,4 @@
+[he] critique dc_22095e69-35ce-4684-916d-ae93483237a4 piece pr_t18_1 file 49a13764-1fa0-40e5-a3d2-c2a255d2120f: finish -> Not finished as ready: the critic answered that it cannot be published as it is. Fix it if
+[it] critique dc_c8545713-78d8-422e-881a-ea474604854d piece pr_t18_2 file 6a1e8304-daff-4646-bd8f-f57657d1873f: finish -> Not finished as ready: the critic answered that it cannot be published as it is. Fix it if
+ ✓ server/modules/design/tests/t18failfirst.test.ts (2 tests) 527ms
+      Tests  2 passed (2)

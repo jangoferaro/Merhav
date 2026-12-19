@@ -50,11 +50,18 @@ const G: Record<string, string> = {
 
 const PREFIX = /^[הבלושמכ]/;
 
-/** The query's words plus the English design terms they stand for. */
-export function queryTokens(query: string): Set<string> {
+/**
+ * The query's words plus the English design terms they stand for.
+ * opts (the design profession's recall, TAMAR_GUIDANCE=apply only; without opts nothing changes): `forms` adds
+ * each word's stems (Hebrew morphology) before the lookup; `override` replaces an entry's expansion (the 7D.7
+ * brief words, whose connotations lean on one learning sketch, are read literally).
+ */
+export function queryTokens(query: string, opts?: { forms?: (w: string) => string[]; override?: Record<string, string> }): Set<string> {
   const out = tokens(query);
+  if (opts?.forms) for (const w of [...out]) for (const f of opts.forms(w)) out.add(f);
+  const look = (w: string) => (opts?.override && w in opts.override ? opts.override[w] : G[w]);
   for (const w of [...out]) {
-    const en = G[w] ?? (PREFIX.test(w) ? G[w.slice(1)] : undefined);
+    const en = look(w) ?? (PREFIX.test(w) ? look(w.slice(1)) : undefined);
     if (en) for (const t of tokens(en)) out.add(t);
   }
   return out;

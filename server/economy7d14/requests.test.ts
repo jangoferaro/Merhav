@@ -13,6 +13,9 @@ import path from "node:path";
 process.env.ANTHROPIC_API_KEY ||= "test-not-a-key";
 const { openDb, setDb, db } = await import("../db");
 const { installFakeModel, partsOf, sha } = await import("./capture");
+// 7D.17 N3: the date sentence is now the local one (shared/time nowLine); it is normalised exactly as the old
+// "Today is <UTC date>." was, so everything else is still checked byte for byte against the 7D.14 capture.
+const { NOW_LINE_RE } = await import("../../shared/time");
 
 let sink: Record<string, unknown>[] = [];
 beforeAll(async () => {
@@ -52,7 +55,7 @@ describe("CACHE_SPLIT off: every agent request is byte-identical to the code bef
   it("system, tools and messages hash the same for every agent and channel in both markets", async () => {
     delete process.env.CACHE_SPLIT;
     const now = await captureAll("off");
-    const hashes = Object.fromEntries(now.map(({ key, req }) => [key, sha({ ...req, system: String(req.system).replace(/Today is \d{4}-\d{2}-\d{2}\./, "Today is DATE.") })]));
+    const hashes = Object.fromEntries(now.map(({ key, req }) => [key, sha({ ...req, system: String(req.system).replace(NOW_LINE_RE, "Today is DATE.") })]));
     if (process.env.WRITE_BEFORE === "1") fs.writeFileSync(BEFORE, JSON.stringify(hashes, null, 1));
     const before = JSON.parse(fs.readFileSync(BEFORE, "utf8")) as Record<string, string>;
     expect(Object.keys(hashes).length).toBeGreaterThan(50);
@@ -82,10 +85,11 @@ describe("CACHE_SPLIT=1: a stable cached prefix, the changing part after it", ()
         expect(sys[0].cache_control).toEqual({ type: "ephemeral" });
         expect(sys.slice(1).every((b) => !b.cache_control)).toBe(true);
         expect(sys[0].text).not.toMatch(/\d{4}-\d{2}-\d{2}/);
-        expect(sys[1].text).toMatch(/^Today is \d{4}-\d{2}-\d{2}\./);
+        expect(sys[1].text.startsWith("Today is ")).toBe(true);
+        expect(sys[1].text.match(NOW_LINE_RE)?.index).toBe(0);
         expect(req.cache_control).toEqual({ type: "ephemeral" });
         // Same sentences, re-ordered only: every paragraph of the old prompt is in the new one, nothing added but the date line.
-        const paras = (t: string) => t.replace(/ Today is \d{4}-\d{2}-\d{2}\./, "").split("\n\n").filter(Boolean).sort();
+        const paras = (t: string) => t.replace(new RegExp(` ${NOW_LINE_RE.source}`), "").split("\n\n").filter(Boolean).sort();
         const newParas = paras(sys.map((b) => b.text).join("\n\n")).filter((x) => !/^Today is /.test(x));
         expect(newParas).toEqual(paras(String(old.system)));
         expect(JSON.stringify(req.tools)).toBe(JSON.stringify(old.tools));

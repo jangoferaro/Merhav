@@ -187,6 +187,24 @@ export function commercialGate(j: ArtJudgement): ArtJudgement {
   return { ...j, verdict: "fix_first", intentGap: `${j.intentGap} [verdict moved from ready_for_owner to fix_first by the critic's own answers: ${why.join("; ")}]` };
 }
 
+/**
+ * T18 (G151/G152); T20: in every mode, not behind TAMAR_GUIDANCE (owner decisions 5, item 3: the fix applies in both
+ * arms of the blind test, off and apply). The critic may answer "ready_for_owner" and, in the same answer, that
+ * the ad cannot be published as it is (ad.publishable false). Before, that version was delivered as ready (seen in the
+ * Giada review capture). The critic's own "not publishable" decides, read by code: the verdict moves to fix_first,
+ * with the reason kept, so the version can still be shown to the owner as a draft but never as ready.
+ */
+export const NOT_PUBLISHABLE_NOTE = "[verdict moved from ready_for_owner to fix_first: the critic itself answered that it cannot be published as it is]";
+export function publishableGate(j: ArtJudgement): ArtJudgement {
+  if (j.verdict !== "ready_for_owner" || j.ad?.publishable !== false) return j;
+  return { ...j, verdict: "fix_first", intentGap: `${j.intentGap} ${NOT_PUBLISHABLE_NOTE}` };
+}
+/**
+ * The verdict code acts on: the critic's verdict with the publishable gate, in every mode (T20; T18 had it under apply
+ * only). ws is kept so every caller reads the verdict through one door (a later per-business rule goes here).
+ */
+export const effectiveJudgement = (_ws: string, j: ArtJudgement): ArtJudgement => publishableGate(j);
+
 /** A score stands only with evidence of some substance; otherwise it is "not judged". */
 export function withEvidence(j: ArtJudgement): { judgement: ArtJudgement; dropped: ArtDimension[] } {
   const dropped: ArtDimension[] = [];
@@ -257,7 +275,7 @@ export function critiquePolicy(ws: string, subject: string, mediaId: string, tec
   const same = all.find((r) => r.mediaId === mediaId && r.blind && r.judgement);
   if (same) return { run: false, reason: "this exact picture was already critiqued: here is that critique again (no new call)", cached: same };
   const last = [...all].reverse().find((r) => r.judgement);
-  if (last?.judgement?.verdict === "ready_for_owner") return { run: false, reason: `round ${last.round} was already judged ready for the owner: show it to the owner instead of another paid critique` };
+  if (last?.judgement && effectiveJudgement(ws, last.judgement).verdict === "ready_for_owner") return { run: false, reason: `round ${last.round} was already judged ready for the owner: show it to the owner instead of another paid critique` };
   return { run: true };
 }
 
@@ -357,7 +375,7 @@ export async function blindCritique(
   const checked = withEvidence(raw);
   const guarded = input.contact ? contactGuard(checked.judgement, input.contact) : { judgement: checked.judgement, removed: [] };
   if (guarded.removed.length) guarded.judgement.intentGap += ` [removed fixes that asked for a contact the business does not have: ${guarded.removed.join(" | ")}]`;
-  const gated = commercialGate(guarded.judgement);
+  const gated = effectiveJudgement(ws, commercialGate(guarded.judgement));
   const { judgement, dropped } = { judgement: gated, dropped: checked.dropped };
   // A comparison counts only with both versions judged (an incomplete one is kept as written, not used).
   if (!cmp) delete judgement.comparison;

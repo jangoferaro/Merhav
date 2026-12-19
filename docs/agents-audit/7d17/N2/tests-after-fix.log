@@ -1,0 +1,29 @@
+
+ RUN  v2.1.9 /home/user/Merhav/.claude/worktrees/agent-a9256b58beb298329
+
+(node:24901) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:24902) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:24908) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ server/agents7d17N2/handoffTurns.test.ts (4 tests) 6056ms
+   ✓ 7D.17 N2 fake-model turns (he) > front desk on WhatsApp: the hand-off result says saved, notice failed, seen unknown, and does not ask for the number 3763ms
+   ✓ 7D.17 N2 fake-model turns (he) > owner side: list_service_cases definition and result carry the states; unknown stays unknown 807ms
+stdout | server/agents7d17N2/inboxSeen.test.ts > 7D.17 N2 seen in the inbox > it: unknown until the owner opens the case; then yes (and the notice is still failed)
+[mail not configured] to=g@test.it subject=Conferma il tuo indirizzo email su AIGENTI.it
+Ciao Giulia,
+
+per confermare che questo indirizzo è tuo, apri il link (valido 3 giorni):
+http://127.0.0.1:33713/api/auth/verify/lUnCQ5CvyHoOVAf5xRBw5tibOkgP7hF9UobpSel3tNA
+
+Se non hai creato tu questo account, ignora questo messaggio.
+
+ ✓ server/agents7d17N2/inboxSeen.test.ts (1 test) 163ms
+ ✓ server/agents7d17N2/handoffStates.test.ts (21 tests) 3629ms
+
+ Test Files  3 passed (3)
+      Tests  26 passed (26)
+   Start at  14:02:17
+   Duration  9.25s (transform 6.12s, setup 0ms, collect 13.41s, tests 9.85s, environment 0ms, prepare 714ms)
+

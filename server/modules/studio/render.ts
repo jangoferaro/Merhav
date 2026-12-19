@@ -351,9 +351,20 @@ export function measureWords(head: string, family: string, weight: number, words
 
 // ---- 7D.2: a designed page inspected as the viewer sees it -------------------------------------
 
-export type InspectRun = TextRun & { color: string; size: number; weight: number; dir: string; contrast: number | null; el: number; inLogo: boolean; blend: boolean; visualLtr: string; flat: Box; ink?: Box; inArt: boolean; layer?: string; host?: Box | null };
+/**
+ * T5 readability: `eff` is the type size the viewer really gets, in page px: the computed font size times every
+ * transform on the way to the page (CSS transform and scale of the element and all its ancestors, CSS zoom; for
+ * SVG text the screen matrix, which also holds the viewBox). The smaller singular value of the matrix is used, so
+ * a squeeze in one direction counts. `xh` is the letters' own body height as a share of the font size, measured in
+ * the font drawn ("x" for Latin, "ה" for Hebrew). `lead` is the line height as a share of the font size (null for
+ * "normal"); `lines` the lines the text takes. `wght` is the weight actually drawn (a variable wght axis wins).
+ */
+export type Readable = { eff?: number; xh?: number | null; lead?: number | null; lines?: number; wght?: number; trole?: string };
+export type InspectRun = TextRun & Readable & { color: string; size: number; weight: number; dir: string; contrast: number | null; el: number; inLogo: boolean; blend: boolean; visualLtr: string; flat: Box; ink?: Box; inArt: boolean; layer?: string; host?: Box | null };
 export type InspectImg = { box: Box; natural: { w: number; h: number }; scale: number; role: string };
-export type BidiBlock = { layer: string; logical: string; lines: string[] };
+/** T22: `rows` are the same characters grouped by line by vertical overlap (not by the centre), so a price set in two
+ *  sizes on one baseline ("420" large, "₪" small) is one row, while two lines of one paragraph are two. */
+export type BidiBlock = { layer: string; logical: string; lines: string[]; rows?: string[] };
 export type Inspection = { runs: InspectRun[]; images: InspectImg[]; logo: Box | null; image: Buffer; bidi?: BidiBlock[] };
 
 const INSPECT = `() => {
@@ -376,7 +387,16 @@ const INSPECT = `() => {
     const chars = []; const t0 = n.textContent;
     for (let i = 0; i < t0.length; i++) { const cr = document.createRange(); cr.setStart(n, i); cr.setEnd(n, i + 1); const b = cr.getBoundingClientRect(); if (b.width) chars.push([b.left, t0[i]]); }
     const visualLtr = chars.sort((a, b) => a[0] - b[0]).map((c) => c[1]).join("");
-    out.push({ text, box: { x0: r.left, x1: r.right, y0: r.top, y1: r.bottom }, family, font: document.fonts.check(cs.fontWeight + " 40px " + JSON.stringify(family), text), clipped, color: cs.color, size: el instanceof SVGElement ? r.height / 1.25 : parseFloat(cs.fontSize), weight: Number(cs.fontWeight) || 400, dir: cs.direction, contrast: null, el: k, visualLtr, inLogo: !!el.closest("[data-role=logo]"), inArt: !!el.closest("[data-role=art]"), layer: (el.closest("[data-layer]") || { dataset: {} }).dataset.layer || "", host: (() => { const h = el.closest("[data-layer]"); if (!h || h.dataset.kind !== "text") return null; const b = h.getBoundingClientRect(); return { x0: b.left, x1: b.right, y0: b.top, y1: b.bottom }; })(), blend: (() => { for (let e = el; e; e = e.parentElement) { if (getComputedStyle(e).mixBlendMode !== "normal") return true; } return false; })() });
+    // T5: the effective size after every transform (see Readable).
+    const smin = (m) => { const p = m.a * m.a + m.b * m.b + m.c * m.c + m.d * m.d, det = Math.abs(m.a * m.d - m.b * m.c); return Math.sqrt(Math.max(0, (p - Math.sqrt(Math.max(0, p * p - 4 * det * det))) / 2)); };
+    let eff = parseFloat(cs.fontSize);
+    if (el instanceof SVGGraphicsElement && el.getScreenCTM()) eff = eff * smin(el.getScreenCTM());
+    else { let M = new DOMMatrix(); let z = 1; for (let e = el; e; e = e.parentElement) { const s = getComputedStyle(e); if (s.transform && s.transform !== "none") M = new DOMMatrix(s.transform).multiply(M); if (s.scale && s.scale !== "none") { const v = s.scale.split(" ").map(Number); M = new DOMMatrix().scale(v[0], v.length > 1 ? v[1] : v[0]).multiply(M); } const zz = Number(s.zoom); if (zz && zz !== 1) z *= zz; } eff = eff * smin(M) * z; }
+    let xh = null; try { const cv0 = document.createElement("canvas").getContext("2d"); cv0.font = cs.fontStyle + " " + cs.fontWeight + " 100px " + cs.fontFamily; const ref = /[\u0590-\u05FF]/.test(text) ? "\u05D4" : "x"; const a0 = cv0.measureText(ref).actualBoundingBoxAscent; if (isFinite(a0) && a0 > 0) xh = Math.round(a0) / 100; } catch (e) {}
+    const lh = parseFloat(cs.lineHeight); const lead = isFinite(lh) && parseFloat(cs.fontSize) > 0 ? Math.round((lh / parseFloat(cs.fontSize)) * 100) / 100 : null;
+    const vs = (cs.fontVariationSettings || "").match(/["']wght["']\\s+([\\d.]+)/); const wght = vs ? Number(vs[1]) : Number(cs.fontWeight) || 400;
+    let lines = 0, bot = -1e9; for (const c of [...g.getClientRects()].filter((c) => c.height > 0).sort((a, b) => a.top - b.top)) { if (c.top >= bot - 2) { lines++; bot = c.bottom; } else bot = Math.max(bot, c.bottom); }
+    out.push({ eff: Math.round(eff * 100) / 100, xh, lead, lines: Math.max(1, lines), wght, text, box: { x0: r.left, x1: r.right, y0: r.top, y1: r.bottom }, family, font: document.fonts.check(cs.fontWeight + " 40px " + JSON.stringify(family), text), clipped, color: cs.color, size: el instanceof SVGElement ? r.height / 1.25 : parseFloat(cs.fontSize), weight: Number(cs.fontWeight) || 400, dir: cs.direction, contrast: null, el: k, visualLtr, inLogo: !!el.closest("[data-role=logo]"), inArt: !!el.closest("[data-role=art]"), trole: (el.closest("[data-text-role]") || { dataset: {} }).dataset.textRole || "", layer: (el.closest("[data-layer]") || { dataset: {} }).dataset.layer || "", host: (() => { const h = el.closest("[data-layer]"); if (!h || h.dataset.kind !== "text") return null; const b = h.getBoundingClientRect(); return { x0: b.left, x1: b.right, y0: b.top, y1: b.bottom }; })(), blend: (() => { for (let e = el; e; e = e.parentElement) { if (getComputedStyle(e).mixBlendMode !== "normal") return true; } return false; })() });
   }
   // 7D.5 bidi: each text block's characters as they stand on screen, line by line, left to right, beside
   // its logical text, so a Latin word or a price that the eye sees broken ("4,MP") is caught.
@@ -389,7 +409,7 @@ const INSPECT = `() => {
     const t0 = n.textContent;
     for (let i = 0; i < t0.length; i++) { const cr = document.createRange(); cr.setStart(n, i); cr.setEnd(n, i + 1); const b = cr.getBoundingClientRect(); if (b.width) g.chars.push([b.left, (b.top + b.bottom) / 2, b.height, t0[i]]); }
   }
-  const bidi = [...groups.values()].map((g) => { const cs = g.chars.sort((a, b) => a[1] - b[1]); const lines = []; let cur = null; for (const c of cs) { if (!cur || c[1] - cur.y > c[2] * 0.5) { cur = { y: c[1], c: [] }; lines.push(cur); } cur.c.push(c); } return { layer: g.layer, logical: g.logical, lines: lines.map((l) => l.c.sort((a, b) => a[0] - b[0]).map((c) => c[3]).join("")) }; });
+  const bidi = [...groups.values()].map((g) => { const cs = g.chars.sort((a, b) => a[1] - b[1]); const lines = []; let cur = null; for (const c of cs) { if (!cur || c[1] - cur.y > c[2] * 0.5) { cur = { y: c[1], c: [] }; lines.push(cur); } cur.c.push(c); } const rows = []; for (const c of [...g.chars].sort((a, b) => (a[1] - a[2] / 2) - (b[1] - b[2] / 2))) { const t = c[1] - c[2] / 2, b = c[1] + c[2] / 2; const r = rows.find((x) => Math.min(x.b, b) - Math.max(x.t, t) > 0.6 * Math.min(x.b - x.t, b - t)); if (r) { r.c.push(c); r.t = Math.min(r.t, t); r.b = Math.max(r.b, b); } else rows.push({ t, b, c: [c] }); } return { layer: g.layer, logical: g.logical, lines: lines.map((l) => l.c.sort((a, b) => a[0] - b[0]).map((c) => c[3]).join("")), rows: rows.sort((a, b) => a.t - b.t).map((r) => r.c.sort((a, b) => a[0] - b[0]).map((c) => c[3]).join("")) }; });
   // Overlaps are judged with every transform removed: a rotated block's bounding box is not where its letters are.
   const nodes = []; const w2 = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   for (let n = w2.nextNode(); n; n = w2.nextNode()) { const t = n.textContent.trim(); const el = n.parentElement; if (!t || !el || el.closest("script,style")) continue; const cs = getComputedStyle(el); if (cs.visibility === "hidden" || cs.display === "none" || Number(cs.opacity) === 0) continue; const g = document.createRange(); g.selectNodeContents(n); if (!g.getBoundingClientRect().width) continue; nodes.push(n); }
@@ -438,7 +458,7 @@ const CONTRAST = `async ({ png, full, runs }) => {
 }`;
 
 /** Text, images and logo of a designed page with real measures, and a picture of it. Offline: no network. */
-export function inspectPage(html: string, width: number, height: number): Promise<Inspection> {
+export function inspectPage(html: string, width: number, height: number, opts: { prepare?: string } = {}): Promise<Inspection> {
   const job = chain.then(async () => {
     const b = await getBrowser();
     const page = await b.newPage({ viewport: { width, height }, deviceScaleFactor: 1 });
@@ -446,6 +466,9 @@ export function inspectPage(html: string, width: number, height: number): Promis
       await page.route("**", (r) => (/^(data|blob|about):/.test(r.request().url()) ? r.continue() : r.abort()));
       await page.setContent(html, { waitUntil: "load" });
       await page.evaluate(() => document.fonts.ready);
+      // T5: OUR fit script (a layer document's fit:width|box), run first, so the text is measured at the size it is
+      // drawn at in the delivered picture, not at the size written before fitting.
+      if (opts.prepare) await page.evaluate(opts.prepare);
       const got = (await page.evaluate(`(${INSPECT})()`)) as Omit<Inspection, "image">;
       const image = await page.screenshot({ type: "png", clip: { x: 0, y: 0, width, height } });
       const style = await page.addStyleTag({ content: "*{color:transparent!important;-webkit-text-fill-color:transparent!important;-webkit-text-stroke:0!important;text-shadow:none!important;caret-color:transparent!important}" });

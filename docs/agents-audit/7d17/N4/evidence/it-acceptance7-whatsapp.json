@@ -1,0 +1,36 @@
+{
+ "r1": "Questo è l'assistente virtuale basato sull'AI di Studio Giulia. Puoi chiedere in qualsiasi momento di parlare con una persona.\n\n2027-01-21 15:00 / 2027-01-21 16:00 / 2027-01-21 17:00",
+ "r2": "Moved: id 7526d01f-8e2f-416e-a815-6b216dc6aa3c, Taglio, now 2027-01-21 16:00. The old time is released and nothing will be sent about it.",
+ "r3": "Questo è l'assistente virtuale basato sull'AI di Studio Giulia. Puoi chiedere in qualsiasi momento di parlare con una persona.\n\nCancelled. Tell the customer, and offer to book another time.",
+ "booking": [
+  {
+   "id": "7526d01f-8e2f-416e-a815-6b216dc6aa3c",
+   "service": "Taglio",
+   "customer_name": "Giulia Rossi",
+   "phone": "+393331119001",
+   "starts_at": 1800543600000,
+   "status": "cancelled",
+   "conversation_id": null,
+   "source": "public"
+  }
+ ],
+ "outbox": [
+  {
+   "id": 5,
+   "channel": "whatsapp",
+   "recipient": "+393331119001",
+   "body": "Ciao Giulia Rossi, ti ricordiamo l'appuntamento da Studio Giulia domani, 2027-01-19 alle 10:00 (Taglio). Se devi cambiarlo, rispondi pure a questo messaggio.",
+   "status": "discarded",
+   "ref": "booking:7526d01f-8e2f-416e-a815-6b216dc6aa3c@1800349200000"
+  },
+  {
+   "id": 6,
+   "channel": "whatsapp",
+   "recipient": "+393331119001",
+   "body": "Ciao Giulia Rossi, ti ricordiamo l'appuntamento da Studio Giulia domani, 2027-01-21 alle 16:00 (Taglio). Se devi cambiarlo, rispondi pure a questo messaggio.",
+   "status": "discarded",
+   "ref": "booking:7526d01f-8e2f-416e-a815-6b216dc6aa3c@1800543600000"
+  }
+ ],
+ "providerSent": []
+}

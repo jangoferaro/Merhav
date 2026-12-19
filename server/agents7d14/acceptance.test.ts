@@ -28,6 +28,7 @@ const { addDocument } = await import("../modules/brain");
 const { listServiceCases } = await import("../modules/serviceCases");
 const P = await import("../modules/payments");
 const { fresh, agentByKey } = await import("../upgrades/tests/setup");
+const { connectMock } = await import("../payments/testConnect");
 
 type Req = { system?: string; messages: { role: string; content: unknown }[]; tools?: { name: string; input_schema?: { required?: string[]; properties?: Record<string, { description?: string }> } }[] };
 type Step = (got: string[], req: Req) => { stop_reason: string; content: unknown[] };
@@ -84,6 +85,8 @@ beforeEach(() => {
   db().prepare("INSERT INTO users (id, email, name, password_hash, created_at, email_verified) VALUES ('u','o@x.co','o','h',0,1)").run();
   db().prepare("INSERT INTO members (workspace_id, user_id, role) VALUES ('he1','u','owner'), ('it1','u','owner')").run();
   P.setBizPayProvider(new P.MockPayProvider());
+  // 7D.17-N10: each business connects its OWN provider account (a registered adapter connects nobody).
+  connectMock(["he1", "it1"]);
 });
 afterAll(() => vi.useRealTimers());
 

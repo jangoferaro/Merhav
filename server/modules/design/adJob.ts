@@ -17,13 +17,15 @@
  * into this business's learnings, kept apart: the owner's taste, the brand, a professional-quality fault
  * (a hypothesis to verify, never a general rule from one business) and what is still unsure.
  */
+import { peerNames } from "./peers";
 import sharp from "sharp";
 import fs from "node:fs";
 import { db, newId, now } from "../../db";
 import { learn, learningsFor, learningsText } from "./learnings";
 import { buildDelivery, type DeliverySpec, type Platform } from "./delivery";
 import type { DesignFormat } from "./techCheck";
-import { getDirections } from "./directions";
+import { getDirections, saveDirections, type DesignDirection } from "./directions";
+import { priceOnly } from "../../profession/design/signals";
 import { codeCloseOn, critiquesPerPiece, setBudgetCloser, setStepResolver, type OutputTask } from "../economy/outputBudget";
 
 export const METHODS = [
@@ -147,13 +149,13 @@ export function presetDelivery(ws: string, spec: { platform?: Platform; format?:
   db().prepare("INSERT INTO ad_delivery_presets (workspace_id, spec, created_at) VALUES (?,?,?) ON CONFLICT(workspace_id) DO UPDATE SET spec = excluded.spec, created_at = excluded.created_at").run(ws, JSON.stringify(spec), now());
 }
 
-export function startJob(ws: string, i: { request: string; mediaId: string; brief: Omit<AdBrief, "unknowns">; platform?: Platform; format?: DesignFormat; kind?: JobKind }): AdJob {
+export function startJob(ws: string, i: { request: string; mediaId: string; brief: Omit<AdBrief, "unknowns">; platform?: Platform; format?: DesignFormat; kind?: JobKind; language?: DeliverySpec["language"] }): AdJob {
   const unknowns = (Object.entries(i.brief) as [keyof AdBrief, string][]).filter(([, v]) => !v.trim() || UNKNOWN.test(v.trim())).map(([k]) => k);
   const brief: AdBrief = { ...i.brief, unknowns };
   const id = `aj_${newId()}`;
   const preset = db().prepare("SELECT spec FROM ad_delivery_presets WHERE workspace_id = ?").get(ws) as { spec: string } | undefined;
   const order = preset ? (JSON.parse(preset.spec) as { platform?: Platform; format?: DesignFormat; ownerRequirements?: string[]; budgetUsd?: number | null }) : {};
-  const delivery = buildDelivery(ws, { request: i.request, platform: order.platform ?? i.platform, format: i.format, orderFormat: order.format, ownerRequirements: order.ownerRequirements, budgetUsd: order.budgetUsd });
+  const delivery = buildDelivery(ws, { request: i.request, platform: order.platform ?? i.platform, format: i.format, orderFormat: order.format, ownerRequirements: order.ownerRequirements, budgetUsd: order.budgetUsd, ...(i.language ? { language: i.language } : {}) });
   db()
     .prepare("INSERT INTO ad_jobs (id, workspace_id, kind, status, request, media_id, brief, phases, delivery, created_at, updated_at) VALUES (?,?,?,'open',?,?,?,?,?,?,?)")
     .run(id, ws, i.kind === "adapt" ? "adapt" : "new", i.request.slice(0, 2000), i.mediaId, JSON.stringify(brief), JSON.stringify([{ phase: "planning", at: now() }]), JSON.stringify(delivery), now(), now());
@@ -262,16 +264,56 @@ export function logConcept(ws: string, id: string, e: Omit<ConceptEvent, "at">) 
  */
 export const TEAM_ROUNDS = 2;
 export function conceptStep(j: AdJob): { askTeam: boolean; writeOwn: boolean; why: string } {
+  // T21 (G083): a price-only change (kind adapt AND the only difference from the previous job's verified facts is a
+  // price: signals.priceOnly, a code diff of structured facts) never calls the concept team: no new idea is asked,
+  // the previous ad's direction is carried (carryDirection). Other adaptations, and a price-only change whose previous
+  // job never chose a direction (nothing to carry), keep the earlier rule.
+  if (j.kind === "adapt" && (keptDirection(j) || previousChosen(j.workspaceId, j))) return { askTeam: false, writeOwn: true, why: "a price-only change of the previous ad: no new concept and no concept-team call; the campaign's direction is kept and only the price changes" };
   if (j.kind === "adapt") return { askTeam: !j.directionsId, writeOwn: true, why: "an adaptation: no new concept is needed" };
   const team = j.concepts.filter((c) => c.source === "team" && (c.outcome === "offered" || c.outcome === "failed"));
   const lastTeam = team.at(-1);
   const rejected = j.concepts.filter((c) => c.outcome === "rejected");
   const lastRejection = rejected.at(-1);
-  if (!team.length) return { askTeam: true, writeOwn: false, why: "a new ad starts with the concept step: ask_concept_team first (Alon and Adi, one combined call)" };
+  if (!team.length) {
+    const p = peerNames(j.workspaceId);
+    return { askTeam: true, writeOwn: false, why: `a new ad starts with the concept step: ask_concept_team first (${p.creative} and ${p.copywriter}, one combined call)` };
+  }
   if (lastTeam!.outcome === "failed") return { askTeam: false, writeOwn: true, why: "the team's concepts did not pass the checks: write them yourself" };
   if (j.directionsId) return { askTeam: false, writeOwn: false, why: "concepts are on the table: choose one (choose_direction, with why) or reject them (reject_concepts, with why)" };
   if (lastRejection?.next === "ask_team_again" && team.length < TEAM_ROUNDS) return { askTeam: true, writeOwn: false, why: "you asked the team again: ask_concept_team (your rejection reason goes with it)" };
   return { askTeam: false, writeOwn: !!lastRejection, why: lastRejection ? "you rejected the team's concepts: write your own (propose_directions)" : "choose a concept" };
+}
+
+/**
+ * T21 (G083): the direction a price-only change keeps: the one chosen in the previous job (the same previous job
+ * signals.priceOnly compares facts with). Saved as this job's single direction and linked, with no model call.
+ * null when the change is not price-only, or the previous job never chose a direction (nothing to carry).
+ */
+export function carryDirection(ws: string, j: AdJob): { directionsId: string; direction: DesignDirection; fromJob: string } | null {
+  const had = keptDirection(j);
+  if (had) return had;
+  const prev = previousChosen(ws, j);
+  if (!prev) return null;
+  const { id } = saveDirections(ws, j.request, [prev.direction], { source: `carried from job ${prev.jobId} (price-only change, no concept call)` });
+  linkDirections(ws, j.id, id);
+  logConcept(ws, j.id, { source: "designer", outcome: "offered", directionsId: id, reason: `carried from job ${prev.jobId}: a price-only change keeps the campaign's direction` });
+  return { directionsId: id, direction: prev.direction, fromJob: prev.jobId };
+}
+/** Read only: the direction chosen in the previous job, when this job is a price-only change of it. */
+export function previousChosen(ws: string, j: AdJob): { jobId: string; direction: DesignDirection } | null {
+  if (j.kind !== "adapt" || !priceOnly(ws, j)) return null;
+  // The same previous job priceOnly compares the facts with.
+  const prev = db().prepare("SELECT id, directions_id FROM ad_jobs WHERE workspace_id = ? AND id != ? AND created_at <= ? AND delivery IS NOT NULL ORDER BY created_at DESC, rowid DESC LIMIT 1").get(ws, j.id, j.createdAt) as { id: string; directions_id: string } | undefined;
+  const d = prev?.directions_id ? getDirections(ws, prev.directions_id) : null;
+  const chosen = d && d.chosen != null ? d.directions[d.chosen] : null;
+  return prev && chosen ? { jobId: prev.id, direction: chosen } : null;
+}
+/** Read only: this job's direction when it was already carried (its last concept event says so). */
+function keptDirection(j: AdJob): { directionsId: string; direction: DesignDirection; fromJob: string } | null {
+  const e = j.concepts.filter((c) => c.directionsId === j.directionsId).at(-1);
+  if (!j.directionsId || !e?.reason?.startsWith("carried from job ")) return null;
+  const d = getDirections(j.workspaceId, j.directionsId);
+  return d?.directions[0] ? { directionsId: j.directionsId, direction: d.directions[0], fromJob: /carried from job (\S+):/.exec(e.reason)?.[1] ?? "" } : null;
 }
 
 export function addPiece(ws: string, id: string, productionId: string) {

@@ -102,6 +102,10 @@ export async function jobCard(ws: string, jobId?: string): Promise<string> {
   }
   const judged = (db().prepare("SELECT COUNT(*) n FROM design_critiques WHERE workspace_id = ? AND judgement IS NOT NULL AND created_at >= ?").get(ws, j.createdAt) as { n: number }).n;
   out.push(`Critiques used: ${judged} of ${critiquesPerPiece()} for this piece.`);
+  // The design profession (TAMAR_GUIDANCE; off: nothing is added and nothing is read).
+  const { chatCard } = await import("../../profession/design/chat");
+  const extra = await chatCard(ws, j, stage);
+  if (extra) out.push(extra);
   out.push(
     stage === "make"
       ? "Now: produce the chosen concept with the chosen method (the layer documents of this task stay outside the conversation: read_layers shows them), then critique_design."

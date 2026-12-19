@@ -77,7 +77,9 @@ describe("7D.8 the owner's closing message, written by code", () => {
     expect(st.pieceId).toBe(ids[1]);
     expect(st.text).toContain("המודעה מוכנה לאישורך.");
     expect(st.text).toContain("המבקר: הצילום חם והמחיר ברור.");
-    expect(st.text).toMatch(/עלות העבודה עד עכשיו: \$\d+\.\d\d\./);
+    // T9: the cost is returned for the record, never written to the owner (7D.16-M4: $ costs are the admin's only).
+    expect(st.text).not.toMatch(/\$|עלות/);
+    expect(typeof st.costUsd).toBe("number");
     expect(st.text).toContain("לא נשלח כלום");
     expect(J.getJob("he8", job.id)!.status).toBe("ready");
   });
@@ -88,7 +90,7 @@ describe("7D.8 the owner's closing message, written by code", () => {
     expect(st.ready).toBe(false);
     expect(st.text).toContain("המודעה עדיין לא מוכנה: זו טיוטה.");
     expect(st.text).toContain("המבקר ביקש 2 תיקונים");
-    expect(st.text).toContain("התקציב של העבודה הזאת נגמר");
+    expect(st.text).toContain("התקציב של העבודה הזאת לא מספיק לשלב הבא");
     const done = J.getJob("he8", job.id)!;
     expect(done.status).toBe("not_ready");
     expect(done.selection.why).toMatch(/closed by the system when the job's money ran out/);
@@ -109,8 +111,12 @@ describe("7D.8 the owner's closing message, written by code", () => {
     const j = J.startJob("it8", { request: "un post", mediaId: m.id, brief: { sells: "s", audience: "a", goal: "g", stopper: "x", desire: "d", unique: "u" } });
     const st = (await M.jobStatusMessage("it8", { jobId: j.id, stopped: "error" }))!;
     expect(st.pieceId).toBeNull();
-    expect(st.text).toContain("non è ancora stato creato nessun annuncio");
-    expect(st.text).toContain("un passaggio del lavoro non è riuscito");
+    expect(st.text).toContain("Per ora in questo lavoro non c’è ancora nessun annuncio.");
+    // T9: impersonal (not "Mi sono fermato", masculine), and no $ cost to the owner. T18 (G272): no "saved" when nothing
+    // was made; T16: the job is still open (nothing made), so the owner may ask to continue.
+    expect(st.text).toContain("Un passaggio non è riuscito e il lavoro si è interrotto.");
+    expect(st.text).toContain("Il lavoro resta aperto: puoi chiedere di continuare.");
+    expect(st.text).not.toMatch(/Mi sono fermat|[Ss]ono riuscit[ao]|\$|Costo|salvat|riprendere/);
     J.finishJob("it8", j.id);
   });
 });
@@ -190,7 +196,7 @@ describe("7D.8 the pipeline", () => {
     const r = await P.runPipeline("pipe8", { request: "פוסט לסדנה", mediaId: m.id });
     expect(r.stoppedBy).toBe("error");
     expect(r.jobId).not.toBeNull();
-    expect(r.message).toContain("שלב בעבודה נכשל");
+    expect(r.message).toContain("עצרתי כי שלב בעבודה נכשל."); expect(r.message).toContain("העבודה עדיין פתוחה, ואפשר לבקש להמשיך.");
     // Nothing was made, so nothing is delivered: the job stays open to be continued (never marked ready).
     expect(J.getJob("pipe8", r.jobId!)!.status).toBe("open");
     expect(J.getJob("pipe8", r.jobId!)!.pieces).toEqual([]);

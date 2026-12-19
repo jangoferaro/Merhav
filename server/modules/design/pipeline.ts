@@ -29,19 +29,24 @@ import { workspaceLocale } from "../../locale";
 import { memoriesPrompt } from "../memory";
 import { listAgents } from "../agents";
 import { buildDelivery, deliveryText, type Platform } from "./delivery";
-import { METHODS, PAID_METHODS, codeClosedJobs, getJob, openJob, type AdJob } from "./adJob";
+import { METHODS, PAID_METHODS, carryDirection, codeClosedJobs, getJob, openJob, type AdJob } from "./adJob";
 import { allowance, spentThisMonth } from "../visual/spend";
 import { learningsFor, learningsText } from "./learnings";
 import { visualLanguageText } from "./visualLanguage";
 import { photoForTeam } from "./concepts";
-import { designTools } from "./tools";
-import { LAYER_HELP } from "./visualTools";
+import { designTools, MAX_ROUNDS_PER_PIECE } from "./tools";
+import { LAYER_HELP, layerHelp } from "./visualTools";
 import { jobStatusMessage } from "./ownerMessage";
 import { FIX_TYPES } from "./blindCritic";
 import { FIX_TYPE_INFO, fixTypesOpen, fixTypesText } from "./fixTypes";
 import { headroom } from "../economy/budget";
 // 7D.15 K2: professional guidance, behind PROFESSIONAL_GUIDANCE (default off; off = every prompt byte-identical).
 import { studioAdvice } from "../../studio7d15/studioGuidance";
+import * as T from "../../profession/design/pipelineHooks";
+import { structuredSystem, designerPhoto } from "../../profession/design/advise";
+import { tamarMode } from "../../profession/design/mode";
+import { inPipeline } from "../../profession/design/chat";
+import { catalogPerson, peerNames } from "./peers";
 
 const BRIEF = z.object({ sells: z.string(), audience: z.string(), goal: z.string(), stopper: z.string(), desire: z.string(), unique: z.string() });
 export const PlanOut = z.object({
@@ -98,7 +103,7 @@ const cap = (t: string, n: number) => (t.length > n ? `${t.slice(0, n - 1)}…` 
 export function designerSystem(ws: string): string {
   const a = listAgents(ws).find((x) => x.catalog_key === "designer");
   const he = workspaceLocale(ws) !== "it";
-  const name = a?.name ?? (he ? "תמר" : "Tamar");
+  const name = a?.name ?? catalogPerson(workspaceLocale(ws), "designer");
   const learned = learningsFor(ws, ["owner_pref", "brand_pref", "craft"] as never);
   const lang = visualLanguageText(ws);
   return [
@@ -127,6 +132,7 @@ export function fillAssets(text: string, ids: Record<string, string>): string {
   return text.replace(/\$([A-Za-z0-9_-]+)/g, (m, k: string) => ids[k] ?? m);
 }
 
+let pipelineRuns = 0;
 export async function runPipeline(ws: string, input: { request: string; mediaId?: string | null; askOwner?: (r: { requestId: string; summary: string; estimateUsd: number }) => Promise<boolean>; platform?: Platform; maker?: string; fixes?: number; log?: (s: PipelineStep) => void }): Promise<PipelineResult> {
   const t0 = now();
   const steps: PipelineStep[] = [];
@@ -149,10 +155,14 @@ export async function runPipeline(ws: string, input: { request: string; mediaId?
     steps.push(s);
     input.log?.(s);
   };
-  const system = designerSystem(ws);
+  const system = structuredSystem(ws, designerSystem(ws));
   const delivery = buildDelivery(ws, { request: input.request, platform: input.platform });
   const mediaId = input.mediaId || "";
-  const photo = mediaId ? await photoForTeam(ws, mediaId) : null;
+  const photo = mediaId ? await designerPhoto(ws, mediaId) : null;
+  // The design profession (TAMAR_GUIDANCE, default off): one key for this run's hooks.
+  const runKey = `${ws}:${t0}:${++pipelineRuns}`;
+  const tOn = tamarMode(ws) !== "off";
+  if (tOn) inPipeline.add(ws);
   const aiMade: string[] = [];
   let aiAsked = false;
   let askFirst = false;
@@ -161,9 +171,12 @@ export async function runPipeline(ws: string, input: { request: string; mediaId?
   let job: AdJob | null = null;
   const maxFixes = input.fixes ?? Number(process.env.PIPELINE_FIXES ?? 1);
   let subject = "ad";
+  let lastMade = "";
 
   try {
     // 1. plan
+    const planT = await T.planHook(ws, !!mediaId);
+    const peers = peerNames(ws); // T9: the concept team as this business has it
     const plan = await generateStructured({
       workspaceId: ws,
       feature: "design_plan",
@@ -178,8 +191,8 @@ export async function runPipeline(ws: string, input: { request: string; mediaId?
         `The owner asked: ${input.request}`,
         deliveryText(delivery),
         photo ? "Picture 1 is the owner's photo." : mediaId ? "The owner's photo could not be shown to you: read it from the measurement that follows the plan, and say so." : "The owner gave no photo for this ad. Do not invent one and do not present any picture as the owner's photo or their real product. In every photo field write \"no photo\".",
-        "Write the brief (what is sold here, for whom, the goal, what will stop a viewer scrolling, what will make them want it, what is unique to this business; write \"unknown\" for what nobody said and the details do not show), your reading of the photo (be specific to what is in it), and the question you put to Alon (the idea) and Adi (the words). refs: short English words to find references by (may be empty). kind: new for a new ad, adapt for a size, price or text change of an existing one. ai_picture: required true only when the owner's words ask for a picture made by AI; owner_words: those exact words, copied. ask_before_spend: required true only when the owner's words ask to be asked before spending money; owner_words: those exact words, copied.",
-        ...[studioAdvice(ws, "plan", { hasPhoto: !!mediaId })].filter(Boolean),
+        `Write the brief (what is sold here, for whom, the goal, what will stop a viewer scrolling, what will make them want it, what is unique to this business; write \"unknown\" for what nobody said and the details do not show), your reading of the photo (be specific to what is in it), and the question you put to ${peers.creative} (the idea) and ${peers.copywriter} (the words). refs: short English words to find references by (may be empty). kind: new for a new ad, adapt for a size, price or text change of an existing one. ai_picture: required true only when the owner's words ask for a picture made by AI; owner_words: those exact words, copied. ask_before_spend: required true only when the owner's words ask to be asked before spending money; owner_words: those exact words, copied.`,
+        ...[studioAdvice(ws, "plan", { hasPhoto: !!mediaId }, tOn ? { maxRules: planT.pbMax } : undefined), planT.text].filter(Boolean),
       ].join("\n\n"),
     });
     note("plan", JSON.stringify(plan));
@@ -200,37 +213,44 @@ export async function runPipeline(ws: string, input: { request: string; mediaId?
       assessed = await call("assess_photo", { asset_id: assetId, ...plan.photo });
     }
 
-    // 2. concepts
+    // 2. concepts. T21 (G083): a price-only change (job kind adapt and only a price differs from the previous job's
+    // verified facts: structured state, signals.priceOnly) does not call the concept team; the previous job's chosen
+    // direction is carried as the one direction, with no model call. Without one to carry, the team is asked as before.
     const ask = async (question: string) => call("ask_concept_team", { question, ...Object.fromEntries(Object.entries(plan.refs).filter(([, v]) => v.trim())) });
-    let concepts = await ask(plan.team_question);
+    const kept = carryDirection(ws, job);
+    if (kept) note("concepts_carried", `price-only change: the concept team was not called; direction "${kept.direction.name}" carried from job ${kept.fromJob} (${kept.directionsId})`);
+    let concepts = kept ? `0. ${kept.direction.name}\n   idea: ${kept.direction.idea}\n   composition: ${kept.direction.composition}\n   typography: ${kept.direction.typography}\n   colour: ${kept.direction.color}\n   imagery: ${kept.direction.imagery}` : await ask(plan.team_question);
 
     // 3. produce (one written rejection may send the team back once)
     let made = "";
     for (let round = 0; round < 2 && !made; round++) {
       job = getJob(ws, job!.id)!;
       if (!job.directionsId) return await end("no_piece", concepts);
+      const produceT = await T.produceHook(ws, { job, assetId });
       const p = await generateStructured({
         workspaceId: ws,
         feature: "design_produce",
-        schema: ProduceOut,
-        system: `${system}\n\n${LAYER_HELP}`,
+        schema: (produceT.text ? T.extendProduce(ProduceOut) : ProduceOut) as typeof ProduceOut,
+        system: `${system}\n\n${layerHelp(workspaceLocale(ws))}`,
         images: photo ? [photo] : undefined,
         effort: "high",
         task: "creative",
         maxTokens: 12000,
         minTokens: 8000,
-        prompt: [produceprompt(job, assetId, assessed, concepts, byName, round > 0, aiAsked), studioAdvice(ws, "produce", { hasPhoto: !!assetId, kind: job.kind })].filter(Boolean).join("\n\n"),
+        prompt: [produceprompt(job, assetId, assessed, concepts, byName, round > 0, aiAsked, !!kept), studioAdvice(ws, "produce", { hasPhoto: !!assetId, kind: job.kind }, tOn ? { maxRules: produceT.pbMax } : undefined), produceT.text].filter(Boolean).join("\n\n"),
       });
       // 7D.10: the whole answer, the layer document included, is evidence (shortened only where it is displayed).
       note("produce", JSON.stringify(p));
-      if (p.decision === "reject" && round === 0) {
+      if (produceT.text) note("judgement_produce", T.afterProduce(ws, runKey, p as never));
+      if (p.decision === "reject" && round === 0 && !kept) {
         const r = await call("reject_concepts", { directions_id: job.directionsId, reason: p.reason, next: "ask_team_again" });
         if (/^Rejected/.test(r)) {
           concepts = await ask(`${plan.team_question}\n${p.reason}`);
           continue;
         }
       }
-      let chosen = await call("choose_direction", { directions_id: job.directionsId, index: p.index, name: p.name, reason: p.reason });
+      // A carried direction is the only one on the table: it is chosen by its own index and name (no team to reject to).
+      let chosen = await call("choose_direction", kept ? { directions_id: job.directionsId, index: 0, name: kept.direction.name, reason: p.reason } : { directions_id: job.directionsId, index: p.index, name: p.name, reason: p.reason });
       // The index and the name disagree: the name is what she weighed, so the choice follows the name (the check
       // itself stays; it says which index that name has).
       const byNameIdx = /that one is index (\d+)/.exec(chosen)?.[1];
@@ -307,17 +327,35 @@ export async function runPipeline(ws: string, input: { request: string; mediaId?
       made = await call("compose_layers", { format: delivery.format, subject: p.subject, request: input.request, rationale: p.rationale, doc: doc ?? {}, directions_id: job.directionsId });
       // A refused document gets one more chance below, as a fix with the whole document.
       subject = p.subject;
+      if (tOn && made) {
+        const m = await T.afterRender(ws, runKey, { made, docJson: filled, format: delivery.format, subject });
+        if (m) note("measured", m);
+      }
     }
 
     // 6. fixes
+    // T6 (apply only): fix rounds the piece can still render (the per-piece round cap: a first round and one fix).
+    let fixRenders = 0;
+    const roundsLeft = (k: number) => Math.max(0, Math.min(maxFixes - k, MAX_ROUNDS_PER_PIECE - 1 - fixRenders));
     for (let k = 0; k < maxFixes; k++) {
       const v = verdictOf(made);
       if (v === "ready_for_owner") break;
       if (v === "not_critiqued_budget") break;
-      const next = await fixOnce(ws, { call, note, system, subject, made, format: delivery.format, request: input.request, directionsId: getJob(ws, job!.id)?.directionsId });
+      const next = await fixOnce(ws, { call, note, system, subject, made, format: delivery.format, request: input.request, directionsId: getJob(ws, job!.id)?.directionsId, ...(tOn ? { tamar: { runKey, job: getJob(ws, job!.id), roundsLeft: roundsLeft(k) } } : {}) });
       if (next === made) break; // no fix was run (none chosen, or a kind that needs a new round)
       made = next;
+      if (tOn && rendered(made)) {
+        const m = await T.afterRender(ws, runKey, { made, docJson: composedDocs, format: delivery.format, subject: `${subject}#fix${k + 1}` });
+        if (m) note("measured_after_fix", m);
+        // T6 (apply only, no call): the existing re-critique of the post-fix render, read in full and decided on.
+        fixRenders++;
+        const rv = await T.afterFixReview(ws, runKey, { subject, made, roundsLeft: roundsLeft(k + 1), fixOpen: true, jobId: job!.id });
+        if (rv) note("post_fix_review", rv);
+      }
     }
+    // T6 (TAMAR_POSTFIX_LOOK=apply only): her own look at the post-fix render when no call of hers has shown it to her.
+    if (tOn) for (const [k, v] of await T.finalLook(ws, runKey, { subject, made, system })) note(k, v);
+    lastMade = made;
     return await end(null, "");
   } catch (e) {
     // Whatever stopped it, the job ends with what was made saved and a true status (never an unfinished job).
@@ -326,6 +364,8 @@ export async function runPipeline(ws: string, input: { request: string; mediaId?
     return await end(null, "");
   } finally {
     if (job) codeClosedJobs.delete(job.id);
+    T.endRun(runKey);
+    if (tOn) inPipeline.delete(ws);
   }
 
   async function end(forced: "no_piece" | null, why: string): Promise<PipelineResult> {
@@ -335,16 +375,22 @@ export async function runPipeline(ws: string, input: { request: string; mediaId?
     const rows = db().prepare("SELECT what, coalesce(cost_usd, est_usd) AS usd FROM budget_ledger WHERE workspace_id = ? AND at >= ? AND state != 'released' ORDER BY at").all(ws, t0) as { what: string; usd: number }[];
     const total = Math.round(rows.reduce((s, r) => s + r.usd, 0) * 1e6) / 1e6;
     // 7D.12: the owner asked for an AI picture: an ad without one does not meet the brief, whatever else it does.
-    const unmet = aiAsked && !aiMade.some((id) => composedDocs.includes(id)) ? [workspaceLocale(ws) === "it" ? "è stata chiesta un'immagine creata con l'AI e non è stata realizzata" : "התבקשה תמונה שנוצרה ב-AI והיא לא נוצרה"] : [];
-    if (unmet.length) note("requirement_unmet", "the owner asked for an AI picture and the ad has none: not ready");
+    const unmet = aiAsked && !aiMade.some((id) => composedDocs.includes(id)) ? [workspaceLocale(ws) === "it" ? "manca l’immagine che hai chiesto di creare con l’AI" : "התבקשה תמונה שנוצרה ב-AI והיא לא נוצרה"] : [];
+    // The design profession (apply only): no version is ready without the visual check of the final version.
+    if (tOn && lastMade) for (const u of T.visualCheckUnmet(ws, runKey, lastMade, verdictOf(lastMade))) {
+      unmet.push(u);
+      note("requirement_unmet", "the visual check of the final version did not run: not ready");
+    }
+    if (aiAsked && !aiMade.some((id) => composedDocs.includes(id))) note("requirement_unmet", "the owner asked for an AI picture and the ad has none: not ready");
     const st = j ? await jobStatusMessage(ws, { jobId: j.id, stopped: stoppedBy, close: true, costUsd: total, unmet }) : null;
     const done = j ? getJob(ws, j.id) : null;
     const status: PipelineResult["status"] = !st?.pieceId ? (stoppedBy ? "stopped" : "no_piece") : done?.status === "ready" ? "ready" : "not_ready";
+    const said = tOn && status !== "ready" && st?.text ? T.ownerSentence(ws, runKey) : "";
     return {
       jobId: j?.id ?? null,
       status,
       stoppedBy,
-      message: st?.text ?? (workspaceLocale(ws) === "it" ? "Non è stato creato nessun annuncio." : "לא נוצרה מודעה."),
+      message: said ? `${st!.text}\n\n${said}` : st?.text ?? (workspaceLocale(ws) === "it" ? "Non è stato creato nessun annuncio." : "לא נוצרה מודעה."),
       pieceId: st?.pieceId ?? null,
       mediaId: st?.mediaId ?? null,
       steps,
@@ -361,12 +407,14 @@ export async function runPipeline(ws: string, input: { request: string; mediaId?
  */
 export async function fixOnce(
   ws: string,
-  o: { call: (name: string, args: unknown) => Promise<string>; note?: (step: string, out: string) => void; system: string; subject: string; made: string; format: string; request: string; directionsId?: string }
+  o: { call: (name: string, args: unknown) => Promise<string>; note?: (step: string, out: string) => void; system: string; subject: string; made: string; format: string; request: string; directionsId?: string; tamar?: { runKey: string; job: AdJob | null; /** fix calls left, this one included */ roundsLeft?: number } }
 ): Promise<string> {
   const isRendered = rendered(o.made);
   const layers = isRendered ? await o.call("read_layers", { subject: o.subject }) : "";
   const picId = /\(piece [^,]+, picture ([^,)\s]+)/.exec(o.made)?.[1];
-  const pic = picId ? await photoForTeam(ws, picId) : null;
+  const pic = picId ? await (o.tamar ? designerPhoto(ws, picId) : photoForTeam(ws, picId)) : null;
+  // T6 (apply only): after an earlier fix, this call is her look at its result: also the version before it and the owner's photo.
+  const more = pic && o.tamar ? await T.reviewPictures(ws, o.tamar.runKey, o.subject, picId!) : [];
   // 7D.10 part 6: the kinds of fix open for this job (money left, approvals, keys), decided by code.
   const room = headroom(ws);
   const open = fixTypesOpen({ roomUsd: room?.usd ?? null, callUsd: 0.14, imageKey: !!process.env.OPENAI_API_KEY, imageApproved: allowance(ws) - spentThisMonth(ws) > 0, roundsLeft: 0 });
@@ -376,38 +424,47 @@ export async function fixOnce(
     const { critiquePairWorst } = await import("./blindCritic");
     const { worstCase } = await import("../../llm");
     const { route } = await import("../economy/routing");
-    const fixWorst = worstCase(route("design_fix").model, o.system.length + LAYER_HELP.length + Math.min(o.made.length, 9000) + layers.length + 3000, pic ? 1 : 0, 3000);
+    const fixWorst = worstCase(route("design_fix").model, o.system.length + LAYER_HELP.length + Math.min(o.made.length, 9000) + layers.length + 3000, (pic ? 1 : 0) + more.length, 3000);
     const pair = critiquePairWorst({ brief: o.request, rationale: "x".repeat(1200), raw: true, compare: { goals: "x".repeat(600), measured: "x".repeat(1200) } });
     if (room.usd < fixWorst + pair) {
       o.note?.("fix_not_run", `the money left ($${room.usd.toFixed(4)}) cannot pay the fix and its comparison (at least $${(fixWorst + pair).toFixed(4)}): a fix that cannot be judged is not paid for`);
       return o.made;
     }
   }
+  const fixT = o.tamar ? await T.fixHook(ws, o.tamar.runKey, { subject: o.subject, job: o.tamar.job, sees: !!pic }) : null;
   const f = await generateStructured({
     workspaceId: ws,
     feature: "design_fix",
-    schema: FixOut,
-    system: `${o.system}\n\n${LAYER_HELP}`,
-    images: pic ? [pic] : undefined,
+    schema: (fixT?.text ? T.extendFix(FixOut) : FixOut) as typeof FixOut,
+    system: `${o.system}\n\n${layerHelp(workspaceLocale(ws))}`,
+    images: pic ? [pic, ...more.map((m) => m.pic)] : undefined,
     effort: "high",
     task: "fix",
     maxTokens: 6000,
     minTokens: 3000,
     prompt: [
       pic ? "Picture 1 is your render, as the critic saw it." : "",
+      more.length ? more.map((m, i) => `Picture ${i + 2} is ${m.what}.`).join(" ") : "",
       `Your piece "${o.subject}" and what came back:\n${cap(o.made.replace(/⟦see:[^⟧]*⟧/g, ""), 9000)}`,
       layers ? `Its layers now:\n${layers}` : "It was not rendered: send the whole corrected document in doc_json and leave changes_json empty.",
       "Fix what the critic and the check found, as the art director: keep the idea unless the critic says the idea itself fails. changes_json: a JSON array of changes for revise_layers ({set:{id,...}}, {remove:\"id\"}, {add:{...}, after:\"id\"|null}, {move:\"id\", after:\"id\"|null}, {doc:{...}}); doc_json empty. rationale: the goals of this fix, one per line, each one checkable in the picture (what changes, where, and why); the critic checks each goal on the new render and compares it with this one.",
       fixTypesText(open),
       "Your fix will be measured by code (did every change land where you asked) and compared by the critic with this version, side by side. It is kept only if it is better; a fix that is not better is dropped and this version stays. If the piece needs a kind of fix that is not open, choose the open kind that helps most and say in rationale what it really needs; or fix_type none with empty changes if no open kind would make it better.",
-      studioAdvice(ws, "fix"),
+      studioAdvice(ws, "fix", {}, fixT ? { maxRules: fixT.pbMax } : undefined),
+      fixT?.text ?? "",
     ]
       .filter(Boolean)
       .join("\n\n"),
   });
   // 7D.10 part 7: the whole answer is kept as evidence (the display may shorten it, the record does not).
   o.note?.("fix", JSON.stringify(f));
+  if (o.tamar && pic) T.sawRender(ws, o.tamar.runKey, picId!);
   const kind = open.find((x) => x.type === f.fix_type);
+  if (fixT?.text && o.tamar) {
+    const d = T.afterFix(ws, o.tamar.runKey, { subject: o.subject, made: o.made, criticVerdict: verdictOf(o.made), fixOpen: open.some((x) => x.open && FIX_TYPE_INFO[x.type]?.patch), roundsLeft: o.tamar.roundsLeft, f: f as never });
+    for (const [k, v] of d.notes) o.note?.(k, v);
+    if (!d.run) return o.made;
+  }
   if (f.fix_type === "none" || (kind && !kind.open) || (FIX_TYPE_INFO[f.fix_type] && !FIX_TYPE_INFO[f.fix_type].patch)) {
     const why = f.fix_type === "none" ? "Tamar chose no fix: no open kind of fix would make it better" : `Tamar chose ${f.fix_type}, which is ${kind && !kind.open ? `not open (${kind.why})` : "a new production round"}: recorded and offered to the owner, not run`;
     o.note?.("fix_not_run", `${why}. ${f.rationale}`);
@@ -442,7 +499,7 @@ function aiNow(job: AdJob): string {
   }
 }
 
-function produceprompt(job: AdJob, assetId: string | null, assessed: string, concepts: string, byName: Map<string, ToolImpl>, second: boolean, aiAsked = false): string {
+function produceprompt(job: AdJob, assetId: string | null, assessed: string, concepts: string, byName: Map<string, ToolImpl>, second: boolean, aiAsked = false, carried = false): string {
   const d = (n: string) => byName.get(n)?.description ?? "";
   return [
     `The job: ${job.request}`,
@@ -453,8 +510,12 @@ function produceprompt(job: AdJob, assetId: string | null, assessed: string, con
       ? `The owner's photo is asset $photo (${assetId}). Your reading and the measurement:\n${cap(assessed.replace(/The photo again:[\s\S]*$/, ""), 2500)}`
       : `${assessed} There is no $photo: build from what the tools make (an AI picture, illustration, vectors, textures, type, or a mix).`,
     aiAsked ? "The owner asked for a picture made by AI: an ad without one does not meet the brief." : "",
-    `The team's concepts:\n${cap(concepts.replace(/\nWeigh them yourself[\s\S]*$/, ""), 6000)}`,
-    second
+    carried
+      ? `A price-only change of the previous ad: the team was not asked. The campaign's direction, carried from the previous ad:\n${cap(concepts, 6000)}`
+      : `The team's concepts:\n${cap(concepts.replace(/\nWeigh them yourself[\s\S]*$/, ""), 6000)}`,
+    carried
+      ? "Keep this direction (decision choose, index 0, its name, and why it still fits): only the price changes, so no new idea is asked and a rejection is not open here."
+      : second
       ? "This is the team's second round: choose one (decision choose); a second rejection is not possible."
       : "As the art director: choose one concept (decision choose, its index and name as listed, and why it is right for this brief, not only safe), or reject them all in writing (decision reject, reason: what is wrong with them for this brief); the team then tries once more.",
     `Then the method: ${METHODS.join(", ")} (one or more), chosen for the result this brief needs: the photo, its processing, a cut-out, illustration, collage, type, an AI picture or edit, or a mix. A paid method is not better for costing more, and a free one is not better for being free. method_reason: why this way, for this photo and this idea. For a paid method also paid_reason (what it adds that the ad needs) and why_not_free; alternatives: the options you weighed (option and verdict), needed when a tool is not usable here.`,

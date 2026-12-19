@@ -20,6 +20,8 @@ export type PageAnswer = {
   text: string;
   tools: string[];
   toolResults: { name: string; ok: boolean; preview: string }[];
+  /** 7D.17: the full tool calls (arguments and results, masked, the layer's notes cut); shown instead of the previews */
+  toolCalls?: { tool: string; by: "agent" | "specialist"; arguments: unknown; ok: boolean; result: string | null }[];
   bookings: { phone: string; service: string; minutes: number; staff: string }[];
   pending: { recipient: string; body: string }[];
   sent: number;
@@ -73,7 +75,12 @@ export function situationLines(c: BlindCase, facts?: Facts): string[] {
 function actionsHtml(a: PageAnswer): string {
   const li: string[] = [];
   li.push(`<li><b>כלים שהופעלו:</b> ${a.tools.length ? a.tools.map((t) => `<code>${esc(t)}</code>`).join(" ") : "לא הופעל אף כלי"}</li>`);
-  for (const t of a.toolResults) li.push(`<li><code>${esc(t.name)}</code> ${t.ok ? "הצליח" : "<b>נכשל</b>"}: <span dir="auto">${esc(t.preview.slice(0, 300))}</span></li>`);
+  if (a.toolCalls)
+    for (const t of a.toolCalls)
+      li.push(
+        `<li><code>${esc(t.tool)}</code>${t.by === "specialist" ? " (בידי מומחה מהצוות)" : ""} ${t.ok ? "הצליח" : "<b>נכשל</b>"}<details><summary>פרמטרים ותוצאה מלאה</summary><div class="msg" dir="ltr">${esc(JSON.stringify(t.arguments, null, 1))}</div><div class="msg" dir="auto">${t.result === null ? "<i>(לא הוחזרה תוצאה)</i>" : esc(t.result)}</div></details></li>`
+      );
+  else for (const t of a.toolResults) li.push(`<li><code>${esc(t.name)}</code> ${t.ok ? "הצליח" : "<b>נכשל</b>"}: <span dir="auto">${esc(t.preview.slice(0, 300))}</span></li>`);
   li.push(`<li><b>תורים שנקבעו / נשמרו:</b> ${a.bookings.length ? a.bookings.map((b) => esc(`${b.service}${b.staff ? ` עם ${b.staff}` : ""}${b.minutes ? ` (${b.minutes} דק')` : ""} · ${b.phone}`)).join("; ") : "אין"}</li>`);
   if (a.pending.length)
     li.push(`<li><b>הודעות שממתינות לאישור בעלת העסק (לא נשלחו):</b><ol>${a.pending.map((p) => `<li>אל ${esc(p.recipient)}:<div class="msg" dir="auto">${esc(p.body)}</div></li>`).join("")}</ol></li>`);
@@ -163,7 +170,7 @@ export const PAGE_FORBIDDEN = ["guidance", "doctrine", "prime brains", "prime-br
 /** Leak check of the page structure: the page built with every answer text and tool preview emptied. */
 export function pageLeaks(cases: PageCase[], h: Parameters<typeof blindPage>[1]): string[] {
   const bare = blindPage(
-    cases.map((x) => ({ ...x, answers: x.answers.map((a) => ({ ...a, text: "", toolResults: a.toolResults.map((t) => ({ ...t, preview: "" })), pending: a.pending.map((p) => ({ ...p, body: "" })), memories: [] })) })),
+    cases.map((x) => ({ ...x, answers: x.answers.map((a) => ({ ...a, text: "", toolResults: a.toolResults.map((t) => ({ ...t, preview: "" })), toolCalls: a.toolCalls?.map((t) => ({ ...t, arguments: {}, result: "" })), pending: a.pending.map((p) => ({ ...p, body: "" })), memories: [] })) })),
     h
   ).toLowerCase();
   return PAGE_FORBIDDEN.filter((t) => bare.includes(t.toLowerCase()));

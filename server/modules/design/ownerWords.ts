@@ -8,9 +8,12 @@
  */
 import { AsyncLocalStorage } from "node:async_hooks";
 
-const store = new AsyncLocalStorage<{ text: string }>();
+const store = new AsyncLocalStorage<{ text: string; photos: string[] }>();
 
-export function withOwnerWords<T>(text: string, fn: () => Promise<T>): Promise<T> {
-  return store.run({ text: text.slice(0, 20_000) }, fn);
+/** photos: the media ids the code saved from the owner's own pictures in this turn (keepOwnerPhotos), never a model's. */
+export function withOwnerWords<T>(text: string, fn: () => Promise<T>, photos: string[] = []): Promise<T> {
+  return store.run({ text: text.slice(0, 20_000), photos: photos.slice(0, 4) }, fn);
 }
 export const ownerWords = () => store.getStore()?.text ?? "";
+/** T15: the owner's photos of this turn, as the code saved them (empty outside an owner's turn). */
+export const ownerTurnPhotos = () => store.getStore()?.photos ?? [];

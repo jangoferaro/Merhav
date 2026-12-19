@@ -5,22 +5,38 @@
  */
 import { z } from "zod";
 import type { ToolImpl } from "../../llm";
-import { conceptStep, logConcept, TEAM_ROUNDS, chooseMethod, contextForJob, finishJob, getJob, jobCost, METHODS, openJob, PAID_METHODS, setPhoto, startJob, type Method } from "./adJob";
+import { carryDirection, conceptStep, logConcept, TEAM_ROUNDS, chooseMethod, contextForJob, finishJob, getJob, jobCost, METHODS, openJob, PAID_METHODS, setPhoto, startJob, type Method } from "./adJob";
 import { seeAsset } from "../visual/see";
 import { deliveryText, PLATFORMS, type Platform } from "./delivery";
+import { peerNames } from "./peers";
+import { workspaceLocale } from "../../locale";
+import { takesOutputLanguage } from "../../upgrades/coreTexts";
+import { GRAMMAR_CLAUSES, isLocale, languageName } from "../../../shared/locale";
 
 const BRIEF_KEYS = ["sells", "audience", "goal", "stopper", "desire", "unique"] as const;
 
+/** T19: the explicit output language argument of start_ad_job, offered only on the Hebrew language rule v3. */
+const LANGUAGE_ARG = {
+  type: "string",
+  enum: ["he", "it", "en"],
+  description: "Only if the owner explicitly asked for the ad in another language: that language.",
+} as const;
+
 export function adTools(ws: string): ToolImpl[] {
+  // T9: the concept team as this business has it (never a fixed "Alon and Adi").
+  const peers = peerNames(ws);
+  const market = workspaceLocale(ws);
+  // T19: unreleased by default; with it off the tool is byte-identical to before.
+  const withLanguage = takesOutputLanguage(ws, market);
   return [
     {
       name: "start_ad_job",
       description:
         "Start an ad from the owner's photo. Write down what you understood: what the business sells here (sells), for whom (audience), the business goal (goal), what will make a viewer stop scrolling (stopper), what will make them want it (desire), what is unique to this business (unique). Write \"unknown\" for anything the owner did not say and you cannot find in the business's profile: never invent it; ask the owner if it matters. Returns this owner's earlier decisions and this business's learnings to work from. Free.",
-      schema: z.object({ kind: z.enum(["new", "adapt"]).optional(), request: z.string().min(3).max(2000), media_id: z.string().min(4).max(64).optional(), platform: z.enum(Object.keys(PLATFORMS) as [Platform, ...Platform[]]).optional(), ...Object.fromEntries(BRIEF_KEYS.map((k) => [k, z.string().min(1).max(400)])) }),
+      schema: z.object({ kind: z.enum(["new", "adapt"]).optional(), request: z.string().min(3).max(2000), media_id: z.string().min(4).max(64).optional(), platform: z.enum(Object.keys(PLATFORMS) as [Platform, ...Platform[]]).optional(), ...(withLanguage ? { language: z.enum(["he", "it", "en"]).optional() } : {}), ...Object.fromEntries(BRIEF_KEYS.map((k) => [k, z.string().min(1).max(400)])) }),
       inputSchema: {
         type: "object",
-        properties: { kind: { type: "string", enum: ["new", "adapt"], description: "new: a new campaign or a new original ad (it starts with the concept step: Alon and Adi). adapt: a price change, another size, a text fix, or an existing campaign adapted (no new concept). Default new." }, request: { type: "string", description: "What the owner asked, in their words" }, media_id: { type: "string", description: "The owner's photo (leave it out when the owner gave no photo: never use another picture as theirs)" }, platform: { type: "string", enum: Object.keys(PLATFORMS), description: "Where it will be published, when the owner said so (else read from their words; Instagram feed by default)" }, ...Object.fromEntries(BRIEF_KEYS.map((k) => [k, { type: "string" }])) },
+        properties: { kind: { type: "string", enum: ["new", "adapt"], description: `new: a new campaign or a new original ad (it starts with the concept step: ${peers.creative} and ${peers.copywriter}). adapt: a price change, another size, a text fix, or an existing campaign adapted (no new concept). Default new.` }, request: { type: "string", description: "What the owner asked, in their words" }, media_id: { type: "string", description: "The owner's photo (leave it out when the owner gave no photo: never use another picture as theirs)" }, platform: { type: "string", enum: Object.keys(PLATFORMS), description: "Where it will be published, when the owner said so (else read from their words; Instagram feed by default)" }, ...(withLanguage ? { language: LANGUAGE_ARG } : {}), ...Object.fromEntries(BRIEF_KEYS.map((k) => [k, { type: "string" }])) },
         required: ["request", ...BRIEF_KEYS],
       },
       run: async (i: Record<string, string>) => {
@@ -30,10 +46,14 @@ export function adTools(ws: string): ToolImpl[] {
           const m = getMedia(ws, i.media_id);
           if (!m || !/^image\//.test(m.mime)) return "Not started: that photo is not among this business's photos. Ask the owner to send it.";
         }
-        const j = startJob(ws, { kind: i.kind === "adapt" ? "adapt" : "new", request: i.request, mediaId: i.media_id ?? "", platform: i.platform as Platform | undefined, brief: Object.fromEntries(BRIEF_KEYS.map((k) => [k, i[k]])) as never });
+        const language = withLanguage && (i.language === "he" || i.language === "it" || i.language === "en") && i.language !== market ? i.language : undefined;
+        const j = startJob(ws, { kind: i.kind === "adapt" ? "adapt" : "new", request: i.request, mediaId: i.media_id ?? "", platform: i.platform as Platform | undefined, brief: Object.fromEntries(BRIEF_KEYS.map((k) => [k, i[k]])) as never, ...(language ? { language } : {}) });
+        // T19: an output language the owner asked for: its writing rule, in this turn already (later requests carry it in the system prompt).
+        const name = language === "en" ? "English" : languageName(language);
+        const target = language ? `\nThe owner asked for this ad in ${name}: write its words in ${name}.${isLocale(language) ? GRAMMAR_CLAUSES[language] : ""}` : "";
         const ask = j.brief.unknowns.length ? `\nNot known: ${j.brief.unknowns.join(", ")}. If any of these changes the idea, ask the owner one short question; otherwise go on and say what you assumed.` : "";
         const { studioStatus } = await import("./studioStatus");
-        return `Job ${j.id} started.${ask}\n\n${deliveryText(j.delivery!)}\nEvery piece of this job is made in ${j.delivery!.format} (${j.delivery!.width}x${j.delivery!.height}); the delivered file is checked.\n\n${await studioStatus(ws)}\n\n${contextForJob(ws)}\n\n${i.media_id ? `Next: use_photo on ${i.media_id}, look at it, then assess_photo.` : "There is no owner photo for this job: nothing may be presented as the owner's photo or their real product. Next: ask_concept_team."}`;
+        return `Job ${j.id} started.${ask}${target}\n\n${deliveryText(j.delivery!)}\nEvery piece of this job is made in ${j.delivery!.format} (${j.delivery!.width}x${j.delivery!.height}); the delivered file is checked.\n\n${await studioStatus(ws)}\n\n${contextForJob(ws)}\n\n${i.media_id ? `Next: use_photo on ${i.media_id}, look at it, then assess_photo.` : "There is no owner photo for this job: nothing may be presented as the owner's photo or their real product. Next: ask_concept_team."}`;
       },
     },
     {
@@ -75,13 +95,13 @@ export function adTools(ws: string): ToolImpl[] {
           measured,
         });
         const word = { yes: "usable as it is", with_fixes: "usable with fixes", no: "not good enough" }[measured.usable];
-        return `Reading saved. Measured: ${measured.width}x${measured.height}, ${word}.\n${measured.findings.map((f) => `- ${f.check}: ${f.verdict}, ${f.detail}`).join("\n")}\nNext: ${j.kind === "adapt" ? "an adaptation needs no new concept: write the direction with propose_directions (it keeps the campaign's idea), choose it, then choose_method." : "the concept step: ask_concept_team (Alon finds the insight and the idea, Adi the copy's role, in ONE call). Then weigh their concepts and choose one with your reason, or reject them in writing."} The photo again:${seeAsset(i.asset_id)}`;
+        return `Reading saved. Measured: ${measured.width}x${measured.height}, ${word}.\n${measured.findings.map((f) => `- ${f.check}: ${f.verdict}, ${f.detail}`).join("\n")}\nNext: ${j.kind === "adapt" ? "an adaptation needs no new concept: write the direction with propose_directions (it keeps the campaign's idea), choose it, then choose_method." : `the concept step: ask_concept_team (${peers.creative} finds the insight and the idea, ${peers.copywriter} the copy's role, in ONE call). Then weigh their concepts and choose one with your reason, or reject them in writing.`} The photo again:${seeAsset(i.asset_id)}`;
       },
     },
     {
       name: "ask_concept_team",
       description:
-        "Ask Alon (creative lead) and Adi (copywriter) for three advertising concepts for this job, in ONE combined call (not three agent turns): Alon finds the human insight and the idea, Adi says what the words do. Each concept comes with the craft fields, so you can weigh and choose it like your own directions. In a new ad (a new campaign or a new original ad) this is the concept step, before anything else: you then weigh their concepts as the art director and choose one with your reason, or reject them in writing (reject_concepts) and ask again or write your own. Not for an adaptation (price, size, text, an existing campaign). Costs one model call; reads your brief, your photo reading, the business's verified facts and the references retrieved for this brief.",
+        `Ask ${peers.creative} (creative lead) and ${peers.copywriter} (copywriter) for three advertising concepts for this job, in ONE combined call (not three agent turns): ${peers.creative} finds the human insight and the idea, ${peers.copywriter} says what the words do. Each concept comes with the craft fields, so you can weigh and choose it like your own directions. In a new ad (a new campaign or a new original ad) this is the concept step, before anything else: you then weigh their concepts as the art director and choose one with your reason, or reject them in writing (reject_concepts) and ask again or write your own. Not for an adaptation (price, size, text, an existing campaign). Costs one model call; reads your brief, your photo reading, the business's verified facts and the references retrieved for this brief.`,
       schema: z.object({ question: z.string().min(10).max(800), principle: z.string().max(200).optional(), emotion: z.string().max(200).optional(), composition: z.string().max(200).optional(), execution: z.string().max(200).optional() }),
       inputSchema: {
         type: "object",
@@ -99,10 +119,15 @@ export function adTools(ws: string): ToolImpl[] {
         if (!j) return "No open job: start_ad_job first.";
         if (!j.photo && j.mediaId) return "Read the photo first (assess_photo): the concepts start from what is in it.";
         const step = conceptStep(j);
-        if (!step.askTeam) return `Not asked: ${step.why}.`;
+        if (!step.askTeam) {
+          // T21 (G083): a price-only change keeps the previous ad's direction (no model call); she chooses it.
+          const kept = carryDirection(ws, j);
+          if (kept) return `Not asked: ${step.why}. The previous ad's direction is on the table (${kept.directionsId}): 0. ${kept.direction.name}: ${kept.direction.idea}\nChoose it with choose_direction (index 0, its name, why it still fits), then change only the price.`;
+          return `Not asked: ${step.why}.`;
+        }
         // 7D.5-D: a second round carries the designer's written rejection of the first.
         const rejected = j.concepts.filter((c) => c.outcome === "rejected").at(-1);
-        const question = rejected ? `${i.question}\nTamar rejected your previous concepts: ${rejected.reason}` : i.question;
+        const question = rejected ? `${i.question}\n${peers.designer} rejected your previous concepts: ${rejected.reason}` : i.question;
         const C = await import("./concepts");
         const r = await C.conceptTeam(ws, j, question, { principle: i.principle, emotion: i.emotion, composition: i.composition, execution: i.execution });
         if (!r.ok) {
@@ -112,13 +137,13 @@ export function adTools(ws: string): ToolImpl[] {
         const { linkDirections } = await import("./adJob");
         linkDirections(ws, j.id, r.id);
         logConcept(ws, j.id, { source: "team", outcome: "offered", directionsId: r.id });
-        return `Concepts from Alon and Adi saved (${r.id}), in a shuffled order:\n${r.shown.map((d, k) => `${k}. ${d.name}\n   insight: ${d.concept!.insight}\n   need: ${d.concept!.need}\n   promise: ${d.concept!.promise}\n   idea: ${d.idea}\n   seen: ${d.concept!.seen}\n   copy's role: ${d.concept!.copyRole}\n   feeling: ${d.emotion}\n   execution: ${d.concept!.execution}\n   cost: ${d.concept!.costEstimate}`).join("\n")}\nWeigh them yourself as the art director: choose one with choose_direction (index, name and why), or reject them all with reject_concepts (why, and whether the team tries again or you write your own).`;
+        return `Concepts from ${peers.creative} and ${peers.copywriter} saved (${r.id}), in a shuffled order:\n${r.shown.map((d, k) => `${k}. ${d.name}\n   insight: ${d.concept!.insight}\n   need: ${d.concept!.need}\n   promise: ${d.concept!.promise}\n   idea: ${d.idea}\n   seen: ${d.concept!.seen}\n   copy's role: ${d.concept!.copyRole}\n   feeling: ${d.emotion}\n   execution: ${d.concept!.execution}\n   cost: ${d.concept!.costEstimate}`).join("\n")}\nWeigh them yourself as the art director: choose one with choose_direction (index, name and why), or reject them all with reject_concepts (why, and whether the team tries again or you write your own).`;
       },
     },
     {
       // 7D.5-D: the designer's critique of the team's concepts is a real step, written down.
       name: "reject_concepts",
-      description: `Reject all the concepts on the table (the team's or yours), in writing: what is wrong with them for this brief (the insight, the promise, the idea, the fit), not only taste. next: ask_team_again (Alon and Adi get your reason; at most ${TEAM_ROUNDS} team rounds in a job) or write_own (then propose_directions).`,
+      description: `Reject all the concepts on the table (the team's or yours), in writing: what is wrong with them for this brief (the insight, the promise, the idea, the fit), not only taste. next: ask_team_again (${peers.creative} and ${peers.copywriter} get your reason; at most ${TEAM_ROUNDS} team rounds in a job) or write_own (then propose_directions).`,
       schema: z.object({ directions_id: z.string().min(2).max(80), reason: z.string().min(30).max(800), next: z.enum(["ask_team_again", "write_own"]) }),
       inputSchema: { type: "object", properties: { directions_id: { type: "string" }, reason: { type: "string", description: "Why none of them works for this brief" }, next: { type: "string", enum: ["ask_team_again", "write_own"] } }, required: ["directions_id", "reason", "next"] },
       run: async (i: { directions_id: string; reason: string; next: "ask_team_again" | "write_own" }) => {
@@ -131,7 +156,7 @@ export function adTools(ws: string): ToolImpl[] {
         const from = j.concepts.filter((c) => c.directionsId === i.directions_id).at(-1)?.source ?? "designer";
         logConcept(ws, j.id, { source: from, outcome: "rejected", directionsId: i.directions_id, reason: i.reason.trim(), next: i.next });
         linkDirections(ws, j.id, "");
-        return i.next === "ask_team_again" ? "Rejected and recorded. ask_concept_team: your reason goes to Alon and Adi." : "Rejected and recorded. Write your own concepts with propose_directions.";
+        return i.next === "ask_team_again" ? `Rejected and recorded. ask_concept_team: your reason goes to ${peers.creative} and ${peers.copywriter}.` : "Rejected and recorded. Write your own concepts with propose_directions.";
       },
     },
     {

@@ -19,11 +19,13 @@ export type Capability = {
   needsBudget: boolean;
   needsDev: string;
   proof: string;
+  /** T9: what differs in another market (a market not named reads the entry as it is, which is the Hebrew one). */
+  market?: Partial<Record<string, Partial<Pick<Capability, "label" | "how" | "needsDev">>>>;
 };
 
 export const TOOLBOX: Capability[] = [
   { key: "html_css_render", label: "Layout and rendering (HTML/CSS in Chromium)", how: "studio/render.ts renderPng, real fonts and RTL", exists: true, connected: true, tested: true, needsBudget: false, needsDev: "", proof: "studio render tests; 7D.1 production pieces" },
-  { key: "typography_he_it", label: "Typography (Hebrew + Latin, embedded fonts)", how: "design/fonts.ts embeds 30+ open-licence families the page names (Hebrew: Heebo, Rubik, Fredoka, Karantina, Frank Ruhl Libre and more)", exists: true, connected: true, tested: true, needsBudget: false, needsDev: "licensed commercial Hebrew display faces (only open-licence fonts today)", proof: "7D.2 demos: Karantina, Fredoka, Cormorant rendered and measured" },
+  { key: "typography_he_it", label: "Typography (Hebrew + Latin, embedded fonts)", how: "design/fonts.ts embeds 30+ open-licence families the page names (Hebrew: Heebo, Rubik, Fredoka, Karantina, Frank Ruhl Libre and more)", exists: true, connected: true, tested: true, needsBudget: false, needsDev: "licensed commercial Hebrew display faces (only open-licence fonts today)", proof: "7D.2 demos: Karantina, Fredoka, Cormorant rendered and measured", market: { it: { label: "Typography (Latin with accented capitals, embedded fonts)", how: "design/fonts.ts embeds 30+ open-licence families the page names (Latin-first: Inter, DM Sans, Manrope, Cormorant Garamond, Fraunces, Playfair Display and more)", needsDev: "licensed commercial display faces (only open-licence fonts today)" } } },
   { key: "grid_layout", label: "Grids and layout systems", how: "CSS grid/flex in the page; safe zones per format in techCheck", exists: true, connected: true, tested: true, needsBudget: false, needsDev: "", proof: "techCheck tests" },
   { key: "color_system", label: "Colour (palette, contrast, on-colour)", how: "shared/brandkit paletteOf, contrast, onColor", exists: true, connected: true, tested: true, needsBudget: false, needsDev: "", proof: "brandkit tests" },
   { key: "svg_vector", label: "SVG and vector parts", how: "vectorBrand.ts, vectorFilm.ts, director/parts.ts", exists: true, connected: true, tested: true, needsBudget: false, needsDev: "", proof: "6A vector film tests" },
@@ -55,6 +57,6 @@ export const usable = (key: string) => {
   return Boolean(c && c.exists && c.connected && key !== "ai_video");
 };
 
-export function toolboxText() {
-  return TOOLBOX.map((c) => `- ${c.label}: ${c.exists ? (c.connected ? "ready" : "exists, not connected") : "not available"}${c.needsBudget ? ", costs money per use (plan and cost first)" : ""}${c.needsDev ? `. Missing: ${c.needsDev}` : ""}`).join("\n");
+export function toolboxText(locale = "he") {
+  return TOOLBOX.map((c0) => ({ ...c0, ...(c0.market?.[locale] ?? {}) })).map((c) => `- ${c.label}: ${c.exists ? (c.connected ? "ready" : "exists, not connected") : "not available"}${c.needsBudget ? ", costs money per use (plan and cost first)" : ""}${c.needsDev ? `. Missing: ${c.needsDev}` : ""}`).join("\n");
 }

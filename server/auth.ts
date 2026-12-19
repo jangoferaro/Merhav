@@ -5,6 +5,7 @@ import type { Request, Response, NextFunction } from "express";
 import { db, newId, now, tx } from "./db";
 import { ENV } from "./env";
 import { afterSignup, signupTrialEnd } from "./modules/trial";
+import { initCoreTexts } from "./upgrades/coreTexts";
 import { tr } from "./locale";
 
 const SESSION_DAYS = 30;
@@ -65,6 +66,7 @@ export function createUserWithWorkspace(email: string, name: string, password: s
     d.prepare("INSERT INTO members (workspace_id, user_id, role) VALUES (?,?, 'owner')").run(wsId, userId);
     d.prepare("UPDATE workspaces SET primary_owner = ? WHERE id = ?").run(userId, wsId);
     if (opts.verified) d.prepare("UPDATE users SET email_verified = 1 WHERE id = ?").run(userId);
+    initCoreTexts(wsId, locale); // T12: a new business starts on the newest core texts of its market
     afterSignup(wsId, email, Boolean(opts.verified));
   });
   return { userId, workspaceId: wsId };
@@ -79,6 +81,7 @@ export function giveOwnWorkspace(userId: string, locale: Locale) {
   tx(d, () => {
     d.prepare("INSERT INTO workspaces (id, name, locale, trial_ends_at, trial_full, created_at, primary_owner) VALUES (?,?,?,?,0,?,?)").run(wsId, u.name || u.email, locale, signupTrialEnd(u.email, false), now(), userId);
     d.prepare("INSERT INTO members (workspace_id, user_id, role) VALUES (?,?, 'owner')").run(wsId, userId);
+    initCoreTexts(wsId, locale);
     afterSignup(wsId, u.email, false);
   });
   return wsId;

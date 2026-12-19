@@ -1,0 +1,280 @@
+
+ RUN  v2.1.9 /home/user/Merhav/.claude/worktrees/agent-a9256b58beb298329
+
+(node:9210) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ❯ server/agents7d17N2/handoffStates.test.ts (21 tests | 21 failed) 1457ms
+   × 7D.17 N2 hand-off states (he1) > notification failed but saved: the tool result and the case say saved + failed, seen/handling/answer unknown, never 'nobody has it' 104ms
+     → expected 'Handed off, but could not reach the o…' to match /not known whether anyone has seen it/i
+   × 7D.17 N2 hand-off states (he1) > sent: the notice went out (provider accepted), which is not 'seen' 64ms
+     → expected 'Handed off. Tell the customer, in one…' to match /does not mean a person has read it/i
+   × 7D.17 N2 hand-off states (he1) > a failed notice later retried successfully reads as sent 69ms
+     → expected undefined to match object { owner_notice: 'sent', …(1) }
+   × 7D.17 N2 hand-off states (he1) > seen: a person of the team opened it in the inbox; an automation (API key) opening it is not a person 62ms
+     → markHandoffSeen is not a function
+   × 7D.17 N2 hand-off states (he1) > seen before a new hand-off of the same conversation does not count for the new one 65ms
+     → markHandoffSeen is not a function
+   × 7D.17 N2 hand-off states (he1) > in handling: the team closed it or gave it back (a person acted); no reply means the answer is not recorded 66ms
+     → expected undefined to match object { in_handling: 'yes', …(2) }
+   × 7D.17 N2 hand-off states (he1) > answered: a team reply on WhatsApp is in handling and its delivery is what the outbox says (queued, not 'received') 75ms
+     → expected undefined to match object { in_handling: 'yes', …(1) }
+   × 7D.17 N2 hand-off states (he1) > answered in the website chat: stored in the chat, read by the customer not known 66ms
+     → expected undefined to match object { in_handling: 'yes', …(1) }
+   × 7D.17 N2 hand-off states (he1) > unknown: a case with no notice record at all (older data) is never reported as sent or failed 69ms
+     → expected undefined to deeply equal { request_saved: 'yes', …(4) }
+   × 7D.17 N2 hand-off states (he1) > contact details the channel has are never asked for; a website visitor without one is 63ms
+     → expected 'Handed off, but could not reach the o…' not to match /ask for one/i
+   × 7D.17 N2 hand-off states (it1) > notification failed but saved: the tool result and the case say saved + failed, seen/handling/answer unknown, never 'nobody has it' 63ms
+     → expected 'Handed off, but could not reach the o…' to match /not known whether anyone has seen it/i
+   × 7D.17 N2 hand-off states (it1) > sent: the notice went out (provider accepted), which is not 'seen' 63ms
+     → expected 'Handed off. Tell the customer, in one…' to match /does not mean a person has read it/i
+   × 7D.17 N2 hand-off states (it1) > a failed notice later retried successfully reads as sent 63ms
+     → expected undefined to match object { owner_notice: 'sent', …(1) }
+   × 7D.17 N2 hand-off states (it1) > seen: a person of the team opened it in the inbox; an automation (API key) opening it is not a person 64ms
+     → markHandoffSeen is not a function
+   × 7D.17 N2 hand-off states (it1) > seen before a new hand-off of the same conversation does not count for the new one 63ms
+     → markHandoffSeen is not a function
+   × 7D.17 N2 hand-off states (it1) > in handling: the team closed it or gave it back (a person acted); no reply means the answer is not recorded 64ms
+     → expected undefined to match object { in_handling: 'yes', …(2) }
+   × 7D.17 N2 hand-off states (it1) > answered: a team reply on WhatsApp is in handling and its delivery is what the outbox says (queued, not 'received') 87ms
+     → expected undefined to match object { in_handling: 'yes', …(1) }
+   × 7D.17 N2 hand-off states (it1) > answered in the website chat: stored in the chat, read by the customer not known 76ms
+     → expected undefined to match object { in_handling: 'yes', …(1) }
+   × 7D.17 N2 hand-off states (it1) > unknown: a case with no notice record at all (older data) is never reported as sent or failed 71ms
+     → expected undefined to deeply equal { request_saved: 'yes', …(4) }
+   × 7D.17 N2 hand-off states (it1) > contact details the channel has are never asked for; a website visitor without one is 71ms
+     → expected 'Handed off, but could not reach the o…' not to match /ask for one/i
+   × 7D.17 N2 tool text > list_service_cases no longer says a failed notice means nobody has it, and says unknown is not a fact 67ms
+     → expected 'Read the customer service cases: conv…' not to match /nobody has it/
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 21 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  server/agents7d17N2/handoffStates.test.ts > 7D.17 N2 hand-off states (he1) > notification failed but saved: the tool result and the case say saved + failed, seen/handling/answer unknown, never 'nobody has it'
+ FAIL  server/agents7d17N2/handoffStates.test.ts > 7D.17 N2 hand-off states (it1) > notification failed but saved: the tool result and the case say saved + failed, seen/handling/answer unknown, never 'nobody has it'
+AssertionError: expected 'Handed off, but could not reach the o…' to match /not known whether anyone has seen it/i
+
+- Expected: 
+/not known whether anyone has seen it/i
+
++ Received: 
+"Handed off, but could not reach the owner right now (no e-mail or WhatsApp got through). The request is saved in the team's inbox and the notice will be retried. Tell the customer honestly, in one or two short sentences in their language, that their request is saved for the team; do not promise when someone will answer or call back. If they have not given a phone number or e-mail, ask for one."
+
+ ❯ server/agents7d17N2/handoffStates.test.ts:58:17
+     56|     expect(out).toMatch(/could not reach the owner/i);
+     57|     expect(out).toMatch(/saved in the team's inbox/);
+     58|     expect(out).toMatch(/not known whether anyone has seen it/i);
+       |                 ^
+     59|     // The WhatsApp number is known from the channel: never ask for it.
+     60|     expect(out).not.toMatch(/ask for one/i);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/21]⎯
+
+ FAIL  server/agents7d17N2/handoffStates.test.ts > 7D.17 N2 hand-off states (he1) > sent: the notice went out (provider accepted), which is not 'seen'
+ FAIL  server/agents7d17N2/handoffStates.test.ts > 7D.17 N2 hand-off states (it1) > sent: the notice went out (provider accepted), which is not 'seen'
+AssertionError: expected 'Handed off. Tell the customer, in one…' to match /does not mean a person has read it/i
+
+- Expected: 
+/does not mean a person has read it/i
+
++ Received: 
+"Handed off. Tell the customer, in one short sentence in their language, that a person from the team will continue here soon."
+
+ ❯ server/agents7d17N2/handoffStates.test.ts:72:17
+     70|     const out = await (handoffTool(ws, c, "Demo") as unknown as Tool).…
+     71|     expect(out).toMatch(/^Handed off/);
+     72|     expect(out).toMatch(/does not mean a person has read it/i);
+       |                 ^
+     73|     const k = await caseOf(ws, c);
+     74|     expect(k.owner_notified).toBe(true);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/21]⎯
+
+ FAIL  server/agents7d17N2/handoffStates.test.ts > 7D.17 N2 hand-off states (he1) > a failed notice later retried successfully reads as sent
+ FAIL  server/agents7d17N2/handoffStates.test.ts > 7D.17 N2 hand-off states (it1) > a failed notice later retried successfully reads as sent
+AssertionError: expected undefined to match object { owner_notice: 'sent', …(1) }
+
+- Expected: 
+Object {
+  "owner_notice": "sent",
+  "owner_notice_via": "whatsapp",
+}
+
++ Received: 
+undefined
+
+ ❯ server/agents7d17N2/handoffStates.test.ts:83:42
+     81|     reach.wa = true;
+     82|     expect(await retryHandoffNotices(Date.now() + 11 * 60e3)).toBe(1);
+     83|     expect((await caseOf(ws, c)).record).toMatchObject({ owner_notice:…
+       |                                          ^
+     84|   });
+     85| 
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/21]⎯
+
+ FAIL  server/agents7d17N2/handoffStates.test.ts > 7D.17 N2 hand-off states (he1) > seen: a person of the team opened it in the inbox; an automation (API key) opening it is not a person
+ FAIL  server/agents7d17N2/handoffStates.test.ts > 7D.17 N2 hand-off states (it1) > seen: a person of the team opened it in the inbox; an automation (API key) opening it is not a person
+TypeError: markHandoffSeen is not a function
+ ❯ server/agents7d17N2/handoffStates.test.ts:89:5
+     87|     const c = conv(ws, `v-${ws}`, "whatsapp", `whatsapp:${d.phone}`, d…
+     88|     await handOff(ws, c, d.summary, d.reason, "Demo");
+     89|     markHandoffSeen(ws, c, "api_key");
+       |     ^
+     90|     expect((await caseOf(ws, c)).record).toMatchObject({ seen_by_team:…
+     91|     markHandoffSeen(ws, c, "session");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/21]⎯
+
+ FAIL  server/agents7d17N2/handoffStates.test.ts > 7D.17 N2 hand-off states (he1) > seen before a new hand-off of the same conversation does not count for the new one
+ FAIL  server/agents7d17N2/handoffStates.test.ts > 7D.17 N2 hand-off states (it1) > seen before a new hand-off of the same conversation does not count for the new one
+TypeError: markHandoffSeen is not a function
+ ❯ server/agents7d17N2/handoffStates.test.ts:100:5
+     98|     const c = conv(ws, `n-${ws}`, "widget", "visitor-1", d.text);
+     99|     await handOff(ws, c, d.summary, d.reason, "Demo");
+    100|     markHandoffSeen(ws, c, "session");
+       |     ^
+    101|     setMode(ws, c, "ai");
+    102|     await new Promise((r) => setTimeout(r, 5));
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/21]⎯
+
+ FAIL  server/agents7d17N2/handoffStates.test.ts > 7D.17 N2 hand-off states (he1) > in handling: the team closed it or gave it back (a person acted); no reply means the answer is not recorded
+ FAIL  server/agents7d17N2/handoffStates.test.ts > 7D.17 N2 hand-off states (it1) > in handling: the team closed it or gave it back (a person acted); no reply means the answer is not recorded
+AssertionError: expected undefined to match object { in_handling: 'yes', …(2) }
+
+- Expected: 
+Object {
+  "customer_answer": "none_recorded",
+  "handled_by": "closed_by_team",
+  "in_handling": "yes",
+}
+
++ Received: 
+undefined
+
+ ❯ server/agents7d17N2/handoffStates.test.ts:113:22
+    111|     const k = await caseOf(ws, c);
+    112|     expect(k.state).toBe("closed_unanswered");
+    113|     expect(k.record).toMatchObject({ in_handling: "yes", handled_by: "…
+       |                      ^
+    114|   });
+    115| 
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/21]⎯
+
+ FAIL  server/agents7d17N2/handoffStates.test.ts > 7D.17 N2 hand-off states (he1) > answered: a team reply on WhatsApp is in handling and its delivery is what the outbox says (queued, not 'received')
+ FAIL  server/agents7d17N2/handoffStates.test.ts > 7D.17 N2 hand-off states (it1) > answered: a team reply on WhatsApp is in handling and its delivery is what the outbox says (queued, not 'received')
+AssertionError: expected undefined to match object { in_handling: 'yes', …(1) }
+
+- Expected: 
+Object {
+  "handled_by": "team_replied",
+  "in_handling": "yes",
+}
+
++ Received: 
+undefined
+
+ ❯ server/agents7d17N2/handoffStates.test.ts:121:22
+    119|     await teamReply(ws, c, d.reply, "Owner");
+    120|     let k = await caseOf(ws, c);
+    121|     expect(k.record).toMatchObject({ in_handling: "yes", handled_by: "…
+       |                      ^
+    122|     // No WhatsApp sender in this dummy setup: the reply waits in the …
+    123|     expect(["waiting_to_send", "send_failed"]).toContain((k.record as …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/21]⎯
+
+ FAIL  server/agents7d17N2/handoffStates.test.ts > 7D.17 N2 hand-off states (he1) > answered in the website chat: stored in the chat, read by the customer not known
+ FAIL  server/agents7d17N2/handoffStates.test.ts > 7D.17 N2 hand-off states (it1) > answered in the website chat: stored in the chat, read by the customer not known
+AssertionError: expected undefined to match object { in_handling: 'yes', …(1) }
+
+- Expected: 
+Object {
+  "customer_answer": "in_chat",
+  "in_handling": "yes",
+}
+
++ Received: 
+undefined
+
+ ❯ server/agents7d17N2/handoffStates.test.ts:133:42
+    131|     await handOff(ws, c, d.summary, d.reason, "Demo");
+    132|     await teamReply(ws, c, d.reply, "Owner");
+    133|     expect((await caseOf(ws, c)).record).toMatchObject({ in_handling: …
+       |                                          ^
+    134|   });
+    135| 
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/21]⎯
+
+ FAIL  server/agents7d17N2/handoffStates.test.ts > 7D.17 N2 hand-off states (he1) > unknown: a case with no notice record at all (older data) is never reported as sent or failed
+ FAIL  server/agents7d17N2/handoffStates.test.ts > 7D.17 N2 hand-off states (it1) > unknown: a case with no notice record at all (older data) is never reported as sent or failed
+AssertionError: expected undefined to deeply equal { request_saved: 'yes', …(4) }
+
+- Expected: 
+Object {
+  "customer_answer": "none_recorded",
+  "in_handling": "unknown",
+  "owner_notice": "no_record",
+  "request_saved": "yes",
+  "seen_by_team": "unknown",
+}
+
++ Received: 
+undefined
+
+ ❯ server/agents7d17N2/handoffStates.test.ts:141:22
+    139|     const k = await caseOf(ws, c);
+    140|     expect(k.owner_notified).toBeNull();
+    141|     expect(k.record).toEqual({ request_saved: "yes", owner_notice: "no…
+       |                      ^
+    142|   });
+    143| 
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/21]⎯
+
+ FAIL  server/agents7d17N2/handoffStates.test.ts > 7D.17 N2 hand-off states (he1) > contact details the channel has are never asked for; a website visitor without one is
+ FAIL  server/agents7d17N2/handoffStates.test.ts > 7D.17 N2 hand-off states (it1) > contact details the channel has are never asked for; a website visitor without one is
+AssertionError: expected 'Handed off, but could not reach the o…' not to match /ask for one/i
+
+- Expected: 
+/ask for one/i
+
++ Received: 
+"Handed off, but could not reach the owner right now (no e-mail or WhatsApp got through). The request is saved in the team's inbox and the notice will be retried. Tell the customer honestly, in one or two short sentences in their language, that their request is saved for the team; do not promise when someone will answer or call back. If they have not given a phone number or e-mail, ask for one."
+
+ ❯ server/agents7d17N2/handoffStates.test.ts:147:80
+    145|     const tool = (id: string) => handoffTool(ws, id, "Demo") as unknow…
+    146|     const mail = conv(ws, `e-${ws}`, "email", "cliente@example.com", d…
+    147|     expect(await tool(mail).run({ reason: d.reason, summary: d.summary…
+       |                                                                                ^
+    148|     const call = conv(ws, `p-${ws}`, "phone", "CA123", d.text, d.phone…
+    149|     expect(await tool(call).run({ reason: d.reason, summary: d.summary…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/21]⎯
+
+ FAIL  server/agents7d17N2/handoffStates.test.ts > 7D.17 N2 tool text > list_service_cases no longer says a failed notice means nobody has it, and says unknown is not a fact
+AssertionError: expected 'Read the customer service cases: conv…' not to match /nobody has it/
+
+- Expected: 
+/nobody has it/
+
++ Received: 
+"Read the customer service cases: conversations handed to a person and closed ones, with their state (waiting_for_person, closed_unanswered = closed while the customer's last message had no answer, closed, back_to_ai), the reason given at hand-off, whether the owner was really notified (owner_notified false: the notice failed, so nobody has it yet) and who wrote last. Filter by state ('open' = waiting for a person or closed unanswered) or by one contact (phone, e-mail or name)."
+
+ ❯ server/agents7d17N2/handoffStates.test.ts:158:31
+    156|   it("list_service_cases no longer says a failed notice means nobody h…
+    157|     const t = (buildTools("he1", ["read_data"], "agent") as unknown as…
+    158|     expect(t.description).not.toMatch(/nobody has it/);
+       |                               ^
+    159|     for (const k of ["request_saved", "owner_notice", "seen_by_team", …
+    160|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/21]⎯
+
+ Test Files  1 failed (1)
+      Tests  21 failed (21)
+   Start at  13:54:46
+   Duration  3.37s (transform 1.14s, setup 0ms, collect 1.69s, tests 1.46s, environment 0ms, prepare 44ms)
+

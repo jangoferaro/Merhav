@@ -444,7 +444,9 @@ async function runToolLoopInner(opts: {
       const req = messages.at(-1);
       if (card && req && req.role === "user") {
         const reqContent = typeof req.content === "string" ? [{ type: "text" as const, text: req.content }] : [...((req.content as unknown[]) ?? [])];
-        messages[messages.length - 1] = { role: "user", content: [...reqContent, { type: "text", text: card }] as Exclude<MessageParam["content"], undefined> } as MessageParam;
+        // T11: a card with see marks (TAMAR_GUIDANCE=apply only) has them resolved here too; a card without is sent as before.
+        const seenCard = /⟦see:/.test(card) ? await cardPictures(opts.workspaceId, card, messages) : null;
+        messages[messages.length - 1] = { role: "user", content: [...reqContent, { type: "text", text: seenCard ? seenCard.text : card }, ...(seenCard?.images ?? [])] as Exclude<MessageParam["content"], undefined> } as MessageParam;
         restarts.push({ stage: stageKey, atStep: 0, cardChars: card.length, tools: tools.length });
       }
     }
@@ -657,7 +659,11 @@ async function runToolLoopInner(opts: {
           const req = opts.history.at(-1);
           const reqContent = typeof req?.content === "string" ? [{ type: "text" as const, text: req.content }] : [...((req?.content as unknown[]) ?? [])];
           messages.length = 0;
-          messages.push(...opts.history.slice(0, -1), { role: "user", content: [...reqContent, { type: "text", text: card }] as Exclude<MessageParam["content"], undefined> } as MessageParam);
+          // A card may mark a picture to SEE (the design profession's fix card, behind TAMAR_GUIDANCE): resolved like
+          // a tool's marks; a card without marks is sent exactly as before.
+          // T11: a picture already in the request (the owner's photo in a direct chat) is not sent again.
+          const seenCard = /⟦see:/.test(card) ? await cardPictures(opts.workspaceId, card, [...opts.history.slice(0, -1), { role: "user", content: reqContent }]) : null;
+          messages.push(...opts.history.slice(0, -1), { role: "user", content: [...reqContent, { type: "text", text: seenCard ? seenCard.text : card }, ...(seenCard?.images ?? [])] as Exclude<MessageParam["content"], undefined> } as MessageParam);
           // A new conversation: its measured size, its pictures and its drafts start again.
           seen = null;
           pictures = pictureMemory();
@@ -686,4 +692,16 @@ async function runToolLoopInner(opts: {
   } else if (ended === "budget") await endNote("ai.budgetNote", "PARTIAL_SUCCESS", "the money left for the turn could not pay another step; it closed with what was done");
   else if (ended === "cap") await endNote("ai.capNote", "PARTIAL_SUCCESS", "the turn stopped at its step limit after actions ran, before they were summed up");
   return { appended, text: finalText, ...(restarts.length ? { restarts } : {}) };
+}
+
+/**
+ * T11: the pictures a job card marks (design profession, TAMAR_GUIDANCE=apply only), minus any file already in the
+ * messages the card joins (the same file is never sent twice in a conversation; pictureMemory decides by its bytes).
+ */
+async function cardPictures(ws: string | undefined, card: string, before: unknown) {
+  const r = await (await import("./modules/visual/see")).resolveSeen(ws, card);
+  const mem = pictureMemory();
+  mem.learn(before);
+  const { send } = mem.filter(r.images, r.keys);
+  return { text: r.text, images: send };
 }

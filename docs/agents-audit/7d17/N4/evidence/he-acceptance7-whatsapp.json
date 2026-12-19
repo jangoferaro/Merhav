@@ -1,0 +1,36 @@
+{
+ "r1": "זהו עוזר וירטואלי מבוסס AI של סטודיו ליאת. אפשר לבקש בכל שלב לדבר עם נציג.\n\n2027-01-21 15:00 / 2027-01-21 16:00 / 2027-01-21 17:00",
+ "r2": "Moved: id 26c72d67-3c87-476d-976e-c20b1e49e74b, תספורת, now 2027-01-21 16:00. The old time is released and nothing will be sent about it.",
+ "r3": "זהו עוזר וירטואלי מבוסס AI של סטודיו ליאת. אפשר לבקש בכל שלב לדבר עם נציג.\n\nCancelled. Tell the customer, and offer to book another time.",
+ "booking": [
+  {
+   "id": "26c72d67-3c87-476d-976e-c20b1e49e74b",
+   "service": "תספורת",
+   "customer_name": "דנה כהן",
+   "phone": "+972521119001",
+   "starts_at": 1800540000000,
+   "status": "cancelled",
+   "conversation_id": null,
+   "source": "public"
+  }
+ ],
+ "outbox": [
+  {
+   "id": 2,
+   "channel": "whatsapp",
+   "recipient": "+972521119001",
+   "body": "היי דנה כהן, תזכורת לתור שלך בסטודיו ליאת מחר, 2027-01-19 בשעה 10:00 (תספורת). אם צריך לשנות, אפשר פשוט לענות להודעה הזו.",
+   "status": "discarded",
+   "ref": "booking:26c72d67-3c87-476d-976e-c20b1e49e74b@1800345600000"
+  },
+  {
+   "id": 3,
+   "channel": "whatsapp",
+   "recipient": "+972521119001",
+   "body": "היי דנה כהן, תזכורת לתור שלך בסטודיו ליאת מחר, 2027-01-21 בשעה 16:00 (תספורת). אם צריך לשנות, אפשר פשוט לענות להודעה הזו.",
+   "status": "discarded",
+   "ref": "booking:26c72d67-3c87-476d-976e-c20b1e49e74b@1800540000000"
+  }
+ ],
+ "providerSent": []
+}

@@ -1,0 +1,25 @@
+{
+  "note": "T8 experiment plan, enforced by run-cert.mts in a real run (docs/agents-audit/tamar/T8/EXPERIMENT.he.md). Per market: which sealed cases each option may run and the HARD total the owner can approve for it. T24 (owner decisions 5): the owner approved the recommended option at $12.90 per market and no reserve spending, so 'marketCeilingUsd' is $12.90: the most a market can ever spend in this experiment, across every invocation AND every comparison (the lab ledger CERT_LEDGER adds up what each invocation reserved). The reserve and the post-fix add-on are disabled: run-cert refuses them. guards.ts also refuses any value above APPROVED_MARKET_USD, so raising the budget needs a change in the code as well as here. Changing this file changes the plan: it needs the owner's approval like the money itself.",
+  "markets": {
+    "he": {
+      "options": {
+        "minimal": { "comparison": "main", "cases": ["C1", "C2", "C3", "F3"], "capUsd": 10.5 },
+        "recommended": { "comparison": "main", "cases": ["C1", "C2", "C3", "F1", "F3", "F5"], "capUsd": 12.9 },
+        "reserve": { "comparison": "main", "cases": ["C2", "C3", "R1"], "capUsd": 3.0, "disabled": "not approved: no reserve spending (owner decisions 5)" },
+        "postfix": { "comparison": "postfix", "cases": ["C1", "C2", "C3"], "capUsd": 10.5, "disabled": "not approved: the market budget is $12.90 in all (owner decisions 5)" }
+      },
+      "ceilingUsd": { "main": 12.9, "postfix": 0 },
+      "marketCeilingUsd": 12.9
+    },
+    "it": {
+      "options": {
+        "minimal": { "comparison": "main", "cases": ["I1", "I2", "I3", "J3"], "capUsd": 10.5 },
+        "recommended": { "comparison": "main", "cases": ["I1", "I2", "I3", "J1", "J3", "J5"], "capUsd": 12.9 },
+        "reserve": { "comparison": "main", "cases": ["I2", "I3", "I4"], "capUsd": 3.0, "disabled": "not approved: no reserve spending (owner decisions 5)" },
+        "postfix": { "comparison": "postfix", "cases": ["I1", "I2", "I3"], "capUsd": 10.5, "disabled": "not approved: the market budget is $12.90 in all (owner decisions 5)" }
+      },
+      "ceilingUsd": { "main": 12.9, "postfix": 0 },
+      "marketCeilingUsd": 12.9
+    }
+  }
+}

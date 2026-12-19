@@ -21,7 +21,9 @@
 import { z } from "zod";
 import type { ToolImpl } from "../../llm";
 import type { DesignFormat } from "./techCheck";
-import { seeAsset } from "../visual/see";
+import { seeAsset, seeMedia } from "../visual/see";
+import { workspaceLocale } from "../../locale";
+import { tamarApply } from "../../profession/design/mode";
 
 export const VISUAL_TOOL_CATALOG = [
   { tool: "use_photo", when: "the owner sent or has a photo that fits", input: "media id", output: "asset id", cost: "free", limits: "this business's photos only", failure: "not found", recovery: "ask the owner for the photo", permission: "design" },
@@ -41,13 +43,29 @@ export const VISUAL_TOOL_CATALOG = [
 const FORMATS: Record<DesignFormat, { w: number; h: number }> = { post: { w: 1080, h: 1080 }, portrait: { w: 1080, h: 1350 }, story: { w: 1080, h: 1920 }, reel_frame: { w: 1080, h: 1920 } };
 
 export const LAYER_HELP = `A layer document: {width,height,background,layers:[...],intent,caption,defaults}. Write short: box:[x,y,w,h] instead of x,y,w,h; defaults:{text:{lang,family,fill,...},shape:{...}} applies to every layer of that kind that does not set the field. Layers draw in order (later on top). Every layer: id, x,y,w,h (px, may go outside the canvas), rotate, anchor{x,y 0..1}, scale, flip, opacity, blend (normal multiply screen overlay soft-light hard-light color-burn color-dodge difference exclusion luminosity color saturation hue darken lighten), mask{shape rect|ellipse|path, inset[4%], radius, d, assetId (alpha/luminance), fade{angle,from,to}, invert}, effects[], protected, motion{role, depth 0..1, options[]}.
-Coordinates: x,y,w,h are pixels on the canvas, [0,0] top-left. Inside a group, a child's x,y are measured from the group's own top-left corner (a group at [560,28] with a child at [0,0] draws the child at 560,28); the group's rotate/scale turn all its children around the group's anchor. A mask's inset and fade are % of its own layer; a mask assetId is stretched over the layer's box. Prices, times and Latin words inside Hebrew are kept whole and in order by the engine (write them as you want them read: \"420 ₪\", \"MP4\", \"10:00-13:00\").\nKinds: image{assetId, fit cover|contain|fill|none, focal{x,y %}} · text{text ("\\n" = your line break) or runs[{text,family,weight,size,italic,color,tracking,axes,case,baseline}], lang he|it|en, family, size, weight, italic, axes{wght,wdth,opsz,SOFT,WONK}, tracking (em), leading, align start|center|end|justify, valign, case, wrap balance|pretty|manual|normal, fit none|width|box (fills the box with the real font), hanging, fill (colour | gradient | {assetId} = photo inside the letters), stroke{color,width}, path{d,startOffset} (text on a path), glyphs[{i,dx,dy,rotate,scale,color}] (lettering)} · shape{shape rect|ellipse|path|line, d, fill (colour|gradient), stroke, radius} · vector{viewBox [minX,minY,w,h], paths[{d,fill,stroke,strokeWidth}]} (a colour may be "none") · gradient{gradient{type linear|radial|conic, angle, at, stops[{color,at}]}} · texture{texture noise|paper|halftone|grid|lines|risograph|canvas, color, amount, scale, seed} · group{children[], clip}.
+Coordinates: x,y,w,h are pixels on the canvas, [0,0] top-left. Inside a group, a child's x,y are measured from the group's own top-left corner (a group at [560,28] with a child at [0,0] draws the child at 560,28); the group's rotate/scale turn all its children around the group's anchor. A mask's inset and fade are % of its own layer; a mask assetId is stretched over the layer's box. Prices, times and Latin words inside Hebrew are kept whole and in order by the engine (write them as you want them read: \"420 ₪\", \"MP4\", \"10:00-13:00\").\nKinds: image{assetId, fit cover|contain|fill|none, focal{x,y %}} · text{text ("\\n" = your line break) or runs[{text,family,weight,size,italic,color,tracking,axes,case,baseline}], lang he|it|en, role headline|message|price|terms|brand|cta|contact|decorative, family, size, weight, italic, axes{wght,wdth,opsz,SOFT,WONK}, tracking (em), leading, align start|center|end|justify, valign, case, wrap balance|pretty|manual|normal, fit none|width|box (fills the box with the real font), hanging, fill (colour | gradient | {assetId} = photo inside the letters), stroke{color,width}, path{d,startOffset} (text on a path), glyphs[{i,dx,dy,rotate,scale,color}] (lettering)} · shape{shape rect|ellipse|path|line, d, fill (colour|gradient), stroke, radius} · vector{viewBox [minX,minY,w,h], paths[{d,fill,stroke,strokeWidth}]} (a colour may be "none") · gradient{gradient{type linear|radial|conic, angle, at, stops[{color,at}]}} · texture{texture noise|paper|halftone|grid|lines|risograph|canvas, color, amount, scale, seed} · group{children[], clip}.
 Effects: contact_shadow, cast_shadow (needs a cut-out), drop_shadow, reflection, directional_light, light_bounce, dof, glow, grain, paper, print{halftone|misregister}, glass, metallic{gold|silver|copper|chrome|bronze}, adjust.
 Intent (declare what is on purpose, so the check reads it as a choice, not a fault): noHeadline, noCta (the action goes in the caption), oneWord, typeOnly, fullBleed, breaksFrame[layer ids], textBehind[text layer ids hidden by an object], lowContrast[decorative text ids], lockups[[text ids set tight on purpose as one unit]], dense. Separate text blocks (brand, price, call to action, headline) are measured for the room between them. Prices, dates and numbers are always checked in full.
+Readability (blocks "ready"): meaningful text must read at 28px or more on a 1080px-wide canvas after scale, group and fit (32px+ for running text), with enough contrast and no hairline weight at small sizes. Only text marked decorative (role decorative, lowContrast, artwork) is exempt, never price, terms, brand or call to action.
 Variable fonts: Fraunces Var (wght, opsz 9-144, SOFT, WONK), Inter Var (wght, opsz), Heebo Var, Rubik Var (Hebrew, wght), Noto Serif Hebrew Var (wght, wdth 62.5-100), plus the static families of render_still.
 A protected layer (the real product) may be placed, scaled and shadowed; never recoloured, filtered, blended or cut.`;
 
+/**
+ * T9: the layer help as one market reads it. Hebrew: LAYER_HELP, unchanged. A Latin-script market (Italian): the
+ * sentence on Hebrew bidi (with its shekel example) and the "(Hebrew, wght)" note are replaced by their Latin
+ * equivalents (T7 I-4: Giada's compose_layers carried "420 ₪").
+ */
+const LATIN_HELP: [string, string][] = [
+  ['Prices, times and Latin words inside Hebrew are kept whole and in order by the engine (write them as you want them read: \"420 ₪\", \"MP4\", \"10:00-13:00\").', 'Write prices and times exactly as they are to be read, in the business\'s own convention (\"420 €\", \"10:00-13:00\"); the check reads a reversed range as a fault.'],
+  ["Rubik Var (Hebrew, wght)", "Rubik Var (wght)"],
+];
+export function layerHelp(locale: string): string {
+  if (locale === "he") return LAYER_HELP;
+  return LATIN_HELP.reduce((s, [a, b]) => s.split(a).join(b), LAYER_HELP);
+}
+
 export function visualTools(ws: string, maker: string, quota: { take(subject: string): string | null; done?(subject: string, tech: import("./techCheck").TechFinding[]): void; refund?(subject: string): void }): ToolImpl[] {
+  const he = workspaceLocale(ws) !== "it"; // T9: the market of the texts below
   type ComposeIn = { format: DesignFormat; subject: string; request: string; rationale: string; doc: Record<string, unknown>; directions_id?: string; probe?: import("../visual/layers").Probe; mediaId?: string };
   /** The last document of each piece in this task, so a fix can be a patch (7D.4 token saving). */
   const lastDoc = new Map<string, ComposeIn>();
@@ -93,12 +111,14 @@ export function visualTools(ws: string, maker: string, quota: { take(subject: st
       const kept: ComposeIn = { ...i, doc: doc as unknown as Record<string, unknown>, probe: composed.probe };
       lastDoc.set(i.subject.trim().toLocaleLowerCase(), kept);
       const { inspectPage } = await import("../studio/render");
-      const ins = fixedIns ?? (await inspectPage(L.compile(ws, doc).html, size.w, size.h));
+      const ins = fixedIns ?? (await inspectPage(L.compile(ws, doc).html, size.w, size.h, { prepare: L.FIT_AND_PROBE }));
       const extra = composed.problems.map((p) => ({ check: p.includes("protected") ? ("resolution" as const) : ("rtl" as const), detail: p, severity: "block" as const }));
       const { renderStill } = await import("./tools");
-      const r = await renderStill(ws, maker, { format: i.format, html: "", subject: i.subject, request: i.request, rationale: i.rationale, directionsId: i.directions_id }, { ins, tech: extra, intent: doc.intent, autofixed: fixed });
+      const r = await renderStill(ws, maker, { format: i.format, html: "", subject: i.subject, request: i.request, rationale: i.rationale, directionsId: i.directions_id }, { ins, tech: extra, intent: L.checkIntent(doc), autofixed: fixed });
       if (r.reused) return `Already made (not made again): piece ${r.row.id}.`;
       kept.mediaId = r.mediaId;
+      // T15: the piece's layer document is kept with the piece, so a later task can open it (open_piece).
+      (await import("./pieceDoc")).rememberPieceDoc(ws, r.row.id, { subject: kept.subject, format: kept.format, request: kept.request, doc: kept.doc, mediaId: r.mediaId });
       // 7D.10 part 3: a fix is measured against what it asked, on the render, before anyone judges it.
       let measured = "";
       if (fix) {
@@ -121,6 +141,46 @@ export function visualTools(ws: string, maker: string, quota: { take(subject: st
       quota.refund?.(i.subject);
       return `Not rendered (no round used): the engine failed: ${(e as Error).message}. Nothing was made; fix what it names (or try again) with the same subject.`;
     }
+  };
+  /**
+   * T15, behind TAMAR_GUIDANCE=apply (off: the tool does not exist, the tool list is as it was). A fix of a piece
+   * from an earlier task (the owner's decision handed on by the CEO or marketing) opens that piece: its picture
+   * (a see mark, resolved and counted by the agent loop's image reservation like every picture), its kept layer
+   * document (loaded so read_layers and revise_layers work on it), its last critique and the owner's reason.
+   */
+  const openPieceTool = {
+    name: "open_piece",
+    description:
+      "Open a piece made in an earlier task (e.g. when the owner's fix of a piece is handed to you): shows its picture, loads its layer document so read_layers and revise_layers work on it with its subject, and gives its last critique and the owner's latest decision with their reason. Without piece_id it opens the version the owner chose in their latest fix decision. This business's pieces only. Free.",
+    schema: z.object({ piece_id: z.string().min(3).max(80).optional() }),
+    inputSchema: { type: "object", properties: { piece_id: { type: "string", description: "The piece id; leave out to open the version the owner's latest fix decision names" } } },
+    run: async (i: { piece_id?: string }) => {
+      const { openPiece, pendingFixPiece } = await import("./pieceDoc");
+      const fix = pendingFixPiece(ws);
+      const id = i.piece_id?.trim() || fix?.productionId || "";
+      if (!id) return "No piece named, and no fix decision of the owner is waiting: give the piece id (list_pieces shows them).";
+      const p = await openPiece(ws, id);
+      if (!p) return `Not found: no piece ${id} in this business. Check the id with list_pieces.`;
+      const out: string[] = [`Piece ${p.id} (${p.format}, status ${p.status}${p.mediaId ? `, picture ${p.mediaId}` : ""})${!i.piece_id && fix ? ": the version the owner chose for the fix" : ""}.`];
+      if (fix && fix.productionId !== p.id) out.push(`Note: the owner's latest fix decision is on piece ${fix.productionId}, not this one ("${fix.reason}"): open_piece without an id opens that version.`);
+      if (p.decision) out.push(`The owner's latest decision on it: ${p.decision.decision} (${p.decision.kind}), in their words: "${p.decision.reason}".`);
+      if (p.doc && (FORMATS as Record<string, unknown>)[p.doc.format]) {
+        const layers = ((p.doc.doc.layers as Record<string, unknown>[]) ?? []);
+        lastDoc.set(p.doc.subject.trim().toLocaleLowerCase(), { format: p.doc.format as DesignFormat, subject: p.doc.subject, request: p.doc.request, rationale: "opened from an earlier task", doc: p.doc.doc, mediaId: p.doc.mediaId });
+        out.push(
+          `Its layer document is loaded as subject "${p.doc.subject}" (${layers.length} layers): fix it with revise_layers and that subject, sending only what changes (a new round; the piece before stays as it is). Layers (bottom first):`,
+          ...layers.map((l) => `- ${l.id} ${l.kind} [${[l.x, l.y, l.w, l.h].map((n) => Math.round(Number(n ?? 0))).join(",")}]${l.protected ? " protected" : ""}${typeof l.text === "string" ? ` "${String(l.text).slice(0, 60)}"` : ""}`),
+        );
+      } else out.push("No layer document was kept for this piece (made before documents were kept, or not with compose_layers): compose it again with compose_layers from what you see in its picture.");
+      // T11's order (P10): the picture and her own look before the critique.
+      out.push(`Its picture is shown with this answer: look at it yourself before you read its critique below.${p.mediaId ? seeMedia(p.mediaId) : ""}`);
+      if (p.critique) {
+        const { fullCritique } = await import("../../profession/design/advise");
+        const parse = <T>(x: string | null): T | null => (x ? (JSON.parse(x) as T) : null);
+        out.push(`Its last critique ("${p.critique.subject}" round ${p.critique.round}):\n${fullCritique({ tech: parse<import("./techCheck").TechFinding[]>(p.critique.tech) ?? [], blind: parse(p.critique.blind), judgement: parse(p.critique.judgement) })}`);
+      } else out.push("No critique is kept for this piece.");
+      return out.join("\n");
+    },
   };
   return [
     {
@@ -208,7 +268,7 @@ export function visualTools(ws: string, maker: string, quota: { take(subject: st
     },
     {
       name: "compose_layers",
-      description: `Build and render the design from layers, then check it: technical (overflow, contrast over the real pixels, Hebrew direction and bidi of prices and times, fonts loaded, offers), and the real product unchanged. Saved as a DRAFT piece for the owner (nothing is sent). Free, 1-3 s. Counts toward the render limits like render_still. Then run critique_design on the picture.\n${LAYER_HELP}`,
+      description: `Build and render the design from layers, then check it: technical (overflow, contrast over the real pixels, ${he ? "Hebrew direction and bidi of prices and times" : "price and time ranges read in order"}, fonts loaded, offers), and the real product unchanged. Saved as a DRAFT piece for the owner (nothing is sent). Free, 1-3 s. Counts toward the render limits like render_still. Then run critique_design on the picture.\n${layerHelp(he ? "he" : "it")}`,
       schema: z.object({ format: z.enum(["post", "portrait", "story", "reel_frame"]), subject: z.string().min(3).max(120), request: z.string().min(3).max(1000), rationale: z.string().min(10).max(2000), doc: z.record(z.string(), z.unknown()), directions_id: z.string().optional() }),
       inputSchema: {
         type: "object",
@@ -289,8 +349,8 @@ export function visualTools(ws: string, maker: string, quota: { take(subject: st
         const had = P.findGenerated(ws, s.data);
         if (had) return `Already made for this business with the same brief: asset ${had.final.id} (original ${had.raw.id}). Use it: no new picture, no cost. For other formats run derive_formats on it.`;
         const est = P.estimate({ quality: s.data.quality, size: size.request, promptChars: prompt.length });
-        const req = $.requestSpend(ws, "generate", est.usd, `${s.data.kind}: ${i.purpose}`, { askFirst: i.owner_asks_first });
-        return `Brief:\n${prompt}\nSize asked: ${size.request} → ${size.final.w}x${size.final.h}. Up to $${est.usd} (${est.basis}).\nSpend request ${req.id}: ${req.status === "approved" ? "approved inside the owner's monthly allowance: you may run make_ai_image with it" : "awaiting the owner's approval. Tell the owner what it is for and what it costs; meanwhile do not substitute a weaker picture without saying so"}.`;
+        const req = $.requestSpend(ws, "generate", est.usd, `${s.data.kind}: ${i.purpose}`, { askFirst: i.owner_asks_first, spec: s.data });
+        return `Brief:\n${prompt}\nSize asked: ${size.request} → ${size.final.w}x${size.final.h}. Up to $${est.usd} (${est.basis}).\nSpend request ${req.id}: ${req.status === "approved" ? "approved inside the owner's monthly allowance: you may run make_ai_image with it" : "awaiting the owner's approval. Tell the owner what it is for and what it costs, with this request id: the owner approves it in the main chat (picture_spend), and the approval comes back to you as a task; meanwhile do not substitute a weaker picture without saying so"}.`;
       },
     },
     {
@@ -335,8 +395,8 @@ export function visualTools(ws: string, maker: string, quota: { take(subject: st
         const $ = await import("../visual/spend");
         try {
           const p = await P.planEdit(ws, i.spec);
-          const req = $.requestSpend(ws, "edit", p.est.usd, `${p.e.kind}: ${i.purpose}`, { askFirst: i.owner_asks_first });
-          return `Edit plan: ${p.e.kind} at ${p.size}, ${p.e.quality} quality. Up to $${p.est.usd} (${p.est.basis}).\nSpend request ${req.id}: ${req.status === "approved" ? "approved inside the owner's monthly allowance: you may run edit_ai_image with it and the same spec" : "awaiting the owner's approval. Tell the owner what it is for and what it costs"}.`;
+          const req = $.requestSpend(ws, "edit", p.est.usd, `${p.e.kind}: ${i.purpose}`, { askFirst: i.owner_asks_first, spec: p.e });
+          return `Edit plan: ${p.e.kind} at ${p.size}, ${p.e.quality} quality. Up to $${p.est.usd} (${p.est.basis}).\nSpend request ${req.id}: ${req.status === "approved" ? "approved inside the owner's monthly allowance: you may run edit_ai_image with it and the same spec" : "awaiting the owner's approval. Tell the owner what it is for and what it costs, with this request id: the owner approves it in the main chat (picture_spend), and the approval comes back to you as a task"}.`;
         } catch (e) {
           return `Not planned: ${(e as Error).message}.`;
         }
@@ -376,5 +436,6 @@ export function visualTools(ws: string, maker: string, quota: { take(subject: st
         return `Hand-off ready (${h.layers.length} layers): ${h.layers.map((l) => `${l.id} [${l.kind}, depth ${l.depth}${l.protected ? ", protected" : ""}${l.motion.length ? ", " + l.motion.join("/") : ""}] plate ${l.plate}`).join("; ")}.`;
       },
     },
+    ...(tamarApply(ws) ? [openPieceTool] : []),
   ] as unknown as ToolImpl[];
 }

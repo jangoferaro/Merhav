@@ -1,0 +1,614 @@
+{
+ "pack": "giada-native-review-v1",
+ "generated": "scripts/tamar/t23-review-packs.mts (local, no model, no network)",
+ "note": "Ids are G-ids of the T7 review pack (current capture), workbook ids, or Qnn for the studio questions (sources in shared/i18n/it.ts). Demo data only: a fictional bicycle workshop.",
+ "groups": [
+  {
+   "group": "fine",
+   "title": "Messaggi al titolare, alla fine di un lavoro",
+   "count": 26
+  },
+  {
+   "group": "domande",
+   "title": "Domande e campi per il titolare",
+   "count": 8
+  },
+  {
+   "group": "schede",
+   "title": "Istruzioni per la designer",
+   "count": 12
+  },
+  {
+   "group": "quaderno",
+   "title": "Dal quaderno di lavoro della designer",
+   "count": 19
+  }
+ ],
+ "items": [
+  {
+   "id": "G281",
+   "group": "fine",
+   "context": "Il lavoro è appena iniziato e non c’è ancora nessuna immagine.",
+   "text": "Per ora in questo lavoro non c’è ancora nessun annuncio.",
+   "source": "server/modules/design/ownerMessage.ts:73",
+   "reader": "titolare",
+   "origin": "closing message: none"
+  },
+  {
+   "id": "G282",
+   "group": "fine",
+   "context": "L’annuncio è stato controllato ed è pronto: il titolare deve solo approvarlo.",
+   "text": "L’annuncio è pronto per la tua approvazione.",
+   "source": "server/modules/design/ownerMessage.ts:74",
+   "reader": "titolare",
+   "origin": "closing message: ready"
+  },
+  {
+   "id": "G283",
+   "group": "fine",
+   "context": "L’annuncio esiste ma non è ancora pronto.",
+   "text": "L’annuncio è ancora in bozza.",
+   "source": "server/modules/design/ownerMessage.ts:75",
+   "reader": "titolare",
+   "origin": "closing message: draft"
+  },
+  {
+   "id": "G284",
+   "group": "fine",
+   "context": "C’è un problema tecnico nell’immagine.",
+   "text": "Un problema tecnico impedisce di completare l’annuncio.",
+   "source": "server/modules/design/ownerMessage.ts:76",
+   "reader": "titolare",
+   "origin": "closing message: blocked"
+  },
+  {
+   "id": "G286",
+   "group": "fine",
+   "context": "Nessuno ha ancora valutato l’annuncio.",
+   "text": "Manca ancora la revisione professionale dell’annuncio.",
+   "source": "server/modules/design/ownerMessage.ts:78",
+   "reader": "titolare",
+   "origin": "closing message: notCritiqued"
+  },
+  {
+   "id": "G288",
+   "group": "fine",
+   "context": "Prima del commento del revisore (il commento segue sulla stessa riga).",
+   "text": "Il revisore:",
+   "source": "server/modules/design/ownerMessage.ts:80",
+   "reader": "titolare",
+   "origin": "closing message: critic"
+  },
+  {
+   "id": "G289",
+   "group": "fine",
+   "context": "Il revisore ha giudicato l’annuncio non pubblicabile.",
+   "text": "Secondo il revisore, così com’è non si può pubblicare.",
+   "source": "server/modules/design/ownerMessage.ts:81",
+   "reader": "titolare",
+   "origin": "closing message: unpublishable"
+  },
+  {
+   "id": "G290",
+   "group": "fine",
+   "context": "I soldi previsti per questo lavoro sono finiti.",
+   "text": "Il budget di questo lavoro non basta per il passaggio successivo, quindi il lavoro si è fermato.",
+   "source": "server/modules/design/ownerMessage.ts:84",
+   "reader": "titolare",
+   "origin": "closing message: budget"
+  },
+  {
+   "id": "G291",
+   "group": "fine",
+   "context": "Un passaggio è fallito.",
+   "text": "Un passaggio non è riuscito e il lavoro si è interrotto.",
+   "source": "server/modules/design/ownerMessage.ts:85",
+   "reader": "titolare",
+   "origin": "closing message: error"
+  },
+  {
+   "id": "G292",
+   "group": "fine",
+   "context": "Dopo un arresto, quando esiste già qualcosa.",
+   "text": "Ciò che è stato creato finora è salvato.",
+   "source": "server/modules/design/ownerMessage.ts:86",
+   "reader": "titolare",
+   "origin": "closing message: saved"
+  },
+  {
+   "id": "G293",
+   "group": "fine",
+   "context": "Dopo un arresto, quando il lavoro è ancora aperto.",
+   "text": "Il lavoro resta aperto: puoi chiedere di continuare.",
+   "source": "server/modules/design/ownerMessage.ts:87",
+   "reader": "titolare",
+   "origin": "closing message: canContinue"
+  },
+  {
+   "id": "G294",
+   "group": "fine",
+   "context": "Alla fine, quando l’annuncio è pronto: che cosa può fare il titolare.",
+   "text": "Non è stato inviato nulla. Puoi approvare, rifiutare o chiedere una correzione.",
+   "source": "server/modules/design/ownerMessage.ts:88",
+   "reader": "titolare",
+   "origin": "closing message: nothingSent"
+  },
+  {
+   "id": "G295",
+   "group": "fine",
+   "context": "Alla fine, quando l’annuncio è ancora in bozza: che cosa può fare il titolare.",
+   "text": "Non è stato inviato nulla. Puoi vedere l’annuncio, chiedere una correzione o rifiutarlo. Non è ancora pronto da approvare per la pubblicazione.",
+   "source": "server/modules/design/ownerMessage.ts:89",
+   "reader": "titolare",
+   "origin": "closing message: nothingSentDraft"
+  },
+  {
+   "id": "G296",
+   "group": "fine",
+   "context": "Prima di un elenco di cose che mancano.",
+   "text": "Cosa resta:",
+   "source": "server/modules/design/ownerMessage.ts:90",
+   "reader": "titolare",
+   "origin": "closing message: left"
+  },
+  {
+   "id": "G297",
+   "group": "fine",
+   "context": "Sono state fatte due versioni e nessuna è pronta.",
+   "text": "Nessuna versione è pronta per la pubblicazione. Ti mostro la versione selezionata, come bozza.",
+   "source": "server/modules/design/ownerMessage.ts:91",
+   "reader": "titolare",
+   "origin": "closing message: noneReady"
+  },
+  {
+   "id": "G298",
+   "group": "fine",
+   "context": "È stata provata una correzione, ma la versione di prima era migliore.",
+   "text": "Il confronto non ha confermato un miglioramento, quindi ti mostro la versione precedente.",
+   "source": "server/modules/design/ownerMessage.ts:92",
+   "reader": "titolare",
+   "origin": "closing message: keptOriginal"
+  },
+  {
+   "id": "G299",
+   "group": "fine",
+   "context": "È stata provata una correzione ed è migliore.",
+   "text": "Dal confronto emerge un miglioramento, quindi ti mostro la versione corretta.",
+   "source": "server/modules/design/ownerMessage.ts:93",
+   "reader": "titolare",
+   "origin": "closing message: tookFix"
+  },
+  {
+   "id": "G300",
+   "group": "fine",
+   "context": "Il revisore pensa che l’idea stessa non funzioni.",
+   "text": "Il revisore consiglia di ripartire da un’idea diversa.",
+   "source": "server/modules/design/ownerMessage.ts:94",
+   "reader": "titolare",
+   "origin": "closing message: ideaFails"
+  },
+  {
+   "id": "G287",
+   "group": "fine",
+   "context": "Il revisore chiede correzioni prima di pubblicare (con una correzione e con tre).",
+   "text": "Prima della pubblicazione il revisore ha richiesto una correzione.\nPrima della pubblicazione il revisore ha richiesto 3 correzioni.",
+   "source": "server/modules/design/ownerMessage.ts:79",
+   "reader": "titolare",
+   "origin": "closing message: fixes (n=1, n=3)"
+  },
+  {
+   "id": "G301+G302",
+   "group": "fine",
+   "context": "L’ultimo consiglio al titolare: una sola di queste frasi, secondo il caso.",
+   "text": "Ti consiglio di risolvere il problema tecnico.\nTi consiglio di correggere la tipografia.\nTi consiglio di rivedere la composizione.\nTi consiglio di riscrivere il testo.\nTi consiglio di rivedere lo stile visivo.\nTi consiglio di chiedere una nuova proposta al team creativo.\nTi consiglio di cambiare metodo di produzione.\nTi consiglio di aggiungere o modificare un’immagine con l’AI, senza toccare il prodotto (a pagamento, solo con la tua approvazione).\nTi consiglio di ripartire da una nuova idea.",
+   "source": "server/modules/design/ownerMessage.ts:95; server/modules/design/ownerMessage.ts:96",
+   "reader": "titolare",
+   "origin": "closing message: nextLine(next[*])"
+  },
+  {
+   "id": "G304",
+   "group": "fine",
+   "context": "Alcune scritte sono troppo piccole da leggere sul telefono (con due scritte e con una).",
+   "text": "Sul telefono si fa fatica a leggere «Prenota al banco» e «45 €». Puoi vedere l’annuncio, ma resta in bozza.\nSul telefono si fa fatica a leggere «Tagliando completo». Puoi vedere l’annuncio, ma resta in bozza.",
+   "source": "server/modules/design/ownerMessage.ts:106",
+   "reader": "titolare",
+   "origin": "readabilityLine('it', ...)"
+  },
+  {
+   "id": "G305",
+   "group": "fine",
+   "context": "Dopo «Cosa resta:», quando il titolare aveva chiesto un’immagine creata con l’AI.",
+   "text": "manca l’immagine che hai chiesto di creare con l’AI",
+   "source": "server/modules/design/pipeline.ts:378",
+   "reader": "titolare",
+   "origin": "unmet requirement: an AI picture was asked and not made"
+  },
+  {
+   "id": "G307",
+   "group": "fine",
+   "context": "Dopo «Cosa resta:», quando un controllo non è stato fatto.",
+   "text": "il controllo visivo della versione finale non è stato eseguito",
+   "source": "server/profession/design/pipelineHooks.ts:315",
+   "reader": "titolare",
+   "origin": "unmet requirement: the visual check of the final version did not run"
+  },
+  {
+   "id": "G306",
+   "group": "fine",
+   "context": "Il lavoro finisce senza nessun annuncio.",
+   "text": "Non è stato creato nessun annuncio.",
+   "source": "server/modules/design/pipeline.ts:393",
+   "reader": "titolare",
+   "origin": "pipeline end without a piece"
+  },
+  {
+   "id": "G308",
+   "group": "fine",
+   "context": "Un messaggio completo come arriva al titolare (esempio di prova: un’officina di biciclette inventata; la frase dopo «Il revisore:» è un segnaposto di prova).",
+   "text": "Dal confronto emerge un miglioramento, quindi ti mostro la versione corretta.\nL’annuncio è pronto per la tua approvazione.\nIl revisore: (prova) Il prezzo si legge anche sul telefono.\nNon è stato inviato nulla. Puoi approvare, rifiutare o chiedere una correzione.",
+   "source": "server/modules/design/ownerMessage.ts:123",
+   "reader": "titolare",
+   "origin": "captured closing message (reduced, economy, reduced + PROFESSIONAL_GUIDANCE=apply)"
+  },
+  {
+   "id": "G309",
+   "group": "fine",
+   "context": "Un messaggio completo come arriva al titolare (esempio di prova: un’officina di biciclette inventata; la frase dopo «Il revisore:» è un segnaposto di prova).",
+   "text": "Dal confronto emerge un miglioramento, quindi ti mostro la versione corretta.\nL’annuncio è ancora in bozza.\nSecondo il revisore, così com’è non si può pubblicare.\nIl revisore: (prova) Il prezzo si legge anche sul telefono.\nTi consiglio di rivedere la composizione.\nNon è stato inviato nulla. Puoi vedere l’annuncio, chiedere una correzione o rifiutarlo. Non è ancora pronto da approvare per la pubblicazione.\n\nDopo la correzione il critico ha messo a confronto la nuova versione con la precedente e con la foto originale: l’annuncio non è ancora all’altezza. In questo lavoro non resta un altro giro di correzioni, quindi rimane una bozza.",
+   "source": "server/modules/design/ownerMessage.ts:123",
+   "reader": "titolare",
+   "origin": "captured closing message (reduced, economy, reduced + PROFESSIONAL_GUIDANCE=apply)"
+  },
+  {
+   "id": "Q01",
+   "group": "domande",
+   "context": "Lo studio chiede al titolare che cosa preparare.",
+   "text": "Cosa prepariamo?\nPost\nStoria\nVideo",
+   "source": "shared/i18n/it.ts:1769; shared/i18n/it.ts:1770; shared/i18n/it.ts:1771; shared/i18n/it.ts:1772",
+   "reader": "titolare",
+   "origin": "studio.format, studio.format.post, studio.format.story, studio.format.reel"
+  },
+  {
+   "id": "Q02",
+   "group": "domande",
+   "context": "Lo studio chiede l’argomento (con l’esempio scritto in grigio nel campo).",
+   "text": "Di cosa parla?\nPer esempio: prima lezione di prova gratuita per chi si iscrive entro fine mese",
+   "source": "shared/i18n/it.ts:1776; shared/i18n/it.ts:1777",
+   "reader": "titolare",
+   "origin": "studio.topic, studio.topicPh"
+  },
+  {
+   "id": "Q03",
+   "group": "domande",
+   "context": "La scelta delle foto.",
+   "text": "Foto della tua attività\nScegli una foto (facoltativo)\nNessuna foto caricata. Senza foto useremo uno sfondo a colori.",
+   "source": "shared/i18n/it.ts:1780; shared/i18n/it.ts:1781; shared/i18n/it.ts:1785",
+   "reader": "titolare",
+   "origin": "studio.photos, studio.photosHint.one, studio.noPhotos"
+  },
+  {
+   "id": "Q04",
+   "group": "domande",
+   "context": "Il campo per la frase finale dell’annuncio.",
+   "text": "Frase finale (es. «Prenota ora»)",
+   "source": "shared/i18n/it.ts:1795",
+   "reader": "titolare",
+   "origin": "studio.cta"
+  },
+  {
+   "id": "Q05",
+   "group": "domande",
+   "context": "Creare un’immagine da zero (con l’esempio in grigio).",
+   "text": "Crea un'immagine da zero\nPer esempio: il tuo locale di mattina, luce morbida, colori caldi, nessuna persona",
+   "source": "shared/i18n/it.ts:1820; shared/i18n/it.ts:1822",
+   "reader": "titolare",
+   "origin": "studio.generate, studio.generatePh"
+  },
+  {
+   "id": "Q06",
+   "group": "domande",
+   "context": "Un consiglio sotto il modulo.",
+   "text": "Consiglio: completa il profilo dell'attività (servizi, prezzi, tono di voce) e i testi saranno più precisi.",
+   "source": "shared/i18n/it.ts:1812",
+   "reader": "titolare",
+   "origin": "studio.tip"
+  },
+  {
+   "id": "Q07",
+   "group": "domande",
+   "context": "Domande al titolare sulla sua attività: da qui vengono i fatti (prezzi, contatti) che la designer può usare.",
+   "text": "Raccontaci in una o due frasi: cosa fa l'attività, e per chi?\nQuanto costa ogni cosa?\nCon quale telefono o email ti trovano i clienti?\nCome prenota un cliente da te?",
+   "source": "shared/i18n/it.ts:1513; shared/i18n/it.ts:1517; shared/i18n/it.ts:1523; shared/i18n/it.ts:1525",
+   "reader": "titolare",
+   "origin": "profile.ask.about, profile.ask.prices, profile.ask.contact, profile.ask.booking"
+  },
+  {
+   "id": "Q08",
+   "group": "domande",
+   "context": "Domande al titolare per capire che cosa rende unica l’attività.",
+   "text": "Cosa ti dicono sempre i clienti?\nCosa fai diversamente dagli altri del settore?",
+   "source": "shared/i18n/it.ts:1876; shared/i18n/it.ts:1877",
+   "reader": "titolare",
+   "origin": "siteEditor.brief.praise, siteEditor.brief.different"
+  },
+  {
+   "id": "G228",
+   "group": "schede",
+   "context": "All’inizio, quando l’attività non ha foto.",
+   "text": "Non c’è una foto dell’attività: qualsiasi immagine generata sarà un’illustrazione, non una prova. Mostra un momento, una materia o un’idea, mai un risultato che l’attività non ha dimostrato. Se l’offerta vive dell’aspetto del prodotto, una foto ben definita batte qualsiasi disegno: scrivi nella domanda al team quale scatto manca. Se scegli l’illustrazione, che si veda che è un’illustrazione.",
+   "source": "server/profession/design/locales/it.ts:26",
+   "reader": "designer",
+   "origin": "design.brief.no_photo"
+  },
+  {
+   "id": "G229",
+   "group": "schede",
+   "context": "All’inizio di un annuncio nuovo.",
+   "text": "Riassumi in una frase che cosa offre l’attività, a chi si rivolge e qual è l’unica azione che chiede al pubblico. Poi chiediti che cosa deve vedere chi guarda per crederci senza spiegazioni, e scegli tra i fatti verificati quello che fa da prova. Le scelte professionali sono tue; al titolare chiedi solo ciò che cambia la promessa.",
+   "source": "server/profession/design/locales/it.ts:28",
+   "reader": "designer",
+   "origin": "design.brief.new_work"
+  },
+  {
+   "id": "G230",
+   "group": "schede",
+   "context": "Quando le idee proposte si somigliano troppo.",
+   "text": "Il controllo ha rilevato che le proposte si somigliano una volta eliminati gli aggettivi di stile. Cambiare font o colore non basta: cambia il punto di vista, il momento o il tipo di prova (chi guarda, quando, che cosa lo dimostra). Puoi rompere una convenzione della categoria, una sola, senza perdere l’ordine di lettura. Se non puoi rifiutarle, scegli la direzione la cui differenza si vede nell’immagine.",
+   "source": "server/profession/design/locales/it.ts:30",
+   "reader": "designer",
+   "origin": "design.choose.similar_routes"
+  },
+  {
+   "id": "G233",
+   "group": "schede",
+   "context": "Quando il titolare vuole cambiare solo il prezzo.",
+   "text": "Cambia solo il prezzo: blocca idea, immagine, gerarchia e ogni altro fatto. Sostituisci la cifra verificata e risistema soltanto ciò che il cambio impone, come la lunghezza del numero e gli spazi. Verifica la valuta e l’unità di prezzo (a persona, all’ora o al pezzo). Controlla che non compaia più il vecchio prezzo.",
+   "source": "server/profession/design/locales/it.ts:36",
+   "reader": "designer",
+   "origin": "design.compose.price_only"
+  },
+  {
+   "id": "G236",
+   "group": "schede",
+   "context": "Quando l’annuncio mostra un prezzo.",
+   "text": "Il prezzo è un fatto, non un ornamento: riportalo esattamente come nei dati dell’attività, con la valuta e l’unità di vendita, nello stesso formato in tutto l’annuncio. Se è il motivo principale per acquistare, mettilo in risalto e riduci gli elementi che gli fanno concorrenza. Se conta soprattutto l’esperienza, il prezzo può restare in secondo piano, ma deve comunque leggersi nel feed.",
+   "source": "server/profession/design/locales/it.ts:42",
+   "reader": "designer",
+   "origin": "design.compose.price_fact"
+  },
+  {
+   "id": "G235",
+   "group": "schede",
+   "context": "Quando ci sono tanti prezzi, come in un listino.",
+   "text": "Ci sono più prezzi verificati. Aria e pochi elementi servono a un’offerta singola; quando si devono mostrare più voci vince un ordine fitto e leggibile, da listino fatto bene: griglia, gerarchia costante, prezzo accanto a ogni voce. Se nel feed le voci diventano illeggibili, metti in evidenza la principale e sposta le altre in didascalia solo se il brief lo consente. I prezzi e le condizioni obbligatorie restano leggibili; se non è possibile, scrivilo nella motivazione. Non rimpicciolire.",
+   "source": "server/profession/design/locales/it.ts:40",
+   "reader": "designer",
+   "origin": "design.compose.many_prices"
+  },
+  {
+   "id": "G239",
+   "group": "schede",
+   "context": "Per una storia verticale (Instagram, TikTok).",
+   "text": "Nel formato verticale l’interfaccia del canale copre una parte dello schermo in alto e in basso. Mantieni l’offerta, le condizioni essenziali e l’invito all’azione nella zona sicura e lascia all’immagine i margini. Se il testo è troppo vicino al bordo, riposizionalo. Sposta in didascalia solo dettagli facoltativi.",
+   "source": "server/profession/design/locales/it.ts:48",
+   "reader": "designer",
+   "origin": "design.compose.vertical_format"
+  },
+  {
+   "id": "G240",
+   "group": "schede",
+   "context": "Il primo annuncio di questa attività.",
+   "text": "È il primo annuncio di questa attività sottoposto a revisione nel sistema: non significa che il pubblico non la conosca. Fai in modo che il nome si legga al primo sguardo nel feed, senza rubare la scena all’offerta: dimensione secondaria, posizione fissa, contrasto netto. Nelle uscite successive valuta se il marchio resta riconoscibile anche come firma più discreta.",
+   "source": "server/profession/design/locales/it.ts:50",
+   "reader": "designer",
+   "origin": "design.compose.first_piece"
+  },
+  {
+   "id": "G244",
+   "group": "schede",
+   "context": "Quando c’è un errore importante da correggere.",
+   "text": "È emerso un difetto sostanziale: un fatto, il prodotto, il marchio, l’offerta o la leggibilità. Dai la precedenza a quel difetto e rinvia i ritocchi estetici. Prima di proporre la versione corretta verifica di nuovo tutti i requisiti. Una versione con il prezzo sbagliato o il prodotto alterato non si consegna come pronta, per quanto sia più bella.",
+   "source": "server/profession/design/locales/it.ts:58",
+   "reader": "designer",
+   "origin": "design.revise.material"
+  },
+  {
+   "id": "G247",
+   "group": "schede",
+   "context": "Quando l’annuncio potrebbe essere di chiunque.",
+   "text": "Il critico pensa che un concorrente potrebbe pubblicare lo stesso annuncio. Copri il nome e chiediti che cosa resta che appartiene solo a questa attività: un’abitudine, una condizione del servizio, una materia o un luogo tra i fatti verificati. Se non c’è, non inventarlo. Meglio la chiarezza di una finta raffinatezza; scrivi al titolare quale dettaglio manca.",
+   "source": "server/profession/design/locales/it.ts:64",
+   "reader": "designer",
+   "origin": "design.revise.not_owned"
+  },
+  {
+   "id": "G250",
+   "group": "schede",
+   "context": "Quando si confrontano due versioni.",
+   "text": "Confronta originale e correzione alla stessa dimensione. Scegli quella che comunica meglio la promessa verificata, anche se è l’originale. Poi valuta a parte se è pronta per la pubblicazione. Se nessuna è pronta, dillo e indica la correzione prioritaria, senza tacere gli altri impedimenti. Battere una versione debole non è un’approvazione, e preferire una delle due non equivale all’approvazione del titolare.",
+   "source": "server/profession/design/locales/it.ts:70",
+   "reader": "designer",
+   "origin": "design.revise.compare"
+  },
+  {
+   "id": "G249",
+   "group": "schede",
+   "context": "Quando bisogna correggere le scritte.",
+   "text": "In una correzione tipografica cambia una sola variabile: famiglia, peso, corpo o spaziatura. Riserva i caratteri calligrafici o decorativi a una sola riga espressiva di poche parole. Per prezzi e condizioni scegli caratteri ben leggibili. Il corsivo è una voce, non un modo per far risaltare un prezzo: la gerarchia si fa con peso e corpo. Se una riga non entra a corpo leggibile, accorciala o portala in didascalia.",
+   "source": "server/profession/design/locales/it.ts:68",
+   "reader": "designer",
+   "origin": "design.revise.typography"
+  },
+  {
+   "id": "M001",
+   "group": "quaderno",
+   "context": "Metodo, dalla parte «L’obiettivo commerciale».",
+   "text": "Dopo la visione\nDomanda: Quale azione deve succedere già oggi?\nPassi: Scrivete l’obiettivo come un verbo. Trovate dove resta il segno che l’azione è avvenuta e chi può controllarlo.\nRisultato: Un’azione, una fonte di misura e un responsabile.\nEsempio: Uno studio di yoga conta le iscrizioni alla lezione di prova nell’agenda della reception.",
+   "source": "server/modules/studio/refs/lab-it/methods.json#M001",
+   "reader": "designer",
+   "origin": "methods M001"
+  },
+  {
+   "id": "M013",
+   "group": "quaderno",
+   "context": "Metodo, dalla parte «Il luogo e il momento».",
+   "text": "Il calendario del quartiere\nDomanda: Quale piccolo evento cambia la routine della via?\nPassi: Controllate le date locali vicine rispetto agli orari dell’attività. Scrivete che cosa serve un’ora prima dell’evento e subito dopo.\nRisultato: Una data di uscita e il bisogno legato a quella data.\nEsempio: La sera del saggio di fine anno si propone alle famiglie di prenotare il tavolo per l’ora in cui il pubblico esce.",
+   "source": "server/modules/studio/refs/lab-it/methods.json#M013",
+   "reader": "designer",
+   "origin": "methods M013"
+  },
+  {
+   "id": "M017",
+   "group": "quaderno",
+   "context": "Metodo, dalla parte «La concorrenza».",
+   "text": "Un titolo senza firma\nDomanda: Quali parole appartengono già a tutto il settore?\nPassi: Raccogliete cinque titoli della concorrenza e coprite i nomi. Cancellate ciò che si può scambiare fra tutti e cercate un dettaglio operativo unico.\nRisultato: Un elenco di frasi logore e un dettaglio alternativo.\nEsempio: Invece di «pane fatto con amore» si mostra il timbro con l’ora di sfornata sul sacchetto del pane.",
+   "source": "server/modules/studio/refs/lab-it/methods.json#M017",
+   "reader": "designer",
+   "origin": "methods M017"
+  },
+  {
+   "id": "M025",
+   "group": "quaderno",
+   "context": "Metodo, dalla parte «Prova e credibilità».",
+   "text": "La voce dal bancone\nDomanda: Come racconta il valore il cliente dopo l’acquisto?\nPassi: Con il consenso e in forma anonima confrontate i commenti dello stesso periodo. Separate la descrizione di un risultato dal complimento generico e verificate se il risultato ritorna.\nRisultato: Un motivo per il testo, con parole nuove e senza testimonianze inventate.\nEsempio: I clienti di un laboratorio di riparazioni parlano delle foto salvate nel telefono. Si verifica quali operazioni di recupero si possono mostrare.",
+   "source": "server/modules/studio/refs/lab-it/methods.json#M025",
+   "reader": "designer",
+   "origin": "methods M025"
+  },
+  {
+   "id": "M026",
+   "group": "quaderno",
+   "context": "Metodo, dalla parte «La proposta di valore».",
+   "text": "Il prezzo per unità d’uso\nDomanda: Quale unità aiuta a capire l’offerta?\nPassi: Calcolate il costo per un’unità che il cliente conosce, sui dati completi. Mostrate anche il prezzo totale, il periodo e l’ipotesi d’uso.\nRisultato: Un modo trasparente di presentare il prezzo.\nEsempio: Il carnet del corso si mostra a prezzo pieno e, accanto, il costo a lezione se si usano tutti gli incontri.",
+   "source": "server/modules/studio/refs/lab-it/methods.json#M026",
+   "reader": "designer",
+   "origin": "methods M026"
+  },
+  {
+   "id": "M032",
+   "group": "quaderno",
+   "context": "Metodo, dalla parte «Il carattere del marchio».",
+   "text": "La prova del logo scambiato\nDomanda: Che cosa si rompe nell’annuncio se cambi il marchio?\nPassi: Scrivete l’idea con il nome di un concorrente. Se è ancora esatta, ricostruite il finale attorno a un’abitudine unica che si può verificare.\nRisultato: Un elemento che non si può passare intero a un concorrente.\nEsempio: Una torrefazione che stampa il ritratto del coltivatore su ogni sacchetto fa del ritratto il momento della rivelazione.",
+   "source": "server/modules/studio/refs/lab-it/methods.json#M032",
+   "reader": "designer",
+   "origin": "methods M032"
+  },
+  {
+   "id": "M044",
+   "group": "quaderno",
+   "context": "Metodo, dalla parte «Scegliere il formato».",
+   "text": "Formato pollice\nDomanda: Che cosa resta leggibile alla misura più piccola?\nPassi: Riducete il progetto alla misura in cui apparirà nel feed. Coprite le zone dei pulsanti e confrontate quali dettagli si notano ancora in fretta.\nRisultato: Un elenco di dettagli da ingrandire o da togliere.\nEsempio: Nell’annuncio di un concerto si ingrandisce la data e l’elenco completo degli artisti va alla pagina dell’evento.",
+   "source": "server/modules/studio/refs/lab-it/methods.json#M044",
+   "reader": "designer",
+   "origin": "methods M044"
+  },
+  {
+   "id": "M048",
+   "group": "quaderno",
+   "context": "Metodo, dalla parte «Verificare e migliorare».",
+   "text": "Due versioni pulite\nDomanda: Quale singola differenza vogliamo capire?\nPassi: Scegliete una variabile sola, fissate tutto il resto e decidete prima che cosa misurare, per quanto tempo e quando un risultato resta non deciso.\nRisultato: Due versioni e un piano di confronto.\nEsempio: Per un corso di panificazione si cambia solo la prima frase. Si confrontano le iscrizioni sulle visite nella stessa fascia di tempo.",
+   "source": "server/modules/studio/refs/lab-it/methods.json#M048",
+   "reader": "designer",
+   "origin": "methods M048"
+  },
+  {
+   "id": "M050",
+   "group": "quaderno",
+   "context": "Metodo, dalla parte «Verificare e migliorare».",
+   "text": "Coerenza dall’annuncio alla cassa\nDomanda: Il passo successivo mantiene la storia che abbiamo aperto?\nPassi: Andate dall’annuncio alla pagina di arrivo fino a un attimo prima della conferma. Confrontate parole, prezzo, data e condizioni di disponibilità a ogni passo.\nRisultato: Un punto di rottura da correggere prima del lancio.\nEsempio: L’annuncio invita al laboratorio del sabato ma il link apre il calendario della domenica. Si rimanda alla data giusta.",
+   "source": "server/modules/studio/refs/lab-it/methods.json#M050",
+   "reader": "designer",
+   "origin": "methods M050"
+  },
+  {
+   "id": "D001",
+   "group": "quaderno",
+   "context": "Espediente, dalla parte «Intuizione umana».",
+   "text": "Il piccolo segreto\nAzione: Cercate un piccolo gesto che i clienti fanno quando credono che nessuno li guardi, e dategli un posto d’onore.\nEsempio: In pasticceria, sul vassoio degli assaggi, resta un piattino minuscolo con scritto «per chi è venuto solo per le briciole».\nTrappola: Non esponete una persona vera in un momento imbarazzante. Lasciate che sia l’oggetto a raccontare il segreto.",
+   "source": "server/modules/studio/refs/lab-it/devices.json#D001",
+   "reader": "designer",
+   "origin": "devices D001"
+  },
+  {
+   "id": "D018",
+   "group": "quaderno",
+   "context": "Espediente, dalla parte «Ruoli rovesciati».",
+   "text": "Il negozio si mette alla prova\nAzione: Invece di chiedere al cliente di adattarsi al posto, fate misurare il posto sulle sue esigenze.\nEsempio: Un cliente arriva in un negozio di arredamento con una sagoma di cartone grande come il suo ascensore. Ogni poltrona deve superare la prova della porta prima che lui ci si sieda.\nTrappola: Una sagoma piatta non garantisce il passaggio in tutta la tromba delle scale. Presentatela come un primo controllo.",
+   "source": "server/modules/studio/refs/lab-it/devices.json#D018",
+   "reader": "designer",
+   "origin": "devices D018"
+  },
+  {
+   "id": "D029",
+   "group": "quaderno",
+   "context": "Espediente, dalla parte «Prova del servizio».",
+   "text": "Aprire il conto\nAzione: Scomponete una voce di prezzo in azioni precise che di solito nessuno vede.\nEsempio: Accanto al prezzo di una torta a piani una pasticcera espone il suo modello di trasporto: base di sostegno, un rettangolo grande come il bagagliaio e lo schema del montaggio sul posto.\nTrappola: Non accumulate spese marginali per giustificare un prezzo. Concentratevi su ciò che conta per il cliente.",
+   "source": "server/modules/studio/refs/lab-it/devices.json#D029",
+   "reader": "designer",
+   "origin": "devices D029"
+  },
+  {
+   "id": "D049",
+   "group": "quaderno",
+   "context": "Espediente, dalla parte «Comicità».",
+   "text": "Confessare una colpa piccola\nAzione: Raccontate una tentazione a cui l’attività stessa fatica a resistere e datele un esito comico.\nEsempio: In un forno si chiede al personale di fotografare una teglia di biscotti caldi. A ogni scatto di prova manca un biscotto. L’ultima foto del prodotto è la ricetta di una briciola.\nTrappola: Non lasciate intendere che qualcuno mangi dagli ordini dei clienti. Indicate che è una teglia di assaggi.",
+   "source": "server/modules/studio/refs/lab-it/devices.json#D049",
+   "reader": "designer",
+   "origin": "devices D049"
+  },
+  {
+   "id": "D093",
+   "group": "quaderno",
+   "context": "Espediente, dalla parte «Tipografia e lettere».",
+   "text": "Scrittura fatta di materia\nAzione: Costruite il titolo con il gesto che torna nel lavoro del titolare.\nEsempio: Una toelettatrice posa su un piano scuro i riccioli che ha pettinato e ci compone il nome del cane. Alla fine il cane si siede accanto al suo nome.\nTrappola: Scegliete un nome corto e lettere semplici prima di cominciare a disporre il materiale.",
+   "source": "server/modules/studio/refs/lab-it/devices.json#D093",
+   "reader": "designer",
+   "origin": "devices D093"
+  },
+  {
+   "id": "D130",
+   "group": "quaderno",
+   "context": "Espediente, dalla parte «Fotografia e montaggio».",
+   "text": "Il punto di vista dell’oggetto\nAzione: Mettete l’obiettivo dove starà il prodotto e mostrate così la reazione della persona.\nEsempio: In una scatola regalo personalizzata la camera guarda in su dall’interno. Chi la riceve apre, riconosce qualcosa e corre a chiamare la sorella. Nel controcampo si vede una foto d’infanzia comune diventata puzzle.\nTrappola: Inserite un controcampo che mostri chiaramente cosa si vende.",
+   "source": "server/modules/studio/refs/lab-it/devices.json#D130",
+   "reader": "designer",
+   "origin": "devices D130"
+  },
+  {
+   "id": "C001",
+   "group": "quaderno",
+   "context": "Controllo critico, dalla parte «Controlli critici».",
+   "text": "Attività intercambiabile\nDomanda: Se cambi solo il logo e lo metti su un’altra attività, che cosa si rompe nella storia?\nCorrezione: Inserisci un dettaglio operativo, una frase, un oggetto o una scelta che servono solo a questo brief.",
+   "source": "server/modules/studio/refs/lab-it/critique.json#C001",
+   "reader": "designer",
+   "origin": "critique C001"
+  },
+  {
+   "id": "C005",
+   "group": "quaderno",
+   "context": "Controllo critico, dalla parte «Controlli critici».",
+   "text": "Promessa non mantenuta\nDomanda: La chiusura risponde alla domanda che l’apertura ha posto?\nCorrezione: Svela una risposta concreta prima dell’invito all’azione. Togli l’esca che non appartiene al prodotto.",
+   "source": "server/modules/studio/refs/lab-it/critique.json#C005",
+   "reader": "designer",
+   "origin": "critique C005"
+  },
+  {
+   "id": "C006",
+   "group": "quaderno",
+   "context": "Controllo critico, dalla parte «Controlli critici».",
+   "text": "Leggibilità\nDomanda: Al telefono, anche con l’audio spento, si capisce che cosa viene offerto?\nCorrezione: Tieni una frase breve su un’inquadratura ferma e controlla accenti, apostrofi e punteggiatura.",
+   "source": "server/modules/studio/refs/lab-it/critique.json#C006",
+   "reader": "designer",
+   "origin": "critique C006"
+  },
+  {
+   "id": "C007",
+   "group": "quaderno",
+   "context": "Controllo critico, dalla parte «Controlli critici».",
+   "text": "Differenza tra le direzioni\nDomanda: Le direzioni si distinguono per il motivo, l’azione e il risultato, o solo per lo stile?\nCorrezione: Cambia il protagonista, il punto di vista o il modo in cui si prova la promessa. Non basta cambiare il font.",
+   "source": "server/modules/studio/refs/lab-it/critique.json#C007",
+   "reader": "designer",
+   "origin": "critique C007"
+  }
+ ]
+}

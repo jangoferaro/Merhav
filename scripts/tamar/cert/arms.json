@@ -1,0 +1,13 @@
+{
+  "note": "T8. The configurations of the blind comparison and which two are compared. Everything not listed here is identical in both processes (code at the same commit, model, case, photo, permissions, caps, a fresh database each). The readability gate (T5) is product behaviour with no switch, so it runs in every configuration; an arm may not set any variable the gate reads. 'common.env' is for settings both arms share (copy the production studio settings here before a real run, CLAUDE_MODEL explicitly). A run refuses (dry or real) when a switch is not read by a non-test file under server/, or when the product reads TAMAR_GUIDANCE differently from what is written here (switches.ts).",
+  "common": { "env": {} },
+  "configs": {
+    "baseline": { "he": "המעצבת של היום (ההנחיה המקצועית כבויה)", "env": { "TAMAR_GUIDANCE": "off" } },
+    "candidate": { "he": "המעצבת עם הליבה המקצועית (ההנחיה פעילה)", "env": { "TAMAR_GUIDANCE": "apply" } },
+    "postfix": { "he": "המעצבת עם הליבה המקצועית ועם המבט אחרי התיקון", "optional": true, "env": { "TAMAR_GUIDANCE": "apply", "TAMAR_POSTFIX_LOOK": "on" } }
+  },
+  "comparisons": {
+    "main": ["baseline", "candidate"],
+    "postfix": ["candidate", "postfix"]
+  }
+}

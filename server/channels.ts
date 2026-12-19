@@ -185,6 +185,12 @@ export function knownContact(workspaceId: string, phone: string) {
     d.prepare("SELECT 1 FROM conversations WHERE workspace_id = ? AND ((channel = 'whatsapp' AND external_id = ?) OR (channel = 'phone' AND contact = ?)) LIMIT 1").get(workspaceId, `whatsapp:${phone}`, phone) ||
       d.prepare("SELECT 1 FROM bookings WHERE workspace_id = ? AND phone = ? LIMIT 1").get(workspaceId, phone) ||
       d.prepare("SELECT 1 FROM records WHERE workspace_id = ? AND instr(data, ?) > 0 LIMIT 1").get(workspaceId, `"${phone}"`) ||
+      // 7D.17-N8: a customer the business itself asked for a payment (the owner, or the team for them) is
+      // its own contact: otherwise the reminder the owner approved could never go out. Not one an API key wrote.
+      (Boolean(d.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'biz_pay_requests'").get()) &&
+        [phone, ...localForms(phone).flatMap((p) => [p, dashed(p)])].some((p) =>
+        d.prepare("SELECT 1 FROM biz_pay_requests WHERE workspace_id = ? AND customer_contact = ? AND created_by <> 'API' AND created_by NOT LIKE '% (via API key)' LIMIT 1").get(workspaceId, p)
+        )) ||
       // Saved the way people write numbers at home (050..., 333...): the same contact.
       localForms(phone).some((p) => d.prepare("SELECT 1 FROM records WHERE workspace_id = ? AND (instr(data, ?) > 0 OR instr(data, ?) > 0) LIMIT 1").get(workspaceId, `"${p}"`, `"${dashed(p)}"`) || d.prepare("SELECT 1 FROM bookings WHERE workspace_id = ? AND phone = ? LIMIT 1").get(workspaceId, p))
   );

@@ -1,0 +1,57 @@
+
+ RUN  v2.1.9 /home/user/Merhav/.claude/worktrees/agent-a9256b58beb298329
+
+(node:10667) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ❯ server/agents7d17N2/handoffTurns.test.ts (4 tests | 4 failed) 2142ms
+   × 7D.17 N2 fake-model turns (he) > front desk on WhatsApp: the hand-off result says saved, notice failed, seen unknown, and does not ask for the number 1164ms
+     → expected 'Handed off, but could not reach the o…' to match /not known whether anyone has seen it/
+   × 7D.17 N2 fake-model turns (he) > owner side: list_service_cases definition and result carry the states; unknown stays unknown 420ms
+     → expected 'Read the customer service cases: conv…' not to match /nobody has it/
+   × 7D.17 N2 fake-model turns (it) > front desk on WhatsApp: the hand-off result says saved, notice failed, seen unknown, and does not ask for the number 23ms
+     → expected 'Handed off, but could not reach the o…' to match /not known whether anyone has seen it/
+   × 7D.17 N2 fake-model turns (it) > owner side: list_service_cases definition and result carry the states; unknown stays unknown 130ms
+     → expected 'Read the customer service cases: conv…' not to match /nobody has it/
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  server/agents7d17N2/handoffTurns.test.ts > 7D.17 N2 fake-model turns (he) > front desk on WhatsApp: the hand-off result says saved, notice failed, seen unknown, and does not ask for the number
+ FAIL  server/agents7d17N2/handoffTurns.test.ts > 7D.17 N2 fake-model turns (it) > front desk on WhatsApp: the hand-off result says saved, notice failed, seen unknown, and does not ask for the number
+AssertionError: expected 'Handed off, but could not reach the o…' to match /not known whether anyone has seen it/
+
+- Expected: 
+/not known whether anyone has seen it/
+
++ Received: 
+"Handed off, but could not reach the owner right now (no e-mail or WhatsApp got through). The request is saved in the team's inbox and the notice will be retried. Tell the customer honestly, in one or two short sentences in their language, that their request is saved for the team; do not promise when someone will answer or call back. If they have not given a phone number or e-mail, ask for one."
+
+ ❯ server/agents7d17N2/handoffTurns.test.ts:60:20
+     58|     const result = toolResultIn(sink[1] as unknown as Req);
+     59|     expect(result).toMatch(/saved in the team's inbox/);
+     60|     expect(result).toMatch(/not known whether anyone has seen it/);
+       |                    ^
+     61|     expect(result).not.toMatch(/ask for one/);
+     62|     expect(result).toMatch(/WhatsApp number is already known/);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  server/agents7d17N2/handoffTurns.test.ts > 7D.17 N2 fake-model turns (he) > owner side: list_service_cases definition and result carry the states; unknown stays unknown
+ FAIL  server/agents7d17N2/handoffTurns.test.ts > 7D.17 N2 fake-model turns (it) > owner side: list_service_cases definition and result carry the states; unknown stays unknown
+AssertionError: expected 'Read the customer service cases: conv…' not to match /nobody has it/
+
+- Expected: 
+/nobody has it/
+
++ Received: 
+"Read the customer service cases: conversations handed to a person and closed ones, with their state (waiting_for_person, closed_unanswered = closed while the customer's last message had no answer, closed, back_to_ai), the reason given at hand-off, whether the owner was really notified (owner_notified false: the notice failed, so nobody has it yet) and who wrote last. Filter by state ('open' = waiting for a person or closed unanswered) or by one contact (phone, e-mail or name)."
+
+ ❯ server/agents7d17N2/handoffTurns.test.ts:83:33
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ Test Files  1 failed (1)
+      Tests  4 failed (4)
+   Start at  13:56:22
+   Duration  2.49s (transform 1.32s, setup 0ms, collect 146ms, tests 2.14s, environment 0ms, prepare 42ms)
+

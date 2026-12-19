@@ -17,6 +17,7 @@ const { getTemplate } = await import("../../shared/templates");
 const { buildTools } = await import("../modules/tools");
 const P = await import("../modules/payments");
 const inv = await import("../modules/invoicing");
+const { connectMock } = await import("../payments/testConnect");
 
 type Tool = { name: string; run: (x: object) => Promise<string> };
 const tool = (ws: string, name: string, owner = false) => (buildTools(ws, ["read_data", "write_data", "messaging", "approvals", "invoices"], "Agent Collections", undefined, owner) as unknown as Tool[]).find((t) => t.name === name);
@@ -47,6 +48,8 @@ const ev = (ws: string, id: string, type: ProviderEvent["type"], payment: string
 beforeEach(() => {
   freshDb();
   P.setBizPayProvider(mock);
+  // 7D.17-N10: each business connects its OWN provider account (a registered adapter connects nobody).
+  connectMock(["he1", "it1"]);
   mock.links.clear();
   mock.calls = 0;
   posts = 0;

@@ -363,6 +363,9 @@ function migrate(d: DB) {
   d.exec(`CREATE TABLE IF NOT EXISTS owner_profiles (workspace_id TEXT PRIMARY KEY REFERENCES workspaces(id) ON DELETE CASCADE, sealed TEXT NOT NULL, updated_at INTEGER NOT NULL)`);
   // The caller's number on a phone conversation (its external id is the call's), for the customer card.
   addColumnIfMissing(d, "conversations", "contact", "TEXT NOT NULL DEFAULT ''");
+  // 7D.17 N2: when a person of the team last opened a handed-off conversation in the inbox (the only evidence that
+  // the case was seen; without it, "seen" is unknown, never assumed either way).
+  addColumnIfMissing(d, "conversations", "handoff_seen_at", "INTEGER");
   // Original background music made for the studio's videos (modules/studio/music.ts).
   d.exec(`CREATE TABLE IF NOT EXISTS music_tracks (id TEXT PRIMARY KEY, workspace_id TEXT NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE, file TEXT NOT NULL, brief TEXT NOT NULL DEFAULT '', seconds INTEGER NOT NULL DEFAULT 0, created_at INTEGER NOT NULL)`);
   // The business's own domain, connected for them (modules/domains.ts).
@@ -658,6 +661,10 @@ export function upgradeTables(d: DB) {
   addColumnIfMissing(d, "agents", "shared_rules", "TEXT NOT NULL DEFAULT 'inline'");
   // 7D.1-B: permissions the owner took away from this agent (tool keys). No upgrade or approval re-adds them.
   addColumnIfMissing(d, "agents", "denied_tools", "TEXT NOT NULL DEFAULT '[]'");
+  // T12: which version of each runtime core text (upgrades/coreTexts.ts) the business is on, as JSON {key: version}.
+  // '{}' = version 1 of every text (a business from before T12). A new business starts on the newest of its market;
+  // an existing one moves only through a release (a platform migration, recorded and reversible).
+  addColumnIfMissing(d, "workspaces", "core_texts", "TEXT NOT NULL DEFAULT '{}'");
   // 7D.14 T1B: a business that already existed before the active-agent allowance (a database from before 7D.13-P:
   // agents has no `paused` column yet) keeps its service until an explicit decision: up to the number of agents it
   // had then, the plan pauses none of them (agentLimit.ts), and customer channels it was answered on stay answered.

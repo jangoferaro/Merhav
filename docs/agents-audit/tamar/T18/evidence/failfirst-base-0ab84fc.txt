@@ -1,0 +1,40 @@
+ RUN  v2.1.9 /tmp/claude-0/s/753500139127/scratchpad/t18/base
+stdout | server/modules/design/tests/t18failfirst.test.ts > T18 fail-first (base 0ab84fc): the core claim only > he, apply: ready_for_owner + publishable no on one version must not be delivered as ready
+[he] critique dc_9bf36eca-9ebe-4d3f-b69b-850ed0481adb piece pr_t18_1 file af69a7a0-f877-4356-83a8-af4c2311c938: finish -> Job aj_0667a7a0-27b9-4a4a-98fc-364e86743400: piece pr_t18_1 ready for the owner, file 1080
+stdout | server/modules/design/tests/t18failfirst.test.ts > T18 fail-first (base 0ab84fc): the core claim only > it, apply: ready_for_owner + publishable no on one version must not be delivered as ready
+[it] critique dc_42f2bc78-dc02-42bf-859d-095a4a7fb592 piece pr_t18_2 file 085a309b-069f-42fb-87c3-cd9f6fe2f774: finish -> Job aj_3a39aaed-549f-486b-b045-c23221d8242f: piece pr_t18_2 ready for the owner, file 1080
+ ❯ server/modules/design/tests/t18failfirst.test.ts (2 tests | 2 failed) 431ms
+   × T18 fail-first (base 0ab84fc): the core claim only > he, apply: ready_for_owner + publishable no on one version must not be delivered as ready 191ms
+     → expected 'Job aj_0667a7a0-27b9-4a4a-98fc-364e86…' not to match /ready for the owner/
+   × T18 fail-first (base 0ab84fc): the core claim only > it, apply: ready_for_owner + publishable no on one version must not be delivered as ready 70ms
+     → expected 'Job aj_3a39aaed-549f-486b-b045-c23221…' not to match /ready for the owner/
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  server/modules/design/tests/t18failfirst.test.ts > T18 fail-first (base 0ab84fc): the core claim only > he, apply: ready_for_owner + publishable no on one version must not be delivered as ready
+AssertionError: expected 'Job aj_0667a7a0-27b9-4a4a-98fc-364e86…' not to match /ready for the owner/
+- Expected: 
+/ready for the owner/
++ Received: 
+"Job aj_0667a7a0-27b9-4a4a-98fc-364e86743400: piece pr_t18_1 ready for the owner, file 1080x1350 checked. Cost so far: $0.0000 (planning $0.0000, creative $0.0000, images $0.0000, critique $0.0000, fixes $0.0000). Method: not recorded. Tell the owner what you made and why, in two lines."
+ ❯ server/modules/design/tests/t18failfirst.test.ts:127:25
+    125|       const w = await walk(m, "defect");
+    126|       console.log(`[${m}] critique ${w.critiqueId} piece ${w.id} file …
+    127|       expect(w.fin).not.toMatch(/ready for the owner/);
+       |                         ^
+    128|       expect(w.job2.status).toBe("not_ready");
+    129|     });
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+ FAIL  server/modules/design/tests/t18failfirst.test.ts > T18 fail-first (base 0ab84fc): the core claim only > it, apply: ready_for_owner + publishable no on one version must not be delivered as ready
+AssertionError: expected 'Job aj_3a39aaed-549f-486b-b045-c23221…' not to match /ready for the owner/
+- Expected: 
+/ready for the owner/
++ Received: 
+"Job aj_3a39aaed-549f-486b-b045-c23221d8242f: piece pr_t18_2 ready for the owner, file 1080x1350 checked. Cost so far: $0.0000 (planning $0.0000, creative $0.0000, images $0.0000, critique $0.0000, fixes $0.0000). Method: not recorded. Tell the owner what you made and why, in two lines."
+ ❯ server/modules/design/tests/t18failfirst.test.ts:127:25
+    125|       const w = await walk(m, "defect");
+    126|       console.log(`[${m}] critique ${w.critiqueId} piece ${w.id} file …
+    127|       expect(w.fin).not.toMatch(/ready for the owner/);
+       |                         ^
+    128|       expect(w.job2.status).toBe("not_ready");
+    129|     });
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+ Test Files  1 failed (1)

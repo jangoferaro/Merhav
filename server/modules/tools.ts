@@ -16,8 +16,9 @@ import { DOC_KINDS, IssueInput, PAY_METHODS, invoicingConnected, issueDocument }
 import { hasAddon } from "./addons";
 import { gbpConnected } from "./gbp";
 import { pendingDrafts, publishReply, skipReply } from "./reviews";
-import { customerPaymentTool, moneyMessageCheck, paymentTools } from "./paymentTools";
+import { customerPaymentTool, moneyMessageCheck, paymentDetailsCheck, paymentTools } from "./paymentTools";
 import { stayTeamTools } from "./lodging";
+import { wsStamp } from "./localTime";
 type ToolKey = ToolKeyShared;
 
 /** Tool keys an agent can be given in its settings. */
@@ -80,8 +81,13 @@ for (const t of TEMPLATES)
     if (a.role !== "specialist" || !a.tools.includes("messaging")) return;
     const key = `industry.${t.key}.${i}`;
     TEMPLATE_SENDERS.add(key);
-    if (/תזכור|promemoria/i.test(`${a.name} ${a.description}`)) TEMPLATE_REMINDERS.add(key);
+    // 7D.17-N7: or one of its own template routines is a reminder routine (he-fitness.1 says "מזכיר" in its
+    // description, yet runs "תזכורות לאימוני ניסיון של מחר", like its Italian twin).
+    const ownRoutines = (t.routines ?? []).filter((r) => r.agent === a.name).map((r) => r.name).join(" ");
+    if (/תזכור|promemoria/i.test(`${a.name} ${a.description}`) || /תזכור|promemoria/i.test(ownRoutines)) TEMPLATE_REMINDERS.add(key);
   });
+/** 7D.17-N7: the industry-template roles whose messages to a person with a booking are that booking's reminder. */
+export const templateReminderSenders = (): ReadonlySet<string> => TEMPLATE_REMINDERS;
 const isFollowupSender = (key: string) => FOLLOWUP_SENDERS.has(key) || TEMPLATE_SENDERS.has(key);
 const isReminderSender = (key: string) => key === "reminders" || TEMPLATE_REMINDERS.has(key);
 
@@ -176,7 +182,7 @@ export function buildTools(
           // a record from a public form, an import, the API or a customer conversation is (marked).
           // 7D.13-S: and a record of the business's own that a customer conversation or an API key edited since is outside again.
           const outside = rows.some((r) => r.created_by !== "user" || !TRUSTED_EDIT.has(r.updated_by ?? ""));
-          return (outside ? OUTSIDE_MARK : "") + JSON.stringify({ total, matching: all.length, returned: rows.length, truncated: rows.length < all.length, records: rows.map((r) => ({ id: r.id, created_at: new Date(r.created_at).toISOString(), ...r.data })) });
+          return (outside ? OUTSIDE_MARK : "") + JSON.stringify({ total, matching: all.length, returned: rows.length, truncated: rows.length < all.length, records: rows.map((r) => ({ id: r.id, created_at: wsStamp(workspaceId, r.created_at), ...r.data })) });
         },
       })
     );
@@ -188,7 +194,7 @@ export function buildTools(
       tool({
         name: "list_service_cases",
         description:
-          "Read the customer service cases: conversations handed to a person and closed ones, with their state (waiting_for_person, closed_unanswered = closed while the customer's last message had no answer, closed, back_to_ai), the reason given at hand-off, whether the owner was really notified (owner_notified false: the notice failed, so nobody has it yet) and who wrote last. Filter by state ('open' = waiting for a person or closed unanswered) or by one contact (phone, e-mail or name).",
+          "Read the customer service cases: conversations handed to a person and closed ones, with their state (waiting_for_person, closed_unanswered = closed while the customer's last message had no answer, closed, back_to_ai), the reason given at hand-off and who wrote last. `record` holds only what the system has evidence for: request_saved (in the team's inbox); owner_notice (sent = a notice went out, not proof anyone read it; failed = none got through, owner_notified false, which does not mean nobody saw the case); seen_by_team (yes = a person opened it in the inbox); in_handling (yes = a person replied, closed it or gave it back: handled_by); customer_answer (the team's reply: sent, waiting_to_send, send_failed, in_chat; none_recorded = no reply here, maybe answered another way). unknown = no evidence either way: never report it as happened or as not happened. Filter by state ('open' = waiting for a person or closed unanswered) or by one contact (phone, e-mail or name).",
         schema: z.object({ state: z.enum(["open", "closed_unanswered", "all"]).optional(), contact: z.string().max(200).optional(), days: z.number().int().optional() }),
         inputSchema: {
           type: "object",
@@ -333,6 +339,9 @@ export function buildTools(
           // 7D.13: money to a customer with a payment request is written by the ledger, not by the model.
           const money = moneyMessageCheck(workspaceId, channel, to, body);
           if (money) return money;
+          // 7D.17-N10: no invented payment link or IBAN (only what the owner set, or the business's own provider's live link).
+          const invented = paymentDetailsCheck(workspaceId, body);
+          if (invented) return invented;
           const kind = MARKETING_SENDERS.has(who.agentKey ?? "") ? "marketing" : purpose ?? "service";
           // 7D.13: a message about a booking is tied to it (withdrawn when it moves or is cancelled). The
           // reminders agent's messages are about the person's next booking even when the model gives no id,

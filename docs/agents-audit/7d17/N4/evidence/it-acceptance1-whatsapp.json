@@ -1,0 +1,19 @@
+{
+ "booking": [
+  {
+   "id": "f64b86e0-1d17-43b9-9608-fc213eed577c",
+   "service": "Taglio",
+   "customer_name": "Giulia Rossi",
+   "phone": "+393331119001",
+   "starts_at": 1800450000000,
+   "status": "confirmed",
+   "conversation_id": "1bc1ae23-ddbb-4d26-9cf7-ad9bf820738d",
+   "source": "agent"
+  }
+ ],
+ "reply4": "OK 2027-01-20 14:00",
+ "results": [
+  "Booked: id f64b86e0-1d17-43b9-9608-fc213eed577c, Taglio, 2027-01-20 14:00, Giulia Rossi.",
+  "id f64b86e0-1d17-43b9-9608-fc213eed577c: Taglio 2027-01-20 14:00 (Giulia Rossi)"
+ ]
+}

@@ -15,6 +15,7 @@ import { db, newId, now } from "../../db";
 import { library as creativeUnits } from "../studio/creative/units.js";
 import { tokens } from "../studio/refbank.js";
 import { queryTokens } from "./glossary";
+import { localizeText, reachesMarket, type MarketScope } from "../../profession/core";
 
 export type DesignRef = {
   id: string;
@@ -37,6 +38,8 @@ export type DesignRef = {
   learnWithoutCopying: string;
   evidence: string;
   tags: string[];
+  /** T9: the markets an intake reference reaches (absent = every market). Stored references use refs/markets.json. */
+  markets?: ("he" | "it")[];
 };
 
 const s = z.string().trim();
@@ -62,6 +65,8 @@ export const RefInput = z.object({
   evidence: z.enum(["page-text", "images-described-by-page", "stills-described", "watched", "pending"]),
   license_note: s.optional(),
   tags: z.array(s).optional(),
+  /** T9: the markets this reference reaches, when its lesson is local (absent = every market). */
+  markets: z.array(z.enum(["he", "it"])).min(1).optional(),
 });
 export type RefInput = z.infer<typeof RefInput>;
 
@@ -104,6 +109,7 @@ function fromInput(id: string, origin: DesignRef["origin"], r: RefInput): Design
     learnWithoutCopying: r.learn_without_copying,
     evidence: r.evidence,
     tags: r.tags ?? [],
+    ...(r.markets ? { markets: r.markets } : {}),
   };
 }
 
@@ -184,11 +190,41 @@ export function intake(input: unknown): IntakeResult {
   return { status: "added", id };
 }
 
+// ------------------------------------------------------------------------------------------------ market scope (T9)
+const MARKETS_FILE = join(import.meta.dirname, "refs", "markets.json");
+let scopes: Record<string, MarketScope> | null = null;
+/** The market scope of the stored references, by id (refs/markets.json; keys starting with "_" are notes). */
+export function refScopes(): Record<string, MarketScope> {
+  if (scopes) return scopes;
+  const raw = existsSync(MARKETS_FILE) ? (JSON.parse(readFileSync(MARKETS_FILE, "utf8")) as Record<string, unknown>) : {};
+  scopes = Object.fromEntries(Object.entries(raw).filter(([k]) => !k.startsWith("_"))) as Record<string, MarketScope>;
+  return scopes;
+}
+export const refScope = (r: DesignRef): MarketScope | undefined => (r.markets ? { markets: r.markets } : refScopes()[r.id]);
+/** A reference as one market reads it (its market spans resolved), or null when it does not reach that market. */
+export function refForMarket(r: DesignRef, market: string): DesignRef | null {
+  const sc = refScope(r);
+  if (!reachesMarket(sc, market)) return null;
+  if (!sc?.variants?.length) return r;
+  const out: Record<string, unknown> = { ...r };
+  for (const [k, v] of Object.entries(r)) if (typeof v === "string") out[k] = localizeText(v, sc.variants, market);
+  return out as DesignRef;
+}
+/** Every reference with its scope and its text in each market (for the market audit). */
+export function refPieces() {
+  return allRefs().map((r) => {
+    const sc = refScope(r);
+    return { id: `ref:${r.id}`, scope: sc ?? {}, text: (m: string) => { const x = refForMarket(r, m); return x ? refText(x) : ""; }, fields: Object.values(r).filter((x): x is string => typeof x === "string") };
+  });
+}
+/** The references one market may be given (all, when no market is named: the library's own tools). */
+export const refsFor = (market?: string): DesignRef[] => (market ? allRefs().map((r) => refForMarket(r, market)).filter((r): r is DesignRef => !!r) : allRefs());
+
 /** The references that best match a query. Pending ones are left out unless asked for. */
-export function recallRefs(query: string, k = 4, opts: { includePending?: boolean } = {}) {
-  const q = queryTokens(query);
+export function recallRefs(query: string, k = 4, opts: { includePending?: boolean; tokens?: Parameters<typeof queryTokens>[1]; market?: string } = {}) {
+  const q = queryTokens(query, opts.tokens);
   if (!q.size) return [];
-  return allRefs()
+  return refsFor(opts.market)
     .filter((r) => opts.includePending || r.status === "analysed")
     .map((r) => {
       const head = tokens([r.area, ...r.tags, ...r.industries, r.creator].join(" "));

@@ -1,0 +1,23 @@
+{
+ "note": "he-bidi-layers measured BEFORE the T14 overlap fix (same script, same engine)",
+ "gateBefore": {
+  "verdict": "draft",
+  "findings": [
+   "warn overflow: \"20%\" falls out of its text box (24px)",
+   "warn overflow: \"הנחה לסטודנטים.\" falls out of its text box (24px)",
+   "block overlap: \"WhatsApp\" and \"או ב-\" overlap",
+   "block overlap: \"או ב-\" and \"Instagram\" overlap",
+   "block overlap: \"או ב-\" and \"cafe_demo\" overlap"
+  ]
+ },
+ "gateAfter": {
+  "verdict": "draft",
+  "findings": [
+   "block overlap: \"WhatsApp\" and \"או ב-\" overlap",
+   "block overlap: \"או ב-\" and \"Instagram\" overlap",
+   "block overlap: \"או ב-\" and \"cafe_demo\" overlap"
+  ],
+  "readabilityBlocks": []
+ },
+ "ownerMessage": "המודעה עדיין לא מוכנה: זו טיוטה.\nיש בה בעיה טכנית שעוד לא תוקנה.\nהיא עוד לא עברה ביקורת מקצועית.\nלא נשלח כלום. אפשר לאשר, לדחות או לבקש תיקון."
+}

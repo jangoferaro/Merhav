@@ -1,0 +1,5206 @@
+{
+ "he-off/chat-ceo-delegated": {
+  "notes": [
+   "ceo turn: (dry run) ceo answers"
+  ],
+  "rows": [
+   {
+    "n": 0,
+    "who": "ceo",
+    "kind": "agent_turn",
+    "stage": "open",
+    "sys": 12605,
+    "msg": 334,
+    "images": [
+     16776
+    ],
+    "hits": [
+     "roleDesc",
+     "memory",
+     "hebrewChars"
+    ]
+   },
+   {
+    "n": 1,
+    "who": "cmo",
+    "kind": "agent_turn",
+    "stage": "open",
+    "sys": 6099,
+    "msg": 159,
+    "images": [],
+    "hits": [
+     "roleDesc",
+     "memory",
+     "hebrewChars"
+    ]
+   },
+   {
+    "n": 2,
+    "who": "designer",
+    "kind": "agent_turn",
+    "stage": "open",
+    "sys": 5900,
+    "msg": 168,
+    "images": [],
+    "hits": [
+     "roleDesc",
+     "roleInstr",
+     "roleRules",
+     "memory",
+     "readabilityRule",
+     "hebrewChars"
+    ]
+   },
+   {
+    "n": 3,
+    "who": "designer",
+    "kind": "agent_turn",
+    "stage": "open",
+    "sys": 5900,
+    "msg": 8605,
+    "images": [],
+    "hits": [
+     "roleDesc",
+     "roleInstr",
+     "roleRules",
+     "recallSchool",
+     "recallRefs",
+     "learn",
+     "memory",
+     "readabilityRule",
+     "hebrewChars"
+    ]
+   },
+   {
+    "n": 4,
+    "who": "designer",
+    "kind": "agent_turn",
+    "stage": "open",
+    "sys": 5900,
+    "msg": 9072,
+    "images": [],
+    "hits": [
+     "roleDesc",
+     "roleInstr",
+     "roleRules",
+     "recallSchool",
+     "recallRefs",
+     "learn",
+     "vl",
+     "memory",
+     "readabilityRule",
+     "hebrewChars"
+    ]
+   },
+   {
+    "n": 5,
+    "who": "designer",
+    "kind": "agent_turn",
+    "stage": "open/planning",
+    "sys": 5900,
+    "msg": 11842,
+    "images": [],
+    "hits": [
+     "roleDesc",
+     "roleInstr",
+     "roleRules",
+     "recallSchool",
+     "recallRefs",
+     "verifiedFacts",
+     "learn",
+     "vl",
+     "memory",
+     "readabilityRule",
+     "hebrewChars"
+    ]
+   },
+   {
+    "n": 6,
+    "who": "designer",
+    "kind": "agent_turn",
+    "stage": "open/planning",
+    "sys": 5900,
+    "msg": 12387,
+    "images": [
+     9537
+    ],
+    "hits": [
+     "roleDesc",
+     "roleInstr",
+     "roleRules",
+     "recallSchool",
+     "recallRefs",
+     "verifiedFacts",
+     "learn",
+     "vl",
+     "memory",
+     "readabilityRule",
+     "hebrewChars"
+    ]
+   },
+   {
+    "n": 7,
+    "who": "designer",
+    "kind": "agent_turn",
+    "stage": "open/planning",
+    "sys": 5900,
+    "msg": 13610,
+    "images": [
+     9537
+    ],
+    "hits": [
+     "roleDesc",
+     "roleInstr",
+     "roleRules",
+     "recallSchool",
+     "recallRefs",
+     "verifiedFacts",
+     "learn",
+     "vl",
+     "memory",
+     "readabilityRule",
+     "hebrewChars"
+    ]
+   },
+   {
+    "n": 8,
+    "who": "creative",
+    "kind": "agent_turn",
+    "stage": "open/planning",
+    "sys": 4945,
+    "msg": 84,
+    "images": [],
+    "hits": [
+     "memory",
+     "hebrewChars"
+    ]
+   },
+   {
+    "n": 9,
+    "who": "designer",
+    "kind": "agent_turn",
+    "stage": "open/planning",
+    "sys": 5900,
+    "msg": 13955,
+    "images": [
+     9537
+    ],
+    "hits": [
+     "roleDesc",
+     "roleInstr",
+     "roleRules",
+     "recallSchool",
+     "recallRefs",
+     "verifiedFacts",
+     "learn",
+     "vl",
+     "memory",
+     "readabilityRule",
+     "hebrewChars"
+    ]
+   },
+   {
+    "n": 10,
+    "who": "creative+copywriter",
+    "kind": "concepts",
+    "stage": "open/planning",
+    "sys": 3627,
+    "msg": 2405,
+    "images": [
+     6123
+    ],
+    "hits": [
+     "verifiedFacts",
+     "learn",
+     "vl",
+     "memory",
+     "hebrewChars"
+    ]
+   },
+   {
+    "n": 11,
+    "who": "designer",
+    "kind": "agent_turn",
+    "stage": "open/planning",
+    "sys": 5900,
+    "msg": 15742,
+    "images": [
+     9537
+    ],
+    "hits": [
+     "roleDesc",
+     "roleInstr",
+     "roleRules",
+     "recallSchool",
+     "recallRefs",
+     "verifiedFacts",
+     "learn",
+     "vl",
+     "memory",
+     "readabilityRule",
+     "hebrewChars"
+    ]
+   },
+   {
+    "n": 12,
+    "who": "designer",
+    "kind": "agent_turn",
+    "stage": "open/planning",
+    "sys": 5900,
+    "msg": 16187,
+    "images": [
+     9537
+    ],
+    "hits": [
+     "roleDesc",
+     "roleInstr",
+     "roleRules",
+     "recallSchool",
+     "recallRefs",
+     "verifiedFacts",
+     "learn",
+     "vl",
+     "memory",
+     "readabilityRule",
+     "hebrewChars"
+    ]
+   },
+   {
+    "n": 13,
+    "who": "designer",
+    "kind": "agent_turn",
+    "stage": "make/creative",
+    "sys": 5900,
+    "msg": 2286,
+    "images": [],
+    "hits": [
+     "roleDesc",
+     "roleInstr",
+     "roleRules",
+     "jobCard",
+     "verifiedFacts",
+     "memory",
+     "readabilityRule",
+     "hebrewChars"
+    ]
+   },
+   {
+    "n": 14,
+    "who": "critic",
+    "kind": "critic_blind",
+    "stage": "fix/critique",
+    "sys": 895,
+    "msg": 299,
+    "images": [
+     52227,
+     5784
+    ],
+    "hits": []
+   },
+   {
+    "n": 15,
+    "who": "critic",
+    "kind": "critic_judge",
+    "stage": "fix/critique",
+    "sys": 3080,
+    "msg": 2504,
+    "images": [
+     52227,
+     17049
+    ],
+    "hits": [
+     "hebrewChars"
+    ]
+   },
+   {
+    "n": 16,
+    "who": "designer",
+    "kind": "agent_turn",
+    "stage": "fix/fixes",
+    "sys": 5900,
+    "msg": 2700,
+    "images": [],
+    "hits": [
+     "roleDesc",
+     "roleInstr",
+     "roleRules",
+     "jobCard",
+     "verifiedFacts",
+     "memory",
+     "readabilityRule",
+     "hebrewChars"
+    ]
+   },
+   {
+    "n": 17,
+    "who": "critic",
+    "kind": "critic_blind",
+    "stage": "fix/critique",
+    "sys": 895,
+    "msg": 299,
+    "images": [
+     52260,
+     5802
+    ],
+    "hits": []
+   },
+   {
+    "n": 18,
+    "who": "critic",
+    "kind": "critic_judge",
+    "stage": "fix/critique",
+    "sys": 4554,
+    "msg": 3280,
+    "images": [
+     52260,
+     52227,
+     17049
+    ],
+    "hits": [
+     "hebrewChars"
+    ]
+   },
+   {
+    "n": 19,
+    "who": "designer",
+    "kind": "agent_turn",
+    "stage": "fix/fixes",
+    "sys": 5900,
+    "msg": 5809,
+    "images": [
+     14118
+    ],
+    "hits": [
+     "roleDesc",
+     "roleInstr",
+     "roleRules",
+     "jobCard",
+     "critiqueFull",
+     "measured",
+     "verifiedFacts",
+     "memory",
+     "readabilityRule",
+     "hebrewChars"
+    ]
+   },
+   {
+    "n": 20,
+    "who": "designer",
+    "kind": "agent_turn",
+    "stage": "open",
+    "sys": 5900,
+    "msg": 6492,
+    "images": [
+     14118
+    ],
+    "hits": [
+     "roleDesc",
+     "roleInstr",
+     "roleRules",
+     "jobCard",
+     "critiqueFull",
+     "measured",
+     "verifiedFacts",
+     "memory",
+     "readabilityRule",
+     "hebrewChars"
+    ]
+   },
+   {
+    "n": 21,
+    "who": "cmo",
+    "kind": "agent_turn",
+    "stage": "open",
+    "sys": 6099,
+    "msg": 571,
+    "images": [],
+    "hits": [
+     "roleDesc",
+     "memory",
+     "hebrewChars"
+    ]
+   },
+   {
+    "n": 22,
+    "who": "ceo",
+    "kind": "agent_turn",
+    "stage": "open",
+    "sys": 12605,
+    "msg": 742,
+    "images": [
+     16776
+    ],
+    "hits": [
+     "roleDesc",
+     "memory",
+     "hebrewChars"
+    ]
+   }
+  ]
+ },
+ "he-off/chat-owner-direct": {
+  "notes": [
+   "turn 1: (dry run) done",
+   "turn 2: (dry run) reply"
+  ],
+  "rows": [
+   {
+    "n": 0,
+    "who": "designer",
+    "kind": "agent_turn",
+    "stage": "open",
+    "sys": 5796,
+    "msg": 334,
+    "images": [
+     16776
+    ],
+    "hits": [
+     "roleDesc",
+     "roleInstr",
+     "roleRules",
+     "memory",
+     "readabilityRule",
+     "hebrewChars"
+    ]
+   },
+   {
+    "n": 1,
+    "who": "designer",
+    "kind": "agent_turn",
+    "stage": "open",
+    "sys": 5796,
+    "msg": 8771,
+    "images": [
+     16776
+    ],
+    "hits": [
+     "roleDesc",
+     "roleInstr",
+     "roleRules",
+     "recallSchool",
+     "recallRefs",
+     "learn",
+     "memory",
+     "readabilityRule",
+     "hebrewChars"
+    ]
+   },
+   {
+    "n": 2,
+    "who": "designer",
+    "kind": "agent_turn",
+    "stage": "open",
+    "sys": 5796,
+    "msg": 9238,
+    "images": [
+     16776
+    ],
+    "hits": [
+     "roleDesc",
+     "roleInstr",
+     "roleRules",
+     "recallSchool",
+     "recallRefs",
+     "learn",
+     "vl",
+     "memory",
+     "readabilityRule",
+     "hebrewChars"
+    ]
+   },
+   {
+    "n": 3,
+    "who": "designer",
+    "kind": "agent_turn",
+    "stage": "open/planning",
+    "sys": 5796,
+    "msg": 12008,
+    "images": [
+     16776
+    ],
+    "hits": [
+     "roleDesc",
+     "roleInstr",
+     "roleRules",
+     "recallSchool",
+     "recallRefs",
+     "verifiedFacts",
+     "learn",
+     "vl",
+     "memory",
+     "readabilityRule",
+     "hebrewChars"
+    ]
+   },
+   {
+    "n": 4,
+    "who": "designer",
+    "kind": "agent_turn",
+    "stage": "open/planning",
+    "sys": 5796,
+    "msg": 12538,
+    "images": [
+     16776
+    ],
+    "hits": [
+     "roleDesc",
+     "roleInstr",
+     "roleRules",
+     "recallSchool",
+     "recallRefs",
+     "verifiedFacts",
+     "learn",
+     "vl",
+     "memory",
+     "readabilityRule",
+     "hebrewChars"
+    ]
+   },
+   {
+    "n": 5,
+    "who": "designer",
+    "kind": "agent_turn",
+    "stage": "open/planning",
+    "sys": 5796,
+    "msg": 13761,
+    "images": [
+     16776
+    ],
+    "hits": [
+     "roleDesc",
+     "roleInstr",
+     "roleRules",
+     "recallSchool",
+     "recallRefs",
+     "verifiedFacts",
+     "learn",
+     "vl",
+     "memory",
+     "readabilityRule",
+     "hebrewChars"
+    ]
+   },
+   {
+    "n": 6,
+    "who": "designer",
+    "kind": "agent_turn",
+    "stage": "open/planning",
+    "sys": 5796,
+    "msg": 15804,
+    "images": [
+     16776
+    ],
+    "hits": [
+     "roleDesc",
+     "roleInstr",
+     "roleRules",
+     "recallSchool",
+     "recallRefs",
+     "verifiedFacts",
+     "learn",
+     "vl",
+     "memory",
+     "readabilityRule",
+     "hebrewChars"
+    ]
+   },
+   {
+    "n": 7,
+    "who": "creative+copywriter",
+    "kind": "concepts",
+    "stage": "open/planning",
+    "sys": 3627,
+    "msg": 2405,
+    "images": [
+     6123
+    ],
+    "hits": [
+     "verifiedFacts",
+     "learn",
+     "vl",
+     "memory",
+     "hebrewChars"
+    ]
+   },
+   {
+    "n": 8,
+    "who": "designer",
+    "kind": "agent_turn",
+    "stage": "open/planning",
+    "sys": 5796,
+    "msg": 17589,
+    "images": [
+     16776
+    ],
+    "hits": [
+     "roleDesc",
+     "roleInstr",
+     "roleRules",
+     "recallSchool",
+     "recallRefs",
+     "verifiedFacts",
+     "learn",
+     "vl",
+     "memory",
+     "readabilityRule",
+     "hebrewChars"
+    ]
+   },
+   {
+    "n": 9,
+    "who": "designer",
+    "kind": "agent_turn",
+    "stage": "open/planning",
+    "sys": 5796,
+    "msg": 18032,
+    "images": [
+     16776
+    ],
+    "hits": [
+     "roleDesc",
+     "roleInstr",
+     "roleRules",
+     "recallSchool",
+     "recallRefs",
+     "verifiedFacts",
+     "learn",
+     "vl",
+     "memory",
+     "readabilityRule",
+     "hebrewChars"
+    ]
+   },
+   {
+    "n": 10,
+    "who": "designer",
+    "kind": "agent_turn",
+    "stage": "make/creative",
+    "sys": 5796,
+    "msg": 2427,
+    "images": [
+     16776
+    ],
+    "hits": [
+     "roleDesc",
+     "roleInstr",
+     "roleRules",
+     "jobCard",
+     "verifiedFacts",
+     "memory",
+     "readabilityRule",
+     "hebrewChars"
+    ]
+   },
+   {
+    "n": 11,
+    "who": "critic",
+    "kind": "critic_blind",
+    "stage": "fix/critique",
+    "sys": 895,
+    "msg": 299,
+    "images": [
+     52227,
+     5784
+    ],
+    "hits": []
+   },
+   {
+    "n": 12,
+    "who": "critic",
+    "kind": "critic_judge",
+    "stage": "fix/critique",
+    "sys": 3080,
+    "msg": 2504,
+    "images": [
+     52227,
+     17049
+    ],
+    "hits": [
+     "hebrewChars"
+    ]
+   },
+   {
+    "n": 13,
+    "who": "designer",
+    "kind": "agent_turn",
+    "stage": "fix/fixes",
+    "sys": 5796,
+    "msg": 2841,
+    "images": [
+     16776
+    ],
+    "hits": [
+     "roleDesc",
+     "roleInstr",
+     "roleRules",
+     "jobCard",
+     "verifiedFacts",
+     "memory",
+     "readabilityRule",
+     "hebrewChars"
+    ]
+   },
+   {
+    "n": 14,
+    "who": "critic",
+    "kind": "critic_blind",
+    "stage": "fix/critique",
+    "sys": 895,
+    "msg": 299,
+    "images": [
+     52260,
+     5802
+    ],
+    "hits": []
+   },
+   {
+    "n": 15,
+    "who": "critic",
+    "kind": "critic_judge",
+    "stage": "fix/critique",
+    "sys": 4554,
+    "msg": 3280,
+    "images": [
+     52260,
+     52227,
+     17049
+    ],
+    "hits": [
+     "hebrewChars"
+    ]
+   },
+   {
+    "n": 16,
+    "who": "designer",
+    "kind": "agent_turn",
+    "stage": "fix/fixes",
+    "sys": 5796,
+    "msg": 5950,
+    "images": [
+     16776,
+     14118
+    ],
+    "hits": [
+     "roleDesc",
+     "roleInstr",
+     "roleRules",
+     "jobCard",
+     "critiqueFull",
+     "measured",
+     "verifiedFacts",
+     "memory",
+     "readabilityRule",
+     "hebrewChars"
+    ]
+   },
+   {
+    "n": 17,
+    "who": "designer",
+    "kind": "agent_turn",
+    "stage": "open",
+    "sys": 5796,
+    "msg": 6633,
+    "images": [
+     16776,
+     14118
+    ],
+    "hits": [
+     "roleDesc",
+     "roleInstr",
+     "roleRules",
+     "jobCard",
+     "critiqueFull",
+     "measured",
+     "verifiedFacts",
+     "memory",
+     "readabilityRule",
+     "hebrewChars"
+    ]
+   },
+   {
+    "n": 18,
+    "who": "designer",
+    "kind": "agent_turn",
+    "stage": "open",
+    "sys": 5796,
+    "msg": 25298,
+    "images": [
+     14130,
+     14118
+    ],
+    "hits": [
+     "roleDesc",
+     "roleInstr",
+     "roleRules",
+     "recallSchool",
+     "recallRefs",
+     "critiqueFull",
+     "measured",
+     "verifiedFacts",
+     "learn",
+     "vl",
+     "memory",
+     "readabilityRule",
+     "hebrewChars"
+    ]
+   }
+  ]
+ },
+ "he-off/pipeline-cap-060": {
+  "notes": [
+   "use_photo: Asset 815c706c8c20799f88a2c6a2: 1200x1500 (owner photo). Here it is: look at what is in it (subject, clutter, light, angle) before you plan.⟦see:asset:815c706c8",
+   "choose_method: Method recorded: local_processing + creative_typography. All free. Now build it with compose_layers, look at your render, then critique_design.",
+   "status not_ready stoppedBy null cost 0.424756",
+   "owner_message: המודעה עדיין לא מוכנה: זו טיוטה.\nהמבקר: (ניסוי יבש) משפט לבעלים מהמבקר.\nלא נשלח כלום. אפשר לאשר, לדחות או לבקש תיקון."
+  ],
+  "rows": [
+   {
+    "n": 0,
+    "who": "designer",
+    "kind": "plan",
+    "stage": "open",
+    "sys": 2768,
+    "msg": 1488,
+    "images": [
+     6123
+    ],
+    "hits": [
+     "roleInstr",
+     "roleRules",
+     "verifiedFacts",
+     "learn",
+     "vl",
+     "memory",
+     "hebrewChars"
+    ]
+   },
+   {
+    "n": 1,
+    "who": "creative+copywriter",
+    "kind": "concepts",
+    "stage": "open/planning",
+    "sys": 3627,
+    "msg": 1680,
+    "images": [
+     6123
+    ],
+    "hits": [
+     "verifiedFacts",
+     "learn",
+     "vl",
+     "memory",
+     "hebrewChars"
+    ]
+   },
+   {
+    "n": 2,
+    "who": "designer",
+    "kind": "produce",
+    "stage": "open/planning",
+    "sys": 6432,
+    "msg": 7480,
+    "images": [
+     6123
+    ],
+    "hits": [
+     "roleInstr",
+     "roleRules",
+     "readabilityRule",
+     "verifiedFacts",
+     "learn",
+     "vl",
+     "memory",
+     "hebrewChars"
+    ]
+   },
+   {
+    "n": 3,
+    "who": "critic",
+    "kind": "critic_blind",
+    "stage": "fix/critique",
+    "sys": 895,
+    "msg": 299,
+    "images": [
+     53526,
+     5919
+    ],
+    "hits": []
+   },
+   {
+    "n": 4,
+    "who": "critic",
+    "kind": "critic_judge",
+    "stage": "fix/critique",
+    "sys": 3080,
+    "msg": 2566,
+    "images": [
+     53526,
+     17049
+    ],
+    "hits": [
+     "hebrewChars"
+    ]
+   }
+  ]
+ },
+ "he-off/pipeline-economy": {
+  "notes": [
+   "use_photo: Asset 815c706c8c20799f88a2c6a2: 1200x1500 (owner photo). Here it is: look at what is in it (subject, clutter, light, angle) before you plan.⟦see:asset:815c706c8",
+   "choose_method: Method recorded: local_processing + creative_typography. All free. Now build it with compose_layers, look at your render, then critique_design.",
+   "status ready stoppedBy null cost 0.537976",
+   "owner_message: התיקון שיפר את המודעה, ולכן מוצגת הגרסה המתוקנת.\nהמודעה מוכנה לאישורך.\nהמבקר: (ניסוי יבש) משפט לבעלים מהמבקר.\nלא נשלח כלום. אפשר לאשר, לדחות או לבקש תיקון."
+  ],
+  "rows": [
+   {
+    "n": 0,
+    "who": "designer",
+    "kind": "plan",
+    "stage": "open",
+    "sys": 2768,
+    "msg": 1429,
+    "images": [],
+    "hits": [
+     "roleInstr",
+     "roleRules",
+     "verifiedFacts",
+     "learn",
+     "vl",
+     "memory",
+     "hebrewChars"
+    ]
+   },
+   {
+    "n": 1,
+    "who": "creative+copywriter",
+    "kind": "concepts",
+    "stage": "open/planning",
+    "sys": 3627,
+    "msg": 1441,
+    "images": [],
+    "hits": [
+     "verifiedFacts",
+     "learn",
+     "vl",
+     "memory",
+     "hebrewChars"
+    ]
+   },
+   {
+    "n": 2,
+    "who": "designer",
+    "kind": "produce",
+    "stage": "open/planning",
+    "sys": 6432,
+    "msg": 7344,
+    "images": [],
+    "hits": [
+     "roleInstr",
+     "roleRules",
+     "readabilityRule",
+     "verifiedFacts",
+     "learn",
+     "vl",
+     "memory",
+     "hebrewChars"
+    ]
+   },
+   {
+    "n": 3,
+    "who": "critic",
+    "kind": "critic_blind",
+    "stage": "fix/critique",
+    "sys": 895,
+    "msg": 299,
+    "images": [
+     53526,
+     5919
+    ],
+    "hits": []
+   },
+   {
+    "n": 4,
+    "who": "critic",
+    "kind": "critic_judge",
+    "stage": "fix/critique",
+    "sys": 3080,
+    "msg": 2566,
+    "images": [
+     53526,
+     17049
+    ],
+    "hits": [
+     "hebrewChars"
+    ]
+   },
+   {
+    "n": 5,
+    "who": "designer",
+    "kind": "fix",
+    "stage": "fix/fixes",
+    "sys": 6432,
+    "msg": 4112,
+    "images": [],
+    "hits": [
+     "roleInstr",
+     "roleRules",
+     "critiqueFull",
+     "measured",
+     "readabilityRule",
+     "learn",
+     "vl",
+     "memory",
+     "hebrewChars"
+    ]
+   },
+   {
+    "n": 6,
+    "who": "critic",
+    "kind": "critic_blind",
+    "stage": "fix/critique",
+    "sys": 895,
+    "msg": 299,
+    "images": [
+     53556,
+     5928
+    ],
+    "hits": []
+   },
+   {
+    "n": 7,
+    "who": "critic",
+    "kind": "critic_judge",
+    "stage": "fix/critique",
+    "sys": 4554,
+    "msg": 3370,
+    "images": [
+     53556,
+     53526,
+     17049
+    ],
+    "hits": [
+     "hebrewChars"
+    ]
+   }
+  ]
+ },
+ "he-off/pipeline-off": {
+  "notes": [
+   "use_photo: Asset 815c706c8c20799f88a2c6a2: 1200x1500 (owner photo). Here it is: look at what is in it (subject, clutter, light, angle) before you plan.⟦see:asset:815c706c8",
+   "choose_method: Method recorded: local_processing + creative_typography. All free. Now build it with compose_layers, look at your render, then critique_design.",
+   "status ready stoppedBy null cost 0.575352",
+   "owner_message: התיקון שיפר את המודעה, ולכן מוצגת הגרסה המתוקנת.\nהמודעה מוכנה לאישורך.\nהמבקר: (ניסוי יבש) משפט לבעלים מהמבקר.\nלא נשלח כלום. אפשר לאשר, לדחות או לבקש תיקון."
+  ],
+  "rows": [
+   {
+    "n": 0,
+    "who": "designer",
+    "kind": "plan",
+    "stage": "open",
+    "sys": 2768,
+    "msg": 1488,
+    "images": [
+     6123
+    ],
+    "hits": [
+     "roleInstr",
+     "roleRules",
+     "verifiedFacts",
+     "learn",
+     "vl",
+     "memory",
+     "hebrewChars"
+    ]
+   },
+   {
+    "n": 1,
+    "who": "creative+copywriter",
+    "kind": "concepts",
+    "stage": "open/planning",
+    "sys": 3627,
+    "msg": 1680,
+    "images": [
+     6123
+    ],
+    "hits": [
+     "verifiedFacts",
+     "learn",
+     "vl",
+     "memory",
+     "hebrewChars"
+    ]
+   },
+   {
+    "n": 2,
+    "who": "designer",
+    "kind": "produce",
+    "stage": "open/planning",
+    "sys": 6432,
+    "msg": 7480,
+    "images": [
+     6123
+    ],
+    "hits": [
+     "roleInstr",
+     "roleRules",
+     "readabilityRule",
+     "verifiedFacts",
+     "learn",
+     "vl",
+     "memory",
+     "hebrewChars"
+    ]
+   },
+   {
+    "n": 3,
+    "who": "critic",
+    "kind": "critic_blind",
+    "stage": "fix/critique",
+    "sys": 895,
+    "msg": 299,
+    "images": [
+     53526,
+     5919
+    ],
+    "hits": []
+   },
+   {
+    "n": 4,
+    "who": "critic",
+    "kind": "critic_judge",
+    "stage": "fix/critique",
+    "sys": 3080,
+    "msg": 2566,
+    "images": [
+     53526,
+     17049
+    ],
+    "hits": [
+     "hebrewChars"
+    ]
+   },
+   {
+    "n": 5,
+    "who": "designer",
+    "kind": "fix",
+    "stage": "fix/fixes",
+    "sys": 6432,
+    "msg": 4300,
+    "images": [
+     9462
+    ],
+    "hits": [
+     "roleInstr",
+     "roleRules",
+     "critiqueFull",
+     "measured",
+     "readabilityRule",
+     "learn",
+     "vl",
+     "memory",
+     "hebrewChars"
+    ]
+   },
+   {
+    "n": 6,
+    "who": "critic",
+    "kind": "critic_blind",
+    "stage": "fix/critique",
+    "sys": 895,
+    "msg": 299,
+    "images": [
+     53556,
+     5928
+    ],
+    "hits": []
+   },
+   {
+    "n": 7,
+    "who": "critic",
+    "kind": "critic_judge",
+    "stage": "fix/critique",
+    "sys": 4554,
+    "msg": 3370,
+    "images": [
+     53556,
+     53526,
+     17049
+    ],
+    "hits": [
+     "hebrewChars"
+    ]
+   }
+  ]
+ },
+ "he-on/chat-ceo-delegated": {
+  "notes": [
+   "ceo turn: (dry run) ceo answers"
+  ],
+  "rows": [
+   {
+    "n": 0,
+    "who": "ceo",
+    "kind": "agent_turn",
+    "stage": "open",
+    "sys": 12605,
+    "msg": 334,
+    "images": [
+     16776
+    ],
+    "hits": [
+     "roleDesc",
+     "memory",
+     "hebrewChars"
+    ]
+   },
+   {
+    "n": 1,
+    "who": "cmo",
+    "kind": "agent_turn",
+    "stage": "open",
+    "sys": 6099,
+    "msg": 159,
+    "images": [],
+    "hits": [
+     "roleDesc",
+     "memory",
+     "hebrewChars"
+    ]
+   },
+   {
+    "n": 2,
+    "who": "designer",
+    "kind": "agent_turn",
+    "stage": "open",
+    "sys": 5900,
+    "msg": 168,
+    "images": [],
+    "hits": [
+     "roleDesc",
+     "roleInstr",
+     "roleRules",
+     "memory",
+     "readabilityRule",
+     "hebrewChars"
+    ]
+   },
+   {
+    "n": 3,
+    "who": "designer",
+    "kind": "agent_turn",
+    "stage": "open",
+    "sys": 5900,
+    "msg": 8605,
+    "images": [],
+    "hits": [
+     "roleDesc",
+     "roleInstr",
+     "roleRules",
+     "recallSchool",
+     "recallRefs",
+     "learn",
+     "memory",
+     "readabilityRule",
+     "hebrewChars"
+    ]
+   },
+   {
+    "n": 4,
+    "who": "designer",
+    "kind": "agent_turn",
+    "stage": "open",
+    "sys": 5900,
+    "msg": 9072,
+    "images": [],
+    "hits": [
+     "roleDesc",
+     "roleInstr",
+     "roleRules",
+     "recallSchool",
+     "recallRefs",
+     "learn",
+     "vl",
+     "memory",
+     "readabilityRule",
+     "hebrewChars"
+    ]
+   },
+   {
+    "n": 5,
+    "who": "designer",
+    "kind": "agent_turn",
+    "stage": "open/planning",
+    "sys": 5900,
+    "msg": 12867,
+    "images": [],
+    "hits": [
+     "roleDesc",
+     "roleInstr",
+     "roleRules",
+     "recallSchool",
+     "recallRefs",
+     "cards",
+     "units",
+     "verifiedFacts",
+     "learn",
+     "vl",
+     "memory",
+     "readabilityRule",
+     "hebrewChars"
+    ]
+   },
+   {
+    "n": 6,
+    "who": "designer",
+    "kind": "agent_turn",
+    "stage": "open/planning",
+    "sys": 5900,
+    "msg": 13412,
+    "images": [
+     9537
+    ],
+    "hits": [
+     "roleDesc",
+     "roleInstr",
+     "roleRules",
+     "recallSchool",
+     "recallRefs",
+     "cards",
+     "units",
+     "verifiedFacts",
+     "learn",
+     "vl",
+     "memory",
+     "readabilityRule",
+     "hebrewChars"
+    ]
+   },
+   {
+    "n": 7,
+    "who": "designer",
+    "kind": "agent_turn",
+    "stage": "open/planning",
+    "sys": 5900,
+    "msg": 14635,
+    "images": [
+     9537
+    ],
+    "hits": [
+     "roleDesc",
+     "roleInstr",
+     "roleRules",
+     "recallSchool",
+     "recallRefs",
+     "cards",
+     "units",
+     "verifiedFacts",
+     "learn",
+     "vl",
+     "memory",
+     "readabilityRule",
+     "hebrewChars"
+    ]
+   },
+   {
+    "n": 8,
+    "who": "creative",
+    "kind": "agent_turn",
+    "stage": "open/planning",
+    "sys": 4945,
+    "msg": 84,
+    "images": [],
+    "hits": [
+     "memory",
+     "hebrewChars"
+    ]
+   },
+   {
+    "n": 9,
+    "who": "designer",
+    "kind": "agent_turn",
+    "stage": "open/planning",
+    "sys": 5900,
+    "msg": 14980,
+    "images": [
+     9537
+    ],
+    "hits": [
+     "roleDesc",
+     "roleInstr",
+     "roleRules",
+     "recallSchool",
+     "recallRefs",
+     "cards",
+     "units",
+     "verifiedFacts",
+     "learn",
+     "vl",
+     "memory",
+     "readabilityRule",
+     "hebrewChars"
+    ]
+   },
+   {
+    "n": 10,
+    "who": "creative+copywriter",
+    "kind": "concepts",
+    "stage": "open/planning",
+    "sys": 3627,
+    "msg": 2405,
+    "images": [
+     6123
+    ],
+    "hits": [
+     "verifiedFacts",
+     "learn",
+     "vl",
+     "memory",
+     "hebrewChars"
+    ]
+   },
+   {
+    "n": 11,
+    "who": "designer",
+    "kind": "agent_turn",
+    "stage": "open/planning",
+    "sys": 5900,
+    "msg": 18104,
+    "images": [
+     9537
+    ],
+    "hits": [
+     "roleDesc",
+     "roleInstr",
+     "roleRules",
+     "recallSchool",
+     "recallRefs",
+     "cards",
+     "units",
+     "overrule",
+     "ideaTest",
+     "verifiedFacts",
+     "learn",
+     "vl",
+     "memory",
+     "readabilityRule",
+     "hebrewChars"
+    ]
+   },
+   {
+    "n": 12,
+    "who": "designer",
+    "kind": "agent_turn",
+    "stage": "open/planning",
+    "sys": 5900,
+    "msg": 18549,
+    "images": [
+     9537
+    ],
+    "hits": [
+     "roleDesc",
+     "roleInstr",
+     "roleRules",
+     "recallSchool",
+     "recallRefs",
+     "cards",
+     "units",
+     "overrule",
+     "ideaTest",
+     "verifiedFacts",
+     "learn",
+     "vl",
+     "memory",
+     "readabilityRule",
+     "hebrewChars"
+    ]
+   },
+   {
+    "n": 13,
+    "who": "designer",
+    "kind": "agent_turn",
+    "stage": "make/creative",
+    "sys": 5900,
+    "msg": 6598,
+    "images": [],
+    "hits": [
+     "roleDesc",
+     "roleInstr",
+     "roleRules",
+     "cards",
+     "units",
+     "local",
+     "jobCard",
+     "recallDigest",
+     "verifiedFacts",
+     "memory",
+     "readabilityRule",
+     "hebrewChars"
+    ]
+   },
+   {
+    "n": 14,
+    "who": "critic",
+    "kind": "critic_blind",
+    "stage": "fix/critique",
+    "sys": 895,
+    "msg": 299,
+    "images": [
+     52227,
+     5784
+    ],
+    "hits": []
+   },
+   {
+    "n": 15,
+    "who": "critic",
+    "kind": "critic_judge",
+    "stage": "fix/critique",
+    "sys": 3080,
+    "msg": 2504,
+    "images": [
+     52227,
+     17049
+    ],
+    "hits": [
+     "hebrewChars"
+    ]
+   },
+   {
+    "n": 16,
+    "who": "designer",
+    "kind": "agent_turn",
+    "stage": "fix/fixes",
+    "sys": 5900,
+    "msg": 7253,
+    "images": [
+     14130
+    ],
+    "hits": [
+     "roleDesc",
+     "roleInstr",
+     "roleRules",
+     "units",
+     "jobCard",
+     "critiqueFull",
+     "overrule",
+     "recallDigest",
+     "renderSeen",
+     "verifiedFacts",
+     "memory",
+     "readabilityRule",
+     "hebrewChars"
+    ]
+   },
+   {
+    "n": 17,
+    "who": "critic",
+    "kind": "critic_blind",
+    "stage": "fix/critique",
+    "sys": 895,
+    "msg": 299,
+    "images": [
+     52260,
+     5802
+    ],
+    "hits": []
+   },
+   {
+    "n": 18,
+    "who": "critic",
+    "kind": "critic_judge",
+    "stage": "fix/critique",
+    "sys": 4554,
+    "msg": 3280,
+    "images": [
+     52260,
+     52227,
+     17049
+    ],
+    "hits": [
+     "hebrewChars"
+    ]
+   },
+   {
+    "n": 19,
+    "who": "designer",
+    "kind": "agent_turn",
+    "stage": "fix/fixes",
+    "sys": 5900,
+    "msg": 10362,
+    "images": [
+     14130,
+     14118
+    ],
+    "hits": [
+     "roleDesc",
+     "roleInstr",
+     "roleRules",
+     "units",
+     "jobCard",
+     "critiqueFull",
+     "measured",
+     "overrule",
+     "recallDigest",
+     "renderSeen",
+     "verifiedFacts",
+     "memory",
+     "readabilityRule",
+     "hebrewChars"
+    ]
+   },
+   {
+    "n": 20,
+    "who": "designer",
+    "kind": "agent_turn",
+    "stage": "open",
+    "sys": 5900,
+    "msg": 11045,
+    "images": [
+     14130,
+     14118
+    ],
+    "hits": [
+     "roleDesc",
+     "roleInstr",
+     "roleRules",
+     "units",
+     "jobCard",
+     "critiqueFull",
+     "measured",
+     "overrule",
+     "recallDigest",
+     "renderSeen",
+     "verifiedFacts",
+     "memory",
+     "readabilityRule",
+     "hebrewChars"
+    ]
+   },
+   {
+    "n": 21,
+    "who": "cmo",
+    "kind": "agent_turn",
+    "stage": "open",
+    "sys": 6099,
+    "msg": 571,
+    "images": [],
+    "hits": [
+     "roleDesc",
+     "memory",
+     "hebrewChars"
+    ]
+   },
+   {
+    "n": 22,
+    "who": "ceo",
+    "kind": "agent_turn",
+    "stage": "open",
+    "sys": 12605,
+    "msg": 742,
+    "images": [
+     16776
+    ],
+    "hits": [
+     "roleDesc",
+     "memory",
+     "hebrewChars"
+    ]
+   }
+  ]
+ },
+ "he-on/chat-owner-direct": {
+  "notes": [
+   "turn 1: (dry run) done",
+   "turn 2: (dry run) reply"
+  ],
+  "rows": [
+   {
+    "n": 0,
+    "who": "designer",
+    "kind": "agent_turn",
+    "stage": "open",
+    "sys": 5796,
+    "msg": 334,
+    "images": [
+     16776
+    ],
+    "hits": [
+     "roleDesc",
+     "roleInstr",
+     "roleRules",
+     "memory",
+     "readabilityRule",
+     "hebrewChars"
+    ]
+   },
+   {
+    "n": 1,
+    "who": "designer",
+    "kind": "agent_turn",
+    "stage": "open",
+    "sys": 5796,
+    "msg": 8771,
+    "images": [
+     16776
+    ],
+    "hits": [
+     "roleDesc",
+     "roleInstr",
+     "roleRules",
+     "recallSchool",
+     "recallRefs",
+     "learn",
+     "memory",
+     "readabilityRule",
+     "hebrewChars"
+    ]
+   },
+   {
+    "n": 2,
+    "who": "designer",
+    "kind": "agent_turn",
+    "stage": "open",
+    "sys": 5796,
+    "msg": 9238,
+    "images": [
+     16776
+    ],
+    "hits": [
+     "roleDesc",
+     "roleInstr",
+     "roleRules",
+     "recallSchool",
+     "recallRefs",
+     "learn",
+     "vl",
+     "memory",
+     "readabilityRule",
+     "hebrewChars"
+    ]
+   },
+   {
+    "n": 3,
+    "who": "designer",
+    "kind": "agent_turn",
+    "stage": "open/planning",
+    "sys": 5796,
+    "msg": 13033,
+    "images": [
+     16776
+    ],
+    "hits": [
+     "roleDesc",
+     "roleInstr",
+     "roleRules",
+     "recallSchool",
+     "recallRefs",
+     "cards",
+     "units",
+     "verifiedFacts",
+     "learn",
+     "vl",
+     "memory",
+     "readabilityRule",
+     "hebrewChars"
+    ]
+   },
+   {
+    "n": 4,
+    "who": "designer",
+    "kind": "agent_turn",
+    "stage": "open/planning",
+    "sys": 5796,
+    "msg": 13563,
+    "images": [
+     16776
+    ],
+    "hits": [
+     "roleDesc",
+     "roleInstr",
+     "roleRules",
+     "recallSchool",
+     "recallRefs",
+     "cards",
+     "units",
+     "verifiedFacts",
+     "learn",
+     "vl",
+     "memory",
+     "readabilityRule",
+     "hebrewChars"
+    ]
+   },
+   {
+    "n": 5,
+    "who": "designer",
+    "kind": "agent_turn",
+    "stage": "open/planning",
+    "sys": 5796,
+    "msg": 14786,
+    "images": [
+     16776
+    ],
+    "hits": [
+     "roleDesc",
+     "roleInstr",
+     "roleRules",
+     "recallSchool",
+     "recallRefs",
+     "cards",
+     "units",
+     "verifiedFacts",
+     "learn",
+     "vl",
+     "memory",
+     "readabilityRule",
+     "hebrewChars"
+    ]
+   },
+   {
+    "n": 6,
+    "who": "designer",
+    "kind": "agent_turn",
+    "stage": "open/planning",
+    "sys": 5796,
+    "msg": 16829,
+    "images": [
+     16776
+    ],
+    "hits": [
+     "roleDesc",
+     "roleInstr",
+     "roleRules",
+     "recallSchool",
+     "recallRefs",
+     "cards",
+     "units",
+     "verifiedFacts",
+     "learn",
+     "vl",
+     "memory",
+     "readabilityRule",
+     "hebrewChars"
+    ]
+   },
+   {
+    "n": 7,
+    "who": "creative+copywriter",
+    "kind": "concepts",
+    "stage": "open/planning",
+    "sys": 3627,
+    "msg": 2405,
+    "images": [
+     6123
+    ],
+    "hits": [
+     "verifiedFacts",
+     "learn",
+     "vl",
+     "memory",
+     "hebrewChars"
+    ]
+   },
+   {
+    "n": 8,
+    "who": "designer",
+    "kind": "agent_turn",
+    "stage": "open/planning",
+    "sys": 5796,
+    "msg": 19951,
+    "images": [
+     16776
+    ],
+    "hits": [
+     "roleDesc",
+     "roleInstr",
+     "roleRules",
+     "recallSchool",
+     "recallRefs",
+     "cards",
+     "units",
+     "overrule",
+     "ideaTest",
+     "verifiedFacts",
+     "learn",
+     "vl",
+     "memory",
+     "readabilityRule",
+     "hebrewChars"
+    ]
+   },
+   {
+    "n": 9,
+    "who": "designer",
+    "kind": "agent_turn",
+    "stage": "open/planning",
+    "sys": 5796,
+    "msg": 20394,
+    "images": [
+     16776
+    ],
+    "hits": [
+     "roleDesc",
+     "roleInstr",
+     "roleRules",
+     "recallSchool",
+     "recallRefs",
+     "cards",
+     "units",
+     "overrule",
+     "ideaTest",
+     "verifiedFacts",
+     "learn",
+     "vl",
+     "memory",
+     "readabilityRule",
+     "hebrewChars"
+    ]
+   },
+   {
+    "n": 10,
+    "who": "designer",
+    "kind": "agent_turn",
+    "stage": "make/creative",
+    "sys": 5796,
+    "msg": 6739,
+    "images": [
+     16776
+    ],
+    "hits": [
+     "roleDesc",
+     "roleInstr",
+     "roleRules",
+     "cards",
+     "units",
+     "local",
+     "jobCard",
+     "recallDigest",
+     "verifiedFacts",
+     "memory",
+     "readabilityRule",
+     "hebrewChars"
+    ]
+   },
+   {
+    "n": 11,
+    "who": "critic",
+    "kind": "critic_blind",
+    "stage": "fix/critique",
+    "sys": 895,
+    "msg": 299,
+    "images": [
+     52227,
+     5784
+    ],
+    "hits": []
+   },
+   {
+    "n": 12,
+    "who": "critic",
+    "kind": "critic_judge",
+    "stage": "fix/critique",
+    "sys": 3080,
+    "msg": 2504,
+    "images": [
+     52227,
+     17049
+    ],
+    "hits": [
+     "hebrewChars"
+    ]
+   },
+   {
+    "n": 13,
+    "who": "designer",
+    "kind": "agent_turn",
+    "stage": "fix/fixes",
+    "sys": 5796,
+    "msg": 7394,
+    "images": [
+     16776,
+     14130
+    ],
+    "hits": [
+     "roleDesc",
+     "roleInstr",
+     "roleRules",
+     "units",
+     "jobCard",
+     "critiqueFull",
+     "overrule",
+     "recallDigest",
+     "renderSeen",
+     "verifiedFacts",
+     "memory",
+     "readabilityRule",
+     "hebrewChars"
+    ]
+   },
+   {
+    "n": 14,
+    "who": "critic",
+    "kind": "critic_blind",
+    "stage": "fix/critique",
+    "sys": 895,
+    "msg": 299,
+    "images": [
+     52260,
+     5802
+    ],
+    "hits": []
+   },
+   {
+    "n": 15,
+    "who": "critic",
+    "kind": "critic_judge",
+    "stage": "fix/critique",
+    "sys": 4554,
+    "msg": 3280,
+    "images": [
+     52260,
+     52227,
+     17049
+    ],
+    "hits": [
+     "hebrewChars"
+    ]
+   },
+   {
+    "n": 16,
+    "who": "designer",
+    "kind": "agent_turn",
+    "stage": "fix/fixes",
+    "sys": 5796,
+    "msg": 10503,
+    "images": [
+     16776,
+     14130,
+     14118
+    ],
+    "hits": [
+     "roleDesc",
+     "roleInstr",
+     "roleRules",
+     "units",
+     "jobCard",
+     "critiqueFull",
+     "measured",
+     "overrule",
+     "recallDigest",
+     "renderSeen",
+     "verifiedFacts",
+     "memory",
+     "readabilityRule",
+     "hebrewChars"
+    ]
+   },
+   {
+    "n": 17,
+    "who": "designer",
+    "kind": "agent_turn",
+    "stage": "open",
+    "sys": 5796,
+    "msg": 11186,
+    "images": [
+     16776,
+     14130,
+     14118
+    ],
+    "hits": [
+     "roleDesc",
+     "roleInstr",
+     "roleRules",
+     "units",
+     "jobCard",
+     "critiqueFull",
+     "measured",
+     "overrule",
+     "recallDigest",
+     "renderSeen",
+     "verifiedFacts",
+     "memory",
+     "readabilityRule",
+     "hebrewChars"
+    ]
+   },
+   {
+    "n": 18,
+    "who": "designer",
+    "kind": "agent_turn",
+    "stage": "open",
+    "sys": 5796,
+    "msg": 27660,
+    "images": [
+     14130,
+     14118
+    ],
+    "hits": [
+     "roleDesc",
+     "roleInstr",
+     "roleRules",
+     "recallSchool",
+     "recallRefs",
+     "cards",
+     "units",
+     "critiqueFull",
+     "measured",
+     "overrule",
+     "ideaTest",
+     "verifiedFacts",
+     "learn",
+     "vl",
+     "memory",
+     "readabilityRule",
+     "hebrewChars"
+    ]
+   }
+  ]
+ },
+ "he-on/pipeline-cap-060": {
+  "notes": [
+   "use_photo: Asset 815c706c8c20799f88a2c6a2: 1200x1500 (owner photo). Here it is: look at what is in it (subject, clutter, light, angle) before you plan.⟦see:asset:815c706c8",
+   "choose_method: Method recorded: local_processing + creative_typography. All free. Now build it with compose_layers, look at your render, then critique_design.",
+   "status not_ready stoppedBy null cost 0.424756",
+   "owner_message: המודעה עדיין לא מוכנה: זו טיוטה.\nהמבקר: (ניסוי יבש) משפט לבעלים מהמבקר.\nלא נשלח כלום. אפשר לאשר, לדחות או לבקש תיקון."
+  ],
+  "rows": [
+   {
+    "n": 0,
+    "who": "designer",
+    "kind": "plan",
+    "stage": "open",
+    "sys": 2769,
+    "msg": 2513,
+    "images": [
+     6123
+    ],
+    "hits": [
+     "roleInstr",
+     "roleRules",
+     "cards",
+     "units",
+     "verifiedFacts",
+     "learn",
+     "vl",
+     "memory",
+     "hebrewChars"
+    ]
+   },
+   {
+    "n": 1,
+    "who": "creative+copywriter",
+    "kind": "concepts",
+    "stage": "open/planning",
+    "sys": 3627,
+    "msg": 1680,
+    "images": [
+     6123
+    ],
+    "hits": [
+     "verifiedFacts",
+     "learn",
+     "vl",
+     "memory",
+     "hebrewChars"
+    ]
+   },
+   {
+    "n": 2,
+    "who": "designer",
+    "kind": "produce",
+    "stage": "open/planning",
+    "sys": 6433,
+    "msg": 11066,
+    "images": [
+     6123
+    ],
+    "hits": [
+     "roleInstr",
+     "roleRules",
+     "cards",
+     "units",
+     "local",
+     "overrule",
+     "ideaTest",
+     "readabilityRule",
+     "verifiedFacts",
+     "learn",
+     "vl",
+     "memory",
+     "hebrewChars"
+    ]
+   },
+   {
+    "n": 3,
+    "who": "critic",
+    "kind": "critic_blind",
+    "stage": "fix/critique",
+    "sys": 895,
+    "msg": 299,
+    "images": [
+     53526,
+     5919
+    ],
+    "hits": []
+   },
+   {
+    "n": 4,
+    "who": "critic",
+    "kind": "critic_judge",
+    "stage": "fix/critique",
+    "sys": 3080,
+    "msg": 2566,
+    "images": [
+     53526,
+     17049
+    ],
+    "hits": [
+     "hebrewChars"
+    ]
+   }
+  ]
+ },
+ "he-on/pipeline-economy": {
+  "notes": [
+   "use_photo: Asset 815c706c8c20799f88a2c6a2: 1200x1500 (owner photo). Here it is: look at what is in it (subject, clutter, light, angle) before you plan.⟦see:asset:815c706c8",
+   "choose_method: Method recorded: local_processing + creative_typography. All free. Now build it with compose_layers, look at your render, then critique_design.",
+   "self_look: {\"code\":{\"level\":\"craft\",\"why\":\"the critic sends it back for craft\",\"action\":\"fix\",\"reason\":\"fix the craft weakness, one variable\"},\"hers\":null,\"action\":\"fix\",\"",
+   "post_fix_review: {\"after\":\"ff361af8-cfa6-4e69-add2-13e20a4c361a\",\"before\":\"5827a534-04f3-40e3-ad86-2ef457429449\",\"source\":\"20138323-e613-40c1-988d-19fc4c6e91f5\",\"critiqued\":true",
+   "postfix_look: {\"images\":[\"ff361af8-cfa6-4e69-add2-13e20a4c361a\",\"5827a534-04f3-40e3-ad86-2ef457429449\",\"20138323-e613-40c1-988d-19fc4c6e91f5\"],\"hers\":{\"seen_first\":\"xxxxxxxxx",
+   "status ready stoppedBy null cost 0.545976",
+   "owner_message: התיקון שיפר את המודעה, ולכן מוצגת הגרסה המתוקנת.\nהמודעה מוכנה לאישורך.\nהמבקר: (ניסוי יבש) משפט לבעלים מהמבקר.\nלא נשלח כלום. אפשר לאשר, לדחות או לבקש תיקון."
+  ],
+  "rows": [
+   {
+    "n": 0,
+    "who": "designer",
+    "kind": "plan",
+    "stage": "open",
+    "sys": 2769,
+    "msg": 2513,
+    "images": [
+     6123
+    ],
+    "hits": [
+     "roleInstr",
+     "roleRules",
+     "cards",
+     "units",
+     "verifiedFacts",
+     "learn",
+     "vl",
+     "memory",
+     "hebrewChars"
+    ]
+   },
+   {
+    "n": 1,
+    "who": "creative+copywriter",
+    "kind": "concepts",
+    "stage": "open/planning",
+    "sys": 3627,
+    "msg": 1441,
+    "images": [],
+    "hits": [
+     "verifiedFacts",
+     "learn",
+     "vl",
+     "memory",
+     "hebrewChars"
+    ]
+   },
+   {
+    "n": 2,
+    "who": "designer",
+    "kind": "produce",
+    "stage": "open/planning",
+    "sys": 6433,
+    "msg": 11066,
+    "images": [
+     6123
+    ],
+    "hits": [
+     "roleInstr",
+     "roleRules",
+     "cards",
+     "units",
+     "local",
+     "overrule",
+     "ideaTest",
+     "readabilityRule",
+     "verifiedFacts",
+     "learn",
+     "vl",
+     "memory",
+     "hebrewChars"
+    ]
+   },
+   {
+    "n": 3,
+    "who": "critic",
+    "kind": "critic_blind",
+    "stage": "fix/critique",
+    "sys": 895,
+    "msg": 299,
+    "images": [
+     53526,
+     5919
+    ],
+    "hits": []
+   },
+   {
+    "n": 4,
+    "who": "critic",
+    "kind": "critic_judge",
+    "stage": "fix/critique",
+    "sys": 3080,
+    "msg": 2566,
+    "images": [
+     53526,
+     17049
+    ],
+    "hits": [
+     "hebrewChars"
+    ]
+   },
+   {
+    "n": 5,
+    "who": "designer",
+    "kind": "fix",
+    "stage": "fix/fixes",
+    "sys": 6433,
+    "msg": 7883,
+    "images": [
+     9462
+    ],
+    "hits": [
+     "roleInstr",
+     "roleRules",
+     "units",
+     "critiqueFull",
+     "measured",
+     "selfLook",
+     "overrule",
+     "decisions",
+     "readabilityRule",
+     "learn",
+     "vl",
+     "memory",
+     "hebrewChars"
+    ]
+   },
+   {
+    "n": 6,
+    "who": "critic",
+    "kind": "critic_blind",
+    "stage": "fix/critique",
+    "sys": 895,
+    "msg": 299,
+    "images": [
+     53556,
+     5928
+    ],
+    "hits": []
+   },
+   {
+    "n": 7,
+    "who": "critic",
+    "kind": "critic_judge",
+    "stage": "fix/critique",
+    "sys": 4554,
+    "msg": 3370,
+    "images": [
+     53556,
+     53526,
+     17049
+    ],
+    "hits": [
+     "hebrewChars"
+    ]
+   },
+   {
+    "n": 8,
+    "who": "designer",
+    "kind": "postfix_look",
+    "stage": "fix/fixes",
+    "sys": 2769,
+    "msg": 4691,
+    "images": [
+     9405,
+     9462,
+     6123
+    ],
+    "hits": [
+     "roleInstr",
+     "roleRules",
+     "cards",
+     "units",
+     "critiqueFull",
+     "postfixReview",
+     "learn",
+     "vl",
+     "memory",
+     "hebrewChars"
+    ]
+   }
+  ]
+ },
+ "he-on/pipeline-off": {
+  "notes": [
+   "use_photo: Asset 815c706c8c20799f88a2c6a2: 1200x1500 (owner photo). Here it is: look at what is in it (subject, clutter, light, angle) before you plan.⟦see:asset:815c706c8",
+   "choose_method: Method recorded: local_processing + creative_typography. All free. Now build it with compose_layers, look at your render, then critique_design.",
+   "self_look: {\"code\":{\"level\":\"craft\",\"why\":\"the critic sends it back for craft\",\"action\":\"fix\",\"reason\":\"fix the craft weakness, one variable\"},\"hers\":null,\"action\":\"fix\",\"",
+   "post_fix_review: {\"after\":\"9bbd8e4e-15cc-4647-a853-0fbc38d88c41\",\"before\":\"1c223697-468c-4895-a388-acb0a8ca28ed\",\"source\":\"c61bdb25-6c29-4da6-9a88-4a6ee7b6b886\",\"critiqued\":true",
+   "postfix_look: {\"images\":[\"9bbd8e4e-15cc-4647-a853-0fbc38d88c41\",\"1c223697-468c-4895-a388-acb0a8ca28ed\",\"c61bdb25-6c29-4da6-9a88-4a6ee7b6b886\"],\"hers\":{\"seen_first\":\"xxxxxxxxx",
+   "status ready stoppedBy null cost 0.583352",
+   "owner_message: התיקון שיפר את המודעה, ולכן מוצגת הגרסה המתוקנת.\nהמודעה מוכנה לאישורך.\nהמבקר: (ניסוי יבש) משפט לבעלים מהמבקר.\nלא נשלח כלום. אפשר לאשר, לדחות או לבקש תיקון."
+  ],
+  "rows": [
+   {
+    "n": 0,
+    "who": "designer",
+    "kind": "plan",
+    "stage": "open",
+    "sys": 2769,
+    "msg": 2513,
+    "images": [
+     6123
+    ],
+    "hits": [
+     "roleInstr",
+     "roleRules",
+     "cards",
+     "units",
+     "verifiedFacts",
+     "learn",
+     "vl",
+     "memory",
+     "hebrewChars"
+    ]
+   },
+   {
+    "n": 1,
+    "who": "creative+copywriter",
+    "kind": "concepts",
+    "stage": "open/planning",
+    "sys": 3627,
+    "msg": 1680,
+    "images": [
+     6123
+    ],
+    "hits": [
+     "verifiedFacts",
+     "learn",
+     "vl",
+     "memory",
+     "hebrewChars"
+    ]
+   },
+   {
+    "n": 2,
+    "who": "designer",
+    "kind": "produce",
+    "stage": "open/planning",
+    "sys": 6433,
+    "msg": 11066,
+    "images": [
+     6123
+    ],
+    "hits": [
+     "roleInstr",
+     "roleRules",
+     "cards",
+     "units",
+     "local",
+     "overrule",
+     "ideaTest",
+     "readabilityRule",
+     "verifiedFacts",
+     "learn",
+     "vl",
+     "memory",
+     "hebrewChars"
+    ]
+   },
+   {
+    "n": 3,
+    "who": "critic",
+    "kind": "critic_blind",
+    "stage": "fix/critique",
+    "sys": 895,
+    "msg": 299,
+    "images": [
+     53526,
+     5919
+    ],
+    "hits": []
+   },
+   {
+    "n": 4,
+    "who": "critic",
+    "kind": "critic_judge",
+    "stage": "fix/critique",
+    "sys": 3080,
+    "msg": 2566,
+    "images": [
+     53526,
+     17049
+    ],
+    "hits": [
+     "hebrewChars"
+    ]
+   },
+   {
+    "n": 5,
+    "who": "designer",
+    "kind": "fix",
+    "stage": "fix/fixes",
+    "sys": 6433,
+    "msg": 7883,
+    "images": [
+     9462
+    ],
+    "hits": [
+     "roleInstr",
+     "roleRules",
+     "units",
+     "critiqueFull",
+     "measured",
+     "selfLook",
+     "overrule",
+     "decisions",
+     "readabilityRule",
+     "learn",
+     "vl",
+     "memory",
+     "hebrewChars"
+    ]
+   },
+   {
+    "n": 6,
+    "who": "critic",
+    "kind": "critic_blind",
+    "stage": "fix/critique",
+    "sys": 895,
+    "msg": 299,
+    "images": [
+     53556,
+     5928
+    ],
+    "hits": []
+   },
+   {
+    "n": 7,
+    "who": "critic",
+    "kind": "critic_judge",
+    "stage": "fix/critique",
+    "sys": 4554,
+    "msg": 3370,
+    "images": [
+     53556,
+     53526,
+     17049
+    ],
+    "hits": [
+     "hebrewChars"
+    ]
+   },
+   {
+    "n": 8,
+    "who": "designer",
+    "kind": "postfix_look",
+    "stage": "fix/fixes",
+    "sys": 2769,
+    "msg": 4691,
+    "images": [
+     9405,
+     9462,
+     6123
+    ],
+    "hits": [
+     "roleInstr",
+     "roleRules",
+     "cards",
+     "units",
+     "critiqueFull",
+     "postfixReview",
+     "learn",
+     "vl",
+     "memory",
+     "hebrewChars"
+    ]
+   }
+  ]
+ },
+ "it-off/chat-ceo-delegated": {
+  "notes": [
+   "ceo turn: (dry run) ceo answers"
+  ],
+  "rows": [
+   {
+    "n": 0,
+    "who": "ceo",
+    "kind": "agent_turn",
+    "stage": "open",
+    "sys": 14829,
+    "msg": 360,
+    "images": [
+     16776
+    ],
+    "hits": [
+     "roleDesc",
+     "memory",
+     "hebrewChars"
+    ]
+   },
+   {
+    "n": 1,
+    "who": "cmo",
+    "kind": "agent_turn",
+    "stage": "open",
+    "sys": 7332,
+    "msg": 185,
+    "images": [],
+    "hits": [
+     "roleDesc",
+     "memory",
+     "hebrewChars"
+    ]
+   },
+   {
+    "n": 2,
+    "who": "designer",
+    "kind": "agent_turn",
+    "stage": "open",
+    "sys": 6970,
+    "msg": 168,
+    "images": [],
+    "hits": [
+     "roleDesc",
+     "roleInstr",
+     "roleRules",
+     "memory",
+     "readabilityRule",
+     "hebrewChars"
+    ]
+   },
+   {
+    "n": 3,
+    "who": "designer",
+    "kind": "agent_turn",
+    "stage": "open",
+    "sys": 6970,
+    "msg": 6901,
+    "images": [],
+    "hits": [
+     "roleDesc",
+     "roleInstr",
+     "roleRules",
+     "recallSchool",
+     "recallRefs",
+     "learn",
+     "memory",
+     "readabilityRule",
+     "hebrewChars"
+    ]
+   },
+   {
+    "n": 4,
+    "who": "designer",
+    "kind": "agent_turn",
+    "stage": "open",
+    "sys": 6970,
+    "msg": 7374,
+    "images": [],
+    "hits": [
+     "roleDesc",
+     "roleInstr",
+     "roleRules",
+     "recallSchool",
+     "recallRefs",
+     "learn",
+     "vl",
+     "memory",
+     "readabilityRule",
+     "hebrewChars"
+    ]
+   },
+   {
+    "n": 5,
+    "who": "designer",
+    "kind": "agent_turn",
+    "stage": "open/planning",
+    "sys": 6970,
+    "msg": 10232,
+    "images": [],
+    "hits": [
+     "roleDesc",
+     "roleInstr",
+     "roleRules",
+     "recallSchool",
+     "recallRefs",
+     "verifiedFacts",
+     "learn",
+     "vl",
+     "memory",
+     "readabilityRule",
+     "hebrewChars"
+    ]
+   },
+   {
+    "n": 6,
+    "who": "designer",
+    "kind": "agent_turn",
+    "stage": "open/planning",
+    "sys": 6970,
+    "msg": 10777,
+    "images": [
+     9537
+    ],
+    "hits": [
+     "roleDesc",
+     "roleInstr",
+     "roleRules",
+     "recallSchool",
+     "recallRefs",
+     "verifiedFacts",
+     "learn",
+     "vl",
+     "memory",
+     "readabilityRule",
+     "hebrewChars"
+    ]
+   },
+   {
+    "n": 7,
+    "who": "designer",
+    "kind": "agent_turn",
+    "stage": "open/planning",
+    "sys": 6970,
+    "msg": 12002,
+    "images": [
+     9537
+    ],
+    "hits": [
+     "roleDesc",
+     "roleInstr",
+     "roleRules",
+     "recallSchool",
+     "recallRefs",
+     "verifiedFacts",
+     "learn",
+     "vl",
+     "memory",
+     "readabilityRule",
+     "hebrewChars"
+    ]
+   },
+   {
+    "n": 8,
+    "who": "creative",
+    "kind": "agent_turn",
+    "stage": "open/planning",
+    "sys": 5745,
+    "msg": 84,
+    "images": [],
+    "hits": [
+     "memory",
+     "hebrewChars"
+    ]
+   },
+   {
+    "n": 9,
+    "who": "designer",
+    "kind": "agent_turn",
+    "stage": "open/planning",
+    "sys": 6970,
+    "msg": 12346,
+    "images": [
+     9537
+    ],
+    "hits": [
+     "roleDesc",
+     "roleInstr",
+     "roleRules",
+     "recallSchool",
+     "recallRefs",
+     "verifiedFacts",
+     "learn",
+     "vl",
+     "memory",
+     "readabilityRule",
+     "hebrewChars"
+    ]
+   },
+   {
+    "n": 10,
+    "who": "creative+copywriter",
+    "kind": "concepts",
+    "stage": "open/planning",
+    "sys": 4065,
+    "msg": 1775,
+    "images": [
+     6123
+    ],
+    "hits": [
+     "verifiedFacts",
+     "learn",
+     "vl",
+     "memory"
+    ]
+   },
+   {
+    "n": 11,
+    "who": "designer",
+    "kind": "agent_turn",
+    "stage": "open/planning",
+    "sys": 6970,
+    "msg": 14135,
+    "images": [
+     9537
+    ],
+    "hits": [
+     "roleDesc",
+     "roleInstr",
+     "roleRules",
+     "recallSchool",
+     "recallRefs",
+     "verifiedFacts",
+     "learn",
+     "vl",
+     "memory",
+     "readabilityRule",
+     "hebrewChars"
+    ]
+   },
+   {
+    "n": 12,
+    "who": "designer",
+    "kind": "agent_turn",
+    "stage": "open/planning",
+    "sys": 6970,
+    "msg": 14580,
+    "images": [
+     9537
+    ],
+    "hits": [
+     "roleDesc",
+     "roleInstr",
+     "roleRules",
+     "recallSchool",
+     "recallRefs",
+     "verifiedFacts",
+     "learn",
+     "vl",
+     "memory",
+     "readabilityRule",
+     "hebrewChars"
+    ]
+   },
+   {
+    "n": 13,
+    "who": "designer",
+    "kind": "agent_turn",
+    "stage": "make/creative",
+    "sys": 6970,
+    "msg": 2319,
+    "images": [],
+    "hits": [
+     "roleDesc",
+     "roleInstr",
+     "roleRules",
+     "jobCard",
+     "verifiedFacts",
+     "memory",
+     "readabilityRule",
+     "hebrewChars"
+    ]
+   },
+   {
+    "n": 14,
+    "who": "critic",
+    "kind": "critic_blind",
+    "stage": "fix/critique",
+    "sys": 895,
+    "msg": 299,
+    "images": [
+     57555,
+     6675
+    ],
+    "hits": []
+   },
+   {
+    "n": 15,
+    "who": "critic",
+    "kind": "critic_judge",
+    "stage": "fix/critique",
+    "sys": 3080,
+    "msg": 2561,
+    "images": [
+     57555,
+     17049
+    ],
+    "hits": []
+   },
+   {
+    "n": 16,
+    "who": "designer",
+    "kind": "agent_turn",
+    "stage": "fix/fixes",
+    "sys": 6970,
+    "msg": 2733,
+    "images": [],
+    "hits": [
+     "roleDesc",
+     "roleInstr",
+     "roleRules",
+     "jobCard",
+     "verifiedFacts",
+     "memory",
+     "readabilityRule",
+     "hebrewChars"
+    ]
+   },
+   {
+    "n": 17,
+    "who": "critic",
+    "kind": "critic_blind",
+    "stage": "fix/critique",
+    "sys": 895,
+    "msg": 299,
+    "images": [
+     57675,
+     6537
+    ],
+    "hits": []
+   },
+   {
+    "n": 18,
+    "who": "critic",
+    "kind": "critic_judge",
+    "stage": "fix/critique",
+    "sys": 4554,
+    "msg": 3337,
+    "images": [
+     57675,
+     57555,
+     17049
+    ],
+    "hits": []
+   },
+   {
+    "n": 19,
+    "who": "designer",
+    "kind": "agent_turn",
+    "stage": "fix/fixes",
+    "sys": 6970,
+    "msg": 5842,
+    "images": [
+     16356
+    ],
+    "hits": [
+     "roleDesc",
+     "roleInstr",
+     "roleRules",
+     "jobCard",
+     "critiqueFull",
+     "measured",
+     "verifiedFacts",
+     "memory",
+     "readabilityRule",
+     "hebrewChars"
+    ]
+   },
+   {
+    "n": 20,
+    "who": "designer",
+    "kind": "agent_turn",
+    "stage": "open",
+    "sys": 6970,
+    "msg": 6525,
+    "images": [
+     16356
+    ],
+    "hits": [
+     "roleDesc",
+     "roleInstr",
+     "roleRules",
+     "jobCard",
+     "critiqueFull",
+     "measured",
+     "verifiedFacts",
+     "memory",
+     "readabilityRule",
+     "hebrewChars"
+    ]
+   },
+   {
+    "n": 21,
+    "who": "cmo",
+    "kind": "agent_turn",
+    "stage": "open",
+    "sys": 7332,
+    "msg": 603,
+    "images": [],
+    "hits": [
+     "roleDesc",
+     "memory",
+     "hebrewChars"
+    ]
+   },
+   {
+    "n": 22,
+    "who": "ceo",
+    "kind": "agent_turn",
+    "stage": "open",
+    "sys": 14829,
+    "msg": 810,
+    "images": [
+     16776
+    ],
+    "hits": [
+     "roleDesc",
+     "memory",
+     "hebrewChars"
+    ]
+   }
+  ]
+ },
+ "it-off/chat-owner-direct": {
+  "notes": [
+   "turn 1: (dry run) done",
+   "turn 2: (dry run) reply"
+  ],
+  "rows": [
+   {
+    "n": 0,
+    "who": "designer",
+    "kind": "agent_turn",
+    "stage": "open",
+    "sys": 6866,
+    "msg": 360,
+    "images": [
+     16776
+    ],
+    "hits": [
+     "roleDesc",
+     "roleInstr",
+     "roleRules",
+     "memory",
+     "readabilityRule",
+     "hebrewChars"
+    ]
+   },
+   {
+    "n": 1,
+    "who": "designer",
+    "kind": "agent_turn",
+    "stage": "open",
+    "sys": 6866,
+    "msg": 7093,
+    "images": [
+     16776
+    ],
+    "hits": [
+     "roleDesc",
+     "roleInstr",
+     "roleRules",
+     "recallSchool",
+     "recallRefs",
+     "learn",
+     "memory",
+     "readabilityRule",
+     "hebrewChars"
+    ]
+   },
+   {
+    "n": 2,
+    "who": "designer",
+    "kind": "agent_turn",
+    "stage": "open",
+    "sys": 6866,
+    "msg": 7566,
+    "images": [
+     16776
+    ],
+    "hits": [
+     "roleDesc",
+     "roleInstr",
+     "roleRules",
+     "recallSchool",
+     "recallRefs",
+     "learn",
+     "vl",
+     "memory",
+     "readabilityRule",
+     "hebrewChars"
+    ]
+   },
+   {
+    "n": 3,
+    "who": "designer",
+    "kind": "agent_turn",
+    "stage": "open/planning",
+    "sys": 6866,
+    "msg": 10424,
+    "images": [
+     16776
+    ],
+    "hits": [
+     "roleDesc",
+     "roleInstr",
+     "roleRules",
+     "recallSchool",
+     "recallRefs",
+     "verifiedFacts",
+     "learn",
+     "vl",
+     "memory",
+     "readabilityRule",
+     "hebrewChars"
+    ]
+   },
+   {
+    "n": 4,
+    "who": "designer",
+    "kind": "agent_turn",
+    "stage": "open/planning",
+    "sys": 6866,
+    "msg": 10954,
+    "images": [
+     16776
+    ],
+    "hits": [
+     "roleDesc",
+     "roleInstr",
+     "roleRules",
+     "recallSchool",
+     "recallRefs",
+     "verifiedFacts",
+     "learn",
+     "vl",
+     "memory",
+     "readabilityRule",
+     "hebrewChars"
+    ]
+   },
+   {
+    "n": 5,
+    "who": "designer",
+    "kind": "agent_turn",
+    "stage": "open/planning",
+    "sys": 6866,
+    "msg": 12179,
+    "images": [
+     16776
+    ],
+    "hits": [
+     "roleDesc",
+     "roleInstr",
+     "roleRules",
+     "recallSchool",
+     "recallRefs",
+     "verifiedFacts",
+     "learn",
+     "vl",
+     "memory",
+     "readabilityRule",
+     "hebrewChars"
+    ]
+   },
+   {
+    "n": 6,
+    "who": "designer",
+    "kind": "agent_turn",
+    "stage": "open/planning",
+    "sys": 6866,
+    "msg": 14229,
+    "images": [
+     16776
+    ],
+    "hits": [
+     "roleDesc",
+     "roleInstr",
+     "roleRules",
+     "recallSchool",
+     "recallRefs",
+     "verifiedFacts",
+     "learn",
+     "vl",
+     "memory",
+     "readabilityRule",
+     "hebrewChars"
+    ]
+   },
+   {
+    "n": 7,
+    "who": "creative+copywriter",
+    "kind": "concepts",
+    "stage": "open/planning",
+    "sys": 4065,
+    "msg": 1775,
+    "images": [
+     6123
+    ],
+    "hits": [
+     "verifiedFacts",
+     "learn",
+     "vl",
+     "memory"
+    ]
+   },
+   {
+    "n": 8,
+    "who": "designer",
+    "kind": "agent_turn",
+    "stage": "open/planning",
+    "sys": 6866,
+    "msg": 16016,
+    "images": [
+     16776
+    ],
+    "hits": [
+     "roleDesc",
+     "roleInstr",
+     "roleRules",
+     "recallSchool",
+     "recallRefs",
+     "verifiedFacts",
+     "learn",
+     "vl",
+     "memory",
+     "readabilityRule",
+     "hebrewChars"
+    ]
+   },
+   {
+    "n": 9,
+    "who": "designer",
+    "kind": "agent_turn",
+    "stage": "open/planning",
+    "sys": 6866,
+    "msg": 16459,
+    "images": [
+     16776
+    ],
+    "hits": [
+     "roleDesc",
+     "roleInstr",
+     "roleRules",
+     "recallSchool",
+     "recallRefs",
+     "verifiedFacts",
+     "learn",
+     "vl",
+     "memory",
+     "readabilityRule",
+     "hebrewChars"
+    ]
+   },
+   {
+    "n": 10,
+    "who": "designer",
+    "kind": "agent_turn",
+    "stage": "make/creative",
+    "sys": 6866,
+    "msg": 2486,
+    "images": [
+     16776
+    ],
+    "hits": [
+     "roleDesc",
+     "roleInstr",
+     "roleRules",
+     "jobCard",
+     "verifiedFacts",
+     "memory",
+     "readabilityRule",
+     "hebrewChars"
+    ]
+   },
+   {
+    "n": 11,
+    "who": "critic",
+    "kind": "critic_blind",
+    "stage": "fix/critique",
+    "sys": 895,
+    "msg": 299,
+    "images": [
+     57555,
+     6675
+    ],
+    "hits": []
+   },
+   {
+    "n": 12,
+    "who": "critic",
+    "kind": "critic_judge",
+    "stage": "fix/critique",
+    "sys": 3080,
+    "msg": 2561,
+    "images": [
+     57555,
+     17049
+    ],
+    "hits": []
+   },
+   {
+    "n": 13,
+    "who": "designer",
+    "kind": "agent_turn",
+    "stage": "fix/fixes",
+    "sys": 6866,
+    "msg": 2900,
+    "images": [
+     16776
+    ],
+    "hits": [
+     "roleDesc",
+     "roleInstr",
+     "roleRules",
+     "jobCard",
+     "verifiedFacts",
+     "memory",
+     "readabilityRule",
+     "hebrewChars"
+    ]
+   },
+   {
+    "n": 14,
+    "who": "critic",
+    "kind": "critic_blind",
+    "stage": "fix/critique",
+    "sys": 895,
+    "msg": 299,
+    "images": [
+     57675,
+     6537
+    ],
+    "hits": []
+   },
+   {
+    "n": 15,
+    "who": "critic",
+    "kind": "critic_judge",
+    "stage": "fix/critique",
+    "sys": 4554,
+    "msg": 3337,
+    "images": [
+     57675,
+     57555,
+     17049
+    ],
+    "hits": []
+   },
+   {
+    "n": 16,
+    "who": "designer",
+    "kind": "agent_turn",
+    "stage": "fix/fixes",
+    "sys": 6866,
+    "msg": 6009,
+    "images": [
+     16776,
+     16356
+    ],
+    "hits": [
+     "roleDesc",
+     "roleInstr",
+     "roleRules",
+     "jobCard",
+     "critiqueFull",
+     "measured",
+     "verifiedFacts",
+     "memory",
+     "readabilityRule",
+     "hebrewChars"
+    ]
+   },
+   {
+    "n": 17,
+    "who": "designer",
+    "kind": "agent_turn",
+    "stage": "open",
+    "sys": 6866,
+    "msg": 6692,
+    "images": [
+     16776,
+     16356
+    ],
+    "hits": [
+     "roleDesc",
+     "roleInstr",
+     "roleRules",
+     "jobCard",
+     "critiqueFull",
+     "measured",
+     "verifiedFacts",
+     "memory",
+     "readabilityRule",
+     "hebrewChars"
+    ]
+   },
+   {
+    "n": 18,
+    "who": "designer",
+    "kind": "agent_turn",
+    "stage": "open",
+    "sys": 6866,
+    "msg": 23755,
+    "images": [
+     16239,
+     16356
+    ],
+    "hits": [
+     "roleDesc",
+     "roleInstr",
+     "roleRules",
+     "recallSchool",
+     "recallRefs",
+     "critiqueFull",
+     "measured",
+     "verifiedFacts",
+     "learn",
+     "vl",
+     "memory",
+     "readabilityRule",
+     "hebrewChars"
+    ]
+   }
+  ]
+ },
+ "it-off/pipeline-cap-060": {
+  "notes": [
+   "use_photo: Asset 815c706c8c20799f88a2c6a2: 1200x1500 (owner photo). Here it is: look at what is in it (subject, clutter, light, angle) before you plan.⟦see:asset:815c706c8",
+   "choose_method: Method recorded: local_processing + creative_typography. All free. Now build it with compose_layers, look at your render, then critique_design.",
+   "status not_ready stoppedBy null cost 0.424756",
+   "owner_message: L'annuncio non è ancora pronto: è una bozza.\nIl revisore: (ניסוי יבש) משפט לבעלים מהמבקר.\nNon è stato inviato nulla. Puoi approvare, rifiutare o chiedere una correzione."
+  ],
+  "rows": [
+   {
+    "n": 0,
+    "who": "designer",
+    "kind": "plan",
+    "stage": "open",
+    "sys": 3313,
+    "msg": 1546,
+    "images": [
+     6123
+    ],
+    "hits": [
+     "roleInstr",
+     "roleRules",
+     "verifiedFacts",
+     "learn",
+     "vl",
+     "memory"
+    ]
+   },
+   {
+    "n": 1,
+    "who": "creative+copywriter",
+    "kind": "concepts",
+    "stage": "open/planning",
+    "sys": 4065,
+    "msg": 1704,
+    "images": [
+     6123
+    ],
+    "hits": [
+     "verifiedFacts",
+     "learn",
+     "vl",
+     "memory"
+    ]
+   },
+   {
+    "n": 2,
+    "who": "designer",
+    "kind": "produce",
+    "stage": "open/planning",
+    "sys": 6975,
+    "msg": 7540,
+    "images": [
+     6123
+    ],
+    "hits": [
+     "roleInstr",
+     "roleRules",
+     "readabilityRule",
+     "verifiedFacts",
+     "learn",
+     "vl",
+     "memory"
+    ]
+   },
+   {
+    "n": 3,
+    "who": "critic",
+    "kind": "critic_blind",
+    "stage": "fix/critique",
+    "sys": 895,
+    "msg": 299,
+    "images": [
+     53526,
+     5919
+    ],
+    "hits": []
+   },
+   {
+    "n": 4,
+    "who": "critic",
+    "kind": "critic_judge",
+    "stage": "fix/critique",
+    "sys": 3080,
+    "msg": 2591,
+    "images": [
+     53526,
+     17049
+    ],
+    "hits": []
+   }
+  ]
+ },
+ "it-off/pipeline-economy": {
+  "notes": [
+   "use_photo: Asset 815c706c8c20799f88a2c6a2: 1200x1500 (owner photo). Here it is: look at what is in it (subject, clutter, light, angle) before you plan.⟦see:asset:815c706c8",
+   "choose_method: Method recorded: local_processing + creative_typography. All free. Now build it with compose_layers, look at your render, then critique_design.",
+   "status ready stoppedBy null cost 0.537976",
+   "owner_message: La correzione ha migliorato l'annuncio, quindi viene mostrata la versione corretta.\nL'annuncio è pronto per la tua approvazione.\nIl revisore: (ניסוי יבש) משפט לבעלים מהמבקר.\nNon è stato inviato nulla. Puoi"
+  ],
+  "rows": [
+   {
+    "n": 0,
+    "who": "designer",
+    "kind": "plan",
+    "stage": "open",
+    "sys": 3313,
+    "msg": 1487,
+    "images": [],
+    "hits": [
+     "roleInstr",
+     "roleRules",
+     "verifiedFacts",
+     "learn",
+     "vl",
+     "memory"
+    ]
+   },
+   {
+    "n": 1,
+    "who": "creative+copywriter",
+    "kind": "concepts",
+    "stage": "open/planning",
+    "sys": 4065,
+    "msg": 1465,
+    "images": [],
+    "hits": [
+     "verifiedFacts",
+     "learn",
+     "vl",
+     "memory"
+    ]
+   },
+   {
+    "n": 2,
+    "who": "designer",
+    "kind": "produce",
+    "stage": "open/planning",
+    "sys": 6975,
+    "msg": 7404,
+    "images": [],
+    "hits": [
+     "roleInstr",
+     "roleRules",
+     "readabilityRule",
+     "verifiedFacts",
+     "learn",
+     "vl",
+     "memory"
+    ]
+   },
+   {
+    "n": 3,
+    "who": "critic",
+    "kind": "critic_blind",
+    "stage": "fix/critique",
+    "sys": 895,
+    "msg": 299,
+    "images": [
+     53526,
+     5919
+    ],
+    "hits": []
+   },
+   {
+    "n": 4,
+    "who": "critic",
+    "kind": "critic_judge",
+    "stage": "fix/critique",
+    "sys": 3080,
+    "msg": 2591,
+    "images": [
+     53526,
+     17049
+    ],
+    "hits": []
+   },
+   {
+    "n": 5,
+    "who": "designer",
+    "kind": "fix",
+    "stage": "fix/fixes",
+    "sys": 6975,
+    "msg": 4112,
+    "images": [],
+    "hits": [
+     "roleInstr",
+     "roleRules",
+     "critiqueFull",
+     "measured",
+     "readabilityRule",
+     "learn",
+     "vl",
+     "memory",
+     "hebrewChars"
+    ]
+   },
+   {
+    "n": 6,
+    "who": "critic",
+    "kind": "critic_blind",
+    "stage": "fix/critique",
+    "sys": 895,
+    "msg": 299,
+    "images": [
+     53556,
+     5928
+    ],
+    "hits": []
+   },
+   {
+    "n": 7,
+    "who": "critic",
+    "kind": "critic_judge",
+    "stage": "fix/critique",
+    "sys": 4554,
+    "msg": 3395,
+    "images": [
+     53556,
+     53526,
+     17049
+    ],
+    "hits": []
+   }
+  ]
+ },
+ "it-off/pipeline-off": {
+  "notes": [
+   "use_photo: Asset 815c706c8c20799f88a2c6a2: 1200x1500 (owner photo). Here it is: look at what is in it (subject, clutter, light, angle) before you plan.⟦see:asset:815c706c8",
+   "choose_method: Method recorded: local_processing + creative_typography. All free. Now build it with compose_layers, look at your render, then critique_design.",
+   "status ready stoppedBy null cost 0.575352",
+   "owner_message: La correzione ha migliorato l'annuncio, quindi viene mostrata la versione corretta.\nL'annuncio è pronto per la tua approvazione.\nIl revisore: (ניסוי יבש) משפט לבעלים מהמבקר.\nNon è stato inviato nulla. Puoi"
+  ],
+  "rows": [
+   {
+    "n": 0,
+    "who": "designer",
+    "kind": "plan",
+    "stage": "open",
+    "sys": 3313,
+    "msg": 1546,
+    "images": [
+     6123
+    ],
+    "hits": [
+     "roleInstr",
+     "roleRules",
+     "verifiedFacts",
+     "learn",
+     "vl",
+     "memory"
+    ]
+   },
+   {
+    "n": 1,
+    "who": "creative+copywriter",
+    "kind": "concepts",
+    "stage": "open/planning",
+    "sys": 4065,
+    "msg": 1704,
+    "images": [
+     6123
+    ],
+    "hits": [
+     "verifiedFacts",
+     "learn",
+     "vl",
+     "memory"
+    ]
+   },
+   {
+    "n": 2,
+    "who": "designer",
+    "kind": "produce",
+    "stage": "open/planning",
+    "sys": 6975,
+    "msg": 7540,
+    "images": [
+     6123
+    ],
+    "hits": [
+     "roleInstr",
+     "roleRules",
+     "readabilityRule",
+     "verifiedFacts",
+     "learn",
+     "vl",
+     "memory"
+    ]
+   },
+   {
+    "n": 3,
+    "who": "critic",
+    "kind": "critic_blind",
+    "stage": "fix/critique",
+    "sys": 895,
+    "msg": 299,
+    "images": [
+     53526,
+     5919
+    ],
+    "hits": []
+   },
+   {
+    "n": 4,
+    "who": "critic",
+    "kind": "critic_judge",
+    "stage": "fix/critique",
+    "sys": 3080,
+    "msg": 2591,
+    "images": [
+     53526,
+     17049
+    ],
+    "hits": []
+   },
+   {
+    "n": 5,
+    "who": "designer",
+    "kind": "fix",
+    "stage": "fix/fixes",
+    "sys": 6975,
+    "msg": 4300,
+    "images": [
+     9462
+    ],
+    "hits": [
+     "roleInstr",
+     "roleRules",
+     "critiqueFull",
+     "measured",
+     "readabilityRule",
+     "learn",
+     "vl",
+     "memory",
+     "hebrewChars"
+    ]
+   },
+   {
+    "n": 6,
+    "who": "critic",
+    "kind": "critic_blind",
+    "stage": "fix/critique",
+    "sys": 895,
+    "msg": 299,
+    "images": [
+     53556,
+     5928
+    ],
+    "hits": []
+   },
+   {
+    "n": 7,
+    "who": "critic",
+    "kind": "critic_judge",
+    "stage": "fix/critique",
+    "sys": 4554,
+    "msg": 3395,
+    "images": [
+     53556,
+     53526,
+     17049
+    ],
+    "hits": []
+   }
+  ]
+ },
+ "it-on/chat-ceo-delegated": {
+  "notes": [
+   "ceo turn: (dry run) ceo answers"
+  ],
+  "rows": [
+   {
+    "n": 0,
+    "who": "ceo",
+    "kind": "agent_turn",
+    "stage": "open",
+    "sys": 14829,
+    "msg": 360,
+    "images": [
+     16776
+    ],
+    "hits": [
+     "roleDesc",
+     "memory",
+     "hebrewChars"
+    ]
+   },
+   {
+    "n": 1,
+    "who": "cmo",
+    "kind": "agent_turn",
+    "stage": "open",
+    "sys": 7332,
+    "msg": 185,
+    "images": [],
+    "hits": [
+     "roleDesc",
+     "memory",
+     "hebrewChars"
+    ]
+   },
+   {
+    "n": 2,
+    "who": "designer",
+    "kind": "agent_turn",
+    "stage": "open",
+    "sys": 6970,
+    "msg": 168,
+    "images": [],
+    "hits": [
+     "roleDesc",
+     "roleInstr",
+     "roleRules",
+     "memory",
+     "readabilityRule",
+     "hebrewChars"
+    ]
+   },
+   {
+    "n": 3,
+    "who": "designer",
+    "kind": "agent_turn",
+    "stage": "open",
+    "sys": 6970,
+    "msg": 6901,
+    "images": [],
+    "hits": [
+     "roleDesc",
+     "roleInstr",
+     "roleRules",
+     "recallSchool",
+     "recallRefs",
+     "learn",
+     "memory",
+     "readabilityRule",
+     "hebrewChars"
+    ]
+   },
+   {
+    "n": 4,
+    "who": "designer",
+    "kind": "agent_turn",
+    "stage": "open",
+    "sys": 6970,
+    "msg": 7374,
+    "images": [],
+    "hits": [
+     "roleDesc",
+     "roleInstr",
+     "roleRules",
+     "recallSchool",
+     "recallRefs",
+     "learn",
+     "vl",
+     "memory",
+     "readabilityRule",
+     "hebrewChars"
+    ]
+   },
+   {
+    "n": 5,
+    "who": "designer",
+    "kind": "agent_turn",
+    "stage": "open/planning",
+    "sys": 6970,
+    "msg": 11447,
+    "images": [],
+    "hits": [
+     "roleDesc",
+     "roleInstr",
+     "roleRules",
+     "recallSchool",
+     "recallRefs",
+     "cards",
+     "units",
+     "verifiedFacts",
+     "learn",
+     "vl",
+     "memory",
+     "readabilityRule",
+     "hebrewChars"
+    ]
+   },
+   {
+    "n": 6,
+    "who": "designer",
+    "kind": "agent_turn",
+    "stage": "open/planning",
+    "sys": 6970,
+    "msg": 11992,
+    "images": [
+     9537
+    ],
+    "hits": [
+     "roleDesc",
+     "roleInstr",
+     "roleRules",
+     "recallSchool",
+     "recallRefs",
+     "cards",
+     "units",
+     "verifiedFacts",
+     "learn",
+     "vl",
+     "memory",
+     "readabilityRule",
+     "hebrewChars"
+    ]
+   },
+   {
+    "n": 7,
+    "who": "designer",
+    "kind": "agent_turn",
+    "stage": "open/planning",
+    "sys": 6970,
+    "msg": 13217,
+    "images": [
+     9537
+    ],
+    "hits": [
+     "roleDesc",
+     "roleInstr",
+     "roleRules",
+     "recallSchool",
+     "recallRefs",
+     "cards",
+     "units",
+     "verifiedFacts",
+     "learn",
+     "vl",
+     "memory",
+     "readabilityRule",
+     "hebrewChars"
+    ]
+   },
+   {
+    "n": 8,
+    "who": "creative",
+    "kind": "agent_turn",
+    "stage": "open/planning",
+    "sys": 5745,
+    "msg": 84,
+    "images": [],
+    "hits": [
+     "memory",
+     "hebrewChars"
+    ]
+   },
+   {
+    "n": 9,
+    "who": "designer",
+    "kind": "agent_turn",
+    "stage": "open/planning",
+    "sys": 6970,
+    "msg": 13561,
+    "images": [
+     9537
+    ],
+    "hits": [
+     "roleDesc",
+     "roleInstr",
+     "roleRules",
+     "recallSchool",
+     "recallRefs",
+     "cards",
+     "units",
+     "verifiedFacts",
+     "learn",
+     "vl",
+     "memory",
+     "readabilityRule",
+     "hebrewChars"
+    ]
+   },
+   {
+    "n": 10,
+    "who": "creative+copywriter",
+    "kind": "concepts",
+    "stage": "open/planning",
+    "sys": 4065,
+    "msg": 1775,
+    "images": [
+     6123
+    ],
+    "hits": [
+     "verifiedFacts",
+     "learn",
+     "vl",
+     "memory"
+    ]
+   },
+   {
+    "n": 11,
+    "who": "designer",
+    "kind": "agent_turn",
+    "stage": "open/planning",
+    "sys": 6970,
+    "msg": 16926,
+    "images": [
+     9537
+    ],
+    "hits": [
+     "roleDesc",
+     "roleInstr",
+     "roleRules",
+     "recallSchool",
+     "recallRefs",
+     "cards",
+     "units",
+     "overrule",
+     "ideaTest",
+     "verifiedFacts",
+     "learn",
+     "vl",
+     "memory",
+     "readabilityRule",
+     "hebrewChars"
+    ]
+   },
+   {
+    "n": 12,
+    "who": "designer",
+    "kind": "agent_turn",
+    "stage": "open/planning",
+    "sys": 6970,
+    "msg": 17371,
+    "images": [
+     9537
+    ],
+    "hits": [
+     "roleDesc",
+     "roleInstr",
+     "roleRules",
+     "recallSchool",
+     "recallRefs",
+     "cards",
+     "units",
+     "overrule",
+     "ideaTest",
+     "verifiedFacts",
+     "learn",
+     "vl",
+     "memory",
+     "readabilityRule",
+     "hebrewChars"
+    ]
+   },
+   {
+    "n": 13,
+    "who": "designer",
+    "kind": "agent_turn",
+    "stage": "make/creative",
+    "sys": 6970,
+    "msg": 7769,
+    "images": [],
+    "hits": [
+     "roleDesc",
+     "roleInstr",
+     "roleRules",
+     "cards",
+     "units",
+     "local",
+     "jobCard",
+     "recallDigest",
+     "verifiedFacts",
+     "memory",
+     "readabilityRule",
+     "hebrewChars"
+    ]
+   },
+   {
+    "n": 14,
+    "who": "critic",
+    "kind": "critic_blind",
+    "stage": "fix/critique",
+    "sys": 895,
+    "msg": 299,
+    "images": [
+     57555,
+     6675
+    ],
+    "hits": []
+   },
+   {
+    "n": 15,
+    "who": "critic",
+    "kind": "critic_judge",
+    "stage": "fix/critique",
+    "sys": 3080,
+    "msg": 2561,
+    "images": [
+     57555,
+     17049
+    ],
+    "hits": []
+   },
+   {
+    "n": 16,
+    "who": "designer",
+    "kind": "agent_turn",
+    "stage": "fix/fixes",
+    "sys": 6970,
+    "msg": 7398,
+    "images": [
+     16239
+    ],
+    "hits": [
+     "roleDesc",
+     "roleInstr",
+     "roleRules",
+     "units",
+     "jobCard",
+     "critiqueFull",
+     "overrule",
+     "recallDigest",
+     "renderSeen",
+     "verifiedFacts",
+     "memory",
+     "readabilityRule",
+     "hebrewChars"
+    ]
+   },
+   {
+    "n": 17,
+    "who": "critic",
+    "kind": "critic_blind",
+    "stage": "fix/critique",
+    "sys": 895,
+    "msg": 299,
+    "images": [
+     57675,
+     6537
+    ],
+    "hits": []
+   },
+   {
+    "n": 18,
+    "who": "critic",
+    "kind": "critic_judge",
+    "stage": "fix/critique",
+    "sys": 4554,
+    "msg": 3337,
+    "images": [
+     57675,
+     57555,
+     17049
+    ],
+    "hits": []
+   },
+   {
+    "n": 19,
+    "who": "designer",
+    "kind": "agent_turn",
+    "stage": "fix/fixes",
+    "sys": 6970,
+    "msg": 10507,
+    "images": [
+     16239,
+     16356
+    ],
+    "hits": [
+     "roleDesc",
+     "roleInstr",
+     "roleRules",
+     "units",
+     "jobCard",
+     "critiqueFull",
+     "measured",
+     "overrule",
+     "recallDigest",
+     "renderSeen",
+     "verifiedFacts",
+     "memory",
+     "readabilityRule",
+     "hebrewChars"
+    ]
+   },
+   {
+    "n": 20,
+    "who": "designer",
+    "kind": "agent_turn",
+    "stage": "open",
+    "sys": 6970,
+    "msg": 11190,
+    "images": [
+     16239,
+     16356
+    ],
+    "hits": [
+     "roleDesc",
+     "roleInstr",
+     "roleRules",
+     "units",
+     "jobCard",
+     "critiqueFull",
+     "measured",
+     "overrule",
+     "recallDigest",
+     "renderSeen",
+     "verifiedFacts",
+     "memory",
+     "readabilityRule",
+     "hebrewChars"
+    ]
+   },
+   {
+    "n": 21,
+    "who": "cmo",
+    "kind": "agent_turn",
+    "stage": "open",
+    "sys": 7332,
+    "msg": 603,
+    "images": [],
+    "hits": [
+     "roleDesc",
+     "memory",
+     "hebrewChars"
+    ]
+   },
+   {
+    "n": 22,
+    "who": "ceo",
+    "kind": "agent_turn",
+    "stage": "open",
+    "sys": 14829,
+    "msg": 810,
+    "images": [
+     16776
+    ],
+    "hits": [
+     "roleDesc",
+     "memory",
+     "hebrewChars"
+    ]
+   }
+  ]
+ },
+ "it-on/chat-owner-direct": {
+  "notes": [
+   "turn 1: (dry run) done",
+   "turn 2: (dry run) reply"
+  ],
+  "rows": [
+   {
+    "n": 0,
+    "who": "designer",
+    "kind": "agent_turn",
+    "stage": "open",
+    "sys": 6866,
+    "msg": 360,
+    "images": [
+     16776
+    ],
+    "hits": [
+     "roleDesc",
+     "roleInstr",
+     "roleRules",
+     "memory",
+     "readabilityRule",
+     "hebrewChars"
+    ]
+   },
+   {
+    "n": 1,
+    "who": "designer",
+    "kind": "agent_turn",
+    "stage": "open",
+    "sys": 6866,
+    "msg": 7093,
+    "images": [
+     16776
+    ],
+    "hits": [
+     "roleDesc",
+     "roleInstr",
+     "roleRules",
+     "recallSchool",
+     "recallRefs",
+     "learn",
+     "memory",
+     "readabilityRule",
+     "hebrewChars"
+    ]
+   },
+   {
+    "n": 2,
+    "who": "designer",
+    "kind": "agent_turn",
+    "stage": "open",
+    "sys": 6866,
+    "msg": 7566,
+    "images": [
+     16776
+    ],
+    "hits": [
+     "roleDesc",
+     "roleInstr",
+     "roleRules",
+     "recallSchool",
+     "recallRefs",
+     "learn",
+     "vl",
+     "memory",
+     "readabilityRule",
+     "hebrewChars"
+    ]
+   },
+   {
+    "n": 3,
+    "who": "designer",
+    "kind": "agent_turn",
+    "stage": "open/planning",
+    "sys": 6866,
+    "msg": 11639,
+    "images": [
+     16776
+    ],
+    "hits": [
+     "roleDesc",
+     "roleInstr",
+     "roleRules",
+     "recallSchool",
+     "recallRefs",
+     "cards",
+     "units",
+     "verifiedFacts",
+     "learn",
+     "vl",
+     "memory",
+     "readabilityRule",
+     "hebrewChars"
+    ]
+   },
+   {
+    "n": 4,
+    "who": "designer",
+    "kind": "agent_turn",
+    "stage": "open/planning",
+    "sys": 6866,
+    "msg": 12169,
+    "images": [
+     16776
+    ],
+    "hits": [
+     "roleDesc",
+     "roleInstr",
+     "roleRules",
+     "recallSchool",
+     "recallRefs",
+     "cards",
+     "units",
+     "verifiedFacts",
+     "learn",
+     "vl",
+     "memory",
+     "readabilityRule",
+     "hebrewChars"
+    ]
+   },
+   {
+    "n": 5,
+    "who": "designer",
+    "kind": "agent_turn",
+    "stage": "open/planning",
+    "sys": 6866,
+    "msg": 13394,
+    "images": [
+     16776
+    ],
+    "hits": [
+     "roleDesc",
+     "roleInstr",
+     "roleRules",
+     "recallSchool",
+     "recallRefs",
+     "cards",
+     "units",
+     "verifiedFacts",
+     "learn",
+     "vl",
+     "memory",
+     "readabilityRule",
+     "hebrewChars"
+    ]
+   },
+   {
+    "n": 6,
+    "who": "designer",
+    "kind": "agent_turn",
+    "stage": "open/planning",
+    "sys": 6866,
+    "msg": 15444,
+    "images": [
+     16776
+    ],
+    "hits": [
+     "roleDesc",
+     "roleInstr",
+     "roleRules",
+     "recallSchool",
+     "recallRefs",
+     "cards",
+     "units",
+     "verifiedFacts",
+     "learn",
+     "vl",
+     "memory",
+     "readabilityRule",
+     "hebrewChars"
+    ]
+   },
+   {
+    "n": 7,
+    "who": "creative+copywriter",
+    "kind": "concepts",
+    "stage": "open/planning",
+    "sys": 4065,
+    "msg": 1775,
+    "images": [
+     6123
+    ],
+    "hits": [
+     "verifiedFacts",
+     "learn",
+     "vl",
+     "memory"
+    ]
+   },
+   {
+    "n": 8,
+    "who": "designer",
+    "kind": "agent_turn",
+    "stage": "open/planning",
+    "sys": 6866,
+    "msg": 18807,
+    "images": [
+     16776
+    ],
+    "hits": [
+     "roleDesc",
+     "roleInstr",
+     "roleRules",
+     "recallSchool",
+     "recallRefs",
+     "cards",
+     "units",
+     "overrule",
+     "ideaTest",
+     "verifiedFacts",
+     "learn",
+     "vl",
+     "memory",
+     "readabilityRule",
+     "hebrewChars"
+    ]
+   },
+   {
+    "n": 9,
+    "who": "designer",
+    "kind": "agent_turn",
+    "stage": "open/planning",
+    "sys": 6866,
+    "msg": 19250,
+    "images": [
+     16776
+    ],
+    "hits": [
+     "roleDesc",
+     "roleInstr",
+     "roleRules",
+     "recallSchool",
+     "recallRefs",
+     "cards",
+     "units",
+     "overrule",
+     "ideaTest",
+     "verifiedFacts",
+     "learn",
+     "vl",
+     "memory",
+     "readabilityRule",
+     "hebrewChars"
+    ]
+   },
+   {
+    "n": 10,
+    "who": "designer",
+    "kind": "agent_turn",
+    "stage": "make/creative",
+    "sys": 6866,
+    "msg": 7936,
+    "images": [
+     16776
+    ],
+    "hits": [
+     "roleDesc",
+     "roleInstr",
+     "roleRules",
+     "cards",
+     "units",
+     "local",
+     "jobCard",
+     "recallDigest",
+     "verifiedFacts",
+     "memory",
+     "readabilityRule",
+     "hebrewChars"
+    ]
+   },
+   {
+    "n": 11,
+    "who": "critic",
+    "kind": "critic_blind",
+    "stage": "fix/critique",
+    "sys": 895,
+    "msg": 299,
+    "images": [
+     57555,
+     6675
+    ],
+    "hits": []
+   },
+   {
+    "n": 12,
+    "who": "critic",
+    "kind": "critic_judge",
+    "stage": "fix/critique",
+    "sys": 3080,
+    "msg": 2561,
+    "images": [
+     57555,
+     17049
+    ],
+    "hits": []
+   },
+   {
+    "n": 13,
+    "who": "designer",
+    "kind": "agent_turn",
+    "stage": "fix/fixes",
+    "sys": 6866,
+    "msg": 7565,
+    "images": [
+     16776,
+     16239
+    ],
+    "hits": [
+     "roleDesc",
+     "roleInstr",
+     "roleRules",
+     "units",
+     "jobCard",
+     "critiqueFull",
+     "overrule",
+     "recallDigest",
+     "renderSeen",
+     "verifiedFacts",
+     "memory",
+     "readabilityRule",
+     "hebrewChars"
+    ]
+   },
+   {
+    "n": 14,
+    "who": "critic",
+    "kind": "critic_blind",
+    "stage": "fix/critique",
+    "sys": 895,
+    "msg": 299,
+    "images": [
+     57675,
+     6537
+    ],
+    "hits": []
+   },
+   {
+    "n": 15,
+    "who": "critic",
+    "kind": "critic_judge",
+    "stage": "fix/critique",
+    "sys": 4554,
+    "msg": 3337,
+    "images": [
+     57675,
+     57555,
+     17049
+    ],
+    "hits": []
+   },
+   {
+    "n": 16,
+    "who": "designer",
+    "kind": "agent_turn",
+    "stage": "fix/fixes",
+    "sys": 6866,
+    "msg": 10674,
+    "images": [
+     16776,
+     16239,
+     16356
+    ],
+    "hits": [
+     "roleDesc",
+     "roleInstr",
+     "roleRules",
+     "units",
+     "jobCard",
+     "critiqueFull",
+     "measured",
+     "overrule",
+     "recallDigest",
+     "renderSeen",
+     "verifiedFacts",
+     "memory",
+     "readabilityRule",
+     "hebrewChars"
+    ]
+   },
+   {
+    "n": 17,
+    "who": "designer",
+    "kind": "agent_turn",
+    "stage": "open",
+    "sys": 6866,
+    "msg": 11357,
+    "images": [
+     16776,
+     16239,
+     16356
+    ],
+    "hits": [
+     "roleDesc",
+     "roleInstr",
+     "roleRules",
+     "units",
+     "jobCard",
+     "critiqueFull",
+     "measured",
+     "overrule",
+     "recallDigest",
+     "renderSeen",
+     "verifiedFacts",
+     "memory",
+     "readabilityRule",
+     "hebrewChars"
+    ]
+   },
+   {
+    "n": 18,
+    "who": "designer",
+    "kind": "agent_turn",
+    "stage": "open",
+    "sys": 6866,
+    "msg": 26546,
+    "images": [
+     16239,
+     16356
+    ],
+    "hits": [
+     "roleDesc",
+     "roleInstr",
+     "roleRules",
+     "recallSchool",
+     "recallRefs",
+     "cards",
+     "units",
+     "critiqueFull",
+     "measured",
+     "overrule",
+     "ideaTest",
+     "verifiedFacts",
+     "learn",
+     "vl",
+     "memory",
+     "readabilityRule",
+     "hebrewChars"
+    ]
+   }
+  ]
+ },
+ "it-on/pipeline-cap-060": {
+  "notes": [
+   "use_photo: Asset 815c706c8c20799f88a2c6a2: 1200x1500 (owner photo). Here it is: look at what is in it (subject, clutter, light, angle) before you plan.⟦see:asset:815c706c8",
+   "choose_method: Method recorded: local_processing + creative_typography. All free. Now build it with compose_layers, look at your render, then critique_design.",
+   "status not_ready stoppedBy null cost 0.424756",
+   "owner_message: L'annuncio non è ancora pronto: è una bozza.\nIl revisore: (ניסוי יבש) משפט לבעלים מהמבקר.\nNon è stato inviato nulla. Puoi approvare, rifiutare o chiedere una correzione."
+  ],
+  "rows": [
+   {
+    "n": 0,
+    "who": "designer",
+    "kind": "plan",
+    "stage": "open",
+    "sys": 3304,
+    "msg": 2761,
+    "images": [
+     6123
+    ],
+    "hits": [
+     "roleInstr",
+     "roleRules",
+     "cards",
+     "units",
+     "verifiedFacts",
+     "learn",
+     "vl",
+     "memory"
+    ]
+   },
+   {
+    "n": 1,
+    "who": "creative+copywriter",
+    "kind": "concepts",
+    "stage": "open/planning",
+    "sys": 4065,
+    "msg": 1704,
+    "images": [
+     6123
+    ],
+    "hits": [
+     "verifiedFacts",
+     "learn",
+     "vl",
+     "memory"
+    ]
+   },
+   {
+    "n": 2,
+    "who": "designer",
+    "kind": "produce",
+    "stage": "open/planning",
+    "sys": 6966,
+    "msg": 12200,
+    "images": [
+     6123
+    ],
+    "hits": [
+     "roleInstr",
+     "roleRules",
+     "cards",
+     "units",
+     "local",
+     "overrule",
+     "ideaTest",
+     "readabilityRule",
+     "verifiedFacts",
+     "learn",
+     "vl",
+     "memory"
+    ]
+   },
+   {
+    "n": 3,
+    "who": "critic",
+    "kind": "critic_blind",
+    "stage": "fix/critique",
+    "sys": 895,
+    "msg": 299,
+    "images": [
+     53526,
+     5919
+    ],
+    "hits": []
+   },
+   {
+    "n": 4,
+    "who": "critic",
+    "kind": "critic_judge",
+    "stage": "fix/critique",
+    "sys": 3080,
+    "msg": 2591,
+    "images": [
+     53526,
+     17049
+    ],
+    "hits": []
+   }
+  ]
+ },
+ "it-on/pipeline-economy": {
+  "notes": [
+   "use_photo: Asset 815c706c8c20799f88a2c6a2: 1200x1500 (owner photo). Here it is: look at what is in it (subject, clutter, light, angle) before you plan.⟦see:asset:815c706c8",
+   "choose_method: Method recorded: local_processing + creative_typography. All free. Now build it with compose_layers, look at your render, then critique_design.",
+   "self_look: {\"code\":{\"level\":\"craft\",\"why\":\"the critic sends it back for craft\",\"action\":\"fix\",\"reason\":\"fix the craft weakness, one variable\"},\"hers\":null,\"action\":\"fix\",\"",
+   "post_fix_review: {\"after\":\"f4123e67-9a86-4bfc-97b6-1aa52bc5917b\",\"before\":\"9b0499ee-ec39-4d53-a99b-2966cdf1cc17\",\"source\":\"c187b559-b887-4c5c-9187-1632b7ba5e15\",\"critiqued\":true",
+   "postfix_look: {\"images\":[\"f4123e67-9a86-4bfc-97b6-1aa52bc5917b\",\"9b0499ee-ec39-4d53-a99b-2966cdf1cc17\",\"c187b559-b887-4c5c-9187-1632b7ba5e15\"],\"hers\":{\"seen_first\":\"xxxxxxxxx",
+   "status ready stoppedBy null cost 0.545976",
+   "owner_message: La correzione ha migliorato l'annuncio, quindi viene mostrata la versione corretta.\nL'annuncio è pronto per la tua approvazione.\nIl revisore: (ניסוי יבש) משפט לבעלים מהמבקר.\nNon è stato inviato nulla. Puoi"
+  ],
+  "rows": [
+   {
+    "n": 0,
+    "who": "designer",
+    "kind": "plan",
+    "stage": "open",
+    "sys": 3304,
+    "msg": 2761,
+    "images": [
+     6123
+    ],
+    "hits": [
+     "roleInstr",
+     "roleRules",
+     "cards",
+     "units",
+     "verifiedFacts",
+     "learn",
+     "vl",
+     "memory"
+    ]
+   },
+   {
+    "n": 1,
+    "who": "creative+copywriter",
+    "kind": "concepts",
+    "stage": "open/planning",
+    "sys": 4065,
+    "msg": 1465,
+    "images": [],
+    "hits": [
+     "verifiedFacts",
+     "learn",
+     "vl",
+     "memory"
+    ]
+   },
+   {
+    "n": 2,
+    "who": "designer",
+    "kind": "produce",
+    "stage": "open/planning",
+    "sys": 6966,
+    "msg": 12200,
+    "images": [
+     6123
+    ],
+    "hits": [
+     "roleInstr",
+     "roleRules",
+     "cards",
+     "units",
+     "local",
+     "overrule",
+     "ideaTest",
+     "readabilityRule",
+     "verifiedFacts",
+     "learn",
+     "vl",
+     "memory"
+    ]
+   },
+   {
+    "n": 3,
+    "who": "critic",
+    "kind": "critic_blind",
+    "stage": "fix/critique",
+    "sys": 895,
+    "msg": 299,
+    "images": [
+     53526,
+     5919
+    ],
+    "hits": []
+   },
+   {
+    "n": 4,
+    "who": "critic",
+    "kind": "critic_judge",
+    "stage": "fix/critique",
+    "sys": 3080,
+    "msg": 2591,
+    "images": [
+     53526,
+     17049
+    ],
+    "hits": []
+   },
+   {
+    "n": 5,
+    "who": "designer",
+    "kind": "fix",
+    "stage": "fix/fixes",
+    "sys": 6966,
+    "msg": 7931,
+    "images": [
+     9462
+    ],
+    "hits": [
+     "roleInstr",
+     "roleRules",
+     "units",
+     "critiqueFull",
+     "measured",
+     "selfLook",
+     "overrule",
+     "decisions",
+     "readabilityRule",
+     "learn",
+     "vl",
+     "memory",
+     "hebrewChars"
+    ]
+   },
+   {
+    "n": 6,
+    "who": "critic",
+    "kind": "critic_blind",
+    "stage": "fix/critique",
+    "sys": 895,
+    "msg": 299,
+    "images": [
+     53556,
+     5928
+    ],
+    "hits": []
+   },
+   {
+    "n": 7,
+    "who": "critic",
+    "kind": "critic_judge",
+    "stage": "fix/critique",
+    "sys": 4554,
+    "msg": 3395,
+    "images": [
+     53556,
+     53526,
+     17049
+    ],
+    "hits": []
+   },
+   {
+    "n": 8,
+    "who": "designer",
+    "kind": "postfix_look",
+    "stage": "fix/fixes",
+    "sys": 3304,
+    "msg": 4852,
+    "images": [
+     9405,
+     9462,
+     6123
+    ],
+    "hits": [
+     "roleInstr",
+     "roleRules",
+     "cards",
+     "units",
+     "critiqueFull",
+     "postfixReview",
+     "learn",
+     "vl",
+     "memory"
+    ]
+   }
+  ]
+ },
+ "it-on/pipeline-off": {
+  "notes": [
+   "use_photo: Asset 815c706c8c20799f88a2c6a2: 1200x1500 (owner photo). Here it is: look at what is in it (subject, clutter, light, angle) before you plan.⟦see:asset:815c706c8",
+   "choose_method: Method recorded: local_processing + creative_typography. All free. Now build it with compose_layers, look at your render, then critique_design.",
+   "self_look: {\"code\":{\"level\":\"craft\",\"why\":\"the critic sends it back for craft\",\"action\":\"fix\",\"reason\":\"fix the craft weakness, one variable\"},\"hers\":null,\"action\":\"fix\",\"",
+   "post_fix_review: {\"after\":\"5d6f5709-a7eb-478b-aaf8-ee55a4c9d782\",\"before\":\"1e8436d7-ee8a-4783-8416-c003157d536c\",\"source\":\"5e2bef27-045c-4d03-99fc-e080fa419a4d\",\"critiqued\":true",
+   "postfix_look: {\"images\":[\"5d6f5709-a7eb-478b-aaf8-ee55a4c9d782\",\"1e8436d7-ee8a-4783-8416-c003157d536c\",\"5e2bef27-045c-4d03-99fc-e080fa419a4d\"],\"hers\":{\"seen_first\":\"xxxxxxxxx",
+   "status ready stoppedBy null cost 0.583352",
+   "owner_message: La correzione ha migliorato l'annuncio, quindi viene mostrata la versione corretta.\nL'annuncio è pronto per la tua approvazione.\nIl revisore: (ניסוי יבש) משפט לבעלים מהמבקר.\nNon è stato inviato nulla. Puoi"
+  ],
+  "rows": [
+   {
+    "n": 0,
+    "who": "designer",
+    "kind": "plan",
+    "stage": "open",
+    "sys": 3304,
+    "msg": 2761,
+    "images": [
+     6123
+    ],
+    "hits": [
+     "roleInstr",
+     "roleRules",
+     "cards",
+     "units",
+     "verifiedFacts",
+     "learn",
+     "vl",
+     "memory"
+    ]
+   },
+   {
+    "n": 1,
+    "who": "creative+copywriter",
+    "kind": "concepts",
+    "stage": "open/planning",
+    "sys": 4065,
+    "msg": 1704,
+    "images": [
+     6123
+    ],
+    "hits": [
+     "verifiedFacts",
+     "learn",
+     "vl",
+     "memory"
+    ]
+   },
+   {
+    "n": 2,
+    "who": "designer",
+    "kind": "produce",
+    "stage": "open/planning",
+    "sys": 6966,
+    "msg": 12200,
+    "images": [
+     6123
+    ],
+    "hits": [
+     "roleInstr",
+     "roleRules",
+     "cards",
+     "units",
+     "local",
+     "overrule",
+     "ideaTest",
+     "readabilityRule",
+     "verifiedFacts",
+     "learn",
+     "vl",
+     "memory"
+    ]
+   },
+   {
+    "n": 3,
+    "who": "critic",
+    "kind": "critic_blind",
+    "stage": "fix/critique",
+    "sys": 895,
+    "msg": 299,
+    "images": [
+     53526,
+     5919
+    ],
+    "hits": []
+   },
+   {
+    "n": 4,
+    "who": "critic",
+    "kind": "critic_judge",
+    "stage": "fix/critique",
+    "sys": 3080,
+    "msg": 2591,
+    "images": [
+     53526,
+     17049
+    ],
+    "hits": []
+   },
+   {
+    "n": 5,
+    "who": "designer",
+    "kind": "fix",
+    "stage": "fix/fixes",
+    "sys": 6966,
+    "msg": 7931,
+    "images": [
+     9462
+    ],
+    "hits": [
+     "roleInstr",
+     "roleRules",
+     "units",
+     "critiqueFull",
+     "measured",
+     "selfLook",
+     "overrule",
+     "decisions",
+     "readabilityRule",
+     "learn",
+     "vl",
+     "memory",
+     "hebrewChars"
+    ]
+   },
+   {
+    "n": 6,
+    "who": "critic",
+    "kind": "critic_blind",
+    "stage": "fix/critique",
+    "sys": 895,
+    "msg": 299,
+    "images": [
+     53556,
+     5928
+    ],
+    "hits": []
+   },
+   {
+    "n": 7,
+    "who": "critic",
+    "kind": "critic_judge",
+    "stage": "fix/critique",
+    "sys": 4554,
+    "msg": 3395,
+    "images": [
+     53556,
+     53526,
+     17049
+    ],
+    "hits": []
+   },
+   {
+    "n": 8,
+    "who": "designer",
+    "kind": "postfix_look",
+    "stage": "fix/fixes",
+    "sys": 3304,
+    "msg": 4852,
+    "images": [
+     9405,
+     9462,
+     6123
+    ],
+    "hits": [
+     "roleInstr",
+     "roleRules",
+     "cards",
+     "units",
+     "critiqueFull",
+     "postfixReview",
+     "learn",
+     "vl",
+     "memory"
+    ]
+   }
+  ]
+ }
+}

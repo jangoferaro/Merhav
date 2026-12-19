@@ -1,0 +1,238 @@
+[
+ {
+  "business": "bakery",
+  "locale": "he",
+  "cards_that_fire": [
+   "design.compose.price_fact",
+   "design.compose.owner_photo"
+  ],
+  "label": "WIRING/ENGINE DEMONSTRATION: scripted layer documents written by hand, not the designer's work",
+  "source": {
+   "measures": {
+    "canvas": {
+     "w": 1080,
+     "h": 1080
+    },
+    "feedText": {
+     "smallest": {
+      "id": "brand",
+      "px": 18,
+      "feedPx": 6.5
+     },
+     "smallestInfo": {
+      "id": "offer",
+      "px": 20,
+      "feedPx": 7.2
+     },
+     "techMin": 22,
+     "schoolMin": 28
+    },
+    "focal": {
+     "id": "headline",
+     "ringDelta": 0.11,
+     "peakInFocal": true
+    },
+    "blur": {
+     "order": [
+      {
+       "id": "headline",
+       "weight": 0.05
+      },
+      {
+       "id": "offer",
+       "weight": 0.003
+      },
+      {
+       "id": "brand",
+       "weight": 0.001
+      }
+     ],
+     "intended": [
+      "offer",
+      "brand"
+     ],
+     "keepsOrder": true
+    },
+    "textCover": 0.26
+   },
+   "text": "Measured by code on your render (free, no model; numbers, not taste):\n- smallest text \"brand\": 18px on the canvas, about 6.5px in a 390px phone feed (the format's check 22px: UNDER it; the school's minimum 28px: under it)\n- smallest price or number \"offer\": 20px on the canvas, about 7.2px in a 390px phone feed (the format's check 22px: UNDER it; the school's minimum 28px: under it)\n- focal element \"headline\": luminance difference with its surroundings 0.11; the highest-contrast spot of the picture is inside it\n- blur test (about 14px on 1080): heaviest masses headline 0.05, offer 0.003, brand 0.001; your declared order offer > brand survives\n- text covers 26% of the canvas"
+  },
+  "guided": {
+   "measures": {
+    "canvas": {
+     "w": 1080,
+     "h": 1080
+    },
+    "feedText": {
+     "smallest": {
+      "id": "brand",
+      "px": 32,
+      "feedPx": 11.6
+     },
+     "smallestInfo": {
+      "id": "offer",
+      "px": 54,
+      "feedPx": 19.5
+     },
+     "techMin": 22,
+     "schoolMin": 28
+    },
+    "focal": {
+     "id": "photo",
+     "ringDelta": 0.35,
+     "peakInFocal": false
+    },
+    "blur": {
+     "order": [
+      {
+       "id": "photo",
+       "weight": 0.281
+      },
+      {
+       "id": "band",
+       "weight": 0.132
+      },
+      {
+       "id": "cta",
+       "weight": 0.007
+      },
+      {
+       "id": "brand",
+       "weight": 0.005
+      },
+      {
+       "id": "offer",
+       "weight": 0.004
+      }
+     ],
+     "intended": [
+      "photo",
+      "offer",
+      "brand"
+     ],
+     "keepsOrder": false
+    },
+    "textCover": 0.19
+   },
+   "text": "Measured by code on your render (free, no model; numbers, not taste):\n- smallest text \"brand\": 32px on the canvas, about 11.6px in a 390px phone feed (the format's check 22px: passes; the school's minimum 28px: passes)\n- smallest price or number \"offer\": 54px on the canvas, about 19.5px in a 390px phone feed (the format's check 22px: passes; the school's minimum 28px: passes)\n- focal element \"photo\": luminance difference with its surroundings 0.35; the highest-contrast spot of the picture is OUTSIDE it\n- blur test (about 14px on 1080): heaviest masses photo 0.281, band 0.132, cta 0.007; your declared order photo > offer > brand does NOT survive\n- text covers 19% of the canvas"
+  }
+ },
+ {
+  "business": "pizza",
+  "locale": "it",
+  "cards_that_fire": [
+   "design.compose.price_fact",
+   "design.compose.owner_photo"
+  ],
+  "label": "WIRING/ENGINE DEMONSTRATION: scripted layer documents written by hand, not the designer's work",
+  "source": {
+   "measures": {
+    "canvas": {
+     "w": 1080,
+     "h": 1080
+    },
+    "feedText": {
+     "smallest": {
+      "id": "brand",
+      "px": 18,
+      "feedPx": 6.5
+     },
+     "smallestInfo": {
+      "id": "offer",
+      "px": 20,
+      "feedPx": 7.2
+     },
+     "techMin": 22,
+     "schoolMin": 28
+    },
+    "focal": {
+     "id": "headline",
+     "ringDelta": 0.14,
+     "peakInFocal": true
+    },
+    "blur": {
+     "order": [
+      {
+       "id": "headline",
+       "weight": 0.06
+      },
+      {
+       "id": "offer",
+       "weight": 0.005
+      },
+      {
+       "id": "brand",
+       "weight": 0.002
+      }
+     ],
+     "intended": [
+      "offer",
+      "brand"
+     ],
+     "keepsOrder": true
+    },
+    "textCover": 0.26
+   },
+   "text": "Measured by code on your render (free, no model; numbers, not taste):\n- smallest text \"brand\": 18px on the canvas, about 6.5px in a 390px phone feed (the format's check 22px: UNDER it; the school's minimum 28px: under it)\n- smallest price or number \"offer\": 20px on the canvas, about 7.2px in a 390px phone feed (the format's check 22px: UNDER it; the school's minimum 28px: under it)\n- focal element \"headline\": luminance difference with its surroundings 0.14; the highest-contrast spot of the picture is inside it\n- blur test (about 14px on 1080): heaviest masses headline 0.06, offer 0.005, brand 0.002; your declared order offer > brand survives\n- text covers 26% of the canvas"
+  },
+  "guided": {
+   "measures": {
+    "canvas": {
+     "w": 1080,
+     "h": 1080
+    },
+    "feedText": {
+     "smallest": {
+      "id": "brand",
+      "px": 32,
+      "feedPx": 11.6
+     },
+     "smallestInfo": {
+      "id": "offer",
+      "px": 54,
+      "feedPx": 19.5
+     },
+     "techMin": 22,
+     "schoolMin": 28
+    },
+    "focal": {
+     "id": "photo",
+     "ringDelta": 0.28,
+     "peakInFocal": false
+    },
+    "blur": {
+     "order": [
+      {
+       "id": "photo",
+       "weight": 0.233
+      },
+      {
+       "id": "band",
+       "weight": 0.049
+      },
+      {
+       "id": "offer",
+       "weight": 0.022
+      },
+      {
+       "id": "brand",
+       "weight": 0.008
+      },
+      {
+       "id": "cta",
+       "weight": 0.007
+      }
+     ],
+     "intended": [
+      "photo",
+      "offer",
+      "brand"
+     ],
+     "keepsOrder": true
+    },
+    "textCover": 0.19
+   },
+   "text": "Measured by code on your render (free, no model; numbers, not taste):\n- smallest text \"brand\": 32px on the canvas, about 11.6px in a 390px phone feed (the format's check 22px: passes; the school's minimum 28px: passes)\n- smallest price or number \"offer\": 54px on the canvas, about 19.5px in a 390px phone feed (the format's check 22px: passes; the school's minimum 28px: passes)\n- focal element \"photo\": luminance difference with its surroundings 0.28; the highest-contrast spot of the picture is OUTSIDE it\n- blur test (about 14px on 1080): heaviest masses photo 0.233, band 0.049, offer 0.022; your declared order photo > offer > brand survives\n- text covers 19% of the canvas"
+  }
+ }
+]

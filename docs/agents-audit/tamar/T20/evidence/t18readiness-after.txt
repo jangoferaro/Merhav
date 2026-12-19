@@ -1,0 +1,15 @@
+ ✓ server/modules/design/tests/t18readiness.test.ts (25 tests) 9025ms
+   ✓ he, off, reduced path: the defect is fixed first (verdict fix_first) and closed by code as a draft; a ready ad closes ready 817ms
+   ✓ fail-first, he, apply: ready_for_owner + publishable no on one version is not delivered as ready 415ms
+   ✓ he, apply: a critic that says "ready" and "not publishable" in one answer leaves the version a draft (G151/G152) 340ms
+   ✓ he, apply: a ready ad is ready for the owner to approve; only the owner's approval makes it approved for publishing 330ms
+   ✓ he, apply: approve_piece (the owner's approval without a reason) also reaches approved for publishing 368ms
+   ✓ he, apply, reduced path: the defect is fixed first (verdict fix_first) and closed by code as a draft; a ready ad closes ready 1195ms
+   ✓ it, off, reduced path: the defect is fixed first (verdict fix_first) and closed by code as a draft; a ready ad closes ready 655ms
+   ✓ fail-first, it, apply: ready_for_owner + publishable no on one version is not delivered as ready 307ms
+   ✓ it, apply: a critic that says "ready" and "not publishable" in one answer leaves the version a draft (G151/G152) 324ms
+   ✓ it, apply: a fine draft (sent back by the critic) is shown to look at, never as ready; asking for a fix or rejecting never brings approval 345ms
+   ✓ it, apply: a ready ad is ready for the owner to approve; only the owner's approval makes it approved for publishing 383ms
+   ✓ it, apply: approve_piece (the owner's approval without a reason) also reaches approved for publishing 316ms
+   ✓ it, apply, reduced path: the defect is fixed first (verdict fix_first) and closed by code as a draft; a ready ad closes ready 1026ms
+      Tests  25 passed (25)

@@ -1,0 +1,5 @@
+would apply M001.question
+  - Quale azione deve succedere già oggi?
+  + Quale azione deve avvenire oggi stesso?
+REMOVAL ASKED D049 (not applied; decide for both workbooks): Esempio poco utile.
+1 applicable, 0 refused (dry run; --write to change the files)

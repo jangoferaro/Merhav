@@ -11,6 +11,7 @@ const { db } = await import("../db");
 const { freshDb } = await import("../silent7b/errands.setup");
 const P = await import("../modules/payments");
 const { growWebhook } = await import("../modules/grow");
+const { connectMock } = await import("./testConnect");
 
 const OURS = ["subscriptions", "billing_checkouts", "addon_subscriptions", "stripe_events", "trial_ledger"];
 const BIZ = ["biz_pay_requests", "biz_pay_entries", "biz_pay_events", "biz_pay_log", "biz_pay_reminders"];
@@ -25,6 +26,8 @@ const snap = (tables: string[]) => Object.fromEntries(tables.map((t) => [t, db()
 beforeEach(() => {
   freshDb();
   P.setBizPayProvider(new P.MockPayProvider());
+  // 7D.17-N10: each business connects its OWN provider account (a registered adapter connects nobody).
+  connectMock(["he1", "it1"]);
   P.pdb();
   db().prepare("INSERT INTO subscriptions (workspace_id, plan, token, card_month, card_year, last4, amount, status, period_end, created_at, provider, ext_id) VALUES ('he1','business','tok',1,2030,'4242',299,'active',?,0,'grow','12345')").run(Date.now() + 25 * 864e5);
   db().prepare("INSERT INTO billing_checkouts (lp_id, workspace_id, plan, amount, status, created_at) VALUES ('lp1','he1','business',299,'done',0)").run();
