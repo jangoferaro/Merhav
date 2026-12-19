@@ -43,7 +43,7 @@ export type PairView = {
   /** what the viewer sees per side: the output only (a failure case: the answer). `first`/`prior`: earlier outputs, shown with the revision question */
   sides: { label: "א" | "ב"; images: string[]; reply: string; nothing: boolean; first: string[]; prior: string[] }[];
   /** the facts and requirements (stage 3, after the pair's blind lock) */
-  pro: { photo: string | null; facts: [string, string][]; brief: string; followup: string | null; requirements: string[] };
+  pro: { photo: string | null; facts: [string, string][]; brief: string; followup: string | null; requirements: string[]; background?: string[] };
 };
 
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -97,7 +97,7 @@ export async function collectPairs(outDir: string, casesDir: string): Promise<Pa
       turn: lastTurn,
       // The designer's words are shown only where they are the output (a failure case); elsewhere they wait for the reveal.
       sides: [a, b].map((s) => ({ label: s.label, images: s.images, reply: failure ? s.reply : "", nothing: s.nothing, first: s.first, prior: s.prior })),
-      pro: { photo, facts: factsOf(c), brief: c.brief, followup: lastTurn === 2 ? c.followup : null, requirements: c.meta.requirements },
+      pro: { photo, facts: factsOf(c), brief: c.brief, followup: lastTurn === 2 ? c.followup : null, requirements: c.meta.mustAppear ?? c.meta.requirements, background: c.meta.background ?? [] },
     });
   }
   return views;
@@ -191,7 +191,7 @@ ${v.pro.photo ? `<p class="lbl">${SRC}</p><img class="src" src="${v.pro.photo}" 
 <p class="lbl">מה בעל העסק כתב</p><blockquote ${L}>${esc(v.pro.brief)}</blockquote>
 ${v.pro.followup ? `<p class="lbl">ההודעה הבאה באותה שיחה</p><blockquote ${L}>${esc(v.pro.followup)}</blockquote>` : ""}
 <p class="lbl">העובדות המאומתות של העסק</p><ul>${v.pro.facts.map(([k, f]) => `<li><span class="fk">${esc(k)}</span><div ${L}>${esc(f)}</div></li>`).join("")}</ul>
-<p class="lbl">הדרישות המחייבות</p><ul>${v.pro.requirements.map((f) => `<li dir="auto">${esc(f)}</li>`).join("")}</ul>
+<p class="lbl">הדרישות המחייבות (חייבות להופיע)</p><ul>${v.pro.requirements.map((f) => `<li dir="auto">${esc(f)}</li>`).join("")}</ul>${v.pro.background?.length ? `<p class="lbl">רקע (לשיקול דעת המעצבת, לא חובה)</p><ul>${v.pro.background.map((f) => `<li dir="auto">${esc(f)}</li>`).join("")}</ul>` : ""}
 ${v.sides.map((s) => `<fieldset class="work"><legend>עבודה ${s.label}, מול העובדות</legend>${ta(`${v.pair}.${s.label}.wrong`, "מה לא נכון עובדתית או נשבר בסלולרי? (מוצר, מחיר, שפה, הרשאות, ערוץ, מול המקור ופרטי החובה)")}${failure ? "" : `<p class="dq">אחרי העובדות: האם הייתי מפרסם אותה כפי שהיא? (התשובה העיוורת נשמרת כפי שהייתה)</p>${radios(`${v.pair}.${s.label}.publish_after`, PUB)}`}
 ${marked ? `<div class="marks">${SCORE_DIMS.filter((d) => d.stage === "after").map((d) => mark(v.pair, s.label, d, v.market)).join("")}
 <div class="dim"><p class="dq"><b>עמוד הבית</b>: האם הייתי מציג את העבודה הזאת בעמוד הבית של הסטודיו שלנו?</p>${radios(`${v.pair}.${s.label}.after.homepage`, YESNO)}</div></div>` : ""}
@@ -301,7 +301,7 @@ export function pageLeaks(views: PairView[], h: Parameters<typeof blindPage>[1])
   const empty = (xs: string[]) => xs.map(() => "x");
   return structureLeaks(
     blindPage(
-      views.map((v) => ({ ...v, sides: v.sides.map((s) => ({ ...s, images: empty(s.images), first: empty(s.first), prior: empty(s.prior), reply: "" })), pro: { photo: v.pro.photo ? "x" : null, facts: [], brief: "", followup: v.pro.followup === null ? null : "", requirements: [] } })),
+      views.map((v) => ({ ...v, sides: v.sides.map((s) => ({ ...s, images: empty(s.images), first: empty(s.first), prior: empty(s.prior), reply: "" })), pro: { photo: v.pro.photo ? "x" : null, facts: [], brief: "", followup: v.pro.followup === null ? null : "", requirements: [], background: [] } })),
       h
     )
   );

@@ -75,6 +75,15 @@ export type CaseMeta = {
   identity?: string[];
   /** What the professional reviewer is told the binding requirements are (shown only after the blind stage). */
   requirements: string[];
+  /**
+   * Final acceptance (V2 run 3 lesson: a C3 requirement, 13:00, was never given to the designer): the facts that
+   * MUST appear in the delivered work. Each is checked before the run to be written, word for word, in what the
+   * designer is given (the brief, the follow-up or the business's details): a case that asks for a fact it never
+   * gave is refused (guards.ts requirementProblems).
+   */
+  mustAppear?: string[];
+  /** Background the reviewer may read: context left to the designer's judgement, never scored as missing. */
+  background?: string[];
 };
 export type Business = { market: "he" | "it"; name: string; about?: string; delivery?: { platform?: string; format?: string } } & Record<string, unknown>;
 export type CaseInput = { dir: string; meta: CaseMeta; business: Business; brief: string; followup: string | null; photo: string | null };

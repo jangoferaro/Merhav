@@ -299,3 +299,20 @@ export function planProblems(plan: Plan, o: { market: string; option: string; co
   if (usedAll + o.approvedUsd > marketCeiling + 1e-9) bad.push(`the lab ledger shows $${usedAll.toFixed(2)} already used of the ${o.market} market budget $${marketCeiling}; $${o.approvedUsd} more would pass it`);
   return bad;
 }
+
+/**
+ * Final acceptance: every must-appear fact of a case is in what the designer is given (brief, follow-up or the
+ * business's details), word for word up to spaces and letter case. A missing one refuses the run: the designer
+ * cannot be scored on a fact the case never gave her.
+ */
+export function requirementProblems(cases: CaseInput[]): string[] {
+  const norm = (t: string) => t.normalize("NFC").replace(/\s+/g, " ").trim().toLocaleLowerCase();
+  const out: string[] = [];
+  for (const c of cases) {
+    const given = norm([c.brief, c.followup ?? "", JSON.stringify(c.business)].join("\n"));
+    for (const f of c.meta.mustAppear ?? []) if (!given.includes(norm(f))) out.push(`${c.meta.id}: must-appear fact "${f}" is not in the brief, the follow-up or the business's details`);
+    const both = (c.meta.mustAppear ?? []).filter((f) => (c.meta.background ?? []).includes(f));
+    for (const f of both) out.push(`${c.meta.id}: "${f}" is both a must-appear fact and background`);
+  }
+  return out;
+}

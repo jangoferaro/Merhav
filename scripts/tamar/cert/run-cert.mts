@@ -42,7 +42,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { listCases, opaqueId, sealBox, sha256, shuffle, verifyAgainstManifest, SEAL_PUB_DEFAULT, type Manifest } from "./lib";
 import { armProblems, guidanceMode, GUIDANCE, type ArmsFile } from "./switches";
-import { exposureCheck, materialProblems, photoProblems, planProblems, readLedger, repoImageHashes, screenProblems, type Exposure, type LedgerEntry, type Materials, type Plan } from "./guards";
+import { exposureCheck, materialProblems, requirementProblems, photoProblems, planProblems, readLedger, repoImageHashes, screenProblems, type Exposure, type LedgerEntry, type Materials, type Plan } from "./guards";
 import { tiersOf, V2_DEFAULTS } from "./v2";
 import { gitAvailable, verifyPreflight, type Preflight } from "./preflight";
 
@@ -125,6 +125,8 @@ if (!dry) {
   const m = JSON.parse(fs.readFileSync(manifestFile, "utf8")) as Manifest;
   manifestCheck = verifyAgainstManifest({ ...m, cases: m.cases.filter((x) => cases.some((c) => c.meta.id === x.id)) }, casesDir);
   if (manifestCheck.length) refuse(`the cases are not the sealed ones: ${manifestCheck.join("; ")}`);
+  const reqs = requirementProblems(cases);
+  if (reqs.length) refuse(reqs.join("; "));
   if (v2 && plan.waiver?.scope === "v2") {
     // V2, the owner's waiver: the industry may be known (reported, accepted); the specific case may not (refused).
     if (pre) {

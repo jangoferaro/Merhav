@@ -254,7 +254,9 @@ if (stills && !fs.existsSync(mark)) {
     const log = fs.openSync(path.join(res, "lab.log"), "a");
     const child = spawn("./node_modules/.bin/tsx", ["scripts/tamar/cert/lab-v2.mts", certKeyFile, priv, res], { stdio: ["ignore", log, log], env: process.env });
     // A full disk must not take the server down with it.
-    child.on("exit", (c) => { try { fs.appendFileSync(path.join(res, "lab.log"), `\nexit ${c} (${order})\n`); } catch { console.log(`CERTV2|exit ${c} (${order}), log not writable`); } });
+    // V2 run 3: the exit line went into lab.log after the run's evidence manifest had hashed it (one mismatch). It
+    // now has its own file, written after the manifest, so lab.log stays as hashed.
+    child.on("exit", (c) => { try { fs.writeFileSync(path.join(res, "lab.exit"), `exit ${c} (${order})\n`); } catch { console.log(`CERTV2|exit ${c} (${order}), exit file not writable`); } });
   }
 } else if (/^ab15he-\d+$/.test(order) && !fs.existsSync(mark)) {
   // 7D.15 blind A/B pilot, Hebrew, 7 cases (approved once by the owner: hard cap $5.00 for every model call, the
