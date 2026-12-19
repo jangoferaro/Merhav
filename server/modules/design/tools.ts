@@ -379,7 +379,8 @@ export function designTools(ws: string, maker: string): ToolImpl[] {
         required: ["format", "subject", "request", "html", "rationale"],
       },
       run: async (i: { format: DesignFormat; subject: string; request: string; html: string; rationale: string; directions_id?: string }) => {
-        const { deliveryRefusal, productionRefusal } = await import("./adJob");
+        const { deliveryRefusal, productionRefusal, followUpJob } = await import("./adJob");
+        followUpJob(ws, i.format, String((i as { request?: string }).request ?? (i as { rationale?: string }).rationale ?? "a follow-up of a delivered piece"));
         const early = productionRefusal(ws);
         if (early) return early;
         const wrong = deliveryRefusal(ws, i.format);

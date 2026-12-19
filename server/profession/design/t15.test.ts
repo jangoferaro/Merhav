@@ -158,8 +158,17 @@ describe.each(Object.keys(BIZ) as ("he" | "it")[])("market %s", (loc) => {
     expect(opened).toContain('loaded as subject "workshop ad"');
     expect(opened, opened).toContain("FIX-15");
     expect(opened).toContain("OWNER-REASON-15");
+    // V2 run 3: a revision of an opened earlier piece opens an adaptation job (so finish_ad_job can deliver it); its
+    // critique is then asked for: here the money for it is refused (no model in this test), and the render is kept.
+    const { generateStructured } = await import("../../llm");
+    const { UserError } = await import("../../errors");
+    vi.mocked(generateStructured).mockImplementationOnce(async () => { throw new UserError("err.budgetLimit", undefined, 402); });
     const revised = await run(later, "revise_layers", { subject: "workshop ad", rationale: "the owner's fix: the word larger", changes: [{ set: { id: "w", size: 170 } }] });
     expect(revised, revised).toMatch(/Rendered portrait/);
+    const job = J.openJob(b.ws)!;
+    expect(job.kind).toBe("adapt");
+    expect(job.request).toMatch(/^Follow-up of job /);
+    J.finishJob(b.ws, job.id);
 
     // Another business cannot open it, and this business cannot open the other's.
     const otherTools = buildTools(b.other, ["knowledge", "studio", "design"], "designer") as never;

@@ -468,14 +468,37 @@ export function contextForJob(ws: string) {
  */
 export function productionRefusal(ws: string): string | null {
   const j = openJob(ws);
-  if (!j || j.method) return null;
+  if (!j) return null;
+  // V2 run 3: an adaptation keeps the campaign's idea and method (a price, a text, another size): it renders at once.
+  if (j.method || j.kind === "adapt") return null;
   const chosen = j.directionsId ? getDirections(ws, j.directionsId)?.chosen != null : false;
   return `Not rendered (no round used): this ad job has ${chosen ? "a chosen concept but no method yet: choose_method first" : "no chosen concept yet: the concept step first (ask_concept_team for a new ad, then choose_direction or reject_concepts), then choose_method"}.`;
+}
+
+/**
+ * V2 run 3: a follow-up rendered with no open job was never delivered (finish_ad_job said "No open job" and the
+ * owner was told it was done). When no job is open, a piece of an earlier job was opened (open_piece) and this
+ * business already had a job, a render opens an adaptation job on the spot: the previous job's brief and photo, the format being rendered, the owner's request.
+ * finish_ad_job then delivers it like any job. Returns the job opened, or null when nothing was needed.
+ */
+const openedPieces = new Map<string, string>();
+/** open_piece: a piece of an earlier task was opened (the follow-up that followUpJob gives a job). */
+export function markOpenedPiece(ws: string, pieceId: string) {
+  openedPieces.set(ws, pieceId);
+}
+export function followUpJob(ws: string, format: DesignFormat, request: string): AdJob | null {
+  if (openJob(ws) || !openedPieces.has(ws)) return null;
+  openedPieces.delete(ws);
+  const prev = db().prepare("SELECT id FROM ad_jobs WHERE workspace_id = ? AND status != 'open' ORDER BY created_at DESC, rowid DESC LIMIT 1").get(ws) as { id: string } | undefined;
+  const p = prev ? getJob(ws, prev.id) : null;
+  if (!p) return null;
+  const { unknowns: _u, ...brief } = p.brief;
+  return startJob(ws, { kind: "adapt", request: `Follow-up of job ${p.id}: ${request}`.slice(0, 2000), mediaId: p.mediaId, brief, platform: p.delivery?.platform, format });
 }
 
 export function deliveryRefusal(ws: string, format: DesignFormat): string | null {
   const j = openJob(ws);
   const d = j?.delivery;
   if (!d || d.format === format) return null;
-  return `Not rendered (no round used): this job is delivered as ${d.format} ${d.width}x${d.height} (${d.aspect}, ${d.platform}; fixed by ${d.lockedBy === "order" ? "the order" : d.lockedBy === "owner" ? "the owner" : "the platform's default"}), and you asked for ${format}. Make it in ${d.format}.`;
+  return `Not rendered (no round used): this job is delivered as ${d.format} ${d.width}x${d.height} (${d.aspect}, ${d.platform}; fixed by ${d.lockedBy === "order" ? "the order" : d.lockedBy === "owner" ? "the owner" : "the platform's default"}), and you asked for ${format}. Make it in ${d.format}. One format per job: to deliver ${format} too (an earlier piece updated in its own format, another size), finish this job with finish_ad_job, then start_ad_job with kind adapt for ${format}.`;
 }

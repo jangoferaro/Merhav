@@ -224,7 +224,7 @@ export function adTools(ws: string): ToolImpl[] {
         const c = jobCost(ws, j.id)!;
         const done = getJob(ws, j.id)!;
         const state = judged.ready ? "ready for the owner" : `delivered as NOT READY (${judged.why})`;
-        return `Job ${j.id}: piece ${i.piece_id} ${state}${file ? `, file ${file.width}x${file.height} checked` : ""}. Cost so far: $${c.total.toFixed(4)} (planning $${c.by.planning.toFixed(4)}, creative $${c.by.creative.toFixed(4)}, images $${c.by.images.toFixed(4)}, critique $${c.by.critique.toFixed(4)}, fixes $${c.by.fixes.toFixed(4)}). Method: ${done.method?.methods.join(" + ") ?? "not recorded"}. Tell the owner what you made and why, in two lines${judged.ready ? "" : ", and say plainly that it is not ready yet and what is left"}.`;
+        return `Job ${j.id}: piece ${i.piece_id} ${state}${file ? `, file ${file.width}x${file.height} checked` : ""}. Cost so far: $${c.total.toFixed(4)} (planning $${c.by.planning.toFixed(4)}, creative $${c.by.creative.toFixed(4)}, images $${c.by.images.toFixed(4)}, critique $${c.by.critique.toFixed(4)}, fixes $${c.by.fixes.toFixed(4)}). Method: ${done.method?.methods.join(" + ") ?? "not recorded"}. Tell the owner what you made and why, in two lines${judged.ready ? "" : ", and say plainly that it is not ready yet and what is left"}. If the owner's message asked for more (another format, an update of an earlier piece), start the next job now with start_ad_job kind adapt: one format per job, and only delivered pieces count as done.`;
       },
     },
   ] as unknown as ToolImpl[];

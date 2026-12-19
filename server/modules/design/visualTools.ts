@@ -83,7 +83,8 @@ export function visualTools(ws: string, maker: string, quota: { take(subject: st
       return `Not rendered (no round used): the document is not valid.\n${explainIssues(rep.issues, rep.doc)}${repaired}\nFix those fields and send it again.`;
     }
     const parsed = { data: rep.data };
-    const { deliveryRefusal, productionRefusal } = await import("./adJob");
+    const { deliveryRefusal, productionRefusal, followUpJob } = await import("./adJob");
+    followUpJob(ws, i.format, String((i as { request?: string }).request ?? (i as { rationale?: string }).rationale ?? "a follow-up of a delivered piece"));
     const early = productionRefusal(ws);
     if (early) return early;
     const wrong = deliveryRefusal(ws, i.format);
@@ -161,6 +162,7 @@ export function visualTools(ws: string, maker: string, quota: { take(subject: st
       if (!id) return "No piece named, and no fix decision of the owner is waiting: give the piece id (list_pieces shows them).";
       const p = await openPiece(ws, id);
       if (!p) return `Not found: no piece ${id} in this business. Check the id with list_pieces.`;
+      (await import("./adJob")).markOpenedPiece(ws, p.id);
       const out: string[] = [`Piece ${p.id} (${p.format}, status ${p.status}${p.mediaId ? `, picture ${p.mediaId}` : ""})${!i.piece_id && fix ? ": the version the owner chose for the fix" : ""}.`];
       if (fix && fix.productionId !== p.id) out.push(`Note: the owner's latest fix decision is on piece ${fix.productionId}, not this one ("${fix.reason}"): open_piece without an id opens that version.`);
       if (p.decision) out.push(`The owner's latest decision on it: ${p.decision.decision} (${p.decision.kind}), in their words: "${p.decision.reason}".`);

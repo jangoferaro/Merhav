@@ -618,8 +618,11 @@ async function runAgentTurnAs(opts: TurnOpts) {
     }
     const { withAgentRun, ownerNotice } = await import("../actionResults");
     const { withOwnerWords } = await import("./design/ownerWords");
+    const t0 = Date.now();
     const { value: res, results } = await withAgentRun({ workspaceId: ws, agentId: opts.agent.id }, () => withOwnerWords(opts.userText, () => runTurn(opts), photoIds));
-    const note = await ownerNotice(ws, results);
+    // V2 run 3: what this turn delivered, written by code from the records (design work only; "" otherwise).
+    const line = (await import("./design/deliveryLine")).deliveryLine(ws, t0);
+    const note = [await ownerNotice(ws, results), line].filter(Boolean).join("\n\n");
     if (!note) return res;
     opts.onEvent?.({ type: "text", delta: `\n\n${note}` });
     const last = [...res.appended].reverse().find((m) => m.role === "assistant");

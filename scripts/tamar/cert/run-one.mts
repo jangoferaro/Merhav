@@ -387,8 +387,14 @@ const result = {
 };
 fs.writeFileSync(
   path.join(out, "records.json"),
-  JSON.stringify({ conversation: loadHistory(conv), jobs, decisions: rows("ad_decisions"), directions: rows("design_directions"), critiques: rows("design_critiques"), productions: rows("productions"), learnings: rows("design_learnings"), budget: db().prepare("SELECT kind, what, model, est_usd, cost_usd, state, at FROM budget_ledger WHERE workspace_id = ? ORDER BY at").all(ws) }, null, 2)
+  JSON.stringify({ conversation: loadHistory(conv), jobs, decisions: rows("ad_decisions"), directions: rows("design_directions"), critiques: rows("design_critiques"), productions: rows("productions"), learnings: rows("design_learnings"), guidance: guidanceRows(), budget: db().prepare("SELECT kind, what, model, est_usd, cost_usd, state, at FROM budget_ledger WHERE workspace_id = ? ORDER BY at").all(ws) }, null, 2)
 );
 write("result.json", result);
+// V2 run 3: what the professional guidance sent at every stage (make and fix included) is evidence of the run, not
+// only a row in its database: the log is written out with the records (an empty list when nothing was logged).
+function guidanceRows() {
+  const has = db().prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'design_guidance_log'").get();
+  return has ? db().prepare("SELECT * FROM design_guidance_log WHERE workspace_id = ? ORDER BY at, id").all(ws) : [];
+}
 console.log(JSON.stringify({ case: m.id, delivered: delivered.length, turns: turns.map((t) => (t.error ? `error: ${t.error.slice(0, 80)}` : "ok")), usd: result.cost.guardUsd, checks: checks.map((x) => `${x.name}:${x.ok}`) }));
 process.exit(0);

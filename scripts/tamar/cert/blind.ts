@@ -66,7 +66,7 @@ export function factsOf(c: CaseInput): [string, string][] {
   return l;
 }
 
-type RunResult = { delivered: { turn: number; file: string | null; priorFile?: string | null }[]; turns: { reply: string }[]; pictures: { file: string; meta: { from?: string } }[] };
+type RunResult = { delivered: { turn: number; file: string | null; priorFile?: string | null }[]; turns: { reply: string; error?: string }[]; pictures: { file: string; meta: { from?: string } }[] };
 
 export async function collectPairs(outDir: string, casesDir: string): Promise<PairView[]> {
   const pairs = JSON.parse(fs.readFileSync(path.join(outDir, "pairs.json"), "utf8")) as { pair: string; case: string; kind: string; turn: number; labels: Record<"א" | "ב", string> }[];
@@ -84,7 +84,7 @@ export async function collectPairs(outDir: string, casesDir: string): Promise<Pa
       const prior = mine.filter((d) => d.priorFile).map((d) => path.join(dir, d.priorFile!));
       const first = (r?.delivered ?? []).filter((d) => d.turn === 1 && d.file && lastTurn === 2).map((d) => path.join(dir, d.file!));
       const ownerPhoto = r?.pictures.find((x) => x.meta?.from === "owner");
-      return { label, images: await Promise.all(files.map(dataUri)), first: await Promise.all(first.map(dataUri)), prior: await Promise.all(prior.map(dataUri)), reply: r?.turns[lastTurn - 1]?.reply ?? "", nothing: !r || !files.length, ownerPhoto: ownerPhoto ? path.join(dir, ownerPhoto.file) : null };
+      return { label, images: await Promise.all(files.map(dataUri)), first: await Promise.all(first.map(dataUri)), prior: await Promise.all(prior.map(dataUri)), reply: shownToOwner(r?.turns[lastTurn - 1]), nothing: !r || !files.length, ownerPhoto: ownerPhoto ? path.join(dir, ownerPhoto.file) : null };
     };
     const a = await side("א");
     const b = await side("ב");
@@ -343,4 +343,15 @@ export function contentLeaks(html: string, outDir: string, failureReplies: strin
   if (/\$\s?\d/.test(page) || /\d\s?USD/i.test(page)) found.push("money");
   for (const w of ["ready_for_owner", "fix_first", "rethink", "not_ready", "needs_changes"]) if (page.includes(w)) found.push(`status word ${w}`);
   return found;
+}
+
+/**
+ * V2 run 3: what the owner saw on a turn: the reply, or when the turn failed, the product's own error message in the
+ * business's language (friendlyError, as the chat route shows it). The harness's own spend cap ("budget: ...") is
+ * not something the product would show, so it is not put on the page.
+ */
+export function shownToOwner(t: { reply: string; error?: string } | undefined): string {
+  if (!t) return "";
+  if (t.reply.trim()) return t.reply;
+  return t.error && !t.error.startsWith("budget:") ? t.error : "";
 }
