@@ -1,6 +1,6 @@
 {
  "kind": "tamar-cert-v2-preflight",
- "commit": "c20e5ebb5a23e539d43f78abfe6928ec96960b94",
+ "commit": "17027596b527ce127f19a19d74ec59b0e340cd49",
  "tree": {
   "client/index.html": "152863030556144a38a3073bae86ba9889e97260528b682ad2c1085b8fd75fe3",
   "client/public/brand/aiuto/aigenti/AIGENTI-logo-dark.png": "f04d4914804da208b5e2708b26ba1acaa527aed0654252e90ec7a1811a87380a",
@@ -387,7 +387,7 @@
   "scripts/tamar/cert/pageSha256.ts": "489a72b324115f281482f908c45b7840d9bc7f36943ade7ea75ef0b6de82ba66",
   "scripts/tamar/cert/plan.json": "21e7097ab1178e84768801c83ab3c2254c452d2b246016939b03d8a20e980e1f",
   "scripts/tamar/cert/preflight.mts": "3c14475eb82b490f27044c04e9677fe84686f20fa936edc8ea3032887016cecb",
-  "scripts/tamar/cert/preflight.ts": "d1d68e176ee9d9b74f4af01e85001b145fd121d2e987d76ecd1e6a264d1d94bb",
+  "scripts/tamar/cert/preflight.ts": "e7bdd99df08a70affffc62e1ba09f32d9ccbcda2fd9694d81e9fc9a290cb41cc",
   "scripts/tamar/cert/reveal.mts": "57359a32d2c7a79b8ec6fb0da83715bdb4291d7875a1cf33d68f0272db76e349",
   "scripts/tamar/cert/run-cert.mts": "bacf9f8b7673d9ff582412c4c5c5f70b229af2593f9f6dd0b7a926bbf3c74861",
   "scripts/tamar/cert/run-one.mts": "4b3e6c557391ffc7d9fce2af2ce4417a7a3aa7ab6db51dad068e3a44382cbd95",
@@ -416,7 +416,6 @@
   "scripts/tamar/cert/switches.ts": "2e78b2705e1c1c4d39f6b058555e60e0ca66e9860fff000816c2f5a1680c0ff3",
   "scripts/tamar/cert/v2.ts": "a3bb043d88c431d393584d919e5a9c303cf7af70e13dfc66752094a8b466097e",
   "scripts/tamar/cert/v2/FREEZE.json": "3d2bd53b25ae7351f48a54d55d71e8edc89d6f08fe6cd50d99f8d94fc05fdc8f",
-  "scripts/tamar/cert/v2/PREFLIGHT.json": "416d24d920a03b854d3ded124598416e005fe360e28b60114ba9a45fa16b8989",
   "scripts/tamar/cert/v2/lab-bundle.box": "ff6b61a5be6e70c20075ed45df320e5b78b54ad977bc3784b93ff15eeb5bab5f",
   "scripts/tamar/cert/v2/materials.json": "4134649bb56b2881a1a1cc849fe70a5d905d65afe102fc69399a63e93c281afc",
   "scripts/tamar/cert/v2/materials/C1.box": "d6244ca4288dd706948de311aa0bcd9ba6dc8a77f1053cc1439fd5f1ff460820",
