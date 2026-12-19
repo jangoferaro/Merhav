@@ -22,7 +22,6 @@ import { readabilityBlocks } from "./readability";
 import { parseProfile, type Profile } from "../../../shared/profile";
 import { effectiveJudgement as gate, NOT_PUBLISHABLE_NOTE } from "./blindCritic";
 import { discountsIn, dealsIn } from "../../precedence";
-import { tamarApply } from "../../profession/design/mode";
 
 export const PLATFORMS = {
   instagram_feed: { format: "portrait", aspect: "4:5", note: "Instagram feed: 4:5 portrait shows largest in the feed" },
@@ -205,9 +204,9 @@ export function buildDelivery(ws: string, i: { request: string; platform?: Platf
   const lockedBy: DeliverySpec["lockedBy"] = i.orderFormat ? "order" : ownerFormat || i.format ? "owner" : "platform_default";
   const spec = FORMAT_SPECS[format];
   const language = i.language ?? (w.locale === "it" ? "it" : w.locale === "en" ? "en" : "he");
-  // T15: the offer and the booking field's number, behind TAMAR_GUIDANCE=apply (off: the call is as it was).
-  const t15 = tamarApply(ws) ? { bookingDetail: true, offers: true } : {};
-  const b = businessFacts(parseProfile(w.profile), platform, { about: w.business_description ?? "", whatsappFrom: w.whatsapp_from ?? "", ...t15 });
+  // V2 run 3: the owner's offer and the booking field's number are verified facts of the business, so every
+  // designer gets them, whatever the professional-guidance switch (before, only TAMAR_GUIDANCE=apply did).
+  const b = businessFacts(parseProfile(w.profile), platform, { about: w.business_description ?? "", whatsappFrom: w.whatsapp_from ?? "", bookingDetail: true, offers: true });
   return {
     platform,
     format,

@@ -74,11 +74,14 @@ beforeAll(() => {
 describe.each(Object.keys(BIZ) as ("he" | "it")[])("market %s", (loc) => {
   const b = BIZ[loc];
 
-  it("2+3. off: the delivery is as before (no offer fact, the booking number is not a detail)", () => {
-    const d = buildDelivery(b.ws, { request: "ad" });
-    expect(d.facts.some((f) => f.startsWith("offer:"))).toBe(false);
-    expect(d.business.contact.join(" ")).not.toContain(b.number);
-    expect(deliveryText(d)).toMatch(/no WhatsApp contact detail is given/);
+  it("2+3. off: the same verified facts as apply (the offer, the booking field's number): equal access for both arms", () => {
+    const off = buildDelivery(b.ws, { request: "ad" });
+    process.env.TAMAR_GUIDANCE = "apply";
+    const on = buildDelivery(b.ws, { request: "ad" });
+    expect(off.facts).toEqual(on.facts);
+    expect(off.business).toEqual(on.business);
+    expect(off.facts).toContain(`offer: ${b.offer} [business details: other policies]`);
+    expect(deliveryText(off)).toContain(`WhatsApp ${b.number} (as the owner wrote it in the business details`);
   });
 
   it("2. apply: the offer is a verified fact, quoted from the business details with its field; free text is not a source", () => {

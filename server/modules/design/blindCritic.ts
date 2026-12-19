@@ -336,7 +336,8 @@ export async function blindCritique(
   const raw = await generateStructured({
     workspaceId: ws,
     feature: "design_critic_judge",
-    schema: ArtJudgement,
+    // V2 run 3: the smaller schema when there is nothing to compare (the comparison is dropped below anyway).
+    schema: cmp ? ArtJudgement : ArtJudgement.omit({ comparison: true }),
     system: JUDGE_SYSTEM + (pro ? PRO_SYSTEM : "") + (cmp ? COMPARE_SYSTEM : ""),
     images,
     effort: "medium",

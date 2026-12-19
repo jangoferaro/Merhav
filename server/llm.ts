@@ -1,6 +1,6 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
-import type { z } from "zod";
+import { z } from "zod";
 import { ENV } from "./env";
 import { assertAi, countAiReply } from "./plans";
 import { db, now, newId } from "./db";
@@ -272,26 +272,86 @@ export async function generateStructured<T extends z.ZodType>(opts: {
     console.warn(`budget: ${opts.workspaceId} ${opts.feature}: the money left allows ${maxTokens} output tokens, below the ${opts.minTokens} this answer needs`);
     throw new UserError("err.budgetLimit", undefined, 402);
   }
+  const worst = worstCase(model, opts.system.length + opts.prompt.length, opts.images?.length ?? 0, maxTokens);
+  const effort = opts.effort ?? r.effort;
+  // V2 run 3: a schema the API will not compile ("grammar too large" / "too complex", a 400 that is not billed) made
+  // every art critique fail. Such a schema is sent once; after that the same answer is asked for as plain JSON and
+  // checked here against the same zod schema, so the caller gets exactly what it asked for or an error.
+  if (!plainJson.has(opts.feature)) {
+    try {
+      const res = await budgeted(
+        opts.workspaceId,
+        opts.feature,
+        model,
+        worst,
+        () =>
+          llm().messages.parse({
+            model,
+            max_tokens: maxTokens,
+            system: opts.system,
+            messages: [{ role: "user", content }],
+            output_config: { format: zodOutputFormat(opts.schema), effort },
+          }),
+        (m) => m.usage
+      );
+      recordUsage(opts.workspaceId, opts.feature, res.usage, model);
+      if (res.stop_reason === "refusal") throw new UserError("err.aiRefused", undefined, 422);
+      if (!res.parsed_output) throw new UserError("err.aiInvalid", undefined, 502);
+      countAiReply(opts.workspaceId, opts.feature);
+      return res.parsed_output as z.infer<T>;
+    } catch (e) {
+      if (!schemaTooComplex(e)) throw e;
+      console.warn(`structured: ${opts.feature}: the API would not compile its schema; asking for plain JSON checked in code`);
+      plainJson.add(opts.feature);
+    }
+  }
+  const schemaText = JSON.stringify(z.toJSONSchema(opts.schema, { io: "input", unrepresentable: "any" }));
   const res = await budgeted(
     opts.workspaceId,
     opts.feature,
     model,
-    worstCase(model, opts.system.length + opts.prompt.length, opts.images?.length ?? 0, maxTokens),
+    worst + worstCase(model, schemaText.length, 0, 0),
     () =>
-      llm().messages.parse({
+      llm().messages.create({
         model,
         max_tokens: maxTokens,
-        system: opts.system,
+        system: `${opts.system}\n\nAnswer with one JSON object and nothing else (no prose, no code fence). It must match this JSON Schema exactly:\n${schemaText}`,
         messages: [{ role: "user", content }],
-        output_config: { format: zodOutputFormat(opts.schema), effort: opts.effort ?? r.effort },
+        output_config: { effort },
       }),
     (m) => m.usage
   );
   recordUsage(opts.workspaceId, opts.feature, res.usage, model);
   if (res.stop_reason === "refusal") throw new UserError("err.aiRefused", undefined, 422);
-  if (!res.parsed_output) throw new UserError("err.aiInvalid", undefined, 502);
+  const parsed = parsePlainJson(opts.schema, res.content.map((b) => (b.type === "text" ? b.text : "")).join(""));
+  if (!parsed.ok) {
+    console.warn(`structured: ${opts.feature}: plain JSON answer did not match the schema: ${parsed.why}`);
+    throw new UserError("err.aiInvalid", undefined, 502);
+  }
   countAiReply(opts.workspaceId, opts.feature);
-  return res.parsed_output as z.infer<T>;
+  return parsed.value as z.infer<T>;
+}
+
+/** Features whose schema the API refused to compile in this process (asked for as plain JSON from then on). */
+const plainJson = new Set<string>();
+export function schemaTooComplex(e: unknown): boolean {
+  const status = (e as { status?: number })?.status;
+  const msg = String((e as { message?: string })?.message ?? e);
+  return status === 400 && /grammar is too large|too complex for compilation|simplify your tool schemas/i.test(msg);
+}
+/** The one JSON object in a plain answer, checked against the zod schema (a code fence or a line around it is tolerated). */
+export function parsePlainJson<T extends z.ZodType>(schema: T, text: string): { ok: true; value: z.infer<T> } | { ok: false; why: string } {
+  const a = text.indexOf("{");
+  const b = text.lastIndexOf("}");
+  if (a < 0 || b <= a) return { ok: false, why: "no JSON object" };
+  let data: unknown;
+  try {
+    data = JSON.parse(text.slice(a, b + 1));
+  } catch (e) {
+    return { ok: false, why: `not JSON: ${(e as Error).message}` };
+  }
+  const r = schema.safeParse(data);
+  return r.success ? { ok: true, value: r.data } : { ok: false, why: r.error.issues.slice(0, 3).map((i) => `${i.path.join(".")}: ${i.message}`).join("; ") };
 }
 
 /** Extracts the plain text of a PDF so it can be stored in the business brain. */
