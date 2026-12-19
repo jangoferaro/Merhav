@@ -28,7 +28,8 @@ export type Preflight = {
 export const gitAvailable = (root: string) => spawnSync("git", ["rev-parse", "HEAD"], { cwd: root, encoding: "utf8" }).status === 0;
 
 /** The files the lab image carries and the run depends on: tracked code, not docs, not tests (.dockerignore). */
-const LAB_CODE = (f: string) => /^(server|shared|scripts|client)\//.test(f) && !/\.test\.tsx?$/.test(f) && !/(^|\/)tests?\//.test(f) || f === "package.json" || f === "package-lock.json";
+// The preflight file itself is the attestation, not code it attests (a later preflight would otherwise see it "changed").
+const LAB_CODE = (f: string) => (/^(server|shared|scripts|client)\//.test(f) && !/\.test\.tsx?$/.test(f) && !/(^|\/)tests?\//.test(f) && f !== "scripts/tamar/cert/v2/PREFLIGHT.json") || f === "package.json" || f === "package-lock.json";
 
 export async function buildPreflight(root: string, casesDir: string, arms: ArmsFile, plan: Plan): Promise<{ pre: Preflight; problems: string[] }> {
   const git = (a: string[]) => spawnSync("git", a, { cwd: root, encoding: "utf8", maxBuffer: 1 << 28 }).stdout.trim();
