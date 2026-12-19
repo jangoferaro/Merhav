@@ -18,11 +18,14 @@ import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { listCases, openBox, sha256 } from "./lib";
+import { V2_DIR } from "./v2";
 
-const APPROVED_FREEZE = "3d2bd53b25ae7351";
+// The final acceptance freeze (final/FREEZE.json); the run starts only on the owner's approval of this id.
+const APPROVED_FREEZE = "72dbd893104ef2a3";
 const [labKey, privDir, resDir] = process.argv.slice(2);
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), "../../..");
-const v2 = path.join(root, "scripts/tamar/cert/v2");
+// The final acceptance test (final/: its freeze, cases bundle, materials and preflight).
+const v2 = path.join(root, V2_DIR);
 fs.mkdirSync(resDir, { recursive: true });
 const statusFile = path.join(resDir, "status.json");
 const status: Record<string, unknown> = { startedAt: new Date().toISOString(), steps: [] as string[] };
@@ -37,7 +40,7 @@ const stop = (why: string): never => {
   save();
   process.exit(2);
 };
-if (fs.existsSync(path.join(privDir, "cases"))) stop("this lab already opened the V2 cases once: one run only");
+if (fs.existsSync(path.join(privDir, "cases"))) stop("this lab already opened the final cases once: one run only");
 
 // ------------------------------------------------------------------ 1. open the bundle
 const freezeSha = sha256(fs.readFileSync(path.join(v2, "FREEZE.json"))).slice(0, 16);
@@ -97,7 +100,7 @@ step(`disk: ${freeMb} MB free`);
 const real = { ANTHROPIC_API_KEY: process.env.ANTHROPIC_API_KEY!, OPENAI_API_KEY: process.env.OPENAI_API_KEY!, CERT_REAL: "yes", CERT_LEDGER: ledger, CERT_TOTAL_CAP_USD: "12.9" };
 for (const market of ["he", "it"]) {
   const out = path.join(resDir, market);
-  const ok = run(["scripts/tamar/cert/run-cert.mts", cases, out, `--market=${market}`, "--set=v2", "--plan=v2"], { ...real, DATA_DIR: path.join(privDir, `data-${market}`) }, `run-${market}`);
+  const ok = run(["scripts/tamar/cert/run-cert.mts", cases, out, `--market=${market}`, "--set=v2", "--plan=final"], { ...real, DATA_DIR: path.join(privDir, `data-${market}`) }, `run-${market}`);
   step(`${market}: real run exit ${ok ? 0 : "non-zero"} (run-${market}.log)`);
   if (fs.existsSync(path.join(out, "run.json"))) {
     const pg = run(["scripts/tamar/cert/page.mts", out, cases], {}, `page-${market}`);

@@ -193,7 +193,7 @@ export function screenProblems(root: string, cases: CaseInput[]): string[] {
  */
 export const SIMILARITY = { n: 5, threshold: 0.15 };
 export const EXPOSURE_SOURCES = [...new Set([...TRAINING_SOURCES, "server", "shared", "docs", "scripts"])];
-const EXPOSURE_EXCLUDE = [":(exclude)scripts/tamar/cert/v2/sealed", ":(exclude)scripts/tamar/cert/v2/materials"];
+const EXPOSURE_EXCLUDE = [":(exclude)scripts/tamar/cert/v2/sealed", ":(exclude)scripts/tamar/cert/v2/materials", ":(exclude)scripts/tamar/cert/final/sealed", ":(exclude)scripts/tamar/cert/final/materials"];
 const TEXT_EXT = /\.(txt|md|json|ts|mts|cts|js|mjs|cjs|html|csv|yml|yaml)$/i;
 
 export const wordsOf = (t: string) => t.toLowerCase().normalize("NFKC").replace(/[^\p{L}\p{N}]+/gu, " ").trim().split(" ").filter(Boolean);

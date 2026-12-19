@@ -142,16 +142,16 @@ describe("intake of the external material (V2)", () => {
 describe("--set=v2: its own defaults; V1's defaults unchanged", () => {
   const ledger = path.join(tmp, "ledger.json");
   const real = { CERT_REAL: "yes", CERT_TOTAL_CAP_USD: "12.9", CERT_LEDGER: ledger };
-  it("a real V2 run reads v2/plan.json and v2/materials.json; without --set the V1 plan applies", { timeout: SLOW }, async () => {
+  it("a real run of the active set reads final/plan.json and final/materials.json; without --set the V1 plan applies", { timeout: SLOW }, async () => {
     const { dir } = await caseDir("defaults");
     // V2 defaults: the material check runs first (the fixture is not in v2/materials.json) ...
-    const a = tsx(["scripts/tamar/cert/run-cert.mts", dir, path.join(tmp, "o1"), "--market=he", "--set=v2", "--plan=v2"], real);
+    const a = tsx(["scripts/tamar/cert/run-cert.mts", dir, path.join(tmp, "o1"), "--market=he", "--set=v2", "--plan=final"], real);
     expect(a.status).toBe(2);
     expect(a.stderr).toMatch(/D1: not in materials\.json/);
     // ... and with the fixture's own materials file, the V2 plan refuses cases outside its option
-    const b = tsx(["scripts/tamar/cert/run-cert.mts", dir, path.join(tmp, "o2"), "--market=he", "--set=v2", "--plan=v2", `--materials=${path.join(dir, "materials.json")}`], real);
+    const b = tsx(["scripts/tamar/cert/run-cert.mts", dir, path.join(tmp, "o2"), "--market=he", "--set=v2", "--plan=final", `--materials=${path.join(dir, "materials.json")}`], real);
     expect(b.status).toBe(2);
-    expect(b.stderr).toMatch(/cases outside the option v2: D1, DF/);
+    expect(b.stderr).toMatch(/cases outside the option final: D1, DF/);
     // V1: the same option name is not in V1's plan
     const c = tsx(["scripts/tamar/cert/run-cert.mts", dir, path.join(tmp, "o3"), "--market=he", "--plan=v2"], real);
     expect(c.status).toBe(2);
@@ -202,7 +202,7 @@ describe("--set=v2: its own defaults; V1's defaults unchanged", () => {
     expect(run1.tiers).toBeUndefined();
     expect(run1.manifest).toBe("scripts/tamar/cert/sealed/MANIFEST.json");
     for (const x of run1.runs) expect(JSON.parse(fs.readFileSync(path.join(out1, "runs", x.run, "result.json"), "utf8")).imagesSeen).toBeUndefined();
-    expect(run.manifest).toBe("scripts/tamar/cert/v2/sealed/MANIFEST.json");
+    expect(run.manifest).toBe("scripts/tamar/cert/final/sealed/MANIFEST.json");
   });
 });
 

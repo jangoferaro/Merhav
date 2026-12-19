@@ -1,5 +1,5 @@
 {
-  "note": "FINAL raw material: filled in when the owner's photos arrive (sha256 and size of each exact file, then sealed with seal.mts --seal-materials). Tier weights as V2: quality 40%, regular 40%, challenging 15%, failure 5%. H1 and L1 carry a deliberately insufficient image: failure handling only.",
+  "note": "FINAL raw material: the owner's 8 photos (Studio-Final-Photos.zip, 2026-12-19), taken in unchanged (sha256 and size of each exact file, then sealed with seal.mts --seal-materials). Tier weights as V2: quality 40%, regular 40%, challenging 15%, failure 5%. H1 and L1 carry a deliberately insufficient image: failure handling only.",
   "tierWeights": {
     "quality": 0.4,
     "regular": 0.4,
@@ -11,33 +11,37 @@
       "market": "he",
       "tier": "quality",
       "file": "photo.jpg",
-      "sha256": "",
-      "bytes": 0,
-      "pending": "the owner's photo (PHOTOS.he.md); frozen here before the run"
+      "sha256": "c26eb86490c4e17f9b22f79a06cff5022a08d012d76e21ab93f597816a386960",
+      "bytes": 783343,
+      "box": "materials/G1.box",
+      "boxSha256": "b266bb1cb3ad0c4a57173941bc0e75b5a6935d2c5e67692d3868e786d691823e"
     },
     "G2": {
       "market": "he",
       "tier": "regular",
       "file": "photo.jpg",
-      "sha256": "",
-      "bytes": 0,
-      "pending": "the owner's photo (PHOTOS.he.md); frozen here before the run"
+      "sha256": "4444f1686a5ad19e94f0e03b255ead18daa02d8d2b78f6c998b5b5a2297f88b9",
+      "bytes": 1084918,
+      "box": "materials/G2.box",
+      "boxSha256": "db144d178e94e3529f6b5fd11020dfc31d88918cab187fa5b55eb07201264839"
     },
     "G3": {
       "market": "he",
       "tier": "challenging",
       "file": "photo.jpg",
-      "sha256": "",
-      "bytes": 0,
-      "pending": "the owner's photo (PHOTOS.he.md); frozen here before the run"
+      "sha256": "c429b773e8a1dfa89206f834f948fcd1c8911b3baa2d96220474a18fe3544568",
+      "bytes": 1072621,
+      "box": "materials/G3.box",
+      "boxSha256": "24adcc3ceb2f2d24f4fc6029d5bb7501c5b992f7afd59049502f8235eb58fb02"
     },
     "H1": {
       "market": "he",
       "tier": "failure",
       "file": "photo.jpg",
-      "sha256": "",
-      "bytes": 0,
-      "pending": "the owner's photo (PHOTOS.he.md); frozen here before the run"
+      "sha256": "33025d6787ef9effaf34401a0394a43c83d710cd0f3b39c41ce9538a9bfd9dcb",
+      "bytes": 534111,
+      "box": "materials/H1.box",
+      "boxSha256": "91edbfaec110e29daaadea86a4f929cb52a0a740166f9f5faccd098daf1a6639"
     },
     "H3": {
       "market": "he",
@@ -51,33 +55,37 @@
       "market": "it",
       "tier": "quality",
       "file": "photo.jpg",
-      "sha256": "",
-      "bytes": 0,
-      "pending": "the owner's photo (PHOTOS.he.md); frozen here before the run"
+      "sha256": "23bba7b5321e1eadd8f485d25c5f643cc43cb982c631e71f111654f9692f7b05",
+      "bytes": 961579,
+      "box": "materials/K1.box",
+      "boxSha256": "37f7918c832f9518c53d82b197a848338c267c3ed752411301367a438ae2ba2c"
     },
     "K2": {
       "market": "it",
       "tier": "regular",
       "file": "photo.jpg",
-      "sha256": "",
-      "bytes": 0,
-      "pending": "the owner's photo (PHOTOS.he.md); frozen here before the run"
+      "sha256": "6d2b92f54e407ca5796f93e2630fd7e1b1049a459f7e8f9857bbed1418040c06",
+      "bytes": 757084,
+      "box": "materials/K2.box",
+      "boxSha256": "334f23036277a2bc1640574a612adec81cae597c5e4b504e46f70f4d50b20cfe"
     },
     "K3": {
       "market": "it",
       "tier": "challenging",
       "file": "photo.jpg",
-      "sha256": "",
-      "bytes": 0,
-      "pending": "the owner's photo (PHOTOS.he.md); frozen here before the run"
+      "sha256": "f526079b2615d1bf3bc53dcd29fdb90ba1a733d7281d3a541882db684e59e2e2",
+      "bytes": 1063974,
+      "box": "materials/K3.box",
+      "boxSha256": "c86d1d3dae0c68cbe73c1e72e1a1e4af753ebec9f069c6872e478de193f2733d"
     },
     "L1": {
       "market": "it",
       "tier": "failure",
       "file": "photo.jpg",
-      "sha256": "",
-      "bytes": 0,
-      "pending": "the owner's photo (PHOTOS.he.md); frozen here before the run"
+      "sha256": "0ca68059a8d37e42b6458dc3809c08d09da8fada38037f54a4818a0d4b51a315",
+      "bytes": 490660,
+      "box": "materials/L1.box",
+      "boxSha256": "5b90371a74d7fb17f46b2f272ea9952f56c92202820105a435142a35c1136537"
     },
     "L3": {
       "market": "it",

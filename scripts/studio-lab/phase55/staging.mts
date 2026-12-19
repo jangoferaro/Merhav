@@ -241,7 +241,7 @@ if (stills && !fs.existsSync(mark)) {
   // Tamar/Giada acceptance test V2 (approved once by the owner, 2026-12-19: one real run, both markets, $12.90 each,
   // freeze 3d2bd53b25ae7351 only). lab-v2.mts repeats every free readiness check and stops before any spend if one fails.
   // The cases stay in certv2-private (never served); results go to 7d3/certv2 (served only sealed, see below).
-  if (!fs.existsSync("scripts/tamar/cert/v2/lab-bundle.box") || !fs.existsSync("scripts/tamar/cert/v2/PREFLIGHT.json")) console.log("CERTV2|NOT STARTED: the bundle or the preflight is not in this image");
+  if (!fs.existsSync("scripts/tamar/cert/final/lab-bundle.box") || !fs.existsSync("scripts/tamar/cert/final/PREFLIGHT.json")) console.log("CERTV2|NOT STARTED: the bundle or the preflight is not in this image");
   else {
     fs.writeFileSync(mark, new Date().toISOString());
     // Run 1 (certv2-1) ended on a full disk; each later run (owner, 2026-12-19) gets its own private folder, ledger

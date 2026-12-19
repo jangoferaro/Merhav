@@ -14,7 +14,8 @@ import path from "node:path";
 import { SCORE_DIMS, scoreKey } from "./criteria";
 import type { Materials } from "./guards";
 
-export const V2_DIR = "scripts/tamar/cert/v2";
+// The active set's directory: the final acceptance test (final/). V2 (v2/) stays as it was run, for the record.
+export const V2_DIR = "scripts/tamar/cert/final";
 export const V2_DEFAULTS = { manifest: `${V2_DIR}/sealed/MANIFEST.json`, plan: `${V2_DIR}/plan.json`, materials: `${V2_DIR}/materials.json` };
 export const v2Path = (root: string, k: keyof typeof V2_DEFAULTS) => path.join(root, V2_DEFAULTS[k]);
 

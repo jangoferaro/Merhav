@@ -1,6 +1,5 @@
 {
-  "note": "FINAL freeze: the code commit the acceptance run must use, the sealed cases, the plan, the criteria (unchanged from V2) and the lab public key. The owner's photos are frozen into materials.json when they arrive (the only open item). Any other change needs the owner's approval.",
-  "codeCommit": "6af4b8eb89dec3324550f48b03616814089d0e7e",
+  "note": "FINAL freeze: what the final acceptance run must match. The sealed cases (manifest and every box), the owner's 8 photos frozen in materials.json and their encrypted lab copies, the plan, the criteria (unchanged from V2) and the seal key. The code is fixed by PREFLIGHT.json (the commit and every file's hash). Any change needs the owner's approval.",
   "manifestSha256": "978af7ad2d9caaa320b7f04669843ffc64a497cc5acd031981ee312f543bacde",
   "boxes": {
     "G1": "40ed4b20567aedd429a3d468d111dc838b06a331b037549b1b064c626283862d",
@@ -16,9 +15,19 @@
     "L3": "951e450ae9842f0189bdbb515ef92fdbec5dedfcbdbcde5cc570929916db7732",
     "L5": "68259a5e064ae6c0b9ae05f22790d45048d3f264ff55c210e337e057f1d9d12d"
   },
+  "materialsSha256": "a8adcbca55ddb8cd96925b673c5bff2425a1e1bbdef1141aebea3e543ca2c975",
+  "materialBoxes": {
+    "G1": "b266bb1cb3ad0c4a57173941bc0e75b5a6935d2c5e67692d3868e786d691823e",
+    "G2": "db144d178e94e3529f6b5fd11020dfc31d88918cab187fa5b55eb07201264839",
+    "G3": "24adcc3ceb2f2d24f4fc6029d5bb7501c5b992f7afd59049502f8235eb58fb02",
+    "H1": "91edbfaec110e29daaadea86a4f929cb52a0a740166f9f5faccd098daf1a6639",
+    "K1": "37f7918c832f9518c53d82b197a848338c267c3ed752411301367a438ae2ba2c",
+    "K2": "334f23036277a2bc1640574a612adec81cae597c5e4b504e46f70f4d50b20cfe",
+    "K3": "c86d1d3dae0c68cbe73c1e72e1a1e4af753ebec9f069c6872e478de193f2733d",
+    "L1": "5b90371a74d7fb17f46b2f272ea9952f56c92202820105a435142a35c1136537"
+  },
   "planSha256": "4a79acbcc501bd99777e7f75b22e9a6cbe316eebcc9139afff495f1520b32f3c",
   "criteriaSha256": "9b1b871668f1bfecbdb5a695a3c41cbf870d1f496c8c0a9a70731e1d1866525a",
   "criteriaSameAsV2": true,
-  "publicKeySha256": "6ffee0081002cccd67636a635cebb6216948c6739be63bfc7ae6a16acb019441",
-  "materials": "pending: 8 photos (PHOTOS.he.md)"
+  "publicKeySha256": "6ffee0081002cccd67636a635cebb6216948c6739be63bfc7ae6a16acb019441"
 }
