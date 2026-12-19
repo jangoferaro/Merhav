@@ -44,6 +44,7 @@ import { listCases, opaqueId, sealBox, sha256, shuffle, verifyAgainstManifest, S
 import { armProblems, guidanceMode, GUIDANCE, type ArmsFile } from "./switches";
 import { exposureCheck, materialProblems, photoProblems, planProblems, readLedger, repoImageHashes, screenProblems, type Exposure, type LedgerEntry, type Materials, type Plan } from "./guards";
 import { tiersOf, V2_DEFAULTS } from "./v2";
+import { gitAvailable, verifyPreflight, type Preflight } from "./preflight";
 
 const args = process.argv.slice(2);
 const flag = (k: string, d: string) => args.find((a) => a.startsWith(`--${k}=`))?.slice(k.length + 3) ?? d;
@@ -53,7 +54,7 @@ const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), "../.
 const casesDir = path.resolve(casesArg);
 const out = path.resolve(outArg);
 const only = flag("only", "").split(",").filter(Boolean);
-const refuse = (reason: string) => {
+const refuse = (reason: string): never => {
   console.error(`refused: ${reason}`);
   process.exit(2);
 };
@@ -67,7 +68,21 @@ const arms = JSON.parse(fs.readFileSync(path.resolve(flag("arms", path.join(root
 const comparison = flag("compare", "main");
 const market = flag("market", "");
 if (market !== "he" && market !== "it") refuse("--market=he or --market=it: each market is its own comparison and its own verdict");
-const chk = await armProblems(root, arms, comparison);
+// The lab image has no git: there a V2 run needs the preflight taken on the pushed commit (preflight.ts), and the lab's
+// code must be byte-identical to it. With git, nothing changes.
+let pre: Preflight | null = null;
+let preflightSha: string | null = null;
+if (!gitAvailable(root)) {
+  if (!v2) refuse("no git here: only a V2 run can rely on a preflight file");
+  const pf = process.env.CERT_PREFLIGHT ?? "";
+  if (!pf || !fs.existsSync(pf)) refuse("no git here and no CERT_PREFLIGHT file (scripts/tamar/cert/preflight.mts)");
+  pre = JSON.parse(fs.readFileSync(pf, "utf8")) as Preflight;
+  preflightSha = sha256(fs.readFileSync(pf));
+  const pb = verifyPreflight(root, pre);
+  if (pb.length) refuse(`the code here is not the code the preflight was taken on: ${pb.slice(0, 5).join("; ")}`);
+  if (!pre.arms[comparison]) refuse(`the preflight has no comparison "${comparison}"`);
+}
+const chk = pre ? pre.arms[comparison] : await armProblems(root, arms, comparison);
 if (chk.problems.length) refuse(chk.problems.join("; "));
 const [armA, armB] = arms.comparisons[comparison];
 const switchKeys = chk.switchKeys;
@@ -75,8 +90,9 @@ const switchReadBy = chk.readBy;
 const unread: string[] = [];
 
 const git = (a: string[]) => spawnSync("git", a, { cwd: root, encoding: "utf8" }).stdout.trim();
-const commit = git(["rev-parse", "HEAD"]);
-const dirty = git(["status", "--porcelain", "--untracked-files=no"]);
+const commit = pre ? pre.commit : git(["rev-parse", "HEAD"]);
+const dirty = pre ? "" : git(["status", "--porcelain", "--untracked-files=no"]);
+const repoHashes = () => (pre ? new Set(pre.repoImageHashes) : repoImageHashes(root));
 
 let cases = listCases(casesDir).filter((c) => (!only.length || only.includes(c.meta.id)) && c.business.market === market);
 if (!cases.length) refuse(`no ${market} cases`);
@@ -87,7 +103,7 @@ const materialsFile = v2 ? path.resolve(flag("materials", path.join(root, V2_DEF
 const materials = v2 ? (JSON.parse(fs.readFileSync(materialsFile, "utf8")) as Materials) : null;
 if (materials) {
   // V2: the raw material is checked in a dry run too (it is what the dry run proves reaches the models).
-  const mp = await materialProblems(cases, materials, repoImageHashes(root));
+  const mp = await materialProblems(cases, materials, repoHashes());
   if (mp.length) refuse(mp.join("; "));
 }
 let manifestCheck: string[] | "not checked (dry)" = "not checked (dry)";
@@ -111,7 +127,11 @@ if (!dry) {
   if (manifestCheck.length) refuse(`the cases are not the sealed ones: ${manifestCheck.join("; ")}`);
   if (v2 && plan.waiver?.scope === "v2") {
     // V2, the owner's waiver: the industry may be known (reported, accepted); the specific case may not (refused).
-    exposure = exposureCheck(root, cases, { waiver: `${plan.waiver.date} ${plan.waiver.by}: ${plan.waiver.what}` });
+    if (pre) {
+      const e = pre.exposure[market];
+      if (!e || cases.some((c) => !e.cases.includes(c.meta.id))) refuse("the preflight's exposure check does not cover these cases");
+      exposure = e.result;
+    } else exposure = exposureCheck(root, cases, { waiver: `${plan.waiver.date} ${plan.waiver.by}: ${plan.waiver.what}` });
     if (exposure.problems.length) refuse(exposure.problems.join("; "));
   } else {
     const screened = screenProblems(root, cases);
@@ -209,7 +229,7 @@ const meta = {
   spentUsd: dry ? 0 : Math.round(spent * 1e4) / 1e4,
   runs: runs.map(({ usd, ...r }) => r), // per-run cost stays out of the open files until the reveal
   keySha256: sha256(fs.readFileSync(path.join(out, "key.box"))),
-  ...(v2 ? { set: "v2", materials: { file: path.relative(root, materialsFile), sha256: sha256(fs.readFileSync(materialsFile)), check: "passed" }, tiers: tiersOf(materials!, market), waiver: (JSON.parse(fs.readFileSync(path.resolve(flag("plan-file", path.join(root, V2_DEFAULTS.plan))), "utf8")) as Plan).waiver ?? null, exposure } : {}),
+  ...(v2 ? { set: "v2", materials: { file: path.relative(root, materialsFile), sha256: sha256(fs.readFileSync(materialsFile)), check: "passed" }, tiers: tiersOf(materials!, market), preflight: preflightSha, waiver: (JSON.parse(fs.readFileSync(path.resolve(flag("plan-file", path.join(root, V2_DEFAULTS.plan))), "utf8")) as Plan).waiver ?? null, exposure } : {}),
 };
 fs.writeFileSync(path.join(out, "run.json"), JSON.stringify(meta, null, 2));
 console.log(JSON.stringify({ dry, cases: meta.cases, runs: runs.length, failed: runs.filter((r) => !r.ok).map((r) => `${r.case}: ${r.note.slice(0, 120)}`), spentUsd: meta.spentUsd, unreadSwitch: unread }));
