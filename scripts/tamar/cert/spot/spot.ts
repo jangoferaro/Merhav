@@ -14,7 +14,6 @@ import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { sha256 } from "../lib";
-import { LAB_CODE } from "../preflight";
 
 export const SPOT_DIR = "scripts/tamar/cert/spot";
 export const SPOT_FILE = `${SPOT_DIR}/SPOT.json`;
@@ -49,7 +48,13 @@ export function codeHash(root: string, rel: string): string | null {
   return rel === RUNNER_FILE ? sha256(normalizeRunner(b.toString("utf8"))) : sha256(b);
 }
 
-/** The code the lab carries (preflight.ts LAB_CODE: tracked server, shared, scripts, client and package files), minus SPOT.json. */
+/**
+ * The code the lab carries: the same files as preflight.ts LAB_CODE (tracked server, shared, scripts, client and
+ * package files; no tests; no preflight attestation), written out here because "../preflight" is also the name of the
+ * preflight.mts command, which some loaders pick first. SPOT.json is left out by spotTree.
+ */
+export const LAB_CODE = (f: string) => (/^(server|shared|scripts|client)\//.test(f) && !/\.test\.tsx?$/.test(f) && !/(^|\/)tests?\//.test(f) && f !== "scripts/tamar/cert/v2/PREFLIGHT.json" && f !== "scripts/tamar/cert/final/PREFLIGHT.json") || f === "package.json" || f === "package-lock.json";
+/** The code the lab carries, minus SPOT.json. */
 export function spotTree(root: string): Record<string, string> {
   const files = spawnSync("git", ["ls-files"], { cwd: root, encoding: "utf8", maxBuffer: 1 << 28 }).stdout.split("\n");
   const tree: Record<string, string> = {};
