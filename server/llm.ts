@@ -460,8 +460,15 @@ async function runToolLoopInner(opts: {
    * conversation starts again from the history and the request, with card() added to the request, and only the
    * tools tools(key) names are offered (null: every tool). The whole transcript is still returned in appended.
    */
-  stages?: { key: () => string; card: () => Promise<string>; tools: (key: string) => string[] | null; drafts?: () => import("./modules/economy/loopSavings").Draft[] };
-}): Promise<{ appended: MessageParam[]; text: string; restarts?: { stage: string; atStep: number; cardChars: number; tools: number }[] }> {
+  stages?: {
+    key: () => string;
+    card: () => Promise<string>;
+    tools: (key: string) => string[] | null;
+    drafts?: () => import("./modules/economy/loopSavings").Draft[];
+    /** Close-out: when the turn stops before the model summed up (step cap, cut, money), the owner's summary written by code from the records ("" when there is nothing to say). */
+    summary?: (stopped: "cap" | "cut" | "budget") => string | Promise<string>;
+  };
+}): Promise<{ appended: MessageParam[]; text: string; restarts?: { stage: string; atStep: number; cardChars: number; tools: number }[]; /** the stop note is a summary from the records (the caller adds no second status line) */ summarized?: boolean }> {
   const messages = [...opts.history];
   const appended: MessageParam[] = [];
   const push = (m: MessageParam) => {
@@ -538,9 +545,16 @@ async function runToolLoopInner(opts: {
     if (last?.role === "user" && Array.isArray(last.content)) (last.content as unknown[]).push({ type: "text", text: CLOSE_NOTE });
     return "close";
   };
+  let summarized = false;
   const endNote = async (key: "ai.cutNote" | "ai.capNote" | "ai.budgetNote", status: "FAILED" | "PARTIAL_SUCCESS", reason: string) => {
+    // Close-out (final acceptance, he r-11877e51 turn 2): a design turn that stopped gets the whole summary from the
+    // records (made, delivered and in which state, missing, what to do now), not "I could not sum up, see the activity
+    // list". Written by code, no model call. Any other turn keeps its note.
+    const stop = key === "ai.capNote" ? "cap" : key === "ai.cutNote" ? "cut" : "budget";
+    const fromRecords = opts.stages?.summary ? await Promise.resolve(opts.stages.summary(stop)).catch((e) => (console.error("stop summary:", (e as Error).message), "")) : "";
+    if (fromRecords) summarized = true;
     // A customer (finalTextOnly) gets the short version: no talk of activity lists.
-    const note = `\n\n${wsText(opts.workspaceId, opts.finalTextOnly && key === "ai.capNote" ? "ai.capNoteCustomer" : key)}`;
+    const note = fromRecords ? `\n\n${fromRecords}` : `\n\n${wsText(opts.workspaceId, opts.finalTextOnly && key === "ai.capNote" ? "ai.capNoteCustomer" : key)}`;
     opts.onEvent?.({ type: "text", delta: note });
     finalText += note;
     try {
@@ -715,6 +729,10 @@ async function runToolLoopInner(opts: {
           // The stage limits which tools RUN; a tool outside it answers with the stage's list.
           const names = opts.stages.tools(k);
           tools = names ? opts.tools.filter((t) => names.includes(t.name)) : opts.tools;
+          // Close-out: a stage with no tool list of its own ("open": the job was delivered and none is open) gives every
+          // tool back WITHOUT starting the conversation again: there is no job card to start from, and what was just
+          // delivered (finish_ad_job's answer) must stay in front of the model for the rest of the owner's request.
+          if (!names) continue;
           const card = await opts.stages.card();
           const req = opts.history.at(-1);
           const reqContent = typeof req?.content === "string" ? [{ type: "text" as const, text: req.content }] : [...((req?.content as unknown[]) ?? [])];
@@ -751,7 +769,7 @@ async function runToolLoopInner(opts: {
     }
   } else if (ended === "budget") await endNote("ai.budgetNote", "PARTIAL_SUCCESS", "the money left for the turn could not pay another step; it closed with what was done");
   else if (ended === "cap") await endNote("ai.capNote", "PARTIAL_SUCCESS", "the turn stopped at its step limit after actions ran, before they were summed up");
-  return { appended, text: finalText, ...(restarts.length ? { restarts } : {}) };
+  return { appended, text: finalText, ...(restarts.length ? { restarts } : {}), ...(summarized ? { summarized } : {}) };
 }
 
 /**

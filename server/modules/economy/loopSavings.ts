@@ -44,12 +44,25 @@ export function draftStore() {
         }
       }
       if (!fix) return { input };
-      const { fix_of, set } = fix as { fix_of?: unknown; set?: unknown };
+      const { fix_of } = fix as { fix_of?: unknown };
+      let { set } = fix as { set?: unknown };
       const d = typeof fix_of === "string" ? drafts.get(fix_of) : undefined;
       if (!d || d.tool !== tool) return { error: `No draft "${String(fix_of)}" of ${tool} in this turn: send the whole input.` };
+      // Close-out (final acceptance: he r-11877e51, he r-2f2af82c, it r-ab7d22c9 each lost two steps here): "set" sent as
+      // JSON text that spells an object of paths is that object (one reading). Anything else is still refused.
+      let asText = false;
+      if (typeof set === "string") {
+        try {
+          const parsed = JSON.parse(set) as unknown;
+          if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) { set = parsed; asText = true; }
+        } catch {
+          // not JSON: refused below
+        }
+      }
       if (!set || typeof set !== "object" || Array.isArray(set)) return { error: `"set" must be an object of field paths and their new values, e.g. {"directions.2.concept.promise": "..."}` };
       const out = structuredClone(d.input);
       const notes: string[] = inside ? [`the fix was sent inside "${inside}"; read as the fix of draft ${d.id}`] : [];
+      if (asText) notes.push(`"set" was sent as JSON text; read as the object it spells`);
       for (const [path, v] of Object.entries(set as Record<string, unknown>)) {
         let err = setPath(out, path, v, true);
         if (err && inside && !path.startsWith(`${inside}.`)) {

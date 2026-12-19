@@ -204,7 +204,10 @@ export async function produce(ws: string, agentId: string, brief: ProBrief, engi
   if (!fresh) return { row, reused: true as const };
   try {
     const out = await engines.copyPiece(ws, brief);
-    const review = { ...(out.review ?? {}), offer: offerCheck(out.text, parseProfile((db().prepare("SELECT profile FROM workspaces WHERE id = ?").get(ws) as { profile: string }).profile)), gaps: out.gaps ?? [] };
+    // Close-out: a price the owner gave in this conversation (or with the job it belongs to) is theirs, as in the
+    // design's own technical check; before, the render allowed it and this check sent the piece back (needs_changes).
+    const owner = (await import("../design/adJob")).ownerTextForChecks(ws);
+    const review = { ...(out.review ?? {}), offer: offerCheck(out.text, parseProfile((db().prepare("SELECT profile FROM workspaces WHERE id = ?").get(ws) as { profile: string }).profile), owner), gaps: out.gaps ?? [] };
     return { row: setStatus(ws, row.id, "draft", { media: out.mediaIds, review }), reused: false as const, notes: out.notes ?? "" };
   } catch (e) {
     setStatus(ws, row.id, "failed", { review: { error: (e as Error).message.slice(0, 300) } });

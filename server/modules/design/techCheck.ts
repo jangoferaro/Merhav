@@ -18,7 +18,7 @@
  *   offer        a price or a discount the business does not have
  */
 import type { Inspection, Box } from "../studio/render";
-import { offerCheck, pricesIn, priceUnitFindings, dealFindings } from "../../precedence";
+import { offerCheck, priceUnitFindings, dealFindings } from "../../precedence";
 import type { Profile } from "../../../shared/profile";
 import { bidiFaults } from "../visual/bidi";
 import { textSpacing, type TextBlock } from "../visual/textSpacing";
@@ -130,22 +130,17 @@ export function techCheck(ins: Inspection, size: { w: number; h: number }, forma
   if (opts.needsLogo && !ins.logo) out.push({ check: "logo", detail: "no logo on a piece that needs one", severity: "warn" });
   if (ins.logo && ins.logo.x1 - ins.logo.x0 < 56 * k) out.push({ check: "logo", detail: `logo ${Math.round(ins.logo.x1 - ins.logo.x0)}px wide: too small to read`, severity: "warn" });
   if (opts.profile) {
-    const o = offerCheck(ins.runs.map((r) => r.text).join("\n"), opts.profile);
-    // A price the owner wrote in this very request is theirs: allowed, and said so (a warning, so it is seen).
-    const said = new Set(opts.ownerText ? pricesIn(opts.ownerText) : []);
-    const fromOwner = o.unverified.filter((n) => said.has(n));
-    if (fromOwner.length) {
-      o.unverified = o.unverified.filter((n) => !said.has(n));
-      o.ok = o.unverified.length === 0 && o.unverifiedDiscounts.length === 0;
-      out.push({ check: "offer", detail: `price ${fromOwner.join(", ")} is from the owner's own message in this request, not from the business details: suggest adding it there`, severity: "warn" });
-    }
+    // A price the owner gave in this conversation (or in the request that opened this job) is theirs: allowed for this
+    // work, and said so (a warning, so it is seen). Close-out: the business details are not changed for it.
+    const o = offerCheck(ins.runs.map((r) => r.text).join("\n"), opts.profile, opts.ownerText ?? "");
+    if (o.fromOwner?.length) out.push({ check: "offer", detail: `price ${o.fromOwner.join(", ")} is from the owner's own message in this conversation (a one-off for this job; the business details are not changed): allowed, it does not block; if it is the new regular price, suggest adding it there`, severity: "warn" });
     // The runs of one text layer are one line of reading (a price and its unit are often separate runs).
     const byLayer = () => {
       const m = new Map<string, string[]>();
       ins.runs.forEach((r, i) => { const k = (r as { layer?: string }).layer ?? `#${i}`; m.set(k, [...(m.get(k) ?? []), r.text]); });
       return [...m.values()].map((t) => t.join(" ")).join("\n");
     };
-    if (opts.units) for (const f of priceUnitFindings(byLayer(), opts.profile)) out.push({ check: "offer", detail: f, severity: "block" });
+    if (opts.units) for (const f of priceUnitFindings(byLayer(), opts.profile, opts.ownerText ?? "")) out.push({ check: "offer", detail: f, severity: "block" });
     if (opts.deals) for (const f of dealFindings(byLayer(), opts.profile)) out.push({ check: "offer", detail: f, severity: "block" });
     if (!o.ok) out.push({ check: "offer", detail: `not in the business's prices: ${[...o.unverified, ...o.unverifiedDiscounts.map((d) => `${d}%`)].join(", ")}. If the owner gave this price in the conversation, ask the owner to add it to the business details (or to confirm it): until then the piece stays a draft`, severity: "block" });
   }

@@ -130,7 +130,10 @@ describe("visual tools through the agents' wiring", () => {
     expect(critiquePolicy("box", "s1", "m1", [])).toMatchObject({ run: false, cached: { mediaId: "m1" } }); // same picture: the stored critique, no call
     expect(critiquePolicy("box", "s1", "m2", [])).toEqual({ run: true }); // the fixed round is looked at
     recordRound("box", "s1", "m2", [], blind, { ...j, verdict: "ready_for_owner" });
-    expect(critiquePolicy("box", "s1", "m3", [])).toMatchObject({ run: false, reason: expect.stringMatching(/ready for the owner/) });
+    // Close-out (final acceptance he r-11877e51): a NEWER picture after "ready for the owner" is looked at (an approval is
+    // of the picture the critic saw); the per-piece limit in critique_design still bounds the spend.
+    expect(critiquePolicy("box", "s1", "m3", [])).toEqual({ run: true });
+    expect(critiquePolicy("box", "s1", "m2", [])).toMatchObject({ run: false, cached: { mediaId: "m2" } });
   });
 
   it("7D.4 economy: a picture already made is reused, and one picture gives every format", async () => {

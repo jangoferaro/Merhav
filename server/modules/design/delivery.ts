@@ -51,6 +51,8 @@ export type DeliverySpec = {
   budgetUsd: number | null;
   /** Who fixed the format: the owner, the runner (an order), or the platform's default. */
   lockedBy: "owner" | "order" | "platform_default";
+  /** Close-out: the owner's own words in the turn that opened the job (ownerWords), for the price checks of this job. */
+  ownerSaid?: string;
 };
 
 const ASPECTS: Record<DesignFormat, string> = { post: "1:1", portrait: "4:5", story: "9:16", reel_frame: "9:16" };
@@ -415,6 +417,11 @@ export function judgeSelection(vs: Version[], chosen: string): { ok: true; ready
   if (me.art === "fix_first" || me.art === "rethink") return { ok: true, ready: false, why: me.unpublishable ? "the critic answered that it cannot be published as it is" : `the critic said ${me.art}` };
   // 7D.8: a version the critic has not seen, in a job whose critic did look at an earlier version, is not proven
   // ready (a fix after "fix_first" that could not be critiqued again is a draft, said plainly).
-  if (me.art === "not_critiqued" && vs.some((v) => v.art !== "not_critiqued")) return { ok: true, ready: false, why: "this version was not critiqued after the fix" };
+  // Close-out (he r-11877e51 turn 1): when an earlier version of the job was approved by the critic, the approval stays
+  // with it and is named: the revision is a draft, never "checked" on the strength of the earlier round.
+  if (me.art === "not_critiqued" && vs.some((v) => v.art !== "not_critiqued")) {
+    const ok = [...vs].reverse().find((v) => v.productionId !== chosen && v.tech === "passed" && v.art === "passed");
+    return { ok: true, ready: false, why: `this version was not critiqued after the fix${ok ? `; piece ${ok.productionId} (round ${ok.round}) is the version the critic approved: deliver it as ready, or this one as a draft` : ""}` };
+  }
   return { ok: true, ready: true, why: me.art === "passed" ? "passed the technical check and the critic" : "passed the technical check (not critiqued)" };
 }

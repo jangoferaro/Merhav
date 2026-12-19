@@ -51,11 +51,17 @@ const short = (s: string | undefined, n: number) => {
 };
 
 /** The job card: the saved state of the open job, in plain lines, for a conversation that starts again. */
-export async function jobCard(ws: string, jobId?: string): Promise<string> {
+export async function jobCard(ws: string, jobId?: string, since?: number): Promise<string> {
   const j: AdJob | null = jobId ? getJob(ws, jobId) : openJob(ws);
   if (!j) return "";
   const stage = stageOf(ws);
   const out: string[] = [`JOB CARD (ad job ${j.id}; the conversation started again for the ${stage === "make" ? "production" : "fixing"} stage; everything below is saved in the job, read from it, not a summary).`];
+  // Close-out: a request for several formats runs one job per format. When this conversation starts again for the
+  // next job, the jobs this request already delivered are named from the records, so nothing delivered is made again.
+  if (since != null) {
+    const done = db().prepare("SELECT id, status, selected, delivery FROM ad_jobs WHERE workspace_id = ? AND id != ? AND status IN ('ready','not_ready') AND updated_at >= ? ORDER BY created_at, rowid").all(ws, j.id, since) as { id: string; status: string; selected: string; delivery: string }[];
+    if (done.length) out.push(`Already delivered in this request (not to be made again): ${done.map((d) => `${(JSON.parse(d.delivery || "{}") as { format?: string }).format ?? "?"} (job ${d.id}, piece ${d.selected}, ${d.status === "ready" ? "ready" : "NOT READY"})`).join("; ")}. This job is the next format asked.`);
+  }
   if (j.delivery) out.push(deliveryText(j.delivery));
   const b = j.brief;
   out.push(`Brief: sells ${b.sells} · to ${b.audience} · goal ${b.goal} · stopper ${b.stopper} · desire ${b.desire} · unique ${b.unique}${b.unknowns.length ? ` · unknown: ${b.unknowns.join("; ")}` : ""}`);

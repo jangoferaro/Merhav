@@ -27,9 +27,8 @@ import { FORMAT_SPECS, techCheck, blocking, type DesignFormat, type DesignIntent
 import type { Inspection } from "../studio/render";
 import { visualTools } from "./visualTools";
 import { seeMedia } from "../visual/see";
-import { blindCritique, critiquePolicy, recordRound, rounds } from "./blindCritic";
+import { blindCritique, critiquePolicy, effectiveJudgement, identicalJudged, recordRound, rounds } from "./blindCritic";
 import { toolboxText } from "./toolbox";
-import { ownerWords } from "./ownerWords";
 import { fontsFor, familiesText } from "./fonts";
 import { adTools } from "./adTools";
 import { systemTamarMode } from "../../profession/design/mode";
@@ -84,7 +83,7 @@ export async function renderStill(ws: string, maker: string, input: { format: De
   let autofixed: string[] = pre?.autofixed ?? [];
   if (process.env.DESIGN_AUTOFIX !== "0" && !pre) {
     const { localFix } = await import("./autofix");
-    const f = await localFix(market, input.format, html, { profile, ownerText: ownerWords() });
+    const f = await localFix(market, input.format, html, { profile, ownerText: (await import("./adJob")).ownerTextForChecks(ws) });
     html = f.html;
     autofixed = f.applied;
   }
@@ -103,7 +102,7 @@ export async function renderStill(ws: string, maker: string, input: { format: De
     {
       copyPiece: async () => {
         const ins = pre ? pre.ins : await inspectPage(page, spec.w, spec.h);
-        tech = techCheck(ins, { w: spec.w, h: spec.h }, input.format, { profile, intent: pre?.intent, ownerText: ownerWords(), brandName: (await import("./autofix")).brandNameOf(ws), ...((await import("../../profession/design/mode")).tamarApply(ws) ? { units: true, deals: true } : {}) });
+        tech = techCheck(ins, { w: spec.w, h: spec.h }, input.format, { profile, intent: pre?.intent, ownerText: (await import("./adJob")).ownerTextForChecks(ws), brandName: (await import("./autofix")).brandNameOf(ws), ...((await import("../../profession/design/mode")).tamarApply(ws) ? { units: true, deals: true } : {}) });
         if (pre) tech.push(...pre.tech);
         if (missing.length) tech.push({ check: "resolution", detail: `pictures not found in this business: ${missing.join(", ")}`, severity: "block" });
         const { saveUpload } = await import("../studio");
@@ -405,12 +404,25 @@ export function designTools(ws: string, maker: string): ToolImpl[] {
       run: async (i: { media_id: string; subject: string; brief: string; rationale: string; intent?: string[]; compare_with?: string; fix_goals?: string; measured?: string }) => {
         const ck = i.subject.trim().toLocaleLowerCase();
         const prior = rounds(ws, i.subject);
-        const pol = critiquePolicy(ws, i.subject, i.media_id, prior.find((r) => r.mediaId === i.media_id)?.tech ?? []);
+        const myTech = prior.find((r) => r.mediaId === i.media_id)?.tech ?? [];
+        let pol = critiquePolicy(ws, i.subject, i.media_id, myTech);
+        if (pol.run) {
+          const twin = await identicalJudged(ws, i.subject, i.media_id, myTech);
+          if (twin) pol = { run: false, reason: `this picture is identical, pixel for pixel, to round ${twin.round} (picture ${twin.mediaId}), which was critiqued: here is that critique, kept for this picture too (no new call)`, cached: twin };
+        }
         if (!pol.run) {
           if (!pol.cached) return `Not critiqued: ${pol.reason}.`;
           const j = pol.cached.judgement!;
           return `(${pol.reason})\nBlind first impression: ${pol.cached.blind!.firstImpression}\nGap to the intended idea: ${j.intentGap}\nTop fixes:\n- ${j.topFixes.join("\n- ")}\nVerdict: ${j.verdict}${adText(j)}`;
         }
+        // Close-out: when the limit stops the critique of a version revised after an approval, the approval stays with
+        // the round the critic saw, and the designer is told which piece that is.
+        const approvedEarlier = () => {
+          const r = [...prior].reverse().find((x) => x.mediaId !== i.media_id && x.judgement && effectiveJudgement(ws, x.judgement).verdict === "ready_for_owner");
+          if (!r) return "";
+          const p = db().prepare("SELECT id FROM productions WHERE workspace_id = ? AND media LIKE ? ORDER BY created_at DESC LIMIT 1").get(ws, `%${r.mediaId}%`) as { id: string } | undefined;
+          return ` Round ${r.round} (picture ${r.mediaId}${p ? `, piece ${p.id}` : ""}) is the version the critic judged ready; this newer version was not critiqued, so it is not approved: deliver round ${r.round} as ready, or this one as NOT READY with what is left.`;
+        };
         const { getMedia, mediaPath } = await import("../studio");
         const readPic = (id: string) => {
           const m = getMedia(ws, id);
@@ -420,8 +432,8 @@ export function designTools(ws: string, maker: string): ToolImpl[] {
         const before = i.compare_with ? readPic(i.compare_with) : null;
         if (i.compare_with && before) {
           if ((comparePerPiece.get(ck) ?? 0) >= maxComparisons()) return `Not critiqued: "${i.subject}" was already compared ${maxComparisons()} time(s) after a fix in this task.`;
-        } else if ((critPerPiece.get(ck) ?? 0) >= maxCritiquesPerPiece()) return `Not critiqued: "${i.subject}" was already critiqued ${maxCritiquesPerPiece()} times in this task.`;
-        if (critiques >= MAX_CRITIQUES_PER_TURN) return `Not critiqued: ${MAX_CRITIQUES_PER_TURN} critiques in this task already.`;
+        } else if ((critPerPiece.get(ck) ?? 0) >= maxCritiquesPerPiece()) return `Not critiqued: "${i.subject}" was already critiqued ${maxCritiquesPerPiece()} times in this task.${approvedEarlier()}`;
+        if (critiques >= MAX_CRITIQUES_PER_TURN) return `Not critiqued: ${MAX_CRITIQUES_PER_TURN} critiques in this task already.${approvedEarlier()}`;
         critiques++;
         if (i.compare_with && before) comparePerPiece.set(ck, (comparePerPiece.get(ck) ?? 0) + 1);
         else critPerPiece.set(ck, (critPerPiece.get(ck) ?? 0) + 1);

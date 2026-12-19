@@ -26,6 +26,7 @@ import { buildDelivery, type DeliverySpec, type Platform } from "./delivery";
 import type { DesignFormat } from "./techCheck";
 import { getDirections, saveDirections, type DesignDirection } from "./directions";
 import { priceOnly } from "../../profession/design/signals";
+import { ownerWords } from "./ownerWords";
 import { codeCloseOn, critiquesPerPiece, setBudgetCloser, setStepResolver, type OutputTask } from "../economy/outputBudget";
 
 export const METHODS = [
@@ -156,6 +157,10 @@ export function startJob(ws: string, i: { request: string; mediaId: string; brie
   const preset = db().prepare("SELECT spec FROM ad_delivery_presets WHERE workspace_id = ?").get(ws) as { spec: string } | undefined;
   const order = preset ? (JSON.parse(preset.spec) as { platform?: Platform; format?: DesignFormat; ownerRequirements?: string[]; budgetUsd?: number | null }) : {};
   const delivery = buildDelivery(ws, { request: i.request, platform: order.platform ?? i.platform, format: i.format, orderFormat: order.format, ownerRequirements: order.ownerRequirements, budgetUsd: order.budgetUsd, ...(i.language ? { language: i.language } : {}) });
+  // Close-out: the owner's own words of the turn that opened the job (from the turn, never a model's text), so a
+  // one-off price they gave stays theirs for this job in a later turn ("continue") without changing the details.
+  const said = ownerWords().trim();
+  if (said) delivery.ownerSaid = said.slice(0, 2000);
   db()
     .prepare("INSERT INTO ad_jobs (id, workspace_id, kind, status, request, media_id, brief, phases, delivery, created_at, updated_at) VALUES (?,?,?,'open',?,?,?,?,?,?,?)")
     .run(id, ws, i.kind === "adapt" ? "adapt" : "new", i.request.slice(0, 2000), i.mediaId, JSON.stringify(brief), JSON.stringify([{ phase: "planning", at: now() }]), JSON.stringify(delivery), now(), now());
@@ -494,6 +499,14 @@ export function followUpJob(ws: string, format: DesignFormat, request: string): 
   if (!p) return null;
   const { unknowns: _u, ...brief } = p.brief;
   return startJob(ws, { kind: "adapt", request: `Follow-up of job ${p.id}: ${request}`.slice(0, 2000), mediaId: p.mediaId, brief, platform: p.delivery?.platform, format });
+}
+
+/**
+ * Close-out: the owner's words a price check may trust for the work in progress: this turn's own words and those kept
+ * with the open job (startJob). Never a model's text. Used by the offer check of a render and of a production.
+ */
+export function ownerTextForChecks(ws: string): string {
+  return [ownerWords(), openJob(ws)?.delivery?.ownerSaid ?? ""].filter((s) => s.trim()).join("\n");
 }
 
 export function deliveryRefusal(ws: string, format: DesignFormat): string | null {

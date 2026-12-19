@@ -51,6 +51,27 @@ export function repairDoc(input: unknown): { doc: unknown; notes: string[] } {
     }
   });
   if (doc.background === "none") { doc.background = "transparent"; notes.push(`background "none" → "transparent"`); }
+  // Close-out (final acceptance: he r-2f2af82c, he r-96ac6879, he r-823789cd, it r-2eef12c1, it r-87c5d9c1, it r-ab7d22c9):
+  // intent.covers written as one entry for several layers ({layers|ids: [...], why|reason}) is the same declaration as
+  // one {layer, product, why} per layer, when the product it covers has one reading: the entry names it, or the
+  // document has exactly one protected picture. Each entry the designer wrote is kept as written otherwise.
+  if (isObj(doc.intent) && Array.isArray((doc.intent as Raw).covers)) {
+    const prot: string[] = [];
+    eachLayer(doc.layers, (l) => { if (l.kind === "image" && l.protected === true && typeof l.id === "string") prot.push(l.id); });
+    const covers = (doc.intent as Raw).covers as unknown[];
+    const out: unknown[] = [];
+    covers.forEach((c, i) => {
+      if (!isObj(c)) return void out.push(c);
+      const ids = typeof c.layer === "string" ? [c.layer] : Array.isArray(c.layers) ? c.layers : Array.isArray(c.ids) ? c.ids : null;
+      const why = typeof c.why === "string" ? c.why : typeof c.reason === "string" ? c.reason : null;
+      const product = typeof c.product === "string" ? c.product : prot.length === 1 ? prot[0] : null;
+      const plain = typeof c.layer === "string" && typeof c.product === "string" && typeof c.why === "string";
+      if (plain || !ids || !ids.length || !ids.every((x) => typeof x === "string") || why == null || !product) return void out.push(c);
+      for (const id of ids as string[]) out.push({ layer: id, product, why });
+      notes.push(`intent.covers[${i}]: ${JSON.stringify(Object.keys(c))} read as ${ids.length} entr${ids.length === 1 ? "y" : "ies"} {layer, product: "${product}", why}${typeof c.product === "string" ? "" : ` ("${product}" is the only protected picture)`}`);
+    });
+    (doc.intent as Raw).covers = out;
+  }
   // 7D.10: gradient stops are percents (0-100). Stops written as fractions (0, 0.32, 1) end at 1%: the fade is drawn
   // as a hard edge (the 7D.9 Harsit band). Stops that all lie in 0-1 and end at exactly 1 can only mean fractions.
   const stopsAsPercent = (g: unknown, where: string) => {
@@ -231,12 +252,23 @@ export function explainIssues(issues: Issue[], root: unknown, max = 12): string 
       if (isObj(o) && typeof o.kind === "string") { layer = `${o.kind} layer "${String(o.id ?? "?")}"`; examples.add(o.kind); break; }
     }
     const field = String(path[path.length - 1] ?? "");
-    const got = at(root, path);
+    let got = at(root, path);
+    // Close-out (he r-96ac6879 [10]): x, y, w and h are written in the layer's box; a value checked there is shown as
+    // the box gave it ("received 0 (box[3])"), not as missing.
+    const owner = at(root, path.slice(0, -1));
+    const k = ["x", "y", "w", "h"].indexOf(field);
+    let from = "";
+    if (got === undefined && k >= 0 && isObj(owner) && Array.isArray(owner.box) && owner.box.length === 4) { got = owner.box[k]; from = ` (box[${k}])`; }
     const what =
       issue.code === "invalid_type" && got === undefined ? `"${field}" is required and missing (${issue.message.replace(/^Invalid input: /, "")})`
       : issue.code === "too_big" || issue.code === "too_small" ? `"${field}" is out of range: ${issue.message}`
       : `"${field}": ${issue.message.replace(/^Invalid input: /, "")}`;
-    lines.push(`- ${fmtPath(path)}${layer ? ` (${layer})` : ""}: ${what}; received ${show(got)}`);
+    // How to write it in one step, where the field alone does not say (close-out: each of these cost a round in the run).
+    let hint = "";
+    if (isObj(owner) && owner.kind === "shape" && owner.shape === "line" && (field === "h" || field === "w")) hint = `. A line is drawn across the middle of its box: give the box a height of at least 1 (e.g. the stroke width) and put its middle where the line goes (a line at y 1236 with stroke 4: box [x, 1234, w, 4])`;
+    else if (path.length >= 2 && path[path.length - 1] === "covers" && issue.code === "too_big") hint = `. intent.covers takes at most 10 entries: a cover counts as declared when at least one of the layers over the product is declared, so declare the layers that matter (each see-through shade over the product, and what sits on its centre), not every text on a band`;
+    else if (path.length >= 3 && path[path.length - 3] === "covers" && (field === "layer" || field === "product") && isObj(owner) && (Array.isArray(owner.layers) || Array.isArray(owner.ids))) hint = `. One entry per layer: {"layer": "<layer id>", "product": "<the protected layer's id>", "why": "..."}`;
+    lines.push(`- ${fmtPath(path)}${layer ? ` (${layer})` : ""}: ${what}; received ${show(got)}${from}${hint}`);
   }
   if (leaves.length > max) lines.push(`- ...and ${leaves.length - max} more`);
   const ex = [...examples].filter((k) => EXAMPLE[k]).slice(0, 2).map((k) => `  ${k}: ${EXAMPLE[k]}`);

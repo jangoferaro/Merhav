@@ -270,13 +270,48 @@ export function rounds(ws: string, subject: string) {
  * A piece is still critiqued before it goes to the owner: nothing here turns the critic off.
  */
 export function critiquePolicy(ws: string, subject: string, mediaId: string, tech: TechFinding[]): { run: true } | { run: false; reason: string; cached?: ReturnType<typeof rounds>[number] } {
-  if (tech.some((t) => t.severity === "block")) return { run: false, reason: "the measured check still blocks this picture: fix those findings and render again (free); the critic looks at the fixed round" };
+  // Close-out (final acceptance, he r-2f2af82c, he r-96ac6879): a block whose only question is the owner's own review
+  // (the product's light or colour as shown, see ownerReviewBlock) does not keep the critic away: the art can be judged
+  // while the publish block stays (the piece is still not ready until the owner decides; delivery.ts reads the block).
+  if (tech.some((t) => t.severity === "block" && !ownerReviewBlock(t))) return { run: false, reason: "the measured check still blocks this picture: fix those findings and render again (free); the critic looks at the fixed round" };
   const all = rounds(ws, subject);
   const same = all.find((r) => r.mediaId === mediaId && r.blind && r.judgement);
   if (same) return { run: false, reason: "this exact picture was already critiqued: here is that critique again (no new call)", cached: same };
-  const last = [...all].reverse().find((r) => r.judgement);
-  if (last?.judgement && effectiveJudgement(ws, last.judgement).verdict === "ready_for_owner") return { run: false, reason: `round ${last.round} was already judged ready for the owner: show it to the owner instead of another paid critique` };
+  // Close-out (final acceptance, he r-11877e51 turn 1): an approval is of the picture the critic saw. A later round of a
+  // subject judged "ready for the owner" was refused ("show it to the owner instead"), the revision was delivered and it
+  // had never been seen. A newer picture is now looked at like any fix (critique_design still holds the per-piece
+  // limit); a picture identical to a judged one gets that judgement (identicalJudged, no call).
   return { run: true };
+}
+
+/**
+ * Close-out: the one kind of blocking finding that is the owner's to decide rather than a fault to fix: the protected
+ * product's light or colour as shown (layers.ts compose: "protected product changed (light/colour ..."). It still
+ * blocks "ready"; it no longer keeps the art critic from judging the design. Structural changes, covers nobody
+ * declared and every other block keep the critic away as before.
+ */
+export const ownerReviewBlock = (t: { check: string; detail: string; severity: string }) => t.severity === "block" && t.check === "resolution" && /protected product changed \(light\/colour/.test(t.detail);
+
+/**
+ * Close-out (final acceptance, he r-11877e51 turn 2: a caption-only change rendered the same pixels as round 1 under a new
+ * picture id): a judged round of this subject whose picture file is byte-identical to this one. Its critique is this
+ * picture's critique (the critic would see the same image); stored for this picture so delivery reads it. No call.
+ */
+export async function identicalJudged(ws: string, subject: string, mediaId: string, tech: TechFinding[]): Promise<ReturnType<typeof rounds>[number] | null> {
+  const { getMedia, mediaPath } = await import("../studio");
+  const fs = await import("node:fs");
+  const crypto = await import("node:crypto");
+  const hash = (id: string) => {
+    const m = getMedia(ws, id);
+    const p = m ? mediaPath(m) : "";
+    return p && fs.existsSync(p) ? crypto.createHash("sha256").update(fs.readFileSync(p)).digest("hex") : null;
+  };
+  const mine = hash(mediaId);
+  if (!mine) return null;
+  const twin = rounds(ws, subject).find((r) => r.mediaId !== mediaId && r.blind && r.judgement && hash(r.mediaId) === mine);
+  if (!twin) return null;
+  recordRound(ws, subject, mediaId, tech, twin.blind, twin.judgement);
+  return twin;
 }
 
 /** The least the two calls of one critique can cost (both, or neither runs). 7D.10: a comparison reads one picture more. */

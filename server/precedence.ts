@@ -109,7 +109,11 @@ export function precedencePrompt(customerChannel: boolean) {
 /* ---------------- prices in prepared content ---------------- */
 
 const CURRENCY = /(₪|€|\$|ש"ח|ש״ח|שקל(?:ים)?|NIS|ILS|EUR|euro)/i;
-const PRICE = new RegExp(String.raw`(?:(₪|€|\$)\s?(\d{1,6}(?:[.,]\d{1,2})?)|(\d{1,6}(?:[.,]\d{1,2})?)\s?(₪|€|\$|ש"ח|ש״ח|שקל(?:ים)?|NIS|ILS|EUR|euro))`, "gi");
+// Close-out (final acceptance, he r-11877e51 story): the number before a currency never starts inside a time or
+// another number. The runs of a design are joined line by line, so "שישי 10:00–13:00" followed by "₪240 למשתתף"
+// read "00\n₪" as a price of 0 and blocked the story ("not in the business's prices: 0"); the Italian "12:30" then
+// "€ 40" read 30. A price split from its currency over two runs ("40" / "₪") is still read.
+const PRICE = new RegExp(String.raw`(?:(₪|€|\$)\s?(\d{1,6}(?:[.,]\d{1,2})?)|(?<![\d:.,])(\d{1,6}(?:[.,]\d{1,2})?)\s?(₪|€|\$|ש"ח|ש״ח|שקל(?:ים)?|NIS|ILS|EUR|euro))`, "gi");
 const num = (s: string) => Number(s.replace(",", "."));
 
 /** Every price mentioned in a text (a number next to a currency sign or word). */
@@ -195,14 +199,22 @@ export function dealFindings(text: string, p: Profile): string[] {
   return dealsIn(text).filter((k) => !known.has(k)).map((k) => `the offer "${DEAL_WORDS[k] ?? `take ${k.split("/")[0]}, pay ${k.split("/")[1]}`}" is not among the business's offers (business details): until the owner adds it there, the piece stays a draft`);
 }
 
-export type OfferCheck = { ok: boolean; unverified: number[]; unverifiedDiscounts: number[] };
-/** Content an agent prepared may name only prices and discounts the business has: anything else needs a person. */
-export function offerCheck(text: string, p: Profile): OfferCheck {
+export type OfferCheck = { ok: boolean; unverified: number[]; unverifiedDiscounts: number[]; /** prices the owner gave in this conversation (owner_now), allowed and named */ fromOwner?: number[] };
+/**
+ * Content an agent prepared may name only prices and discounts the business has: anything else needs a person.
+ * `ownerText` (close-out): the owner's own words in this conversation (ownerWords, or the words kept with the job they
+ * started; never a model's text). A price the owner gave there is theirs (precedence layer 2, owner_now): it is
+ * allowed for that work and named in `fromOwner`, and the business details are not changed. Discounts are not.
+ */
+export function offerCheck(text: string, p: Profile, ownerText = ""): OfferCheck {
   const known = new Set(businessPrices(p));
-  const unverified = [...new Set(pricesIn(text).filter((n) => !known.has(n)))];
+  const said = new Set(ownerText ? pricesIn(ownerText) : []);
+  const all = [...new Set(pricesIn(text).filter((n) => !known.has(n)))];
+  const fromOwner = all.filter((n) => said.has(n));
+  const unverified = all.filter((n) => !said.has(n));
   const knownD = new Set(businessDiscounts(p));
   const unverifiedDiscounts = [...new Set(discountsIn(text).filter((n) => !knownD.has(n)))];
-  return { ok: unverified.length === 0 && unverifiedDiscounts.length === 0, unverified, unverifiedDiscounts };
+  return { ok: unverified.length === 0 && unverifiedDiscounts.length === 0, unverified, unverifiedDiscounts, ...(fromOwner.length ? { fromOwner } : {}) };
 }
 
 /**
@@ -218,8 +230,26 @@ const UNITS: [string, RegExp][] = [
   ["per hour", /לשעה|per\s+ora|all['’]\s?ora|l['’]\s?ora|\/\s?h\b|\/\s?ora|per\s+hour|an\s+hour|\/hr/i],
   ["per person", /לאדם|למשתתף|לנפש|per\s+persona|a\s+persona|a\s+testa|per\s+person/i],
 ];
-export function priceUnitFindings(text: string, p: Profile): string[] {
+/** The units a text states (UNITS order), e.g. a service's price field "₪260 לשעה" → ["per hour"]. */
+const unitsIn = (s: string) => UNITS.filter(([, re]) => re.test(s)).map(([u]) => u);
+/**
+ * Close-out (final acceptance, he r-2f2af82c, it r-857a2197): price, billing unit and duration are three things. A
+ * service's duration ("3 שעות", "2 ore e mezza") says how long it lasts, never what the price is per, so it is neither
+ * a unit nor a conflict. When the business details state no unit for the price, a unit the owner gave for this very
+ * price in this conversation ("₪260 למשתתף", "45 € a persona": `ownerText`, the owner's own words) is theirs and is
+ * kept. Still blocked: a unit nobody gave, and a unit other than the one the business details state (per hour there,
+ * per person on the design), whatever the owner's message says.
+ */
+export function priceUnitFindings(text: string, p: Profile, ownerText = ""): string[] {
   const out: string[] = [];
+  const ownerUnits = (n: number) => {
+    const u = new Set<string>();
+    for (const m of ownerText.matchAll(PRICE)) {
+      if (num(m[2] ?? m[3]) !== n) continue;
+      for (const x of unitsIn(ownerText.slice((m.index ?? 0) + m[0].length, (m.index ?? 0) + m[0].length + 24).split("\n")[0])) u.add(x);
+    }
+    return u;
+  };
   for (const m of text.matchAll(PRICE)) {
     const n = num(m[2] ?? m[3]);
     const after = text.slice((m.index ?? 0) + m[0].length, (m.index ?? 0) + m[0].length + 24).split("\n")[0];
@@ -228,9 +258,17 @@ export function priceUnitFindings(text: string, p: Profile): string[] {
     for (const [unit, re] of UNITS) {
       if (!re.test(after)) continue;
       if (fields.some((s) => re.test(`${s.price} ${s.name} ${s.notes}`))) continue;
-      out.push(`the price ${m[0].trim()} is shown ${unit}, but the business details give it as "${fields.map((s) => `${s.name}: ${s.price}${s.duration ? ` (${s.duration})` : ""}`).join("; ")}": a verified price keeps its unit`);
+      const stated = [...new Set(fields.flatMap((s) => unitsIn(`${s.price} ${s.name} ${s.notes}`)))];
+      if (!stated.length && ownerUnits(n).has(unit)) continue;
+      const given = fields.map((s) => `${s.name}: ${s.price}`).join("; ");
+      const durations = fields.filter((s) => s.duration.trim()).map((s) => s.duration.trim());
+      const dur = durations.length ? `; ${durations.join(", ")} is the service's duration (how long it lasts), not what the price is per` : "";
+      out.push(
+        stated.length
+          ? `the price ${m[0].trim()} is shown ${unit}, but the business details give it ${stated.join(" / ")} ("${given}"): a verified price keeps its unit`
+          : `the price ${m[0].trim()} is shown ${unit}, but the business details give no billing unit for it ("${given}"${dur}) and the owner did not give that unit for this price in this conversation: a verified price keeps its unit (write it as the details give it, or ask the owner)`,
+      );
     }
   }
   return [...new Set(out)];
 }
-

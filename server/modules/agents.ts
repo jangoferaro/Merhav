@@ -551,19 +551,26 @@ const MAX_AT_ONCE = { team: 3, customer: 8 };
 export async function adStagesFor(ws: string) {
   const { stageOf, jobCard, STAGE_TOOLS } = await import("./design/adStages");
   const { layerDraft } = await import("./design/adJob");
-  let last: ReturnType<typeof stageOf> = stageOf(ws);
+  // The start of this turn: the job card names the jobs this request already delivered (close-out, below).
+  const since = Date.now();
   return {
-    key: () => {
-      const k = stageOf(ws);
-      if (k !== "open" || last === "open") last = k;
-      return last;
-    },
-    card: () => jobCard(ws),
+    // Close-out (final acceptance, he r-11877e51, it r-ab7d22c9): the stage follows the job's records. It used to stay
+    // on "fix" after finish_ad_job closed the job, so the next job the owner asked for in the same message (the story
+    // after the updated post) was refused: start_ad_job and use_photo were "Not available at this stage (fix)". Once
+    // no job is open the turn is back to "open": every tool, and the conversation is not restarted (llm.ts).
+    key: () => stageOf(ws),
+    card: () => jobCard(ws, undefined, since),
     tools: (k: string) => (k === "make" || k === "fix" ? STAGE_TOOLS[k] : null),
     // 7D.6: the open job's refused layer document, as draft "job" (a fix sends only its fields).
     drafts: () => {
       const d = layerDraft(ws);
       return d ? [{ id: "job", tool: "compose_layers", input: d }] : [];
+    },
+    // Close-out: a turn that stops before the model sums up ends with the summary from the records.
+    summary: async (stopped: "cap" | "cut" | "budget") => {
+      const { deliveryLine } = await import("./design/deliveryLine");
+      const { ownerWords } = await import("./design/ownerWords");
+      return deliveryLine(ws, since, { ownerText: ownerWords(), stopped });
     },
   };
 }
@@ -621,7 +628,9 @@ async function runAgentTurnAs(opts: TurnOpts) {
     const t0 = Date.now();
     const { value: res, results } = await withAgentRun({ workspaceId: ws, agentId: opts.agent.id }, () => withOwnerWords(opts.userText, () => runTurn(opts), photoIds));
     // V2 run 3: what this turn delivered, written by code from the records (design work only; "" otherwise).
-    const line = (await import("./design/deliveryLine")).deliveryLine(ws, t0);
+    // Close-out: per format, what the owner asked (their own words of this turn), made, delivered and what is missing.
+    // A turn that stopped already ended with this summary from the records (llm.ts): it is not added twice.
+    const line = (res as { summarized?: boolean }).summarized ? "" : (await import("./design/deliveryLine")).deliveryLine(ws, t0, { ownerText: opts.userText });
     const note = [await ownerNotice(ws, results), line].filter(Boolean).join("\n\n");
     if (!note) return res;
     opts.onEvent?.({ type: "text", delta: `\n\n${note}` });
@@ -915,7 +924,7 @@ async function runTurn(opts: {
   if ("held" in res) return res.held;
   // Work done inside the team costs like any other reply, so it counts too.
   countAiReply(ws, depth === 0 ? `agent:${opts.channel}` : "agent:team");
-  return { appended: [userMsg, ...res.appended], text: res.text };
+  return { appended: [userMsg, ...res.appended], text: res.text, ...("summarized" in res && res.summarized ? { summarized: true } : {}) };
 }
 
 /**
