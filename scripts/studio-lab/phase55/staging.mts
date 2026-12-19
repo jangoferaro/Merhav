@@ -20,6 +20,19 @@ if (!/^[A-Za-z0-9_-]{32,}$/.test(token)) throw new Error("RESULTS_TOKEN must be 
 const out = path.resolve(process.env.OUT_DIR ?? "/data/phase55");
 fs.mkdirSync(out, { recursive: true });
 
+// Tamar/Giada V2: the lab's own key pair, made once on the volume. The private half never leaves the volume; the
+// public half (a lock, not a secret) is served at /api/cert-v2/pub so the cases can be sealed for this lab only.
+const certPriv = path.join(out, "certv2-private");
+fs.mkdirSync(certPriv, { recursive: true, mode: 0o700 });
+const certKeyFile = path.join(certPriv, "lab.key.pem");
+if (!fs.existsSync(certKeyFile)) {
+  const kp = crypto.generateKeyPairSync("rsa", { modulusLength: 3072, publicKeyEncoding: { type: "spki", format: "pem" }, privateKeyEncoding: { type: "pkcs8", format: "pem" } });
+  fs.writeFileSync(certKeyFile, kp.privateKey, { mode: 0o600 });
+  fs.writeFileSync(path.join(certPriv, "lab.pub.pem"), kp.publicKey);
+}
+const certPub = fs.readFileSync(path.join(certPriv, "lab.pub.pem"), "utf8");
+console.log(`CERTV2|lab public key sha256|${crypto.createHash("sha256").update(certPub).digest("hex")}`);
+
 // RUN_EXPERIMENT=go starts the run once. After a crash, RUN_EXPERIMENT=resume-<n> (a new n each time)
 // continues it once; a restart or redeploy with the same value starts nothing.
 const order = process.env.RUN_EXPERIMENT ?? "";
@@ -224,6 +237,19 @@ if (stills && !fs.existsSync(mark)) {
       });
     });
   });
+} else if (/^certv2-\d+$/.test(order) && !fs.existsSync(mark)) {
+  // Tamar/Giada acceptance test V2 (approved once by the owner, 2026-12-19: one real run, both markets, $12.90 each,
+  // freeze 3d2bd53b25ae7351 only). lab-v2.mts repeats every free readiness check and stops before any spend if one fails.
+  // The cases stay in certv2-private (never served); results go to 7d3/certv2 (served only sealed, see below).
+  if (!fs.existsSync("scripts/tamar/cert/v2/lab-bundle.box") || !fs.existsSync("scripts/tamar/cert/v2/PREFLIGHT.json")) console.log("CERTV2|NOT STARTED: the bundle or the preflight is not in this image");
+  else {
+    fs.writeFileSync(mark, new Date().toISOString());
+    const res = path.join(out, "7d3", "certv2");
+    fs.mkdirSync(res, { recursive: true });
+    const log = fs.openSync(path.join(res, "lab.log"), "a");
+    const child = spawn("./node_modules/.bin/tsx", ["scripts/tamar/cert/lab-v2.mts", certKeyFile, certPriv, res], { stdio: ["ignore", log, log], env: process.env });
+    child.on("exit", (c) => fs.appendFileSync(path.join(res, "lab.log"), `\nexit ${c} (${order})\n`));
+  }
 } else if (/^ab15he-\d+$/.test(order) && !fs.existsSync(mark)) {
   // 7D.15 blind A/B pilot, Hebrew, 7 cases (approved once by the owner: hard cap $5.00 for every model call, the
   // judge included). Same model in both arms; only the professional-guidance layer differs. The runner first repeats
@@ -276,6 +302,7 @@ http
   .createServer((req, res) => {
     const url = new URL(req.url ?? "/", "http://x");
     if (url.pathname === "/api/healthz") return void res.writeHead(200).end("ok");
+    if (url.pathname === "/api/cert-v2/pub") return void res.writeHead(200, { "content-type": "text/plain" }).end(certPub);
     if (url.pathname === "/sealed" || url.pathname.startsWith("/sealed/")) {
       const rel = decodeURIComponent(url.pathname.slice("/sealed".length).replace(/^\//, ""));
       const file = path.resolve(d7, rel);
@@ -292,10 +319,12 @@ http
     const rel = decodeURIComponent(rest.join("/"));
     const file = path.resolve(out, rel);
     if (!file.startsWith(out)) return void res.writeHead(404).end();
+    // V2: the lab's private key and the opened cases are never served, not even with the token.
+    if (file === certPriv || file.startsWith(certPriv + path.sep)) return void res.writeHead(404).end();
     if (!rel || (fs.existsSync(file) && fs.statSync(file).isDirectory())) {
       // A plain list of what the run produced (videos, results, ledger, log).
       const list = (dir: string): string[] => fs.readdirSync(dir, { withFileTypes: true }).flatMap((d) => (d.isDirectory() ? list(path.join(dir, d.name)) : [path.relative(out, path.join(dir, d.name))]));
-      return void res.writeHead(200, { "content-type": "text/plain; charset=utf-8" }).end(list(out).filter((f) => !f.endsWith(".db")).join("\n"));
+      return void res.writeHead(200, { "content-type": "text/plain; charset=utf-8" }).end(list(out).filter((f) => !f.endsWith(".db") && !f.startsWith("certv2-private")).join("\n"));
     }
     if (!fs.existsSync(file) || file.endsWith(".db")) return void res.writeHead(404).end();
     res.writeHead(200, { "content-type": TYPES[path.extname(file)] ?? "application/octet-stream" });
