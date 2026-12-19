@@ -1,0 +1,24 @@
+{
+  "note": "FINAL freeze: the code commit the acceptance run must use, the sealed cases, the plan, the criteria (unchanged from V2) and the lab public key. The owner's photos are frozen into materials.json when they arrive (the only open item). Any other change needs the owner's approval.",
+  "codeCommit": "6af4b8eb89dec3324550f48b03616814089d0e7e",
+  "manifestSha256": "978af7ad2d9caaa320b7f04669843ffc64a497cc5acd031981ee312f543bacde",
+  "boxes": {
+    "G1": "40ed4b20567aedd429a3d468d111dc838b06a331b037549b1b064c626283862d",
+    "G2": "c4eb57b7cd5c3561ef3005fef3dfd884ffe2c59530fa52853dea297f8285d381",
+    "G3": "663404ec5288d69907dabcf1348ca354cb050c4ebdf1bb9276d173b699592e7e",
+    "H1": "e5d67735e7c11266c67898a482a34921e34c2e5c98348d7a161a7f017963c364",
+    "H3": "f6d87d0201416058cbac42bd0b69ee5cd777331e1591fc488ce9fc451a063824",
+    "H5": "0e615f43f6a7eb89ccb0830dbf8b9b37dd611de8ec9e39154b0d6aeb4dd69600",
+    "K1": "cfcea2d1c4cadde82ee2f6bf73956fc4e54aae98cdb2c0653a155cf481d70584",
+    "K2": "fd0fdf0a8010be602cf4c49f691dd7931d55f4e48bcee298466c2fdd54e80593",
+    "K3": "0a09d056d4ed491515fcb39636584c35d30eea08bddd58b343a826577eaa9e17",
+    "L1": "e9e9e7ff1a6fd683543a4ca38fcc5e3b1c19adccc86e0180c5ede63914d78000",
+    "L3": "951e450ae9842f0189bdbb515ef92fdbec5dedfcbdbcde5cc570929916db7732",
+    "L5": "68259a5e064ae6c0b9ae05f22790d45048d3f264ff55c210e337e057f1d9d12d"
+  },
+  "planSha256": "4a79acbcc501bd99777e7f75b22e9a6cbe316eebcc9139afff495f1520b32f3c",
+  "criteriaSha256": "9b1b871668f1bfecbdb5a695a3c41cbf870d1f496c8c0a9a70731e1d1866525a",
+  "criteriaSameAsV2": true,
+  "publicKeySha256": "6ffee0081002cccd67636a635cebb6216948c6739be63bfc7ae6a16acb019441",
+  "materials": "pending: 8 photos (PHOTOS.he.md)"
+}
