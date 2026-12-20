@@ -593,7 +593,7 @@ export async function keepOwnerPhotoIds(ws: string, images: { mime: string; base
 }
 
 export async function runAgentTurn(opts: TurnOpts & { actor?: Actor }) {
-  if (opts.depth) return runTurn(opts);
+  if (opts.depth) return withoutToolNames(await runTurn(opts));
   // 7D.13: who is behind this request, from the session or the verified line (never from the message
   // text). Everything the turn does, its delegations included, runs as this actor (authority.ts).
   const actor: Actor = CUSTOMER_CHANNELS.has(opts.channel)
@@ -602,6 +602,13 @@ export async function runAgentTurn(opts: TurnOpts & { actor?: Actor }) {
       ? { kind: "routine" }
       : (opts.actor ?? (opts.byOwner ? { kind: "owner", via: opts.channel === "owner_whatsapp" ? "owner_whatsapp" : opts.channel === "owner_meeting" ? "owner_meeting" : "session" } : { kind: "unknown" }));
   return withActor(actor, () => runAgentTurnAs(opts));
+}
+
+/** The turn's tool names are for the owner-answer polish only (ownerText.ts): never part of what a turn returns. */
+function withoutToolNames<T extends object>(r: T): Omit<T, "toolNames"> {
+  if (!("toolNames" in r)) return r;
+  const { toolNames: _t, ...rest } = r as T & { toolNames?: unknown };
+  return rest;
 }
 
 async function runAgentTurnAs(opts: TurnOpts) {
@@ -614,7 +621,7 @@ async function runAgentTurnAs(opts: TurnOpts) {
   try {
     // The owner's own turn: whatever the team did is checked against the action records, and what
     // did not fully work is added under the answer in plain words (7B), even if the model left it out.
-    if (kind === "customer" || !opts.byOwner) return await runTurn(opts);
+    if (kind === "customer" || !opts.byOwner) return withoutToolNames(await runTurn(opts));
     // 7D.4 part 6: the owner's photos are kept with the business's photos, so the team can work on them
     // (the designer brings them in by id); the turn still sees them directly.
     let photoIds: string[] = [];
@@ -630,13 +637,33 @@ async function runAgentTurnAs(opts: TurnOpts) {
     // V2 run 3: what this turn delivered, written by code from the records (design work only; "" otherwise).
     // Close-out: per format, what the owner asked (their own words of this turn), made, delivered and what is missing.
     // A turn that stopped already ended with this summary from the records (llm.ts): it is not added twice.
-    const line = (res as { summarized?: boolean }).summarized ? "" : (await import("./design/deliveryLine")).deliveryLine(ws, t0, { ownerText: opts.userText });
-    const note = [await ownerNotice(ws, results), line].filter(Boolean).join("\n\n");
-    if (!note) return res;
-    opts.onEvent?.({ type: "text", delta: `\n\n${note}` });
-    const last = [...res.appended].reverse().find((m) => m.role === "assistant");
-    if (last && Array.isArray(last.content)) (last.content as { type: string; text?: string }[]).push({ type: "text", text: `\n\n${note}` });
-    return { ...res, text: `${res.text}\n\n${note}` };
+    const summarized = !!(res as { summarized?: boolean }).summarized;
+    const DL = await import("./design/deliveryLine");
+    const line = summarized ? "" : DL.deliveryLine(ws, t0, { ownerText: opts.userText });
+    // Spot-1: a turn that stopped already ended with the whole summary from the records; the loop's own record of
+    // that stop ("action: partly done") would only say it again.
+    const notice = await ownerNotice(ws, summarized ? results.filter((r) => r.kind !== "agent.turn") : results);
+    const note = [notice, line].filter(Boolean).join("\n\n");
+    // Spot-1: the owner's answer of a design turn, short and true (ownerText.ts): no internal ids, one status block,
+    // no retry nobody scheduled, no profile price advice after a one-off price, no "only the price" when more changed.
+    const design = summarized || !!line;
+    const { toolNames, ...out } = res as typeof res & { toolNames?: string[] };
+    if (!note && !design) return out;
+    const full = note ? `${out.text}\n\n${note}` : out.text;
+    const text = design
+      ? (await import("./design/ownerText")).polishOwnerText(full, { locale: workspaceLocale(ws) === "it" ? "it" : "he", toolNames, ownerText: opts.userText, moreThanPrice: DL.turnChanges(ws, t0).some((c) => c.changes.items.length > c.changes.prices.length) })
+      : full;
+    if (note) opts.onEvent?.({ type: "text", delta: `\n\n${note}` });
+    const last = [...out.appended].reverse().find((m) => m.role === "assistant");
+    if (last && Array.isArray(last.content)) {
+      const blocks = last.content as { type: string; text?: string }[];
+      if (design) {
+        // the answer as the owner reads it: one text block in place of the model's (and the note's)
+        const keep = blocks.filter((b) => b.type !== "text");
+        blocks.splice(0, blocks.length, ...keep, { type: "text", text });
+      } else blocks.push({ type: "text", text: `\n\n${note}` });
+    }
+    return { ...out, text };
   } finally {
     const left = (inFlight.get(key) ?? 1) - 1;
     if (left > 0) inFlight.set(key, left);
@@ -945,7 +972,7 @@ async function runTurn(opts: {
   if ("held" in res) return res.held;
   // Work done inside the team costs like any other reply, so it counts too.
   countAiReply(ws, depth === 0 ? `agent:${opts.channel}` : "agent:team");
-  return { appended: [userMsg, ...res.appended], text: res.text, ...("summarized" in res && res.summarized ? { summarized: true } : {}) };
+  return { appended: [userMsg, ...res.appended], text: res.text, ...("summarized" in res && res.summarized ? { summarized: true } : {}), toolNames: tools.map((t) => t.name) };
 }
 
 /**

@@ -15,6 +15,7 @@
 import { db } from "../../db";
 import { workspaceLocale } from "../../locale";
 import { pieceDoc } from "./pieceDoc";
+import { pricesIn } from "../../precedence";
 
 const NAMES: Record<string, Record<string, string>> = {
   he: { post: "פוסט ריבועי", portrait: "פוסט לפיד (4:5)", story: "סטורי (9:16)", reel_frame: "פריים לריל (9:16)" },
@@ -43,6 +44,13 @@ const WORDS = {
     drafts: "לפתוח את הטיוטות בלוח הבקרה ולאשר, לדחות או לבקש תיקון. שום דבר לא פורסם.",
     approve: "לעבור על מה שנמסר לאישורך ולאשר או לבקש שינוי. שום דבר לא פורסם.",
     again: 'לכתוב "המשך" כדי שאמשיך מהמקום שבו עצרתי.',
+    changed: (f: string) => `מה השתנה ב${f} מהגרסה הקודמת:`,
+    price: (a: string, b: string) => `המחיר: ${b} במקום ${a}`,
+    text: (a: string, b: string) => `"${b}" במקום "${a}"`,
+    added: (t: string) => `נוסף "${t}"`,
+    removed: (t: string) => `הוסר "${t}"`,
+    look: (t: string) => `שינוי בעיצוב של "${t}"`,
+    shapes: (n: number) => (n === 1 ? "שינוי באלמנט עיצובי אחד" : `שינויים ב-${n} אלמנטים עיצוביים`),
   },
   it: {
     head: "Stato dal sistema:",
@@ -63,6 +71,13 @@ const WORDS = {
     drafts: "aprire le bozze nella dashboard e approvarle, rifiutarle o chiedere una modifica. Niente è stato pubblicato.",
     approve: "guardare quanto consegnato per la tua approvazione e approvarlo o chiedere una modifica. Niente è stato pubblicato.",
     again: 'scrivere "continua" per riprendere da dove il lavoro si è fermato.',
+    changed: (f: string) => `Cosa è cambiato nel ${f} rispetto alla versione precedente:`,
+    price: (a: string, b: string) => `il prezzo: ${b} invece di ${a}`,
+    text: (a: string, b: string) => `"${b}" invece di "${a}"`,
+    added: (t: string) => `aggiunto "${t}"`,
+    removed: (t: string) => `tolto "${t}"`,
+    look: (t: string) => `cambiato l'aspetto di "${t}"`,
+    shapes: (n: number) => (n === 1 ? "una modifica a un elemento grafico" : `modifiche a ${n} elementi grafici`),
   },
 };
 
@@ -86,6 +101,98 @@ export function askedFormats(ownerText: string, feedFormats: string[]): string[]
     else out.push(...(feedFormats.length ? feedFormats : ["portrait"]));
   }
   return [...new Set(out)];
+}
+
+/* ------------------------------------------------------------------ what changed from the previous delivered piece */
+type AnyLayer = { id?: string; kind?: string; text?: unknown; runs?: { text?: string }[]; children?: AnyLayer[]; [k: string]: unknown };
+const layersOf = (doc: Record<string, unknown> | undefined): Map<string, AnyLayer> => {
+  const out = new Map<string, AnyLayer>();
+  const walk = (ls: unknown) => {
+    if (!Array.isArray(ls)) return;
+    for (const l of ls as AnyLayer[]) {
+      if (!l || typeof l !== "object" || typeof l.id !== "string") continue;
+      out.set(l.id, l);
+      if (l.kind === "group") walk(l.children);
+    }
+  };
+  walk(doc?.layers);
+  return out;
+};
+const textOf = (l: AnyLayer) => (typeof l.text === "string" ? l.text : Array.isArray(l.runs) ? l.runs.map((r) => r?.text ?? "").join("") : "").replace(/\s+/g, " ").trim();
+const short = (t: string) => (t.length > 40 ? `${t.slice(0, 38)}…` : t);
+/** Everything about a layer but its id and text (where it is, its size, type, colour, effects): canonical JSON. */
+const lookOf = (l: AnyLayer) => {
+  const { id: _i, text: _t, runs, children: _c, ...rest } = l;
+  const r = Array.isArray(runs) ? runs.map(({ text: _x, ...o }) => o) : undefined;
+  const sort = (v: unknown): unknown => (Array.isArray(v) ? v.map(sort) : v && typeof v === "object" ? Object.fromEntries(Object.keys(v as object).sort().map((k) => [k, sort((v as Record<string, unknown>)[k])])) : v);
+  return JSON.stringify(sort({ ...rest, runs: r }));
+};
+export type PieceChanges = { priceOnly: boolean; prices: [string, string][]; items: string[] };
+/**
+ * The measured difference between two layer documents of the same piece in the same format (the earlier delivered one
+ * and the new one): price changes, other text changes, layers added or removed, and layers whose look changed.
+ * `priceOnly` is true only when nothing but prices changed.
+ */
+export function changesOf(prev: Record<string, unknown>, next: Record<string, unknown>, loc: "he" | "it"): PieceChanges {
+  const w = WORDS[loc];
+  const a = layersOf(prev);
+  const b = layersOf(next);
+  const prices: [string, string][] = [];
+  const items: string[] = [];
+  let shapes = 0;
+  const label = (l: AnyLayer) => textOf(l);
+  for (const [id, nl] of b) {
+    const ol = a.get(id);
+    if (!ol) {
+      if (label(nl)) items.push(w.added(short(label(nl))));
+      else shapes++;
+      continue;
+    }
+    const [ot, nt] = [textOf(ol), textOf(nl)];
+    if (ot !== nt) {
+      const strip = (t: string) => t.replace(/[₪€$]\s?\d[\d.,]*|\d[\d.,]*\s?(?:[₪€$]|ש"ח|ש״ח)/g, "#");
+      const [op, np] = [pricesIn(ot), pricesIn(nt)];
+      if (op.length && np.length && strip(ot) === strip(nt)) {
+        const cur = /€/.test(nt) ? "€" : "₪";
+        const fmt = (n: number) => (cur === "€" ? `${n} €` : `₪${n}`);
+        prices.push([op.map(fmt).join(", "), np.map(fmt).join(", ")]);
+      } else items.push(w.text(short(ot), short(nt)));
+    }
+    if (lookOf(ol) !== lookOf(nl)) {
+      if (nt) items.push(w.look(short(nt)));
+      else shapes++;
+    }
+  }
+  for (const [id, ol] of a) {
+    if (b.has(id)) continue;
+    if (label(ol)) items.push(w.removed(short(label(ol))));
+    else shapes++;
+  }
+  if (shapes) items.push(w.shapes(shapes));
+  if (JSON.stringify(prev.background ?? null) !== JSON.stringify(next.background ?? null)) items.push(w.shapes(1));
+  return { priceOnly: prices.length > 0 && items.length === 0, prices, items: [...prices.map(([x, y]) => w.price(x, y)), ...items] };
+}
+
+/** The delivered pieces of this turn compared with the previous delivered piece of the same format (an update). */
+export function turnChanges(ws: string, since: number): { format: string; changes: PieceChanges }[] {
+  const has = db().prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'ad_jobs'").get();
+  if (!has) return [];
+  const loc = workspaceLocale(ws) === "it" ? "it" : "he";
+  const all = db().prepare("SELECT id, status, selected, delivery, created_at, updated_at FROM ad_jobs WHERE workspace_id = ? AND selected != '' ORDER BY created_at, rowid").all(ws) as { id: string; status: string; selected: string; delivery: string; created_at: number; updated_at: number }[];
+  const fmt = (j: { delivery: string }) => (JSON.parse(j.delivery || "{}") as { format?: string }).format ?? "";
+  const out: { format: string; changes: PieceChanges }[] = [];
+  for (const [i, j] of all.entries()) {
+    if (j.updated_at < since || (j.status !== "ready" && j.status !== "not_ready")) continue;
+    const prev = all.slice(0, i).reverse().find((p) => p.created_at < since && fmt(p) === fmt(j) && p.selected !== j.selected);
+    if (!prev) continue;
+    try {
+      const [a, b] = [pieceDoc(ws, prev.selected), pieceDoc(ws, j.selected)];
+      if (a && b) out.push({ format: fmt(j), changes: changesOf(a.doc, b.doc, loc) });
+    } catch {
+      /* no layer documents kept in this database */
+    }
+  }
+  return out;
 }
 
 /**
@@ -142,8 +249,14 @@ export function deliveryLine(ws: string, since: number, opts: { ownerText?: stri
   const missing = [...asked].filter((f) => !deliveredFormats.has(f));
   for (const f of missing) if (!byFormat.has(f)) lines.push(`- ${name(f)}: ${w.asked(f)}, ${w.notMade(f)}.`);
   if (!delivered.size) lines.push(w.nothing);
-  const body = `${w.head}\n${lines.join("\n")}`;
-  if (!opts.stopped) return body;
+  // Spot-1: an update of a delivered piece says what really changed (measured on the two layer documents), so the
+  // owner is never told "only the price changed" about a piece whose design changed too.
+  const changed = turnChanges(ws, since)
+    .filter((c) => c.changes.items.length)
+    .map((c) => `${w.changed(name(c.format))} ${c.changes.items.join("; ")}.`);
+  const body = [`${w.head}\n${lines.join("\n")}`, ...changed].join("\n");
+  // Spot-1: what is missing comes with what the owner can do now (nothing is retried on its own).
+  if (!opts.stopped) return missing.length ? `${body}\n${w.now}\n- ${w.finish(missing.map(name).join(", "))}` : body;
   const now: string[] = [];
   if (missing.length) now.push(w.finish(missing.map(name).join(", ")));
   if (drafts) now.push(w.drafts);
