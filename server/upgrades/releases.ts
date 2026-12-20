@@ -548,3 +548,36 @@ export const RELEASE_T19_HE_LANGUAGE_RULE = {
   targets: {} as Record<string, number>,
   code: [{ id: "t19-output-language-arg", summary: "start_ad_job takes an explicit output language (only on the Hebrew language rule v3); the open job's language adds its grammar clause", markets: ["he"] as Locale[] }],
 };
+
+/**
+ * Alon/Luca round 2 (owner decision 2): Luca's role label is "Luca · Creativo", with the role description below, and
+ * every other Italian agent's text that sent work to him by the old label ("Grafica e studio") names the new one.
+ * NEW INSTALLS ONLY. These are catalog versions (creative v3, cmo v3, social v3); a new business installs the latest
+ * version of each kind (team.ts latestContent). No release constant targets them, so no existing business is
+ * rewritten: a business moves only when a person runs a rollout of a release whose `targets` name these versions
+ * (engine.ts planUpgrade / rollout.ts), and that release does not exist. See
+ * /home/user/alon-luca-work/build2/REPORT.md for how an approved migration would be done.
+ * Routing stays by agent id and catalog key: the hand-off code (productionTools.ts handoffRoute, delegate_task) reads
+ * ids and catalog keys, never these words; the words only tell the marketing head and the social planner who the
+ * video maker is, by the label they see in their team list.
+ * Hebrew: the label ("קריאייטיב וסטודיו") and every reference to it already agree, so each Hebrew patch is the
+ * identity (the content of version 3 is exactly that of version 2; only the number moves, so a Hebrew install keeps
+ * the same text). Version 1 (the market file) and version 2 stay exactly as shipped (restorable history).
+ */
+export const LUCA_CREATIVO = {
+  name: "Luca · Creativo",
+  description: "Trova l’idea giusta per la tua attività e la sviluppa insieme al team, dal primo spunto alla proposta creativa.",
+  cmo: { from: "video e reel vanno a Grafica e studio", to: "video e reel vanno al Creativo" },
+  social: { from: "e i video Grafica e studio", to: "e i video il Creativo" },
+} as const;
+const META_LUCA = { date: "2026-12-20", dependsOn: [], reversible: true, toolsAdded: [] as string[], toolsRemoved: [] as string[], risk: "low" as const, capabilitiesAdded: [] as string[], compat: { schema: 2, markets: ["he", "it"] as Locale[] } };
+const itOnly = (f: (c: AgentContent) => AgentContent) => (c: AgentContent, l: Locale): AgentContent => (L(l) === "it" ? f(c) : c);
+const swapIt = (x: { from: string; to: string }) => itOnly((c) => ({ ...c, instructions: c.instructions.replace(x.from, x.to) }));
+export const RELEASES_LUCA_CREATIVO: { key: string; version: Omit<CatalogVersion, "version"> }[] = [
+  { key: "creative", version: { ...META_LUCA, kind: "instructions", summary: "Italian role label 'Luca · Creativo' and its role description (owner decision); Hebrew unchanged", promptChanges: ["name", "description"], patch: itOnly((c) => ({ ...c, name: LUCA_CREATIVO.name, description: LUCA_CREATIVO.description })) } },
+  { key: "cmo", version: { ...META_LUCA, kind: "instructions", summary: "Italian routing text names the creative lead by his new label (Creativo); routing by id unchanged; Hebrew unchanged", promptChanges: ["instructions"], patch: swapIt(LUCA_CREATIVO.cmo) } },
+  { key: "social", version: { ...META_LUCA, kind: "instructions", summary: "Italian text names the video maker by the creative lead's new label (Creativo); Hebrew unchanged", promptChanges: ["instructions"], patch: swapIt(LUCA_CREATIVO.social) } },
+];
+RELEASES.push(...RELEASES_LUCA_CREATIVO);
+// Deliberately no `export const RELEASE_LUCA_CREATIVO = { id, targets }`: without the owner's approval no release
+// carries these versions to an existing business.

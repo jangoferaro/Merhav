@@ -17,7 +17,10 @@ import { beforeAll, describe, expect, it } from "vitest";
 process.env.ANTHROPIC_API_KEY ||= "test-not-a-key";
 const { openDb, setDb, db } = await import("../db");
 const { installFakeModel } = await import("../economy7d14/capture");
-const { T5_HANDOFF_TEXT } = await import("../upgrades/releases");
+const { T5_HANDOFF_TEXT: T5_SHIPPED, LUCA_CREATIVO } = await import("../upgrades/releases");
+// Round 2 (owner decision): a NEW Italian install names the creative lead by his new label in the same routing
+// sentence (cmo v3, releases.ts RELEASES_LUCA_CREATIVO); the routing itself is unchanged. Hebrew is unchanged.
+const T5_HANDOFF_TEXT = { ...T5_SHIPPED, cmo: { he: T5_SHIPPED.cmo.he, it: { ...T5_SHIPPED.cmo.it, to: T5_SHIPPED.cmo.it.to.replace(LUCA_CREATIVO.cmo.from, LUCA_CREATIVO.cmo.to) } } };
 
 type Block = { type: string; text?: string; name?: string; input?: Record<string, unknown>; id?: string; tool_use_id?: string; content?: unknown };
 type Script = (who: string, p: { system: string; tools: { name: string; input_schema: { properties?: Record<string, { enum?: string[] }> } }[]; messages: { role: string; content: string | Block[] }[] }) => { content: Block[]; stop_reason: string };

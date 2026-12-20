@@ -49,7 +49,9 @@ describe("version recognition", () => {
     registerDemoV2();
     for (const ws of ["he1", "it1"]) {
       const social = identifyAgents(ws).find((i) => i.key === "social")!;
-      expect(social.version).toBe(DEMO_TARGETS.social - 1); // the newest real version: the demo changed no text
+      // The newest real version with this text: the demo changed no text. Round 2 (owner decision): social v3 renames
+      // Luca's label in Italian only; in Hebrew v3 is v2's exact text, so a Hebrew agent is recognised as v2.
+      expect(social.version).toBe(DEMO_TARGETS.social - (ws === "he1" ? 2 : 1));
       expect(applyUpgrade(ws, { id: "demo-next", targets: { social: DEMO_TARGETS.social } }).upgraded).toBe(1);
       expect(JSON.parse((db().prepare("SELECT tools FROM agents WHERE workspace_id = ? AND catalog_key = 'social'").get(ws) as { tools: string }).tools)).toContain("read_data");
     }

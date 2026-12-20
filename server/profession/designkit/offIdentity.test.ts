@@ -50,8 +50,10 @@ const { generateSiteContent, saveSiteContent, getSiteContent } = await import(".
 const { generateApp } = await import("../../modules/apps");
 const { blindCritique } = await import("../../modules/design/blindCritic");
 const sharp = (await import("sharp")).default;
+const { asBeforeLucaLabel } = await import("../../tests/lucaLabel");
 
-const h = (s: unknown) => crypto.createHash("sha256").update(typeof s === "string" ? s : JSON.stringify(s)).digest("hex").slice(0, 24);
+// Round 2 (owner decision): Luca's new label reaches new Italian installs; mapped back (tests/lucaLabel.ts), nothing else changed.
+const h = (s: unknown) => crypto.createHash("sha256").update(asBeforeLucaLabel(typeof s === "string" ? s : JSON.stringify(s))).digest("hex").slice(0, 24);
 const FIXTURE = path.join(import.meta.dirname, "offBaseline.json");
 
 function fresh() {

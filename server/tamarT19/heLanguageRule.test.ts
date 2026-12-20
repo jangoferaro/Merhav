@@ -18,6 +18,7 @@ process.env.ANTHROPIC_API_KEY ||= "test-not-a-key";
 const { openDb, setDb, db } = await import("../db");
 const { installFakeModel, sha } = await import("../economy7d14/capture");
 const { NOW_LINE_RE } = await import("../../shared/time");
+const { asBeforeLucaLabel } = await import("../tests/lucaLabel");
 const { GRAMMAR_CLAUSES, answerLanguageRule } = await import("../../shared/locale");
 const { CORE_TEXTS, initCoreTexts, latestCoreText, languageRuleFor, readCoreTexts } = await import("../upgrades/coreTexts");
 const { MIGRATIONS, pendingMigrations } = await import("../upgrades/migrations");
@@ -115,7 +116,8 @@ describe("T19: the Hebrew language rule v3 is prepared but not released", () => 
         business(ws, market, fresh);
         const reqs = await captureAll(ws, market);
         for (const [k, r] of Object.entries(reqs)) {
-          expect(sha(r), `${fresh ? "new" : "old"}:${k}`).toBe(BEFORE[`${fresh ? "new" : "old"}:${k}`]);
+          // Round 2 (owner decision): Luca's new label reaches new Italian installs; mapped back, nothing else changed.
+          expect(sha(JSON.parse(asBeforeLucaLabel(JSON.stringify(r)))), `${fresh ? "new" : "old"}:${k}`).toBe(BEFORE[`${fresh ? "new" : "old"}:${k}`]);
           n++;
         }
         // the start_ad_job tool has no language argument while the version is off
