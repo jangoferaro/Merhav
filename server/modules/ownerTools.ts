@@ -3,6 +3,7 @@ import type { ToolImpl } from "../llm";
 import { UserError } from "../errors";
 import { wsText } from "../locale";
 import { wsDay } from "./localTime";
+import { creativeFreedom } from "../profession/creative/switches";
 
 /**
  * Tools for the agent the owner talks to directly (on WhatsApp or in the dashboard), so the owner can run
@@ -178,7 +179,7 @@ export function ownerTools(ws: string): ToolImpl[] {
       name: "make_video_ad",
       description:
         "Make a short video ad (about 10 seconds, feed size, the brand's colours, fonts and sound), the way a top studio does: the brief is cracked first (the customer, their tension, the truth, the one promise), " +
-        "three ideas are judged and the strongest chosen, and the idea picks the format. Made as a DRAFT for the owner's approval; nothing is sent until they say yes. " +
+        `${creativeFreedom() ? "one to three ideas are judged (one is enough when it is the right one) and the strongest chosen" : "three ideas are judged and the strongest chosen"}, and the idea picks the format. Made as a DRAFT for the owner's approval; nothing is sent until they say yes. ` +
         "This is the one to use whenever the owner wants a video, a reel or a video ad; use make_chat_video or make_word_video only when they ask for that exact format. A still ad, post or story (with or without the owner's photo) is the designer's: hand it on with delegate_task to the marketing head, naming the designer.",
       schema: z.object({ topic: z.string().min(3).max(2000) }),
       inputSchema: { type: "object", properties: { topic: { type: "string", description: "What the ad is for: the service, the moment, the goal, anything the owner said about it" } }, required: ["topic"] },
@@ -197,7 +198,7 @@ export function ownerTools(ws: string): ToolImpl[] {
     {
       name: "make_word_video",
       description:
-        "Make a short, punchy video ad (about 9 seconds, feed size). First the brief is cracked (the customer, their tension, the truth, the one promise) and the strongest of three ideas chosen; " +
+        `Make a short, punchy video ad (about 9 seconds, feed size). First the brief is cracked (the customer, their tension, the truth, the one promise) and ${creativeFreedom() ? "the strongest of one to three ideas chosen (one is enough when it is the right one)" : "the strongest of three ideas chosen"}; ` +
         "then fast scenes, each one huge word in a move that carries the idea (struck out, made of a material, an object over it), cut on the beat with sound, then the brand and a closing line. Made as a DRAFT for the owner's approval; nothing is sent until they say yes. " +
         "Only when the owner asks for this exact format; otherwise make_video_ad chooses the format from the idea.",
       schema: z.object({ topic: z.string().min(3).max(2000) }),

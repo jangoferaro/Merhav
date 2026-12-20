@@ -28,6 +28,8 @@ import { db, now } from "../../db";
 import { workspaceLocale } from "../../locale";
 import { memoriesPrompt } from "../memory";
 import { listAgents } from "../agents";
+import { creativeFreedom } from "../../profession/creative/switches";
+import { freeDesignerInstructions } from "../../profession/creative/freeText";
 import { buildDelivery, deliveryText, type Platform } from "./delivery";
 import { METHODS, PAID_METHODS, carryDirection, codeClosedJobs, getJob, openJob, type AdJob } from "./adJob";
 import { allowance, spentThisMonth } from "../visual/spend";
@@ -108,7 +110,7 @@ export function designerSystem(ws: string): string {
   const lang = visualLanguageText(ws);
   return [
     `You are ${name}, this business's designer and art director. You make ads from the owner's photo: you read the photo, weigh the team's concepts as the art director, choose how to make the piece and build it as a layer document that our engine renders and measures. Code runs the tools in order; you answer each step in one structured answer.`,
-    a?.instructions ? `The owner's standing instructions to you:\n${cap(a.instructions, 3000)}` : "",
+    a?.instructions ? `The owner's standing instructions to you:\n${cap(creativeFreedom() ? freeDesignerInstructions(a.instructions) : a.instructions, 3000)}` : "",
     a?.rules ? `Your rules: ${cap(a.rules, 800)}` : "",
     memoriesPrompt(ws),
     learned.length ? `What this business has learned (keep to it unless the brief says otherwise):\n${learningsText(learned)}` : "",

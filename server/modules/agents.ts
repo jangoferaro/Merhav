@@ -20,6 +20,8 @@ import { UserError } from "../errors";
 import { workspaceLocale, wsText } from "../locale";
 import { sharedRulesFor } from "../upgrades/coreRules";
 import { languageRuleFor } from "../upgrades/coreTexts";
+import { creativeFreedom } from "../profession/creative/switches";
+import { freeInstructions } from "../profession/creative/freeText";
 import { deniedTools, enforcePermissions, noteOwnerPermissionChange, precedencePrompt } from "../precedence";
 import { wsNowLine } from "./localTime";
 
@@ -220,7 +222,8 @@ export function buildSystemPrompt(agent: Agent, channel: string, specialists: Ag
     !personal && ws.business_description ? `About the business: ${ws.business_description}` : "",
     personal ? "" : profilePrompt(parseProfile(ws.profile)),
     agent.description ? `Your role: ${agent.description}` : "",
-    agent.instructions ? `Instructions from the business owner:\n${agent.instructions}` : "",
+    // Round 3 (CREATIVE_FREEDOM only): the designer's catalog sentences that demanded three ideas (freeText.ts).
+    agent.instructions ? `Instructions from the business owner:\n${creativeFreedom() ? freeInstructions(agent.catalog_key, agent.instructions) : agent.instructions}` : "",
     (() => {
       // The agent's own rules, then the team's shared rules from their one versioned source (7D.1).
       const shared = agent.shared_rules === "runtime" ? sharedRulesFor(workspaceLocale(agent.workspace_id))?.text ?? "" : "";

@@ -32,6 +32,7 @@ import { blindCritique, critiquePolicy, effectiveJudgement, identicalJudged, rec
 import { toolboxText } from "./toolbox";
 import { fontsFor, familiesText } from "./fonts";
 import { adTools } from "./adTools";
+import { creativeFreedom } from "../../profession/creative/switches";
 import { systemTamarMode } from "../../profession/design/mode";
 import { withChatNotes } from "../../profession/design/chat";
 import { addPiece, enterPhase, linkDirections, openJob, similarToPrevious } from "./adJob";
@@ -284,8 +285,10 @@ export function designTools(ws: string, maker: string): ToolImpl[] {
     },
     {
       name: "propose_directions",
-      description:
-        "Before significant creative work: give at least three directions that differ in substance (idea and composition, not only colours and fonts), each with pros, cons and whether it needs a paid image. They are checked; directions that are too similar come back with what to change. Nothing is made.",
+      // Round 3 (CREATIVE_FREEDOM only): one strong direction is enough; more only when they differ in substance.
+      description: creativeFreedom()
+        ? "Before significant creative work: give one to three directions; one strong direction is enough, and more than one only when they differ in substance (idea and composition, not only colours and fonts). Each with pros, cons and whether it needs a paid image. They are checked; directions that are too similar come back with what to change. Nothing is made."
+        : "Before significant creative work: give at least three directions that differ in substance (idea and composition, not only colours and fonts), each with pros, cons and whether it needs a paid image. They are checked; directions that are too similar come back with what to change. Nothing is made.",
       schema: z.object({ brief: z.string().min(10).max(2000), directions: z.array(DesignDirection).min(1).max(5) }),
       inputSchema: {
         type: "object",
@@ -326,7 +329,7 @@ export function designTools(ws: string, maker: string): ToolImpl[] {
           if (!step.writeOwn) return `Not accepted: ${step.why}.`;
         }
         // 7D.5: in an ad job the directions are concepts (Alon's method), and a new look is not a new concept.
-        const problems = [...directionProblems(directions, job?.kind === "adapt" ? 1 : 3), ...(job ? conceptProblems(directions) : [])]; // an adaptation keeps the campaign's idea: one direction is enough
+        const problems = [...directionProblems(directions, job?.kind === "adapt" || creativeFreedom() ? 1 : 3), ...(job ? conceptProblems(directions) : [])]; // an adaptation keeps the campaign's idea: one direction is enough (round 3: with CREATIVE_FREEDOM, a new one too)
         if (job) {
           const got = new Set((JSON.parse((db().prepare("SELECT refs FROM ad_jobs WHERE id = ?").get(job.id) as { refs: string }).refs || "[]") as { id: string }[]).map((r) => r.id));
           for (const d of directions) if (d.reference && !got.has(d.reference.id)) problems.push(`"${d.name}" applies reference ${d.reference.id}, which was not retrieved in this job (recall_design_knowledge first)`);
