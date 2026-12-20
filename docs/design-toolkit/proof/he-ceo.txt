@@ -1,0 +1,57 @@
+tools: search_knowledge, list_apps, query_records, list_service_cases, list_appointments, check_marketing_consent, list_pending_messages, decide_pending_message, get_payment_balance, list_open_balances, payments_summary, record_payment, refund_payment, credit_payment, write_off_payment, cancel_payment_request, set_payment_dispute, dismiss_payment_claim, delegate_task, remember_preference, forget_preference, save_page_answer, rewrite_site_page, business_snapshot, draft_customer_broadcast, send_customer_broadcast, send_profile_picture, send_to_my_whatsapp, make_instagram_carousel, make_video_ad, make_chat_video, make_word_video, google_kit, meeting_link, approve_piece, decide_piece, picture_spend, send_piece_to_my_whatsapp, export_piece, customers, call_for_me, first_customers_plan, first_customers_done, save_owner_needs, save_owner_channels, update_business_info, publish_business_page, connect_domain, domain_status, design_toolkit, set_page_signature
+
+--- system prompt (toolkit part) ---
+Design toolkit for the business page (optional): before you rewrite or publish the page with the owner, design_toolkit task site gives the page's anatomy from the business's real booking, address and photos, and task figure lists the ready line figures (Hairline) a page may carry as a signature, which set_page_signature puts on the page only after the owner's yes. rewrite_site_page and publish_business_page results carry the page check. Do not use it for anything that is not the page or its words.
+הכלים האלה הם ארגז כלים: אין חובה לבחור אחד מהם, ומותר לשלב, להמציא ולחרוג כשיש לכך סיבה מקצועית.
+אמת לפני הכול: לא ממציאים מספר, מחיר, ביקורת, ציטוט, לוגו, שעות או תאריך. מה שאין בפרטי העסק לא נכנס, וצבעי המוצר, מידותיו ומאפייניו נשארים כפי שהם במציאות.
+
+--- design_toolkit site ---
+ארגז כלים מקצועי (עקרונות לשיקול דעת, לא תבנית; מותר לשלב, להמציא ולחרוג מהם, ומה שקובע הוא העובדות של העסק):
+- [kit.site.anatomy_book] העסק מקבל הזמנות: הפעולה בדף היא לקבוע תור. כפתור ההזמנה מופיע כבר בראש הדף וחוזר ליד השירותים והמחירים, לא רק בתחתית. החלקים של התחום: המקום או העבודה עצמה, השירותים עם מחיר, איך מגיעים, שעות וכתובת. הסיום: שעות, כתובת והזמנה שוב. מתי לחרוג: מקום שהחוויה שלו היא העיקר יכול להסתפק בתמונה אחת, בשירותים ובהזמנה.
+- [kit.site.hero] המסך הראשון: כותרת קצרה (עד כשבע מילים), משפט אחד, ופעולה אחת או שתיים, כולם נראים בלי גלילה גם בטלפון. הכותרת אומרת משהו שרק העסק הזה יכול לומר. מתי לחרוג: עסק שהסיפור שלו הוא המוצר יכול לפתוח במכתב קצר של בעל העסק, אבל גם אז הפעולה נראית מיד.
+- [kit.site.proof] הוכחה בצורה של התחום, לא פס מספרים: מחירון אמיתי, תמונות של עבודה אמיתית, הסבר איך זה עובד. לא "מאות לקוחות מרוצים", לא כוכבים בלי מקור, לא קיר לוגואים. המלצות רק כשבעל העסק הזין אותן בעצמו. מתי לוותר: כשאין הוכחה, הדף קצר יותר, וזה בסדר.
+הכלים האלה הם ארגז כלים: אין חובה לבחור אחד מהם, ומותר לשלב, להמציא ולחרוג כשיש לכך סיבה מקצועית.
+אמת לפני הכול: לא ממציאים מספר, מחיר, ביקורת, ציטוט, לוגו, שעות או תאריך. מה שאין בפרטי העסק לא נכנס, וצבעי המוצר, מידותיו ומאפייניו נשארים כפי שהם במציאות.
+(Adapted from Unslop by Damir Sokolovsky (@heydamir), CC BY 4.0, https://github.com/heydamir/unslop.)
+
+--- design_toolkit figure ---
+ארגז כלים מקצועי (עקרונות לשיקול דעת, לא תבנית; מותר לשלב, להמציא ולחרוג מהם, ומה שקובע הוא העובדות של העסק):
+- [kit.figure.signature] איור קו אינטראקטיבי (Hairline) כחתימה בדף, רק כשהוא מתאר את החפץ האמיתי של העסק (טלפון למעבדת טלפונים, מנעול למנעולן, מתלה בגדים לחייט) ורק אחרי שבעל העסק אמר כן. הוא אף פעם לא מחליף תמונה אמיתית, ולא נכנס כשאף איור לא מתאים. האיורים מוכנים מראש, נגישים, נעצרים כשמבקשים פחות תנועה, ונושאים את הודעת הרישיון שלהם (MIT).
+הכלים האלה הם ארגז כלים: אין חובה לבחור אחד מהם, ומותר לשלב, להמציא ולחרוג כשיש לכך סיבה מקצועית.
+אמת לפני הכול: לא ממציאים מספר, מחיר, ביקורת, ציטוט, לוגו, שעות או תאריך. מה שאין בפרטי העסק לא נכנס, וצבעי המוצר, מידותיו ומאפייניו נשארים כפי שהם במציאות.
+Ready figures (id: what it shows; whose real object it is):
+- phone: a phone in layers (glass, board, battery, shell) that open under the pointer; phone repair, phone and accessories shops
+- laptop: a thin laptop whose lid follows the pointer; computer repair, IT support, laptop shops
+- padlock: a padlock whose shackle lifts open as the pointer comes near; locksmiths, security installers, storage
+- plug: a wall socket and a plug the pointer draws toward it; electricians, appliance repair
+- rail: a garment rail whose hangers rock as the pointer brushes them; tailors, clothing shops, dry cleaners, costume rental
+- loupe: a stand loupe dragged over a ruled sheet; jewellers, watchmakers, print shops, proofreading
+- lockers: a bank of twelve lockers; the one under the pointer opens; gyms, studios with changing rooms, storage
+- router: a router whose antennas lean toward the pointer; internet and network installers, home tech support
+- keyboard: a keyboard whose keys sink under the pointer; typing and office services, IT, keyboard repair
+- turntable: blocks on a turntable that spins on a flick; record shops, DJs, music lessons
+- drawer: a cabinet of three drawers; the one at the pointer's height slides out; carpenters, furniture makers, organisers
+- basket: a wire basket that tilts toward the pointer; grocers, market stalls, delivery of produce
+If none is this business's real object, use none. Put one on the page with set_page_signature only after the owner said yes.
+
+--- design_toolkit copy ---
+ארגז כלים מקצועי (עקרונות לשיקול דעת, לא תבנית; מותר לשלב, להמציא ולחרוג מהם, ומה שקובע הוא העובדות של העסק):
+- [kit.copy.plain] לומר מה הדבר עושה, במילים של בעל העסק. בלי מילות הייפ ובלי סימני קריאה, בלי כותרת ברכה ("ברוכים הבאים") ובלי משפט שיכול להופיע אצל כל מתחרה בעיר. כל משפט נושא עובדה, הרגל, מקום או מספר מאומת. מתי לחרוג: שורת רגש קצרה אחת מותרת, אם היא נשענת על פרט אמיתי.
+- [kit.copy.actions] פעולה ראשית אחת, ולכל היותר אחת משנית. טקסט כפתור: הפעולה עצמה, במילה עד שלוש, בלי נקודה בסוף. מתי שתיים: כשהלקוח באמת בוחר בין שתי דרכים (להזמין או לשאול), לא כדי למלא שורה.
+- [kit.copy.numbers] מספרים ומחירים: רק מפרטי העסק, באותו פורמט לאורך כל הטקסט, ושינוי תמיד עם נקודת ייחוס ("20 ₪ פחות ממחיר הרגיל", לא "20 פחות!!"). אם מספר לא מופיע בפרופיל, הוא לא נכנס, גם אם הוא נשמע סביר.
+מוסכמות של עברית וימין־לשמאל:
+- [he.copy.hebrew_copy] עברית: בלי צורות לוכסן כמו "הירשם/י", ובלי זכר בלבד בציווי. כפתורים ותוויות בשם פעולה או בשם עצם ("הזמנה", "לקביעת תור", "שליחה"); טקסט ארוך בפנייה שלא צריכה מגדר או ברבים. אות שימוש לפני מספר או מילה לועזית עם מקף: "ב-2026", "ה-API". גרש וגרשיים בראשי תיבות. מירכאות מסוג אחד לכל הטקסט. מילות הייפ עבריות הן הייפ: מהפכני, פורץ דרך, קסום, חוויה חלקה, בלחיצת כפתור, ללא מאמץ, הדור הבא. עברית שנשמעת מתורגמת ("קח את העסק שלך לשלב הבא") נכתבת מחדש.
+הכלים האלה הם ארגז כלים: אין חובה לבחור אחד מהם, ומותר לשלב, להמציא ולחרוג כשיש לכך סיבה מקצועית.
+אמת לפני הכול: לא ממציאים מספר, מחיר, ביקורת, ציטוט, לוגו, שעות או תאריך. מה שאין בפרטי העסק לא נכנס, וצבעי המוצר, מידותיו ומאפייניו נשארים כפי שהם במציאות.
+(Adapted from Unslop by Damir Sokolovsky (@heydamir), CC BY 4.0, https://github.com/heydamir/unslop.)
+
+--- design_toolkit check_copy ---
+בדיקת ארגז הכלים (המלצות, לא חסימה; בחירה מכוונת עם סיבה איננה פגם):
+- [copy.hype] hype words: "הכי טוב בעיר" → say what it does, with a fact
+- [copy.exclamation] 1 exclamation mark(s) → a plain statement
+- [copy.emoji] emoji ✨ → one line icon or nothing
+- [he.gender_slash] slash gender form "הירשם/י" → a noun or infinitive (הרשמה, להמשך), or the plural
+(Adapted from Unslop by Damir Sokolovsky (@heydamir), CC BY 4.0, https://github.com/heydamir/unslop.)
+
+--- design_toolkit outside ---
+Not part of your work: critique. Your tasks: site, figure, copy, check_copy.

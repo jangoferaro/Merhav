@@ -1,0 +1,47 @@
+tools: search_knowledge, create_social_content, change_video_music, plan_production, produce_piece, revise_piece, list_pieces, recall_design_knowledge, brand_visual_language, propose_directions, choose_direction, render_still, critique_design, record_design_learning, design_toolbox, visual_catalog, use_photo, process_image, cut_out, inspect_photo, compose_layers, read_layers, revise_layers, plan_ai_image, make_ai_image, derive_formats, plan_ai_edit, edit_ai_image, animation_handoff, start_ad_job, assess_photo, ask_concept_team, reject_concepts, choose_method, finish_ad_job, ask_teammate, design_toolkit
+
+--- system prompt (toolkit part) ---
+Design toolkit (optional, principles adapted from Hallmark and Unslop): with design_toolkit you can pull the few principles that fit the stage you are in (still, copy, critique) and run the local copy check on a draft line. Every render_still result also carries the toolkit's still check of your HTML (advice, never a block). Use it when a piece is new work or a check flags something; skip it for a price-only change or when the business's locked visual language already decides.
+Questi strumenti sono una cassetta degli attrezzi: non c’è obbligo di sceglierne uno, e si possono combinare, inventare o superare quando c’è una ragione professionale.
+Prima di tutto la verità: non si inventano numeri, prezzi, recensioni, citazioni, loghi, orari o date. Ciò che non è nei dati dell’attività non entra, e colori, misure e caratteristiche del prodotto restano quelli reali.
+
+--- design_toolkit still ---
+Cassetta degli attrezzi professionale (principi per il giudizio, non un modello; si possono combinare, inventare e superare, e contano i fatti dell’attività):
+- [kit.still.one_idea] Un’idea per schermata, grande: un titolo breve, una frase, al massimo un’azione. La pienezza viene dalla scala e dalla materia, non da altre parole (circa 80 parole per schermata al massimo). Quando derogare: un lavoro in cui la densità è il messaggio, come un menù o un listino, si costruisce apposta come elenco fitto con una gerarchia chiara.
+- [kit.still.no_photo] Non c’è una foto dell’attività: tipografia, colore e materia reggono il lavoro. Niente illustrazioni che fingono di essere foto, niente immagini di repertorio generiche, niente campiture vuote “d’atmosfera”. Quando solo una foto può provare la promessa, si chiede al titolare una foto sola, spiegando in modo semplice che cosa fotografare.
+- [kit.still.surfaces] Una superficie quieta e un solo colore d’accento, usato una o due volte. Niente sfumature viola‑blu o viola‑rosa, niente testo in gradiente, niente bagliori colorati, niente card dentro card ed emoji al posto delle icone. Quando sì: una sfumatura che fa parte di un marchio esistente e documentato, o la luce vera della foto.
+Convenzioni dell’italiano:
+- [it.still.italian_type] Tipografia italiana: titoli in maiuscolo solo all’iniziale (sentence case), non Title Case all’inglese. Maiuscole accentate vere (È, non E’). Apostrofo tipografico (’), virgolette basse «» o alte “” scelte una volta per tutto il lavoro. L’italiano è più lungo dell’inglese: si prevede lo spazio invece di ridurre il corpo. Il corsivo in italiano è una voce legittima, non un difetto, se usato per un registro e non per una parola isolata dentro un titolo tondo.
+Questi strumenti sono una cassetta degli attrezzi: non c’è obbligo di sceglierne uno, e si possono combinare, inventare o superare quando c’è una ragione professionale.
+Prima di tutto la verità: non si inventano numeri, prezzi, recensioni, citazioni, loghi, orari o date. Ciò che non è nei dati dell’attività non entra, e colori, misure e caratteristiche del prodotto restano quelli reali.
+(Adapted from Unslop by Damir Sokolovsky (@heydamir), CC BY 4.0, https://github.com/heydamir/unslop.)
+
+--- design_toolkit copy ---
+Cassetta degli attrezzi professionale (principi per il giudizio, non un modello; si possono combinare, inventare e superare, e contano i fatti dell’attività):
+- [kit.copy.plain] Dire che cosa fa la cosa, con le parole del titolare. Niente parole di hype né punti esclamativi, niente titolo di benvenuto (“Benvenuti!”) né frasi che potrebbero stare sul sito di qualsiasi concorrente in città. Ogni frase porta un fatto, un’abitudine, un luogo o un numero verificato. Quando derogare: una sola riga d’emozione è ammessa, se poggia su un dettaglio vero.
+- [kit.copy.actions] Un’azione principale e al massimo una secondaria. Il testo del pulsante è l’azione stessa, da una a tre parole, senza punto finale. Quando due: quando il cliente sceglie davvero tra due strade (prenotare o chiedere), non per riempire la riga.
+- [kit.copy.numbers] Numeri e prezzi: solo dai dati dell’attività, nello stesso formato in tutto il testo, e una variazione sempre con il suo riferimento (“5 € in meno del prezzo abituale”, non “-5!!”). Se un numero non è nel profilo non entra, anche se sembra plausibile.
+Convenzioni dell’italiano:
+- [it.copy.italian_copy] Italiano: un solo registro (tu o Lei) per tutto il testo, quello che usa il titolare. Prezzi come “12 €” o “12,50 €” con la virgola decimale, orari “9:00–13:00”. Parole di hype da evitare: rivoluzionario, straordinario, senza pensieri, a portata di clic, eccellenza, unico nel suo genere, esperienza indimenticabile, il top, a 360 gradi. Niente anglicismi quando esiste la parola italiana che il cliente usa davvero.
+Questi strumenti sono una cassetta degli attrezzi: non c’è obbligo di sceglierne uno, e si possono combinare, inventare o superare quando c’è una ragione professionale.
+Prima di tutto la verità: non si inventano numeri, prezzi, recensioni, citazioni, loghi, orari o date. Ciò che non è nei dati dell’attività non entra, e colori, misure e caratteristiche del prodotto restano quelli reali.
+(Adapted from Unslop by Damir Sokolovsky (@heydamir), CC BY 4.0, https://github.com/heydamir/unslop.)
+
+--- design_toolkit critique ---
+Cassetta degli attrezzi professionale (principi per il giudizio, non un modello; si possono combinare, inventare e superare, e contano i fatti dell’attività):
+- [kit.critique.ai_signs] Segni di un lavoro “fatto con l’AI”: sfumatura viola‑blu, bagliori colorati, macchie sfocate dietro il contenuto, scintille ✨, robot o cervelli luminosi, emoji come icone, etichette in maiuscolo spaziato, testo stampato dentro l’immagine. Ogni segno è un difetto, a meno che la designer non l’abbia dichiarato come scelta motivata.
+- [kit.critique.template_look] La prova dello scambio: se al nome dell’attività si sostituisce quello di un concorrente e il lavoro funziona ancora, è un modello. Si cerca il dettaglio che appartiene solo a questa attività (prodotto, luogo, abitudine, prezzo) e si verifica che si veda. Una convenzione del settore (il menù di un ristorante) non è un modello.
+- [kit.critique.intent] Si giudica rispetto all’intenzione originale: lo scopo, per chi, che cosa deve succedere dopo averlo visto. Un principio violato apposta e con una ragione scritta è una scelta; lo si segnala solo se danneggia lo scopo. Un principio violato senza ragione è un rilievo, con una correzione concreta.
+Questi strumenti sono una cassetta degli attrezzi: non c’è obbligo di sceglierne uno, e si possono combinare, inventare o superare quando c’è una ragione professionale.
+Prima di tutto la verità: non si inventano numeri, prezzi, recensioni, citazioni, loghi, orari o date. Ciò che non è nei dati dell’attività non entra, e colori, misure e caratteristiche del prodotto restano quelli reali.
+(Adapted from Unslop by Damir Sokolovsky (@heydamir), CC BY 4.0, https://github.com/heydamir/unslop.)
+
+--- design_toolkit check_copy ---
+Controllo della cassetta degli attrezzi (consigli, non blocchi; una scelta voluta e motivata non è un difetto):
+- [copy.hype] hype words: "esperienza indimenticabile" → say what it does, with a fact
+- [copy.exclamation] 1 exclamation mark(s) → a plain statement
+- [copy.emoji] emoji ✨ → one line icon or nothing
+(Adapted from Unslop by Damir Sokolovsky (@heydamir), CC BY 4.0, https://github.com/heydamir/unslop.)
+
+--- design_toolkit outside ---
+Not part of your work: site. Your tasks: still, copy, critique, check_copy.

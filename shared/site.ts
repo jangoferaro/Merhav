@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { HAIRLINE_FIGURES } from "./hairline";
 
 /** Icons a benefit on the business page can carry (drawn by the page, chosen by the AI or the owner). */
 export const SITE_ICONS = ["sparkles", "heart", "star", "clock", "shield", "users", "leaf", "award", "smile", "zap", "map", "phone", "home", "wrench", "camera", "coffee"] as const;
@@ -40,6 +41,11 @@ export const SiteContentSchema = z.object({
    * the kind: how it started, what customers keep saying, what they do differently, a detail only they have.
    */
   brief: z.object({ story: s(1000), praise: s(600), different: s(600), detail: s(600) }).default({ story: "", praise: "", different: "", detail: "" }),
+  /**
+   * Design toolkit (DESIGN_TOOLKIT, default off): an optional ready Hairline figure as the page's signature, set by
+   * the CEO after the owner's yes. Absent unless set (no default), so a page without one is stored exactly as before.
+   */
+  figure: z.enum(HAIRLINE_FIGURES).optional().catch(undefined),
 });
 export type SiteContent = z.infer<typeof SiteContentSchema>;
 

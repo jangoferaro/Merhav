@@ -1,0 +1,14 @@
+--- ON ---
+Rendered post (piece pr_a535db47-ee73-477b-8691-f6405fb61af2, picture f4a3b014-f84b-4479-9ea0-dee57a50f4fd). Technical findings:
+none
+It is a draft waiting for the owner's approval; nothing was sent. This is your render: look at it yourself, then run critique_design on picture f4a3b014-f84b-4479-9ea0-dee57a50f4fd.⟦see:media:f4a3b014-f84b-4479-9ea0-dee57a50f4fd⟧
+
+Controllo della cassetta degli attrezzi (consigli, non blocchi; una scelta voluta e motivata non è un difetto):
+- [hallmark.floor11.gradient] a purple-to-blue gradient → one neutral surface and one accent (unless it is the business's documented brand gradient)
+- [copy.exclamation] 1 exclamation mark(s) → a plain statement
+(Adapted from Unslop by Damir Sokolovsky (@heydamir), CC BY 4.0, https://github.com/heydamir/unslop.)
+
+--- OFF ---
+Rendered post (piece pr_41048bed-498e-4d81-b211-6d893f424fed, picture 9c1d661c-44a7-4918-9596-7702fdb2d933). Technical findings:
+none
+It is a draft waiting for the owner's approval; nothing was sent. This is your render: look at it yourself, then run critique_design on picture 9c1d661c-44a7-4918-9596-7702fdb2d933.⟦see:media:9c1d661c-44a7-4918-9596-7702fdb2d933⟧

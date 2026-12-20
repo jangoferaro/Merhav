@@ -1,0 +1,15 @@
+--- ON ---
+Rendered post (piece pr_e5862660-8ae4-451b-b97a-42ac1c2fb391, picture fbd45ef3-2d7e-498f-b9de-4352e1e02974). Technical findings:
+none
+It is a draft waiting for the owner's approval; nothing was sent. This is your render: look at it yourself, then run critique_design on picture fbd45ef3-2d7e-498f-b9de-4352e1e02974.⟦see:media:fbd45ef3-2d7e-498f-b9de-4352e1e02974⟧
+
+בדיקת ארגז הכלים (המלצות, לא חסימה; בחירה מכוונת עם סיבה איננה פגם):
+- [hallmark.floor11.gradient] a purple-to-blue gradient → one neutral surface and one accent (unless it is the business's documented brand gradient)
+- [he.line_height] line-height 1.0 on Hebrew text → 1.15 to 1.25 for Hebrew headlines (final letters ק ך ן ף ץ drop below the line), 1.5 to 1.6 for body
+- [he.default_face] Heebo on every element → a family picked for the character (unless it is the brand's)
+(Adapted from Unslop by Damir Sokolovsky (@heydamir), CC BY 4.0, https://github.com/heydamir/unslop.)
+
+--- OFF ---
+Rendered post (piece pr_960fe96c-463f-4ae4-be5d-cf30f1bdcf8c, picture 94ab8735-9c16-4e46-a1a9-aa227acd0bac). Technical findings:
+none
+It is a draft waiting for the owner's approval; nothing was sent. This is your render: look at it yourself, then run critique_design on picture 94ab8735-9c16-4e46-a1a9-aa227acd0bac.⟦see:media:94ab8735-9c16-4e46-a1a9-aa227acd0bac⟧

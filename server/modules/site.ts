@@ -19,6 +19,7 @@ import { logActivity } from "../db";
 import { wsText } from "../locale";
 import { createImageFromScratch, getMedia } from "./studio";
 import { imageGenReady } from "./studio/imagegen";
+import { kitMarket } from "../profession/designkit/mode";
 
 type SiteRow = { id: string; name: string; site_slug: string | null; site_enabled: number; custom_domain: string | null };
 
@@ -114,6 +115,8 @@ export function publicSite(workspaceId: string, lang = "") {
     | { slug: string }
     | undefined;
   const content = getSiteContent(workspaceId);
+  // Design toolkit off: a stored signature figure is not shown, so the page reads exactly as before.
+  if (content.figure && !kitMarket(workspaceId)) delete content.figure;
   const slug = getSiteSettings(workspaceId).slug;
   const img = (id: string) => `/api/public/site/${slug}/media/${id}`;
   const tr = lang ? siteTranslation(workspaceId, lang) : null;
@@ -228,7 +231,7 @@ const GENERIC = {
   it: ["a 360 gradi", "professionalità", "passione", "esperienza unica", "qualità e", "il meglio", "non te ne pentirai", "su misura per te", "ampia gamma", "soluzione perfetta", "staff qualificato", "vieni a trovarci", "chi siamo"],
 };
 
-const COPY_RULES = (locale: string) => `How this page must read:
+const PAGE_RULES = (locale: string) => `How this page must read:
 - Like the owner talking to a neighbour, not like marketing. Short sentences. Everyday words.
 - Every sentence carries something only this business could say: a fact, a number, a habit, a place, a name, a phrase a customer said. If a sentence would fit any competitor in the same town, delete it or replace it with a specific one.
 - Use the owner's answers below as the main source, and keep their wording where it is good.
@@ -252,6 +255,10 @@ export async function generateSiteContent(workspaceId: string, opts: { images: b
   const w = db().prepare("SELECT name, business_description, profile FROM workspaces WHERE id = ?").get(workspaceId) as { name: string; business_description: string; profile: string };
   const p = parseProfile(w.profile);
   const brief = getSiteContent(workspaceId).brief;
+  // Design toolkit (DESIGN_TOOLKIT, default off: "" and both writer requests read exactly as before): the page's
+  // anatomy from the business's real booking, address and photos, and the copy principles (Hallmark, Unslop).
+  const kit = await (await import("../profession/designkit/agent")).siteKitNote(workspaceId);
+  const COPY_RULES = (l: string) => (kit ? `${PAGE_RULES(l)}\n\n${kit}` : PAGE_RULES(l));
   const facts = [
     `Business: ${w.name}`,
     w.business_description,
@@ -332,5 +339,6 @@ export async function generateSiteContent(workspaceId: string, opts: { images: b
     const { recordAction } = await import("../actionResults");
     recordAction({ workspaceId, kind: "studio.image", status: "PARTIAL_SUCCESS", failure: "partial", reason: `site photos could not be made: ${missing.join("; ")}`, recovery: "the site text is saved; the missing photos can be made again from the site page", needsHuman: false });
   }
+  if (kit) await (await import("../profession/designkit/agent")).recordPageCheck(workspaceId);
   return saved;
 }

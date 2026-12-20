@@ -8,6 +8,7 @@ import { languageName, localeInfo } from "../../shared/locale";
 import { workspaceLocale, wsText } from "../locale";
 import { UserError } from "../errors";
 import type { MessageKey } from "../../shared/i18n";
+import { appKitNote } from "../profession/designkit/agent";
 
 export type AppRow = {
   id: string;
@@ -30,6 +31,12 @@ Guidelines:
 - Set publicForm only for entities a customer would submit (leads, bookings, orders, support requests, applications).
 - Choose a fitting theme colour.`;
 
+/** The app builder's system prompt with the toolkit's admin principles when DESIGN_TOOLKIT is on; unchanged when off. */
+function withAppKit(workspaceId: string, system: string): string {
+  const kit = appKitNote(workspaceId);
+  return kit ? `${system}\n${kit}` : system;
+}
+
 export function slugify(name: string): string {
   const base = name
     .toLowerCase()
@@ -45,7 +52,8 @@ export async function generateApp(workspaceId: string, prompt: string, businessC
     workspaceId,
     feature: "app_builder",
     schema: AppSpecSchema,
-    system: builderSystem(workspaceLocale(workspaceId)),
+    // Design toolkit (DESIGN_TOOLKIT, default off: nothing appended): admin-screen principles from Astryx, in our words.
+    system: withAppKit(workspaceId, builderSystem(workspaceLocale(workspaceId))),
     prompt: `${businessContext ? `About the business: ${businessContext}\n\n` : ""}Build this application:\n${prompt}`,
   });
   return insertApp(workspaceId, normalizeSpec(raw, workspaceLocale(workspaceId)), prompt);
@@ -71,7 +79,7 @@ export async function reviseApp(workspaceId: string, appId: string, instruction:
     workspaceId,
     feature: "app_builder",
     schema: AppSpecSchema,
-    system: `${builderSystem(workspaceLocale(workspaceId))}
+    system: `${withAppKit(workspaceId, builderSystem(workspaceLocale(workspaceId)))}
 You are now changing an existing app. Return the complete updated spec. Keep every existing entity key and field key that the change does not touch, so stored data stays attached.`,
     prompt: `Current spec:\n${JSON.stringify(app.spec, null, 2)}\n\nRequested change:\n${instruction}`,
   });

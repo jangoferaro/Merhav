@@ -358,6 +358,8 @@ export async function blindCritique(
       input.intent?.length ? `Declared on purpose (judge as choices): ${input.intent.join(", ")}` : "Declared on purpose: nothing.",
       input.previous ? `Closest earlier piece of this business (measured, layout and colour): similarity ${input.previous.similarity} (1 = the same picture; above 0.85 is very close).` : "Earlier pieces of this business: none to compare.",
       input.tech.length ? `Measured technical findings (facts):\n${input.tech.map((t) => `- ${t.check}: ${t.detail}`).join("\n")}` : "Measured technical findings: none.",
+      // Design toolkit (DESIGN_TOOLKIT, default off: "" filtered out): signs of AI-looking and template work, judged against intent.
+      (await import("../../profession/designkit/agent")).kitCriticNote(ws),
       ...(pro
         ? [
             rawImage ? (cmp ? `Picture 3 is the owner's original photo (the raw material).` : "Picture 1 is the final ad. Picture 2 is the owner's original photo (the raw material).") : "The owner's original photo was not available: say so where it matters.",
