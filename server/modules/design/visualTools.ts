@@ -144,6 +144,18 @@ export function visualTools(ws: string, maker: string, quota: { take(subject: st
     }
   };
   /**
+   * Studio close-out: the open adaptation's source piece (adapt.ts), by its subject: loaded as this task's document so
+   * read_layers and revise_layers work on it. Its picture is not named as the "before" of a fix: the new round is
+   * critiqued as a picture of its own, not compared with the delivered piece. Null when the subject is not that piece.
+   */
+  const sourceDoc = async (subject: string): Promise<ComposeIn | null> => {
+    const d = (await import("./adapt")).adaptSourceDoc(ws, subject);
+    if (!d || !(FORMATS as Record<string, unknown>)[d.format]) return null;
+    const kept: ComposeIn = { format: d.format as DesignFormat, subject: d.subject, request: d.request, rationale: "the delivered piece this adaptation starts from", doc: d.doc };
+    lastDoc.set(d.subject.trim().toLocaleLowerCase(), kept);
+    return kept;
+  };
+  /**
    * T15, behind TAMAR_GUIDANCE=apply (off: the tool does not exist, the tool list is as it was). A fix of a piece
    * from an earlier task (the owner's decision handed on by the CEO or marketing) opens that piece: its picture
    * (a see mark, resolved and counted by the agent loop's image reservation like every picture), its kept layer
@@ -294,7 +306,7 @@ export function visualTools(ws: string, maker: string, quota: { take(subject: st
       schema: z.object({ subject: z.string().min(1).max(120), ids: z.array(z.string().max(80)).max(20).optional() }),
       inputSchema: { type: "object", properties: { subject: { type: "string" }, ids: { type: "array", items: { type: "string" }, description: "Layer ids to read in full (leave out for the list)" } }, required: ["subject"] },
       run: async (i: { subject: string; ids?: string[] }) => {
-        const last = lastDoc.get(i.subject.trim().toLocaleLowerCase());
+        const last = lastDoc.get(i.subject.trim().toLocaleLowerCase()) ?? (await sourceDoc(i.subject));
         if (!last) return `No layer document "${i.subject}" in this task. Subjects: ${[...lastDoc.keys()].join(", ") || "none yet"}.`;
         const layers = ((last.doc.layers as Record<string, unknown>[]) ?? []);
         if (i.ids?.length) {
@@ -316,7 +328,7 @@ export function visualTools(ws: string, maker: string, quota: { take(subject: st
       schema: z.object({ subject: z.string().min(3).max(120), rationale: z.string().min(5).max(2000), changes: z.array(z.record(z.string(), z.unknown())).min(1).max(40), fix_type: z.string().max(40).optional() }),
       inputSchema: { type: "object", properties: { subject: { type: "string" }, rationale: { type: "string", description: "What the fix changes and why" }, changes: { type: "array", items: { type: "object" } } }, required: ["subject", "rationale", "changes"] },
       run: async (i: { subject: string; rationale: string; changes: Record<string, unknown>[]; fix_type?: string }) => {
-        const last = lastDoc.get(i.subject.trim().toLocaleLowerCase());
+        const last = lastDoc.get(i.subject.trim().toLocaleLowerCase()) ?? (await sourceDoc(i.subject));
         if (!last) return `Nothing to revise: "${i.subject}" was not composed with compose_layers in this task. Compose it first.`;
         const L = await import("../visual/layers");
         const { repairChanges, explainIssues } = await import("../visual/docRepair");

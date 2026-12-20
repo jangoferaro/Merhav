@@ -10,10 +10,12 @@ import path from "node:path";
 import { checkCase, exportDeliverables, type CaseCheck, type SpotRun, type Status } from "./check";
 import { SPOT_ORDER, SPOT_TOTAL_USD } from "./spot";
 
-export function checkSpot(resDir: string, casesDir: string) {
+/** o: the follow-ups test (lab-followups.mts): its cases, its total cap, and the turns judged (the others restored). */
+export function checkSpot(resDir: string, casesDir: string, o: { order?: readonly string[]; totalUsd?: number; judge?: number[] } = {}) {
   const cases: CaseCheck[] = [];
   const index: unknown[] = [];
-  for (const id of SPOT_ORDER) {
+  const TOTAL = o.totalUsd ?? SPOT_TOTAL_USD;
+  for (const id of o.order ?? SPOT_ORDER) {
     const runDir = path.join(resDir, "runs", id);
     const bizFile = path.join(casesDir, id, "business.json");
     const business = fs.existsSync(bizFile) ? (JSON.parse(fs.readFileSync(bizFile, "utf8")) as Record<string, unknown>) : null;
@@ -23,12 +25,12 @@ export function checkSpot(resDir: string, casesDir: string) {
       cases.push({ case: id, run: "", dry: false, verdict: "not_proven", requirements: [{ id: "run", what: "the case ran", status: "not_proven", detail: "not started (see status.json)" }], delivered: [], cost: { usd: 0, llmUsd: 0, picturesUsd: 0, capUsd: spotRun?.capUsd ?? null, byTurn: null }, time: { turns: [], workSeconds: 0, processSeconds: null, labOverheadSeconds: null }, profile: { before: null, after: null, source: "none" } });
       continue;
     }
-    const c = checkCase(id, runDir, business, spotRun);
+    const c = checkCase(id, runDir, business, spotRun, o.judge ? { judge: o.judge } : {});
     cases.push(c);
     index.push(...exportDeliverables(c, runDir, path.join(resDir, "deliverables")));
   }
   const usd = Math.round(cases.reduce((s, c) => s + c.cost.usd, 0) * 1e4) / 1e4;
-  const total: { status: Status; usd: number; capUsd: number } = { status: usd <= SPOT_TOTAL_USD + 1e-9 ? "pass" : "fail", usd, capUsd: SPOT_TOTAL_USD };
+  const total: { status: Status; usd: number; capUsd: number } = { status: usd <= TOTAL + 1e-9 ? "pass" : "fail", usd, capUsd: TOTAL };
   const verdict: Status = cases.some((c) => c.verdict === "fail") || total.status === "fail" ? "fail" : cases.some((c) => c.verdict === "not_proven") ? "not_proven" : "pass";
   const out = { at: new Date().toISOString(), verdict, total, cases };
   fs.mkdirSync(path.join(resDir, "deliverables"), { recursive: true });

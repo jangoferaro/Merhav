@@ -35,7 +35,9 @@ import { installFake } from "../../../studio-lab/phase7d4ad/fake";
 type Block = { type: string; id?: string; name?: string; input?: Record<string, unknown>; tool_use_id?: string; content?: unknown; text?: string };
 type Msg = { role: string; content: string | Block[] };
 type Step = { msg: number; only?: string[]; replace?: [string, string][]; drop?: string[] };
-type Plan = { records: string; turns: Record<string, { steps: Step[]; final: string; critique?: { subject: string; round: string }; critiques?: { subject: string; round: string }[] }> };
+type CritAt = { subject: string; round: string } | { scripted: string };
+type Plan = { records: string; zeroUsage?: boolean; ledger?: string; turns: Record<string, { steps?: Step[]; policy?: boolean; recordedUsage?: number; final: string; critique?: { subject: string; round: string }; critiques?: CritAt[] }> };
+type Call = { msg: number; block: Block };
 
 const ID_KINDS: RegExp[] = [/\bpr_[0-9a-f-]{36}\b/g, /\baj_[0-9a-f-]{36}\b/g, /\bdd_[0-9a-f-]{36}\b/g, /\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b/g, /\b[0-9a-f]{24}\b/g];
 /** All the text of a message's content, tool results included. */
@@ -73,7 +75,27 @@ export function installScript(client: Anthropic, turn: number, log: { step: stri
   const realOwner = owners[turn - 1];
   let step = 0;
   let sent: { realId: string; newId: string }[] = [];
-  const usage = { input_tokens: 10, output_tokens: 10, cache_read_input_tokens: 0, cache_creation_input_tokens: 0 };
+  // recordedUsage (a policy turn, with plan.ledger = the recorded run's ledger.jsonl): each step reports the measured
+  // usage of the recorded step it sends (assistant message n of the record = stream row n of its ledger), times the
+  // factor; the critic's calls the recorded critic calls' mean. So the run's spend guard and the product's ledger see
+  // the money the real turn would spend, and a cap can be rehearsed for free.
+  const measured = (() => {
+    if (!spec?.recordedUsage || !plan!.ledger) return null;
+    const rows = fs.readFileSync(plan!.ledger, "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l) as { kind: string; in: number; out: number; cacheRead: number; cacheWrite: number; allowed: number });
+    const f = spec.recordedUsage;
+    const u = (r: { in: number; out: number; cacheRead: number; cacheWrite: number }) => ({ input_tokens: Math.ceil(r.in * f), output_tokens: Math.ceil(r.out * f), cache_read_input_tokens: Math.ceil(r.cacheRead * f), cache_creation_input_tokens: Math.ceil(r.cacheWrite * f) });
+    const streams = rows.filter((r) => r.kind === "stream");
+    const assistant = conv.map((m, i) => (m.role === "assistant" ? i : -1)).filter((i) => i >= 0);
+    const mean = (rs: typeof rows) => (rs.length ? u({ in: rs.reduce((a, r) => a + r.in, 0) / rs.length, out: rs.reduce((a, r) => a + r.out, 0) / rs.length, cacheRead: 0, cacheWrite: 0 }) : null);
+    return {
+      ofMsg: (msg: number) => (assistant.indexOf(msg) >= 0 && streams[assistant.indexOf(msg)] ? u(streams[assistant.indexOf(msg)]) : null),
+      blind: mean(rows.filter((r) => r.kind === "create" && r.allowed === 4000)),
+      judgement: mean(rows.filter((r) => r.kind === "create" && r.allowed === 6000)),
+    };
+  })();
+  // A restore (run-one --restore) counts nothing: zero usage on every scripted answer.
+  // With a measured-usage rehearsal (plan.ledger), the turns without recordedUsage are restored, so they count nothing either.
+  const usage = plan.zeroUsage || (plan.ledger && !spec?.recordedUsage) ? { input_tokens: 0, output_tokens: 0, cache_read_input_tokens: 0, cache_creation_input_tokens: 0 } : { input_tokens: 10, output_tokens: 10, cache_read_input_tokens: 0, cache_creation_input_tokens: 0 };
 
   // The concept team: the concepts the business's own agents wrote in the recorded run.
   const create0 = (client.messages as unknown as { create: (p: Record<string, unknown>) => Promise<{ content: { type: string; text: string }[]; usage: unknown }> }).create;
@@ -87,9 +109,26 @@ export function installScript(client: Anthropic, turn: number, log: { step: stri
     }
     const kind = !props ? null : "businessGuess" in props ? "blind" : "verdict" in props && "dimensions" in props ? "judgement" : null;
     const seq = spec?.critiques ?? (spec?.critique ? [spec.critique] : []);
-    if (kind && seq.length) {
+    // What the critic was really sent: the size and hash of each picture of the call (the proof of what it judged).
+    const pics = kind ? await picturesOf(p.messages) : [];
+    if (kind) log.push({ step: `critic ${kind} called on ${pics.map((x) => `${x.w}x${x.h} ${x.sha}`).join(" + ") || "no picture"}`, usage: { input_tokens: 0, output_tokens: 0 } });
+    if (kind && seq.length && "scripted" in seq[Math.min(used[kind], seq.length - 1)]) {
+      // A scripted critique, made for THIS call (never a copy of another picture's critique): its own words name the
+      // picture it was sent, and it judges nothing (a replay proves the path, not the design).
+      const at = seq[Math.min(used[kind]++, seq.length - 1)] as { scripted: string };
+      const base = JSON.parse(r.content[0]?.text || "{}") as Record<string, unknown>;
+      const tag = `scripted replay critic (${at.scripted}) on the picture it was sent, ${pics.map((x) => `${x.w}x${x.h} sha256 ${x.sha}`).join(" + ")}: no real judgement`;
+      if (kind === "blind") Object.assign(base, { firstImpression: tag, textRead: [], problemsSeen: [] });
+      else {
+        const { ART_DIMENSIONS } = await import("../../../../server/modules/design/blindCritic");
+        Object.assign(base, { dimensions: ART_DIMENSIONS.map((d) => ({ dimension: d, score: 4, evidence: tag, fix: "" })), intentGap: tag, topFixes: [], verdict: "ready_for_owner" });
+        if (base.ad && typeof base.ad === "object") base.ad = { ...(base.ad as object), publishable: true };
+        if (base.commercial && typeof base.commercial === "object") base.commercial = Object.fromEntries(Object.keys(base.commercial as object).map((k) => [k, { answer: k === "restatesBrief" ? "no" : "yes", why: tag }]));
+      }
+      r.content = [{ type: "text", text: JSON.stringify(base) }];
+    } else if (kind && seq.length) {
       // The turn's recorded critiques in the order the critic was called (the last one stands for any later call).
-      const at = seq[Math.min(used[kind]++, seq.length - 1)];
+      const at = seq[Math.min(used[kind]++, seq.length - 1)] as { subject: string; round: string };
       const crit = records!.critiques?.find((c) => c.subject === at.subject && String(c.round) === String(at.round));
       const rec = crit?.[kind];
       if (rec && rec !== "None") {
@@ -99,6 +138,8 @@ export function installScript(client: Anthropic, turn: number, log: { step: stri
         r.content = [{ type: "text", text: JSON.stringify(base) }];
       }
     }
+    if (plan!.zeroUsage || (plan!.ledger && !spec?.recordedUsage)) r.usage = usage;
+    else if (measured && kind && measured[kind]) r.usage = measured[kind];
     log.push({ step: `structured (${props ? Object.keys(props).slice(0, 2).join(",") : "plain"})`, usage: r.usage as Record<string, number> });
     return r;
   };
@@ -115,7 +156,12 @@ export function installScript(client: Anthropic, turn: number, log: { step: stri
         if (now && real) align(textOf(real.content), textOf(now.content));
       }
     sent = [];
-    const spec1 = spec?.steps[step];
+    if (spec?.policy) {
+      // The policy reads the product's state before it answers: a stream whose message is made when it is awaited.
+      const made = policyStep(params);
+      return { on: () => undefined, finalMessage: async () => (await made).finalMessage(), abort: () => undefined, currentMessage: undefined };
+    }
+    const spec1 = spec?.steps?.[step];
     let content: Block[];
     if (spec1) {
       const blocks = (conv[spec1.msg].content as Block[]).filter((b) => b.type === "tool_use" && (!spec1.only || spec1.only.includes(b.name ?? "")));
@@ -144,8 +190,173 @@ export function installScript(client: Anthropic, turn: number, log: { step: stri
       log.push({ step: `replay ${turn} answer`, usage });
     }
     step++;
-    const msg = { id: "replay", type: "message", role: "assistant", model: params.model, content, stop_reason: spec1 ? "tool_use" : "end_turn", usage };
+    return reply(params.model, content);
+  };
+  const reply = (model: string, content: Block[], u = usage) => {
+    const msg = { id: "replay", type: "message", role: "assistant", model, content, stop_reason: content.some((b) => b.type === "tool_use") ? "tool_use" : "end_turn", usage: u };
     return { on: () => undefined, finalMessage: async () => msg, abort: () => undefined, currentMessage: msg };
   };
+  /** One recorded call, as the model would send it in this run: replacements, ids of this run, choose_direction by name. */
+  const prepare = (b: Block, params: { messages: Msg[] }, k: number, rep: [string, string][] = []): Block => {
+    let json = JSON.stringify(b.input ?? {});
+    for (const [a, z] of rep) json = json.split(a).join(z);
+    json = subst(json);
+    const all = params.messages.map((m) => textOf(m.content)).join("\n");
+    if (json.includes("$LAST_PIECE")) json = json.split("$LAST_PIECE").join([...all.matchAll(/(?:\(piece |^- piece )(pr_[0-9a-f-]{36})/gm)].at(-1)?.[1] ?? "");
+    const input = JSON.parse(json) as Record<string, unknown>;
+    // A directions id this run never made (the recorded one came from a call the product no longer needs): the model
+    // uses the one its job card names.
+    if (typeof input.directions_id === "string" && /^dd_/.test(input.directions_id) && !all.includes(input.directions_id)) {
+      const named = /Chosen concept \(directions (dd_[0-9a-f-]{36})/.exec(all)?.[1];
+      if (named) input.directions_id = named;
+      else delete input.directions_id;
+    }
+    const newId = `toolu_replay_${turn}_${step}_${k}`;
+    sent.push({ realId: b.id ?? "", newId });
+    return { type: "tool_use", id: newId, name: b.name, input };
+  };
+
+  /*
+   * Policy mode (a turn with "policy": true): the scripted model does what the PRODUCT now offers, with the creative
+   * content the real model wrote in the record. It walks the recorded turn job by job (a job = from one start_ad_job to
+   * the next) and, at each step:
+   *   P1  never sends a call the product does not run at this point (the stage's tools, read from the product itself:
+   *       adStages.stageOf + STAGE_TOOLS);
+   *   P2  never asks for what the product already put in front of it in this conversation: use_photo of a photo the job
+   *       card shows, read_layers (the list) when the card lists the source piece's layers;
+   *   P3  follows the product's own next step: after a render the system critiqued, ready_for_owner -> finish_ad_job
+   *       (the job's recorded finish, else one made of its last production call's rationale); a refusal -> the job's next
+   *       recorded production call (a recorded fix_of draft included); no job open -> the next job's start_ad_job, or the
+   *       final answer.
+   * Every recorded call it does not send is logged with the rule that dropped it. The recorded calls are never edited
+   * by hand: the only changes are the ids of this run, the piece made last, and a directions id the product never made.
+   */
+  const jobs: Call[][] = [];
+  if (spec?.policy) {
+    const at = conv.indexOf(realOwner.m);
+    const next = owners[turn]?.i ?? conv.length;
+    for (let i = at + 1; i < next; i++) {
+      const m = conv[i];
+      if (m.role !== "assistant" || !Array.isArray(m.content)) continue;
+      for (const b of m.content.filter((x) => x.type === "tool_use")) {
+        if (b.name === "start_ad_job") jobs.push([]);
+        if (jobs.length) jobs.at(-1)!.push({ msg: i, block: b });
+      }
+    }
+  }
+  let job = -1;
+  let pos = 0;
+  const policyStep = async (params: { model: string; messages: Msg[] }) => {
+    const P = await product();
+    const lastText = textOf(params.messages.at(-1)?.content);
+    const all = params.messages.map((m) => textOf(m.content)).join("\n");
+    const open = P.openJob();
+    const say = (what: string) => log.push({ step: `policy ${turn}: ${what}`, usage: { input_tokens: 0, output_tokens: 0 } });
+    // The measured usage of a step: its recorded message's; a finish made here, the turn's recorded finish; the answer,
+    // the recorded turn's last message.
+    const turnMsgs = jobs.flat().map((c) => c.msg);
+    const usageOf = (msg: number, name?: string) => {
+      if (!measured) return usage;
+      const finish = jobs.flat().find((c) => c.block.name === "finish_ad_job")?.msg ?? -1;
+      // The answer: the recorded turn's closing text message; a recorded turn that never answered (stopped at the step
+      // limit), a finish's size.
+      const lastMsg = conv.findLastIndex((m, i) => i > Math.max(...turnMsgs) && i < (owners[turn]?.i ?? conv.length) && m.role === "assistant");
+      const answer = lastMsg >= 0 && Array.isArray(conv[lastMsg].content) && !(conv[lastMsg].content as Block[]).some((b) => b.type === "tool_use") ? lastMsg : finish;
+      const rec = msg >= 0 ? msg : name === "finish_ad_job" ? finish : answer;
+      return measured.ofMsg(rec) ?? measured.ofMsg(Math.max(...turnMsgs)) ?? usage;
+    };
+    const go = (calls: Call[], why: string, rep: [string, string][] = []) => {
+      const content = calls.map((c, k) => prepare(c.block, params, k, rep));
+      const u = usageOf(calls[0]?.msg ?? -1, calls[0]?.block.name);
+      log.push({ step: `replay ${turn}.${step} ${content.map((c) => c.name).join("+")} (${why}; context ${all.length} chars)`, usage: u });
+      step++;
+      return reply(params.model, content, u);
+    };
+    // No job open: the next recorded job starts, or the turn is answered.
+    if (!open) {
+      if (job + 1 < jobs.length) {
+        job++;
+        pos = 1;
+        return go([jobs[job][0]], "next job of the turn");
+      }
+      const u = usageOf(-1);
+      log.push({ step: `replay ${turn} answer (context ${all.length} chars)`, usage: u });
+      step++;
+      return reply(params.model, [{ type: "text", text: spec?.final ?? "(replay: done)" }], u);
+    }
+    const calls = jobs[job] ?? [];
+    // The finish: the job's recorded finish_ad_job, else one made of its last production call's rationale. When the
+    // product refused it as ready (or the critic did not approve and nothing is left to send), with what is left.
+    const finishOf = (why: string, left?: string) => {
+      const rec = calls.find((c) => c.block.name === "finish_ad_job");
+      const made = [...calls].reverse().find((c) => c.block.name === "compose_layers" || c.block.name === "revise_layers");
+      const block: Block = rec?.block ?? { type: "tool_use", id: "", name: "finish_ad_job", input: { piece_id: "$LAST_PIECE", summary: String((made?.block.input as { rationale?: string })?.rationale ?? "the adaptation").slice(0, 600) } };
+      const withLeft: Block = left ? { ...block, input: { ...(block.input ?? {}), left } } : block;
+      return go([{ msg: rec?.msg ?? -1, block: withLeft }], `P3: ${why}${rec ? "" : " (no recorded finish for this job: its last production call's rationale is the summary)"}`, [[String((block.input as { piece_id?: string })?.piece_id ?? "\u0000"), "$LAST_PIECE"]]);
+    };
+    const LEFT = "the fixes the critic named for this picture were not made in this turn";
+    if (/^Not finished as ready/m.test(lastText)) return finishOf("the product refused it as ready: delivered as not ready, with what is left", LEFT);
+    // P3: the render the system critiqued, and its verdict.
+    // (In the tool's answer, or in the job card when the conversation started again for the fixing stage.)
+    const verdict = /^Rendered [\s\S]*\nVerdict: (\w+)/m.exec(lastText)?.[1] ?? /^Last critique \(picture [^)]*\): verdict (\w+)/m.exec(lastText)?.[1];
+    if (verdict === "ready_for_owner") return finishOf("the system's critique says ready_for_owner");
+    // The next recorded call(s) of this job that the product runs now and that it has not already answered.
+    const stage = P.stage();
+    const runs = P.toolsAt(stage);
+    while (pos < calls.length) {
+      const msg = calls[pos].msg;
+      const group: Call[] = [];
+      while (pos < calls.length && calls[pos].msg === msg) group.push(calls[pos++]);
+      const keep = group.filter((c) => {
+        const n = c.block.name ?? "";
+        if (n === "finish_ad_job") return false; // P3 decides the finish
+        if (runs && !runs.includes(n)) return say(`skip ${n} (msg ${msg}): P1, not run by the product at stage ${stage}`), false;
+        const inp = (c.block.input ?? {}) as Record<string, unknown>;
+        if (n === "use_photo" && all.includes(`the owner's photo (media ${subst(String(inp.media_id ?? ""))}`)) return say(`skip use_photo (msg ${msg}): P2, the job card shows that photo`), false;
+        if (n === "read_layers" && !(inp.ids as unknown[] | undefined)?.length && /Its layer document, subject "/.test(all)) return say(`skip read_layers (msg ${msg}): P2, the job card lists the source piece's layers`), false;
+        return true;
+      });
+      if (keep.length) return go(keep, `recorded msg ${msg}${verdict ? ` after verdict ${verdict}` : ""}`);
+    }
+    // Nothing recorded is left for this job: deliver what was made (the product's finish decides ready or not).
+    say(`no recorded call left for job ${job + 1}${verdict ? ` (last verdict ${verdict})` : ""}`);
+    if (/\(piece pr_|^- piece pr_/m.test(all)) return finishOf(`nothing recorded is left${verdict ? ` after verdict ${verdict}` : ""}`, verdict === "ready_for_owner" ? undefined : LEFT);
+    log.push({ step: `replay ${turn} answer (job ${job + 1} has nothing left to send)`, usage });
+    step++;
+    return reply(params.model, [{ type: "text", text: spec?.final ?? "(replay: done)" }]);
+  };
   for (const t of [client.messages, client.beta.messages] as unknown as Record<string, unknown>[]) t.stream = stream;
+}
+
+/** The product as the policy reads it (the same process and database as the run): the stage and its tools, the open job. */
+async function product() {
+  const { db } = await import("../../../../server/db");
+  const S = await import("../../../../server/modules/design/adStages");
+  const J = await import("../../../../server/modules/design/adJob");
+  const ws = (db().prepare("SELECT id FROM workspaces WHERE id LIKE 'cert-%' ORDER BY created_at DESC LIMIT 1").get() as { id: string } | undefined)?.id ?? "";
+  return {
+    openJob: () => J.openJob(ws),
+    stage: () => S.stageOf(ws),
+    toolsAt: (st: string): string[] | null => (st === "make" || st === "fix" ? S.STAGE_TOOLS[st] : null),
+  };
+}
+
+/** The pictures of a model call: size and the first 12 hex of the sha256 of their bytes, as sent. */
+async function picturesOf(messages: unknown): Promise<{ w: number; h: number; sha: string }[]> {
+  const out: { w: number; h: number; sha: string }[] = [];
+  const crypto = await import("node:crypto");
+  const sharp = (await import("sharp")).default;
+  const walk = async (v: unknown): Promise<void> => {
+    if (Array.isArray(v)) for (const x of v) await walk(x);
+    else if (v && typeof v === "object") {
+      const o = v as { type?: string; source?: { type?: string; data?: string } };
+      if (o.type === "image" && o.source?.type === "base64" && typeof o.source.data === "string") {
+        const b = Buffer.from(o.source.data, "base64");
+        const m = await sharp(b).metadata().catch(() => null);
+        out.push({ w: m?.width ?? 0, h: m?.height ?? 0, sha: crypto.createHash("sha256").update(b).digest("hex").slice(0, 12) });
+      } else for (const x of Object.values(o)) await walk(x);
+    }
+  };
+  await walk(messages);
+  return out;
 }

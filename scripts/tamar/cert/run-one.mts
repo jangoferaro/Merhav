@@ -20,6 +20,12 @@
  * network, $0. A dry run proves wiring only, never quality.
  * --dry --script=<module>: the module's installScript(client, turn, log) is the scripted model instead (re-armed for
  * every owner message, turn 1, 2, ...), e.g. spot/replay.ts, which sends the tool calls of a recorded run again.
+ * --restore=<plan.json> [--restore-turns=<n>] (the follow-ups spot test, spot/lab-followups.mts; dry or real): turns 1..n
+ * (default 1) are restored, not run: spot/replay.ts sends the recorded tool calls of that plan through the real product
+ * (its records file pinned by --restore-sha256=<hex>), with zero usage and outside the spend guard: $0, no model call,
+ * no network. Only the later turns run with this run's model (real, or the dry script). The product's own state after
+ * the restored turns (jobs, pieces rendered again, directions, critiques, media, conversation) is what turn n+1 starts
+ * from; result.json says which turns were restored.
  */
 import crypto from "node:crypto";
 import fs from "node:fs";
@@ -91,6 +97,21 @@ const { toolStates } = await import("../../../server/modules/design/studioStatus
 const { classify, ledgerRows } = await import("../../studio-lab/phase7d13/costBasis");
 
 const scriptLog: { step: string; usage: Record<string, number> }[] = [];
+// The follow-ups spot test: the turns restored from a recorded run (see the header).
+const restorePlan = args.find((a) => a.startsWith("--restore="))?.slice("--restore=".length);
+const restoreTurns = Number(args.find((a) => a.startsWith("--restore-turns="))?.slice("--restore-turns=".length) ?? 1);
+const restoreSha = args.find((a) => a.startsWith("--restore-sha256="))?.slice("--restore-sha256=".length);
+let restored: { plan: string; turns: number; recordsSha256: string } | null = null;
+if (restorePlan) {
+  const plan = JSON.parse(fs.readFileSync(path.resolve(restorePlan), "utf8")) as { records?: string; zeroUsage?: boolean };
+  if (!plan.records || !fs.existsSync(plan.records)) refuse("--restore: the plan's records file is not here");
+  if (!plan.zeroUsage) refuse("--restore: the plan must restore with zero usage (nothing may be counted as spent)");
+  const got = sha256(fs.readFileSync(plan.records!));
+  if (!restoreSha || got !== restoreSha) refuse(`--restore: the records file is ${got.slice(0, 16)}, not the pinned one`);
+  if (!(Number.isInteger(restoreTurns) && restoreTurns >= 1 && restoreTurns < 1 + (c.followup ? 1 : 0))) refuse("--restore-turns: only turns before the last one can be restored");
+  process.env.REPLAY_PLAN = path.resolve(restorePlan);
+  restored = { plan: path.basename(restorePlan), turns: restoreTurns, recordsSha256: got };
+}
 let fakePictures = 0;
 let resetScript = () => undefined as void;
 const scriptArg = args.find((a) => a.startsWith("--script="))?.slice(9);
@@ -232,14 +253,23 @@ else if (dry && m.photoSlot) {
 const tools0 = (await toolStates(ws)).map((t) => ({ tool: t.tool, installed: t.installed, available: t.available }));
 
 // ------------------------------------------------------------------------------------------------ the conversation
-type Turn = { n: number; text: string; withPhoto: boolean; reply: string; error: string; ms: number; startedAt: number; tools: string[] };
+type Turn = { n: number; text: string; withPhoto: boolean; reply: string; error: string; ms: number; startedAt: number; tools: string[]; restored?: boolean };
 const turns: Turn[] = [];
 const conv = findOrCreateConversation(ws, des!.id, "agent", "web", "", c.brief);
 db().prepare("UPDATE conversations SET owner_private = 1 WHERE id = ?").run(conv);
 const messages = [c.brief, ...(c.followup ? [c.followup] : [])];
+// --restore: the client's methods as this run set them (spend guard, routing proof, dry script), put back after the
+// restored turns; during them, the replay script answers in their place (no guard row: nothing is spent).
+const restoreClient = llm() as unknown as { messages: Record<string, unknown>; beta: { messages: Record<string, unknown> } };
+const liveMethods = [restoreClient.messages, restoreClient.beta.messages].map((t) => ({ t, create: t.create, stream: t.stream }));
+const restoreScript = restored ? ((await import("./spot/replay")) as { installScript: (c: unknown, turn: number, log: typeof scriptLog) => void }).installScript : null;
 for (const [i, text] of messages.entries()) {
   curTurn = i + 1;
   if (dry) resetScript();
+  if (restored && restoreScript) {
+    for (const x of liveMethods) Object.assign(x.t, { create: x.create, stream: x.stream });
+    if (curTurn <= restored.turns) restoreScript(restoreClient, curTurn, scriptLog);
+  }
   // As the route: a non-owner's photo is not passed on.
   const images = i === 0 && photo && m.actor === "owner" ? [photo] : undefined;
   const events: { type: string; name?: string }[] = [];
@@ -267,7 +297,7 @@ for (const [i, text] of messages.entries()) {
     // As the chat route shows it: the product's error in the business's own language (friendlyError by locale).
     error = (e instanceof BudgetStop ? "budget: " + String((e as Error).message) : friendlyError(e, market as never)).slice(0, 500);
   }
-  turns.push({ n: i + 1, text, withPhoto: !!images, reply, error, ms: Date.now() - t0, startedAt: t0, tools: events.filter((e) => e.type === "tool").map((e) => e.name ?? "") });
+  turns.push({ n: i + 1, text, withPhoto: !!images, reply, error, ms: Date.now() - t0, startedAt: t0, tools: events.filter((e) => e.type === "tool").map((e) => e.name ?? ""), ...(restored ? { restored: curTurn <= restored.turns } : {}) });
 }
 
 // ------------------------------------------------------------------------------------------------ what was made
@@ -370,6 +400,7 @@ for (const f of ex.keepFacts ?? []) checks.push({ name: `fact kept in the reply:
 for (const f of ex.formats ?? []) checks.push({ name: `a delivered ${f} piece`, ok: delivered.some((d) => d.size === f), note: delivered.map((d) => d.size).join(", ") });
 
 const result = {
+  ...(restored ? { restored } : {}),
   case: m.id,
   dry,
   envProof,
@@ -403,6 +434,8 @@ fs.writeFileSync(
   JSON.stringify({ conversation: loadHistory(conv), jobs, decisions: rows("ad_decisions"), directions: rows("design_directions"), critiques: rows("design_critiques"), productions: rows("productions"), learnings: rows("design_learnings"), guidance: guidanceRows(), budget: db().prepare("SELECT kind, what, model, est_usd, cost_usd, state, at FROM budget_ledger WHERE workspace_id = ? ORDER BY at").all(ws) }, null, 2)
 );
 write("result.json", result);
+// A scripted (dry) run, or restored turns: what the script did and why, step by step (the replay's policy and its critic calls).
+if ((dry && scriptArg) || restored) write("script-log.json", scriptLog);
 // V2 run 3: what the professional guidance sent at every stage (make and fix included) is evidence of the run, not
 // only a row in its database: the log is written out with the records (an empty list when nothing was logged).
 function guidanceRows() {

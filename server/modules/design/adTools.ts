@@ -52,6 +52,13 @@ export function adTools(ws: string): ToolImpl[] {
         const name = language === "en" ? "English" : languageName(language);
         const target = language ? `\nThe owner asked for this ad in ${name}: write its words in ${name}.${isLocale(language) ? GRAMMAR_CLAUSES[language] : ""}` : "";
         const ask = j.brief.unknowns.length ? `\nNot known: ${j.brief.unknowns.join(", ")}. If any of these changes the idea, ask the owner one short question; otherwise go on and say what you assumed.` : "";
+        // Studio close-out: an adaptation of a delivered piece keeps what that piece was made from (adapt.ts) and starts in
+        // production; its answer is the adaptation card, not the planning of a new ad.
+        const A = await import("./adapt");
+        if (j.kind === "adapt" && A.inheritForAdapt(ws, j.id)) {
+          const kept = getJob(ws, j.id)!;
+          return `Job ${j.id} started.${ask}${target}\n\n${deliveryText(kept.delivery!)}\nEvery piece of this job is made in ${kept.delivery!.format} (${kept.delivery!.width}x${kept.delivery!.height}); the delivered file is checked.\n\n${contextForJob(ws)}\n\n${await A.adaptCard(ws, kept)}`;
+        }
         const { studioStatus } = await import("./studioStatus");
         return `Job ${j.id} started.${ask}${target}\n\n${deliveryText(j.delivery!)}\nEvery piece of this job is made in ${j.delivery!.format} (${j.delivery!.width}x${j.delivery!.height}); the delivered file is checked.\n\n${await studioStatus(ws)}\n\n${contextForJob(ws)}\n\n${i.media_id ? `Next: use_photo on ${i.media_id}, look at it, then assess_photo.` : "There is no owner photo for this job: nothing may be presented as the owner's photo or their real product. Next: ask_concept_team."}`;
       },

@@ -112,6 +112,11 @@ export async function jobCard(ws: string, jobId?: string, since?: number): Promi
   const { chatCard } = await import("../../profession/design/chat");
   const extra = await chatCard(ws, j, stage);
   if (extra) out.push(extra);
+  // Studio close-out: an adaptation of a delivered piece (adapt.ts): the piece, its layers and the pictures to look at;
+  // in production its own "Now" (what to make from it) replaces the general one.
+  const adapt = await (await import("./adapt")).adaptCard(ws, j, { now: stage === "make" });
+  if (adapt) out.push(adapt);
+  if (!adapt || stage !== "make")
   out.push(
     stage === "make"
       ? "Now: produce the chosen concept with the chosen method (the layer documents of this task stay outside the conversation: read_layers shows them), then critique_design."

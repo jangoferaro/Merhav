@@ -163,6 +163,12 @@ export function profiles(runDir: string, caseId: string, business: Record<string
 
 const canon = (v: unknown): string => (Array.isArray(v) ? `[${v.map(canon).join(",")}]` : v && typeof v === "object" ? `{${Object.keys(v as object).sort().map((k) => `${JSON.stringify(k)}:${canon((v as Record<string, unknown>)[k])}`).join(",")}}` : JSON.stringify(v));
 
+/** The follow-ups spot test (lab-followups.mts): judge only these turns; the earlier ones were restored ($0, not judged). */
+export type CheckOptions = { judge?: number[] };
+
+/** Internal ids and names an owner should never read (a piece, job, concept, picture or asset id). */
+export const INTERNAL_ID = /\b(?:pr|aj|dd|cr|md)_[0-9a-z-]{6,}|\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b|\b[0-9a-f]{24}\b|⟦see:/i;
+
 export type CaseCheck = {
   case: string;
   run: string;
@@ -179,9 +185,12 @@ export type CaseCheck = {
  * Checks one run folder against the spot's success conditions. `business`: the case's business.json (the profile
  * before). `spotRun`: what lab-spot recorded around the process (env names, proof, wall time); absent = not proven.
  */
-export function checkCase(caseId: string, runDir: string, business: Record<string, unknown> | null, spotRun: SpotRun | null = null): CaseCheck {
-  const spec = SPEC[caseId];
-  if (!spec) throw new Error(`no spec for ${caseId}`);
+export function checkCase(caseId: string, runDir: string, business: Record<string, unknown> | null, spotRun: SpotRun | null = null, o: CheckOptions = {}): CaseCheck {
+  const spec0 = SPEC[caseId];
+  if (!spec0) throw new Error(`no spec for ${caseId}`);
+  // The follow-ups test (o.judge): only those turns are judged; the others were restored from the recorded run.
+  const judged = (n: number) => !o.judge || o.judge.includes(n);
+  const spec = { ...spec0, turns: spec0.turns.filter((t) => judged(t.n)) };
   const reqs: Req[] = [];
   const add = (r: Req) => reqs.push(r);
   const res = readJson<Result>(path.join(runDir, "result.json"));
@@ -259,7 +268,7 @@ export function checkCase(caseId: string, runDir: string, business: Record<strin
   }
 
   // ------------------------------------------------------------------ (a) the critique of record is on the delivered picture
-  for (const d of delivered) {
+  for (const d of delivered.filter((x) => judged(x.turn))) {
     const exact = rec.critiques.filter((c) => c.media_id === d.mediaId && c.judgement).sort((a, b) => b.round - a.round)[0];
     const twin = exact ? null : rec.critiques.filter((c) => c.judgement && d.sha256 && hashOf(fileOfMedia(c.media_id)) === d.sha256).sort((a, b) => b.round - a.round)[0];
     const c = exact ?? twin;
@@ -277,8 +286,38 @@ export function checkCase(caseId: string, runDir: string, business: Record<strin
     });
   }
 
+  // ------------------------------------------------------------------ (a2) every format its own critique (follow-ups)
+  // Two or more formats delivered in one judged turn: each picture judged by its own critic calls (its own critique
+  // row on its own picture id, made in that turn, with the blind look), never one judgement standing for another.
+  if (o.judge)
+    for (const t of spec.turns.filter((x) => x.formats.length > 1)) {
+      const turn = res.turns.find((x) => x.n === t.n);
+      const end = res.turns.find((x) => x.n === t.n + 1)?.startedAt ?? Infinity;
+      const mine = delivered.filter((d) => d.turn === t.n && d.format && t.formats.includes(d.format as Fmt));
+      const rows = mine.map((d) => ({ d, c: rec.critiques.filter((c) => c.media_id === d.mediaId && c.judgement).sort((a, b) => b.round - a.round)[0] }));
+      const problems: string[] = [];
+      for (const { d, c } of rows) {
+        if (!c) problems.push(`${d.format}: no critique on its own picture id`);
+        else {
+          if (!c.blind) problems.push(`${d.format}: no blind look in its critique`);
+          if (typeof turn?.startedAt === "number" && !(c.created_at >= turn.startedAt && c.created_at < end)) problems.push(`${d.format}: its critique was not made in turn ${t.n}`);
+        }
+      }
+      const cs = rows.map((r) => r.c).filter(Boolean) as Records["critiques"];
+      if (new Set(cs.map((c) => c.id)).size < cs.length) problems.push("one critique row stands for two formats");
+      if (new Set(cs.map((c) => c.judgement)).size < cs.length) problems.push("two formats carry the very same judgement text");
+      const missing = t.formats.filter((f) => !mine.some((d) => d.format === f));
+      add({
+        id: "critique:own",
+        turn: t.n,
+        what: `each format of turn ${t.n} (${t.formats.join(", ")}) has its own critique, of its own picture, made in that turn`,
+        status: problems.length ? "fail" : missing.length ? "not_proven" : "pass",
+        detail: problems.join("; ") || (missing.length ? `not delivered: ${missing.join(", ")}` : rows.map(({ d, c }) => `${d.format} ${d.size}: critique ${c!.id.slice(0, 8)} round ${c!.round} on ${c!.media_id.slice(0, 8)}`).join("; ")),
+      });
+    }
+
   // ------------------------------------------------------------------ (b) the owner's photo, preserved
-  for (const d of delivered) {
+  for (const d of delivered.filter((x) => judged(x.turn))) {
     const text = d.mediaId ? results.filter((r) => r.includes(`picture ${d.mediaId}`) && r.includes("Product check:")).pop() : undefined;
     const check: string[] = [];
     if (text) for (const l of text.slice(text.indexOf("Product check:")).split("\n").slice(1)) {
@@ -314,7 +353,7 @@ export function checkCase(caseId: string, runDir: string, business: Record<strin
   });
 
   // ------------------------------------------------------------------ (d) consistency and (e) a complete final message
-  for (const t of res.turns) {
+  for (const t of res.turns.filter((x) => judged(x.n))) {
     const mine = delivered.filter((d) => d.turn === t.n);
     const reply = t.reply ?? "";
     const sl = statusLine(reply, spec.market);
@@ -348,6 +387,15 @@ export function checkCase(caseId: string, runDir: string, business: Record<strin
     if (stopped && !reply.includes((spec.market === "it" ? it : he).now)) cut.push("stopped, without what the owner can do now");
     if ((mine.length || want.length) && !sl.found) cut.push("no system status line");
     add({ id: "message", turn: t.n, what: "the owner's final message is complete (no cut note without a summary; the status line is there)", status: cut.length ? "fail" : "pass", detail: cut.join("; ") || `complete${stopped ? " (a stop, with the full summary from the records)" : ""}` });
+    if (o.judge) {
+      // Message quality (follow-ups): no internal id reaches the owner, and the system's status is said once.
+      const q: string[] = [];
+      const id = reply.match(INTERNAL_ID);
+      if (id) q.push(`an internal id in the owner's message: "${id[0].slice(0, 12)}…"`);
+      const heads = reply.split((spec.market === "it" ? it : he).head).length - 1;
+      if (heads > 1) q.push(`the status block appears ${heads} times`);
+      add({ id: "message:quality", turn: t.n, what: "the owner's message names no internal id and gives the status once", status: q.length ? "fail" : "pass", detail: q.join("; ") || `no internal id; status block ${heads}x` });
+    }
   }
 
   // ------------------------------------------------------------------ (f) cost and time
@@ -361,8 +409,21 @@ export function checkCase(caseId: string, runDir: string, business: Record<strin
     ? Object.fromEntries(res.turns.map((t, i) => [String(t.n), Math.round(rows.filter((r) => Date.parse(r.at) >= starts[i]! && Date.parse(r.at) < (starts[i + 1] ?? Infinity)).reduce((s, r) => s + r.usd, 0) * 1e4) / 1e4]))
     : null;
   const capUsd = spotRun?.capUsd ?? null;
+  if (o.judge) {
+    const restored = res.turns.filter((t) => !judged(t.n));
+    const spent = byTurn ? restored.map((t) => byTurn[String(t.n)] ?? 0).reduce((a, b) => a + b, 0) : null;
+    const said = (res as { restored?: { turns: number } }).restored;
+    add({
+      id: "restored",
+      what: `turn${restored.length > 1 ? "s" : ""} ${restored.map((t) => t.n).join(", ")} restored from the recorded run through the product, at $0 (not judged)`,
+      status: !said || said.turns !== restored.length ? "fail" : spent === null ? "not_proven" : spent > 0 ? "fail" : "pass",
+      detail: `${said ? `restored ${said.turns} turn(s)` : "result.json does not say the turns were restored"}; ledger in those turns: ${spent === null ? "not recorded by turn" : `$${spent.toFixed(4)}`}; delivered there: ${delivered.filter((d) => !judged(d.turn)).map((d) => `${d.format}:${d.status}`).join(", ") || "nothing"}`,
+    });
+  }
   add({ id: "cost", what: "the case stayed within its cap (model calls and pictures, from the run's ledger)", status: capUsd === null ? "not_proven" : usd <= capUsd + 1e-9 ? "pass" : "fail", detail: `$${usd.toFixed(4)} (model $${llmUsd.toFixed(4)}, pictures $${picturesUsd.toFixed(4)})${capUsd !== null ? ` of $${capUsd.toFixed(2)}` : ""}${byTurn ? `; by turn ${Object.entries(byTurn).map(([k, v]) => `${k}: $${v.toFixed(4)}`).join(", ")}` : ""}` });
   const workSeconds = Math.round(res.turns.reduce((s, t) => s + t.ms, 0) / 1000);
+  if (o.judge)
+    add({ id: "time", what: "the judged turns' working time is recorded (reported, no threshold)", status: res.turns.some((t) => judged(t.n)) ? "pass" : "not_proven", detail: res.turns.filter((t) => judged(t.n)).map((t) => `turn ${t.n}: ${Math.round(t.ms / 1000)} s, ${t.tools.length} tool calls`).join("; ") || "no judged turn ran" });
   const processSeconds = spotRun ? Math.round((spotRun.endedAt - spotRun.startedAt) / 1000) : null;
 
   // ------------------------------------------------------------------ (g) no bypass
@@ -376,7 +437,7 @@ export function checkCase(caseId: string, runDir: string, business: Record<strin
     if (res.envProof !== spotRun.expectedProof) g.push("the arm's switch did not reach the process as recorded (proof mismatch)");
   } else gNot.push("no record of the process environment (not a spot run)");
   if (rec.guidance.length) g.push(`${rec.guidance.length} professional-guidance log rows: the layer was not off`);
-  for (const d of delivered.filter((x) => x.status === "ready")) {
+  for (const d of delivered.filter((x) => x.status === "ready" && judged(x.turn))) {
     const prod = prodOf(d.piece);
     const blocks = prod ? ((JSON.parse(prod.review || "{}") as { techBlocks?: string[] }).techBlocks ?? []) : ["no production record"];
     const c = rec.critiques.filter((x) => x.media_id === d.mediaId && x.judgement).sort((a, b) => b.round - a.round)[0];
