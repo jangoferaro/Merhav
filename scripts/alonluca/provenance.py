@@ -171,7 +171,9 @@ def engine_steps(calls, whats, frm, to):
         elif what == "creative-brief":
             ch = body.get("chosen", 0)
             cs = body.get("concepts") or []
-            fields = {"concepts": cs, "chosen": ch, "chosen_idea": (cs[ch] if isinstance(ch, int) and 0 <= ch < len(cs) else (cs[0] if cs else {})).get("idea") if cs else None, "format": body.get("format"), "why": body.get("why")}
+            fields = {"concepts": cs, "chosen": ch, "chosen_idea": (cs[ch] if isinstance(ch, int) and 0 <= ch < len(cs) else (cs[0] if cs else {})).get("idea") if cs else None, "format": body.get("format"), "why": body.get("why"),
+                      # Round 2 (4634303): with CREATIVE_FREEDOM the creator's concept is handed in and developed, not replaced.
+                      "develop_mode": "THE CREATIVE LEAD'S IDEA" in json.dumps(c.get("prompt"), ensure_ascii=False)}
         else:
             fields = {"answer_keys": list(body.keys())[:12]}
         out.append({"call": c.get("call"), "what": what, "responsible": who, "fields": fields})
@@ -246,7 +248,10 @@ def trace_a(prov, uses, rec, calls, media, agents, name_of_key, test_turns, turn
         maker = agents.get(p.get("agent_id"), {}).get("name", p.get("agent_id"))
         prov["productions"].append({"id": p["id"], "format": p["format"], "status": p["status"], "version": p.get("version"), "parent": p.get("parent_id"), "maker_stored": maker,
                                     "brief_idea": {k: b.get(k, "") for k in IDEA_A}, "brief_fix_notes": [c for c in b.get("constraints", []) if str(c).startswith("Fix:")],
-                                    "engine_wrote_own_ideas": bool(crack), "engine_chosen_idea": crack[-1]["fields"].get("chosen_idea") if crack else None,
+                                    "engine_wrote_own_ideas": bool(crack) and not crack[-1]["fields"].get("develop_mode") and (jl(p.get("review"), {}) or {}).get("idea", {}).get("by") != "creator",
+                                    "engine_developed_creator_concept": bool(crack) and bool(crack[-1]["fields"].get("develop_mode")),
+                                    "idea_recorded_by_product": (jl(p.get("review"), {}) or {}).get("idea"),
+                                    "engine_chosen_idea": crack[-1]["fields"].get("chosen_idea") if crack else None,
                                     "engine_idea_equals_creator_concept": (crack[-1]["fields"].get("chosen_idea") or "").strip() == (b.get("concept") or "").strip() if crack else None,
                                     "media": [{"id": m, "title": media.get(m, {}).get("title"), "caption": media.get(m, {}).get("caption"), "meta_keys": sorted((media.get(m, {}).get("meta") or {}).keys())} for m in ms]})
     final = next((p for p in reversed(prov["productions"]) if p["status"] not in ("failed", "producing")), None)
@@ -258,6 +263,8 @@ def trace_a(prov, uses, rec, calls, media, agents, name_of_key, test_turns, turn
         prov["notes"].append("no production was delivered as a draft (all failed or none): a product or engine fault, never the creator's")
     if any(p["engine_wrote_own_ideas"] for p in prov["productions"]):
         prov["notes"].append("the video engine (crackBrief) wrote its own ideas from the creator's brief and chose one: the delivered film's idea is the engine's, compared with the creator's concept after the lock")
+    if any(p.get("engine_developed_creator_concept") for p in prov["productions"]):
+        prov["notes"].append("the video engine received the creator's concept to develop (one concept, kept in the creator's words by code): the film's idea is the creator's; its execution (customer, moment, format, script) is the engine's")
 
 
 def trace_d(prov, uses, rec, calls, media, agents, test_turns, turn_of_at, budget, starts, market):
