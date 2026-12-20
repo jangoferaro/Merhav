@@ -47,6 +47,37 @@ export function permissionOf(toolName: string): ToolKey | null {
   return EXTRA_TOOL_PERMISSION[toolName] ?? null;
 }
 
+/**
+ * Knowledge tools whose use, for one role, IS the work of one permission: for the designer (Tamar, Giada) the design
+ * toolkit and the photography knowledge are design work, so they go with the "design" permission. Other roles get the
+ * same tools for their own work (advice, writing, critique), which no permission of theirs grants or takes away.
+ */
+const ROLE_TOOL_PERMISSION: Readonly<Record<string, Readonly<Record<string, ToolKey>>>> = Object.freeze({
+  designer: Object.freeze({ design_toolkit: "design", shot_knowledge: "design" }),
+});
+/** The permission a tool needs for this role (null: it needs none beyond the role's own work). */
+export function rolePermissionOf(role: string, toolName: string): ToolKey | null {
+  return ROLE_TOOL_PERMISSION[role]?.[toolName] ?? null;
+}
+/** The agent holds this permission now: it is in its tool list and the owner has not taken it away. */
+export function holdsPermission(agentId: string, key: ToolKey): boolean {
+  if (deniedTools(agentId).includes(key)) return false;
+  const r = db().prepare("SELECT tools FROM agents WHERE id = ?").get(agentId) as { tools: string } | undefined;
+  try {
+    return (JSON.parse(r?.tools ?? "[]") as string[]).includes(key);
+  } catch {
+    return false;
+  }
+}
+/**
+ * May this agent, in this role, use this tool now? A role-bound knowledge tool needs its permission held (checked
+ * when the turn's list is built AND when the tool runs, so a permission taken away mid-conversation stops it).
+ */
+export function roleToolAllowed(agentId: string | undefined, role: string, toolName: string): boolean {
+  const need = rolePermissionOf(role, toolName);
+  return !need || !agentId || holdsPermission(agentId, need);
+}
+
 export function deniedTools(agentId: string): ToolKey[] {
   const r = db().prepare("SELECT denied_tools FROM agents WHERE id = ?").get(agentId) as { denied_tools: string } | undefined;
   try {
@@ -71,11 +102,11 @@ export function noteOwnerPermissionChange(agentId: string, before: string[], aft
  * The last word on what a turn may use: every tool of a denied permission is removed, whatever added it.
  * `builtNames`: the names of the tools the denied permissions build (tools.ts buildTools of the denied keys).
  */
-export function enforcePermissions<T extends { name: string }>(tools: T[], denied: readonly string[], builtNames: ReadonlySet<string>): T[] {
+export function enforcePermissions<T extends { name: string }>(tools: T[], denied: readonly string[], builtNames: ReadonlySet<string>, role = ""): T[] {
   if (!denied.length) return tools;
   return tools.filter((t) => {
     if (builtNames.has(t.name)) return false;
-    const p = permissionOf(t.name);
+    const p = permissionOf(t.name) ?? rolePermissionOf(role, t.name);
     return !p || !denied.includes(p);
   });
 }

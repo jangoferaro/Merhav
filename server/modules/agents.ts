@@ -799,24 +799,27 @@ async function runTurn(opts: {
   }
   // Photography knowledge (server/profession/photography), behind SHOTS_KNOWLEDGE (default off: null, nothing changes).
   // Team roles with a slice only: a role note in the system prompt and the shot_knowledge tool (knowledge only).
-  const shots = (await import("../profession/photography/agent")).shotsForTurn({ ws, role: opts.agent.catalog_key ?? "", customer, personal: isPersonal(ws) });
+  // For the designer it is design work: with the design permission taken away, neither the note nor the tool comes.
+  const shots = (await import("../profession/photography/agent")).shotsForTurn({ ws, role: opts.agent.catalog_key ?? "", customer, personal: isPersonal(ws), agentId: opts.agent.id });
   if (shots) tools.push(shots.tool);
-  // 7D.1-B: a permission the owner took away is gone from every path (precedence.ts), before anything runs.
-  const denied = deniedTools(opts.agent.id);
-  if (denied.length) {
-    const builtNames = new Set(buildTools(ws, denied, "").map((t) => t.name));
-    const kept = enforcePermissions(tools, denied, builtNames);
-    tools.splice(0, tools.length, ...kept);
-  }
   // Design toolkit (server/profession/designkit), behind DESIGN_TOOLKIT (default off: null, the list is not touched).
   // Roles with a real use only: a role note, the design_toolkit tool, and the toolkit's checks in the results of
   // render_still / rewrite_site_page / publish_business_page. Never with a customer, never for a personal account.
-  const kitWho = { ws, role: opts.agent.catalog_key ?? "", customer, personal, ownerDirect: ownerFacing && !!opts.byOwner && !personal };
+  // For the designer the toolkit is design work: it needs the design permission (precedence.ts roleToolAllowed).
+  const kitWho = { ws, role: opts.agent.catalog_key ?? "", customer, personal, ownerDirect: ownerFacing && !!opts.byOwner && !personal, agentId: opts.agent.id };
   const kitMod = await import("../profession/designkit/agent");
   const kit = kitMod.kitForTurn(kitWho);
   if (kit) {
     tools.push(...kit.tools);
     kitMod.wrapKitTools(kitWho, tools);
+  }
+  // 7D.1-B: a permission the owner took away is gone from every path (precedence.ts), before anything runs: the last
+  // step of the list, after every optional layer (a role-bound knowledge tool goes with its permission too).
+  const denied = deniedTools(opts.agent.id);
+  if (denied.length) {
+    const builtNames = new Set(buildTools(ws, denied, "").map((t) => t.name));
+    const kept = enforcePermissions(tools, denied, builtNames, opts.agent.catalog_key ?? "");
+    tools.splice(0, tools.length, ...kept);
   }
   // 7D.12: a routine runs with nobody in the chat. A decision that is the owner's (send or discard what
   // waits for approval, publish a reply, approve a piece) needs a person in the conversation: a routine

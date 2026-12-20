@@ -17,6 +17,7 @@ import { shotsMarket } from "./mode";
 import { GOALS, HINTS, LOCALES, SHOT_IDS } from "./core";
 import { CHANGES, PURPOSES, retrieveShots, roleSlice, type Change, type Purpose, type Result, type Task } from "./retrieve";
 import { FREEDOM, TRUTH, VIDEO, renderResult } from "./render";
+import { roleToolAllowed } from "../../precedence";
 
 /** Catalog roles with a slice (the rest of the team gets nothing). */
 export const AGENT_ROLES: readonly string[] = Object.freeze(["designer", "creative", "social", "cmo", "ads", "quality", "ceo"]);
@@ -95,7 +96,7 @@ async function serverEvidence(ws: string): Promise<{ uploads: number; priceOnlyV
   return { uploads, priceOnlyVerified };
 }
 
-export function shotsTool(ws: string, role: string): ToolImpl | null {
+export function shotsTool(ws: string, role: string, agentId?: string): ToolImpl | null {
   const market = shotsMarket(ws);
   const slice = roleSlice(role);
   if (!market || !slice || !AGENT_ROLES.includes(role)) return null;
@@ -125,6 +126,8 @@ export function shotsTool(ws: string, role: string): ToolImpl | null {
       const i = p.data;
       const m = shotsMarket(ws);
       if (!m) return "Photography knowledge is not available now.";
+      // Checked again when it runs: a design permission the owner took away in this conversation stops it at once.
+      if (!roleToolAllowed(agentId, role, "shot_knowledge")) return "Not available: the owner took the design permission away from you, and this knowledge goes with it.";
       if (!tasks.includes(i.task)) return `Not part of your work: ${i.task}. Your tasks: ${tasks.join(", ")}.`;
       const ev = await serverEvidence(ws);
       if (i.chosen?.length) {
@@ -140,9 +143,11 @@ export function shotsTool(ws: string, role: string): ToolImpl | null {
 }
 
 /** Both, for one agent turn: null when off, on a customer channel, for a personal account or a role without a slice. */
-export function shotsForTurn(o: { ws: string; role: string; customer: boolean; personal: boolean }): { prompt: string; tool: ToolImpl } | null {
+export function shotsForTurn(o: { ws: string; role: string; customer: boolean; personal: boolean; /** the agent of the turn: a role-bound permission is checked on it */ agentId?: string }): { prompt: string; tool: ToolImpl } | null {
   if (o.customer || o.personal || !AGENT_ROLES.includes(o.role) || !shotsMarket(o.ws)) return null;
-  const tool = shotsTool(o.ws, o.role);
+  // For the designer this knowledge is design work: without the design permission neither the note nor the tool comes.
+  if (!roleToolAllowed(o.agentId, o.role, "shot_knowledge")) return null;
+  const tool = shotsTool(o.ws, o.role, o.agentId);
   const prompt = shotsPrompt(o.ws, o.role);
   return tool && prompt ? { prompt, tool } : null;
 }

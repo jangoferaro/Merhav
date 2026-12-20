@@ -28,6 +28,7 @@ import { renderCards } from "./render";
 import { businessSignals, signalsFor } from "./signals";
 import { checkCopy, checkPage, checkStill, renderFindings, type Finding } from "./check";
 import { LOCALES } from "./locale";
+import { roleToolAllowed } from "../../precedence";
 
 /** Catalog roles with a slice, and the toolkit tasks each one's work really has. Everyone else gets nothing. */
 export const ROLES: Readonly<Record<string, readonly KitStage[]>> = Object.freeze({
@@ -84,11 +85,18 @@ const ROLE_NOTE: Record<string, string> = {
   quality: "Toolkit for checking drafts (optional): design_toolkit check_copy runs the local copy check on a draft before it goes out (hype words, exclamation marks, invented proof numbers that are not in the business's facts, gender forms); task critique gives what to look for in a picture. Report what it finds with your other corrections; it decides nothing on its own.",
 };
 
-/** null when off, on a customer channel, for a personal account, for a role without a slice, or the CEO not with the owner. */
-function eligible(o: { ws: string; role: string; customer: boolean; personal: boolean; ownerDirect: boolean }): KitMarket | null {
+type Who = { ws: string; role: string; customer: boolean; personal: boolean; ownerDirect: boolean; /** the agent of the turn: a role-bound permission is checked on it */ agentId?: string };
+/**
+ * null when off, on a customer channel, for a personal account, for a role without a slice, the CEO not with the
+ * owner, or a role whose toolkit use is the work of a permission the agent does not hold now (the designer without
+ * "design": precedence.ts roleToolAllowed). Off is decided first, before anything is read.
+ */
+function eligible(o: Who): KitMarket | null {
   if (o.customer || o.personal || !ROLES[o.role]) return null;
   if (OWNER_ONLY.has(o.role) && !o.ownerDirect) return null;
-  return kitMarket(o.ws);
+  const m = kitMarket(o.ws);
+  if (!m || !roleToolAllowed(o.agentId, o.role, "design_toolkit")) return null;
+  return m;
 }
 
 export function kitPrompt(ws: string, role: string, market: KitMarket): string {
@@ -101,7 +109,7 @@ export function kitPrompt(ws: string, role: string, market: KitMarket): string {
 const TASKS = ["still", "site", "copy", "critique", "admin", "figure", "check_copy"] as const;
 const Input = z.object({ task: z.enum(TASKS), text: z.string().max(8000).optional() });
 
-export function kitTool(ws: string, role: string): ToolImpl | null {
+export function kitTool(ws: string, role: string, agentId?: string): ToolImpl | null {
   const stages = ROLES[role];
   if (!stages || !kitMarket(ws)) return null;
   const tasks = [...stages, "check_copy"];
@@ -125,6 +133,8 @@ export function kitTool(ws: string, role: string): ToolImpl | null {
       if (!p.success) return `Not understood: ${p.error.issues.slice(0, 3).map((i) => `${i.path.join(".")}: ${i.message}`).join("; ")}.`;
       const m = kitMarket(ws);
       if (!m) return "The design toolkit is not available now.";
+      // Checked again when it runs: a design permission the owner took away in this conversation stops it at once.
+      if (!roleToolAllowed(agentId, role, "design_toolkit")) return "Not available: the owner took the design permission away from you, and the design toolkit goes with it. Say so if the owner asks for design work.";
       const { task, text } = p.data;
       if (!tasks.includes(task)) return `Not part of your work: ${task}. Your tasks: ${tasks.join(", ")}.`;
       if (task === "check_copy") {
@@ -168,10 +178,10 @@ export function signatureTool(ws: string): ToolImpl {
 }
 
 /** Everything for one agent turn: null when off or not eligible. */
-export function kitForTurn(o: { ws: string; role: string; customer: boolean; personal: boolean; ownerDirect: boolean }): { prompt: string; tools: ToolImpl[] } | null {
+export function kitForTurn(o: Who): { prompt: string; tools: ToolImpl[] } | null {
   const m = eligible(o);
   if (!m) return null;
-  const tool = kitTool(o.ws, o.role);
+  const tool = kitTool(o.ws, o.role, o.agentId);
   if (!tool) return null;
   const tools = [tool];
   if (o.role === "ceo") tools.push(signatureTool(o.ws));
@@ -184,7 +194,7 @@ export function kitForTurn(o: { ws: string; role: string; customer: boolean; per
  * the designer rendered), rewrite_site_page (the page just written) and publish_business_page (the page going live).
  * The original result comes first, unchanged; nothing is blocked. Off or not eligible: the list is not touched.
  */
-export function wrapKitTools(o: { ws: string; role: string; customer: boolean; personal: boolean; ownerDirect: boolean }, tools: ToolImpl[]): void {
+export function wrapKitTools(o: Who, tools: ToolImpl[]): void {
   const m = eligible(o);
   if (!m) return;
   const ws = o.ws;
