@@ -51,6 +51,7 @@ const WORDS = {
     removed: (t: string) => `הוסר "${t}"`,
     look: (t: string) => `שינוי בעיצוב של "${t}"`,
     shapes: (n: number) => (n === 1 ? "שינוי באלמנט עיצובי אחד" : `שינויים ב-${n} אלמנטים עיצוביים`),
+    more: (n: number) => (n === 1 ? "ועוד שינוי קטן אחד" : `ועוד ${n} שינויים קטנים`),
   },
   it: {
     head: "Stato dal sistema:",
@@ -78,6 +79,7 @@ const WORDS = {
     removed: (t: string) => `tolto "${t}"`,
     look: (t: string) => `cambiato l'aspetto di "${t}"`,
     shapes: (n: number) => (n === 1 ? "una modifica a un elemento grafico" : `modifiche a ${n} elementi grafici`),
+    more: (n: number) => (n === 1 ? "e un'altra piccola modifica" : `e altre ${n} piccole modifiche`),
   },
 };
 
@@ -133,6 +135,8 @@ export type PieceChanges = { priceOnly: boolean; prices: [string, string][]; ite
  * and the new one): price changes, other text changes, layers added or removed, and layers whose look changed.
  * `priceOnly` is true only when nothing but prices changed.
  */
+const MAX_ITEMS = 5;
+
 export function changesOf(prev: Record<string, unknown>, next: Record<string, unknown>, loc: "he" | "it"): PieceChanges {
   const w = WORDS[loc];
   const a = layersOf(prev);
@@ -158,7 +162,8 @@ export function changesOf(prev: Record<string, unknown>, next: Record<string, un
         prices.push([op.map(fmt).join(", "), np.map(fmt).join(", ")]);
       } else items.push(w.text(short(ot), short(nt)));
     }
-    if (lookOf(ol) !== lookOf(nl)) {
+    // A text that changed is named once (its new words), not again for its look.
+    if (ot === nt && lookOf(ol) !== lookOf(nl)) {
       if (nt) items.push(w.look(short(nt)));
       else shapes++;
     }
@@ -170,7 +175,10 @@ export function changesOf(prev: Record<string, unknown>, next: Record<string, un
   }
   if (shapes) items.push(w.shapes(shapes));
   if (JSON.stringify(prev.background ?? null) !== JSON.stringify(next.background ?? null)) items.push(w.shapes(1));
-  return { priceOnly: prices.length > 0 && items.length === 0, prices, items: [...prices.map(([x, y]) => w.price(x, y)), ...items] };
+  // The owner reads a few lines, not an inventory: the price first, then at most MAX_ITEMS changes, the rest counted.
+  const all = [...prices.map(([x, y]) => w.price(x, y)), ...items];
+  const shown = all.length > MAX_ITEMS ? [...all.slice(0, MAX_ITEMS - 1), w.more(all.length - (MAX_ITEMS - 1))] : all;
+  return { priceOnly: prices.length > 0 && items.length === 0, prices, items: shown };
 }
 
 /** The delivered pieces of this turn compared with the previous delivered piece of the same format (an update). */

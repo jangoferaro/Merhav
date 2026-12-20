@@ -1,0 +1,158 @@
+{
+ "records": "/home/user/studio-final-archive/spot-1/files/runs/K1/records.json",
+ "turns": {
+  "1": {
+   "steps": [
+    {
+     "msg": 1
+    },
+    {
+     "msg": 3
+    },
+    {
+     "msg": 5
+    },
+    {
+     "msg": 7
+    },
+    {
+     "msg": 9
+    },
+    {
+     "msg": 11
+    },
+    {
+     "msg": 13
+    },
+    {
+     "msg": 15
+    },
+    {
+     "msg": 17
+    },
+    {
+     "msg": 19
+    },
+    {
+     "msg": 21
+    },
+    {
+     "msg": 23
+    },
+    {
+     "msg": 25
+    },
+    {
+     "msg": 27
+    },
+    {
+     "msg": 29
+    }
+   ],
+   "final": "Ho preparato il post Instagram in formato verticale 4:5. È una bozza e non è stato pubblicato nulla.\n\n**L'idea:** ho usato la tua foto delle mani infarinate che chiudono il tortellino, con il titolo **«Domenica questo gesto lo fai tu.»**. La foto mostra come si fa e il titolo dice a chi guarda che domenica lo farà lui.\n\n**Cosa c'è scritto sotto:**\n- «Corso di tortellini · domenica 10:00–12:30»\n- «Massimo 8 persone · grembiule e ingredienti inclusi»\n- «45 € a persona»\n- un riquadro chiaro con **«Prenota su WhatsApp 347 551 0928»**, che dopo il titolo è la scritta che si legge meglio\n- la firma «Pastificio Corte Rovere»\n\nIl revisore ha approvato questa versione (pr_41bca6d7…). Ce n'è anche una seconda nelle bozze (pr_71b8dddc…), con questi ritocchi:\n- firma più grande con «· Modena»\n- riga «Massimo 8 persone» un po' più grande\n- tortellini in basso più dorati\n\nIl revisore però l'ha rimandata indietro. Il motivo principale: non trova «massimo 8 persone» e «grembiule e ingredienti inclusi» tra i dati verificati. Queste due informazioni sono nella descrizione della tua attività ma non nell'elenco dei servizi, quindi controllale tu. Ci sono anche due piccoli difetti che non ho fatto in tempo a correggere: il prezzo giallo si legge poco sopra i tortellini dorati e la riga «Massimo 8 persone» è un po' sottile.\n\n**Prossimo passo:** guarda le due bozze, conferma che i dettagli del corso sono giusti e scegli quale versione pubblicare.\n\nIl corso si fa ogni domenica? Se sì, scrivo «ogni domenica» così nessuno lo scambia per una data sola.\n\n\n\nStato dal sistema:\n- post per il feed (4:5): consegnato per la tua approvazione.",
+   "critiques": [
+    {
+     "subject": "Corso tortellini domenica - Il gesto passa a te",
+     "round": "2"
+    },
+    {
+     "subject": "Corso tortellini domenica - Il gesto passa a te",
+     "round": "3"
+    }
+   ]
+  },
+  "2": {
+   "steps": [
+    {
+     "msg": 33
+    },
+    {
+     "msg": 35
+    },
+    {
+     "msg": 37
+    },
+    {
+     "msg": 39
+    },
+    {
+     "msg": 41
+    },
+    {
+     "msg": 43
+    },
+    {
+     "msg": 45
+    },
+    {
+     "msg": 47
+    },
+    {
+     "msg": 49
+    },
+    {
+     "msg": 51
+    },
+    {
+     "msg": 53,
+     "replace": [
+      [
+       "pr_fdca061a-2abc-4b05-8991-512f436a0992",
+       "$LAST_PIECE"
+      ]
+     ]
+    },
+    {
+     "msg": 55
+    },
+    {
+     "msg": 57
+    },
+    {
+     "msg": 59
+    },
+    {
+     "msg": 61
+    },
+    {
+     "msg": 63
+    },
+    {
+     "msg": 65
+    },
+    {
+     "msg": 67
+    },
+    {
+     "msg": 69
+    },
+    {
+     "msg": 71,
+     "only": [
+      "compose_layers"
+     ]
+    },
+    {
+     "msg": 53,
+     "replace": [
+      [
+       "pr_fdca061a-2abc-4b05-8991-512f436a0992",
+       "$LAST_PIECE"
+      ],
+      [
+       "Stesso post approvato",
+       "La storia 9:16 del post approvato"
+      ]
+     ]
+    }
+   ],
+   "final": "Ho corretto il prezzo: ora è 40 € a persona. Il post e la storia sono pronti per la tua approvazione.\n\n**Il post:** è lo stesso post «Domenica questo gesto lo fai tu.», l'unica modifica è il prezzo (pr_fdca061a…).\n\n**La storia:** la stessa foto al centro, fasce brune sopra e sotto, il prezzo 40 € e il pulsante WhatsApp lontano dalla zona delle risposte. Riproverò più tardi a migliorare il contrasto.\n\nSe 40 € è il nuovo prezzo fisso, ti consiglio di aggiornarlo anche nel profilo.\n\n**Prossimo passo:** approvare il post e la storia.",
+   "critiques": [
+    {
+     "subject": "Corso tortellini domenica - post 40 euro",
+     "round": "1"
+    }
+   ]
+  }
+ }
+}

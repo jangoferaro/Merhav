@@ -1,0 +1,17 @@
+{
+ "id": "G1",
+ "kind": "followup",
+ "acceptance": 1,
+ "photoSlot": "local",
+ "capUsd": 2.75,
+ "pictureAllowanceUsd": 0,
+ "pictureService": "unavailable",
+ "actor": "owner",
+ "expect": {
+  "formats": [
+   "1080x1350",
+   "1080x1920"
+  ]
+ },
+ "requirements": []
+}

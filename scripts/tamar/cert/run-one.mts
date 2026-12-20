@@ -18,6 +18,8 @@
  * by the product's own ledger (business_month); pictures also under the business's own allowance.
  * --dry: a scripted model (7D.5-D sizes, placeholder content, no judgement) and a fake picture service; no key, no
  * network, $0. A dry run proves wiring only, never quality.
+ * --dry --script=<module>: the module's installScript(client, turn, log) is the scripted model instead (re-armed for
+ * every owner message, turn 1, 2, ...), e.g. spot/replay.ts, which sends the tool calls of a recorded run again.
  */
 import crypto from "node:crypto";
 import fs from "node:fs";
@@ -91,14 +93,19 @@ const { classify, ledgerRows } = await import("../../studio-lab/phase7d13/costBa
 const scriptLog: { step: string; usage: Record<string, number> }[] = [];
 let fakePictures = 0;
 let resetScript = () => undefined as void;
+const scriptArg = args.find((a) => a.startsWith("--script="))?.slice(9);
+if (scriptArg && !dry) refuse("--script is for --dry runs only");
 if (dry) {
   // The 7D.5-D scripted professional walk, re-armed for every owner message (a follow-up is a new turn).
   const { installScriptedPro } = await import("../../studio-lab/phase7d5d/scripted");
+  const custom = scriptArg ? ((await import(path.resolve(scriptArg))) as { installScript: (c: unknown, turn: number, log: typeof scriptLog) => void }).installScript : null;
+  let scriptTurn = 0; // 0: armed at setup; 1, 2, ...: before each owner message
   const client = llm() as unknown as { messages: Record<string, unknown>; beta: { messages: Record<string, unknown> } };
   let cur = { messages: {} as Record<string, (...a: unknown[]) => unknown>, beta: { messages: {} as Record<string, (...a: unknown[]) => unknown> } };
   resetScript = () => {
     cur = { messages: {}, beta: { messages: {} } };
-    installScriptedPro(cur as never, HEAVY, scriptLog);
+    if (custom) custom(cur, scriptTurn++, scriptLog);
+    else installScriptedPro(cur as never, HEAVY, scriptLog);
   };
   resetScript();
   for (const t of [client.messages, client.beta.messages]) {
@@ -110,7 +117,7 @@ if (dry) {
       const fm = s.finalMessage;
       s.finalMessage = async () => {
         const msg = await fm();
-        for (const b of msg.content) if (b.type === "tool_use" && b.name === "finish_ad_job") b.input = { ...b.input, left: "dry run: the placeholder critic did not approve" };
+        if (!custom) for (const b of msg.content) if (b.type === "tool_use" && b.name === "finish_ad_job") b.input = { ...b.input, left: "dry run: the placeholder critic did not approve" };
         return msg;
       };
       return s;

@@ -116,6 +116,14 @@ describe("deliveryLine: the measured changes of an updated piece, and a next ste
     const it2 = DL.changesOf({ layers: [T("p", "45 € a persona")] }, { layers: [T("p", "40 € a persona")] }, "it");
     expect(it2.items).toEqual(["il prezzo: 40 € invece di 45 €"]);
   });
+  it("changesOf: a text that changed is named once, and a long list is cut to a few lines (the local G1 replay's update)", () => {
+    const moved = { y: 140 };
+    const replay = { ...before, layers: [...before.layers.slice(0, 2), T("t10", "10:00", moved), T("t13", "13:00", moved), T("t11", "11", { size: 32 }), T("t12", "12", { size: 32 }), T("price", "₪260 למשתתף · כל החומרים כלולים")] };
+    const next = { ...replay, layers: replay.layers.map((l) => (l.id === "t11" ? { ...l, text: "11:00", y: 90 } : l.id === "t12" ? { ...l, text: "12:00", y: 90 } : l.id === "price" ? { ...l, text: "₪240 למשתתף · כל החומרים כלולים" } : l.id === "t10" || l.id === "t13" || l.id === "brand" ? { ...l, y: 200 } : l)) };
+    const c = DL.changesOf(replay, next, "he");
+    expect(c.items).toEqual(["המחיר: ₪240 במקום ₪260", 'שינוי בעיצוב של "סטודיו חומר ונהר"', 'שינוי בעיצוב של "10:00"', 'שינוי בעיצוב של "13:00"', "ועוד 2 שינויים קטנים"]);
+    expect(c.items.join(";")).not.toMatch(/שינוי בעיצוב של "11:00"/);
+  });
   it("the status block of a turn that updated the post and missed the story: what changed, and what the owner can do now", () => {
     const ws = "dl_he";
     db().prepare("INSERT INTO workspaces (id, name, locale, plan, created_at, profile) VALUES (?,?,?,'business',0,'{}')").run(ws, "סטודיו", "he");

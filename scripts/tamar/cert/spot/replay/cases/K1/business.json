@@ -1,0 +1,21 @@
+{
+ "market": "it",
+ "name": "Pastificio Corte Rovere",
+ "about": "Pastificio artigianale a Modena. Corsi di pasta fresca, massimo 8 persone, grembiule e ingredienti inclusi.",
+ "delivery": {
+  "platform": "instagram_feed",
+  "format": "portrait"
+ },
+ "services": [
+  {
+   "name": "Corso di tortellini della domenica",
+   "price": "45 €",
+   "duration": "2 ore e mezza",
+   "notes": "domenica 10:00–12:30"
+  }
+ ],
+ "hours": "mar–sab 9:00–19:00, dom 9:00–13:00",
+ "address": "Via Ganaceto 112, Modena",
+ "phone": "059 438 2271",
+ "bookingInfo": "prenotazioni su WhatsApp 347 551 0928"
+}
