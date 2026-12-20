@@ -31,7 +31,7 @@ import { armsProblems, sha16 } from "./spot";
 import { BASE_ENV, FU_FILE, FU_TOTAL_USD, MIN_FREE_MB, RUN_ENV_ALLOWED, SPOT_ARM, fuGate, fuProblems, fuRecordsFile, labPlan, proofOf, verifyFuTree, type FuCaseId, type FuFreeze } from "./followups";
 
 // The follow-ups freeze (SPOT2.json); the run starts only on the owner's approval of this id.
-const APPROVED_SPOT2 = "";
+const APPROVED_SPOT2 = "cc823ce1911c39e8";
 const args = process.argv.slice(2);
 const [labKey, privDir, resDir, spot1Res] = args.filter((a) => !a.startsWith("--"));
 const simulate = args.find((a) => a.startsWith("--simulate-cases="))?.slice("--simulate-cases=".length) ?? "";
