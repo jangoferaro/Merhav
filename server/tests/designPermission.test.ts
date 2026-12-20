@@ -69,7 +69,7 @@ async function turn(ws: string, key: string, conv: string, text: string, steps: 
   seen.length = 0;
   results = [];
   plan = [...steps];
-  const res = (await runAgentTurn({ agent: agentOf(ws, key), channel: "web", history: loadHistory(conv), userText: text, byOwner: true } as never)) as { appended: never[] };
+  const res = (await runAgentTurn({ agent: agentOf(ws, key), channel: "web", history: loadHistory(conv), userText: text, byOwner: true } as never)) as unknown as { appended: never[] };
   appendMessages(conv, res.appended);
   return { offered: seen[0]?.tools ?? [], system: seen[0]?.system ?? "", results: results.slice() };
 }

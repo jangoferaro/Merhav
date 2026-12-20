@@ -22,7 +22,7 @@ import sharp from "sharp";
 import fs from "node:fs";
 import { db, newId, now } from "../../db";
 import { learn, learningsFor, learningsText } from "./learnings";
-import { buildDelivery, type DeliverySpec, type Platform } from "./delivery";
+import { buildDelivery, PLATFORMS, type DeliverySpec, type Platform } from "./delivery";
 import type { DesignFormat } from "./techCheck";
 import { getDirections, saveDirections, type DesignDirection } from "./directions";
 import { priceOnly } from "../../profession/design/signals";
@@ -145,17 +145,31 @@ export function layerDraft(ws: string): Record<string, unknown> | null {
 /** Fields of the brief the designer could not learn: kept as unknown (to ask), never filled in. */
 const UNKNOWN = /^(unknown|לא ידוע|non noto|\?)/i;
 
-/** 7D.5: an order (a runner, a campaign) fixes the delivery before the designer starts; used by the next job. */
+/**
+ * 7D.5: an order (a runner, a campaign) fixes the delivery before the designer starts; used by the next job.
+ * Studio spot G1/K1: the order is for the work it was placed for, not for every later job of the business. It applies
+ * to the jobs started until one of them is closed (delivered, as a draft or ready, or ended); after that the order is
+ * spent and a later job (a follow-up "also make a story") gets the format asked for it. The product itself never
+ * sets an order (only runners and tests do), so the product's own jobs are not affected.
+ */
 export function presetDelivery(ws: string, spec: { platform?: Platform; format?: DesignFormat; ownerRequirements?: string[]; budgetUsd?: number | null }) {
   db().prepare("INSERT INTO ad_delivery_presets (workspace_id, spec, created_at) VALUES (?,?,?) ON CONFLICT(workspace_id) DO UPDATE SET spec = excluded.spec, created_at = excluded.created_at").run(ws, JSON.stringify(spec), now());
+}
+
+type Order = { platform?: Platform; format?: DesignFormat; ownerRequirements?: string[]; budgetUsd?: number | null };
+/** The order still in force for the next job ({} when none, or spent: a job started after it was already closed). */
+export function activeOrder(ws: string): Order {
+  const preset = db().prepare("SELECT spec, created_at FROM ad_delivery_presets WHERE workspace_id = ?").get(ws) as { spec: string; created_at: number } | undefined;
+  if (!preset) return {};
+  const spent = db().prepare("SELECT 1 FROM ad_jobs WHERE workspace_id = ? AND created_at >= ? AND status != 'open' LIMIT 1").get(ws, preset.created_at);
+  return spent ? {} : (JSON.parse(preset.spec) as Order);
 }
 
 export function startJob(ws: string, i: { request: string; mediaId: string; brief: Omit<AdBrief, "unknowns">; platform?: Platform; format?: DesignFormat; kind?: JobKind; language?: DeliverySpec["language"] }): AdJob {
   const unknowns = (Object.entries(i.brief) as [keyof AdBrief, string][]).filter(([, v]) => !v.trim() || UNKNOWN.test(v.trim())).map(([k]) => k);
   const brief: AdBrief = { ...i.brief, unknowns };
   const id = `aj_${newId()}`;
-  const preset = db().prepare("SELECT spec FROM ad_delivery_presets WHERE workspace_id = ?").get(ws) as { spec: string } | undefined;
-  const order = preset ? (JSON.parse(preset.spec) as { platform?: Platform; format?: DesignFormat; ownerRequirements?: string[]; budgetUsd?: number | null }) : {};
+  const order = activeOrder(ws);
   const delivery = buildDelivery(ws, { request: i.request, platform: order.platform ?? i.platform, format: i.format, orderFormat: order.format, ownerRequirements: order.ownerRequirements, budgetUsd: order.budgetUsd, ...(i.language ? { language: i.language } : {}) });
   // Close-out: the owner's own words of the turn that opened the job (from the turn, never a model's text), so a
   // one-off price they gave stays theirs for this job in a later turn ("continue") without changing the details.
@@ -498,7 +512,9 @@ export function followUpJob(ws: string, format: DesignFormat, request: string): 
   const p = prev ? getJob(ws, prev.id) : null;
   if (!p) return null;
   const { unknowns: _u, ...brief } = p.brief;
-  return startJob(ws, { kind: "adapt", request: `Follow-up of job ${p.id}: ${request}`.slice(0, 2000), mediaId: p.mediaId, brief, platform: p.delivery?.platform, format });
+  // The earlier job's platform when it publishes this format; else the platform of this format (a story is a story).
+  const keep = p.delivery?.platform && PLATFORMS[p.delivery.platform].format === format ? p.delivery.platform : (Object.keys(PLATFORMS) as Platform[]).find((k) => PLATFORMS[k].format === format);
+  return startJob(ws, { kind: "adapt", request: `Follow-up of job ${p.id}: ${request}`.slice(0, 2000), mediaId: p.mediaId, brief, platform: keep, format });
 }
 
 /**

@@ -35,16 +35,22 @@ const readJson = <T>(f: string): T | null => (fs.existsSync(f) ? (JSON.parse(fs.
 const BIDI = /[\u200e\u200f\u202a-\u202e\u2066-\u2069]/g;
 const norm = (t: string) => t.replace(BIDI, "").replace(/[\u00a0\u202f\u2009]/g, " ");
 
-/** Prices written with the market's currency next to them (either side), as numbers. */
+/**
+ * Prices written with the market's currency next to them (either side), as numbers. A number before a currency never
+ * starts inside a time or another number ("13:00\n₪260" is not a price of 0), and a currency that has its own number
+ * right after it belongs to that number ("12\n₪260" is 260, never 12). Read one text layer at a time (pricesOfLayers).
+ */
 export function pricesIn(text: string, currency: "₪" | "€"): number[] {
   const t = norm(text);
   const num = String.raw`(\d{1,6}(?:[.,]\d{1,2})?)`;
   const cur = currency === "₪" ? String.raw`(?:₪|ש["״]ח|שקלים|שקל|NIS|ILS)` : String.raw`(?:€|euro|eur)`;
-  const re = new RegExp(String.raw`${cur}\s*${num}|${num}\s*${cur}`, "gi");
+  const re = new RegExp(String.raw`${cur}\s*${num}|(?<![\d:.,])${num}\s*${cur}(?!\s*\d)`, "gi");
   const out: number[] = [];
   for (const m of t.matchAll(re)) out.push(Number((m[1] ?? m[2]).replace(",", ".")));
   return out;
 }
+/** The prices of a piece, read per text layer: a clock label in its own layer is never read with the next layer's price. */
+export const pricesOfLayers = (texts: string[], currency: "₪" | "€"): number[] => texts.flatMap((t) => pricesIn(t, currency));
 /** A number written on its own (not part of a time, a phone or a longer number). */
 export const bareNumber = (text: string, n: number) => new RegExp(String.raw`(?<![\d:.\-/])${n}(?![\d:\-/]|[.,]\d)`).test(norm(text));
 
@@ -236,7 +242,7 @@ export function checkCase(caseId: string, runDir: string, business: Record<strin
         continue;
       }
       const all = d.texts.join("\n");
-      const found = pricesIn(all, spec.currency);
+      const found = pricesOfLayers(d.texts, spec.currency);
       const missing = t.prices.filter((p) => !found.includes(p));
       const bare = missing.filter((p) => bareNumber(all, p));
       const bad = t.forbid.filter((p) => found.includes(p) || bareNumber(all, p));

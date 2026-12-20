@@ -144,7 +144,10 @@ const CURRENCY = /(₪|€|\$|ש"ח|ש״ח|שקל(?:ים)?|NIS|ILS|EUR|euro)/i;
 // another number. The runs of a design are joined line by line, so "שישי 10:00–13:00" followed by "₪240 למשתתף"
 // read "00\n₪" as a price of 0 and blocked the story ("not in the business's prices: 0"); the Italian "12:30" then
 // "€ 40" read 30. A price split from its currency over two runs ("40" / "₪") is still read.
-const PRICE = new RegExp(String.raw`(?:(₪|€|\$)\s?(\d{1,6}(?:[.,]\d{1,2})?)|(?<![\d:.,])(\d{1,6}(?:[.,]\d{1,2})?)\s?(₪|€|\$|ש"ח|ש״ח|שקל(?:ים)?|NIS|ILS|EUR|euro))`, "gi");
+// Studio spot G1: a currency sign that has its own number right after it belongs to that number, never to a number
+// before it: the clock labels "11" / "12" drawn above "₪260 למשתתף" read "12\n₪" as a price of 12 (and lost 260), and
+// blocked the piece ("not in the business's prices: 12"). A bare number with no currency of its own is not a price.
+const PRICE = new RegExp(String.raw`(?:(₪|€|\$)\s?(\d{1,6}(?:[.,]\d{1,2})?)|(?<![\d:.,])(\d{1,6}(?:[.,]\d{1,2})?)\s?(₪|€|\$|ש"ח|ש״ח|שקל(?:ים)?|NIS|ILS|EUR|euro)(?!\s?\d))`, "gi");
 const num = (s: string) => Number(s.replace(",", "."));
 
 /** Every price mentioned in a text (a number next to a currency sign or word). */
