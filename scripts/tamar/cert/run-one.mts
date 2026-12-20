@@ -26,6 +26,11 @@
  * no network. Only the later turns run with this run's model (real, or the dry script). The product's own state after
  * the restored turns (jobs, pieces rendered again, directions, critiques, media, conversation) is what turn n+1 starts
  * from; result.json says which turns were restored.
+ * --agent=<catalog_key> (Alon/Luca acceptance, route A): the owner's messages go to the business's agent with that
+ * catalog key (e.g. `creative`) instead of the designer, through the same chat route. Without it, nothing changes.
+ * CERT_CALL_LOG=1 (Alon/Luca acceptance, provenance): every structured model call's answer (the concept team, the copy,
+ * the video brief...) is written to structured-calls.json with its schema's keys, turn and time, so the idea's later
+ * changes can be traced by code. It changes nothing and makes no call. Without it, nothing changes.
  */
 import crypto from "node:crypto";
 import fs from "node:fs";
@@ -164,8 +169,9 @@ const { market, name, about, delivery, ...profile } = c.business;
 const ws = `cert-${m.id.toLowerCase().replace(/[^a-z0-9]/g, "")}`;
 db().prepare("INSERT OR IGNORE INTO workspaces (id, name, business_description, locale, plan, created_at, profile) VALUES (?,?,?,?,'business',?,?)").run(ws, name, about ?? "", market, Date.now(), JSON.stringify(profile));
 if (!listAgents(ws).length) installTeam(ws);
-const des = listAgents(ws).find((a) => a.catalog_key === "designer");
-if (!des) refuse(`no designer in ${ws}`);
+const agentKey = args.find((a) => a.startsWith("--agent="))?.slice("--agent=".length) ?? "designer";
+const des = listAgents(ws).find((a) => a.catalog_key === agentKey);
+if (!des) refuse(`no ${agentKey} in ${ws}`);
 // The order's delivery, when the case fixes one; without it the product reads the platform from the owner's words
 // (a follow-up that asks for a second format must not be refused by a format the order locked).
 if (delivery) presetDelivery(ws, { platform: (delivery.platform ?? "instagram_feed") as never, format: (delivery.format ?? "portrait") as never });
@@ -240,6 +246,29 @@ if (process.env.CERT_IMAGES_SEEN === "1") {
       record(`${name}.stream`, params ?? {});
       if (Array.isArray(params?.messages)) streamed.add(params.messages);
       return stream.call(this, params, ...rest);
+    };
+  }
+}
+
+// CERT_CALL_LOG=1: the answer of every structured call (not the agent's own steps, which the conversation keeps), as
+// the product received it, with its schema's keys; the outermost wrapper, so it sees what the guard let through.
+type CallRec = { call: number; turn: number; at: number; schemaKeys: string[]; prompt: string; text: string; usage?: unknown };
+// The request's words (system and messages), pictures left out: what the call was given, for the trace only.
+const promptOf = (p: Record<string, unknown>) => JSON.stringify({ system: p.system ?? "", messages: p.messages ?? [] }, (k, v) => (k === "data" && typeof v === "string" && v.length > 2000 ? "(picture)" : v));
+const callLog: CallRec[] = [];
+if (process.env.CERT_CALL_LOG === "1") {
+  type Fn = (params: Record<string, unknown>, ...rest: unknown[]) => Promise<{ content?: { type: string; text?: string }[]; usage?: unknown }>;
+  const client = llm() as unknown as { messages: Record<string, Fn>; beta: { messages: Record<string, Fn> } };
+  for (const t of [client.messages, client.beta.messages]) {
+    const create = t.create;
+    t.create = function (params, ...rest) {
+      const p = create.call(this, params, ...rest);
+      const props = (params?.output_config as { format?: { schema?: { properties?: Record<string, unknown> } } } | undefined)?.format?.schema?.properties;
+      if (params?.stream || !props) return p;
+      return Promise.resolve(p).then((r) => {
+        callLog.push({ call: callLog.length + 1, turn: curTurn, at: Date.now(), schemaKeys: Object.keys(props), prompt: promptOf(params), text: (r?.content ?? []).filter((b) => b.type === "text").map((b) => b.text ?? "").join(""), usage: r?.usage });
+        return r;
+      });
     };
   }
 }
@@ -457,7 +486,8 @@ fs.writeFileSync(
   path.join(out, "records.json"),
   JSON.stringify({ conversation: loadHistory(conv), jobs, decisions: rows("ad_decisions"), directions: rows("design_directions"), critiques: rows("design_critiques"), productions: rows("productions"), learnings: rows("design_learnings"), guidance: guidanceRows(), budget: db().prepare("SELECT kind, what, model, est_usd, cost_usd, state, at FROM budget_ledger WHERE workspace_id = ? ORDER BY at").all(ws) }, null, 2)
 );
-write("result.json", result);
+write("result.json", agentKey === "designer" ? result : { ...result, addressed: agentKey });
+if (process.env.CERT_CALL_LOG === "1") write("structured-calls.json", callLog);
 // A scripted (dry) run, or restored turns: what the script did and why, step by step (the replay's policy and its critic calls).
 if ((dry && scriptArg) || restored) write("script-log.json", scriptLog);
 // V2 run 3: what the professional guidance sent at every stage (make and fix included) is evidence of the run, not
