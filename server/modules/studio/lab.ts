@@ -4,6 +4,10 @@ import DEVICES from "./refs/lab/devices.json";
 import HOOKS from "./refs/lab/hooks.json";
 import CRITIQUE from "./refs/lab/critique.json";
 import SOURCES from "./refs/lab/sources.json";
+import METHODS_IT from "./refs/lab-it/methods.json";
+import DEVICES_IT from "./refs/lab-it/devices.json";
+import CRITIQUE_IT from "./refs/lab-it/critique.json";
+import { itStem } from "../../profession/design/ita";
 
 /**
  * The studio's handbook (phase 2): 50 methods for cracking a brief, 200 devices in 20 families,
@@ -26,9 +30,9 @@ export const words = (s: string) => new Set((s.toLocaleLowerCase().match(/[א-ת
 const hash = (s: string) => createHash("sha256").update(s).digest("hex");
 
 /** `n` rows, best match first, one per `axis` (family, mode or area); with `far`, plus one from a field the brief never mentions. */
-function pick(pool: Row[], n: number, axis: string, seed: string, terms: Set<string>, context: Set<string>, far = false) {
+function pick(pool: Row[], n: number, axis: string, seed: string, terms: Set<string>, context: Set<string>, far = false, tok: (s: string) => Set<string> = words) {
   const points = (r: Row) => {
-    const t = words(Object.entries(r).filter(([k, v]) => typeof v === "string" && k !== "id" && k !== "url").map(([, v]) => v).join(" "));
+    const t = tok(Object.entries(r).filter(([k, v]) => typeof v === "string" && k !== "id" && k !== "url").map(([, v]) => v).join(" "));
     let p = 0;
     for (const w of t) p += terms.has(w) ? 4 : context.has(w) ? 1 : 0;
     return p;
@@ -50,7 +54,8 @@ function pick(pool: Row[], n: number, axis: string, seed: string, terms: Set<str
   return { picked: out, far: extra };
 }
 
-export type LabDraw = { questions: string[]; actions: string[]; hooks: string[]; crossField: string[]; ids: string[] };
+/** locale: set only by the Italian handbook (labDrawIt); the Hebrew draw has no such key, as before. */
+export type LabDraw = { questions: string[]; actions: string[]; hooks: string[]; crossField: string[]; ids: string[]; locale?: "it" };
 
 /** The thinking material for one brief (`edition` changes the draw between near-equal choices and the far jump). */
 export function labDraw(id: string, brief: string, tags: string[], edition = 1): LabDraw {
@@ -77,10 +82,60 @@ export function labText(d: LabDraw) {
   return [
     `Questions to crack it: ${d.questions.join(" / ")}`,
     `Devices (the last one from far away: move only its principle): ${d.actions.join(" / ")}`,
-    `Opening patterns (fill the brackets from this business's real world): ${d.hooks.join(" / ")}`,
-    `Questions from other fields: ${d.crossField.join(" / ")}`,
-    `Before choosing, test each idea: ${critique.map((c) => c.question).join(" / ")}`,
-  ].join("\n");
+    // The Italian handbook has no opening patterns and no study sites (refs/lab-it): those lines are left out there.
+    d.locale === "it" && !d.hooks.length ? "" : `Opening patterns (fill the brackets from this business's real world): ${d.hooks.join(" / ")}`,
+    d.locale === "it" && !d.crossField.length ? "" : `Questions from other fields: ${d.crossField.join(" / ")}`,
+    `Before choosing, test each idea: ${(d.locale === "it" ? critiqueIt : critique).map((c) => c.question).join(" / ")}`,
+  ]
+    .filter(Boolean)
+    .join("\n");
+}
+
+/* ---------------- STUDIO_LAB_IT: the Italian handbook for Italian briefs (round 2, task C) ---------------- */
+
+/**
+ * The Italian handbook (refs/lab-it: the same 50 methods, 200 devices and 10 critique questions as the Hebrew one,
+ * item for item by id, written for Italy; no opening patterns and no study sites exist in Italian). Used only by
+ * crackBrief behind STUDIO_LAB_IT (default off), for a business in the Italian market. Nothing Hebrew is read.
+ */
+const methodsIt = METHODS_IT as Row[];
+const devicesIt = DEVICES_IT as Row[];
+export const critiqueIt = CRITIQUE_IT as { id: string; name: string; question: string; fix: string }[];
+
+/** Italian function words (articles, prepositions and their contractions, pronouns, common verbs) that say nothing about a brief. */
+const STOP_IT = new Set(
+  "il lo la le gli i un una uno l dell nell all dall sull coll quell c m t s v n di del della dello dei degli delle d da dal dalla dallo dai dagli dalle a al alla allo ai agli alle in nel nella nello nei negli nelle con col su sul sulla sullo sui sugli sulle per tra fra che chi cui e ed o od ma se non più meno anche come già ancora poi qui lì là ci ne si mi ti vi lo li noi voi lui lei loro mio mia tuo tua suo sua nostro vostro questo questa questi queste quello quella quelli quelle ogni tutto tutta tutti tutte solo molto poco cosa è sono era essere ha hanno avere fa fare dove quando perché quale quali senza dopo prima sempre mai the and for that".split(" ")
+);
+/** Italian words of a text, accented letters kept (città, più, perché, caffè), split at apostrophes (l’idea, dell'attività). */
+export const wordsIt = (s: string): string[] => (s.normalize("NFC").toLocaleLowerCase("it").match(/[\p{L}\p{N}]+/gu) ?? []).filter((w) => w.length > 1 && !STOP_IT.has(w));
+/** The same words as stems, so singular and plural, masculine and feminine meet (piumone / piumoni, corso / corsi). */
+export const stemsIt = (s: string) => new Set(wordsIt(s).map(itStem));
+
+/**
+ * The Italian draw for one brief: two methods and three devices by relevance to the brief (its topic and services
+ * weigh most, the business's description less), one per family, plus one device from a field the brief never touches.
+ * The seed (`id|edition`) only orders items that are equally relevant, and picks the far device among the
+ * irrelevant ones: variety, never in place of relevance.
+ */
+export function labDrawIt(id: string, brief: string, tags: string[], edition = 1): LabDraw {
+  const terms = stemsIt(tags.join(" "));
+  const context = new Set([...stemsIt(brief)].filter((w) => !terms.has(w)));
+  const seed = `${id}|${edition}|`;
+  const m = pick(methodsIt, 2, "family", seed, terms, context, false, stemsIt);
+  const d = pick(devicesIt, 3, "family", seed, terms, context, true, stemsIt);
+  const ds = [...d.picked, d.far!];
+  return { questions: m.picked.map((r) => r.question), actions: ds.map((r) => r.action), hooks: [], crossField: [], ids: [...m.picked, ...ds].map((r) => r.id), locale: "it" };
+}
+
+/** How relevant one Italian handbook item is to a brief (the score the draw sorts by); for tests and the report. */
+export function labScoreIt(itemId: string, brief: string, tags: string[]): number {
+  const terms = stemsIt(tags.join(" "));
+  const context = new Set([...stemsIt(brief)].filter((w) => !terms.has(w)));
+  const r = [...methodsIt, ...devicesIt].find((x) => x.id === itemId);
+  if (!r) return 0;
+  let p = 0;
+  for (const w of stemsIt(Object.entries(r).filter(([k, v]) => typeof v === "string" && k !== "id" && k !== "url").map(([, v]) => v).join(" "))) p += terms.has(w) ? 4 : context.has(w) ? 1 : 0;
+  return p;
 }
 
 /** Words a lazy ad leans on, promises it cannot keep, cheap hooks, and generative video: for a second look. */
