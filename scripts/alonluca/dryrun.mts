@@ -32,7 +32,18 @@ const sha = (b: Buffer | string) => crypto.createHash("sha256").update(b).digest
 const runOne = path.join(repo, "scripts/tamar/cert/run-one.mts");
 const scripts = { A: path.join(repo, "scripts/alonluca/creativeDry.ts"), D: path.join(repo, "scripts/alonluca/designerDry.ts") };
 const tsx = path.join(repo, "node_modules/.bin/tsx");
-const BASE_ENV: Record<string, string> = Object.fromEntries(Object.entries(process.env).filter(([k, v]) => v !== undefined && !/^(ANTHROPIC_API_KEY|OPENAI_API_KEY|CREATIVE_CARDS|CREATIVE_FREEDOM|CERT_REAL)$/.test(k))) as Record<string, string>;
+// --real (the paid acceptance run, ONLY after the owner approved the spend; never run by the prep team): no --dry and
+// no script, the model keys of this machine's environment are passed through untouched (never read or printed here),
+// CERT_REAL=yes must already be set (run-one refuses otherwise), and every photo slot must have a real, metadata-free
+// photo in --photos=<dir>/<slot>.jpg. The control seeds are still restored at $0 (scripted seed run + replay).
+const REAL = process.argv.includes("--real");
+const photos = arg("photos");
+if (REAL && (process.env.CERT_REAL !== "yes" || !photos)) {
+  console.error("--real needs CERT_REAL=yes (after the owner's approval) and --photos=<dir>");
+  process.exit(2);
+}
+const STRIP = REAL ? /^(CREATIVE_CARDS|CREATIVE_FREEDOM)$/ : /^(ANTHROPIC_API_KEY|OPENAI_API_KEY|CREATIVE_CARDS|CREATIVE_FREEDOM|CERT_REAL)$/;
+const BASE_ENV: Record<string, string> = Object.fromEntries(Object.entries(process.env).filter(([k, v]) => v !== undefined && !STRIP.test(k))) as Record<string, string>;
 Object.assign(BASE_ENV, { CREATIVE_FREEDOM: "on", CERT_CALL_LOG: "1" });
 
 fs.mkdirSync(out, { recursive: true, mode: 0o700 });
@@ -44,7 +55,14 @@ for (const m of ["he", "it"]) {
     const dir = path.join(out, "cases", m, c.id);
     fs.mkdirSync(dir, { recursive: true });
     for (const [f, v] of Object.entries(c.files)) if (v != null) fs.writeFileSync(path.join(dir, f), typeof v === "string" ? v : JSON.stringify(v, null, 1) + "\n");
-    if (c.photo?.exists && c.photo.slot) fs.copyFileSync(path.join(ph, `${c.photo.slot}.placeholder.jpg`), path.join(dir, "photo.jpg"));
+    if (c.photo?.exists && c.photo.slot) {
+      const src = REAL ? path.join(path.resolve(photos!), `${c.photo.slot}.jpg`) : path.join(ph, `${c.photo.slot}.placeholder.jpg`);
+      if (!fs.existsSync(src)) {
+        console.error(`missing photo for slot ${c.photo.slot}: ${src}`);
+        process.exit(2);
+      }
+      fs.copyFileSync(src, path.join(dir, "photo.jpg"));
+    }
     cases.set(c.id, { dir, c });
   }
 }
@@ -89,6 +107,7 @@ function buildSeed(id: string, route: "A" | "D") {
     env.ALONLUCA_SEED_IDEA = f;
   }
   const rec = path.join(root, "record");
+  // The seed run is always scripted and dry ($0), in both modes: it only rebuilds the approved post.
   const r = spawn([tsx, runOne, sc, rec, "--dry", `--script=${scripts[route]}`, ...(route === "A" ? ["--agent=creative"] : [])], env, `seed ${id} ${route}`);
   fs.writeFileSync(path.join(root, "seed-run.log"), r.log);
   const records = path.join(rec, "records.json");
@@ -110,7 +129,7 @@ fs.writeFileSync(path.join(out, "card-salt.txt"), salt + "\n", { mode: 0o600 });
 // --selftest: two harness self-tests outside the 16 runs (route D with a rejection and a second concept round), so the
 // extractor's round-2 trace is exercised. They are reported apart and never counted as plan runs.
 const selftests: (Run & { env: Record<string, string> })[] = process.argv.includes("--selftest")
-  ? (["XH2", "XI2"] as const).map((c, i) => ({ run: `S${i + 1}`, market: i ? "it" : "he", case: c, category: "b", route: "D", kind: "new", agent: "designer", capUsd: 1.8, photoSlot: c, restoreTurns: 0, env: { ALONLUCA_DRY_REJECT: "1" } }))
+  ? REAL ? [] : (["XH2", "XI2"] as const).map((c, i) => ({ run: `S${i + 1}`, market: i ? "it" : "he", case: c, category: "b", route: "D", kind: "new", agent: "designer", capUsd: 1.8, photoSlot: c, restoreTurns: 0, env: { ALONLUCA_DRY_REJECT: "1" } }))
   : [];
 for (const r of [...plan.runs.map((x) => ({ ...x, env: {} as Record<string, string> })), ...selftests]) {
   if (only && !only.includes(r.run)) continue;
@@ -119,9 +138,9 @@ for (const r of [...plan.runs.map((x) => ({ ...x, env: {} as Record<string, stri
   const env: Record<string, string> = { ...r.env };
   // Harness coverage only (the dry script, not a model, decides): category a walks the video engine, category c
   // consults before the idea, so the extractor's engine and consultation steps are exercised.
-  if (r.route === "A" && r.category === "a") env.ALONLUCA_DRY_FORMAT = "ad";
-  if (r.route === "A" && r.category === "c") env.ALONLUCA_DRY_CONSULT = "1";
-  const args = [tsx, runOne, dir, runDir, "--dry", `--script=${scripts[r.route]}`, `--cap-usd=${r.capUsd}`, ...(r.route === "A" ? ["--agent=creative"] : [])];
+  if (!REAL && r.route === "A" && r.category === "a") env.ALONLUCA_DRY_FORMAT = "ad";
+  if (!REAL && r.route === "A" && r.category === "c") env.ALONLUCA_DRY_CONSULT = "1";
+  const args = [tsx, runOne, dir, runDir, ...(REAL ? [] : ["--dry", `--script=${scripts[r.route]}`]), `--cap-usd=${r.capUsd}`, ...(r.route === "A" ? ["--agent=creative"] : [])];
   let seed: ReturnType<typeof buildSeed> | null = null;
   if (r.kind === "control") {
     seed = buildSeed(r.case, r.route);
@@ -171,5 +190,5 @@ const packets = (() => {
   }
 })();
 fs.mkdirSync(path.dirname(summaryFile), { recursive: true });
-fs.writeFileSync(summaryFile, JSON.stringify({ at: new Date().toISOString(), head, repo, switches: { CREATIVE_FREEDOM: "on", CREATIVE_CARDS: "unset (off)" }, dry: true, runs: rows, packets }, null, 1));
+fs.writeFileSync(summaryFile, JSON.stringify({ at: new Date().toISOString(), head, repo, switches: { CREATIVE_FREEDOM: "on", CREATIVE_CARDS: "unset (off)" }, dry: !REAL, runs: rows, packets }, null, 1));
 console.log(`summary: ${summaryFile}`);
