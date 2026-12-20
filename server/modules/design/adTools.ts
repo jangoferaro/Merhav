@@ -55,12 +55,15 @@ export function adTools(ws: string): ToolImpl[] {
         // Studio close-out: an adaptation of a delivered piece keeps what that piece was made from (adapt.ts) and starts in
         // production; its answer is the adaptation card, not the planning of a new ad.
         const A = await import("./adapt");
+        // Spot2-1: the request's money and what is kept first for the formats still missing ("" outside a plan).
+        const planText = (await import("./requestPlan")).planLine(ws);
+        const plan = planText ? `\n\n${planText}` : "";
         if (j.kind === "adapt" && A.inheritForAdapt(ws, j.id)) {
           const kept = getJob(ws, j.id)!;
-          return `Job ${j.id} started.${ask}${target}\n\n${deliveryText(kept.delivery!)}\nEvery piece of this job is made in ${kept.delivery!.format} (${kept.delivery!.width}x${kept.delivery!.height}); the delivered file is checked.\n\n${contextForJob(ws)}\n\n${await A.adaptCard(ws, kept)}`;
+          return `Job ${j.id} started.${ask}${target}\n\n${deliveryText(kept.delivery!)}\nEvery piece of this job is made in ${kept.delivery!.format} (${kept.delivery!.width}x${kept.delivery!.height}); the delivered file is checked.\n\n${contextForJob(ws)}\n\n${await A.adaptCard(ws, kept)}${plan}`;
         }
         const { studioStatus } = await import("./studioStatus");
-        return `Job ${j.id} started.${ask}${target}\n\n${deliveryText(j.delivery!)}\nEvery piece of this job is made in ${j.delivery!.format} (${j.delivery!.width}x${j.delivery!.height}); the delivered file is checked.\n\n${await studioStatus(ws)}\n\n${contextForJob(ws)}\n\n${i.media_id ? `Next: use_photo on ${i.media_id}, look at it, then assess_photo.` : "There is no owner photo for this job: nothing may be presented as the owner's photo or their real product. Next: ask_concept_team."}`;
+        return `Job ${j.id} started.${ask}${target}\n\n${deliveryText(j.delivery!)}\nEvery piece of this job is made in ${j.delivery!.format} (${j.delivery!.width}x${j.delivery!.height}); the delivered file is checked.\n\n${await studioStatus(ws)}\n\n${contextForJob(ws)}${plan}\n\n${i.media_id ? `Next: use_photo on ${i.media_id}, look at it, then assess_photo.` : "There is no owner photo for this job: nothing may be presented as the owner's photo or their real product. Next: ask_concept_team."}`;
       },
     },
     {

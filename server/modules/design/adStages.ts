@@ -108,6 +108,9 @@ export async function jobCard(ws: string, jobId?: string, since?: number): Promi
   }
   const judged = (db().prepare("SELECT COUNT(*) n FROM design_critiques WHERE workspace_id = ? AND judgement IS NOT NULL AND created_at >= ?").get(ws, j.createdAt) as { n: number }).n;
   out.push(`Critiques used: ${judged} of ${critiquesPerPiece()} for this piece.`);
+  // Spot2-1: the request's money, what is kept for the formats still missing and what is free for improvements.
+  const plan = (await import("./requestPlan")).planLine(ws);
+  if (plan) out.push(plan);
   // The design profession (TAMAR_GUIDANCE; off: nothing is added and nothing is read).
   const { chatCard } = await import("../../profession/design/chat");
   const extra = await chatCard(ws, j, stage);

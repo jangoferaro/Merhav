@@ -12,8 +12,10 @@
  * named at all before. When the turn stopped (step cap, cut, money), the same records give the owner the whole
  * summary and what they can do now, instead of "I stopped before I could sum up" (no model call).
  */
+import fs from "node:fs";
 import { db } from "../../db";
 import { workspaceLocale } from "../../locale";
+import { getMedia, mediaPath } from "../studio";
 import { pieceDoc } from "./pieceDoc";
 import { pricesIn } from "../../precedence";
 
@@ -23,12 +25,12 @@ const NAMES: Record<string, Record<string, string>> = {
 };
 /** Italian agrees with the noun (la storia, il post); Hebrew's four names are all masculine. */
 const FEM: Record<string, boolean> = { story: true };
-export type Stop = "cap" | "cut" | "budget";
+export type Stop = "cap" | "cut" | "budget" | "error";
 const WORDS = {
   he: {
     head: "סטטוס מהמערכת:",
-    ready: "נמסר לאישורך",
-    draft: "נמסר כטיוטה, עוד לא מוכן לפרסום",
+    ready: (_f: string) => "נמסר לאישורך",
+    draft: (_f: string) => "נמסר כטיוטה, עוד לא מוכן לפרסום",
     none: "לא נמסר",
     notDelivered: (n: number) => (n === 1 ? "נוצרה גרסה שלא נמסרה" : `נוצרו ${n} גרסאות שלא נמסרו`),
     nothing: "שום עבודה לא נמסרה בהודעה הזו.",
@@ -38,7 +40,12 @@ const WORDS = {
       cap: "עצרתי באמצע, לפני שסיכמתי במילים שלי (ההודעה הגיעה למספר הצעדים המרבי). זה הסיכום מהרישומים של המערכת:",
       cut: "התשובה נקטעה לפני שהפעולה האחרונה רצה, והיא לא בוצעה. זה הסיכום מהרישומים של המערכת:",
       budget: "עצרתי כאן: הכסף שהוקצב לעבודה הזאת לא מספיק לצעד נוסף. זה הסיכום מהרישומים של המערכת:",
+      error: "עצרתי כאן: שלב בעבודה נכשל בגלל תקלה טכנית, והעבודה נעצרה. זה הסיכום מהרישומים של המערכת:",
     },
+    file: (size: string) => `הקובץ${size ? ` (${size})` : ""} נמצא בסטודיו.`,
+    noFile: "הקובץ עוד לא זמין לך בסטודיו.",
+    fixes: (n: number) => (n === 1 ? "המבקר ביקש תיקון אחד לפני שהוא מוכן." : `המבקר ביקש ${n} תיקונים לפני שהוא מוכן.`),
+    critiqued: { ready_for_owner: "הגרסה עברה ביקורת ונמצאה מוכנה", fix_first: "הביקורת ביקשה תיקונים", rethink: "הביקורת ביקשה לחשוב מחדש על הרעיון", not_critiqued: "הגרסה לא עברה ביקורת" } as Record<string, string>,
     now: "מה אפשר לעשות עכשיו:",
     finish: (list: string) => `לכתוב "המשך" כדי שאשלים את מה שחסר: ${list}.`,
     drafts: "לפתוח את הטיוטות בלוח הבקרה ולאשר, לדחות או לבקש תיקון. שום דבר לא פורסם.",
@@ -55,8 +62,9 @@ const WORDS = {
   },
   it: {
     head: "Stato dal sistema:",
-    ready: "consegnato per la tua approvazione",
-    draft: "consegnato come bozza, non ancora pronto da pubblicare",
+    // spot2-1: the word agrees with the noun ("la storia ... consegnata"), as asked/notMade already did.
+    ready: (f: string) => (FEM[f] ? "consegnata per la tua approvazione" : "consegnato per la tua approvazione"),
+    draft: (f: string) => (FEM[f] ? "consegnata come bozza, non ancora pronta da pubblicare" : "consegnato come bozza, non ancora pronto da pubblicare"),
     none: "non consegnato",
     notDelivered: (n: number) => (n === 1 ? "una versione creata ma non consegnata" : `${n} versioni create ma non consegnate`),
     nothing: "Nessun lavoro è stato consegnato in questo messaggio.",
@@ -66,7 +74,12 @@ const WORDS = {
       cap: "Il lavoro si è fermato a metà, prima del riepilogo a parole (il messaggio ha raggiunto il numero massimo di passi). Ecco il riepilogo dai registri del sistema:",
       cut: "La risposta si è interrotta prima che l'ultima azione partisse, e l'azione non è stata eseguita. Ecco il riepilogo dai registri del sistema:",
       budget: "Il lavoro si è fermato qui: il budget di questo lavoro non basta per un altro passo. Ecco il riepilogo dai registri del sistema:",
+      error: "Il lavoro si è fermato qui: un passaggio non è riuscito per un problema tecnico. Ecco il riepilogo dai registri del sistema:",
     },
+    file: (size: string) => `Il file${size ? ` (${size})` : ""} è nello Studio.`,
+    noFile: "Il file non è ancora disponibile nello Studio.",
+    fixes: (n: number) => (n === 1 ? "Il revisore ha chiesto una correzione prima che sia pronto." : `Il revisore ha chiesto ${n} correzioni prima che sia pronto.`),
+    critiqued: { ready_for_owner: "la versione ha superato la revisione ed è risultata pronta", fix_first: "la revisione ha chiesto delle correzioni", rethink: "la revisione ha chiesto di ripensare l'idea", not_critiqued: "la versione non è stata revisionata" } as Record<string, string>,
     now: "Cosa puoi fare ora:",
     finish: (list: string) => `scrivere "continua" per completare ciò che manca: ${list}.`,
     drafts: "aprire le bozze nella dashboard e approvarle, rifiutarle o chiedere una modifica. Niente è stato pubblicato.",
@@ -204,37 +217,68 @@ export function turnChanges(ws: string, since: number): { format: string; change
 }
 
 /**
- * The line for the work done since `since` (the turn's start), or "" when the turn made no design work.
- * `ownerText`: the owner's own words of this turn (the formats they asked for). `stopped`: the turn stopped before the
- * model summed up; the line then opens with why, and ends with what the owner can do now.
+ * Spot2-1: what this turn's work is for the owner, per format, with four states kept apart (never one word for all):
+ *   made        pieces rendered in this turn in that format;
+ *   critique    the art critique of the piece that counts (the delivered one, else the newest made): its verdict, or
+ *               not critiqued;
+ *   delivered   a job of the turn finished on a piece of that format (internally: ready, or a draft that is not ready);
+ *   accessible  the delivered piece's file is there for the owner (its picture is one of this business's pictures, in
+ *               the Studio, and the file exists): only then is the owner told where it is.
+ * A piece made and critiqued but not delivered is never called delivered; a delivered piece whose file is missing is
+ * never called available.
  */
-export function deliveryLine(ws: string, since: number, opts: { ownerText?: string; stopped?: Stop } = {}): string {
+export type FormatState = {
+  format: string;
+  asked: boolean;
+  made: number;
+  critique: "ready_for_owner" | "fix_first" | "rethink" | "not_critiqued" | null;
+  fixes: number;
+  delivered: "ready" | "draft" | null;
+  accessible: { mediaId: string; size: string } | null;
+};
+
+const verdictOf = (ws: string, mediaId: string): { verdict: FormatState["critique"]; fixes: number } => {
+  if (!mediaId) return { verdict: null, fixes: 0 };
+  const r = db().prepare("SELECT judgement FROM design_critiques WHERE workspace_id = ? AND media_id = ? AND judgement IS NOT NULL ORDER BY round DESC, created_at DESC LIMIT 1").get(ws, mediaId) as { judgement: string } | undefined;
+  if (!r) return { verdict: "not_critiqued", fixes: 0 };
+  try {
+    const j = JSON.parse(r.judgement) as { verdict?: string; topFixes?: string[] };
+    const v = j.verdict === "ready_for_owner" || j.verdict === "fix_first" || j.verdict === "rethink" ? j.verdict : "not_critiqued";
+    return { verdict: v, fixes: j.topFixes?.length ?? 0 };
+  } catch {
+    return { verdict: "not_critiqued", fixes: 0 };
+  }
+};
+const mediaOf = (ws: string, productionId: string): string => {
+  const p = db().prepare("SELECT media FROM productions WHERE workspace_id = ? AND id = ?").get(ws, productionId) as { media: string | null } | undefined;
+  try {
+    return (JSON.parse(p?.media || "[]") as string[])[0] ?? "";
+  } catch {
+    return "";
+  }
+};
+const fileThere = (ws: string, mediaId: string): boolean => {
+  if (!mediaId) return false;
+  try {
+    const m = getMedia(ws, mediaId);
+    return !!m && fs.existsSync(mediaPath(m));
+  } catch {
+    return false;
+  }
+};
+
+/** The states of this turn's work per format (see FormatState), and the facts deliveryLine writes from. */
+export function turnPieces(ws: string, since: number, ownerText = "") {
   const has = db().prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'ad_jobs'").get();
   const made = db().prepare("SELECT id, format FROM productions WHERE workspace_id = ? AND created_at >= ? ORDER BY created_at, rowid").all(ws, since) as { id: string; format: string }[];
   // Jobs worked on in this turn: opened in it, or still open or delivered in it (an owner's decision on an earlier job,
   // which also updates it, is not design work of this turn).
   const jobs = has ? (db().prepare("SELECT id, status, selected, pieces, delivery, created_at FROM ad_jobs WHERE workspace_id = ? AND updated_at >= ? ORDER BY created_at, rowid").all(ws, since) as (Job & { created_at: number })[]).filter((j) => j.created_at >= since || ["open", "ready", "not_ready"].includes(j.status)) : [];
-  if (!made.length && !jobs.length) return "";
-  const loc = workspaceLocale(ws) === "it" ? "it" : "he";
-  const w = WORDS[loc];
-  const name = (f: string) => NAMES[loc][f] ?? f;
   const fmtOf = (j: Job) => (JSON.parse(j.delivery || "{}") as { format?: string }).format ?? "";
-  const lines: string[] = [];
-  const delivered = new Set<string>();
-  const deliveredFormats = new Set<string>();
-  let drafts = 0;
-  let ready = 0;
-  for (const j of jobs) {
-    if (!j.selected || (j.status !== "ready" && j.status !== "not_ready")) continue;
-    delivered.add(j.selected);
-    deliveredFormats.add(fmtOf(j));
-    if (j.status === "ready") ready++;
-    else drafts++;
-    lines.push(`- ${name(fmtOf(j))}: ${j.status === "ready" ? w.ready : w.draft}.`);
-  }
-  // Pieces made in this turn that no job delivered (earlier rounds of a delivered piece are not counted: they are its versions).
-  const inDelivered = new Set(jobs.filter((j) => j.selected && delivered.has(j.selected)).flatMap((j) => JSON.parse(j.pieces || "[]") as string[]));
-  const left = made.filter((p) => !delivered.has(p.id) && !inDelivered.has(p.id));
+  const sizeOf = (j: Job) => {
+    const d = JSON.parse(j.delivery || "{}") as { width?: number; height?: number };
+    return d.width && d.height ? `${d.width}x${d.height}` : "";
+  };
   const formatOf = (p: { id: string; format: string }) => {
     try {
       return pieceDoc(ws, p.id)?.format || p.format;
@@ -242,27 +286,77 @@ export function deliveryLine(ws: string, since: number, opts: { ownerText?: stri
       return p.format; // no layer documents kept in this database: the studio's own format
     }
   };
-  const byFormat = new Map<string, number>();
-  for (const p of left) {
-    const f = formatOf(p);
-    byFormat.set(f, (byFormat.get(f) ?? 0) + 1);
-  }
-  // What was asked in this turn: the format of every job opened (or worked on) in it, and what the owner's words name.
+  const delivered = jobs.filter((j) => j.selected && (j.status === "ready" || j.status === "not_ready"));
+  const deliveredIds = new Set(delivered.map((j) => j.selected));
+  // Earlier rounds of a delivered piece are not counted as left over: they are its versions.
+  const inDelivered = new Set(delivered.flatMap((j) => JSON.parse(j.pieces || "[]") as string[]));
+  const left = made.filter((p) => !deliveredIds.has(p.id) && !inDelivered.has(p.id));
   const feed = [...new Set([...jobs.map(fmtOf), ...made.map(formatOf)].filter((f) => f === "post" || f === "portrait"))];
-  const asked = new Set([...jobs.map(fmtOf).filter(Boolean), ...askedFormats(opts.ownerText ?? "", feed)]);
-  for (const [f, n] of byFormat) {
-    if (asked.has(f) && !deliveredFormats.has(f)) lines.push(`- ${name(f)}: ${w.asked(f)}, ${w.notDelivered(n)}.`);
-    else lines.push(`- ${name(f)}: ${w.none} (${w.notDelivered(n)}).`);
-  }
+  const asked = new Set([...jobs.map(fmtOf).filter(Boolean), ...askedFormats(ownerText, feed)]);
+  const deliveredStates = delivered.map((j) => {
+    const media = mediaOf(ws, j.selected);
+    const c = verdictOf(ws, media);
+    const state: FormatState = {
+      format: fmtOf(j),
+      asked: asked.has(fmtOf(j)),
+      made: made.filter((p) => formatOf(p) === fmtOf(j)).length,
+      critique: c.verdict,
+      fixes: c.fixes,
+      delivered: j.status === "ready" ? "ready" : "draft",
+      accessible: fileThere(ws, media) ? { mediaId: media, size: sizeOf(j) } : null,
+    };
+    return state;
+  });
+  const leftByFormat = new Map<string, { id: string; format: string }[]>();
+  for (const p of left) leftByFormat.set(formatOf(p), [...(leftByFormat.get(formatOf(p)) ?? []), p]);
+  const deliveredFormats = new Set(deliveredStates.map((d) => d.format));
+  const leftStates: FormatState[] = [...leftByFormat].map(([f, ps]) => {
+    const c = verdictOf(ws, mediaOf(ws, ps.at(-1)!.id));
+    return { format: f, asked: asked.has(f), made: ps.length, critique: c.verdict, fixes: c.fixes, delivered: null, accessible: null };
+  });
   const missing = [...asked].filter((f) => !deliveredFormats.has(f));
-  for (const f of missing) if (!byFormat.has(f)) lines.push(`- ${name(f)}: ${w.asked(f)}, ${w.notMade(f)}.`);
-  if (!delivered.size) lines.push(w.nothing);
+  const notMade: FormatState[] = missing.filter((f) => !leftByFormat.has(f)).map((f) => ({ format: f, asked: true, made: 0, critique: null, fixes: 0, delivered: null, accessible: null }));
+  return { any: made.length > 0 || jobs.length > 0, delivered: deliveredStates, left: leftStates, notMade, missing, deliveredFormats };
+}
+
+/**
+ * The line for the work done since `since` (the turn's start), or "" when the turn made no design work.
+ * `ownerText`: the owner's own words of this turn (the formats they asked for). `stopped`: the turn stopped before the
+ * model summed up (step cap, cut, money, an error); the line then opens with why, and ends with what the owner can do.
+ */
+export function deliveryLine(ws: string, since: number, opts: { ownerText?: string; stopped?: Stop } = {}): string {
+  const t = turnPieces(ws, since, opts.ownerText ?? "");
+  if (!t.any) return "";
+  const loc = workspaceLocale(ws) === "it" ? "it" : "he";
+  const w = WORDS[loc];
+  const name = (f: string) => NAMES[loc][f] ?? f;
+  const lines: string[] = [];
+  let drafts = 0;
+  let ready = 0;
+  for (const d of t.delivered) {
+    if (d.delivered === "ready") ready++;
+    else drafts++;
+    // Spot2-1: a delivered piece is shown with where its file is (or that it is not there yet): ready and accessible
+    // pieces reach the owner even when another piece of the same request was not delivered.
+    const file = d.accessible ? w.file(d.accessible.size) : w.noFile;
+    const fixes = d.delivered === "draft" && d.fixes ? ` ${w.fixes(d.fixes)}` : "";
+    lines.push(`- ${name(d.format)}: ${d.delivered === "ready" ? w.ready(d.format) : w.draft(d.format)}. ${file}${fixes}`);
+  }
+  // Pieces made in this turn that no job delivered: made (and critiqued, or not) is never called delivered.
+  for (const l of t.left) {
+    const crit = l.critique ? ` (${w.critiqued[l.critique]})` : "";
+    if (l.asked && !t.deliveredFormats.has(l.format)) lines.push(`- ${name(l.format)}: ${w.asked(l.format)}, ${w.notDelivered(l.made)}${crit}.`);
+    else lines.push(`- ${name(l.format)}: ${w.none} (${w.notDelivered(l.made)})${crit}.`);
+  }
+  for (const n of t.notMade) lines.push(`- ${name(n.format)}: ${w.asked(n.format)}, ${w.notMade(n.format)}.`);
+  if (!t.delivered.length) lines.push(w.nothing);
   // Spot-1: an update of a delivered piece says what really changed (measured on the two layer documents), so the
   // owner is never told "only the price changed" about a piece whose design changed too.
   const changed = turnChanges(ws, since)
     .filter((c) => c.changes.items.length)
     .map((c) => `${w.changed(name(c.format))} ${c.changes.items.join("; ")}.`);
   const body = [`${w.head}\n${lines.join("\n")}`, ...changed].join("\n");
+  const missing = t.missing;
   // Spot-1: what is missing comes with what the owner can do now (nothing is retried on its own).
   if (!opts.stopped) return missing.length ? `${body}\n${w.now}\n- ${w.finish(missing.map(name).join(", "))}` : body;
   const now: string[] = [];

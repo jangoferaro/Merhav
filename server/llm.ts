@@ -10,7 +10,8 @@ import { translate, type MessageKey, type Vars } from "../shared/i18n";
 import { DEFAULT_LOCALE, type Locale } from "../shared/locale";
 import { reserve, settle, release, holdUnknown, currentScope, withBudgetScope, headroom } from "./modules/economy/budget";
 import { classifySend, markClient, probedFetch, withSendProbe } from "./modules/economy/sendState";
-import { aheadUsd, closeInCode, fitOutput, stepOf, type OutputTask } from "./modules/economy/outputBudget";
+import { aheadUsd, closeInCode, fitOutput, noteConversation, stepOf, type OutputTask } from "./modules/economy/outputBudget";
+import { BudgetStop } from "./evals/spendGuard";
 import { route } from "./modules/economy/routing";
 import { meterRow } from "./modules/economy/metering";
 import { draftStore, fixHint, pictureMemory, REPEATED_NOTE } from "./modules/economy/loopSavings";
@@ -107,6 +108,8 @@ export const costOf = (u: { model?: string | null; input: number; output: number
   return (u.input * p.input + u.output * p.output + u.cacheRead * p.cacheRead + u.cacheWrite * p.cacheWrite) / 1e6 + u.searches * PRICE.perSearch;
 };
 
+/** The list prices of a model (per million tokens), as the budget prices its calls. */
+export const pricesOf = (model: string) => MODEL_PRICES[model] ?? PRICE;
 /** Worst case of one call before it is made: input at the cache-write price, the whole output allowance. */
 export function worstCase(model: string, inputChars: number, images: number, maxTokens: number) {
   const p = MODEL_PRICES[model] ?? PRICE;
@@ -171,8 +174,15 @@ export function allowance(ws: string, model: string, inputChars: number, images:
   return fit;
 }
 
-/** A refusal of the budget (a reservation or an allowance that does not fit): never a fault of the system. */
-export const isBudgetStop = (e: unknown) => e instanceof UserError && e.key === "err.budgetLimit";
+/**
+ * A refusal of the budget (a reservation or an allowance that does not fit): never a fault of the system.
+ * Spot2-1 (G1 and K1 turn 2): the hard cap of a paid run (evals/spendGuard.ts) refuses a call before it is sent with
+ * its own BudgetStop. Only the product's own refusal was recognised here, so the loop took the guard's refusal for a
+ * broken stream (tried again twice, refused again) and then rethrew it: no summary from the records, no status line,
+ * nothing for the owner although a ready post existed. A refusal by the cap is the same thing as the product's own:
+ * the money cannot pay the next step. It now ends the turn the same way (the closing written by code, no model call).
+ */
+export const isBudgetStop = (e: unknown) => (e instanceof UserError && e.key === "err.budgetLimit") || e instanceof BudgetStop;
 const CLOSE_NOTE =
   "Budget note from the system: the money left for this task cannot pay another working step. No tool will run now. Write your closing answer to the owner: what is ready, what is a draft and what still needs doing. Never say something was done that was not.";
 
@@ -540,6 +550,9 @@ async function runToolLoopInner(opts: {
       return null;
     });
     if (codeClose) return "end";
+    // Spot2-1: a turn whose work has records (a design turn) ends with the summary written by code from them, never with
+    // one more model call that the money left may not pay either.
+    if (opts.stages?.summary && (await Promise.resolve(opts.stages.summary("budget")).catch(() => ""))) return "end";
     closing = true;
     const last = messages.at(-1);
     if (last?.role === "user" && Array.isArray(last.content)) (last.content as unknown[]).push({ type: "text", text: CLOSE_NOTE });
@@ -556,7 +569,9 @@ async function runToolLoopInner(opts: {
     // A customer (finalTextOnly) gets the short version: no talk of activity lists.
     const note = fromRecords ? `\n\n${fromRecords}` : `\n\n${wsText(opts.workspaceId, opts.finalTextOnly && key === "ai.capNote" ? "ai.capNoteCustomer" : key)}`;
     opts.onEvent?.({ type: "text", delta: note });
-    finalText += note;
+    // Spot2-1: the closing of a stopped turn is the code's, from the records: the model's last words were written in the
+    // middle of the work ("Now the story."), not as an answer, and are not the owner's closing message.
+    finalText = fromRecords ? fromRecords : finalText + note;
     try {
       const { recordAction } = await import("./actionResults");
       recordAction({ workspaceId: opts.workspaceId, kind: "agent.turn", status, failure: status === "FAILED" ? "temporary" : "partial", reason, recovery: "the owner can ask again or say 'continue'", needsHuman: true });
@@ -632,6 +647,7 @@ async function runToolLoopInner(opts: {
         const read = (u.input_tokens ?? 0) + (u.cache_read_input_tokens ?? 0) + (u.cache_creation_input_tokens ?? 0);
         const next = [...messages, { role: "assistant" as const, content: message.content }];
         seen = { tokens: read + (u.output_tokens ?? 0), chars: systemChars + toolChars + messagesChars(next), images: messagesImages(next) };
+        noteConversation(opts.workspaceId, seen.tokens);
       }
       if (message.content.some((b) => b.type === "web_search_tool_result")) opts.onWebResults?.();
 
@@ -758,9 +774,13 @@ async function runToolLoopInner(opts: {
   }
   if (ended === "cut") await endNote("ai.cutNote", "FAILED", "the answer was cut off before its action ran; the action was not done");
   else if (ended === "budget" && codeClose) {
-    const note = `\n\n${codeClose}`;
+    // Spot2-1: with the turn's records (a design turn), the closing is the whole request's summary from them (every
+    // format asked: made, critiqued, delivered, where the file is), not only the job the money stopped.
+    const fromRecords = opts.stages?.summary ? await Promise.resolve(opts.stages.summary("budget")).catch((e) => (console.error("stop summary:", (e as Error).message), "")) : "";
+    if (fromRecords) summarized = true;
+    const note = `\n\n${fromRecords || codeClose}`;
     opts.onEvent?.({ type: "text", delta: note });
-    finalText += note;
+    finalText = fromRecords ? fromRecords : finalText + note;
     try {
       const { recordAction } = await import("./actionResults");
       recordAction({ workspaceId: opts.workspaceId, kind: "agent.turn", status: "PARTIAL_SUCCESS", failure: "partial", reason: "the job's money ran out; the system closed the job from its records (no model call)", recovery: "the owner can approve, reject or ask for a fix", needsHuman: true });

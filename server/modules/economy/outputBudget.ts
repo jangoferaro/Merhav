@@ -135,3 +135,34 @@ export function aheadUsd(i: { keep: readonly ("critique" | "final")[]; conversat
   const final = i.keep.includes("final") ? (i.conversationTokens * i.model.cacheRead + m.growthTokens * i.model.cacheWrite + m.finalOutTokens * AHEAD_MARGIN * i.model.output) / 1e6 : 0;
   return { critique, final, total: critique + final };
 }
+
+/**
+ * Spot2-1 follow-ups (the owner asked for the corrected post AND a story in one message, in he and it): the post was
+ * delivered ready, then two optional improvement rounds of it were paid for, and the story, made and critiqued, was cut
+ * off by the cap before it could be delivered. The request's completion comes first: before an optional round, what
+ * each requested format that is still missing needs is kept (requestPlan.ts). This is the forecast it keeps, priced as
+ * the steps are billed (like aheadUsd), plus, once, the whole worst case of the request's last step (its input at the
+ * cache-write price): a cap refuses a step whose worst case does not fit, so that much must still be free at the end.
+ * A forecast only: it never replaces a reservation, it does not change any cap, and no required step is refused by it.
+ *
+ * Measured (spot2-1 G1/K1 turn 2): one more format made as an adaptation took 4 to 7 agent steps (start, compose, a
+ * look or a fix, finish) and one critique pair; the designer's conversation was 45,000 to 58,000 tokens.
+ */
+export const FORMAT_AHEAD = { steps: 4, stepOutTokens: 2000, defaultConversationTokens: 50_000 };
+export function formatAheadUsd(i: { formats: number; openJobSteps?: number; conversationTokens: number; model: Prices; critic: Prices }) {
+  const m = MEASURED_AHEAD;
+  const step = (i.conversationTokens * i.model.cacheRead + m.growthTokens * i.model.cacheWrite + FORMAT_AHEAD.stepOutTokens * AHEAD_MARGIN * i.model.output) / 1e6;
+  const critique = aheadUsd({ keep: ["critique"], conversationTokens: 0, model: i.model, critic: i.critic }).critique;
+  const perFormat = FORMAT_AHEAD.steps * step + critique;
+  const lastStepWorst = ((i.conversationTokens + m.growthTokens) * i.model.cacheWrite + OUTPUT_FLOOR * i.model.output) / 1e6;
+  const formats = Math.max(0, i.formats);
+  const total = formats ? formats * perFormat + (i.openJobSteps ?? 0) * step + lastStepWorst : 0;
+  return { step, critique, perFormat, lastStepWorst, total, round: critique + step };
+}
+
+/** The size of a business's agent conversation as last measured by the loop (its next call reads about this much). */
+const lastConversation = new Map<string, number>();
+export const noteConversation = (ws: string, tokens: number) => {
+  if (tokens > 0) lastConversation.set(ws, tokens);
+};
+export const conversationTokensOf = (ws: string) => lastConversation.get(ws) ?? FORMAT_AHEAD.defaultConversationTokens;

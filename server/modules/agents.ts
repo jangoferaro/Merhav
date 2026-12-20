@@ -633,7 +633,20 @@ async function runAgentTurnAs(opts: TurnOpts) {
     const { withAgentRun, ownerNotice } = await import("../actionResults");
     const { withOwnerWords } = await import("./design/ownerWords");
     const t0 = Date.now();
-    const { value: res, results } = await withAgentRun({ workspaceId: ws, agentId: opts.agent.id }, () => withOwnerWords(opts.userText, () => runTurn(opts), photoIds));
+    let ran: { value: Awaited<ReturnType<typeof runTurn>>; results: Awaited<ReturnType<typeof withAgentRun>>["results"] };
+    try {
+      ran = await withAgentRun({ workspaceId: ws, agentId: opts.agent.id }, () => withOwnerWords(opts.userText, () => runTurn(opts), photoIds, t0));
+    } catch (e) {
+      // Spot2-1: a turn of design work that stops on an error (the cap's refusal, a failed call, a timeout of the model
+      // service) still ends with the owner's closing message, written by code from the records, with no model call.
+      const closed = await (await import("./design/closing")).closeStoppedTurn(ws, t0, e, opts.userText);
+      if (!closed) throw e;
+      const err = e as { appended?: MessageParam[] };
+      const appended = [...(err.appended ?? []), { role: "assistant", content: [{ type: "text", text: closed }] } as MessageParam];
+      opts.onEvent?.({ type: "text", delta: `\n\n${closed}` });
+      return { appended, text: closed };
+    }
+    const { value: res, results } = ran;
     // V2 run 3: what this turn delivered, written by code from the records (design work only; "" otherwise).
     // Close-out: per format, what the owner asked (their own words of this turn), made, delivered and what is missing.
     // A turn that stopped already ended with this summary from the records (llm.ts): it is not added twice.
@@ -968,7 +981,19 @@ async function runTurn(opts: {
     // Pages found on the web are written by strangers: from then on, nothing acts in this request.
     onWebResults: customer ? undefined : () => mark(taint, "web_search"),
   })));
-  const res = guidance ? await guidance.run(turn) : await turn();
+  let res: Awaited<ReturnType<typeof turn>>;
+  try {
+    res = guidance ? await guidance.run(turn) : await turn();
+  } catch (e) {
+    // Spot2-1: a turn that stops on an error hands back its whole transcript, the owner's own message first (the loop's
+    // part alone left the owner's message out of the stored conversation), and the turn's tool names (for the polish).
+    if (e && typeof e === "object") {
+      const err = e as { appended?: MessageParam[]; toolNames?: string[] };
+      err.appended = [userMsg, ...(err.appended ?? [])];
+      err.toolNames = tools.map((t) => t.name);
+    }
+    throw e;
+  }
   if ("held" in res) return res.held;
   // Work done inside the team costs like any other reply, so it counts too.
   countAiReply(ws, depth === 0 ? `agent:${opts.channel}` : "agent:team");

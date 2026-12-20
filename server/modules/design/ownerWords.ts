@@ -8,12 +8,18 @@
  */
 import { AsyncLocalStorage } from "node:async_hooks";
 
-const store = new AsyncLocalStorage<{ text: string; photos: string[] }>();
+const store = new AsyncLocalStorage<{ text: string; photos: string[]; since?: number }>();
 
-/** photos: the media ids the code saved from the owner's own pictures in this turn (keepOwnerPhotos), never a model's. */
-export function withOwnerWords<T>(text: string, fn: () => Promise<T>, photos: string[] = []): Promise<T> {
-  return store.run({ text: text.slice(0, 20_000), photos: photos.slice(0, 4) }, fn);
+/**
+ * photos: the media ids the code saved from the owner's own pictures in this turn (keepOwnerPhotos), never a model's.
+ * since: when the owner's request (this turn) started, so the work of this request can be told from earlier work
+ * (requestPlan.ts).
+ */
+export function withOwnerWords<T>(text: string, fn: () => Promise<T>, photos: string[] = [], since?: number): Promise<T> {
+  return store.run({ text: text.slice(0, 20_000), photos: photos.slice(0, 4), ...(since != null ? { since } : {}) }, fn);
 }
+/** When this owner's request started (undefined outside an owner's turn, or when the caller did not say). */
+export const ownerTurnStart = () => store.getStore()?.since;
 export const ownerWords = () => store.getStore()?.text ?? "";
 /** T15: the owner's photos of this turn, as the code saved them (empty outside an owner's turn). */
 export const ownerTurnPhotos = () => store.getStore()?.photos ?? [];

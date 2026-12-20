@@ -15,6 +15,7 @@ import { z } from "zod";
 import { withBudgetScope } from "../economy/budget";
 import { critiquesPerPiece } from "../economy/outputBudget";
 import { isBudgetStop, type ToolImpl } from "../../llm";
+import { withRequestPlan } from "./requestPlan";
 import { db } from "../../db";
 import { workspaceLocale } from "../../locale";
 import { parseProfile } from "../../../shared/profile";
@@ -491,7 +492,8 @@ export function designTools(ws: string, maker: string): ToolImpl[] {
     ...adTools(ws),
   ] as unknown as ToolImpl[];
   // The design profession's chat notes (TAMAR_GUIDANCE; off: the list as it was).
-  return systemTamarMode() === "off" ? autoCritique(ws, list) : withChatNotes(ws, autoCritique(ws, list));
+  // Spot2-1: the owner's request comes first (requestPlan.ts): outermost, the tools' definitions unchanged.
+  return withRequestPlan(ws, systemTamarMode() === "off" ? autoCritique(ws, list) : withChatNotes(ws, autoCritique(ws, list)));
 }
 
 /** On unless DESIGN_AUTO_CRITIQUE=0. */

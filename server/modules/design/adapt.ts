@@ -35,6 +35,10 @@ import { getJob, logConcept, linkDirections, enterPhase, type AdJob, type Method
 import { getDirections } from "./directions";
 import { pieceDoc } from "./pieceDoc";
 import { seeAsset, seeMedia } from "../visual/see";
+import { pricesIn } from "../../precedence";
+import { changesOf } from "./deliveryLine";
+import { ownerTextForChecks } from "./adJob";
+import { workspaceLocale } from "../../locale";
 
 export const adaptInheritOn = () => process.env.DESIGN_ADAPT_INHERIT !== "0";
 
@@ -156,10 +160,13 @@ export async function adaptCard(ws: string, j: AdJob, o: { now?: boolean } = {})
       `Shown with this card: ${[photoMark ? `the owner's photo (media ${j.mediaId}${j.photo ? `, asset ${j.photo.assetId}` : ""})` : "", picture ? `the piece as delivered (picture ${picture})` : ""].filter(Boolean).join(" and ")}.${photoMark}${picture ? seeMedia(picture) : ""}`,
     );
   const sameFormat = srcFormat === f.format;
+  const upd = sameFormat && doc ? priceUpdate(ws, doc.doc) : null;
   out.push(
     `Now: make this job's ${f.format} ${f.width}x${f.height} from it, with this job's facts (a price the owner corrected is the one to show). ` +
       (sameFormat && doc
-        ? `Same format: revise_layers on subject "${doc.subject}" with only what changes is enough (a new round; the delivered piece stays as it is), or compose it again if the change needs it.`
+        ? upd
+          ? `Same format, a new price: the owner gave ${upd.prices.join(", ")} for the piece they already have, and the price is shown on ${upd.layers.map((l) => `"${l}"`).join(", ")}. If the price is all they asked to change in it, keep the approved design as it is: revise_layers on subject "${doc.subject}" changing only the text of ${upd.layers.length > 1 ? "those layers" : "that layer"} (a new round; the delivered piece stays as it is). The render gets its own technical check, price check and critique.`
+          : `Same format: revise_layers on subject "${doc.subject}" with only what changes is enough (a new round; the delivered piece stays as it is), or compose it again if the change needs it.`
         : `A new format is a new composition, not a resize: compose_layers in ${f.format}, re-composing freely for it (layout, crop, scale), with the campaign's idea, photo, type and colours.`) +
       " The system checks and critiques the render on its own pixels; then finish_ad_job.",
   );
@@ -173,4 +180,63 @@ export function adaptSourceDoc(ws: string, subject: string) {
   const from = job ? inheritedFrom(job) : null;
   const doc = from ? pieceDoc(ws, from.pieceId) : null;
   return doc && doc.subject.trim().toLocaleLowerCase() === subject.trim().toLocaleLowerCase() ? doc : null;
+}
+
+type AnyLayer = { id?: string; kind?: string; text?: unknown; runs?: { text?: string }[]; children?: AnyLayer[] };
+const layerText = (l: AnyLayer) => (typeof l.text === "string" ? l.text : Array.isArray(l.runs) ? l.runs.map((r) => r?.text ?? "").join("") : "");
+function allLayers(ls: unknown, out: AnyLayer[] = []): AnyLayer[] {
+  if (Array.isArray(ls)) for (const l of ls as AnyLayer[]) if (l && typeof l === "object") (out.push(l), l.kind === "group" && allLayers(l.children, out));
+  return out;
+}
+
+/**
+ * Spot2-1, a price change of a delivered piece (he "₪260 → ₪240", it "45 € → 40 €"): the owner's words of this job give a
+ * price the delivered piece does not show, and the piece shows a price on some layer. Returns those layers' ids and the
+ * new prices (null when it is not that). Read from the owner's own words (never a model's) and the layer document.
+ */
+const pricesOnFile = (ws: string): number[] => {
+  const w = db().prepare("SELECT profile FROM workspaces WHERE id = ?").get(ws) as { profile: string | null } | undefined;
+  try {
+    const services = (JSON.parse(w?.profile || "{}") as { services?: { price?: unknown }[] }).services ?? [];
+    return services.flatMap((s) => (typeof s.price === "string" ? pricesIn(s.price) : []));
+  } catch {
+    return [];
+  }
+};
+
+export function priceUpdate(ws: string, doc: Record<string, unknown>): { prices: string[]; layers: string[] } | null {
+  const layers = allLayers(doc.layers).filter((l) => typeof l.id === "string" && pricesIn(layerText(l)).length);
+  if (!layers.length) return null;
+  const shown = new Set(layers.flatMap((l) => pricesIn(layerText(l))));
+  const words = ownerTextForChecks(ws);
+  const named = [...new Set(pricesIn(words))];
+  // The owner's words name the old price too ("240, not 260"). A piece that already shows a price the owner named and
+  // the business details do not hold carries the owner's new price already: not a price update.
+  const onFile = new Set(pricesOnFile(ws));
+  if (named.some((n) => shown.has(n) && !onFile.has(n))) return null;
+  const fresh = named.filter((n) => !shown.has(n));
+  if (!fresh.length) return null;
+  const cur = /€/.test(words) || layers.some((l) => /€/.test(layerText(l))) ? "€" : "₪";
+  return { prices: fresh.map((n) => (cur === "€" ? `${n} €` : `₪${n}`)), layers: layers.map((l) => String(l.id)) };
+}
+
+/**
+ * Spot2-1: after a render of an adaptation in the delivered piece's own format, what changed against the piece the owner
+ * already has, measured on the two layer documents (deliveryLine.changesOf): the price only, or more. "" otherwise.
+ */
+export function adaptChangeNote(ws: string, renderOut: string): string {
+  const id = /\(piece (pr_[0-9a-f-]{36}), picture /.exec(renderOut)?.[1];
+  const j = db().prepare("SELECT id FROM ad_jobs WHERE workspace_id = ? AND status = 'open' ORDER BY created_at DESC, rowid DESC LIMIT 1").get(ws) as Row | undefined;
+  const job = j ? getJob(ws, j.id) : null;
+  const from = job ? inheritedFrom(job) : null;
+  if (!id || !from) return "";
+  const [a, b] = [pieceDoc(ws, from.pieceId), pieceDoc(ws, id)];
+  if (!a || !b || a.format !== b.format) return "";
+  const c = changesOf(a.doc, b.doc, workspaceLocale(ws) === "it" ? "it" : "he");
+  const price = c.prices.map(([x, y]) => `${x} -> ${y}`).join(", ");
+  if (c.priceOnly) return `Measured against the delivered piece the owner already has: only the price changed (${price}); the approved design is kept.`;
+  const other = c.items.slice(c.prices.length);
+  if (!other.length) return "";
+  const upd = priceUpdate(ws, a.doc);
+  return `Measured against the delivered piece the owner already has: ${price ? `the price changed (${price}), and the design changed too` : "the design changed"}: ${other.join("; ")}.${upd ? " The owner asked for a new price: the approved design changes only where the owner's request needs it." : ""}`;
 }

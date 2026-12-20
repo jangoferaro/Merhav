@@ -138,7 +138,9 @@ describe("deliveryLine: the measured changes of an updated piece, and a next ste
     expect(line).toBe(
       [
         "סטטוס מהמערכת:",
-        "- פוסט לפיד (4:5): נמסר לאישורך.",
+        // spot2-1: a delivered piece says where its file is; this fixture's job has no production or picture, so the
+        // line says the file is not there for the owner (never "available" without the file)
+        "- פוסט לפיד (4:5): נמסר לאישורך. הקובץ עוד לא זמין לך בסטודיו.",
         "- סטורי (9:16): התבקש, לא נוצר, לא נמסר.",
         'מה השתנה בפוסט לפיד (4:5) מהגרסה הקודמת: המחיר: ₪240 במקום ₪260; שינוי בעיצוב של "סטודיו חומר ונהר"; נוסף "11:00"; נוסף "12:00"; שינוי באלמנט עיצובי אחד.',
         "מה אפשר לעשות עכשיו:",
