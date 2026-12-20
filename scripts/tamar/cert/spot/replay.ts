@@ -173,6 +173,25 @@ export function installScript(client: Anthropic, turn: number, log: { step: stri
         for (const k of Object.keys(props!)) if (k in got) base[k] = got[k];
         r.content = [{ type: "text", text: JSON.stringify(base) }];
       }
+      // A restore: the product shows a comparison's two versions in a random order (blindCritic: flip), decided right
+      // after this blind reading. The recorded judgement names its versions by that order, so the order is set to the
+      // recorded one (resolved.originalLabel), once, for the next draw only; restoreCheck.ts verifies the outcome.
+      if (restoring && kind === "blind") {
+        const label = (() => {
+          try {
+            return (JSON.parse(crit?.judgement ?? "{}") as { resolved?: { originalLabel?: string } }).resolved?.originalLabel;
+          } catch {
+            return undefined;
+          }
+        })();
+        if (label === "A" || label === "B") {
+          const random = Math.random;
+          Math.random = () => {
+            Math.random = random;
+            return label === "B" ? 0.25 : 0.75;
+          };
+        }
+      }
     }
     if (plan!.zeroUsage || (plan!.ledger && !spec?.recordedUsage)) r.usage = usage;
     else if (measured && kind && measured[kind]) r.usage = measured[kind];
