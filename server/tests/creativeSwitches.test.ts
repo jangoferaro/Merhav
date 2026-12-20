@@ -122,8 +122,12 @@ let conceptCount = 3;
 /** Round 2: with varyBrief, every crackBrief answer carries a new idea text (an engine that re-ideates writes a new idea each time). */
 let briefRound = 0;
 let varyBrief = false;
+/** Round 3: the studio copy call (writeCopy) answers with these words when set (a post's approved words). */
+let copyAnswer: Record<string, unknown> | null = null;
 answer = (f, prompt) =>
-  f === "design_concepts"
+  f === "studio" && copyAnswer
+    ? copyAnswer
+    : f === "design_concepts"
     ? { concepts: Array.from({ length: conceptCount }, (_, i) => concept(i)) }
     : f === "creative-brief"
       ? prompt.includes("THE CREATIVE LEAD'S IDEA")
@@ -253,6 +257,7 @@ afterEach(() => {
   conceptCount = 3;
   K.setCreativeKnowledge(null);
   P.setEngines(null);
+  copyAnswer = null;
 });
 
 // ================================================================== both switches off
@@ -646,7 +651,8 @@ describe("round 2, gap 1: a price-only revision of a video keeps the chosen idea
     expect(Object.keys(t().inputSchema.properties)).toEqual(["id", "notes"]);
     process.env.CREATIVE_FREEDOM = "on";
     expect(t().description).toContain("The piece keeps its idea");
-    expect(Object.keys(t().inputSchema.properties)).toEqual(["id", "notes", "idea"]);
+    // Round 3 adds price and format (a price-only change and another format keep the approved words).
+    expect(Object.keys(t().inputSchema.properties)).toEqual(["id", "notes", "idea", "price", "format"]);
   });
 
   it("on: a price changed in the business's list reaches the revised brief (off: the old price stays in it)", async () => {
@@ -844,5 +850,261 @@ describe("round 2, task D: plan v1 and the produced brief are recorded apart, wi
     expect(rows[0].request_key).toBe(rows[1].request_key);
     expect(JSON.parse(rows[1].cards_before)).toEqual(["C01", "C05", "it.L1"]);
     expect([JSON.parse(rows[0].idea).concept, JSON.parse(rows[1].idea).concept]).toEqual(["first idea", "a better idea"]);
+  });
+});
+
+// ================================================================== round 3 (owner decisions, round 3)
+describe("round 3: a price-only revision of a post keeps the approved words and design (CREATIVE_FREEDOM)", async () => {
+  const { withOwnerWords } = await import("../modules/design/ownerWords");
+  const { getMedia } = await import("../modules/studio");
+  const { priceOnlyCopy } = await import("../modules/studio/keepWords");
+  const WORDS3 = {
+    he: { setup: "בוקר טוב", headline: "הכיסא ליד החלון", sub: "תספורת גברים · ₪70 · בלי תור", cta: "קבעו עכשיו", caption: "תספורת ב-₪70.", hashtags: ["מספרה"], scenes: [{ headline: "a", sub: "b" }], music: "calm", imagePrompt: "a chair" },
+    it: { setup: "Buongiorno", headline: "La sedia alla finestra", sub: "Taglio uomo · 18 € · senza appuntamento", cta: "Scrivici", caption: "Taglio a 18 €.", hashtags: ["barbiere"], scenes: [{ headline: "a", sub: "b" }], music: "calm", imagePrompt: "a chair" },
+  } as const;
+  const NEXT3 = { he: "₪75", it: "20 €" } as const;
+  const OWNER3 = { he: "המחיר עכשיו ₪75", it: "il prezzo ora è 20 €" } as const;
+  const keptOf = (ws: string, id: string) => {
+    const mid = (JSON.parse(P.getProduction(ws, id)!.media) as string[])[0];
+    return { media: getMedia(ws, mid)!, kept: (JSON.parse(getMedia(ws, mid)!.meta) as { kept?: { copy: Record<string, string>; layers: { layer: string; text: string; x: number; y: number; w: number; h: number }[]; fit: { shrunk: boolean }[] } }).kept };
+  };
+  async function postThenRevise(m: M, revise: Record<string, unknown>, words: Record<string, unknown> = WORDS3[m]) {
+    const ws = business(m);
+    copyAnswer = words;
+    const tools = productionTools(ws, agentOf(ws, "creative").id, undefined, { agentKey: "creative" });
+    const made = String(await tools.find((t) => t.name === "produce_piece")!.run({ request: "a post for the morning haircut", format: "post", concept: "the chair by the window" } as never));
+    const id = /post (pr_[\w-]+)/.exec(made)![1];
+    calls.length = 0;
+    const out = String(await withOwnerWords(OWNER3[m], async () => tools.find((t) => t.name === "revise_piece")!.run({ id, notes: OWNER3[m], ...revise } as never)));
+    return { ws, id, out, copyCalls: calls.filter((c) => c.feature === "studio").length, next: /(?:post|story) (pr_[\w-]+)/.exec(out)?.[1] };
+  }
+
+  it.each(["he", "it"] as M[])("%s on: no copy call; only the price changes; the headline and every other layer keep their words and their box", async (m) => {
+    process.env.CREATIVE_FREEDOM = "on";
+    const r = await postThenRevise(m, { price: { new: NEXT3[m] } });
+    expect(r.copyCalls).toBe(0);
+    expect(r.out).toContain("Kept as approved");
+    const a = keptOf(r.ws, r.id).kept!;
+    const b = keptOf(r.ws, r.next!).kept!;
+    for (const f of ["setup", "headline", "cta"]) expect(b.copy[f]).toBe(a.copy[f]);
+    expect(b.copy.sub).toBe(a.copy.sub.replace(m === "he" ? "₪70" : "18 €", NEXT3[m]));
+    expect(b.copy.caption).toBe(a.copy.caption.replace(m === "he" ? "₪70" : "18 €", NEXT3[m]));
+    expect(keptOf(r.ws, r.next!).media.title).toBe(keptOf(r.ws, r.id).media.title);
+    for (const la of a.layers) {
+      const lb = b.layers.find((x) => x.layer === la.layer)!;
+      expect([lb.x, lb.y, lb.w, lb.h], la.layer).toEqual([la.x, la.y, la.w, la.h]);
+      if (la.layer !== "sub") expect(lb.text).toBe(la.text);
+    }
+    expect(b.layers.find((l) => l.layer === "sub")!.text).toContain(NEXT3[m].replace(/[₪€ ]/g, ""));
+    // The product's own price check reads the owner's words: the new price is theirs, so the piece is not sent back.
+    expect(P.getProduction(r.ws, r.next!)!.status).toBe("in_review");
+    expect(JSON.parse(P.getProduction(r.ws, r.next!)!.review).wordsKeptFrom).toBe(r.id);
+  });
+
+  it.each(["he", "it"] as M[])("%s on: the same piece as a story keeps the words (no copy call); a piece with no price, or with two and no old, is refused and nothing is made", async (m) => {
+    process.env.CREATIVE_FREEDOM = "on";
+    const st = await postThenRevise(m, { format: "story" });
+    expect(st.copyCalls).toBe(0);
+    expect(P.getProduction(st.ws, st.next!)!.format).toBe("story");
+    expect(keptOf(st.ws, st.next!).kept!.copy).toEqual(keptOf(st.ws, st.id).kept!.copy);
+    const none = await postThenRevise(m, { price: { new: NEXT3[m] } }, { ...WORDS3[m], sub: "x", caption: "y" });
+    expect(none.out).toMatch(/^Not made: the approved piece shows no price/);
+    expect(none.copyCalls).toBe(0);
+    expect(P.listProductions(none.ws, 5).length).toBe(1);
+    const two = await postThenRevise(m, { price: { new: NEXT3[m] } }, { ...WORDS3[m], caption: m === "he" ? "₪70, ובשבת ₪90" : "18 €, il sabato 22 €" });
+    expect(two.out).toContain("several prices");
+    const chosen = await postThenRevise(m, { price: { new: NEXT3[m], old: m === "he" ? "₪70" : "18 €" } }, { ...WORDS3[m], caption: m === "he" ? "₪70, ובשבת ₪90" : "18 €, il sabato 22 €" });
+    expect(keptOf(chosen.ws, chosen.next!).kept!.copy.caption).toBe(m === "he" ? "₪75, ובשבת ₪90" : "20 €, il sabato 22 €");
+  });
+
+  it("flags, never rewrites: a price in the headline, a sentence whose meaning depends on the amount, a price that does not fit", async () => {
+    const c = { ...WORDS3.it, headline: "Solo 18 € per il taglio", sub: "senza appuntamento", caption: "x" } as never;
+    const p = priceOnlyCopy(c, "20 €");
+    expect(p.ok && p.copy.headline).toBe("Solo 20 € per il taglio");
+    expect(p.ok && p.flags.join(" ")).toMatch(/headline/);
+    expect(p.ok && p.flags.join(" ")).toMatch(/still says what it should/);
+    process.env.CREATIVE_FREEDOM = "on";
+    // One line that fills its box: a longer price would wrap, so only that element's own type is made smaller.
+    const long = { ...WORDS3.it, sub: "Taglio uomo con shampoo e barba · 18 € tutto compreso" };
+    const r = await postThenRevise("it", { price: { new: "1180,50 €" } }, long);
+    expect(r.out, r.out).toContain("Kept as approved");
+    const a = keptOf(r.ws, r.id).kept!;
+    const b = keptOf(r.ws, r.next!).kept!;
+    if (b.fit.some((f) => f.shrunk)) expect(r.out).toContain("did not fit");
+    for (const la of a.layers.filter((l) => l.layer !== "sub")) {
+      const lb = b.layers.find((x) => x.layer === la.layer)!;
+      expect([lb.x, lb.y, lb.w, lb.h], la.layer).toEqual([la.x, la.y, la.w, la.h]);
+    }
+    expect(b.layers.find((l) => l.layer === "sub")!.h).toBeLessThanOrEqual(a.layers.find((l) => l.layer === "sub")!.h + 0.5);
+  });
+
+  it.each(["he", "it"] as M[])("%s off: revise_piece is the tool it was, and a price change writes the copy again (the copy call is identical unset/off)", async (m) => {
+    const run = async () => {
+      const r = await postThenRevise(m, {});
+      return { r, calls: JSON.parse(JSON.stringify(calls.filter((c) => c.feature === "studio")).split(r.ws).join("WS")) };
+    };
+    const base = await run();
+    expect(base.r.copyCalls).toBe(1);
+    process.env.CREATIVE_FREEDOM = "off";
+    const off = await run();
+    expect(JSON.stringify(off.calls)).toBe(JSON.stringify(base.calls));
+    const def = productionTools(business(m), "x").find((t) => t.name === "revise_piece") as unknown as { description: string; inputSchema: unknown };
+    expect(JSON.stringify(def.inputSchema)).not.toContain("price");
+    expect(keptOf(off.r.ws, off.r.id).kept).toBeUndefined();
+  });
+});
+
+describe("round 3: no forced three for the designer (CREATIVE_FREEDOM)", async () => {
+  const { designerSystem } = await import("../modules/design/pipeline");
+  const { FREE_DESIGNER_SWAPS, freeDesignerInstructions } = await import("../profession/creative/freeText");
+  const { DESIGNER_METHOD_V3 } = await import("../upgrades/releases");
+  const { TEAM_HE } = await import("../../shared/team/he");
+  const { TEAM_IT } = await import("../../shared/team/it");
+  const THREE = /(?<!da una a )(?:almeno tre|chiedi tre|\btre (?:proposte|direzioni))|(?<!בין \S+ אחד ל)(?:לפחות שלושה|שלושה (?:כיוונים|קונספטים))/;
+  const designerTurn = async (ws: string) => {
+    sink.length = 0;
+    script = () => ({ content: [{ type: "text", text: "ok" }], stop_reason: "end_turn" });
+    await runAgentTurn({ agent: agentOf(ws, "designer"), channel: "routine", history: [], userText: "a new ad for the morning haircut" });
+    return sink.map(norm);
+  };
+
+  it("every shipped designer text (v1/v2 market file, v3) loses its forced three, and every swap matches the shipped text exactly", () => {
+    const texts = [DESIGNER_METHOD_V3.he, DESIGNER_METHOD_V3.it, TEAM_HE.members.find((x) => x.key === "designer")!.instructions, TEAM_IT.members.find((x) => x.key === "designer")!.instructions];
+    for (const t of texts) {
+      expect(THREE.test(t)).toBe(true);
+      expect(THREE.test(freeDesignerInstructions(t))).toBe(false);
+    }
+    for (const [from] of [...FREE_DESIGNER_SWAPS.he, ...FREE_DESIGNER_SWAPS.it]) expect(texts.some((t) => t.includes(from)), from).toBe(true);
+    // The Italian v3 sentences are the review's, with the tool names that exist.
+    const it3 = freeDesignerInstructions(DESIGNER_METHOD_V3.it);
+    expect(it3).toContain("Se ce n'è una sola, giudicala per quello che vale.");
+    expect(it3).toContain("da una a tre proposte (idea e testi) in un'unica chiamata con ask_concept_team. Un'idea forte può bastare");
+    const ws = business("it");
+    const des = agentOf(ws, "designer");
+    const names = buildTools(ws, des.tools, `agent ${des.name}`, undefined, false, { agentId: des.id, agentKey: "designer" }).map((t) => t.name);
+    for (const tool of ["ask_concept_team", "choose_direction", "reject_concepts", "propose_directions"]) expect(names, tool).toContain(tool);
+  });
+
+  it.each(["he", "it"] as M[])("%s: the designer's own turn and her structured system: on, no forced three; off, byte-identical to unset", async (m) => {
+    const ws = business(m);
+    const base = { turn: await designerTurn(ws), sys: designerSystem(ws) };
+    expect(THREE.test(JSON.stringify(base.turn))).toBe(true);
+    process.env.CREATIVE_FREEDOM = "off";
+    const off = { turn: await designerTurn(ws), sys: designerSystem(ws) };
+    expect(JSON.stringify(off)).toBe(JSON.stringify(base));
+    process.env.CREATIVE_FREEDOM = "on";
+    const on = { turn: await designerTurn(ws), sys: designerSystem(ws) };
+    expect(THREE.test(on.sys)).toBe(false);
+    const system = JSON.stringify(on.turn.map((r) => r.system));
+    expect(THREE.test(system)).toBe(false);
+    // propose_directions says one to three, and the owner-edited text is left as the owner wrote it.
+    expect(JSON.stringify(on.turn[0].tools)).toContain("give one to three directions");
+    const a = agentOf(ws, "designer");
+    db().prepare("UPDATE agents SET instructions = ? WHERE id = ?").run("Proponi sempre tre direzioni, è una mia regola.", a.id);
+    expect(JSON.stringify(await designerTurn(ws))).toContain("Proponi sempre tre direzioni, è una mia regola.");
+  });
+
+  it.each(["he", "it"] as M[])("%s on: a single valid proposal never triggers a second concept call just to reach three, and can be chosen", async (m) => {
+    process.env.CREATIVE_FREEDOM = "on";
+    conceptCount = 1;
+    const ws = business(m);
+    const j = newJob(ws);
+    const tools = adTools(ws);
+    calls.length = 0;
+    const r1 = String(await tools.find((t) => t.name === "ask_concept_team")!.run({ question: "what is the idea for the morning post?" } as never));
+    expect(calls.filter((c) => c.feature === "design_concepts").length).toBe(1);
+    const id = /saved \((dd_[\w-]+)\)/.exec(r1)![1];
+    expect(D.getDirections(ws, id)!.directions.length).toBe(1);
+    const step = J.conceptStep(J.getJob(ws, j.id)!);
+    expect(step.askTeam).toBe(false);
+    expect(step.why).toMatch(/choose one/);
+    expect(calls.filter((c) => c.feature === "design_concepts").length).toBe(1);
+    J.finishJob(ws, j.id);
+  });
+
+  it("on: propose_directions accepts one direction for a new piece; off: three are still required", async () => {
+    const ws = business("it");
+    const des = agentOf(ws, "designer");
+    const pd = () => buildTools(ws, des.tools, `agent ${des.name}`, undefined, false, { agentId: des.id, agentKey: "designer" }).find((t) => t.name === "propose_directions")!;
+    const one = { brief: "a post for the morning haircut", directions: [concept(0)] };
+    expect(String(await pd().run(one as never))).toMatch(/^Not accepted:.*at least 3/s);
+    process.env.CREATIVE_FREEDOM = "on";
+    expect(String(await pd().run(one as never))).toMatch(/^Directions saved/);
+  });
+});
+
+describe("round 3: the Italian review's material fixes (CREATIVE_FREEDOM) and the identity (new installs)", async () => {
+  const { CREATIVE_IDENTITY, RELEASES } = await import("../upgrades/releases");
+  const { catalogContent } = (await import("../upgrades/catalog")) as unknown as { catalogContent: (k: string, l: string, v: number) => { instructions: string } | null };
+  const { ownerNotice } = await import("../actionResults");
+  const { deliveryLine } = await import("../modules/design/deliveryLine");
+  const { adChecksFor, AD_CHECKS } = await import("../modules/studio/artDirection");
+
+  it.each(["he", "it"] as M[])("%s: a new install opens with the owner's words; the rest of the method and v1-v3 are kept; no release targets v4; an owner's own text is never patched", async (m) => {
+    const ws = business(m);
+    const a = agentOf(ws, "creative");
+    expect(a.instructions.startsWith(CREATIVE_IDENTITY[m].to)).toBe(true);
+    const v3 = catalogContent("creative", m, 3)!.instructions;
+    expect(v3.startsWith(CREATIVE_IDENTITY[m].from)).toBe(true);
+    expect(a.instructions.slice(CREATIVE_IDENTITY[m].to.length)).toBe(v3.slice(CREATIVE_IDENTITY[m].from.length));
+    const v4 = RELEASES.filter((r) => r.key === "creative").at(-1)!.version;
+    const own = { name: "x", description: "y", instructions: "Il mio creativo: solo idee semplici.", rules: "", greeting: "", tools: [] } as never;
+    expect(v4.patch(own, m)).toBe(own);
+    const rel = await import("../upgrades/releases");
+    for (const v of Object.values(rel)) if (v && typeof v === "object" && "targets" in (v as object)) expect(((v as { targets: Record<string, number> }).targets.creative ?? 0) < 4).toBe(true);
+  });
+
+  it.each(["he", "it"] as M[])("%s: the tone is scoped to conversation for the ad makers only, with the switch on; off is byte-identical", async (m) => {
+    const ws = business(m);
+    db().prepare("UPDATE workspaces SET profile = ? WHERE id = ?").run(JSON.stringify({ ...BIZ[m].profile, tone: "warm" }), ws);
+    const sys = async (key: string) => {
+      sink.length = 0;
+      script = () => ({ content: [{ type: "text", text: "ok" }], stop_reason: "end_turn" });
+      await runAgentTurn({ agent: agentOf(ws, key), channel: "routine", history: [], userText: "hello" });
+      return String(sink[0].system ? JSON.stringify(sink[0].system) : "");
+    };
+    const all = async () => ({ creative: await sys("creative"), designer: await sys("designer"), copywriter: await sys("copywriter"), ceo: await sys("ceo") });
+    const base = await all();
+    expect(base.creative).toContain("like a helpful person at the front desk");
+    process.env.CREATIVE_FREEDOM = "off";
+    expect(JSON.stringify(await all())).toBe(JSON.stringify(base));
+    process.env.CREATIVE_FREEDOM = "on";
+    const on = await all();
+    for (const k of ["creative", "designer", "copywriter"] as const) {
+      expect(on[k]).toContain("Tone of voice in conversation");
+      expect(on[k]).toContain("is not a rule for ads");
+    }
+    expect(on.ceo).not.toContain("Advertising voice");
+    expect(on.ceo).toContain("Tone of voice: Warm and friendly, like a helpful person at the front desk.");
+  });
+
+  it("Italian owner texts: on, the review's wording; off, as before; Hebrew untouched", async () => {
+    const w = business("it");
+    const t0 = Date.now() - 1000;
+    db().prepare("INSERT INTO productions (id, workspace_id, agent_id, format, brief, status, idem, created_at, updated_at) VALUES (?,?,?,?,?,?,?,?,?)").run("p_r3", w, "a", "portrait", "{}", "draft", "p_r3", t0 + 10, t0 + 10);
+    const rs = [{ id: "r1", workspaceId: w, kind: "studio.render", agentId: null, delegatedBy: null, status: "PARTIAL_SUCCESS", delivery: "none", proof: {}, failure: null, reason: "", recovery: "" }] as never;
+    const off = { line: deliveryLine(w, t0), notice: await ownerNotice(w, rs) };
+    expect(off.line).toContain("Stato dal sistema:");
+    expect(off.notice).toContain("grafica dello studio: riuscito solo in parte");
+    process.env.CREATIVE_FREEDOM = "off";
+    expect(JSON.stringify({ line: deliveryLine(w, t0), notice: await ownerNotice(w, rs) })).toBe(JSON.stringify(off));
+    process.env.CREATIVE_FREEDOM = "on";
+    expect(deliveryLine(w, t0)).toContain("Aggiornamento dal sistema:");
+    expect(await ownerNotice(w, rs)).toContain("grafica dello studio: riuscita solo in parte");
+    const h = business("he");
+    const rh = [{ ...(rs as unknown as object[])[0], workspaceId: h }] as never;
+    process.env.CREATIVE_FREEDOM = "off";
+    const hoff = await ownerNotice(h, rh);
+    process.env.CREATIVE_FREEDOM = "on";
+    expect(await ownerNotice(h, rh)).toBe(hoff);
+  });
+
+  it("the word-film critic: Italian with the switch on checks accents and elisions, not Hebrew final letters; Hebrew and off are as before", () => {
+    expect(adChecksFor("it", false)).toBe(AD_CHECKS);
+    expect(adChecksFor("he", true)).toBe(AD_CHECKS);
+    const it = adChecksFor("it", true);
+    expect(it.join(" ")).not.toContain("Hebrew");
+    expect(it.join(" ")).toContain("elisions");
+    expect(it.length).toBe(AD_CHECKS.length);
   });
 });

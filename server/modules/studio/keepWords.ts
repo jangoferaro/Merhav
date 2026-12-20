@@ -23,7 +23,7 @@ const FIELDS = [...IMAGE_LAYERS, "caption"] as const;
 type Field = (typeof FIELDS)[number];
 
 /** Words whose sentence's meaning depends on the amount (he, it, en): checked by a person, never rewritten here. */
-const AMOUNT_WORDS = /(?:^|[^\p{L}])(?:רק|הנחה|במקום|חסכו|חיסכון|זול|החל מ|מבצע|solo|soltanto|sconto|invece|risparmi\w*|meno|a partire|da soli|offerta|only|from|instead|save|cheaper|off)(?=[^\p{L}]|$)|%/iu;
+const AMOUNT_WORDS = /(?:^|[^\p{L}])(?:רק|הנחה|במקום|חסכו|חיסכון|זול|החל מ|מבצע|solo|soltanto|sconto|invece|risparmi\w*|meno|a partire|offerta|only|from|instead|save|cheaper|off)(?=[^\p{L}]|$)|%/iu;
 
 export type PriceOnly =
   | { ok: true; copy: PieceCopy; from: string; to: string; fields: Field[]; layers: ImageLayer[]; flags: string[] }
@@ -31,9 +31,12 @@ export type PriceOnly =
 
 /** The sentence of `text` that holds the character at `at` (a line, or the part between sentence ends). */
 function sentenceAt(text: string, at: number) {
-  const start = Math.max(text.lastIndexOf("\n", at - 1), ...[". ", "! ", "? "].map((p) => text.lastIndexOf(p, at - 1) + 1)) + 1;
+  const starts = ["\n", ". ", "! ", "? "].map((p) => {
+    const i = text.lastIndexOf(p, at - 1);
+    return i < 0 ? 0 : i + p.length;
+  });
   const ends = ["\n", ". ", "! ", "? "].map((p) => text.indexOf(p, at)).filter((i) => i >= 0);
-  return text.slice(Math.max(0, start), ends.length ? Math.min(...ends) + 1 : text.length).trim();
+  return text.slice(Math.max(...starts), ends.length ? Math.min(...ends) + 1 : text.length).trim();
 }
 
 /**
