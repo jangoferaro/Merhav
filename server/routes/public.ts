@@ -15,7 +15,7 @@ import { DOC_MIMES } from "../modules/ownerDocs";
 import { UserError } from "../errors";
 import { ENV } from "../env";
 import { translate } from "../../shared/i18n";
-import { deliverPending, markReadTyping, noteInbound, sendWhatsApp, validTwilioRequest, whatsappFormat } from "../channels";
+import { deliverPending, markReadTyping, noteInbound, sendWhatsApp, validTwilioRequest, waCreds, whatsappFormat } from "../channels";
 import { conversationMode, storeWhileHuman } from "../modules/handoff";
 import { workspaceByBookingToken } from "../modules/booking";
 import { workspacePlan } from "../plans";
@@ -215,7 +215,7 @@ async function whatsappMedia(params: Record<string, string>): Promise<{ kind: "a
   const kind = mime.startsWith("audio/") ? "audio" : /^image\/(jpeg|png|webp|gif)$/.test(mime) ? "image" : DOC_MIMES[mime] ? "document" : null;
   if (!kind || !/^https:\/\/api\.twilio\.com\//.test(params.MediaUrl0)) return null;
   try {
-    const auth = Buffer.from(`${ENV.twilioSid}:${ENV.twilioToken}`).toString("base64");
+    const auth = Buffer.from(`${waCreds().sid}:${waCreds().token}`).toString("base64");
     const r = await fetch(params.MediaUrl0, { headers: { authorization: `Basic ${auth}` }, signal: AbortSignal.timeout(30_000) });
     if (!r.ok) return null;
     const data = Buffer.from(await r.arrayBuffer());
@@ -237,14 +237,14 @@ pub.post(
     if (!agent) return res.status(404).end();
     // With TWILIO_AUTH_TOKEN set, only requests signed by Twilio are answered.
     const fullUrl = (ENV.publicUrl || `${req.protocol}://${req.get("host")}`) + req.originalUrl;
-    if (!validTwilioRequest(fullUrl, req.body as Record<string, string>, req.get("X-Twilio-Signature"))) return res.status(403).end();
+    if (!validTwilioRequest(fullUrl, req.body as Record<string, string>, req.get("X-Twilio-Signature"), waCreds().token)) return res.status(403).end();
     const from = String(req.body.From ?? "");
     const to = String(req.body.To ?? "") || undefined;
     const params = { ...(req.body as Record<string, string>) };
     if (!from || (!params.Body && !Number(params.NumMedia))) return res.type("text/xml").send("<Response/>");
     if (!rateLimit(`wa:${from}`, 60, 3600e3)) return res.type("text/xml").send("<Response/>");
     const origin = ENV.publicUrl || `${(req.get("x-forwarded-proto") ?? req.protocol).split(",")[0]}://${req.get("host")}`;
-    if (!(ENV.twilioSid && ENV.twilioToken)) {
+    if (!(waCreds().sid && waCreds().token)) {
       // Without API credentials the answer can only go back in this response (text only).
       const texts: string[] = [];
       await answerWhatsApp(agent, from, to, params, origin, async (text) => void (text && texts.push(text))).catch((e) => console.error("whatsapp:", (e as Error).message));
@@ -268,7 +268,7 @@ pub.post(
   express.urlencoded({ extended: false }),
   h(async (req, res) => {
     const fullUrl = (ENV.publicUrl || `${req.protocol}://${req.get("host")}`) + req.originalUrl;
-    if (!validTwilioRequest(fullUrl, req.body as Record<string, string>, req.get("X-Twilio-Signature"))) return res.status(403).end();
+    if (!validTwilioRequest(fullUrl, req.body as Record<string, string>, req.get("X-Twilio-Signature"), waCreds().token)) return res.status(403).end();
     const from = String(req.body.From ?? "");
     const to = String(req.body.To ?? "") || undefined;
     const params = { ...(req.body as Record<string, string>) };

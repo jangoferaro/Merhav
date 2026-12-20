@@ -34,6 +34,13 @@ export const ENV = {
   stripeWebhookSecret: process.env.STRIPE_WEBHOOK_SECRET || "",
   twilioSid: process.env.TWILIO_ACCOUNT_SID || "",
   twilioToken: process.env.TWILIO_AUTH_TOKEN || "",
+  /**
+   * Optional: a separate Twilio account for WhatsApp only (its sender sits in its own WABA). When both are set,
+   * every WhatsApp call (send, typing, media, templates, broadcast, webhook signature) uses them; voice and phone
+   * numbers stay on TWILIO_ACCOUNT_SID / TWILIO_AUTH_TOKEN. Unset: WhatsApp uses those too, as before.
+   */
+  twilioWaSid: process.env.TWILIO_WA_ACCOUNT_SID || "",
+  twilioWaToken: process.env.TWILIO_WA_AUTH_TOKEN || "",
   /** The WhatsApp sender, e.g. +14155238886 (Twilio sandbox) or the business's approved number. */
   twilioWhatsappFrom: process.env.TWILIO_WHATSAPP_FROM || "",
   /** The approved WhatsApp template (Twilio Content SID, HX…) that opens a conversation outside the 24-hour window. */

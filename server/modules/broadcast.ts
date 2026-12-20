@@ -2,6 +2,7 @@ import { z } from "zod";
 import { isPaused } from "./pause";
 import { db, now, newId, logActivity } from "../db";
 import { ENV } from "../env";
+import { waCreds } from "../channels";
 import { UserError } from "../errors";
 import { workspaceLocale, wsText } from "../locale";
 import { normalizePhone } from "../../shared/phone";
@@ -39,7 +40,7 @@ async function content<T>(path: string, body?: unknown): Promise<T> {
   const res = await fetchImpl(`https://content.twilio.com/v1${path}`, {
     method: body ? "POST" : "GET",
     headers: {
-      Authorization: `Basic ${Buffer.from(`${ENV.twilioSid}:${ENV.twilioToken}`).toString("base64")}`,
+      Authorization: `Basic ${Buffer.from(`${waCreds().sid}:${waCreds().token}`).toString("base64")}`,
       ...(body ? { "Content-Type": "application/json" } : {}),
     },
     body: body ? JSON.stringify(body) : undefined,
@@ -50,9 +51,9 @@ async function content<T>(path: string, body?: unknown): Promise<T> {
 }
 
 async function sendTemplate(to: string, from: string, contentSid: string) {
-  const res = await fetchImpl(`https://api.twilio.com/2010-04-01/Accounts/${ENV.twilioSid}/Messages.json`, {
+  const res = await fetchImpl(`https://api.twilio.com/2010-04-01/Accounts/${waCreds().sid}/Messages.json`, {
     method: "POST",
-    headers: { Authorization: `Basic ${Buffer.from(`${ENV.twilioSid}:${ENV.twilioToken}`).toString("base64")}`, "Content-Type": "application/x-www-form-urlencoded" },
+    headers: { Authorization: `Basic ${Buffer.from(`${waCreds().sid}:${waCreds().token}`).toString("base64")}`, "Content-Type": "application/x-www-form-urlencoded" },
     body: new URLSearchParams({ From: `whatsapp:${from.replace(/^whatsapp:/, "")}`, To: `whatsapp:${to}`, ContentSid: contentSid }),
   });
   const data = (await res.json().catch(() => ({}))) as { sid?: string; message?: string };
@@ -60,7 +61,7 @@ async function sendTemplate(to: string, from: string, contentSid: string) {
   return data.sid;
 }
 
-export const broadcastReady = () => Boolean(ENV.twilioSid && ENV.twilioToken);
+export const broadcastReady = () => Boolean(waCreds().sid && waCreds().token);
 
 // ---- The list ---------------------------------------------------------------------------------
 

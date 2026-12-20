@@ -13,7 +13,12 @@ export function setFetch(f: typeof fetch) {
   fetchImpl = f;
 }
 
-export const whatsappConfigured = () => Boolean(ENV.twilioSid && ENV.twilioToken && ENV.twilioWhatsappFrom);
+/** The Twilio account WhatsApp goes through: the WhatsApp-only pair when both are set, otherwise the main one. */
+export function waCreds(): { sid: string; token: string } {
+  return ENV.twilioWaSid && ENV.twilioWaToken ? { sid: ENV.twilioWaSid, token: ENV.twilioWaToken } : { sid: ENV.twilioSid, token: ENV.twilioToken };
+}
+const waAuth = () => `Basic ${Buffer.from(`${waCreds().sid}:${waCreds().token}`).toString("base64")}`;
+export const whatsappConfigured = () => Boolean(waCreds().sid && waCreds().token && ENV.twilioWhatsappFrom);
 export const channelsStatus = () => ({ whatsapp: whatsappConfigured(), email: mailConfigured() });
 
 const asWhatsapp = (n: string) => (n.startsWith("whatsapp:") ? n : `whatsapp:${n}`);
@@ -113,12 +118,12 @@ export async function sendWhatsApp(to: string, body: string, from = ENV.twilioWh
  */
 let typingWarned = false;
 export async function markReadTyping(messageSid: string) {
-  if (!ENV.twilioSid || !ENV.twilioToken || !/^(SM|MM)[0-9a-f]{32}$/i.test(messageSid)) return false;
+  if (!waCreds().sid || !waCreds().token || !/^(SM|MM)[0-9a-f]{32}$/i.test(messageSid)) return false;
   try {
     const res = await fetchImpl("https://messaging.twilio.com/v2/Indicators/Typing.json", {
       method: "POST",
       headers: {
-        Authorization: `Basic ${Buffer.from(`${ENV.twilioSid}:${ENV.twilioToken}`).toString("base64")}`,
+        Authorization: waAuth(),
         "Content-Type": "application/x-www-form-urlencoded",
       },
       body: new URLSearchParams({ messageId: messageSid, channel: "whatsapp" }),
@@ -140,10 +145,10 @@ export async function markReadTyping(messageSid: string) {
 
 async function twilioMessage(form: URLSearchParams, mediaUrl?: string): Promise<string> {
   if (mediaUrl) form.set("MediaUrl", mediaUrl);
-  const res = await fetchImpl(`https://api.twilio.com/2010-04-01/Accounts/${ENV.twilioSid}/Messages.json`, {
+  const res = await fetchImpl(`https://api.twilio.com/2010-04-01/Accounts/${waCreds().sid}/Messages.json`, {
     method: "POST",
     headers: {
-      Authorization: `Basic ${Buffer.from(`${ENV.twilioSid}:${ENV.twilioToken}`).toString("base64")}`,
+      Authorization: waAuth(),
       "Content-Type": "application/x-www-form-urlencoded",
     },
     body: form,
@@ -236,12 +241,13 @@ export function twilioSignature(token: string, url: string, params: Record<strin
   return crypto.createHmac("sha1", token).update(Buffer.from(data, "utf8")).digest("base64");
 }
 
-export function validTwilioRequest(url: string, params: Record<string, string>, signature: string | undefined): boolean {
+export function validTwilioRequest(url: string, params: Record<string, string>, signature: string | undefined, token: string = ENV.twilioToken): boolean {
   // Without the auth token nothing can be verified, and the URL token is public (it is the widget's):
   // refuse, or anyone could post as a customer or as the owner's own WhatsApp number.
-  if (!ENV.twilioToken) return false;
+  // WhatsApp webhooks pass waCreds().token; voice keeps the main account's token.
+  if (!token) return false;
   if (!signature) return false;
-  const expected = Buffer.from(twilioSignature(ENV.twilioToken, url, params));
+  const expected = Buffer.from(twilioSignature(token, url, params));
   const given = Buffer.from(signature);
   return expected.length === given.length && crypto.timingSafeEqual(expected, given);
 }
