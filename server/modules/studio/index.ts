@@ -12,8 +12,8 @@ import { brandFontCss, getBrandKit, hasBrandKit, logoImg } from "../brandkit";
 import { parseProfile } from "../../../shared/profile";
 import { kitSet, onColor, socialSet } from "../../../shared/brandkit";
 import { assertMedia } from "../../plans";
-import { renderPng } from "./render";
-import { imageHtml, type Copy, type Look } from "./templates";
+import { renderPng, renderPngProbe } from "./render";
+import { imageHtml, type Copy, type KeepOpts, type Look } from "./templates";
 import { renderReel } from "./video";
 import { generateImage, type Aspect } from "./imagegen";
 import { addMusic, trackFor } from "./music";
@@ -185,6 +185,12 @@ export type CreateInput = {
   title?: string;
   /** Extra facts kept in the media's meta (e.g. that this is a marked alternative to the brief). */
   notes?: Record<string, unknown>;
+  /**
+   * Round 3 (CREATIVE_FREEDOM only; never set when it is off): a still whose words are kept. The words (`copy`), the
+   * photos and the measured text layers are stored in the media's meta, so a later price-only revision can keep them.
+   * base: the approved words to lay the page out with, before `swaps` put the new price into its own element.
+   */
+  keep?: { base?: CreateInput["copy"]; swaps?: KeepOpts["swaps"] };
 };
 
 function defaultLook(workspaceId: string, input: CreateInput): Look {
@@ -218,6 +224,7 @@ export async function createContent(workspaceId: string, input: CreateInput) {
   let mime: string;
   let music: string | null = null;
   let musicReused = false;
+  let kept: Record<string, unknown> | null = null;
   if (input.format === "reel") {
     const scenes = (input.copy.scenes.length ? input.copy.scenes : [{ headline: input.copy.headline, sub: input.copy.sub }]).slice(0, 5);
     const photos = input.photoIds.map((pid) => photoDataUrl(workspaceId, pid));
@@ -235,6 +242,14 @@ export async function createContent(workspaceId: string, input: CreateInput) {
     musicReused = !!tr?.reused;
     if (!music) fs.renameSync(silent, path.join(dir, file));
     fs.rmSync(silent, { force: true });
+  } else if (input.keep) {
+    const shown = input.keep.base ?? input.copy;
+    const copy: Copy = { setup: shown.setup ?? "", headline: shown.headline, sub: shown.sub, cta: shown.cta, business };
+    const r = await renderPngProbe(imageHtml(input.format, copy, look, photoDataUrl(workspaceId, input.photoIds[0]), { layers: true, ...(input.keep.swaps?.length ? { swaps: input.keep.swaps } : {}) }), 1080, input.format === "post" ? 1350 : 1920);
+    kept = { copy: input.copy, photoIds: input.photoIds, ...((r.probe ?? {}) as object) };
+    file = `${id}.png`;
+    mime = "image/png";
+    fs.writeFileSync(path.join(dir, file), r.png);
   } else {
     const copy: Copy = { setup: input.copy.setup ?? "", headline: input.copy.headline, sub: input.copy.sub, cta: input.copy.cta, business };
     const png = await renderPng(imageHtml(input.format, copy, look, photoDataUrl(workspaceId, input.photoIds[0])), 1080, input.format === "post" ? 1350 : 1920);
@@ -248,7 +263,7 @@ export async function createContent(workspaceId: string, input: CreateInput) {
   const size = fs.statSync(path.join(dir, file)).size;
   db()
     .prepare("INSERT INTO media (id, workspace_id, kind, file, mime, size, title, caption, meta, created_at) VALUES (?,?,?,?,?,?,?,?,?,?)")
-    .run(id, workspaceId, input.format === "reel" ? "video" : "image", file, mime, size, (input.title || input.copy.headline).slice(0, 120), caption, JSON.stringify({ format: input.format, layout: input.layout, ...(music ? { music, musicBrief: (input.copy.music ?? "").slice(0, 400), ...(musicReused ? { musicReused: true } : {}) } : {}), ...(input.notes ?? {}) }), now());
+    .run(id, workspaceId, input.format === "reel" ? "video" : "image", file, mime, size, (input.title || input.copy.headline).slice(0, 120), caption, JSON.stringify({ format: input.format, layout: input.layout, ...(music ? { music, musicBrief: (input.copy.music ?? "").slice(0, 400), ...(musicReused ? { musicReused: true } : {}) } : {}), ...(input.notes ?? {}), ...(kept ? { kept } : {}) }), now());
   logActivity(workspaceId, "studio", wsText(workspaceId, input.format === "reel" ? "activity.videoCreated" : "activity.imageCreated", { title: input.copy.headline.slice(0, 60) }), { id });
   return getMedia(workspaceId, id)!;
 }

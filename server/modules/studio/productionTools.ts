@@ -6,7 +6,7 @@
 import { z } from "zod";
 import type { ToolImpl } from "../../llm";
 import { creativeCards, creativeFreedom } from "../../profession/creative/switches";
-import { approve, buildBrief, engines as currentEngines, exportProduction, FORMATS, getProduction, listProductions, produce, ProBrief, review, revise, sendable, setStatus, type Engines, type Format } from "./production";
+import { approve, buildBrief, engines as currentEngines, exportProduction, FORMATS, getProduction, KeepRefused, listProductions, produce, ProBrief, review, revise, sendable, setStatus, type Engines, type Format } from "./production";
 
 const BriefInput = ProBrief.omit({ verifiedOffer: true, budget: true, method: true }).partial().extend({ request: z.string().min(3).max(2000), format: z.enum(FORMATS) });
 const briefProps = {
@@ -108,9 +108,22 @@ export function productionTools(ws: string, maker: string, given?: Engines, who:
             name: "revise_piece",
             description:
               "Make a new version of a piece from notes (fix a price, a word, the look). The old version stays. The piece keeps its idea: only the words, the prices and the render are made again. " +
-              "Set idea to new only when the owner asked for a different idea; then the studio may look for a new one.",
-            schema: z.object({ id: z.string().max(80), notes: z.string().min(3).max(600), idea: z.enum(["keep", "new"]).optional() }),
-            inputSchema: { type: "object", properties: { id: { type: "string" }, notes: { type: "string" }, idea: { type: "string", enum: ["keep", "new"], description: "keep (default): the same idea; new: only when the owner asked for a different idea" } }, required: ["id", "notes"] },
+              "Set idea to new only when the owner asked for a different idea; then the studio may look for a new one. " +
+              // Round 3 (owner decision 2): a price-only change keeps the approved words and design.
+              "When the owner changes only a price in a post or story, set price: the approved headline, words and design are kept exactly and only the price changes (no new copy is written); if the new price does not fit or changes what a sentence says, the result says so: tell the owner, do not rewrite other words. " +
+              "For the same post or story in another format (a story of an approved post), set format: the same words and photo in the new format.",
+            schema: z.object({ id: z.string().max(80), notes: z.string().min(3).max(600), idea: z.enum(["keep", "new"]).optional(), price: z.object({ new: z.string().min(1).max(60), old: z.string().max(60).optional() }).optional(), format: z.enum(["post", "story"]).optional() }),
+            inputSchema: {
+              type: "object",
+              properties: {
+                id: { type: "string" },
+                notes: { type: "string" },
+                idea: { type: "string", enum: ["keep", "new"], description: "keep (default): the same idea; new: only when the owner asked for a different idea" },
+                price: { type: "object", properties: { new: { type: "string", description: "the new price, as the owner gave it (e.g. 9 €, ₪40)" }, old: { type: "string", description: "the price the piece shows now; needed only when it shows more than one" } }, required: ["new"], description: "only when the price is the whole change" },
+                format: { type: "string", enum: ["post", "story"], description: "the same piece, with the same words, in another format" },
+              },
+              required: ["id", "notes"],
+            },
           }
         : {
             name: "revise_piece",
@@ -118,10 +131,17 @@ export function productionTools(ws: string, maker: string, given?: Engines, who:
             schema: z.object({ id: z.string().max(80), notes: z.string().min(3).max(600) }),
             inputSchema: { type: "object", properties: { id: { type: "string" }, notes: { type: "string" } }, required: ["id", "notes"] },
           }),
-      run: async ({ id, notes, idea }: { id: string; notes: string; idea?: "keep" | "new" }) => {
+      run: async ({ id, notes, idea, price, format }: { id: string; notes: string; idea?: "keep" | "new"; price?: { new: string; old?: string }; format?: "post" | "story" }) => {
         if (!getProduction(ws, id)) return "No such piece.";
         if (++made > 3) return "Not made: three pieces were already made in this task.";
-        const made1 = free ? await revise(ws, maker, id, notes, engines(), { idea }) : await revise(ws, maker, id, notes, engines());
+        let made1: Awaited<ReturnType<typeof revise>>;
+        try {
+          made1 = free ? await revise(ws, maker, id, notes, engines(), { idea, ...(price ? { price } : {}), ...(format ? { format } : {}) }) : await revise(ws, maker, id, notes, engines());
+        } catch (e) {
+          if (!(e instanceof KeepRefused)) throw e;
+          made--;
+          return `Not made: ${e.message}.`;
+        }
         const { row, reused } = made1;
         if (reused) return `Already revised: ${line(row)}`;
         return `New version: ${line(review(ws, row.id))}${engineNotes(made1)}`;

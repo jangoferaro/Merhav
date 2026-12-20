@@ -53,6 +53,30 @@ export function renderPng(html: string, width: number, height: number, opts: { t
 }
 
 /**
+ * Round 3 (CREATIVE_FREEDOM only): the same render as renderPng, plus what the page measured about itself
+ * (window.__probe: templates.ts keepScript, the text layers' boxes and a price swap's fit). renderPng is unchanged.
+ */
+export function renderPngProbe(html: string, width: number, height: number): Promise<{ png: Buffer; probe: unknown }> {
+  const job = chain.then(async () => {
+    const b = await getBrowser();
+    const page = await b.newPage({ viewport: { width, height }, deviceScaleFactor: 1 });
+    try {
+      await page.route("**", (r) => (/^(data|blob|about):/.test(r.request().url()) ? r.continue() : r.abort()));
+      await page.setContent(html, { waitUntil: "load" });
+      await page.evaluate(() => document.fonts.ready);
+      await page.evaluate(() => (window as unknown as { __keep?: Promise<unknown> }).__keep);
+      const png = await page.screenshot({ type: "png", clip: { x: 0, y: 0, width, height } });
+      const probe = await page.evaluate(() => (window as unknown as { __probe?: unknown }).__probe ?? null);
+      return { png, probe };
+    } finally {
+      await page.close();
+    }
+  });
+  chain = job.catch(() => {});
+  return job;
+}
+
+/**
  * A designed page whose CSS animations are the film: each frame is the page with every animation
  * stopped at that moment (exact timing, no dropped frames), piped to ffmpeg as H.264.
  */

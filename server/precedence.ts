@@ -157,6 +157,14 @@ export function pricesIn(text: string): number[] {
   return out;
 }
 
+/**
+ * Alon/Luca round 3 (CREATIVE_FREEDOM, a price-only revision): every price in a text as it is written there (its exact
+ * characters and where it starts), with its amount, read with the same rule as pricesIn.
+ */
+export function priceTokens(text: string): { text: string; index: number; value: number; number: string }[] {
+  return [...text.matchAll(PRICE)].map((m) => ({ text: m[0], index: m.index ?? 0, value: num(m[2] ?? m[3]), number: m[2] ?? m[3] }));
+}
+
 /** The business's own prices: every number in its price fields (services and FAQ answers that name a currency). */
 export function businessPrices(p: Profile): number[] {
   const nums = new Set<number>();
