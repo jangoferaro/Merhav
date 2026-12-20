@@ -29,7 +29,7 @@ import { checkSpot } from "./check-spot.mts";
 import { armsProblems, BASE_ENV, freezeGate, MIN_FREE_MB, proofOf, RUN_ENV_ALLOWED, sha16, SPOT_ARM, SPOT_FILE, SPOT_ORDER, SPOT_TOTAL_USD, spotProblems, verifyTree, type SpotFreeze } from "./spot";
 
 // The spot freeze (SPOT.json); the run starts only on the owner's approval of this id.
-const APPROVED_SPOT = "0000000000000000";
+const APPROVED_SPOT = "e31f0bc9655e4f13";
 const args = process.argv.slice(2);
 const [labKey, privDir, resDir] = args.filter((a) => !a.startsWith("--"));
 const simulate = args.find((a) => a.startsWith("--simulate-bundle="))?.slice("--simulate-bundle=".length) ?? "";
