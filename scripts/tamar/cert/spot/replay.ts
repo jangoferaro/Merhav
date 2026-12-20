@@ -31,6 +31,7 @@
 import fs from "node:fs";
 import type Anthropic from "@anthropic-ai/sdk";
 import { installFake } from "../../../studio-lab/phase7d4ad/fake";
+import { jobsStartedBy } from "./restoreCheck";
 
 type Block = { type: string; id?: string; name?: string; input?: Record<string, unknown>; tool_use_id?: string; content?: unknown; text?: string };
 type Msg = { role: string; content: string | Block[] };
@@ -46,10 +47,21 @@ const textOf = (c: unknown): string =>
 
 const map = new Map<string, string>();
 let plan: Plan | null = null;
-let records: { conversation: Msg[]; directions: { directions: string; source: string }[]; critiques?: { subject: string; round: string | number; blind: string | null; judgement: string | null }[] } | null = null;
+let records: { conversation: Msg[]; directions: { directions: string; source: string }[]; critiques?: { subject: string; round: string | number; blind: string | null; judgement: string | null; created_at?: number; media_id?: string }[]; jobs?: { created_at: number }[] } | null = null;
+/** This run's id for a recorded one (undefined: never lined up). */
+export const replayIdOf = (recordedId: string) => map.get(recordedId);
+
 
 /** Lines up the ids of a recorded text with those of the new text of the same event, kind by kind, in order. */
 function align(real: string, now: string) {
+  // A render names its piece, picture and layered asset; the asset id is the hash of the picture's bytes, so the same
+  // asset in both runs is the same piece: its ids are lined up by content first, never by position.
+  const RENDER = /\(piece (pr_[0-9a-f-]{36}), picture ([0-9a-f-]{36}), layered asset ([0-9a-f]{24})\)/g;
+  const nowByAsset = new Map([...now.matchAll(RENDER)].map((m) => [m[3], m]));
+  for (const m of real.matchAll(RENDER)) {
+    const n = nowByAsset.get(m[3]);
+    if (n) for (const k of [1, 2]) if (!map.has(m[k]) && m[k] !== n[k]) map.set(m[k], n[k]);
+  }
   for (const re of ID_KINDS) {
     const a = [...new Set(real.match(re) ?? [])];
     const b = [...new Set(now.match(re) ?? [])];
@@ -62,6 +74,22 @@ const subst = (s: string) => {
   return t;
 };
 
+/** The recorded critiques made during one owner turn: those between the turn's first new job and the next turn's. */
+function restoreCritiques(turn: number, kind: "blind" | "judgement" | null): CritAt[] {
+  const conv = records!.conversation;
+  const jobs = [...(records!.jobs ?? [])].sort((a, b) => a.created_at - b.created_at);
+  const before = jobsStartedBy(conv as never, turn - 1);
+  const upto = jobsStartedBy(conv as never, turn);
+  const from = before === 0 ? -Infinity : (jobs[before]?.created_at ?? Infinity);
+  const until = jobs[upto]?.created_at ?? Infinity;
+  return (records!.critiques ?? [])
+    .filter((c) => (c.created_at ?? 0) >= from && (c.created_at ?? 0) < until)
+    // only the critic calls that happened: a row without this kind's answer is a technical check alone
+    .filter((c) => !kind || (c[kind] != null && c[kind] !== "None"))
+    .sort((a, b) => (a.created_at ?? 0) - (b.created_at ?? 0))
+    .map((c) => ({ subject: c.subject, round: String(c.round) }));
+}
+
 export function installScript(client: Anthropic, turn: number, log: { step: string; usage: Record<string, number> }[] = []) {
   if (!plan) {
     plan = JSON.parse(fs.readFileSync(process.env.REPLAY_PLAN ?? "", "utf8")) as Plan;
@@ -70,6 +98,11 @@ export function installScript(client: Anthropic, turn: number, log: { step: stri
   installFake(client);
   const conv = records!.conversation;
   const spec = plan.turns[String(turn)];
+  // A restore (run-one --restore, zeroUsage) sends the recorded calls exactly as they were: no replacement, no key left
+  // out, no "$LAST_PIECE"; a recorded id this run cannot line up stops the restore instead of being guessed.
+  const restoring = !!plan.zeroUsage;
+  if (restoring && (spec?.policy || (spec?.steps ?? []).some((x) => x.replace?.length || x.drop?.length)))
+    throw new Error(`restore turn ${turn}: a restore plan may not change the recorded calls (replace / drop / policy)`);
   // The recorded owner message of this turn (the n-th plain user message).
   const owners = conv.map((m, i) => ({ m, i })).filter(({ m }) => m.role === "user" && (typeof m.content === "string" || (Array.isArray(m.content) && m.content.some((b) => b.type === "text") && !m.content.some((b) => b.type === "tool_result"))));
   const realOwner = owners[turn - 1];
@@ -108,7 +141,10 @@ export function installScript(client: Anthropic, turn: number, log: { step: stri
       r.content = [{ type: "text", text: JSON.stringify({ concepts: (JSON.parse(row.directions) as Record<string, unknown>[]).map((c) => ({ reference: null, ...c })) }) }];
     }
     const kind = !props ? null : "businessGuess" in props ? "blind" : "verdict" in props && "dimensions" in props ? "judgement" : null;
-    const seq = spec?.critiques ?? (spec?.critique ? [spec.critique] : []);
+    // A restore gives every critic call the recorded critique made at the same point of the record (the critiques of
+  // this turn's jobs, in the order they were made), never a hand-picked one: so each re-rendered picture gets back
+  // the reading and judgement its recorded twin got, and the restore check (restoreCheck.ts) compares them.
+  const seq: CritAt[] = restoring ? restoreCritiques(turn, kind) : (spec?.critiques ?? (spec?.critique ? [spec.critique] : []));
     // What the critic was really sent: the size and hash of each picture of the call (the proof of what it judged).
     const pics = kind ? await picturesOf(p.messages) : [];
     if (kind) log.push({ step: `critic ${kind} called on ${pics.map((x) => `${x.w}x${x.h} ${x.sha}`).join(" + ") || "no picture"}`, usage: { input_tokens: 0, output_tokens: 0 } });
@@ -149,13 +185,25 @@ export function installScript(client: Anthropic, turn: number, log: { step: stri
     const last = params.messages.at(-1);
     if (step === 0 && realOwner) align(textOf(realOwner.m.content), textOf(last?.content));
     // What the product answered to the calls of the previous step, lined up with what it answered in the record.
-    if (Array.isArray(last?.content))
+    // (searched in the whole conversation: the product may add a message after the tool results)
+    {
+      const results = params.messages.flatMap((m) => (Array.isArray(m.content) ? (m.content as Block[]) : []));
       for (const s of sent) {
-        const now = (last.content as Block[]).find((b) => b.type === "tool_result" && b.tool_use_id === s.newId);
+        const now = results.find((b) => b.type === "tool_result" && b.tool_use_id === s.newId);
         const real = conv.flatMap((m) => (Array.isArray(m.content) ? m.content : [])).find((b) => b.type === "tool_result" && b.tool_use_id === s.realId);
         if (now && real) align(textOf(real.content), textOf(now.content));
       }
+    }
     sent = [];
+    // The fixing stage starts the conversation again from a job card ("- piece X · picture M · subject "S" round N"),
+    // so a render's result can be out of sight: its piece and picture are lined up by subject and round with the
+    // recorded render of the same subject and round (the record's critiques name its picture, its render result the piece).
+    for (const m of JSON.parse(JSON.stringify(params.messages.map((x) => textOf(x.content)).join("\n"))).matchAll(/^- piece (pr_[0-9a-f-]{36}) · picture ([0-9a-f-]{36}) · subject "(.+?)" round (\d+)/gm)) {
+      const rec = records!.critiques?.find((c) => c.subject === m[3] && String(c.round) === m[4]) as { media_id?: string } | undefined;
+      const pic = rec?.media_id;
+      const piece = pic ? new RegExp(`\\(piece (pr_[0-9a-f-]{36}), picture ${pic}`).exec(JSON.stringify(conv))?.[1] : undefined;
+      if (piece && pic) for (const [a, b] of [[piece, m[1]], [pic, m[2]]] as const) if (!map.has(a) && a !== b) map.set(a, b);
+    }
     if (spec?.policy) {
       // The policy reads the product's state before it answers: a stream whose message is made when it is awaited.
       const made = policyStep(params);
@@ -169,6 +217,13 @@ export function installScript(client: Anthropic, turn: number, log: { step: stri
         let json = JSON.stringify(b.input ?? {});
         for (const [a, z] of spec1.replace ?? []) json = json.split(a).join(z);
         json = subst(json);
+        if (restoring) {
+          if (json.includes("$LAST_PIECE")) throw new Error(`restore turn ${turn}: "$LAST_PIECE" is not allowed in a restore`);
+          const recorded = JSON.stringify(conv);
+          const seen = JSON.stringify(params.messages);
+          const left = ID_KINDS.flatMap((re) => json.match(re) ?? []).filter((id) => recorded.includes(id) && !map.has(id) && !seen.includes(id));
+          if (left.length) throw new Error(`restore turn ${turn}: recorded id(s) ${left.join(", ")} not lined up with this run`);
+        }
         // "$LAST_PIECE": the piece this run rendered last (a render result, or the newest piece of the job card when the
         // conversation started again for the fixing stage)
         if (json.includes("$LAST_PIECE")) json = json.split("$LAST_PIECE").join([...params.messages.map((m) => textOf(m.content)).join("\n").matchAll(/(?:\(piece |^- piece )(pr_[0-9a-f-]{36})/gm)].at(-1)?.[1] ?? "");

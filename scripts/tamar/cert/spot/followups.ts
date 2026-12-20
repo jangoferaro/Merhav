@@ -19,8 +19,8 @@
  *
  * What the restore cannot preserve is said in the report (lab-followups.mts writes it into status.json): the turn-1
  * critiques are the recorded answers, given back for pictures the product renders again from the same layer
- * documents; G1's turn 1 ends on its last round (the clock-digit fix no longer blocks it), not the round the first run
- * kept; the business's money spent in turn 1 is $0 here (the turn-2 cap is the case's own).
+ * documents (restoreCheck.ts stops the case unless turn 1 ends on the very piece, picture, layers, status and critique
+ * the first run delivered); the business's money spent in turn 1 is $0 here (the turn-2 cap is the case's own).
  */
 import fs from "node:fs";
 import path from "node:path";

@@ -46,7 +46,7 @@ const status: Record<string, unknown> = {
   notPreserved: [
     "turn 1 is not a new model run: its tool calls are the recorded ones, sent again through today's product; the pieces are rendered again from the same layer documents",
     "turn 1's critiques are the recorded answers of the first run, given back for those re-rendered pictures (no critic call)",
-    "G1 turn 1 ends on its last round: the clock-digit fix no longer blocks it, so the piece the follow-up adapts can be a later round than the one the first run kept",
+    "turn 1 is checked against the first run's delivery record before turn 2 (restore-check.json): the same delivered piece, picture bytes, layer document, status and critique of record, or the case stops at $0",
     "turn 1 costs $0 here, so the business's monthly money before turn 2 is not what it was in the first run (turn 2 has its own cap)",
     "the model is not deterministic: turn 2 is one sample, not a rate",
   ],

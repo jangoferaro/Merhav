@@ -102,6 +102,7 @@ const restorePlan = args.find((a) => a.startsWith("--restore="))?.slice("--resto
 const restoreTurns = Number(args.find((a) => a.startsWith("--restore-turns="))?.slice("--restore-turns=".length) ?? 1);
 const restoreSha = args.find((a) => a.startsWith("--restore-sha256="))?.slice("--restore-sha256=".length);
 let restored: { plan: string; turns: number; recordsSha256: string } | null = null;
+let restoreCheckResult: { ok: boolean; jobs: number; checks: unknown[] } | null = null;
 if (restorePlan) {
   const plan = JSON.parse(fs.readFileSync(path.resolve(restorePlan), "utf8")) as { records?: string; zeroUsage?: boolean };
   if (!plan.records || !fs.existsSync(plan.records)) refuse("--restore: the plan's records file is not here");
@@ -298,6 +299,29 @@ for (const [i, text] of messages.entries()) {
     error = (e instanceof BudgetStop ? "budget: " + String((e as Error).message) : friendlyError(e, market as never)).slice(0, 500);
   }
   turns.push({ n: i + 1, text, withPhoto: !!images, reply, error, ms: Date.now() - t0, startedAt: t0, tools: events.filter((e) => e.type === "tool").map((e) => e.name ?? ""), ...(restored ? { restored: curTurn <= restored.turns } : {}) });
+  // After the restored turns: the follow-up must start from the work really delivered to the owner (restoreCheck.ts).
+  if (restored && curTurn === restored.turns) {
+    const { checkRestore, recordedSide } = await import("./spot/restoreCheck");
+    const { assetMeta } = await import("../../../server/modules/visual/assets");
+    const { replayIdOf } = (await import("./spot/replay")) as { replayIdOf: (id: string) => string | undefined };
+    const planRecords = (JSON.parse(fs.readFileSync(process.env.REPLAY_PLAN!, "utf8")) as { records: string }).records;
+    const q = (t: string) => db().prepare(`SELECT * FROM ${t} WHERE workspace_id = ? ORDER BY created_at, rowid`).all(ws) as never[];
+    const now = {
+      jobs: q("ad_jobs"),
+      productions: q("productions"),
+      critiques: q("design_critiques"),
+      conversation: loadHistory(conv) as never[],
+      picture: (id: string) => {
+        const md = getMedia(ws, id);
+        return md && fs.existsSync(mediaPath(md)) ? fs.readFileSync(mediaPath(md)) : null;
+      },
+      asset: (id: string) => assetMeta(ws, id) ?? null,
+    };
+    restoreCheckResult = checkRestore(recordedSide(planRecords), now, restored.turns, replayIdOf);
+    fs.mkdirSync(out, { recursive: true });
+    fs.writeFileSync(path.join(out, "restore-check.json"), JSON.stringify(restoreCheckResult, null, 1));
+    if (!restoreCheckResult.ok) refuse(`--restore: the restored work is not the work delivered in the record (restore-check.json): ${restoreCheckResult.checks.filter((c) => !c.ok).map((c) => `${c.job} ${c.what}: ${c.detail}`).join("; ")}`);
+  }
 }
 
 // ------------------------------------------------------------------------------------------------ what was made
@@ -400,7 +424,7 @@ for (const f of ex.keepFacts ?? []) checks.push({ name: `fact kept in the reply:
 for (const f of ex.formats ?? []) checks.push({ name: `a delivered ${f} piece`, ok: delivered.some((d) => d.size === f), note: delivered.map((d) => d.size).join(", ") });
 
 const result = {
-  ...(restored ? { restored } : {}),
+  ...(restored ? { restored: { ...restored, check: restoreCheckResult } } : {}),
   case: m.id,
   dry,
   envProof,
