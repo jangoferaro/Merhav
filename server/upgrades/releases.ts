@@ -581,3 +581,34 @@ export const RELEASES_LUCA_CREATIVO: { key: string; version: Omit<CatalogVersion
 RELEASES.push(...RELEASES_LUCA_CREATIVO);
 // Deliberately no `export const RELEASE_LUCA_CREATIVO = { id, targets }`: without the owner's approval no release
 // carries these versions to an existing business.
+
+/**
+ * Alon/Luca round 3 (owner decision 3): the creative lead's professional identity. Only the OPENING of his default
+ * instructions changes, in both markets, to the owner's exact words; every other sentence (the brief, the formats, the
+ * tools, the limits) is kept. NEW INSTALLS ONLY, exactly as round 2: creative v4 is a catalog version a new business
+ * installs (team.ts latestContent); no release constant targets it, so no existing business is rewritten, and an
+ * owner-customised text is never touched (the patch replaces only the catalog's own opening, word for word; if it is
+ * not there, the text is returned unchanged). Versions 1-3 stay exactly as shipped (restorable history). The previous
+ * openings are kept here (CREATIVE_IDENTITY.*.from) and in /home/user/alon-luca-work/round3/CHANGELOG.md.
+ */
+export const CREATIVE_IDENTITY = {
+  it: { from: "Sei il produttore creativo dell'attività.", to: "Sei il creativo dell’attività. Trovi l’idea e la sviluppi insieme al team fino alla prima bozza." },
+  he: { from: "אתה המפיק הקריאייטיבי של העסק.", to: "אתה איש הקריאייטיב של העסק. התפקיד שלך הוא למצוא את הרעיון ולפתח אותו יחד עם הצוות עד לטיוטה הראשונה." },
+} as const;
+export const RELEASES_CREATIVE_IDENTITY: { key: string; version: Omit<CatalogVersion, "version"> }[] = [
+  {
+    key: "creative",
+    version: {
+      ...META_LUCA,
+      kind: "instructions",
+      summary: "The creative lead's identity (owner decision, round 3): the opening of the default instructions says he finds the idea and develops it with the team up to the first draft, in both markets; the rest of the method, the tools and the limits unchanged",
+      promptChanges: ["instructions"],
+      patch: (c, l) => {
+        const x = CREATIVE_IDENTITY[L(l)];
+        return c.instructions.startsWith(x.from) ? { ...c, instructions: x.to + c.instructions.slice(x.from.length) } : c;
+      },
+    },
+  },
+];
+RELEASES.push(...RELEASES_CREATIVE_IDENTITY);
+// Deliberately no release constant targets creative v4 (as for v3): existing businesses keep their text.
