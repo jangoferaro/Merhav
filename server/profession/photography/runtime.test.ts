@@ -15,6 +15,7 @@ import path from "node:path";
 process.env.ANTHROPIC_API_KEY ||= "test-not-a-key";
 const { openDb, setDb, db } = await import("../../db");
 const { installFakeModel, sha } = await import("../../economy7d14/capture");
+const { asBeforeLucaLabel } = await import("../../tests/lucaLabel");
 const { NOW_LINE_RE } = await import("../../../shared/time");
 const { marketLeaks } = await import("../core");
 const { MARKERS, LOCALES } = await import("./core");
@@ -77,7 +78,8 @@ describe("switch off: nothing changes", () => {
     it(`SHOTS_KNOWLEDGE=${setting ?? "(unset)"}: every agent x channel in he and it hashes as the product baseline; nothing is recorded`, async () => {
       if (setting) process.env.SHOTS_KNOWLEDGE = setting;
       const now = await captureAll(`off_${setting ?? "unset"}`);
-      expect(Object.fromEntries(now.map(({ key, req }) => [key, sha(norm(req))]))).toEqual(BASELINE);
+      // Round 2 (owner decision): Luca's new label reaches new Italian installs; mapped back (tests/lucaLabel.ts), nothing else changed.
+      expect(Object.fromEntries(now.map(({ key, req }) => [key, sha(JSON.parse(asBeforeLucaLabel(JSON.stringify(norm(req)))))]))).toEqual(BASELINE);
       for (const { req } of now) expect(toolNames(req)).not.toContain("shot_knowledge");
       expect(A.shotsTrace()).toEqual([]);
     });

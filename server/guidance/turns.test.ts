@@ -16,6 +16,7 @@ import path from "node:path";
 process.env.ANTHROPIC_API_KEY ||= "test-not-a-key";
 const { openDb, setDb, db } = await import("../db");
 const { installFakeModel, sha } = await import("../economy7d14/capture");
+const { asBeforeLucaLabel } = await import("../tests/lucaLabel");
 const { registry } = await import("./registry");
 const { resetGuidanceTables } = await import("./control");
 const { stageGuide, STAGE_SETS, NO_GATES } = await import("./stages");
@@ -126,7 +127,8 @@ describe("off and shadow: the request is the baseline, byte for byte", () => {
       if (setting) process.env.PROFESSIONAL_GUIDANCE = setting;
       const before = (db().prepare("SELECT count(*) AS n FROM sqlite_master WHERE name = 'guidance_log'").get() as { n: number }).n;
       const now = await captureAll(`m_${setting ?? "unset"}`);
-      const hashes = Object.fromEntries(now.map(({ key, req }) => [key, sha(norm(req))]));
+      // Round 2 (owner decision): Luca's new label reaches new Italian installs; mapped back (tests/lucaLabel.ts), nothing else changed.
+      const hashes = Object.fromEntries(now.map(({ key, req }) => [key, sha(JSON.parse(asBeforeLucaLabel(JSON.stringify(norm(req)))))]));
       expect(Object.keys(hashes).length).toBe(122);
       // A deliberate baseline change (T5: hand-off routing and the readability contract) is written only on request.
       if (process.env.WRITE_BASELINE === "1" && !setting) fs.writeFileSync(path.resolve(import.meta.dirname, "../../docs/agents-audit/7d15/baseline/agent-requests.json"), JSON.stringify(hashes, null, 1));

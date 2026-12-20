@@ -13,6 +13,7 @@ import path from "node:path";
 process.env.ANTHROPIC_API_KEY ||= "test-not-a-key";
 const { openDb, setDb, db } = await import("../db");
 const { installFakeModel, partsOf, sha } = await import("./capture");
+const { asBeforeLucaLabel } = await import("../tests/lucaLabel");
 // 7D.17 N3: the date sentence is now the local one (shared/time nowLine); it is normalised exactly as the old
 // "Today is <UTC date>." was, so everything else is still checked byte for byte against the 7D.14 capture.
 const { NOW_LINE_RE } = await import("../../shared/time");
@@ -55,7 +56,8 @@ describe("CACHE_SPLIT off: every agent request is byte-identical to the code bef
   it("system, tools and messages hash the same for every agent and channel in both markets", async () => {
     delete process.env.CACHE_SPLIT;
     const now = await captureAll("off");
-    const hashes = Object.fromEntries(now.map(({ key, req }) => [key, sha({ ...req, system: String(req.system).replace(NOW_LINE_RE, "Today is DATE.") })]));
+    // Round 2 (owner decision): Luca's new label reaches new Italian installs; mapped back (tests/lucaLabel.ts), nothing else changed.
+    const hashes = Object.fromEntries(now.map(({ key, req }) => [key, sha(JSON.parse(asBeforeLucaLabel(JSON.stringify({ ...req, system: String(req.system).replace(NOW_LINE_RE, "Today is DATE.") }))))]));
     if (process.env.WRITE_BEFORE === "1") fs.writeFileSync(BEFORE, JSON.stringify(hashes, null, 1));
     const before = JSON.parse(fs.readFileSync(BEFORE, "utf8")) as Record<string, string>;
     expect(Object.keys(hashes).length).toBeGreaterThan(50);

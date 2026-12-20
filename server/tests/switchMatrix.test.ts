@@ -25,11 +25,13 @@ import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 process.env.ANTHROPIC_API_KEY ||= "test-not-a-key";
 const { openDb, setDb, db } = await import("../db");
 const { NOW_LINE_RE } = await import("../../shared/time");
+const { asBeforeLucaLabel } = await import("./lucaLabel");
 const { llm } = await import("../llm");
 
 type Req = Record<string, unknown>;
 const FIXTURE = path.join(import.meta.dirname, "fixtures", "staging55-requests.json");
-const h = (x: unknown) => crypto.createHash("sha256").update(JSON.stringify(x)).digest("hex").slice(0, 16);
+// Round 2 (owner decision): Luca's new label reaches new Italian installs; mapped back (tests/lucaLabel.ts), nothing else changed.
+const h = (x: unknown) => crypto.createHash("sha256").update(asBeforeLucaLabel(JSON.stringify(x))).digest("hex").slice(0, 16);
 const norm = (r: Req) => JSON.parse(JSON.stringify(r).replace(new RegExp(NOW_LINE_RE.source, "g"), "Today is DATE.")) as Req;
 
 // The scripted model: every request kept; the agent's turn answers "ok" unless a script says otherwise; a structured
