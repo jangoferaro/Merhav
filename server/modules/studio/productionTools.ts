@@ -52,6 +52,18 @@ function engineNotes(r: { notes?: string }): string {
 export function productionTools(ws: string, maker: string, given?: Engines, who: { agentKey?: string | null } = {}): ToolImpl[] {
   let made = 0;
   const engines = () => given ?? currentEngines();
+  const free = creativeFreedom();
+  // Round 2, task D: one id per task (this tool set), so a plan and the piece produced after it can be paired.
+  const task = free ? `t_${Math.random().toString(36).slice(2, 10)}${Date.now().toString(36)}` : "";
+  const notePlan = async (stage: "plan" | "produce", input: z.infer<typeof BriefInput>, cards: string) => {
+    try {
+      const K = await import("../../profession/creative/cards");
+      const sent = cards ? (K.creativeCardsTrace().filter((r) => r.ws === ws && r.reason === "sent").at(-1)?.ids ?? []) : [];
+      (await import("../../profession/creative/planLog")).recordPlan(ws, { agentId: maker, agentKey: who.agentKey ?? null, task, stage, brief: input, cardsWith: [...sent] });
+    } catch (e) {
+      console.warn("plan log:", (e as Error).message);
+    }
+  };
   return [
     {
       name: "plan_production",
@@ -65,6 +77,8 @@ export function productionTools(ws: string, maker: string, given?: Engines, who:
         const ready = `Brief ready (nothing made yet):\n${JSON.stringify(b)}\nEstimated cost: about $${b.budget?.estimateUsd} (cap $${b.budget?.capUsd} a piece).`;
         // CREATIVE_CARDS (default off: ""): the creative lead's own knowledge, at the plan of a new piece only.
         const cards = creativeCards() ? await (await import("../../profession/creative/cards")).creativeCardsFor(ws, { stage: "plan_production", agentKey: who.agentKey ?? null }) : "";
+        // CREATIVE_FREEDOM (round 2, task D; measurement only): the plan as written, before the cards in this result.
+        if (free) await notePlan("plan", input, cards);
         return cards ? `${ready}\n\n${cards}` : ready;
       },
     },
@@ -77,6 +91,7 @@ export function productionTools(ws: string, maker: string, given?: Engines, who:
       inputSchema: { type: "object", properties: briefProps, required: ["request", "format"] },
       run: async (input: z.infer<typeof BriefInput>) => {
         if (++made > 3) return "Not made: three pieces were already made in this task. Report what was made.";
+        if (free) await notePlan("produce", input, "");
         const b = await buildBrief(ws, input);
         if (b.budget && b.budget.estimateUsd > b.budget.capUsd) return `Not made: it would cost about $${b.budget.estimateUsd}, over the $${b.budget.capUsd} a piece. Ask the owner.`;
         const made1 = await produce(ws, maker, b, engines());
@@ -87,14 +102,26 @@ export function productionTools(ws: string, maker: string, given?: Engines, who:
       },
     },
     {
-      name: "revise_piece",
-      description: "Make a new version of a piece from notes (fix a price, a word, the look). The old version stays.",
-      schema: z.object({ id: z.string().max(80), notes: z.string().min(3).max(600) }),
-      inputSchema: { type: "object", properties: { id: { type: "string" }, notes: { type: "string" } }, required: ["id", "notes"] },
-      run: async ({ id, notes }: { id: string; notes: string }) => {
+      ...(free
+        ? {
+            // CREATIVE_FREEDOM (round 2, gap 1): a revision keeps the piece's idea unless the maker asks for a new one.
+            name: "revise_piece",
+            description:
+              "Make a new version of a piece from notes (fix a price, a word, the look). The old version stays. The piece keeps its idea: only the words, the prices and the render are made again. " +
+              "Set idea to new only when the owner asked for a different idea; then the studio may look for a new one.",
+            schema: z.object({ id: z.string().max(80), notes: z.string().min(3).max(600), idea: z.enum(["keep", "new"]).optional() }),
+            inputSchema: { type: "object", properties: { id: { type: "string" }, notes: { type: "string" }, idea: { type: "string", enum: ["keep", "new"], description: "keep (default): the same idea; new: only when the owner asked for a different idea" } }, required: ["id", "notes"] },
+          }
+        : {
+            name: "revise_piece",
+            description: "Make a new version of a piece from notes (fix a price, a word, the look). The old version stays.",
+            schema: z.object({ id: z.string().max(80), notes: z.string().min(3).max(600) }),
+            inputSchema: { type: "object", properties: { id: { type: "string" }, notes: { type: "string" } }, required: ["id", "notes"] },
+          }),
+      run: async ({ id, notes, idea }: { id: string; notes: string; idea?: "keep" | "new" }) => {
         if (!getProduction(ws, id)) return "No such piece.";
         if (++made > 3) return "Not made: three pieces were already made in this task.";
-        const made1 = await revise(ws, maker, id, notes, engines());
+        const made1 = free ? await revise(ws, maker, id, notes, engines(), { idea }) : await revise(ws, maker, id, notes, engines());
         const { row, reused } = made1;
         if (reused) return `Already revised: ${line(row)}`;
         return `New version: ${line(review(ws, row.id))}${engineNotes(made1)}`;

@@ -76,6 +76,14 @@ export type ProBrief = z.infer<typeof ProBrief>;
 
 const words = (s: string) => new Set(s.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter((w) => w.length > 2));
 
+/** The business's own prices for the services the brief mentions (the only prices a piece may carry). */
+function offerFromProfile(p: ReturnType<typeof parseProfile>, b: { request: string; message?: string; concept?: string }) {
+  const req = words(`${b.request} ${b.message ?? ""} ${b.concept ?? ""}`);
+  // A service is meant when one of its words appears in the request, also with a Hebrew prefix letter (התספורת, לתספורת).
+  const mentions = (w: string) => [...req].some((x) => x === w || (x.length > w.length && x.length - w.length <= 2 && x.endsWith(w)));
+  return p.services.filter((s) => s.price && [...words(s.name)].some(mentions)).map((s) => ({ service: s.name, price: s.price }));
+}
+
 /** Rough upper bound of what one piece costs, in dollars, from the paid parts its method may use. */
 function estimateUsd(format: Format, imageReady: boolean) {
   const copy = METHODS[format].video ? 0.06 : 0.03; // Claude: brief/script or copy (a few thousand tokens)
@@ -93,10 +101,7 @@ export async function buildBrief(ws: string, input: { request: string; format?: 
   const w = db().prepare("SELECT profile, brand_kit FROM workspaces WHERE id = ?").get(ws) as { profile: string; brand_kit: string | null };
   const p = parseProfile(w.profile);
   const format = input.format ?? "post";
-  const req = words(`${input.request} ${input.message ?? ""} ${input.concept ?? ""}`);
-  // A service is meant when one of its words appears in the request, also with a Hebrew prefix letter (התספורת, לתספורת).
-  const mentions = (w: string) => [...req].some((x) => x === w || (x.length > w.length && x.length - w.length <= 2 && x.endsWith(w)));
-  const verifiedOffer = p.services.filter((s) => s.price && [...words(s.name)].some(mentions)).map((s) => ({ service: s.name, price: s.price }));
+  const verifiedOffer = offerFromProfile(p, input);
   const kit = (() => {
     try {
       return JSON.parse(w.brand_kit || "{}") as { fonts?: { display?: string; body?: string } };
@@ -204,20 +209,33 @@ export const statusRank = (s: ProductionStatus) => ORDER.indexOf(s);
 
 /** What the maker hands to an engine for one format. Engines are passed in so tests and the local sample can use the real renderers without a model. */
 export type Engines = {
-  /** notes: what the agent must tell the owner (a missing cover, a film's limits); gaps: what a film did without. */
-  copyPiece: (ws: string, b: ProBrief) => Promise<{ mediaIds: string[]; text: string; notes?: string; gaps?: string[]; review?: { techBlocks?: string[]; tech?: unknown[] } }>;
+  /**
+   * notes: what the agent must tell the owner (a missing cover, a film's limits); gaps: what a film did without.
+   * ctx (CREATIVE_FREEDOM only; never passed when it is off): a revision that keeps the piece's idea hands the engine
+   * the brief it already cracked. idea: the idea the piece carries and who wrote it.
+   */
+  copyPiece: (ws: string, b: ProBrief, ctx?: PieceContext) => Promise<{ mediaIds: string[]; text: string; notes?: string; gaps?: string[]; review?: { techBlocks?: string[]; tech?: unknown[] }; idea?: IdeaRecord }>;
 };
+/** Who wrote the idea a piece carries: the maker (the creative lead's concept) or the engine (crackBrief's own). */
+export type IdeaRecord = { text: string; by: "creator" | "engine"; kept?: boolean; from?: string };
+export type PieceContext = { keep?: { brief: import("./brief").Brief; from: string } };
 
 /** Runs the engine for the format and saves the result as a draft. Nothing is sent. */
-export async function produce(ws: string, agentId: string, brief: ProBrief, engines: Engines, opts: { parentId?: string; version?: number } = {}) {
+export async function produce(ws: string, agentId: string, brief: ProBrief, engines: Engines, opts: { parentId?: string; version?: number; ctx?: PieceContext } = {}) {
   const { row, fresh } = claim(ws, agentId, brief, opts);
   if (!fresh) return { row, reused: true as const };
   try {
-    const out = await engines.copyPiece(ws, brief);
+    const out = opts.ctx ? await engines.copyPiece(ws, brief, opts.ctx) : await engines.copyPiece(ws, brief);
     // Close-out: a price the owner gave in this conversation (or with the job it belongs to) is theirs, as in the
     // design's own technical check; before, the render allowed it and this check sent the piece back (needs_changes).
     const owner = (await import("../design/adJob")).ownerTextForChecks(ws);
-    const review = { ...(out.review ?? {}), offer: offerCheck(out.text, parseProfile((db().prepare("SELECT profile FROM workspaces WHERE id = ?").get(ws) as { profile: string }).profile), owner), gaps: out.gaps ?? [] };
+    const review: Record<string, unknown> = { ...(out.review ?? {}), offer: offerCheck(out.text, parseProfile((db().prepare("SELECT profile FROM workspaces WHERE id = ?").get(ws) as { profile: string }).profile), owner), gaps: out.gaps ?? [] };
+    // CREATIVE_FREEDOM (round 2, gap 3): the production row records the idea and who wrote it (creator or engine).
+    const { creativeFreedom } = await import("../../profession/creative/switches");
+    if (creativeFreedom()) {
+      const idea: IdeaRecord | null = out.idea ?? (brief.concept.trim() ? { text: brief.concept.trim(), by: "creator" } : null);
+      if (idea) review.idea = { ...idea, ...(opts.ctx?.keep ? { kept: true, from: opts.ctx.keep.from } : {}) };
+    }
     return { row: setStatus(ws, row.id, "draft", { media: out.mediaIds, review }), reused: false as const, notes: out.notes ?? "" };
   } catch (e) {
     setStatus(ws, row.id, "failed", { review: { error: (e as Error).message.slice(0, 300) } });
@@ -254,12 +272,37 @@ export function approve(ws: string, id: string, by: "owner") {
 }
 
 /** A new version from notes (fixing an output): a new record that points to the one before. */
-export async function revise(ws: string, agentId: string, id: string, notes: string, engines: Engines) {
+export async function revise(ws: string, agentId: string, id: string, notes: string, engines: Engines, opts: { idea?: "keep" | "new" } = {}) {
   const row = getProduction(ws, id);
   if (!row) throw new Error("no such production");
   const b = JSON.parse(row.brief) as ProBrief;
-  const next = ProBrief.parse({ ...b, constraints: [...b.constraints, `Fix: ${notes.slice(0, 280)}`] });
-  return produce(ws, agentId, next, engines, { parentId: row.id, version: row.version + 1 });
+  const { creativeFreedom } = await import("../../profession/creative/switches");
+  if (!creativeFreedom()) {
+    const next = ProBrief.parse({ ...b, constraints: [...b.constraints, `Fix: ${notes.slice(0, 280)}`] });
+    return produce(ws, agentId, next, engines, { parentId: row.id, version: row.version + 1 });
+  }
+  // CREATIVE_FREEDOM (round 2, gap 1): a revision fixes the piece, it does not re-ideate it. Unless the maker asks for a
+  // new idea (idea: "new", a structured argument; no free text is read), a film keeps the brief its engine already
+  // cracked (the chosen idea), so crackBrief is not run again: only the words and the render are redone. The prices are
+  // read again from the business's list, so a price changed there reaches the new version.
+  const profile = parseProfile((db().prepare("SELECT profile FROM workspaces WHERE id = ?").get(ws) as { profile: string }).profile);
+  const next = ProBrief.parse({ ...b, verifiedOffer: offerFromProfile(profile, b), constraints: [...b.constraints, `Fix: ${notes.slice(0, 280)}`] });
+  const kept = opts.idea !== "new" && METHODS[b.format].video ? crackedBriefOf(ws, row) : null;
+  return produce(ws, agentId, next, engines, { parentId: row.id, version: row.version + 1, ...(kept ? { ctx: { keep: { brief: kept, from: row.id } } } : {}) });
+}
+
+/** The brief a film's engine cracked for this piece (kept in its media's meta), or null. */
+export function crackedBriefOf(ws: string, row: ProductionRow): import("./brief").Brief | null {
+  for (const m of JSON.parse(row.media || "[]") as string[]) {
+    const r = db().prepare("SELECT meta FROM media WHERE workspace_id = ? AND id = ?").get(ws, m) as { meta: string } | undefined;
+    try {
+      const b = JSON.parse(r?.meta || "{}").brief;
+      if (b && Array.isArray(b.concepts) && b.concepts.length) return b;
+    } catch {
+      /* a meta that is not JSON: nothing to keep */
+    }
+  }
+  return null;
 }
 
 /** Export: the approved files, ready to download (or to publish). */
@@ -300,7 +343,7 @@ export function briefDirection(b: ProBrief) {
 }
 
 export const realEngines: Engines = {
-  async copyPiece(ws, b) {
+  async copyPiece(ws, b, ctx) {
     const topic = briefDirection(b);
     if (b.format === "post" || b.format === "story" || b.format === "reel") {
       const studio = await import("./index");
@@ -316,16 +359,26 @@ export const realEngines: Engines = {
       const notes = c.coverError ? ` NOTE: the cover photo could not be made (${c.coverError}); the cover is set in type instead. Say so to the owner.` : "";
       return { mediaIds: c.slides.map((x) => x.id), text: `${c.title}\n${caption}`, notes };
     }
-    const film =
-      b.format === "chat_film"
+    const { creativeFreedom } = await import("../../profession/creative/switches");
+    const free = creativeFreedom();
+    // CREATIVE_FREEDOM (round 2): a revision that keeps the idea hands the film its cracked brief (gap 1); a new film
+    // develops the creative lead's own concept instead of inventing others (gap 3). Off: exactly the calls before.
+    const keep = free ? ctx?.keep?.brief : undefined;
+    const concept = free && !keep && b.concept.trim() ? b.concept.trim() : undefined;
+    const film = keep
+      ? b.format === "chat_film" || (b.format === "ad" && keep.format === "chat")
+        ? { ...(await (await import("./chatFilm")).makeChatFilm(ws, topic, keep)), idea: (keep.concepts[keep.chosen] ?? keep.concepts[0]).idea }
+        : await (await import("./wordFilm")).makeWordFilm(ws, topic, keep)
+      : b.format === "chat_film"
         ? await (await import("./chatFilm")).makeChatFilm(ws, topic)
         : b.format === "word_film"
-          ? await (await import("./wordFilm")).makeWordFilm(ws, topic)
-          : await (await import("./ad")).makeVideoAd(ws, topic);
-    const f = film as { id: string; title?: string; caption?: string; idea?: string; gaps?: string[] };
+          ? concept ? await (await import("./wordFilm")).makeWordFilm(ws, topic, undefined, undefined, { concept }) : await (await import("./wordFilm")).makeWordFilm(ws, topic)
+          : concept ? await (await import("./ad")).makeVideoAd(ws, topic, { concept }) : await (await import("./ad")).makeVideoAd(ws, topic);
+    const f = film as { id: string; title?: string; caption?: string; idea?: string; ideaBy?: "creator" | "engine"; gaps?: string[] };
     const { filmGaps } = await import("../ownerTools");
     const notes = (f.idea ? ` The idea behind it: ${f.idea}.` : "") + (await filmGaps(ws, f));
-    return { mediaIds: [f.id], text: `${f.title ?? ""}\n${f.caption ?? ""}`, notes, gaps: f.gaps ?? [] };
+    const idea: IdeaRecord | undefined = !free || !f.idea ? undefined : { text: f.idea, by: keep ? (keep.ideaBy ?? "engine") : (f.ideaBy ?? "engine") };
+    return { mediaIds: [f.id], text: `${f.title ?? ""}\n${f.caption ?? ""}`, notes, gaps: f.gaps ?? [], ...(idea ? { idea } : {}) };
   },
 };
 

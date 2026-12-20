@@ -607,7 +607,7 @@ const STRICT =
   "Reject claims the brief does not support, any picture that could make a viewer believe something untrue about the service, and any text that cannot be read. Be specific in what to change; change only what makes it better.";
 
 /** Makes the film, has it reviewed on its frames and reworked (at most twice), then renders and scores it. */
-export async function makeWordFilm(ws: string, topic: string, given?: Brief | null, notes?: string) {
+export async function makeWordFilm(ws: string, topic: string, given?: Brief | null, notes?: string, opts?: { concept?: string }) {
   assertAi(ws);
   assertMedia(ws);
   // The idea first: the brief is cracked (unless it already was), then the film carries its chosen idea.
@@ -616,7 +616,7 @@ export async function makeWordFilm(ws: string, topic: string, given?: Brief | nu
   const gaps: string[] = [];
   const brief =
     given ??
-    (await crackBrief(ws, topic).catch((e) => {
+    (await (opts ? crackBrief(ws, topic, opts) : crackBrief(ws, topic)).catch((e) => {
       console.warn("brief:", (e as Error).message);
       gaps.push(`no cracked brief or judged ideas (${(e as Error).message.slice(0, 100)})`);
       return null;
@@ -701,5 +701,5 @@ export async function makeWordFilm(ws: string, topic: string, given?: Brief | nu
     .run(id, ws, "video", file, "video/mp4", size, title, f.caption.slice(0, 2200), JSON.stringify({ format: "word-film", idea: f.idea.slice(0, 300), words: f.scenes.map((s) => s.word), ...(brief ? { brief } : {}), ...(reviews.length ? { reviews } : {}), ...(music ? { music, musicBrief: f.music.slice(0, 400) } : {}), ...(gaps.length ? { gaps } : {}) }), now());
   logActivity(ws, "studio", wsText(ws, "activity.videoCreated", { title: title.slice(0, 60) }), { id });
   const idea = brief ? (brief.concepts[brief.chosen] ?? brief.concepts[0]).idea : f.idea;
-  return { id, caption: f.caption, title, idea, score: reviews.at(-1)?.score, gaps };
+  return { id, caption: f.caption, title, idea, ...(brief?.ideaBy ? { ideaBy: brief.ideaBy } : {}), score: reviews.at(-1)?.score, gaps };
 }
