@@ -28,6 +28,7 @@ import { memoriesPrompt } from "../memory";
 import { learningsFor, learningsText } from "./learnings";
 import { visualLanguageText } from "./visualLanguage";
 import { studioAdvice } from "../../studio7d15/studioGuidance";
+import { creativeCards, creativeFreedom } from "../../profession/creative/switches";
 
 export type Facet = "brief" | "principle" | "emotion" | "composition" | "execution" | "industry" | "goal" | "materials" | "visual";
 export type Retrieved = { id: string; facet: Facet; score: number; principle: string; industry: string; evidence: string; /** 7D.7: the facets that matched and the medium the reference was made in. */ facets?: Facet[]; medium?: Medium; /** 7D.5-D: what reached the model: text only, or text and a licensed thumbnail. */ passedAs?: "text" | "text+thumbnail"; passedChars?: number };
@@ -133,6 +134,8 @@ const TeamConcept = DesignDirection.extend({
   reference: z.object({ id: z.string(), principleApplied: z.string().min(10).max(300) }).nullable(),
 });
 const TeamOut = z.object({ concepts: z.array(TeamConcept).length(3) });
+/** CREATIVE_FREEDOM (team 7 E1): one to three concepts; one is enough when it is the right one. */
+const TeamOutFree = z.object({ concepts: z.array(TeamConcept).min(1).max(3) });
 
 /**
  * 7D.7: the professional method of each role. It stays ours (the craft), and the business's own agents are layered
@@ -145,11 +148,16 @@ const METHOD = {
   copywriter: "the copywriter: decides what the words do (the copy's role) and what they leave to the picture, and writes the headline and the lines",
 } as const;
 
-const RULES = `Give three concepts that differ in substance: a different insight or need or promise, and a different idea. A new colour, font, crop or photo treatment is NOT a new concept.
-An idea is not a fact from the brief said again: "each one makes something for the other" is the offer; an idea is what you do with it (a tension, a twist, a picture that makes the viewer feel it). For each concept say in idea what you ADD to the facts.
+const RULES_COUNT = `Give three concepts that differ in substance: a different insight or need or promise, and a different idea. A new colour, font, crop or photo treatment is NOT a new concept.
+`;
+/** CREATIVE_FREEDOM: the same rules without a demanded count. */
+const RULES_COUNT_FREE = `One idea is fine if it is the right one; add more (at most three) only if they are genuinely different: a different insight or need or promise, and a different idea. A new colour, font, crop or photo treatment is NOT a new concept.
+`;
+const RULES_REST = `An idea is not a fact from the brief said again: "each one makes something for the other" is the offer; an idea is what you do with it (a tension, a twist, a picture that makes the viewer feel it). For each concept say in idea what you ADD to the facts.
 Rules: state only facts from the business's verified details (prices, hours, offers); never invent a price, a date, an offer or a contact. The designer works with free local tools (the owner's photo, local processing, cut-out, sets built in code, typography); a paid AI picture or edit only when it adds real artistic value, with its cost.
 Each concept also has the craft fields (composition, typography, colour, materiality, imagery) so the designer can weigh it.
 References are given as principles from other work, any industry: you may apply one principle (name it); never copy a look. With no reference given, work without one.`;
+const rules = () => (creativeFreedom() ? RULES_COUNT_FREE : RULES_COUNT) + RULES_REST;
 
 export type TeamMember = { role: keyof typeof METHOD; name: string; description: string; instructions: string; rules: string; agentId: string | null };
 
@@ -187,7 +195,7 @@ export function conceptSystem(ws: string, members = conceptMembers(ws)): string 
   return [
     `You are two people of this business's team working together in one answer.`,
     ...who,
-    RULES,
+    rules(),
     prefs,
     learned.length ? `What this business has learned about its owner and its brand (keep to it unless the brief says otherwise):\n${learningsText(learned)}` : "",
     lang ? `The brand's visual language:\n${cap(lang, 1500)}` : "",
@@ -228,6 +236,7 @@ export function jobQuery(ws: string, j: AdJob, facets: Partial<Record<Facet, str
 
 export async function conceptTeam(ws: string, j: AdJob, question: string, facets: Partial<Record<Exclude<Facet, "brief">, string>> = {}): Promise<{ ok: true; id: string; shown: DesignDirection[] } | { ok: false; problems: string[] }> {
   const b = j.brief;
+  const free = creativeFreedom();
   // 7D.7: retrieval by every facet of the job, in the delivery's medium, with a floor (nothing rather than noise).
   const hits = retrieveRefs(jobQuery(ws, j, facets), 4, { medium: deliveryMedium(j.delivery?.format, j.delivery?.platform), market: workspaceLocale(ws) === "it" ? "it" : "he" });
   const { refsForModel } = await import("./refVisuals");
@@ -248,15 +257,18 @@ export async function conceptTeam(ws: string, j: AdJob, question: string, facets
       : "References: none fits this job well enough; work without one.",
     // 7D.15 K2: professional guidance for Alon and Adi, behind PROFESSIONAL_GUIDANCE (default off: "" and filtered out).
     studioAdvice(ws, "concepts", { hasPhoto: !!j.mediaId, kind: j.kind }),
+    // CREATIVE_CARDS: the creative lead's knowledge at a new concept only (default off: "" and filtered out).
+    creativeCards() ? await (await import("../../profession/creative/cards")).creativeCardsFor(ws, { stage: "concepts", kind: j.kind }) : "",
   ]
     .filter(Boolean)
     .join("\n\n");
   const images = [...(photo ? [photo] : []), ...given.images.map((i) => ({ mime: i.source.media_type as "image/jpeg" | "image/png", data: i.source.data }))];
-  const out = await generateStructured({ workspaceId: ws, feature: "design_concepts", schema: TeamOut, system: conceptSystem(ws, members), prompt, effort: "medium", task: "creative", maxTokens: 9000, minTokens: 6000, ...(images.length ? { images } : {}) });
+  const out = await generateStructured({ workspaceId: ws, feature: "design_concepts", schema: free ? TeamOutFree : TeamOut, system: conceptSystem(ws, members), prompt, effort: "medium", task: "creative", maxTokens: 9000, minTokens: 6000, ...(images.length ? { images } : {}) });
   const ds: DesignDirection[] = out.concepts.map(({ reference, ...c }) => ({ ...c, ...(reference ? { reference } : {}) }) as DesignDirection);
   const known = new Set(hits.map((h) => h.ref.id));
   const problems = [
-    ...directionProblems(ds),
+    // CREATIVE_FREEDOM: at least one; the pairwise checks still apply whenever there are two or more.
+    ...directionProblems(ds, free ? 1 : 3),
     ...conceptProblems(ds),
     ...restatedFacts(ds, b),
     ...out.concepts.filter((c) => c.reference && !known.has(c.reference.id)).map((c) => `"${c.name}" names a reference that was not given (${c.reference!.id})`),

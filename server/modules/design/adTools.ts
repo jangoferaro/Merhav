@@ -3,6 +3,7 @@
  * into one job she runs herself: understand the task, read the photo she has seen, choose a direction
  * before anything is made, choose how to make it, produce, have it critiqued, fix once, hand it to the owner.
  */
+import { creativeFreedom } from "../../profession/creative/switches";
 import { z } from "zod";
 import type { ToolImpl } from "../../llm";
 import { carryDirection, conceptStep, logConcept, TEAM_ROUNDS, chooseMethod, contextForJob, finishJob, getJob, jobCost, METHODS, openJob, PAID_METHODS, setPhoto, startJob, type Method } from "./adJob";
@@ -111,7 +112,7 @@ export function adTools(ws: string): ToolImpl[] {
     {
       name: "ask_concept_team",
       description:
-        `Ask ${peers.creative} (creative lead) and ${peers.copywriter} (copywriter) for three advertising concepts for this job, in ONE combined call (not three agent turns): ${peers.creative} finds the human insight and the idea, ${peers.copywriter} says what the words do. Each concept comes with the craft fields, so you can weigh and choose it like your own directions. In a new ad (a new campaign or a new original ad) this is the concept step, before anything else: you then weigh their concepts as the art director and choose one with your reason, or reject them in writing (reject_concepts) and ask again or write your own. Not for an adaptation (price, size, text, an existing campaign). Costs one model call; reads your brief, your photo reading, the business's verified facts and the references retrieved for this brief.`,
+        `Ask ${peers.creative} (creative lead) and ${peers.copywriter} (copywriter) for ${creativeFreedom() ? "one to three advertising concepts (one is enough when it is the right one)" : "three advertising concepts"} for this job, in ONE combined call (not three agent turns): ${peers.creative} finds the human insight and the idea, ${peers.copywriter} says what the words do. Each concept comes with the craft fields, so you can weigh and choose it like your own directions. In a new ad (a new campaign or a new original ad) this is the concept step, before anything else: you then weigh their concepts as the art director and choose one with your reason, or reject them in writing (reject_concepts) and ask again or write your own. Not for an adaptation (price, size, text, an existing campaign). Costs one model call; reads your brief, your photo reading, the business's verified facts and the references retrieved for this brief.`,
       schema: z.object({ question: z.string().min(10).max(800), principle: z.string().max(200).optional(), emotion: z.string().max(200).optional(), composition: z.string().max(200).optional(), execution: z.string().max(200).optional() }),
       inputSchema: {
         type: "object",
