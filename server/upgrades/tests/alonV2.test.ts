@@ -85,12 +85,14 @@ for (const ws of ["he1", "it1"] as const) {
       expect(snapshotBusiness(ws)).toBe(before);
     });
 
-    it("a new business gets v2 directly", () => {
+    it("a new business gets v2 directly", async () => {
       fresh();
       installTeam(ws);
       const a = db().prepare("SELECT instructions, catalog_version FROM agents WHERE workspace_id = ? AND catalog_key = 'creative'").get(ws) as { instructions: string; catalog_version: number };
       expect(a.catalog_version).toBe(latestVersion("creative"));
-      expect(a.instructions).toBe(catalogContent("creative", loc, 2)!.instructions);
+      // Round 3 (owner decision): new installs take the identity v4 opening; the rest of v2 is unchanged.
+      const id = (await import("../releases")).CREATIVE_IDENTITY[loc];
+      expect(a.instructions).toBe(catalogContent("creative", loc, 2)!.instructions.replace(id.from, id.to));
     });
 
     it("chain Maya -> Gal -> Alon: Alon produces a draft; the same piece asked again is not made twice; nothing is sent", async () => {

@@ -39,7 +39,10 @@ describe("Luca · Creativo (new installs only)", () => {
   it("Hebrew: the new versions carry exactly the previous text (label and references already agree)", () => {
     for (const k of ["creative", "cmo", "social"]) {
       const v = latestVersion(k);
-      expect(JSON.stringify(catalogContent(k, "he", v))).toBe(JSON.stringify(catalogContent(k, "he", v - 1)));
+      // Round 3 (owner decision): creative v4 changes only the Hebrew opening; every other field is the previous text.
+      const prev = catalogContent(k, "he", v - 1)!;
+      const want = k === "creative" ? { ...prev, instructions: prev.instructions.replace(R.CREATIVE_IDENTITY.he.from, R.CREATIVE_IDENTITY.he.to) } : prev;
+      expect(JSON.stringify(catalogContent(k, "he", v))).toBe(JSON.stringify(want));
     }
     expect(install("he").find((a) => a.catalog_key === "creative")!.name).toBe("אלון · קריאייטיב וסטודיו");
   });

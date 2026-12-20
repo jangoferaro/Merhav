@@ -1049,7 +1049,7 @@ describe("round 3: the Italian review's material fixes (CREATIVE_FREEDOM) and th
     expect(a.instructions.slice(CREATIVE_IDENTITY[m].to.length)).toBe(v3.slice(CREATIVE_IDENTITY[m].from.length));
     const v4 = RELEASES.filter((r) => r.key === "creative").at(-1)!.version;
     const own = { name: "x", description: "y", instructions: "Il mio creativo: solo idee semplici.", rules: "", greeting: "", tools: [] } as never;
-    expect(v4.patch(own, m)).toBe(own);
+    expect(v4.patch!(own, m)).toBe(own);
     const rel = await import("../upgrades/releases");
     for (const v of Object.values(rel)) if (v && typeof v === "object" && "targets" in (v as object)) expect(((v as { targets: Record<string, number> }).targets.creative ?? 0) < 4).toBe(true);
   });
