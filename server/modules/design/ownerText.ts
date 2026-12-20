@@ -24,7 +24,8 @@ export type Polish = {
   moreThanPrice?: boolean;
 };
 
-const HEADS = ["סטטוס מהמערכת:", "Stato dal sistema:"];
+// Round 3: the Italian header with CREATIVE_FREEDOM on (deliveryLine.ts IT_FREE) is recognised too.
+const HEADS = ["סטטוס מהמערכת:", "Stato dal sistema:", "Aggiornamento dal sistema:"];
 const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 /** Every status block but the last (the code's): the header line and its "- " lines. */

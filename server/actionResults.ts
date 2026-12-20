@@ -330,6 +330,10 @@ export function resultsBlock(rs: ActionResult[]) {
 
 // ---- The owner's words ---------------------------------------------------------------------------
 
+/** Round 3: the Italian kind words that are feminine (i18n/it.ts action.kind.*), and the statuses that agree with them. */
+const IT_FEM_KINDS = new Set(["studio", "image", "booking", "call", "other"]);
+const IT_FEM_STATUS: Record<string, string> = { FAILED: "non riuscita", PARTIAL_SUCCESS: "riuscita solo in parte", BLOCKED: "fermata", UNKNOWN: "non si sa se è riuscita", QUEUED: "non ancora fatta", SUCCESS: "fatta" };
+
 /** Which plain word names an action kind for the owner. */
 function kindWord(kind: string) {
   if (/image|carousel|studio/.test(kind)) return kind.includes("image") ? "image" : "studio";
@@ -350,12 +354,17 @@ function kindWord(kind: string) {
 export async function ownerNotice(workspaceId: string, rs: ActionResult[]) {
   const bad = needsAttention(rs).filter((r) => r.status !== "PENDING_APPROVAL");
   if (!bad.length) return "";
-  const { wsText } = await import("./locale");
+  const { wsText, workspaceLocale } = await import("./locale");
   const t = (k: string, v?: Record<string, string | number>) => wsText(workspaceId, k as never, v);
+  // Round 3 (external Italian review, section F; CREATIVE_FREEDOM only): the status agrees with an Italian feminine
+  // noun ("grafica dello studio: riuscita solo in parte", not "riuscito"). Off: exactly as before.
+  const fem = workspaceLocale(workspaceId) === "it" && (await import("./profession/creative/switches")).creativeFreedom();
   const lines = bad.slice(0, 6).map((r) => {
     const count = r.total != null ? ` (${r.done}/${r.total})` : "";
     const fix = r.failure ? ` ${t(`action.fix.${r.failure}`)}` : "";
-    return `• ${t(`action.kind.${kindWord(r.kind)}`)}: ${t(`action.status.${r.status}`)}${count}.${fix}`;
+    const kw = kindWord(r.kind);
+    const status = fem && IT_FEM_KINDS.has(kw) && IT_FEM_STATUS[r.status] ? IT_FEM_STATUS[r.status] : t(`action.status.${r.status}`);
+    return `• ${t(`action.kind.${kw}`)}: ${status}${count}.${fix}`;
   });
   return `${t("action.notice.title")}\n${lines.join("\n")}`;
 }

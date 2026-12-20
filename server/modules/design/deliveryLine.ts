@@ -18,6 +18,7 @@ import { workspaceLocale } from "../../locale";
 import { getMedia, mediaPath } from "../studio";
 import { pieceDoc } from "./pieceDoc";
 import { pricesIn } from "../../precedence";
+import { creativeFreedom } from "../../profession/creative/switches";
 
 const NAMES: Record<string, Record<string, string>> = {
   he: { post: "פוסט ריבועי", portrait: "פוסט לפיד (4:5)", story: "סטורי (9:16)", reel_frame: "פריים לריל (9:16)" },
@@ -96,6 +97,19 @@ const WORDS = {
   },
 };
 
+/**
+ * Alon/Luca round 3 (external Italian review, section F; CREATIVE_FREEDOM only, so the baseline stays as it was): two
+ * clear errors in what the Italian owner reads. "Stato dal sistema" (the preposition) is "Aggiornamento dal sistema";
+ * "revisionata" (a formal inspection, a car's service) is "controllata". Previous texts: WORDS.it above, and
+ * /home/user/alon-luca-work/round3/CHANGELOG.md.
+ */
+const IT_FREE = { head: "Aggiornamento dal sistema:", not_critiqued: "questa versione non è ancora stata controllata" } as const;
+function wordsFor(loc: "he" | "it"): (typeof WORDS)["he" | "it"] {
+  const w = WORDS[loc];
+  if (loc !== "it" || !creativeFreedom()) return w;
+  return { ...w, head: IT_FREE.head, critiqued: { ...w.critiqued, not_critiqued: IT_FREE.not_critiqued } };
+}
+
 type Job = { id: string; status: string; selected: string; pieces: string; delivery: string };
 
 /**
@@ -151,7 +165,7 @@ export type PieceChanges = { priceOnly: boolean; prices: [string, string][]; ite
 const MAX_ITEMS = 5;
 
 export function changesOf(prev: Record<string, unknown>, next: Record<string, unknown>, loc: "he" | "it"): PieceChanges {
-  const w = WORDS[loc];
+  const w = wordsFor(loc);
   const a = layersOf(prev);
   const b = layersOf(next);
   const prices: [string, string][] = [];
@@ -328,7 +342,7 @@ export function deliveryLine(ws: string, since: number, opts: { ownerText?: stri
   const t = turnPieces(ws, since, opts.ownerText ?? "");
   if (!t.any) return "";
   const loc = workspaceLocale(ws) === "it" ? "it" : "he";
-  const w = WORDS[loc];
+  const w = wordsFor(loc);
   const name = (f: string) => NAMES[loc][f] ?? f;
   const lines: string[] = [];
   let drafts = 0;

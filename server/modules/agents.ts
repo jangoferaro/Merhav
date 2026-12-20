@@ -201,6 +201,9 @@ const CHANNEL_NOTES: Record<string, string> = {
   routine: "You are running a scheduled routine with no human in the chat. Do the task with your tools and finish with a short report of what you did.",
 };
 
+/** Round 3: the agents who make advertising (the creative lead, the copywriter, the designer); the tone scope is theirs only. */
+const AD_MAKERS = new Set(["creative", "copywriter", "designer"]);
+
 /** Channels where the person on the other side is a customer, not the business's own team. */
 export const CUSTOMER_CHANNELS = new Set(["widget", "whatsapp", "email", "phone"]);
 
@@ -220,7 +223,8 @@ export function buildSystemPrompt(agent: Agent, channel: string, specialists: Ag
       ? `You are "${agent.name}", a personal AI assistant on the ${brandFor(ws.locale).nameEn} platform.`
       : `You are "${agent.name}", an AI agent working for the business "${ws.name}" on the ${brandFor(ws.locale).nameEn} platform.`,
     !personal && ws.business_description ? `About the business: ${ws.business_description}` : "",
-    personal ? "" : profilePrompt(parseProfile(ws.profile)),
+    // Round 3 (CREATIVE_FREEDOM only): for the ad makers the profile's tone is scoped to conversation (shared/profile.ts).
+    personal ? "" : creativeFreedom() && AD_MAKERS.has(agent.catalog_key ?? "") ? profilePrompt(parseProfile(ws.profile), { adVoice: true }) : profilePrompt(parseProfile(ws.profile)),
     agent.description ? `Your role: ${agent.description}` : "",
     // Round 3 (CREATIVE_FREEDOM only): the designer's catalog sentences that demanded three ideas (freeText.ts).
     agent.instructions ? `Instructions from the business owner:\n${creativeFreedom() ? freeInstructions(agent.catalog_key, agent.instructions) : agent.instructions}` : "",

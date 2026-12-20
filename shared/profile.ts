@@ -98,7 +98,7 @@ const TONE_TEXT: Record<(typeof TONES)[number], string> = {
  * The profile as a prompt section. Written in English labels (the model reads them), with the
  * owner's own text as is. Empty fields are left out, so the agent never sees blanks to fill.
  */
-export function profilePrompt(p: Profile): string {
+export function profilePrompt(p: Profile, opts?: { adVoice?: boolean }): string {
   const lines: string[] = [];
   const add = (label: string, value: string) => {
     if (value.trim()) lines.push(`${label}: ${value.trim()}`);
@@ -135,7 +135,13 @@ export function profilePrompt(p: Profile): string {
   }
   add("Never promise or say", p.neverPromise);
   add("Pass to a person (handoff) when", p.escalation);
-  const tone = `Tone of voice: ${TONE_TEXT[p.tone]}${p.toneNotes.trim() ? ` ${p.toneNotes.trim()}` : ""}`;
+  // Alon/Luca round 3 (CREATIVE_FREEDOM, the ad makers only; the caller decides): the chosen tone is how the business
+  // talks in conversation, and it is said so; an ad's voice is not bound by the front-desk manner. Without opts: as before.
+  const tone = opts?.adVoice
+    ? `Tone of voice in conversation (how the business talks with its customers and with the owner): ${TONE_TEXT[p.tone]}${p.toneNotes.trim() ? ` ${p.toneNotes.trim()}` : ""}\n` +
+      "Advertising voice: the conversation tone above is not a rule for ads. An ad's voice comes from its idea and its brief: it may be funny, strange, minimal or bold, as long as it stays true to the business's facts and character" +
+      (p.toneNotes.trim() ? ", and the owner's own notes on tone above apply to ads too." : ".")
+    : `Tone of voice: ${TONE_TEXT[p.tone]}${p.toneNotes.trim() ? ` ${p.toneNotes.trim()}` : ""}`;
   if (!lines.length) return tone;
   return `Business profile, written by the owner (the source of truth for facts about the business):\n${lines.join("\n")}\n\n${tone}`;
 }
