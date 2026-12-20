@@ -1,0 +1,8 @@
+Measured technical findings: none.
+
+Cassetta degli attrezzi professionale (principi per il giudizio, non un modello; si possono combinare, inventare e superare, e contano i fatti dell’attività):
+- [kit.critique.ai_signs] Segni di un lavoro “fatto con l’AI”: sfumatura viola‑blu, bagliori colorati, macchie sfocate dietro il contenuto, scintille ✨, robot o cervelli luminosi, emoji come icone, etichette in maiuscolo spaziato, testo stampato dentro l’immagine. Ogni segno è un difetto, a meno che la designer non l’abbia dichiarato come scelta motivata.
+- [kit.critique.template_look] La prova dello scambio: se al nome dell’attività si sostituisce quello di un concorrente e il lavoro funziona ancora, è un modello. Si cerca il dettaglio che appartiene solo a questa attività (prodotto, luogo, abitudine, prezzo) e si verifica che si veda. Una convenzione del settore (il menù di un ristorante) non è un modello.
+- [kit.critique.intent] Si giudica rispetto all’intenzione originale: lo scopo, per chi, che cosa deve succedere dopo averlo visto. Un principio violato apposta e con una ragione scritta è una scelta; lo si segnala solo se danneggia lo scopo. Un principio violato senza ragione è un rilievo, con una correzione concreta.
+Prima di tutto la verità: non si inventano numeri, prezzi, recensioni, citazioni, loghi, orari o date. Ciò che non è nei dati dell’attività non entra, e colori, misure e caratteristiche del prodotto restano quelli reali.
+(Adapted from Unslop by Damir Sokolovsky (@heydamir), CC BY 4.0, https://github.com/heydamir/unslop.)

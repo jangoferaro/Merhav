@@ -1,0 +1,50 @@
+[
+ {
+  "lang": "he",
+  "dir": "rtl",
+  "motion": "reduce",
+  "svg": true,
+  "role": "איור קו של טלפון שנפתח לשכבותיו",
+  "hscroll": false,
+  "box": 273.59375,
+  "axe": [],
+  "errors": [],
+  "external": []
+ },
+ {
+  "lang": "he",
+  "dir": "rtl",
+  "motion": "no-preference",
+  "svg": true,
+  "role": "איור קו של טלפון שנפתח לשכבותיו",
+  "hscroll": false,
+  "box": 273.59375,
+  "axe": [],
+  "errors": [],
+  "external": []
+ },
+ {
+  "lang": "it",
+  "dir": "ltr",
+  "motion": "reduce",
+  "svg": true,
+  "role": "Illustrazione al tratto di un telefono che si apre nei suoi strati",
+  "hscroll": false,
+  "box": 273.59375,
+  "axe": [],
+  "errors": [],
+  "external": []
+ },
+ {
+  "lang": "it",
+  "dir": "ltr",
+  "motion": "no-preference",
+  "svg": true,
+  "role": "Illustrazione al tratto di un telefono che si apre nei suoi strati",
+  "hscroll": false,
+  "box": 273.59375,
+  "axe": [],
+  "errors": [],
+  "external": []
+ }
+]

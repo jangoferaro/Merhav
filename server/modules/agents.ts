@@ -808,6 +808,16 @@ async function runTurn(opts: {
     const kept = enforcePermissions(tools, denied, builtNames);
     tools.splice(0, tools.length, ...kept);
   }
+  // Design toolkit (server/profession/designkit), behind DESIGN_TOOLKIT (default off: null, the list is not touched).
+  // Roles with a real use only: a role note, the design_toolkit tool, and the toolkit's checks in the results of
+  // render_still / rewrite_site_page / publish_business_page. Never with a customer, never for a personal account.
+  const kitWho = { ws, role: opts.agent.catalog_key ?? "", customer, personal, ownerDirect: ownerFacing && !!opts.byOwner && !personal };
+  const kitMod = await import("../profession/designkit/agent");
+  const kit = kitMod.kitForTurn(kitWho);
+  if (kit) {
+    tools.push(...kit.tools);
+    kitMod.wrapKitTools(kitWho, tools);
+  }
   // 7D.12: a routine runs with nobody in the chat. A decision that is the owner's (send or discard what
   // waits for approval, publish a reply, approve a piece) needs a person in the conversation: a routine
   // may list what waits and report it, never carry it out.
@@ -884,6 +894,8 @@ async function runTurn(opts: {
       "volatile",
     ],
     [ownerFacing && !personal ? await (await import("./social")).channelsPrompt(ws) : "", "stable"],
+    // Design toolkit: the role's note (stable for this agent); "" when off.
+    [kit?.prompt ?? "", "stable"],
     // 7D.17-N4: on WhatsApp the customer's number is known (the sender): said, so the desk does not ask for it again.
     [
       opts.channel === "whatsapp" && verifiedContact(opts.channel, opts.customerContact)

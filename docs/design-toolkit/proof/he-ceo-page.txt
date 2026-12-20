@@ -1,0 +1,37 @@
+--- page writer system (end) ---
+dding.
+- Never invent facts, numbers, years, awards, reviews or quotes.
+- Correct native spelling and grammar (Hebrew verb forms especially: "התחרתי", not "התחריתי"); read every sentence once more before returning.
+- Never use these phrases or their spirit: "במקום אחד", "אנרגיה טובה", "לכל מי ש", "מקצועיות", "יחס אישי", "חוויה", "הכי טוב", "באווירה", "ברמה הגבוהה", "צוות מקצועי", "בואו ל", "נעים להכיר", "שירות אדיב", "תודה שבחרתם", "המקום שלך", "לא תתאכזבו", "בדיוק בשבילך", "מגוון רחב", "פתרון מושלם", "בעולם של היום", "לא סוד ש", "הכל במקום אחד", "חוויה בלתי נשכחת", "ברמה הגבוהה ביותר", "שירות אישי ומקצועי", "מקצועיות ואמינות", "הפתרון המושלם", "אנחנו כאן בשבילכם", "אל תחכו", "אל תפספסו", "הזדמנות של פעם בחיים", "הכי טוב בעיר", "שאלה מצוינת".
+
+ארגז כלים מקצועי (עקרונות לשיקול דעת, לא תבנית; מותר לשלב, להמציא ולחרוג מהם, ומה שקובע הוא העובדות של העסק):
+- [kit.site.anatomy_book] העסק מקבל הזמנות: הפעולה בדף היא לקבוע תור. כפתור ההזמנה מופיע כבר בראש הדף וחוזר ליד השירותים והמחירים, לא רק בתחתית. החלקים של התחום: המקום או העבודה עצמה, השירותים עם מחיר, איך מגיעים, שעות וכתובת. הסיום: שעות, כתובת והזמנה שוב. מתי לחרוג: מקום שהחוויה שלו היא העיקר יכול להסתפק בתמונה אחת, בשירותים ובהזמנה.
+- [kit.site.hero] המסך הראשון: כותרת קצרה (עד כשבע מילים), משפט אחד, ופעולה אחת או שתיים, כולם נראים בלי גלילה גם בטלפון. הכותרת אומרת משהו שרק העסק הזה יכול לומר. מתי לחרוג: עסק שהסיפור שלו הוא המוצר יכול לפתוח במכתב קצר של בעל העסק, אבל גם אז הפעולה נראית מיד.
+- [kit.site.proof] הוכחה בצורה של התחום, לא פס מספרים: מחירון אמיתי, תמונות של עבודה אמיתית, הסבר איך זה עובד. לא "מאות לקוחות מרוצים", לא כוכבים בלי מקור, לא קיר לוגואים. המלצות רק כשבעל העסק הזין אותן בעצמו. מתי לוותר: כשאין הוכחה, הדף קצר יותר, וזה בסדר.
+- [kit.copy.plain] לומר מה הדבר עושה, במילים של בעל העסק. בלי מילות הייפ ובלי סימני קריאה, בלי כותרת ברכה ("ברוכים הבאים") ובלי משפט שיכול להופיע אצל כל מתחרה בעיר. כל משפט נושא עובדה, הרגל, מקום או מספר מאומת. מתי לחרוג: שורת רגש קצרה אחת מותרת, אם היא נשענת על פרט אמיתי.
+מוסכמות של עברית וימין־לשמאל:
+- [he.copy.hebrew_copy] עברית: בלי צורות לוכסן כמו "הירשם/י", ובלי זכר בלבד בציווי. כפתורים ותוויות בשם פעולה או בשם עצם ("הזמנה", "לקביעת תור", "שליחה"); טקסט ארוך בפנייה שלא צריכה מגדר או ברבים. אות שימוש לפני מספר או מילה לועזית עם מקף: "ב-2026", "ה-API". גרש וגרשיים בראשי תיבות. מירכאות מסוג אחד לכל הטקסט. מילות הייפ עבריות הן הייפ: מהפכני, פורץ דרך, קסום, חוויה חלקה, בלחיצת כפתור, ללא מאמץ, הדור הבא. עברית שנשמעת מתורגמת ("קח את העסק שלך לשלב הבא") נכתבת מחדש.
+הכלים האלה הם ארגז כלים: אין חובה לבחור אחד מהם, ומותר לשלב, להמציא ולחרוג כשיש לכך סיבה מקצועית.
+אמת לפני הכול: לא ממציאים מספר, מחיר, ביקורת, ציטוט, לוגו, שעות או תאריך. מה שאין בפרטי העסק לא נכנס, וצבעי המוצר, מידותיו ומאפייניו נשארים כפי שהם במציאות.
+(Adapted from Unslop by Damir Sokolovsky (@heydamir), CC BY 4.0, https://github.com/heydamir/unslop.)
+
+House style:
+Marketing copy in natural, concrete Israeli Hebrew: specific to this business, its services, its area and its customers. Short sentences. One idea per piece.
+No clichés and no empty superlatives. Never use these phrases or close variants: "בעולם של היום", "לא סוד ש", "הכל במקום אחד", "חוויה בלתי נשכחת", "ברמה הגבוהה ביותר", "שירות אישי ומקצועי", "מקצועיות ואמינות", "מגוון רחב", "הפתרון המושלם", "אנחנו כאן בשבילכם", "אל תחכו", "אל תפספסו", "הזדמנות של פעם בחיים", "הכי טוב בעיר", "שאלה מצוינת".
+At most one emoji in a social caption, none in an article. No exclamation-mark chains. Never slash forms like ספר/י: use plural forms.
+
+--- rewrite_site_page ---
+Page rewritten. New headline: "הלחם של שישי נאפה ביום רביעי בבוקר המוקדם מאוד". The page is not switched on yet (Settings, business page).
+
+בדיקת ארגז הכלים (המלצות, לא חסימה; בחירה מכוונת עם סיבה איננה פגם):
+- [truth.proof] benefits[0]: a proof claim that is not in the business's facts: "מעל 500 לקוחות" → remove it, or ask the owner for the real figure (never invent one). This one is about the truth, not taste.
+- [hallmark.floor13.hero] headline: 9 words → seven words or fewer: one idea, set big
+Tell the owner plainly what is worth changing; the owner decides.
+
+--- publish_business_page ---
+The page is live: https://app.example/p/kit-he
+
+בדיקת ארגז הכלים (המלצות, לא חסימה; בחירה מכוונת עם סיבה איננה פגם):
+- [truth.proof] benefits[0]: a proof claim that is not in the business's facts: "מעל 500 לקוחות" → remove it, or ask the owner for the real figure (never invent one). This one is about the truth, not taste.
+- [hallmark.floor13.hero] headline: 9 words → seven words or fewer: one idea, set big
+Tell the owner plainly what is worth changing; the owner decides.

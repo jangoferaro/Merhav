@@ -1,0 +1,31 @@
+--- page writer system (end) ---
+ oggi e l’indirizzo si vedono subito, in alto o appena dopo. Le sezioni: che cosa c’è adesso, gli scaffali o il lavoro, come arrivare. La chiusura: informazioni per la visita e indirizzo. Ciò che non si sa (orari mancanti, eventi) resta uno spazio vuoto segnalato e non si inventa.
+- [kit.site.hero] La prima schermata: un titolo breve (fino a circa sette parole), una frase, una o due azioni, tutto visibile senza scorrere anche sul telefono. Il titolo dice qualcosa che solo questa attività può dire. Quando derogare: un’attività la cui storia è il prodotto può aprire con una breve lettera del titolare, ma anche allora l’azione si vede subito.
+- [kit.site.proof] La prova nella forma del settore, non una fascia di numeri: un listino vero, foto di lavori veri, come funziona. Niente “centinaia di clienti soddisfatti”, niente stelle senza fonte, niente muro di loghi. Recensioni solo se le ha inserite il titolare. Quando rinunciare: senza prove la pagina è più corta, e va bene così.
+- [kit.copy.plain] Dire che cosa fa la cosa, con le parole del titolare. Niente parole di hype né punti esclamativi, niente titolo di benvenuto (“Benvenuti!”) né frasi che potrebbero stare sul sito di qualsiasi concorrente in città. Ogni frase porta un fatto, un’abitudine, un luogo o un numero verificato. Quando derogare: una sola riga d’emozione è ammessa, se poggia su un dettaglio vero.
+Convenzioni dell’italiano:
+- [it.copy.italian_copy] Italiano: un solo registro (tu o Lei) per tutto il testo, quello che usa il titolare. Prezzi come “12 €” o “12,50 €” con la virgola decimale, orari “9:00–13:00”. Parole di hype da evitare: rivoluzionario, straordinario, senza pensieri, a portata di clic, eccellenza, unico nel suo genere, esperienza indimenticabile, il top, a 360 gradi. Niente anglicismi quando esiste la parola italiana che il cliente usa davvero.
+Questi strumenti sono una cassetta degli attrezzi: non c’è obbligo di sceglierne uno, e si possono combinare, inventare o superare quando c’è una ragione professionale.
+Prima di tutto la verità: non si inventano numeri, prezzi, recensioni, citazioni, loghi, orari o date. Ciò che non è nei dati dell’attività non entra, e colori, misure e caratteristiche del prodotto restano quelli reali.
+(Adapted from Unslop by Damir Sokolovsky (@heydamir), CC BY 4.0, https://github.com/heydamir/unslop.)
+
+House style:
+Marketing copy in natural, concrete Italian: specific to this business, its services, its area and its customers. Short sentences. One idea per piece.
+No clichés and no empty superlatives. Never use these phrases or close variants: "il migliore", "i migliori", "la migliore", "qualità e professionalità", "professionalità e cortesia", "cortesia e professionalità", "a 360 gradi", "eccellenza", "leader nel settore", "non esitare a contattarci", "non esiti a contattarci", "siamo lieti di", "saremo lieti di", "a tua completa disposizione", "rimaniamo a disposizione per qualsiasi chiarimento", "esperienza unica", "un'esperienza indimenticabile", "soddisfare ogni esigenza", "ogni tua esigenza", "su misura per te", "prezzi imbattibili", "offerta imperdibile", "non lasciartelo sfuggire", "affrettati", "in un mondo sempre più", "al giorno d'oggi", "immergiti", "fare la differenza", "passione e dedizione", "ottima domanda", "Gentile Cliente", "Spett.le", "no-show", "preso in carico", "il documento dice".
+At most one emoji in a social caption, none in an article. No exclamation-mark chains. Never slash forms like caro/a: use neutral forms.
+
+--- rewrite_site_page ---
+Page rewritten. New headline: "Il pane del sabato nasce il giovedì mattina presto nel forno". The page is not switched on yet (Settings, business page).
+
+Controllo della cassetta degli attrezzi (consigli, non blocchi; una scelta voluta e motivata non è un difetto):
+- [truth.proof] benefits[0]: a proof claim that is not in the business's facts: "Oltre 300 clienti" → remove it, or ask the owner for the real figure (never invent one). This one is about the truth, not taste.
+- [hallmark.floor13.hero] headline: 11 words → seven words or fewer: one idea, set big
+Tell the owner plainly what is worth changing; the owner decides.
+
+--- publish_business_page ---
+The page is live: https://app.example/p/kit-it
+
+Controllo della cassetta degli attrezzi (consigli, non blocchi; una scelta voluta e motivata non è un difetto):
+- [truth.proof] benefits[0]: a proof claim that is not in the business's facts: "Oltre 300 clienti" → remove it, or ask the owner for the real figure (never invent one). This one is about the truth, not taste.
+- [hallmark.floor13.hero] headline: 11 words → seven words or fewer: one idea, set big
+Tell the owner plainly what is worth changing; the owner decides.
