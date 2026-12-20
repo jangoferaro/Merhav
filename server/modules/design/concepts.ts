@@ -21,7 +21,7 @@ import { queryTokens } from "./glossary";
 import { tokens } from "../studio/refbank.js";
 import type { AdJob } from "./adJob";
 import fs from "node:fs";
-import { listAgents } from "../agents";
+import { listAgents, type Agent } from "../agents";
 import { catalogPerson } from "./peers";
 import { workspaceLocale } from "../../locale";
 import { memoriesPrompt } from "../memory";
@@ -29,6 +29,7 @@ import { learningsFor, learningsText } from "./learnings";
 import { visualLanguageText } from "./visualLanguage";
 import { studioAdvice } from "../../studio7d15/studioGuidance";
 import { creativeCards, creativeFreedom } from "../../profession/creative/switches";
+import { deniedTools } from "../../precedence";
 
 export type Facet = "brief" | "principle" | "emotion" | "composition" | "execution" | "industry" | "goal" | "materials" | "visual";
 export type Retrieved = { id: string; facet: Facet; score: number; principle: string; industry: string; evidence: string; /** 7D.7: the facets that matched and the medium the reference was made in. */ facets?: Facet[]; medium?: Medium; /** 7D.5-D: what reached the model: text only, or text and a licensed thumbnail. */ passedAs?: "text" | "text+thumbnail"; passedChars?: number };
@@ -159,7 +160,21 @@ Each concept also has the craft fields (composition, typography, colour, materia
 References are given as principles from other work, any industry: you may apply one principle (name it); never copy a look. With no reference given, work without one.`;
 const rules = () => (creativeFreedom() ? RULES_COUNT_FREE : RULES_COUNT) + RULES_REST;
 
-export type TeamMember = { role: keyof typeof METHOD; name: string; description: string; instructions: string; rules: string; agentId: string | null };
+export type TeamMember = { role: keyof typeof METHOD; name: string; description: string; instructions: string; rules: string; agentId: string | null; /** CREATIVE_FREEDOM: the installed agent may not work now (paused or without its permission); a neutral voice of the role speaks instead. */ neutral?: "paused" | "no_permission" };
+
+/**
+ * CREATIVE_FREEDOM (round 2, gap 4): the permission each role needs to take part in the concept call, the same one its
+ * own work needs (the creative lead's studio, the copywriter's knowledge). Read from server state only.
+ */
+const NEEDS: Record<keyof typeof METHOD, string> = { creative: "studio", copywriter: "knowledge" };
+/** The role's neutral voice: no person, no installed instructions, nobody's name on the concepts. */
+const NEUTRAL: Record<keyof typeof METHOD, string> = { creative: "A neutral creative voice", copywriter: "A neutral copy voice" };
+function unavailable(a: Pick<Agent, "id" | "paused" | "tools">, role: keyof typeof METHOD): TeamMember["neutral"] | null {
+  if (a.paused) return "paused";
+  const need = NEEDS[role];
+  if (!a.tools.includes(need) || (deniedTools(a.id) as string[]).includes(need)) return "no_permission";
+  return null;
+}
 
 const cap = (t: string, n: number) => (t.length > n ? `${t.slice(0, n - 1)}…` : t);
 
@@ -169,8 +184,12 @@ export function conceptMembers(ws: string): TeamMember[] {
   // T9: the market's catalogue person (Alon/Adi in Hebrew, Luca/Noemi in Italian), never another market's.
   const loc = workspaceLocale(ws);
   const fallback = { creative: catalogPerson(loc, "creative"), copywriter: catalogPerson(loc, "copywriter") } as const;
+  const free = creativeFreedom();
   return (["creative", "copywriter"] as const).map((role) => {
     const a = agents.find((x) => x.catalog_key === role);
+    // CREATIVE_FREEDOM: a paused agent, or one without the role's permission, does not speak in this call (gap 4).
+    const off = free && a ? unavailable(a, role) : null;
+    if (off) return { role, name: NEUTRAL[role], description: "", instructions: "", rules: "", agentId: null, neutral: off };
     return a
       ? { role, name: a.name, description: a.description, instructions: a.instructions, rules: a.rules, agentId: a.id }
       : { role, name: fallback[role], description: "", instructions: "", rules: "", agentId: null };
@@ -234,7 +253,19 @@ export function jobQuery(ws: string, j: AdJob, facets: Partial<Record<Facet, str
   };
 }
 
-export async function conceptTeam(ws: string, j: AdJob, question: string, facets: Partial<Record<Exclude<Facet, "brief">, string>> = {}): Promise<{ ok: true; id: string; shown: DesignDirection[] } | { ok: false; problems: string[] }> {
+/**
+ * CREATIVE_FREEDOM (round 2, gap 2): the team's own concepts of the round before, sent back with the designer's
+ * rejection, so a second round can keep, improve or replace them instead of starting blind. "" when there are none.
+ */
+export function earlierConceptsText(earlier: DesignDirection[]): string {
+  if (!earlier.length) return "";
+  return [
+    "Your concepts from the round before (the designer rejected them, her reason is above). They are still yours: you may keep one as it is, improve it, or replace them all with better ones; the designer judges the new set as usual.",
+    ...earlier.map((d, k) => `${k + 1}. ${d.name}: ${d.idea}${d.concept ? ` (insight: ${d.concept.insight}; promise: ${d.concept.promise})` : ""}`),
+  ].join("\n");
+}
+
+export async function conceptTeam(ws: string, j: AdJob, question: string, facets: Partial<Record<Exclude<Facet, "brief">, string>> = {}, more: { earlier?: DesignDirection[] } = {}): Promise<{ ok: true; id: string; shown: DesignDirection[] } | { ok: false; problems: string[] }> {
   const b = j.brief;
   const free = creativeFreedom();
   // 7D.7: retrieval by every facet of the job, in the delivery's medium, with a floor (nothing rather than noise).
@@ -252,6 +283,8 @@ export async function conceptTeam(ws: string, j: AdJob, question: string, facets
     j.photo ? `The owner's photo, as the designer read it: composition ${j.photo.composition}; light ${j.photo.light}; product ${j.photo.productQuality}; distractions ${j.photo.distractions}; commercial potential ${j.photo.commercialPotential}.` : "",
     d ? `Delivery: ${d.platform}, ${d.format} ${d.width}x${d.height}, ${d.language}. Verified facts: ${d.facts.join("; ") || "none"}. Real contact: ${d.business.contact.join("; ") || "none"}.` : "",
     `The designer asks: ${question}`,
+    // CREATIVE_FREEDOM (gap 2): the earlier set, only when given (default: "" and filtered out).
+    free && more.earlier?.length ? earlierConceptsText(more.earlier) : "",
     hits.length
       ? `References (principles to learn from: composition, light, idea, type, visual language; never a look to copy${hits.some((h) => h.hit.medium === "motion") ? "; a reference marked motion was made to move: take its principle, not its movement" : ""}):\n${given.text}${hits.map((h) => `\n(${h.ref.id}: ${h.hit.medium}, fits on ${h.hit.facets?.join(", ")})`).join("")}`
       : "References: none fits this job well enough; work without one.",
@@ -274,7 +307,8 @@ export async function conceptTeam(ws: string, j: AdJob, question: string, facets
     ...out.concepts.filter((c) => c.reference && !known.has(c.reference.id)).map((c) => `"${c.name}" names a reference that was not given (${c.reference!.id})`),
   ];
   if (problems.length) return { ok: false, problems };
-  const { id, shown } = saveDirections(ws, j.request, ds, { source: `${members.map((m) => m.name).join(" + ")} (one combined call${members.some((m) => m.agentId) ? ", the business's own agents" : ""})` });
+  const neutral = members.filter((m) => m.neutral);
+  const { id, shown } = saveDirections(ws, j.request, ds, { source: `${members.map((m) => m.name).join(" + ")} (one combined call${members.some((m) => m.agentId) ? ", the business's own agents" : ""}${neutral.length ? `; ${neutral.map((m) => `the ${m.role} is ${m.neutral === "paused" ? "paused" : "without permission"}: a neutral voice, not the agent`).join("; ")}` : ""})` });
   return { ok: true, id, shown };
 }
 

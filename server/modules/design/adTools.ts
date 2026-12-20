@@ -140,7 +140,10 @@ export function adTools(ws: string): ToolImpl[] {
         const rejected = j.concepts.filter((c) => c.outcome === "rejected").at(-1);
         const question = rejected ? `${i.question}\n${peers.designer} rejected your previous concepts: ${rejected.reason}` : i.question;
         const C = await import("./concepts");
-        const r = await C.conceptTeam(ws, j, question, { principle: i.principle, emotion: i.emotion, composition: i.composition, execution: i.execution });
+        const facets = { principle: i.principle, emotion: i.emotion, composition: i.composition, execution: i.execution };
+        // CREATIVE_FREEDOM (round 2, gap 2): the team's own rejected concepts go back with the rejection (no new call).
+        const earlier = creativeFreedom() && rejected?.source === "team" ? ((await import("./directions")).getDirections(ws, rejected.directionsId)?.directions ?? []) : [];
+        const r = earlier.length ? await C.conceptTeam(ws, j, question, facets, { earlier }) : await C.conceptTeam(ws, j, question, facets);
         if (!r.ok) {
           logConcept(ws, j.id, { source: "team", outcome: "failed", directionsId: "", reason: r.problems.join("; ").slice(0, 600) });
           return `The team's concepts were not accepted:\n- ${r.problems.join("\n- ")}\nWrite the concepts yourself with propose_directions.`;
@@ -148,7 +151,9 @@ export function adTools(ws: string): ToolImpl[] {
         const { linkDirections } = await import("./adJob");
         linkDirections(ws, j.id, r.id);
         logConcept(ws, j.id, { source: "team", outcome: "offered", directionsId: r.id });
-        return `Concepts from ${peers.creative} and ${peers.copywriter} saved (${r.id}), in a shuffled order:\n${r.shown.map((d, k) => `${k}. ${d.name}\n   insight: ${d.concept!.insight}\n   need: ${d.concept!.need}\n   promise: ${d.concept!.promise}\n   idea: ${d.idea}\n   seen: ${d.concept!.seen}\n   copy's role: ${d.concept!.copyRole}\n   feeling: ${d.emotion}\n   execution: ${d.concept!.execution}\n   cost: ${d.concept!.costEstimate}`).join("\n")}\nWeigh them yourself as the art director: choose one with choose_direction (index, name and why), or reject them all with reject_concepts (why, and whether the team tries again or you write your own).`;
+        // CREATIVE_FREEDOM (gap 4): a paused or unpermitted member is not credited; a neutral voice wrote in their place.
+        const who = creativeFreedom() ? C.conceptMembers(ws).map((m) => (m.neutral ? `${m.name.toLowerCase()} (${m.role === "creative" ? peers.creative : peers.copywriter} is ${m.neutral === "paused" ? "paused" : "without permission"})` : m.role === "creative" ? peers.creative : peers.copywriter)).join(" and ") : `${peers.creative} and ${peers.copywriter}`;
+        return `Concepts from ${who} saved (${r.id}), in a shuffled order:\n${r.shown.map((d, k) => `${k}. ${d.name}\n   insight: ${d.concept!.insight}\n   need: ${d.concept!.need}\n   promise: ${d.concept!.promise}\n   idea: ${d.idea}\n   seen: ${d.concept!.seen}\n   copy's role: ${d.concept!.copyRole}\n   feeling: ${d.emotion}\n   execution: ${d.concept!.execution}\n   cost: ${d.concept!.costEstimate}`).join("\n")}\nWeigh them yourself as the art director: choose one with choose_direction (index, name and why), or reject them all with reject_concepts (why, and whether the team tries again or you write your own).`;
       },
     },
     {
