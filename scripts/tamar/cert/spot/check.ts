@@ -90,7 +90,8 @@ type Records = {
 export type SpotRun = { case: string; capUsd: number; envNames: string[]; guidance: string; expectedProof: string; startedAt: number; endedAt: number; exit: number | null; dry: boolean };
 
 const he = { head: "סטטוס מהמערכת:", ready: "נמסר לאישורך", draft: "נמסר כטיוטה", none: "לא נמסר", asked: "התבקש", now: "מה אפשר לעשות עכשיו:" };
-const it = { head: "Stato dal sistema:", ready: "consegnato per la tua approvazione", draft: "consegnato come bozza", none: "non consegnat", asked: "richiest", now: "Cosa puoi fare ora:" };
+// "consegnato" / "consegnata": the status line agrees with the noun (la storia).
+const it = { head: "Stato dal sistema:", ready: "per la tua approvazione", draft: "come bozza", none: "non consegnat", asked: "richiest", now: "Cosa puoi fare ora:" };
 const NAMES: Record<string, Record<string, string>> = {
   he: { "פוסט ריבועי": "post", "פוסט לפיד (4:5)": "portrait", "סטורי (9:16)": "story", "פריים לריל (9:16)": "reel_frame" },
   it: { "post quadrato": "post", "post per il feed (4:5)": "portrait", "storia (9:16)": "story", "fotogramma per reel (9:16)": "reel_frame" },

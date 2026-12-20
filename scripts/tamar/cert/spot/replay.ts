@@ -35,9 +35,9 @@ import { jobsStartedBy } from "./restoreCheck";
 
 type Block = { type: string; id?: string; name?: string; input?: Record<string, unknown>; tool_use_id?: string; content?: unknown; text?: string };
 type Msg = { role: string; content: string | Block[] };
-type Step = { msg: number; only?: string[]; replace?: [string, string][]; drop?: string[] };
+type Step = { msg: number; only?: string[]; replace?: [string, string][]; drop?: string[] } | { finish: string; usageOf?: number };
 type CritAt = { subject: string; round: string } | { scripted: string };
-type Plan = { records: string; zeroUsage?: boolean; ledger?: string; turns: Record<string, { steps?: Step[]; policy?: boolean; recordedUsage?: number; final: string; critique?: { subject: string; round: string }; critiques?: CritAt[] }> };
+type Plan = { records: string; zeroUsage?: boolean; ledger?: string; ledgerTurn?: number; turns: Record<string, { steps?: Step[]; policy?: boolean; recordedUsage?: number; finalUsageOf?: number; final: string; critique?: { subject: string; round: string }; critiques?: CritAt[] }> };
 type Call = { msg: number; block: Block };
 
 const ID_KINDS: RegExp[] = [/\bpr_[0-9a-f-]{36}\b/g, /\baj_[0-9a-f-]{36}\b/g, /\bdd_[0-9a-f-]{36}\b/g, /\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b/g, /\b[0-9a-f]{24}\b/g];
@@ -101,7 +101,10 @@ export function installScript(client: Anthropic, turn: number, log: { step: stri
   // A restore (run-one --restore, zeroUsage) sends the recorded calls exactly as they were: no replacement, no key left
   // out, no "$LAST_PIECE"; a recorded id this run cannot line up stops the restore instead of being guessed.
   const restoring = !!plan.zeroUsage;
-  if (restoring && (spec?.policy || (spec?.steps ?? []).some((x) => x.replace?.length || x.drop?.length)))
+  // A turn replayed with its measured usage after the restore (recordedUsage) is the turn under test, not a restore:
+  // its steps may differ from the record (a refused call followed by the step the product asked for), said in its plan.
+  const exact = restoring && !spec?.recordedUsage;
+  if (exact && (spec?.policy || (spec?.steps ?? []).some((x) => "finish" in x || x.replace?.length || x.drop?.length)))
     throw new Error(`restore turn ${turn}: a restore plan may not change the recorded calls (replace / drop / policy)`);
   // The recorded owner message of this turn (the n-th plain user message).
   const owners = conv.map((m, i) => ({ m, i })).filter(({ m }) => m.role === "user" && (typeof m.content === "string" || (Array.isArray(m.content) && m.content.some((b) => b.type === "text") && !m.content.some((b) => b.type === "tool_result"))));
@@ -118,7 +121,10 @@ export function installScript(client: Anthropic, turn: number, log: { step: stri
     const f = spec.recordedUsage;
     const u = (r: { in: number; out: number; cacheRead: number; cacheWrite: number }) => ({ input_tokens: Math.ceil(r.in * f), output_tokens: Math.ceil(r.out * f), cache_read_input_tokens: Math.ceil(r.cacheRead * f), cache_creation_input_tokens: Math.ceil(r.cacheWrite * f) });
     const streams = rows.filter((r) => r.kind === "stream");
-    const assistant = conv.map((m, i) => (m.role === "assistant" ? i : -1)).filter((i) => i >= 0);
+    // plan.ledgerTurn: the ledger starts at that owner turn (the turns before it were restored outside the guard, so
+    // they have no rows): stream row n is the n-th assistant message from that turn's owner message on.
+    const from = plan!.ledgerTurn && plan!.ledgerTurn > 1 ? (owners[plan!.ledgerTurn - 1]?.i ?? 0) : 0;
+    const assistant = conv.map((m, i) => (m.role === "assistant" && i >= from ? i : -1)).filter((i) => i >= 0);
     const mean = (rs: typeof rows) => (rs.length ? u({ in: rs.reduce((a, r) => a + r.in, 0) / rs.length, out: rs.reduce((a, r) => a + r.out, 0) / rs.length, cacheRead: 0, cacheWrite: 0 }) : null);
     return {
       ofMsg: (msg: number) => (assistant.indexOf(msg) >= 0 && streams[assistant.indexOf(msg)] ? u(streams[assistant.indexOf(msg)]) : null),
@@ -128,7 +134,10 @@ export function installScript(client: Anthropic, turn: number, log: { step: stri
   })();
   // A restore (run-one --restore) counts nothing: zero usage on every scripted answer.
   // With a measured-usage rehearsal (plan.ledger), the turns without recordedUsage are restored, so they count nothing either.
-  const usage = plan.zeroUsage || (plan.ledger && !spec?.recordedUsage) ? { input_tokens: 0, output_tokens: 0, cache_read_input_tokens: 0, cache_creation_input_tokens: 0 } : { input_tokens: 10, output_tokens: 10, cache_read_input_tokens: 0, cache_creation_input_tokens: 0 };
+  // A turn with recordedUsage (a measured-usage replay of a later turn after a restore) reports the measured usage even
+  // when the plan restores its earlier turns with zero usage.
+  const zero = !spec?.recordedUsage && !!(plan.zeroUsage || plan.ledger);
+  const usage = zero ? { input_tokens: 0, output_tokens: 0, cache_read_input_tokens: 0, cache_creation_input_tokens: 0 } : { input_tokens: 10, output_tokens: 10, cache_read_input_tokens: 0, cache_creation_input_tokens: 0 };
 
   // The concept team: the concepts the business's own agents wrote in the recorded run.
   const create0 = (client.messages as unknown as { create: (p: Record<string, unknown>) => Promise<{ content: { type: string; text: string }[]; usage: unknown }> }).create;
@@ -144,7 +153,7 @@ export function installScript(client: Anthropic, turn: number, log: { step: stri
     // A restore gives every critic call the recorded critique made at the same point of the record (the critiques of
   // this turn's jobs, in the order they were made), never a hand-picked one: so each re-rendered picture gets back
   // the reading and judgement its recorded twin got, and the restore check (restoreCheck.ts) compares them.
-  const seq: CritAt[] = restoring ? restoreCritiques(turn, kind) : (spec?.critiques ?? (spec?.critique ? [spec.critique] : []));
+  const seq: CritAt[] = exact || (restoring && !spec?.critiques) ? restoreCritiques(turn, kind) : (spec?.critiques ?? (spec?.critique ? [spec.critique] : []));
     // What the critic was really sent: the size and hash of each picture of the call (the proof of what it judged).
     const pics = kind ? await picturesOf(p.messages) : [];
     if (kind) log.push({ step: `critic ${kind} called on ${pics.map((x) => `${x.w}x${x.h} ${x.sha}`).join(" + ") || "no picture"}`, usage: { input_tokens: 0, output_tokens: 0 } });
@@ -193,7 +202,7 @@ export function installScript(client: Anthropic, turn: number, log: { step: stri
         }
       }
     }
-    if (plan!.zeroUsage || (plan!.ledger && !spec?.recordedUsage)) r.usage = usage;
+    if (zero) r.usage = usage;
     else if (measured && kind && measured[kind]) r.usage = measured[kind];
     log.push({ step: `structured (${props ? Object.keys(props).slice(0, 2).join(",") : "plain"})`, usage: r.usage as Record<string, number> });
     return r;
@@ -228,7 +237,27 @@ export function installScript(client: Anthropic, turn: number, log: { step: stri
       const made = policyStep(params);
       return { on: () => undefined, finalMessage: async () => (await made).finalMessage(), abort: () => undefined, currentMessage: undefined };
     }
-    const spec1 = spec?.steps?.[step];
+    const spec0 = spec?.steps?.[step];
+    if (spec0 && "finish" in spec0) {
+      // A finish the record does not have (the recorded turn stopped before it): finish_ad_job on the piece this run
+      // rendered last, its summary the rationale of the turn's last recorded production call, and "left" when given (the
+      // product decides ready or not). Its usage: the recorded message usageOf (a finish of the same turn).
+      const turnFrom = realOwner?.i ?? 0;
+      const turnTo = owners[turn]?.i ?? conv.length;
+      const prod = conv
+        .slice(turnFrom, turnTo)
+        .flatMap((m) => (m.role === "assistant" && Array.isArray(m.content) ? m.content : []))
+        .filter((b) => b.type === "tool_use" && (b.name === "compose_layers" || b.name === "revise_layers"))
+        .at(-1);
+      const all = params.messages.map((m) => textOf(m.content)).join("\n");
+      const piece = [...all.matchAll(/(?:\(piece |^- piece )(pr_[0-9a-f-]{36})/gm)].at(-1)?.[1] ?? "";
+      const input: Record<string, unknown> = { piece_id: piece, summary: String((prod?.input as { rationale?: string } | undefined)?.rationale ?? "the adaptation").slice(0, 600), ...(spec0.finish ? { left: spec0.finish } : {}) };
+      const u = (measured && spec0.usageOf != null && measured.ofMsg(spec0.usageOf)) || usage;
+      log.push({ step: `replay ${turn}.${step} finish_ad_job (not in the record: the scripted finish of the job)`, usage: u });
+      step++;
+      return reply(params.model, [{ type: "tool_use", id: `toolu_replay_${turn}_${step}_f`, name: "finish_ad_job", input }], u);
+    }
+    const spec1 = spec0 as Exclude<Step, { finish: string }> | undefined;
     let content: Block[];
     if (spec1) {
       const blocks = (conv[spec1.msg].content as Block[]).filter((b) => b.type === "tool_use" && (!spec1.only || spec1.only.includes(b.name ?? "")));
@@ -236,7 +265,7 @@ export function installScript(client: Anthropic, turn: number, log: { step: stri
         let json = JSON.stringify(b.input ?? {});
         for (const [a, z] of spec1.replace ?? []) json = json.split(a).join(z);
         json = subst(json);
-        if (restoring) {
+        if (exact) {
           if (json.includes("$LAST_PIECE")) throw new Error(`restore turn ${turn}: "$LAST_PIECE" is not allowed in a restore`);
           const recorded = JSON.stringify(conv);
           const seen = JSON.stringify(params.messages);
@@ -258,10 +287,18 @@ export function installScript(client: Anthropic, turn: number, log: { step: stri
         sent.push({ realId: b.id ?? "", newId });
         return { type: "tool_use", id: newId, name: b.name, input };
       });
-      log.push({ step: `replay ${turn}.${step} ${content.map((c) => c.name).join("+")}`, usage });
+      // recordedUsage: the step reports the measured usage of the recorded message it sends.
+      const u = (measured && measured.ofMsg(spec1.msg)) || usage;
+      log.push({ step: `replay ${turn}.${step} ${content.map((c) => c.name).join("+")}`, usage: u });
+      step++;
+      return reply(params.model, content, u);
     } else {
       content = [{ type: "text", text: spec?.final ?? "(replay: done)" }];
-      log.push({ step: `replay ${turn} answer`, usage });
+      // finalUsageOf: the answer reports the measured usage of that recorded message (a recorded turn that never answered).
+      const u = (measured && spec?.finalUsageOf != null && measured.ofMsg(spec.finalUsageOf)) || usage;
+      log.push({ step: `replay ${turn} answer`, usage: u });
+      step++;
+      return reply(params.model, content, u);
     }
     step++;
     return reply(params.model, content);

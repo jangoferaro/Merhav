@@ -1,0 +1,60 @@
+{
+ "note": "spot2-1 K1 turn 2 with the request plan on: the recorded calls in order; the optional fixes of the post after it was critiqued ready (msgs 38 and 40) are refused by the product before any round or critique; the post's recorded finish (msg 42) names the piece this run rendered last; the story's recorded calls follow; the recorded turn stopped before finishing the story, so its finish is scripted, with the usage of the recorded finish (msg 42), and the answer too. A replay: it cannot show what the real model would choose.",
+ "steps": [
+  {
+   "msg": 32
+  },
+  {
+   "msg": 34
+  },
+  {
+   "msg": 36
+  },
+  {
+   "msg": 38
+  },
+  {
+   "msg": 40
+  },
+  {
+   "msg": 42,
+   "replace": [
+    [
+     "pr_da17e3ee-a43c-4251-b73a-943d08c376cd",
+     "$LAST_PIECE"
+    ]
+   ]
+  },
+  {
+   "msg": 44
+  },
+  {
+   "msg": 46
+  },
+  {
+   "msg": 48
+  },
+  {
+   "msg": 50
+  },
+  {
+   "msg": 52
+  },
+  {
+   "finish": "",
+   "usageOf": 42
+  }
+ ],
+ "critiques": [
+  {
+   "subject": "Corso tortellini domenica - Il gesto passa a te",
+   "round": "4"
+  },
+  {
+   "subject": "Corso tortellini domenica - Il gesto passa a te - storia",
+   "round": "2"
+  }
+ ],
+ "finalUsageOf": 42,
+ "final": "(replay: the recorded turn has no closing answer; the status below is the system's)"
+}

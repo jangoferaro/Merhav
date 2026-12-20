@@ -1,0 +1,57 @@
+{
+ "note": "spot2-1 G1 turn 2 with the request plan on: the recorded calls in order; the optional third render of the post (msg 34) is refused by the product before any round or critique; the post's recorded finish (msg 36) names the piece this run rendered last; the story's recorded calls follow; the recorded turn stopped before finishing the story, so its finish is scripted (left = the critic's fixes not made), with the usage of the recorded finish (msg 36), and the answer too. A replay: it cannot show what the real model would choose.",
+ "steps": [
+  {
+   "msg": 28
+  },
+  {
+   "msg": 30
+  },
+  {
+   "msg": 32
+  },
+  {
+   "msg": 34
+  },
+  {
+   "msg": 36,
+   "replace": [
+    [
+     "pr_c679ae5b-1886-49be-aaf2-73a97350923e",
+     "$LAST_PIECE"
+    ]
+   ]
+  },
+  {
+   "msg": 38
+  },
+  {
+   "msg": 40
+  },
+  {
+   "msg": 42
+  },
+  {
+   "msg": 44
+  },
+  {
+   "msg": 46
+  },
+  {
+   "finish": "the fixes the critic named for the story were not made in this turn",
+   "usageOf": 36
+  }
+ ],
+ "critiques": [
+  {
+   "subject": "שישי לאט – סדנת אובניים",
+   "round": "5"
+  },
+  {
+   "subject": "שישי לאט – סטורי",
+   "round": "1"
+  }
+ ],
+ "finalUsageOf": 36,
+ "final": "(replay: the recorded turn has no closing answer; the status below is the system's)"
+}
