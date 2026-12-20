@@ -270,13 +270,18 @@ export async function generateSiteContent(workspaceId: string, opts: { images: b
     `A detail only we have: ${brief.detail || "(not answered)"}`,
   ]
     .join("\n");
+  // Photography knowledge for the hero and gallery (SHOTS_KNOWLEDGE, default off: "" and the request is unchanged).
+  const shots = (await import("../profession/photography/agent")).siteShotsNote(workspaceId, () => {
+    const c = getSiteContent(workspaceId);
+    return { hero: !!c.heroId, gallery: c.gallery.length, images: opts.images && imageGenReady() };
+  });
   const page = await writeContent({
     workspaceId,
     feature: "site",
     schema: WrittenPage,
     maxEmoji: 0,
     textOf: (x) => [x.headline, x.sub, x.ctaLabel, x.storyTitle, x.story, x.closingTitle, x.closingText, ...x.benefits.flatMap((b) => [b.title, b.text]), ...x.steps.flatMap((s) => [s.title, s.text])].join("\n"),
-    system: `You are a senior copywriter who writes the websites of small independent businesses so they sound like the owner, never like a template or like AI. Write in ${languageName(locale)}, natural and native.\n\n${COPY_RULES(locale)}`,
+    system: `You are a senior copywriter who writes the websites of small independent businesses so they sound like the owner, never like a template or like AI. Write in ${languageName(locale)}, natural and native.\n\n${COPY_RULES(locale)}${shots ? `\n\n${shots}` : ""}`,
     prompt: facts,
   });
   // A second reader marks every generic line; the writer rewrites just those, with the facts at hand.

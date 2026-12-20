@@ -785,6 +785,10 @@ async function runTurn(opts: {
     const { handoffTool } = await import("./handoff");
     tools.push(handoffTool(opts.agent.workspace_id, opts.conversationId, opts.agent.name));
   }
+  // Photography knowledge (server/profession/photography), behind SHOTS_KNOWLEDGE (default off: null, nothing changes).
+  // Team roles with a slice only: a role note in the system prompt and the shot_knowledge tool (knowledge only).
+  const shots = (await import("../profession/photography/agent")).shotsForTurn({ ws, role: opts.agent.catalog_key ?? "", customer, personal: isPersonal(ws) });
+  if (shots) tools.push(shots.tool);
   // 7D.1-B: a permission the owner took away is gone from every path (precedence.ts), before anything runs.
   const denied = deniedTools(opts.agent.id);
   if (denied.length) {
@@ -876,6 +880,8 @@ async function runTurn(opts: {
       "volatile",
     ],
     [verifiedContact(opts.channel, opts.customerContact) ? customerContext(ws, verifiedContact(opts.channel, opts.customerContact)!) : "", "volatile"],
+    // Photography knowledge: the role's note (stable for this agent); "" when off.
+    [shots?.prompt ?? "", "stable"],
   ];
   const joinParts = (ps: string[]) => ps.filter(Boolean).join("\n\n");
   // 7D.15 K1: the advice, when applied, is the last part: after the cache breakpoint with CACHE_SPLIT (guidance/turn.ts).
