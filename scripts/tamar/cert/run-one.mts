@@ -168,6 +168,11 @@ if (dry) {
 const { market, name, about, delivery, ...profile } = c.business;
 const ws = `cert-${m.id.toLowerCase().replace(/[^a-z0-9]/g, "")}`;
 db().prepare("INSERT OR IGNORE INTO workspaces (id, name, business_description, locale, plan, created_at, profile) VALUES (?,?,?,?,'business',?,?)").run(ws, name, about ?? "", market, Date.now(), JSON.stringify(profile));
+// Alon/Luca round 3: a new business starts on the newest core texts of its market, exactly as sign-up does
+// (server/auth.ts initCoreTexts). Without it the run's business stayed on language rule v1, and an Italian run got the
+// Hebrew grammar clause ("When writing Hebrew") that no real new Italian business gets (v2). Hebrew's newest released
+// version is 1, so a Hebrew run is unchanged. initCoreTexts writes only a business with no recorded version.
+(await import("../../../server/upgrades/coreTexts")).initCoreTexts(ws, market);
 if (!listAgents(ws).length) installTeam(ws);
 const agentKey = args.find((a) => a.startsWith("--agent="))?.slice("--agent=".length) ?? "designer";
 const des = listAgents(ws).find((a) => a.catalog_key === agentKey);
@@ -484,7 +489,7 @@ const result = {
 };
 fs.writeFileSync(
   path.join(out, "records.json"),
-  JSON.stringify({ conversation: loadHistory(conv), jobs, decisions: rows("ad_decisions"), directions: rows("design_directions"), critiques: rows("design_critiques"), productions: rows("productions"), learnings: rows("design_learnings"), guidance: guidanceRows(), budget: db().prepare("SELECT kind, what, model, est_usd, cost_usd, state, at FROM budget_ledger WHERE workspace_id = ? ORDER BY at").all(ws) }, null, 2)
+  JSON.stringify({ conversation: loadHistory(conv), jobs, decisions: rows("ad_decisions"), directions: rows("design_directions"), critiques: rows("design_critiques"), productions: rows("productions"), media: db().prepare("SELECT id, kind, title, caption, meta, created_at FROM media WHERE workspace_id = ? ORDER BY created_at, rowid").all(ws), learnings: rows("design_learnings"), guidance: guidanceRows(), budget: db().prepare("SELECT kind, what, model, est_usd, cost_usd, state, at FROM budget_ledger WHERE workspace_id = ? ORDER BY at").all(ws) }, null, 2)
 );
 write("result.json", agentKey === "designer" ? result : { ...result, addressed: agentKey });
 if (process.env.CERT_CALL_LOG === "1") write("structured-calls.json", callLog);

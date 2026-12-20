@@ -10,7 +10,10 @@
  *                         brief as a story -> answer.
  * ALONLUCA_DRY_FORMAT: the piece's format (default post); `ad` walks the video engine (crackBrief), to test its trace.
  * ALONLUCA_SEED_IDEA=<json file>: the idea fields of a control's approved post ({concept, insight, promise, message}),
- * used only by the seed maker (seeds.mts), never in a test run.
+ * used only by the seed maker (seeds.mts), never in a test run. Round 3: with {headline, infoLine} in it, the seed's copy
+ * call is answered with the approved post's own headline and info line (the price), so the restored post carries them.
+ * Round 3, turn 2: when revise_piece offers `price` (CREATIVE_FREEDOM), the owner's new price goes there (the first
+ * price in their words), and when it offers `format`, the story is that same piece in the story format; otherwise as before.
  * Structured calls (the copy, the video brief, the critic) are the smallest valid objects (installFake).
  */
 import fs from "node:fs";
@@ -30,9 +33,13 @@ export function installScript(client: Anthropic, turn: number, log: { step: stri
   const fakeCreate = (client.messages as unknown as { create: (p: unknown) => Promise<{ content: { type: string; text: string }[] }> }).create;
   const LISTS = ["messages", "lines", "words", "beats", "scenes"];
   const grow = (v: unknown): unknown => (Array.isArray(v) ? v.map(grow) : v && typeof v === "object" ? Object.fromEntries(Object.entries(v as object).map(([k, x]) => [k, LISTS.includes(k) && Array.isArray(x) && x.length === 1 ? Array.from({ length: 4 }, () => grow(x[0])) : grow(x)])) : v);
+  const seedCopy = process.env.ALONLUCA_SEED_IDEA ? (JSON.parse(fs.readFileSync(process.env.ALONLUCA_SEED_IDEA, "utf8")) as { headline?: string; infoLine?: string }) : null;
   const create = async (p: unknown) => {
     const r = await fakeCreate(p);
     r.content = r.content.map((b) => (b.type === "text" && b.text.startsWith("{") ? { ...b, text: JSON.stringify(grow(JSON.parse(b.text))) } : b));
+    const props = (p as { output_config?: { format?: { schema?: { properties?: Record<string, unknown> } } } }).output_config?.format?.schema?.properties ?? {};
+    if (seedCopy?.headline && "headline" in props && "imagePrompt" in props)
+      r.content = r.content.map((b) => (b.type === "text" && b.text.startsWith("{") ? { ...b, text: JSON.stringify({ ...JSON.parse(b.text), setup: "", headline: seedCopy.headline, sub: seedCopy.infoLine ?? "", caption: seedCopy.infoLine ?? "" }) } : b));
     return r;
   };
   for (const t of [client.messages, client.beta.messages] as unknown as Record<string, unknown>[]) t.create = create;
@@ -72,8 +79,11 @@ export function installScript(client: Anthropic, turn: number, log: { step: stri
     }
     // A follow-up: the newest piece is revised with the owner's words, then the same brief is made as a story.
     const piece = [...all.matchAll(/\b(pr_[0-9a-f-]{36})\b/g)].at(-1)?.[1];
-    if (piece && !done.includes("revise_piece")) return call("revise_piece", { id: piece, notes: owner.slice(0, 590) || "dry run" });
-    if (!done.includes("produce_piece")) {
+    const revise = (params.tools as unknown as { name: string; input_schema?: { properties?: Record<string, unknown> } }[]).find((t) => t.name === "revise_piece")?.input_schema?.properties ?? {};
+    const price = /₪\s?\d+(?:[.,]\d{1,2})?|\d+(?:[.,]\d{1,2})?\s?(?:€|₪)/.exec(owner)?.[0];
+    if (piece && !done.includes("revise_piece")) return call("revise_piece", { id: piece, notes: owner.slice(0, 590) || "dry run", ...("price" in revise && price ? { price: { new: price } } : {}) });
+    if ("format" in revise && piece && done.filter((x) => x === "revise_piece").length === 1) return call("revise_piece", { id: piece, notes: owner.slice(0, 590) || "dry run", format: "story" });
+    if (!("format" in revise) && !done.includes("produce_piece")) {
       const earlier = params.messages.flatMap((m) => (m.role === "assistant" && Array.isArray(m.content) ? m.content : [])).find((b) => b.type === "tool_use" && b.name === "plan_production")?.input;
       return call("produce_piece", { ...(earlier ?? brief), request: owner.slice(0, 1900) || "dry run", format: "story" });
     }

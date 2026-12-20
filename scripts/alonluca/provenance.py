@@ -201,22 +201,33 @@ def trace_a(prov, uses, rec, calls, media, agents, name_of_key, test_turns, turn
         prov["steps"].append({"n": n, **kw})
     for c in consulted:
         step(stage="consultation before the idea", responsible=c["responsible"], tool=c["tool"], input=c["input"], result_excerpt=c["result_excerpt"])
+    # Round 3: an adaptation control may be made by revise_piece alone (a price-only change and the same piece as a story,
+    # with the approved words kept): the approved piece is then the idea, and the revisions are the steps after it.
+    adapt_only = first_plan is None and prov["kind"] == "control" and any(u["name"] == "revise_piece" for u in turn_uses)
+    if adapt_only:
+        step(stage="ORIGINAL IDEA (the approved piece, restored)", responsible=f"creator ({creator}), approved earlier", tool=None, fields={}, format=None)
+        prov["cards_in_plan_result"] = False
+        first_plan = -1
     if first_plan is None:
         prov["outcome"] = "NOT_REACHED"
         prov["why"] = "the creative made no plan_production or produce_piece in the test turn" + (f" (turn error: {prov['turns'][-1]['error']})" if prov["turns"] and prov["turns"][-1]["error"] else "")
         return
-    orig_u = turn_uses[first_plan]
-    original = {k: orig_u["input"].get(k, "") for k in IDEA_A}
-    prov["idea_original"] = {**original, "format": orig_u["input"].get("format"), "named_photos": orig_u["input"].get("existingAssets", []), "from": f"{orig_u['name']} input (conversation msg {orig_u['msg']})", "responsible": f"creator ({creator})"}
-    step(stage="ORIGINAL IDEA (before copy, designer or engine)", responsible=f"creator ({creator})", tool=orig_u["name"], fields=original, format=orig_u["input"].get("format"))
-    # Cards (CREATIVE_CARDS) arrive in plan_production's RESULT, i.e. after the original idea was written.
-    extra = ""
-    if orig_u["name"] == "plan_production":
-        m = re.search(r"Estimated cost: about \$[^\n]*a piece\)\.\s*(.*)$", orig_u["result"], re.S)
-        extra = (m.group(1).strip() if m else "")
-    prov["cards_in_plan_result"] = bool(extra)
-    if extra:
-        step(stage="knowledge cards returned with the plan (after the original idea)", responsible="product (CREATIVE_CARDS)", chars=len(extra))
+    if adapt_only:
+        original = {}
+        prov["idea_original"] = {"from": "the approved piece (restored turn)", "responsible": f"creator ({creator}), approved earlier"}
+    else:
+        orig_u = turn_uses[first_plan]
+        original = {k: orig_u["input"].get(k, "") for k in IDEA_A}
+        prov["idea_original"] = {**original, "format": orig_u["input"].get("format"), "named_photos": orig_u["input"].get("existingAssets", []), "from": f"{orig_u['name']} input (conversation msg {orig_u['msg']})", "responsible": f"creator ({creator})"}
+        step(stage="ORIGINAL IDEA (before copy, designer or engine)", responsible=f"creator ({creator})", tool=orig_u["name"], fields=original, format=orig_u["input"].get("format"))
+        # Cards (CREATIVE_CARDS) arrive in plan_production's RESULT, i.e. after the original idea was written.
+        extra = ""
+        if orig_u["name"] == "plan_production":
+            m = re.search(r"Estimated cost: about \$[^\n]*a piece\)\.\s*(.*)$", orig_u["result"], re.S)
+            extra = (m.group(1).strip() if m else "")
+        prov["cards_in_plan_result"] = bool(extra)
+        if extra:
+            step(stage="knowledge cards returned with the plan (after the original idea)", responsible="product (CREATIVE_CARDS)", chars=len(extra))
     whats = ledger_whats(budget, calls)
     prods = sorted(rec.get("productions", []), key=lambda p: p.get("created_at", 0))
     last_fields = dict(original)
@@ -395,6 +406,20 @@ def control(prov, route, uses, rec, calls, budget, starts, test_turns, seed):
         if seed and calls is not None and copy:
             heads = [jl(c.get("text"), {}).get("headline") for c, w in zip(calls, whats) if c.get("at", 0) >= t0 and classify_call(c, w)[0] == "studio"]
             add("headline kept by the copy call (exact)", all((h or "").strip() == (seed.get("headline") or "").strip() for h in heads), f"{len(heads)} copy call(s)")
+        # Round 3 (the review: "in the price control also check the final title"): the pieces made in the adaptation
+        # turn carry the approved piece's headline, read from the product's own media titles (records.json "media",
+        # written by run-one since round 3). With no copy call in the turn the check above has nothing to compare; this
+        # one compares the final product. Absent from older records: then it is not added.
+        media = {m.get("id"): m for m in rec.get("media", []) or []}
+        if media:
+            prods = sorted(rec.get("productions", []) or [], key=lambda p: p.get("created_at") or 0)
+            first = lambda p: (jl(p.get("media"), []) or [None])[0]
+            before = [p for p in prods if (p.get("created_at") or 0) < t0 and p.get("status") != "failed" and first(p) in media]
+            after = [p for p in prods if (p.get("created_at") or 0) >= t0 and p.get("status") != "failed" and first(p) in media]
+            if before and after:
+                approved = (media[first(before[-1])].get("title") or "").strip()
+                titles = [(media[first(p)].get("title") or "").strip() for p in after]
+                add("headline kept in the final pieces (media title, exact)", all(t == approved for t in titles), f"{sum(t == approved for t in titles)} of {len(titles)} piece(s) carry the approved headline")
     creator_checks = [c for c in ck if not c["check"].startswith("engine") and not c["check"].startswith("headline")]
     verdict = "PASS" if all(c["ok"] for c in ck) else ("FAIL (product path: P)" if all(c["ok"] for c in creator_checks) else "FAIL")
     if route == "D" and verdict == "FAIL":

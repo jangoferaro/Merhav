@@ -103,7 +103,8 @@ function buildSeed(id: string, route: "A" | "D") {
     env.ALONLUCA_SEED_CONCEPT = f;
   } else {
     const f = path.join(root, "seed-idea.json");
-    fs.writeFileSync(f, JSON.stringify({ concept: e.idea, insight: e.insight, message: headline }, null, 1));
+    // Round 3: the approved post's own headline and info line (with its price), as route D's seed already has them.
+    fs.writeFileSync(f, JSON.stringify({ concept: e.idea, insight: e.insight, message: headline, headline, infoLine: e.info_line }, null, 1));
     env.ALONLUCA_SEED_IDEA = f;
   }
   const rec = path.join(root, "record");

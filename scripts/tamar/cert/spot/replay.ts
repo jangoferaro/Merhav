@@ -47,7 +47,7 @@ const textOf = (c: unknown): string =>
 
 const map = new Map<string, string>();
 let plan: Plan | null = null;
-let records: { conversation: Msg[]; directions: { directions: string; source: string }[]; critiques?: { subject: string; round: string | number; blind: string | null; judgement: string | null; created_at?: number; media_id?: string }[]; jobs?: { created_at: number }[] } | null = null;
+let records: { conversation: Msg[]; directions: { directions: string; source: string }[]; critiques?: { subject: string; round: string | number; blind: string | null; judgement: string | null; created_at?: number; media_id?: string }[]; jobs?: { created_at: number }[]; media?: { meta: string }[] } | null = null;
 /** This run's id for a recorded one (undefined: never lined up). */
 export const replayIdOf = (recordedId: string) => map.get(recordedId);
 
@@ -142,9 +142,18 @@ export function installScript(client: Anthropic, turn: number, log: { step: stri
   // The concept team: the concepts the business's own agents wrote in the recorded run.
   const create0 = (client.messages as unknown as { create: (p: Record<string, unknown>) => Promise<{ content: { type: string; text: string }[]; usage: unknown }> }).create;
   const used = { blind: 0, judgement: 0 };
+  let usedCopy = 0;
   const create = async (p: Record<string, unknown>) => {
     const r = await create0(p);
     const props = (p as { output_config?: { format?: { schema?: { properties?: Record<string, unknown> } } } }).output_config?.format?.schema?.properties;
+    // Alon/Luca round 3: a restore gives the studio's copy call (writeCopy) the words the recorded piece was made with
+    // (its media meta `kept.copy`, recorded with CREATIVE_FREEDOM on), in the order the pieces were made, so the
+    // restored approved post carries its real words; a record without them keeps the smallest valid object, as before.
+    if (restoring && props && "headline" in props && "imagePrompt" in props) {
+      const kept = (records!.media ?? []).map((m) => { try { return (JSON.parse(m.meta || "{}") as { kept?: { copy?: Record<string, unknown> } }).kept?.copy; } catch { return undefined; } }).filter(Boolean);
+      const copy = kept[Math.min(usedCopy++, kept.length - 1)];
+      if (copy) r.content = [{ type: "text", text: JSON.stringify({ ...JSON.parse(r.content[0]?.text || "{}"), ...copy }) }];
+    }
     if (props && "concepts" in props) {
       const row = records!.directions.find((d) => /combined call|one call/.test(d.source)) ?? records!.directions[0];
       r.content = [{ type: "text", text: JSON.stringify({ concepts: (JSON.parse(row.directions) as Record<string, unknown>[]).map((c) => ({ reference: null, ...c })) }) }];
