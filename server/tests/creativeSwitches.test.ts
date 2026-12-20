@@ -6,6 +6,11 @@
  *
  * Nothing here says anything about creative quality: these tests prove wiring only (what text reaches which call,
  * what is accepted, what is kept).
+ *
+ * Round 2 (owner decisions, round 2): the four idea-continuity gaps behind CREATIVE_FREEDOM (a revision keeps the idea,
+ * the creative lead's concept is developed not replaced, the rejected set goes back in round two, a paused or
+ * unpermitted member does not speak), the Italian handbook behind STUDIO_LAB_IT, and the plan log (task D). The film
+ * makers are replaced by a recorder (no rendering); production, the video ad and crackBrief are the real code.
  */
 import fs from "node:fs";
 import os from "node:os";
@@ -18,18 +23,35 @@ process.env.DATA_DIR = tmp;
 process.env.ANTHROPIC_API_KEY ||= "test-not-a-key";
 delete process.env.CREATIVE_FREEDOM;
 delete process.env.CREATIVE_CARDS;
+delete process.env.STUDIO_LAB_IT;
 
 // ------------------------------------------------------------------ the mock model (structured calls)
 type Call = { feature: string; system: string; prompt: string; schema: unknown };
 const calls: Call[] = [];
-let answer: (feature: string) => unknown = () => ({});
+let answer: (feature: string, prompt: string) => unknown = () => ({});
 vi.mock("../llm", async (orig) => ({
   ...((await orig()) as object),
   generateStructured: async (o: { feature: string; system: string; prompt: string; schema: z.ZodType }) => {
     calls.push({ feature: o.feature, system: o.system, prompt: o.prompt, schema: z.toJSONSchema(o.schema, { io: "input", unrepresentable: "any" }) });
-    return o.schema.parse(answer(o.feature));
+    return o.schema.parse(answer(o.feature, o.prompt));
   },
 }));
+// Round 2: the film makers record what they were handed and keep the brief in the film's meta, as the real ones do
+// (wordFilm.ts / chatFilm.ts); a word film without a given brief cracks one, as the real one does. No rendering.
+type Film = { maker: "word" | "chat"; topic: string; given: { concepts: { idea: string }[]; chosen: number } | null; opts: unknown };
+const films: Film[] = [];
+let filmN = 0;
+async function stubFilm(maker: Film["maker"], ws: string, topic: string, given?: Film["given"] | null, opts?: { concept?: string }) {
+  films.push({ maker, topic, given: given ?? null, opts: opts ?? null });
+  const { crackBrief } = await import("../modules/studio/brief");
+  const brief = given ?? (maker === "word" ? await (opts ? crackBrief(ws, topic, opts) : crackBrief(ws, topic)) : null);
+  const id = `film_${++filmN}`;
+  (await import("../db")).db().prepare("INSERT INTO media (id, workspace_id, kind, file, mime, size, title, caption, meta, created_at) VALUES (?,?,?,?,?,?,?,?,?,?)").run(id, ws, "video", `${id}.mp4`, "video/mp4", 1, "t", "c", JSON.stringify({ format: `${maker}-film`, ...(brief ? { brief } : {}) }), 0);
+  const b = brief as (Film["given"] & { ideaBy?: string }) | null;
+  return { id, title: "t", caption: "c", ...(maker === "word" ? { idea: b ? (b.concepts[b.chosen] ?? b.concepts[0]).idea : "film idea" } : {}), ...(b?.ideaBy ? { ideaBy: b.ideaBy } : {}), gaps: [] as string[] };
+}
+vi.mock("../modules/studio/wordFilm", async (orig) => ({ ...((await orig()) as object), makeWordFilm: (ws: string, topic: string, given?: Film["given"], _notes?: string, opts?: { concept?: string }) => stubFilm("word", ws, topic, given, opts) }));
+vi.mock("../modules/studio/chatFilm", async (orig) => ({ ...((await orig()) as object), makeChatFilm: (ws: string, topic: string, given?: Film["given"]) => stubFilm("chat", ws, topic, given) }));
 // The reference bank's run id is random (brief.ts): fixed while a capture runs, so two captures can be compared.
 let fixedUUID: string | null = null;
 vi.mock("node:crypto", async (orig) => {
@@ -95,9 +117,19 @@ const concept = (i: number) => {
     reference: null,
   };
 };
-const briefAnswer = (n: number) => ({ customer: "c", moment: "m", tension: "t", truth: "tr", promise: "p", concepts: Array.from({ length: n }, (_, i) => ({ idea: `idea ${i}`, how: "h", onlyUs: "o" })), chosen: 0, format: "words", why: "w", avoid: [] });
+const briefAnswer = (n: number, round = "") => ({ customer: "c", moment: "m", tension: "t", truth: "tr", promise: "p", concepts: Array.from({ length: n }, (_, i) => ({ idea: `idea ${i}${round}`, how: "h", onlyUs: "o" })), chosen: 0, format: "words", why: "w", avoid: [] });
 let conceptCount = 3;
-answer = (f) => (f === "design_concepts" ? { concepts: Array.from({ length: conceptCount }, (_, i) => concept(i)) } : f === "creative-brief" ? briefAnswer(conceptCount) : {});
+/** Round 2: with varyBrief, every crackBrief answer carries a new idea text (an engine that re-ideates writes a new idea each time). */
+let briefRound = 0;
+let varyBrief = false;
+answer = (f, prompt) =>
+  f === "design_concepts"
+    ? { concepts: Array.from({ length: conceptCount }, (_, i) => concept(i)) }
+    : f === "creative-brief"
+      ? prompt.includes("THE CREATIVE LEAD'S IDEA")
+        ? { ...briefAnswer(1), concepts: [{ idea: "the engine's own rewording", how: "developed", onlyUs: "o" }] }
+        : briefAnswer(conceptCount, varyBrief ? ` (engine round ${++briefRound})` : "")
+      : {};
 
 let n = 0;
 function business(m: M) {
@@ -153,12 +185,71 @@ async function captureTurn(ws: string, key = "creative") {
 }
 const toolResult = (reqs: Record<string, unknown>[]) => JSON.stringify(reqs.at(-1)?.messages ?? []);
 
+/** Round 2 (gap 2): the designer rejects the team's first set and asks again; the second concept call is kept. */
+async function captureRound2(ws: string) {
+  const j = newJob(ws);
+  const tools = adTools(ws);
+  const ask = tools.find((t) => t.name === "ask_concept_team")!;
+  const r1 = String(await ask.run({ question: "what is the idea for the morning post?" } as never));
+  const id1 = /saved \((dd_[\w-]+)\)/.exec(r1)![1];
+  await tools.find((t) => t.name === "reject_concepts")!.run({ directions_id: id1, reason: "none of them speaks to the early opening hours that make this place", next: "ask_team_again" } as never);
+  calls.length = 0;
+  const r2 = String(await ask.run({ question: "again, closer to the early hours" } as never));
+  J.finishJob(ws, j.id);
+  return { call: calls.find((c) => c.feature === "design_concepts")!, n: calls.filter((c) => c.feature === "design_concepts").length, first: D.getDirections(ws, id1)!.directions, result: r2 };
+}
+/** Round 2 (gap 4): the concept call while the creative lead is paused (restored after). */
+async function capturePaused(ws: string) {
+  const a = agentOf(ws, "creative");
+  db().prepare("UPDATE agents SET paused = 'owner' WHERE id = ?").run(a.id);
+  try {
+    return await captureConcept(ws);
+  } finally {
+    db().prepare("UPDATE agents SET paused = '' WHERE id = ?").run(a.id);
+  }
+}
+/** Round 2 (gaps 1 and 3): a video ad made by the creative lead with his concept, then a price-only revision. */
+async function captureRevise(m: M, opts: { concept?: string; idea?: "keep" | "new" } = { concept: "the shutter going up at dawn" }, reuse?: string) {
+  // A reused business starts clean (no pieces, films or reference uses), so two captures see the same state.
+  const ws = reuse ?? business(m);
+  for (const t of ["productions", "media", "studio_ref_uses"])
+    try {
+      db().prepare(`DELETE FROM ${t} WHERE workspace_id = ?`).run(ws);
+    } catch {
+      /* studio_ref_uses is made on first use */
+    }
+  P.setEngines(null);
+  calls.length = 0;
+  films.length = 0;
+  // The reference bank's run id and the handbook's day are fixed, so two captures can be compared (as captureBrief).
+  fixedUUID = "00000000-0000-4000-8000-000000000000";
+  const spy = vi.spyOn(Date, "now").mockReturnValue(FIXED_NOW);
+  try {
+    return await reviseFlow(ws, m, opts);
+  } finally {
+    spy.mockRestore();
+    fixedUUID = null;
+  }
+}
+async function reviseFlow(ws: string, m: M, opts: { concept?: string; idea?: "keep" | "new" }) {
+  const tools = productionTools(ws, agentOf(ws, "creative").id, undefined, { agentKey: "creative" });
+  const made = String(await tools.find((t) => t.name === "produce_piece")!.run({ request: "a video ad for the morning haircut", format: "ad", ...(opts.concept ? { concept: opts.concept } : {}) } as never));
+  const id = /ad (pr_[\w-]+)/.exec(made)![1];
+  const firstCalls = calls.filter((c) => c.feature === "creative-brief").length;
+  const revised = String(await tools.find((t) => t.name === "revise_piece")!.run({ id, notes: m === "he" ? "המחיר עכשיו 75 ₪" : "il prezzo ora è 20 €", ...(opts.idea ? { idea: opts.idea } : {}) } as never));
+  const rows = P.listProductions(ws, 5);
+  const strip = (x: unknown) => JSON.parse(JSON.stringify(x).split(ws).join("WS").replace(/film_\d+/g, "FILM").replace(/pr_[\w-]+/g, "PR"));
+  return { ws, id, made, revised, firstCalls, cracks: calls.filter((c) => c.feature === "creative-brief"), calls: strip(calls.map((c) => ({ ...c }))), films: strip(films.map((f) => ({ ...f }))), rows };
+}
+
 beforeAll(async () => {
   sink = await installFakeModel((p, k) => script(p, k));
 });
 afterEach(() => {
   delete process.env.CREATIVE_FREEDOM;
   delete process.env.CREATIVE_CARDS;
+  delete process.env.STUDIO_LAB_IT;
+  varyBrief = false;
   conceptCount = 3;
   K.setCreativeKnowledge(null);
   P.setEngines(null);
@@ -168,22 +259,34 @@ afterEach(() => {
 describe("both switches off: requests identical to the baseline", () => {
   it.each(["he", "it"] as M[])("%s: the concept call, crackBrief and the creative lead's turn are byte-identical with the switches unset and set to off", async (m) => {
     const ws = business(m);
-    const base = { concept: await captureConcept(ws), brief: await captureBrief(ws), turn: await captureTurn(ws) };
+    // Round 2 adds three captures: the second concept round (gap 2), the concept call with the creative lead paused
+    // (gap 4) and a video ad with a price-only revision (gaps 1 and 3); STUDIO_LAB_IT joins the switches.
+    const wr = business(m);
+    const all = async () => ({ concept: await captureConcept(ws), brief: await captureBrief(ws), turn: await captureTurn(ws), round2: (await captureRound2(ws)).call, paused: (await capturePaused(ws)).call, revise: await captureRevise(m, undefined, wr) });
+    const base = await all();
     expect(base.concept.result.ok).toBe(true);
     expect(base.turn.length).toBe(2);
     process.env.CREATIVE_FREEDOM = "off";
     process.env.CREATIVE_CARDS = "0";
-    const off = { concept: await captureConcept(ws), brief: await captureBrief(ws), turn: await captureTurn(ws) };
+    process.env.STUDIO_LAB_IT = "off";
+    const off = await all();
     expect(JSON.stringify(off.concept.call)).toBe(JSON.stringify(base.concept.call));
     expect(JSON.stringify(off.brief.call)).toBe(JSON.stringify(base.brief.call));
     expect(JSON.stringify(off.turn)).toBe(JSON.stringify(base.turn));
-    // The captures are sensitive: with both switches on, every one of the three changes.
+    expect(JSON.stringify(off.round2)).toBe(JSON.stringify(base.round2));
+    expect(JSON.stringify(off.paused)).toBe(JSON.stringify(base.paused));
+    expect(JSON.stringify([off.revise.calls, off.revise.films])).toBe(JSON.stringify([base.revise.calls, base.revise.films]));
+    // The captures are sensitive: with the switches on, every one of them changes.
     process.env.CREATIVE_FREEDOM = "on";
     process.env.CREATIVE_CARDS = "on";
-    const on = { concept: await captureConcept(ws), brief: await captureBrief(ws), turn: await captureTurn(ws) };
+    process.env.STUDIO_LAB_IT = "on";
+    const on = await all();
     expect(JSON.stringify(on.concept.call)).not.toBe(JSON.stringify(base.concept.call));
     expect(JSON.stringify(on.brief.call)).not.toBe(JSON.stringify(base.brief.call));
     expect(JSON.stringify(on.turn)).not.toBe(JSON.stringify(base.turn));
+    expect(JSON.stringify(on.round2)).not.toBe(JSON.stringify(base.round2));
+    expect(JSON.stringify(on.paused)).not.toBe(JSON.stringify(base.paused));
+    expect(JSON.stringify([on.revise.calls, on.revise.films])).not.toBe(JSON.stringify([base.revise.calls, base.revise.films]));
   });
 
   it("off: the baseline's forced three stands (schema, rules, check)", async () => {
@@ -496,5 +599,250 @@ describe("the first idea is kept across a second round", () => {
     expect(JSON.stringify(D.getDirections(ws, id1)!.directions)).toBe(first); // the original concepts are kept as they were
     const log = J.getJob(ws, j.id)!.concepts.map((c) => [c.directionsId, c.outcome]);
     expect(log).toEqual([[id1, "offered"], [id1, "rejected"], [id2, "offered"]]);
+  });
+});
+
+// ================================================================== round 2: the four idea-continuity gaps
+describe("round 2, gap 1: a price-only revision of a video keeps the chosen idea (CREATIVE_FREEDOM)", () => {
+  it.each(["he", "it"] as M[])("%s: off reproduces the gap (crackBrief runs again, a new idea); on keeps the idea with no crackBrief call", async (m) => {
+    varyBrief = true; // each crackBrief answer writes a new idea, as a re-ideating engine does
+    const off = await captureRevise(m, {});
+    expect(off.firstCalls).toBe(1);
+    expect(off.cracks).toHaveLength(2); // the revision cracked the brief again
+    const offIdeas = off.films.map((f: Film) => f.given!.concepts[f.given!.chosen].idea);
+    expect(offIdeas[1]).not.toBe(offIdeas[0]); // ... and the piece carries a new idea
+    expect(off.cracks[1].prompt).toContain("Fix: ");
+
+    process.env.CREATIVE_FREEDOM = "on";
+    const on = await captureRevise(m, {});
+    expect(on.firstCalls).toBe(1);
+    expect(on.cracks).toHaveLength(1); // no crackBrief call on the revision
+    const [v1, v2] = on.films as Film[];
+    expect(v2.given).toEqual(v1.given); // the brief cracked for v1, handed back whole
+    const idea1 = JSON.parse((db().prepare("SELECT meta FROM media WHERE workspace_id = ? ORDER BY rowid LIMIT 1").get(on.ws) as { meta: string }).meta).brief;
+    expect(v2.given!.concepts[v2.given!.chosen].idea).toBe(idea1.concepts[idea1.chosen].idea); // the same idea text
+    expect(v2.topic).toContain("Fix: "); // only the words and the render are redone, with the fix
+    // The production rows: v2 points to v1 and records that the idea was kept, unchanged.
+    const [r2, r1] = on.rows;
+    expect(r2.parent_id).toBe(r1.id);
+    const i1 = JSON.parse(r1.review).idea;
+    const i2 = JSON.parse(r2.review).idea;
+    expect(i2).toMatchObject({ text: i1.text, by: i1.by, kept: true, from: r1.id });
+    expect(on.revised).toContain(`The idea behind it: ${i1.text}.`);
+  });
+
+  it("on: the maker may still ask for a new idea (idea: new), and then the brief is cracked again", async () => {
+    process.env.CREATIVE_FREEDOM = "on";
+    varyBrief = true;
+    const r = await captureRevise("it", { idea: "new" });
+    expect(r.cracks).toHaveLength(2);
+    expect(JSON.parse(r.rows[0].review).idea.kept).toBeUndefined();
+  });
+
+  it("on: the revise_piece tool says the idea is kept, and offers idea: new; off: the tool is as before", () => {
+    const ws = business("he");
+    const t = () => productionTools(ws, "m").find((x) => x.name === "revise_piece")! as unknown as { description: string; inputSchema: { properties: Record<string, unknown> } };
+    expect(t().description).toBe("Make a new version of a piece from notes (fix a price, a word, the look). The old version stays.");
+    expect(Object.keys(t().inputSchema.properties)).toEqual(["id", "notes"]);
+    process.env.CREATIVE_FREEDOM = "on";
+    expect(t().description).toContain("The piece keeps its idea");
+    expect(Object.keys(t().inputSchema.properties)).toEqual(["id", "notes", "idea"]);
+  });
+
+  it("on: a price changed in the business's list reaches the revised brief (off: the old price stays in it)", async () => {
+    const run = async () => {
+      const ws = business("it");
+      P.setEngines({ copyPiece: async () => ({ mediaIds: [], text: "a post" }) });
+      const tools = productionTools(ws, "maker");
+      const id = /post (pr_[\w-]+)/.exec(String(await tools.find((t) => t.name === "produce_piece")!.run({ request: "un post per il Taglio uomo", format: "post" } as never)))![1];
+      db().prepare("UPDATE workspaces SET profile = ? WHERE id = ?").run(JSON.stringify({ ...BIZ.it.profile, services: [{ name: "Taglio uomo", price: "20 €" }] }), ws);
+      await tools.find((t) => t.name === "revise_piece")!.run({ id, notes: "il prezzo ora è 20 €" } as never);
+      return JSON.parse(P.listProductions(ws, 1)[0].brief).verifiedOffer;
+    };
+    expect(await run()).toEqual([{ service: "Taglio uomo", price: "18 €" }]);
+    process.env.CREATIVE_FREEDOM = "on";
+    expect(await run()).toEqual([{ service: "Taglio uomo", price: "20 €" }]);
+  });
+});
+
+describe("round 2, gap 3: the video engine develops the creative lead's concept instead of replacing it (CREATIVE_FREEDOM)", () => {
+  it.each(["he", "it"] as M[])("%s: off, the engine invents three new ideas from the one-line concept; on, it keeps the concept and fills out the execution, in the same single call", async (m) => {
+    const off = await captureRevise(m);
+    expect(off.cracks[0].prompt).not.toContain("THE CREATIVE LEAD'S IDEA");
+    expect(JSON.stringify(off.cracks[0].schema)).toContain('"minItems":3');
+    expect(off.films[0].given.concepts[0].idea).toBe("idea 0"); // the engine's idea, not "the shutter going up at dawn"
+    expect(JSON.parse(off.rows[1].review).idea).toBeUndefined(); // nothing records the author
+
+    process.env.CREATIVE_FREEDOM = "on";
+    const on = await captureRevise(m);
+    expect(on.firstCalls).toBe(off.firstCalls); // the same number of calls: one
+    const c = on.cracks[0];
+    expect(c.prompt).toContain("THE CREATIVE LEAD'S IDEA (keep it; develop it): the shutter going up at dawn");
+    expect(c.system).toContain("do not replace it and write no alternatives");
+    expect(JSON.stringify(c.schema)).toContain('"maxItems":1');
+    // The mock engine answered with its own rewording; the code keeps the creative lead's words as THE idea.
+    const first = on.films[0].given;
+    expect(first.concepts).toHaveLength(1);
+    expect(first.concepts[0]).toMatchObject({ idea: "the shutter going up at dawn", how: "developed" });
+    expect(JSON.parse(on.rows[1].review).idea).toEqual({ text: "the shutter going up at dawn", by: "creator" });
+    // A film with no concept from the maker: the engine's idea, recorded as the engine's.
+    const engine = await captureRevise(m, {});
+    expect(engine.cracks[0].prompt).not.toContain("THE CREATIVE LEAD'S IDEA");
+    expect(JSON.parse(engine.rows[1].review).idea).toEqual({ text: "idea 0", by: "engine" });
+    // And the revision of the creator's film keeps both the idea and its author.
+    expect(JSON.parse(on.rows[0].review).idea).toMatchObject({ text: "the shutter going up at dawn", by: "creator", kept: true });
+  });
+});
+
+describe("round 2, gap 2: in the second concept round the team gets its first concepts back (CREATIVE_FREEDOM)", () => {
+  it.each(["he", "it"] as M[])("%s: off, round two carries only the rejection; on, it also carries the earlier set with permission to keep, improve or replace it, in the same one call", async (m) => {
+    const ws = business(m);
+    const off = await captureRound2(ws);
+    expect(off.call.prompt).toContain("rejected your previous concepts");
+    for (const d of off.first) expect(off.call.prompt).not.toContain(d.idea); // the gap: the first set is not sent back
+    process.env.CREATIVE_FREEDOM = "on";
+    const on = await captureRound2(ws);
+    expect(on.n).toBe(1); // no new model call: it rides on the existing round-two call
+    expect(on.call.prompt).toContain("you may keep one as it is, improve it, or replace them all");
+    for (const d of on.first) expect(on.call.prompt).toContain(`${d.name}: ${d.idea}`);
+    expect(on.call.prompt.indexOf("rejected your previous concepts")).toBeLessThan(on.call.prompt.indexOf("Your concepts from the round before"));
+    if (m === "it") expect(on.call.prompt).not.toMatch(HEB);
+  });
+
+  it("on: the first round itself is unchanged (no earlier set), and a set the designer wrote herself is never sent back as the team's", async () => {
+    process.env.CREATIVE_FREEDOM = "on";
+    const ws = business("he");
+    expect((await captureConcept(ws)).call.prompt).not.toContain("Your concepts from the round before");
+    expect(C.earlierConceptsText([])).toBe("");
+  });
+});
+
+describe("round 2, gap 4: a paused or unpermitted member does not speak in the concept call (CREATIVE_FREEDOM)", () => {
+  it.each(["he", "it"] as M[])("%s: off, the paused creative lead's name and instructions are used; on, a neutral voice speaks and nobody's name is on the concepts", async (m) => {
+    const ws = business(m);
+    const lead = agentOf(ws, "creative");
+    const off = await capturePaused(ws);
+    expect(off.call.system).toContain(`${lead.name}, the creative lead`); // the gap, reproduced
+    expect(off.call.system).toContain(lead.instructions.slice(0, 80));
+    process.env.CREATIVE_FREEDOM = "on";
+    const on = await capturePaused(ws);
+    expect(on.result.ok).toBe(true);
+    expect(on.call.system).not.toContain(lead.name);
+    expect(on.call.system).not.toContain(lead.instructions.slice(0, 80));
+    expect(on.call.system).toContain("A neutral creative voice, the creative lead");
+    expect(on.call.system).toContain(agentOf(ws, "copywriter").name); // the copywriter, who may work, still speaks
+    if (on.result.ok) {
+      const src = (db().prepare("SELECT source FROM design_directions WHERE id = ?").get(on.result.id) as { source: string } | undefined)?.source ?? JSON.stringify(D.getDirections(ws, on.result.id));
+      expect(src).toContain("the creative is paused: a neutral voice, not the agent");
+    }
+    // Not paused: he speaks as before.
+    expect((await captureConcept(ws)).call.system).toContain(`${lead.name}, the creative lead`);
+  });
+
+  it("on: the same without the permission (studio denied), and for the copywriter (paused); the designer's tool result credits nobody who did not work", async () => {
+    process.env.CREATIVE_FREEDOM = "on";
+    const ws = business("it");
+    const lead = agentOf(ws, "creative");
+    noteOwnerPermissionChange(lead.id, lead.tools, lead.tools.filter((t) => t !== "studio"));
+    const r = await captureConcept(ws);
+    expect(r.call.system).not.toContain(lead.name);
+    expect(C.conceptMembers(ws)[0]).toMatchObject({ neutral: "no_permission", agentId: null });
+    const copy = agentOf(ws, "copywriter");
+    db().prepare("UPDATE agents SET paused = 'owner' WHERE id = ?").run(copy.id);
+    const both = await captureConcept(ws);
+    expect(both.call.system).not.toContain(copy.name);
+    expect(both.call.system).toContain("A neutral copy voice, the copywriter");
+    // Through the designer's tool: the result names the neutral voices and says why.
+    newJob(ws);
+    const out = String(await adTools(ws).find((t) => t.name === "ask_concept_team")!.run({ question: "what is the idea for the morning post?" } as never));
+    expect(out).toMatch(/^Concepts from a neutral creative voice \(Luca is without permission\) and a neutral copy voice \(Noemi is paused\) saved/);
+  });
+});
+
+// ================================================================== round 2: STUDIO_LAB_IT (task C)
+describe("round 2, task C: STUDIO_LAB_IT, the Italian handbook by relevance to the brief", async () => {
+  const L = await import("../modules/studio/lab");
+  it("the Italian tokenizer keeps accented letters and splits at apostrophes; the Hebrew one did not", () => {
+    expect(L.wordsIt("Perché la città è più comoda dell’attività, caffè")).toEqual(["città", "comoda", "attività", "caffè"]);
+    expect([...L.words("perché la città è più comoda")]).toEqual(["perch", "la", "citt", "pi", "comoda"]);
+    expect(L.stemsIt("piumoni").has(L.stemsIt("piumone").values().next().value!)).toBe(true);
+  });
+
+  it("different Italian briefs get different, relevant items; ties only are seeded; no Hebrew", () => {
+    const desc = "una piccola attività di quartiere";
+    const briefs = [
+      ["corso di tortellini", "Corso di pasta fresca"],
+      ["prova di yoga per principianti", "Lezione di yoga"],
+      ["lavaggio dei piumoni per l'inverno", "Lavaggio piumone"],
+    ];
+    const draws = briefs.map((t) => L.labDrawIt("ws_same", `${t[0]} ${desc}`, t, 20442));
+    expect(new Set(draws.map((d) => d.ids.join(" "))).size).toBe(3); // same business, same day, three different draws
+    draws.forEach((d, i) => {
+      const own = L.labScoreIt(d.ids[2], `${briefs[i][0]} ${desc}`, briefs[i]); // the best device for this brief
+      const other = L.labScoreIt(d.ids[2], `${briefs[(i + 1) % 3][0]} ${desc}`, briefs[(i + 1) % 3]);
+      expect(own).toBeGreaterThan(0);
+      expect(own).toBeGreaterThan(other);
+      expect(L.labText(d)).not.toMatch(HEB);
+    });
+    // The seed changes only the order of equally relevant items and the far device: the best item stays the best.
+    const other = L.labDrawIt("ws_other", `${briefs[0][0]} ${desc}`, briefs[0], 1);
+    expect(L.labScoreIt(other.ids[2], `${briefs[0][0]} ${desc}`, briefs[0])).toBe(L.labScoreIt(draws[0].ids[2], `${briefs[0][0]} ${desc}`, briefs[0]));
+    // The Italian handbook has no opening patterns or study sites: those lines are left out, the critique is Italian.
+    const t = L.labText(draws[0]);
+    expect(t).not.toContain("Opening patterns");
+    expect(t).toContain(L.critiqueIt[0].question);
+  });
+
+  it("in crackBrief: an Italian business gets the Italian handbook only with STUDIO_LAB_IT on; Hebrew is untouched; off is byte-identical", async () => {
+    const it1 = business("it");
+    const base = await captureBrief(it1);
+    process.env.STUDIO_LAB_IT = "off";
+    expect(JSON.stringify((await captureBrief(it1)).call)).toBe(JSON.stringify(base.call));
+    process.env.STUDIO_LAB_IT = "on";
+    const on = await captureBrief(it1);
+    expect(on.call.prompt).toContain("From the studio's handbook");
+    expect(on.call.prompt).not.toMatch(/Questions to crack it: [^\n]*[\u0590-\u05FF]/); // the handbook part is Italian
+    expect(on.brief.references!.filter((r) => /^[MD]\d/.test(r)).length).toBe(6);
+    // With CREATIVE_FREEDOM as well (the reference cards are off for Italy): no Hebrew at all.
+    process.env.CREATIVE_FREEDOM = "on";
+    const both = await captureBrief(it1);
+    expect(both.call.prompt).not.toMatch(HEB);
+    expect(both.call.prompt).toContain(L.critiqueIt[0].question);
+    // Hebrew: identical with the switch on and off.
+    delete process.env.CREATIVE_FREEDOM;
+    const he = business("he");
+    delete process.env.STUDIO_LAB_IT;
+    const heOff = await captureBrief(he);
+    process.env.STUDIO_LAB_IT = "on";
+    expect(JSON.stringify((await captureBrief(he)).call)).toBe(JSON.stringify(heOff.call));
+  });
+});
+
+// ================================================================== round 2: the plan log (task D, measurement only)
+describe("round 2, task D: plan v1 and the produced brief are recorded apart, with provenance (CREATIVE_FREEDOM)", async () => {
+  const PL = await import("../profession/creative/planLog");
+  it("off: nothing is recorded; on: the plan before the cards and the brief after them, paired by task", async () => {
+    const ws = business("it");
+    await captureTurn(ws);
+    expect(PL.plansOf(ws)).toEqual([]);
+    process.env.CREATIVE_FREEDOM = "on";
+    process.env.CREATIVE_CARDS = "on";
+    const turn = await captureTurn(ws);
+    expect(toolResult(turn)).toContain(JSON.stringify(IT.cards.C01).slice(1, -1)); // the cards came in the result
+    const [plan] = PL.plansOf(ws);
+    expect(plan).toMatchObject({ stage: "plan", seq: 1, agent_key: "creative", cards_before: "[]" });
+    expect(JSON.parse(plan.cards_with)).toEqual(["C01", "C05", "it.L1"]); // seen only AFTER this plan was written
+    expect(JSON.parse(plan.idea)).toEqual({ request: "a post for the morning haircut", format: "post", concept: "the shutter going up at dawn" });
+    // The piece produced after it in the same task: the cards were seen before this brief.
+    P.setEngines({ copyPiece: async () => ({ mediaIds: [], text: "a post" }) });
+    const tools = productionTools(ws, agentOf(ws, "creative").id, undefined, { agentKey: "creative" });
+    await tools.find((t) => t.name === "plan_production")!.run({ request: "a post for later", format: "post", concept: "first idea" } as never);
+    await tools.find((t) => t.name === "produce_piece")!.run({ request: "a post for later", format: "post", concept: "a better idea" } as never);
+    const rows = PL.plansOf(ws).slice(1);
+    expect(rows.map((r) => r.stage)).toEqual(["plan", "produce"]);
+    expect(rows[0].task).toBe(rows[1].task);
+    expect(rows[0].request_key).toBe(rows[1].request_key);
+    expect(JSON.parse(rows[1].cards_before)).toEqual(["C01", "C05", "it.L1"]);
+    expect([JSON.parse(rows[0].idea).concept, JSON.parse(rows[1].idea).concept]).toEqual(["first idea", "a better idea"]);
   });
 });
