@@ -105,6 +105,16 @@ export async function buildBrief(ws: string, input: { request: string; format?: 
     }
   })();
   const own = (db().prepare("SELECT id FROM media WHERE workspace_id = ? AND kind = 'image' AND meta NOT LIKE '%\"format\"%' AND meta NOT LIKE '%\"carousel\"%' ORDER BY created_at DESC LIMIT 4").all(ws) as { id: string }[]).map((r) => r.id);
+  // CREATIVE_FREEDOM (team 7 E4): a photo the owner uploaded (kind 'upload', an image) may be used, but only when the
+  // brief names it by id. The default list (no id named) is unchanged.
+  const named = new Set<string>();
+  if (input.existingAssets?.length) {
+    const { creativeFreedom } = await import("../../profession/creative/switches");
+    if (creativeFreedom()) {
+      const q = db().prepare("SELECT id FROM media WHERE workspace_id = ? AND id = ? AND kind = 'upload' AND mime LIKE 'image/%'");
+      for (const id of input.existingAssets) if (q.get(ws, id)) named.add(id);
+    }
+  }
   const { imageGenReady } = await import("./imagegen");
   const m = METHODS[format];
   const capUsd = Number(process.env.STUDIO_PIECE_CAP_USD ?? 0.5);
@@ -112,7 +122,7 @@ export async function buildBrief(ws: string, input: { request: string; format?: 
   return ProBrief.parse({
     ...input,
     format,
-    existingAssets: input.existingAssets?.length ? input.existingAssets.filter((id) => own.includes(id)) : own,
+    existingAssets: input.existingAssets?.length ? input.existingAssets.filter((id) => own.includes(id) || named.has(id)) : own,
     typography: input.typography || (kit.fonts?.display ? `${kit.fonts.display} / ${kit.fonts.body ?? kit.fonts.display} (brand kit)` : "the platform's type for the market (no brand kit yet)"),
     length: input.length || lengthDefault,
     constraints: [...platformConstraints(locale), ...(input.constraints ?? []).filter((c) => !/ai video|video ai|generat/i.test(c))],

@@ -5,6 +5,7 @@
  */
 import { z } from "zod";
 import type { ToolImpl } from "../../llm";
+import { creativeCards, creativeFreedom } from "../../profession/creative/switches";
 import { approve, buildBrief, engines as currentEngines, exportProduction, FORMATS, getProduction, listProductions, produce, ProBrief, review, revise, sendable, setStatus, type Engines, type Format } from "./production";
 
 const BriefInput = ProBrief.omit({ verifiedOffer: true, budget: true, method: true }).partial().extend({ request: z.string().min(3).max(2000), format: z.enum(FORMATS) });
@@ -38,7 +39,17 @@ const line = (r: { id: string; format: string; status: string; media: string; re
   return `${r.format} ${r.id}: ${r.status}, ${JSON.parse(r.media).length} file(s).${probs}`;
 };
 
-export function productionTools(ws: string, maker: string, given?: Engines): ToolImpl[] {
+/**
+ * CREATIVE_FREEDOM (team 7 E5): what the engine said about the piece (the idea it chose, a missing cover) reaches the
+ * maker, who reports to the owner. Off: "" (the result is as before).
+ */
+function engineNotes(r: { notes?: string }): string {
+  if (!creativeFreedom()) return "";
+  const n = (r.notes ?? "").trim();
+  return n ? ` Engine notes: ${n}` : "";
+}
+
+export function productionTools(ws: string, maker: string, given?: Engines, who: { agentKey?: string | null } = {}): ToolImpl[] {
   let made = 0;
   const engines = () => given ?? currentEngines();
   return [
@@ -51,7 +62,10 @@ export function productionTools(ws: string, maker: string, given?: Engines): Too
       inputSchema: { type: "object", properties: briefProps, required: ["request", "format"] },
       run: async (input: z.infer<typeof BriefInput>) => {
         const b = await buildBrief(ws, input);
-        return `Brief ready (nothing made yet):\n${JSON.stringify(b)}\nEstimated cost: about $${b.budget?.estimateUsd} (cap $${b.budget?.capUsd} a piece).`;
+        const ready = `Brief ready (nothing made yet):\n${JSON.stringify(b)}\nEstimated cost: about $${b.budget?.estimateUsd} (cap $${b.budget?.capUsd} a piece).`;
+        // CREATIVE_CARDS (default off: ""): the creative lead's own knowledge, at the plan of a new piece only.
+        const cards = creativeCards() ? await (await import("../../profession/creative/cards")).creativeCardsFor(ws, { stage: "plan_production", agentKey: who.agentKey ?? null }) : "";
+        return cards ? `${ready}\n\n${cards}` : ready;
       },
     },
     {
@@ -65,10 +79,11 @@ export function productionTools(ws: string, maker: string, given?: Engines): Too
         if (++made > 3) return "Not made: three pieces were already made in this task. Report what was made.";
         const b = await buildBrief(ws, input);
         if (b.budget && b.budget.estimateUsd > b.budget.capUsd) return `Not made: it would cost about $${b.budget.estimateUsd}, over the $${b.budget.capUsd} a piece. Ask the owner.`;
-        const { row, reused } = await produce(ws, maker, b, engines());
+        const made1 = await produce(ws, maker, b, engines());
+        const { row, reused } = made1;
         if (reused) return `Already made (not made again): ${line(row)}`;
         const checked = review(ws, row.id);
-        return `Made a draft: ${line(checked)} It waits for the owner's approval; you cannot send or publish it.`;
+        return `Made a draft: ${line(checked)}${engineNotes(made1)} It waits for the owner's approval; you cannot send or publish it.`;
       },
     },
     {
@@ -79,9 +94,10 @@ export function productionTools(ws: string, maker: string, given?: Engines): Too
       run: async ({ id, notes }: { id: string; notes: string }) => {
         if (!getProduction(ws, id)) return "No such piece.";
         if (++made > 3) return "Not made: three pieces were already made in this task.";
-        const { row, reused } = await revise(ws, maker, id, notes, engines());
+        const made1 = await revise(ws, maker, id, notes, engines());
+        const { row, reused } = made1;
         if (reused) return `Already revised: ${line(row)}`;
-        return `New version: ${line(review(ws, row.id))}`;
+        return `New version: ${line(review(ws, row.id))}${engineNotes(made1)}`;
       },
     },
     {
