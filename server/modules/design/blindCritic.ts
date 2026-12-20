@@ -404,6 +404,8 @@ export async function blindCritique(
         : []),
       // 7D.15 K2: a changed critic is its own experiment: STUDIO_CRITIC_GUIDANCE (default off; off = "" filtered out).
       studioAdvice(ws, "critic_judge"),
+      // Photography knowledge (SHOTS_KNOWLEDGE, default off: ""): the checks of the techniques the maker chose.
+      (await import("../../profession/photography/agent")).shotsCriticNote(ws),
     ]
       .filter(Boolean)
       .join("\n\n"),
