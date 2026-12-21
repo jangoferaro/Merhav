@@ -31,7 +31,7 @@ describe("V2 run 3: the owner's line of what this turn delivered is written from
     piece(w, "p1", "portrait", t0 + 10);
     piece(w, "p2", "story", t0 + 20);
     const line = deliveryLine(w, t0);
-    expect(line).toContain("Stato dal sistema:");
+    expect(line).toContain("Aggiornamento dal sistema:"); // the Italian review's wording, on for everyone (switch separation)
     expect(line).toContain("non consegnato");
     expect(line).toContain("Nessun lavoro è stato consegnato");
   });

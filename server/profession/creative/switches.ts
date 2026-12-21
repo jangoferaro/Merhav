@@ -3,17 +3,19 @@
  * a model or a free string can set them. Both are OFF by default, and off means every request is byte-identical to
  * the code before them (local-baseline-alon-luca, 0484e1e).
  *
- *   CREATIVE_FREEDOM=on   product fixes (team 7, E1-E5): the concept call and the video brief accept one to three
- *                         ideas; no Hebrew handbook or Hebrew reference cards outside the Hebrew market; fixes route
- *                         to the real maker; an owner photo named by id may be used; the engine's idea and notes reach
- *                         the maker.
+ *   CREATIVE_FREEDOM=on   the creative method (team 7 E1, rounds 2-3): the concept call and the video brief accept
+ *                         one to three ideas, the presentation fields, the market line, the ad voice.
+ *                         Release candidate (switch separation): the product fixes that were here are on for everyone
+ *                         whatever this switch says: no Hebrew handbook or reference cards outside the Hebrew market,
+ *                         fixes route to the real maker, an owner photo named by id is used, the engine's notes reach
+ *                         the maker, a paused or unpermitted member does not speak, service notes are facts, the
+ *                         Italian owner texts and film critic are corrected (release-prep/SWITCH-SEPARATION.md).
  *   CREATIVE_CARDS=on     the creative lead's small professional knowledge layer (./cards.ts), only at a new concept.
  *   STUDIO_LAB_IT=on      the video brief of an Italian business draws from the Italian handbook (studio/refs/lab-it) by
- *                         relevance to the brief, instead of the Hebrew handbook (or nothing, with CREATIVE_FREEDOM).
+ *                         relevance to the brief (off: no handbook; never the Hebrew one).
  *                         Round 2: must NOT be turned on before the baseline test.
  * CREATIVE_FREEDOM also carries the round-2 fixes: a revision keeps the piece's idea, the creative lead's concept is
- * developed rather than replaced, a rejected set goes back to the team in round two, and a paused or unpermitted
- * member does not speak in the concept call.
+ * developed rather than replaced, and a rejected set goes back to the team in round two.
  */
 const ON = new Set(["on", "1", "apply", "true"]);
 const isOn = (v: string | undefined) => !!v && ON.has(v.trim().toLowerCase());
