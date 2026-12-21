@@ -31,6 +31,13 @@ export type Retirement = {
   /** Where the product uses it (for the admin report). */
   where: string;
   note?: string;
+  /**
+   * Names that must never be used as this model's successor, because they do not work on the endpoint
+   * our code calls (e.g. a Realtime-only model in place of a speech-endpoint model). A successor setting
+   * that matches is treated as not set (the admin sees why), so a wrong setting can never cause a broken
+   * paid call. Verified against the official model pages on 2026-12-21.
+   */
+  incompatible?: { pattern: RegExp; why: string };
 };
 
 export const RETIREMENTS: Record<string, Retirement> = {
@@ -43,7 +50,8 @@ export const RETIREMENTS: Record<string, Retirement> = {
     successorSetting: "OPENAI_TTS_SUCCESSOR_MODEL",
     documented: [],
     where: "tts.ts speak() engine openai-tts (default when VOICE_ENGINE is unset): WhatsApp voice replies, phone receptionist clips, dashboard read-aloud, voice-clone sample",
-    note: "No successor on the same speech endpoint is documented. The documented replacement gpt-realtime-2.1-mini needs the Realtime API (not built). Option today: VOICE_FALLBACK_ENGINE=elevenlabs (or openai-audio with gpt-audio-1.5). Owner decision.",
+    note: "No successor on the same speech endpoint: tts-1 and tts-1-hd shut down the same day. The documented replacement gpt-realtime-2.1-mini works only on the Realtime API (not built). Option today: VOICE_FALLBACK_ENGINE=elevenlabs (or openai-audio with gpt-audio-1.5). Owner decision.",
+    incompatible: { pattern: /realtime|^tts-1(-hd)?$/, why: "not served on /v1/audio/speech (Realtime-only, or shut down the same day)" },
   },
   "gpt-audio": {
     model: "gpt-audio",
@@ -54,7 +62,7 @@ export const RETIREMENTS: Record<string, Retirement> = {
     successorSetting: "OPENAI_AUDIO_SUCCESSOR_MODEL",
     documented: ["gpt-audio-1.5"],
     where: "tts.ts speak() engine openai-audio (only when VOICE_ENGINE=openai-audio or chosen in the admin voice lab)",
-    note: "gpt-audio-1.5: same Chat Completions route; request fields not verified identical (7D.9 3b); about 5.3x the audio price (7D.9 estimate).",
+    note: "gpt-audio-1.5: same Chat Completions route, same price as gpt-audio ($64 per 1M audio output tokens, pricing page 2026-12-21; about 5.3x gpt-4o-mini-tts). Request fields not verified identical (7D.9 3b).",
   },
   music_v1: {
     model: "music_v1",
@@ -85,9 +93,10 @@ export const RETIREMENTS: Record<string, Retirement> = {
     provider: "openai",
     shutdown: "2027-02-26",
     successorSetting: "OPENAI_TRANSCRIBE_SUCCESSOR_MODEL",
-    documented: ["gpt-transcribe", "gpt-live-transcribe"],
+    documented: ["gpt-transcribe"],
     where: "transcribe.ts transcribe(): WhatsApp voice notes, dashboard microphone, meeting recordings",
-    note: "Hebrew/Italian accuracy of gpt-transcribe not yet compared (10 recordings, ~$0.10). TRANSCRIBE_FALLBACK=elevenlabs (Scribe) is a second provider option.",
+    note: "gpt-transcribe: same endpoint, $0.0045/min (gpt-4o-transcribe ~$0.006/min); takes languages[] instead of language (transcribe.ts sends the right one). Hebrew/Italian accuracy not yet compared (10 recordings, ~$0.10). gpt-live-transcribe is Realtime-only and cannot replace it here. TRANSCRIBE_FALLBACK=elevenlabs (Scribe) is a second provider option.",
+    incompatible: { pattern: /live-transcribe|realtime|^gpt-4o(-mini)?-transcribe|^whisper-1$/, why: "not served on /v1/audio/transcriptions (Realtime-only), or shut down the same day" },
   },
   "whisper-1": {
     model: "whisper-1",
@@ -99,6 +108,7 @@ export const RETIREMENTS: Record<string, Retirement> = {
     documented: [],
     where: "studio/clips.ts whisper(): fallback for word-timed captions when ElevenLabs Scribe is missing or fails",
     note: "gpt-transcribe is the documented replacement but has no word timestamps, so it cannot make captions. After the date captions rely on ElevenLabs Scribe only.",
+    incompatible: { pattern: /transcribe|realtime/, why: "no word timestamps (timestamp_granularities is whisper-1 only)" },
   },
 };
 
@@ -147,6 +157,8 @@ export type Decision = {
 export type ResolveOptions = { now?: number; successor?: string | null };
 
 const successorFrom = (r: Retirement, opts: ResolveOptions) => (opts.successor !== undefined ? opts.successor : process.env[r.successorSetting])?.trim() || "";
+/** Why a configured successor cannot replace this model (null: it can, as far as the docs say). */
+export const unusableSuccessor = (r: Retirement, next: string) => (next && r.incompatible?.pattern.test(next) ? r.incompatible.why : null);
 
 /**
  * Which model to call for `model` right now. Throws ModelRetiredError when the model is shut down and
@@ -161,10 +173,20 @@ export function resolveModel(model: string, opts: ResolveOptions = {}): Decision
   if (t < end) {
     const daysLeft = Math.ceil((end - t) / DAY);
     if (daysLeft > warnDays()) return { model, action: "use", retirement: r, daysLeft };
-    note("warn", r, `${r.model} (${r.capability}) shuts down on ${r.shutdown}, in ${daysLeft} day(s). Set ${r.successorSetting}${r.documented.length ? ` (documented: ${r.documented.join(", ")})` : " (no documented successor: owner decision)"}.`, t);
+    const set = successorFrom(r, opts);
+    const bad = unusableSuccessor(r, set);
+    const plan = set && !bad && set !== model
+      ? `From that day ${set} (${r.successorSetting}) will be used.`
+      : `${bad ? `${r.successorSetting}=${set} cannot replace it (${bad}). ` : ""}Set ${r.successorSetting}${r.documented.length ? ` (documented: ${r.documented.join(", ")})` : " (no documented successor: owner decision)"}, or the ${r.capability} capability stops on that day.`;
+    note("warn", r, `${r.model} (${r.capability}) shuts down on ${r.shutdown}, in ${daysLeft} day(s). ${plan}`, t);
     return { model, action: "warn", retirement: r, daysLeft };
   }
   const next = successorFrom(r, opts);
+  const unusable = unusableSuccessor(r, next);
+  if (unusable) {
+    note("blocked", r, `${r.model} was shut down on ${r.shutdown}; ${r.successorSetting}=${next} cannot replace it: ${unusable}. ${r.capability} is unavailable. Platform admin: set a usable successor${r.documented.length ? ` (documented: ${r.documented.join(", ")})` : ""}.`, t);
+    throw new ModelRetiredError(r);
+  }
   if (next && next !== model && !(RETIREMENTS[next] && t >= shutdownAt(RETIREMENTS[next]))) {
     note("switch", r, `${r.model} was shut down on ${r.shutdown}; using the configured successor ${next} (${r.successorSetting}).${r.documented.length && !r.documented.includes(next) ? ` Note: ${next} is not among the documented successors (${r.documented.join(", ")}).` : ""}`, t);
     return { model: next, action: "switch", retirement: r, daysLeft: 0 };
@@ -206,6 +228,8 @@ export type ReportRow = {
   daysLeft: number;
   successorSetting: string;
   successorConfigured: string;
+  /** Why the configured successor cannot work on our endpoint (it would be ignored on the date). */
+  successorProblem?: string;
   documented: string[];
   status: "ok" | "warn" | "switched" | "blocked";
   /** Whether today's settings still select this model (a setting may already point elsewhere). */
@@ -221,13 +245,14 @@ export function continuityReport(now = clock()): ReportRow[] {
     const end = shutdownAt(r);
     const daysLeft = Math.max(0, Math.ceil((end - now) / DAY));
     const next = process.env[r.successorSetting]?.trim() || "";
-    const status: ReportRow["status"] = now < end ? (daysLeft > warnDays() ? "ok" : "warn") : next && next !== r.model ? "switched" : "blocked";
+    const usable = Boolean(next) && next !== r.model && !unusableSuccessor(r, next);
+    const status: ReportRow["status"] = now < end ? (daysLeft > warnDays() ? "ok" : "warn") : usable ? "switched" : "blocked";
     const ev = events.get(`${r.model}|blocked`) ?? events.get(`${r.model}|switch`) ?? events.get(`${r.model}|warn`);
     const engine = process.env.VOICE_ENGINE?.trim() || "openai-tts";
     // The voice models are used only by their engine (gpt-audio also by a choice in the admin voice lab).
     const byEngine = r.capability === "tts" ? engine === "openai-tts" || process.env.VOICE_FALLBACK_ENGINE?.trim() === "openai-tts" : true;
     const inUse = byEngine && (!r.modelSetting || (process.env[r.modelSetting]?.trim() || r.model) === r.model);
-    return { model: r.model, capability: r.capability, shutdown: r.shutdown, daysLeft, successorSetting: r.successorSetting, successorConfigured: next, documented: r.documented, status, inUse, where: r.where, note: r.note, lastEvent: ev?.message };
+    return { model: r.model, capability: r.capability, shutdown: r.shutdown, daysLeft, successorSetting: r.successorSetting, successorConfigured: next, successorProblem: unusableSuccessor(r, next) ?? undefined, documented: r.documented, status, inUse, where: r.where, note: r.note, lastEvent: ev?.message };
   });
 }
 

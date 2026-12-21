@@ -25,6 +25,9 @@ const EXT: Record<string, string> = {
   "video/mp4": "mp4",
 };
 
+/** Models that take the singular `language` field (all shut down on 2027-02-26). Every other model gets `languages[]`. */
+const LEGACY_LANGUAGE_FIELD = /^(whisper-1|gpt-4o(-mini)?-transcribe)/;
+
 /** The providers behind continuity/transcription.ts. Both return the trimmed transcript text. */
 const PROVIDERS: Record<TranscriberName, TranscriptionProvider> = {
   openai: {
@@ -35,12 +38,19 @@ const PROVIDERS: Record<TranscriberName, TranscriptionProvider> = {
       const form = new FormData();
       form.append("file", new Blob([new Uint8Array(audio)], { type }), `audio.${ext}`);
       form.append("model", model);
-      if (language) form.append("language", language);
+      // gpt-transcribe (the successor) takes languages[] and refuses both fields together (speech-to-text guide,
+      // read 2026-12-21); the models being shut down take language.
+      if (language) form.append(LEGACY_LANGUAGE_FIELD.test(model) ? "language" : "languages[]", language);
       const base = (process.env.OPENAI_BASE_URL || "https://api.openai.com/v1").replace(/\/$/, "");
       const res = await fetch(`${base}/audio/transcriptions`, { method: "POST", headers: { authorization: `Bearer ${key}` }, body: form, signal: AbortSignal.timeout(300_000) }).catch((e) => {
         throw new UserError("err.transcribeFailed", { reason: (e as Error).message }, 502);
       });
-      const data = (await res.json().catch(() => ({}))) as { text?: string; error?: { message?: string } };
+      const data = (await res.json().catch(() => ({}))) as { text?: string; error?: { message?: string; param?: string } };
+      // A language hint the model refuses (unsupported code) is not worth losing the voice note over: once more without it.
+      if (res.status === 400 && language && /language/i.test(`${data.error?.param ?? ""} ${data.error?.message ?? ""}`)) {
+        console.error(`transcribe: ${model} refused the language hint "${language}"; retrying without it: ${data.error?.message ?? ""}`);
+        return PROVIDERS.openai.transcribe(audio, type, ext, model, undefined);
+      }
       if (!res.ok || typeof data.text !== "string") throw new UserError("err.transcribeFailed", { reason: data.error?.message ?? `HTTP ${res.status}` }, 502);
       return data.text.trim();
     },

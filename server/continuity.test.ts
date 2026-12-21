@@ -125,7 +125,40 @@ describe("the guard", () => {
     for (const t of [he, it]) expect(t).toMatch(/gpt-4o-transcribe.*2027-02-26.*OPENAI_TRANSCRIBE_SUCCESSOR_MODEL/);
     expect(he).toContain("מנהל הפלטפורמה");
     expect(it).toContain("amministratore");
-    expect(console.error).toHaveBeenCalledWith(expect.stringContaining("Platform admin: set OPENAI_TRANSCRIBE_SUCCESSOR_MODEL (documented: gpt-transcribe, gpt-live-transcribe)"));
+    expect(console.error).toHaveBeenCalledWith(expect.stringContaining("Platform admin: set OPENAI_TRANSCRIBE_SUCCESSOR_MODEL (documented: gpt-transcribe)"));
+  });
+
+  it("the owner's three dates (2026-12-21): warned now for voice, not yet for images and transcription", () => {
+    const today = Date.parse("2026-12-21T09:00:00Z");
+    const rows = Object.fromEntries(continuityReport(today).map((r) => [r.model, r]));
+    expect(rows["gpt-4o-mini-tts"]).toMatchObject({ shutdown: "2027-01-06", status: "warn", daysLeft: 16, inUse: true });
+    expect(rows["gpt-image-2"]).toMatchObject({ shutdown: "2027-02-10", status: "ok" });
+    expect(rows["gpt-4o-transcribe"]).toMatchObject({ shutdown: "2027-02-26", status: "ok" });
+    // Each is guarded: the day before it runs as configured, from 00:00 UTC on the day it is never called.
+    for (const [model, day] of [["gpt-4o-mini-tts", "2027-01-06"], ["gpt-image-2", "2027-02-10"], ["gpt-4o-transcribe", "2027-02-26"]] as const) {
+      expect(resolveModel(model, { now: Date.parse(`${day}T00:00:00Z`) - 1 }).model).toBe(model);
+      expect(() => resolveModel(model, { now: Date.parse(`${day}T00:00:00Z`) })).toThrow(ModelRetiredError);
+    }
+  });
+
+  it("a successor that cannot work on our endpoint is never used, and the admin is told before the date", () => {
+    const after = Date.parse("2027-03-01T00:00:00Z");
+    // Realtime-only models (documented replacements, but not on the endpoints we call).
+    expect(() => resolveModel("gpt-4o-mini-tts", { now: after, successor: "gpt-realtime-2.1-mini" })).toThrow(ModelRetiredError);
+    expect(() => resolveModel("gpt-4o-mini-tts", { now: after, successor: "tts-1-hd" })).toThrow(ModelRetiredError);
+    expect(() => resolveModel("gpt-4o-transcribe", { now: after, successor: "gpt-live-transcribe" })).toThrow(ModelRetiredError);
+    expect(() => resolveModel("whisper-1", { now: after, successor: "gpt-transcribe" })).toThrow(ModelRetiredError);
+    expect(console.error).toHaveBeenCalledWith(expect.stringContaining("OPENAI_TRANSCRIBE_SUCCESSOR_MODEL=gpt-live-transcribe cannot replace it"));
+    // Inside the warning window the admin learns it now, not on the day.
+    vi.stubEnv("OPENAI_TTS_SUCCESSOR_MODEL", "gpt-realtime-2.1-mini");
+    expect(resolveModel("gpt-4o-mini-tts", { now: Date.parse("2026-12-21T09:00:00Z") }).action).toBe("warn");
+    expect(console.warn).toHaveBeenCalledWith(expect.stringContaining("OPENAI_TTS_SUCCESSOR_MODEL=gpt-realtime-2.1-mini cannot replace it"));
+    expect(continuityReport(after).find((r) => r.model === "gpt-4o-mini-tts")).toMatchObject({ status: "blocked", successorProblem: expect.stringContaining("/v1/audio/speech") });
+    // A usable one is announced as the plan.
+    vi.stubEnv("OPENAI_IMAGE_SUCCESSOR_MODEL", "gpt-image-2.6-flare");
+    resolveModel("gpt-image-2", { now: Date.parse("2027-02-01T00:00:00Z") });
+    expect(console.warn).toHaveBeenCalledWith(expect.stringContaining("From that day gpt-image-2.6-flare (OPENAI_IMAGE_SUCCESSOR_MODEL) will be used"));
+    expect(fetch).not.toHaveBeenCalled();
   });
 
   it("reports every retirement for the admin without calling anything", () => {
@@ -224,12 +257,29 @@ describe("transcription (voice notes, microphone, meetings)", () => {
     expect(fetch).not.toHaveBeenCalled();
   });
 
-  it("the configured successor gets the same request and gives the same shape", async () => {
+  it("the configured successor gets the same request (languages[] in place of language) and gives the same shape", async () => {
     setContinuityClock(at("2027-03-01T00:00:00Z"));
     vi.stubEnv("OPENAI_TRANSCRIBE_SUCCESSOR_MODEL", "gpt-transcribe");
     expect(await transcribe(ogg, "audio/ogg", "it")).toBe("שלום, מחר בעשר");
     expect(seen[0].form!.get("model")).toBe("gpt-transcribe");
     expect((seen[0].form!.get("file") as File).name).toBe("audio.ogg");
+    // The speech-to-text guide: "languages replaces the singular language field. Don't send both fields."
+    expect(seen[0].form!.getAll("languages[]")).toEqual(["it"]);
+    expect(seen[0].form!.has("language")).toBe(false);
+  });
+
+  it("a language hint the model refuses: asked once more without it, the voice note is still heard", async () => {
+    setContinuityClock(at("2027-03-01T00:00:00Z"));
+    vi.stubEnv("OPENAI_TRANSCRIBE_SUCCESSOR_MODEL", "gpt-transcribe");
+    reply = (s) => (s.form!.has("languages[]") ? Response.json({ error: { message: "Unsupported language code: he", param: "languages" } }, { status: 400 }) : Response.json({ text: " בסדר " }));
+    expect(await transcribe(ogg, "audio/ogg", "he")).toBe("בסדר");
+    expect(seen).toHaveLength(2);
+    expect(seen[1].form!.has("languages[]") || seen[1].form!.has("language")).toBe(false);
+    // Any other 400 is not retried.
+    seen = [];
+    reply = () => Response.json({ error: { message: "file is empty" } }, { status: 400 });
+    await expect(transcribe(ogg, "audio/ogg", "he")).rejects.toMatchObject({ key: "err.transcribeFailed" });
+    expect(seen).toHaveLength(1);
   });
 
   it("a model already moved by setting is not touched by the guard", async () => {
@@ -383,5 +433,38 @@ describe("a customer's voice note after the transcription model is shut down", (
     }
     // Only the media download happened: the dead model was never called.
     expect(seen.every((s) => s.url.startsWith("https://api.twilio.com/"))).toBe(true);
+  });
+
+  it("any other transcription failure (provider down) gets the same honest answer, never silence", async () => {
+    const { answerWhatsApp } = await import("./routes/public");
+    setContinuityClock(at("2026-12-21T10:00:00Z"));
+    reply = (s) => (s.url.includes("/audio/transcriptions") ? Response.json({ error: { message: "overloaded" } }, { status: 503 }) : new Response(Buffer.from("OggS-fake"), { headers: { "content-type": "audio/ogg" } }));
+    for (const [id, ws] of [["a-he", "he1"], ["a-it", "it1"]] as const) {
+      const agent = db().prepare("SELECT * FROM agents WHERE id = ?").get(id) as never;
+      const sent: string[] = [];
+      await answerWhatsApp(agent, "whatsapp:+972500000002", undefined, { NumMedia: "1", MediaUrl0: "https://api.twilio.com/media/2", MediaContentType0: "audio/ogg" }, "https://example.test", async (t) => sent.push(t));
+      expect(sent).toEqual([translate(ws === "he1" ? "he" : "it", "server.voiceNoteUnavailable")]);
+    }
+  });
+});
+
+describe("the visual pipeline is wired to the image guard", () => {
+  it("from 10 Feb 2027 with no successor: refused before any call, the budget released; with one: the successor is asked", async () => {
+    const P = await import("./modules/visual/provider");
+    const $ = await import("./modules/visual/spend");
+    const spec = { kind: "food", subject: "a bowl of carrots", lighting: "soft window light", angle: "high", distance: "close", depthOfField: "shallow", palette: ["terracotta"], textFree: [], format: "portrait" };
+    setContinuityClock(at("2027-02-10T00:00:00Z"));
+    $.setAllowance("vis1", 5, "owner");
+    const req = $.requestSpend("vis1", "generate", 0.5, "test picture");
+    const e = await P.generate("vis1", spec, req.id).catch((x) => x);
+    expect(e).toBeInstanceOf(ProviderError);
+    expect(e.kind).toBe("no_access");
+    expect(String(e.message)).toContain("OPENAI_IMAGE_SUCCESSOR_MODEL");
+    expect(fetch).not.toHaveBeenCalled();
+    expect(db().prepare("SELECT state FROM budget_ledger WHERE workspace_id = 'vis1'").all()).not.toContainEqual({ state: "held" });
+    vi.stubEnv("OPENAI_IMAGE_SUCCESSOR_MODEL", "gpt-image-2.6-flare");
+    const req2 = $.requestSpend("vis1", "generate", 0.5, "test picture 2");
+    await P.generate("vis1", { ...spec, subject: "a bowl of lemons" }, req2.id).catch(() => null);
+    expect(seen.find((s) => s.url.includes("/images/"))?.json?.model).toBe("gpt-image-2.6-flare");
   });
 });

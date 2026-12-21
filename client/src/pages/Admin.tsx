@@ -89,6 +89,8 @@ export default function Admin() {
 type Providers = {
   elevenlabs: { tier?: string; status?: string; used?: number; limit?: number; resetsAt?: number | null; error?: unknown } | null;
   domains: { auto: boolean; limit: number; list: { business: string; host: string; status: string; started_at: number }[] };
+  /** Models still in use that shut down within 30 days, or already did (server/modules/continuity). */
+  continuity?: { model: string; shutdown: string; daysLeft: number; status: "warn" | "switched" | "blocked"; successorSetting: string; successorConfigured: string; successorProblem?: string; documented: string[] }[];
 };
 
 /** ElevenLabs plan and credits left (voice, music), and the businesses' domains. */
@@ -118,6 +120,21 @@ function ProvidersCard() {
               <li key={d.host}>{d.business} · <span dir="ltr">{d.host}</span> · {d.status}</li>
             ))}
           </ul>
+        )}
+        {!!p.continuity?.length && (
+          <div className="rounded border border-amber-300 bg-amber-50 p-3">
+            <p className="font-medium">{t("admin.continuity")}</p>
+            <ul className="mt-1 space-y-1 text-xs">
+              {p.continuity.map((c) => (
+                <li key={c.model}>
+                  <span dir="ltr">{c.model}</span> · {c.shutdown} ·{" "}
+                  {c.status === "warn" ? t("admin.continuity.daysLeft", { n: c.daysLeft }) : c.status === "switched" ? t("admin.continuity.switched") : t("admin.continuity.blocked")} ·{" "}
+                  <span dir="ltr">{c.successorSetting}={c.successorConfigured || "—"}</span>
+                  {c.successorProblem ? ` (${t("admin.continuity.unusable")})` : !c.successorConfigured && c.documented.length ? <> · {t("admin.continuity.documented")}: <span dir="ltr">{c.documented.join(", ")}</span></> : null}
+                </li>
+              ))}
+            </ul>
+          </div>
         )}
       </div>
     </Card>

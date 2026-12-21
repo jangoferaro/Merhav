@@ -12,6 +12,7 @@ if (Number.isNaN(at)) throw new Error(`not a date: ${day}`);
 for (const r of continuityReport(at)) {
   const succ = r.successorConfigured || "(not set)";
   console.log(`${r.status.toUpperCase().padEnd(8)} ${r.model.padEnd(18)} shuts ${r.shutdown} (${r.daysLeft} d)  in use: ${r.inUse ? "yes" : "no (setting points elsewhere)"}`);
+  if (r.successorProblem) console.log(`         WARNING: ${r.successorSetting}=${r.successorConfigured} cannot replace it (${r.successorProblem}); it will be ignored`);
   console.log(`         ${r.successorSetting} = ${succ}   documented: ${r.documented.join(", ") || "none: owner decision"}`);
   console.log(`         ${r.where}`);
   if (r.note) console.log(`         ${r.note}`);
