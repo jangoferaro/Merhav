@@ -294,6 +294,22 @@ if (stills && !fs.existsSync(mark)) {
     const child = spawn("./node_modules/.bin/tsx", ["scripts/tamar/cert/spot/lab-followups.mts", certKeyFile, priv, res, path.join(out, "7d3", "spot-1")], { stdio: ["ignore", log, log], env: process.env });
     child.on("exit", (c) => { try { fs.writeFileSync(path.join(res, "lab.exit"), `exit ${c} (${order})\n`); } catch { console.log(`SPOT2|exit ${c} (${order}), exit file not writable`); } });
   }
+} else if (/^alonluca-\d+$/.test(order) && !fs.existsSync(mark)) {
+  // Alon/Luca acceptance, the real run (approved once by the owner, 2026-12-21: the 16 frozen runs, hard cap $22.00 in
+  // all, no retries, freeze local-freeze-r3 = cf4f42c). lab-real.mts checks the frozen code file by file and the sealed
+  // bundle (sealed for this lab's key), runs a keyless dry run first, and passes the runs only an allowlist of
+  // variables. Its private folder (opened bundle, runs) is never served; results go to 7d3/<order> (served sealed only).
+  if (!fs.existsSync("scripts/alonluca/lab/bundle.box") || !fs.existsSync("scripts/alonluca/lab/FREEZE-TREE.json")) console.log("ALONLUCA|NOT STARTED: the bundle or the freeze is not in this image");
+  else {
+    fs.writeFileSync(mark, new Date().toISOString());
+    const res = path.join(out, "7d3", order);
+    const priv = path.join(certPriv, order);
+    fs.mkdirSync(res, { recursive: true });
+    fs.mkdirSync(priv, { recursive: true, mode: 0o700 });
+    const log = fs.openSync(path.join(res, "lab.log"), "a");
+    const child = spawn("./node_modules/.bin/tsx", ["scripts/alonluca/lab-real.mts", certKeyFile, priv, res], { stdio: ["ignore", log, log], env: process.env });
+    child.on("exit", (c) => { try { fs.writeFileSync(path.join(res, "lab.exit"), `exit ${c} (${order})\n`); } catch { console.log(`ALONLUCA|exit ${c} (${order}), exit file not writable`); } });
+  }
 } else if (/^ab15he-\d+$/.test(order) && !fs.existsSync(mark)) {
   // 7D.15 blind A/B pilot, Hebrew, 7 cases (approved once by the owner: hard cap $5.00 for every model call, the
   // judge included). Same model in both arms; only the professional-guidance layer differs. The runner first repeats

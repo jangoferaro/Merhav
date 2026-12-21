@@ -1,0 +1,17 @@
+{
+ "kind": "alonluca-r3-bundle-manifest",
+ "note": "sha256 of each sealed file (sealed for the lab's own key; the lab opens it, nothing else can)",
+ "boxSha256": "c378a2b756decb24927a7cd676eceb4eb52d4457c100a5abfd5575e3a63fef10",
+ "files": {
+  "PLAN.json": "e2f75f14212b363e61ddb6bdbf83d396ae7a7d68b8d5ac286dfb93fa44c54034",
+  "briefs.he.json": "6e1e48c5259074725a6762958a405bcd35b0220dafc7b6837c014563782fd0d3",
+  "briefs.it.json": "9b74ae3c3460e7b7fbccea9eca645ee080dcd147846522eb17fa39696d2d3c6b",
+  "photos/XH2.jpg": "df32878c3ec4e16a0912bbaf86d595e9aaeb33ff5f413b21391f990464d4d9dc",
+  "photos/XH3.jpg": "35763da8abe1339c75d52f3eddf90d02a630e04ad4efe004008d60c28c374ba9",
+  "photos/XH4.jpg": "92a838b412c5b58f377b1ddf84c8526144571dfcce60b3e86f7583c4f562d904",
+  "photos/XH5.jpg": "505527059a6d723f1b609bcb087b340d80945e6538a98d1d237ef96ff9536387",
+  "photos/XI2.jpg": "c1b3050bf58ea1708b02751424c9e37c376df1411db9e495b30ade6af3065d4d",
+  "photos/XI3.jpg": "c049976edadfd3a7a5497ef080d4e1110cfc1993132216101820645f4e82b2e3",
+  "photos/XI4.jpg": "3a0bee256c5904d9d4c2210370b11ad966452c5a3b5cc17a5ece25bb7a2e06fe"
+ }
+}
