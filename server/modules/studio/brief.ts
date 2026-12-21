@@ -65,9 +65,10 @@ export async function crackBrief(ws: string, topic: string, opts: { concept?: st
   const free = creativeFreedom();
   // Round 2, gap 3: the creative lead's concept is developed, not replaced (only with CREATIVE_FREEDOM).
   const given = free && opts.concept?.trim() ? opts.concept.trim().slice(0, 400) : "";
-  // CREATIVE_FREEDOM (team 7 E2): the reference cards and the Hebrew handbook are written in Hebrew; outside the Hebrew
-  // market neither is sent. (The Italian handbook comes only with STUDIO_LAB_IT, below.)
-  const hebrewMaterial = !free || locale === "he";
+  // Team 7 E2: the reference cards and the Hebrew handbook are written in Hebrew; outside the Hebrew market neither is
+  // sent. A product fix (wrong language), on for everyone since the switch separation (it was behind CREATIVE_FREEDOM).
+  // The Italian handbook is training material and comes only with STUDIO_LAB_IT, below.
+  const hebrewMaterial = locale === "he";
   // A few principles from the reference bank, new to this business, so its language keeps growing.
   let refs: Pick[] = [];
   if (hebrewMaterial) try {

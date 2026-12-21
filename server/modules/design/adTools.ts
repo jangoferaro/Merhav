@@ -152,8 +152,9 @@ export function adTools(ws: string): ToolImpl[] {
         const { linkDirections } = await import("./adJob");
         linkDirections(ws, j.id, r.id);
         logConcept(ws, j.id, { source: "team", outcome: "offered", directionsId: r.id });
-        // CREATIVE_FREEDOM (gap 4): a paused or unpermitted member is not credited; a neutral voice wrote in their place.
-        const who = creativeFreedom() ? C.conceptMembers(ws).map((m) => (m.neutral ? `${m.name.toLowerCase()} (${m.role === "creative" ? peers.creative : peers.copywriter} is ${m.neutral === "paused" ? "paused" : "without permission"})` : m.role === "creative" ? peers.creative : peers.copywriter)).join(" and ") : `${peers.creative} and ${peers.copywriter}`;
+        // Gap 4 (permissions; on for everyone since the switch separation): a paused or unpermitted member is not
+        // credited; a neutral voice wrote in their place. With every member available the line is as it always was.
+        const who = C.conceptMembers(ws).map((m) => (m.neutral ? `${m.name.toLowerCase()} (${m.role === "creative" ? peers.creative : peers.copywriter} is ${m.neutral === "paused" ? "paused" : "without permission"})` : m.role === "creative" ? peers.creative : peers.copywriter)).join(" and ");
         return `Concepts from ${who} saved (${r.id}), in a shuffled order:\n${r.shown.map((d, k) => `${k}. ${d.name}\n   insight: ${d.concept!.insight}\n   need: ${d.concept!.need}\n   promise: ${d.concept!.promise}\n   idea: ${d.idea}\n   seen: ${d.concept!.seen}${presentedLines(d.concept).map((l) => `\n   ${l}`).join("")}\n   copy's role: ${d.concept!.copyRole}\n   feeling: ${d.emotion}\n   execution: ${d.concept!.execution}\n   cost: ${d.concept!.costEstimate}`).join("\n")}\nWeigh them yourself as the art director: choose one with choose_direction (index, name and why), or reject them all with reject_concepts (why, and whether the team tries again or you write your own).`;
       },
     },

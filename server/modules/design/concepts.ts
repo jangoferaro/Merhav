@@ -162,10 +162,10 @@ References are given as principles from other work, any industry: you may apply 
 /** CREATIVE_FREEDOM (after R3): the presentation rule, and the team works from its own market's culture and language. */
 const rules = (locale = "he") => (creativeFreedom() ? RULES_COUNT_FREE + PRESENTATION_RULE + RULES_REST + `\n${marketLine(locale)}` : RULES_COUNT + RULES_REST);
 
-export type TeamMember = { role: keyof typeof METHOD; name: string; description: string; instructions: string; rules: string; agentId: string | null; /** CREATIVE_FREEDOM: the installed agent may not work now (paused or without its permission); a neutral voice of the role speaks instead. */ neutral?: "paused" | "no_permission" };
+export type TeamMember = { role: keyof typeof METHOD; name: string; description: string; instructions: string; rules: string; agentId: string | null; /** Gap 4: the installed agent may not work now (paused or without its permission); a neutral voice of the role speaks instead. */ neutral?: "paused" | "no_permission" };
 
 /**
- * CREATIVE_FREEDOM (round 2, gap 4): the permission each role needs to take part in the concept call, the same one its
+ * Round 2, gap 4 (a permissions fix, on for everyone): the permission each role needs to take part in the concept call, the same one its
  * own work needs (the creative lead's studio, the copywriter's knowledge). Read from server state only.
  */
 const NEEDS: Record<keyof typeof METHOD, string> = { creative: "studio", copywriter: "knowledge" };
@@ -186,11 +186,11 @@ export function conceptMembers(ws: string): TeamMember[] {
   // T9: the market's catalogue person (Alon/Adi in Hebrew, Luca/Noemi in Italian), never another market's.
   const loc = workspaceLocale(ws);
   const fallback = { creative: catalogPerson(loc, "creative"), copywriter: catalogPerson(loc, "copywriter") } as const;
-  const free = creativeFreedom();
   return (["creative", "copywriter"] as const).map((role) => {
     const a = agents.find((x) => x.catalog_key === role);
-    // CREATIVE_FREEDOM: a paused agent, or one without the role's permission, does not speak in this call (gap 4).
-    const off = free && a ? unavailable(a, role) : null;
+    // Gap 4: a paused agent, or one without the role's permission, does not speak in this call. A permissions fix, on
+    // for everyone since the switch separation (it was behind CREATIVE_FREEDOM).
+    const off = a ? unavailable(a, role) : null;
     if (off) return { role, name: NEUTRAL[role], description: "", instructions: "", rules: "", agentId: null, neutral: off };
     return a
       ? { role, name: a.name, description: a.description, instructions: a.instructions, rules: a.rules, agentId: a.id }

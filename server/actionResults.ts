@@ -356,9 +356,9 @@ export async function ownerNotice(workspaceId: string, rs: ActionResult[]) {
   if (!bad.length) return "";
   const { wsText, workspaceLocale } = await import("./locale");
   const t = (k: string, v?: Record<string, string | number>) => wsText(workspaceId, k as never, v);
-  // Round 3 (external Italian review, section F; CREATIVE_FREEDOM only): the status agrees with an Italian feminine
-  // noun ("grafica dello studio: riuscita solo in parte", not "riuscito"). Off: exactly as before.
-  const fem = workspaceLocale(workspaceId) === "it" && (await import("./profession/creative/switches")).creativeFreedom();
+  // Round 3 (external Italian review, section F): the status agrees with an Italian feminine noun ("grafica dello
+  // studio: riuscita solo in parte", not "riuscito"). Wrong language: on for everyone since the switch separation.
+  const fem = workspaceLocale(workspaceId) === "it";
   const lines = bad.slice(0, 6).map((r) => {
     const count = r.total != null ? ` (${r.done}/${r.total})` : "";
     const fix = r.failure ? ` ${t(`action.fix.${r.failure}`)}` : "";

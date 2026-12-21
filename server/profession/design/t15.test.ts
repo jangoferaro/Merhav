@@ -183,7 +183,8 @@ describe.each(Object.keys(BIZ) as ("he" | "it")[])("market %s", (loc) => {
     const designer = { catalog_key: "designer" } as never;
     const cmo = { catalog_key: "cmo" } as never;
     const task = loc === "he" ? "תכיני מודעה" : "Prepara un annuncio";
-    expect(await withOwnerWords("x", () => ownerPhotosForDesigner(b.ws, designer, task), [mine])).toBe(task); // off
+    // Switch separation (release candidate): a product fix (the owner's photo was lost on the way), on with the switch off too.
+    expect(await withOwnerWords("x", () => ownerPhotosForDesigner(b.ws, designer, task), [mine, foreign])).toBe(`${task}\n[The owner's photo from this request, attached by the system: media:${mine}]`);
     process.env.TAMAR_GUIDANCE = "apply";
     expect(await withOwnerWords("x", () => ownerPhotosForDesigner(b.ws, designer, task), [mine, foreign])).toBe(`${task}\n[The owner's photo from this request, attached by the system: media:${mine}]`);
     expect(await withOwnerWords("x", () => ownerPhotosForDesigner(b.ws, cmo, task), [mine])).toBe(task);

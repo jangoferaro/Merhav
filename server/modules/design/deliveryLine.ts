@@ -18,7 +18,6 @@ import { workspaceLocale } from "../../locale";
 import { getMedia, mediaPath } from "../studio";
 import { pieceDoc } from "./pieceDoc";
 import { pricesIn } from "../../precedence";
-import { creativeFreedom } from "../../profession/creative/switches";
 
 const NAMES: Record<string, Record<string, string>> = {
   he: { post: "פוסט ריבועי", portrait: "פוסט לפיד (4:5)", story: "סטורי (9:16)", reel_frame: "פריים לריל (9:16)" },
@@ -98,15 +97,15 @@ const WORDS = {
 };
 
 /**
- * Alon/Luca round 3 (external Italian review, section F; CREATIVE_FREEDOM only, so the baseline stays as it was): two
- * clear errors in what the Italian owner reads. "Stato dal sistema" (the preposition) is "Aggiornamento dal sistema";
+ * Alon/Luca round 3 (external Italian review, section F): two clear errors in what the Italian owner reads (wrong
+ * language: on for everyone since the switch separation; it was behind CREATIVE_FREEDOM). "Stato dal sistema" (the preposition) is "Aggiornamento dal sistema";
  * "revisionata" (a formal inspection, a car's service) is "controllata". Previous texts: WORDS.it above, and
  * /home/user/alon-luca-work/round3/CHANGELOG.md.
  */
 const IT_FREE = { head: "Aggiornamento dal sistema:", not_critiqued: "questa versione non è ancora stata controllata" } as const;
 function wordsFor(loc: "he" | "it"): (typeof WORDS)["he" | "it"] {
   const w = WORDS[loc];
-  if (loc !== "it" || !creativeFreedom()) return w;
+  if (loc !== "it") return w;
   return { ...w, head: IT_FREE.head, critiqued: { ...w.critiqued, not_critiqued: IT_FREE.not_critiqued } };
 }
 

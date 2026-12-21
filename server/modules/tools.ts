@@ -1,5 +1,4 @@
 import { z } from "zod";
-import { creativeFreedom } from "../profession/creative/switches";
 import type { ToolImpl } from "../llm";
 import { searchKnowledge } from "./brain";
 import { createRecord, describeApps, findApp, findEntity, listRecords, TRUSTED_EDIT, updateRecord } from "./apps";
@@ -499,9 +498,10 @@ export function buildTools(
   }
   if (has("studio")) {
     // 7D.1-D: the professional production path (brief -> draft -> review), separate from sending.
-    // CREATIVE_FREEDOM (team 7 E3): the maker is stored as the agent's id, so a fix routes back to whoever made it.
+    // Team 7 E3: the maker is stored as the agent's id, so a fix routes back to whoever made it (routing: on for everyone
+    // since the switch separation; it was behind CREATIVE_FREEDOM).
     // CREATIVE_CARDS: the creative lead's knowledge at a new plan (productionTools, behind its own switch).
-    tools.push(...productionTools(workspaceId, creativeFreedom() && who.agentId ? who.agentId : actor, undefined, { agentKey: who.agentKey ?? null }));
+    tools.push(...productionTools(workspaceId, who.agentId ? who.agentId : actor, undefined, { agentKey: who.agentKey ?? null }));
   }
   if (has("design")) {
     // 7D.2: the designer's method: knowledge, directions, its own render, measured checks and the blind critic.

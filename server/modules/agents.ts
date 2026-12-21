@@ -257,16 +257,15 @@ export function buildSystemPrompt(agent: Agent, channel: string, specialists: Ag
 }
 
 /**
- * T15, behind TAMAR_GUIDANCE=apply (off: the task is passed exactly as written). On the path owner → CEO → CMO →
- * designer, the owner's photo reached the designer only if each model copied its media id into the task (T14 gap 6).
+ * T15 (owner data was lost: on for everyone since the switch separation; it was behind TAMAR_GUIDANCE=apply). On the
+ * path owner → CEO → CMO → designer, the owner's photo reached the designer only if each model copied its media id into
+ * the task (T14 gap 6).
  * The last hop to the designer now carries the ids the code saved from the owner's own pictures in this turn
  * (ownerTurnPhotos, never a model's text), each checked as this business's owner photo (carry.ts ownerPhoto), and
  * only those the task does not already name.
  */
 export async function ownerPhotosForDesigner(ws: string, to: Agent, task: string): Promise<string> {
   if (to.catalog_key !== "designer") return task;
-  const { tamarApply } = await import("../profession/design/mode");
-  if (!tamarApply(ws)) return task;
   const { ownerTurnPhotos } = await import("./design/ownerWords");
   const { ownerPhoto } = await import("../profession/design/carry");
   const ids = ownerTurnPhotos().filter((id) => !task.includes(id) && ownerPhoto(ws, id));

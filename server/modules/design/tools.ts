@@ -104,7 +104,7 @@ export async function renderStill(ws: string, maker: string, input: { format: De
     {
       copyPiece: async () => {
         const ins = pre ? pre.ins : await inspectPage(page, spec.w, spec.h);
-        tech = techCheck(ins, { w: spec.w, h: spec.h }, input.format, { profile, intent: pre?.intent, ownerText: (await import("./adJob")).ownerTextForChecks(ws), brandName: (await import("./autofix")).brandNameOf(ws), ...((await import("../../profession/design/mode")).tamarApply(ws) ? { units: true, deals: true } : {}) });
+        tech = techCheck(ins, { w: spec.w, h: spec.h }, input.format, { profile, intent: pre?.intent, ownerText: (await import("./adJob")).ownerTextForChecks(ws), brandName: (await import("./autofix")).brandNameOf(ws), units: true, deals: true }); // a verified price keeps its unit, no invented quantity offer: facts, on for everyone since the switch separation (was TAMAR_GUIDANCE=apply)
         if (pre) tech.push(...pre.tech);
         if (missing.length) tech.push({ check: "resolution", detail: `pictures not found in this business: ${missing.join(", ")}`, severity: "block" });
         const { saveUpload } = await import("../studio");

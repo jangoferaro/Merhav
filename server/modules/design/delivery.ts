@@ -22,7 +22,6 @@ import { readabilityBlocks } from "./readability";
 import { parseProfile, type Profile } from "../../../shared/profile";
 import { effectiveJudgement as gate, NOT_PUBLISHABLE_NOTE } from "./blindCritic";
 import { discountsIn, dealsIn } from "../../precedence";
-import { creativeFreedom } from "../../profession/creative/switches";
 
 export const PLATFORMS = {
   instagram_feed: { format: "portrait", aspect: "4:5", note: "Instagram feed: 4:5 portrait shows largest in the feed" },
@@ -154,12 +153,12 @@ export function businessFacts(p: Profile, platform: Platform, more: FactsMore = 
   const facts: string[] = [];
   for (const s of p.services) facts.push(`${s.name}${s.price ? ` — ${s.price}` : ""}${(s as { duration?: string }).duration ? ` (${(s as { duration?: string }).duration})` : ""} [business details: services]`);
   // R3 close: what the owner wrote about a service ("includes a general check of the mechanism") is a verified
-  // fact too. Without it the critic called the owner's own words invented. Quoted, never rewritten.
-  if (creativeFreedom())
-    for (const s of p.services) {
-      const n = (s.notes ?? "").replace(/\s+/g, " ").trim();
-      if (n) facts.push(`${s.name}: ${n.length > 240 ? `${n.slice(0, 239)}…` : n} [business details: services, notes]`);
-    }
+  // fact too. Without it the critic called the owner's own words invented. Quoted, never rewritten. Facts reaching the
+  // work: on for everyone since the switch separation (it was behind CREATIVE_FREEDOM).
+  for (const s of p.services) {
+    const n = (s.notes ?? "").replace(/\s+/g, " ").trim();
+    if (n) facts.push(`${s.name}: ${n.length > 240 ? `${n.slice(0, 239)}…` : n} [business details: services, notes]`);
+  }
   if (p.hours.trim()) facts.push(`hours: ${p.hours.trim()} [business details]`);
   if (p.address.trim()) facts.push(`address: ${p.address.trim()} [business details]`);
   if (more.offers) facts.push(...offerFacts(p));
