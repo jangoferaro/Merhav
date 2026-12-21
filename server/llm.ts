@@ -1,6 +1,7 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import { z } from "zod";
+import zlib from "node:zlib";
 import { ENV } from "./env";
 import { assertAi, countAiReply } from "./plans";
 import { db, now, newId } from "./db";
@@ -364,6 +365,43 @@ export function parsePlainJson<T extends z.ZodType>(schema: T, text: string): { 
   return r.success ? { ok: true, value: r.data } : { ok: false, why: r.error.issues.slice(0, 3).map((i) => `${i.path.join(".")}: ${i.message}`).join("; ") };
 }
 
+/**
+ * RC check E01: the most a PDF can add to a request, in tokens. The provider reads each page as an image (at most about
+ * 1,600 tokens) plus its text (1,500-3,000 tokens on a dense page): PDF_PAGE_TOKENS is twice that. Pages are counted
+ * from the page objects, also those packed in compressed object streams; when they cannot be counted (none found, a
+ * stream that does not inflate) the old bound, one token per 20 bytes, is used. Never more than that old bound.
+ */
+export const PDF_PAGE_TOKENS = 8000;
+export function pdfPages(buf: Buffer): number | null {
+  const PAGE = /\/Type\s*\/Page(?![a-zA-Z])/g;
+  const raw = buf.toString("latin1");
+  let pages = (raw.match(PAGE) ?? []).length;
+  const objStm = /\/Type\s*\/ObjStm/g;
+  let m: RegExpExecArray | null;
+  while ((m = objStm.exec(raw))) {
+    const start = raw.indexOf("stream", m.index);
+    if (start < 0) return null;
+    const body = start + 6 + (raw[start + 6] === "\r" ? 2 : 1);
+    const end = raw.indexOf("endstream", body);
+    if (end < 0) return null;
+    try {
+      pages += (zlib.inflateSync(buf.subarray(body, end)).toString("latin1").match(PAGE) ?? []).length;
+    } catch {
+      try {
+        pages += (zlib.inflateSync(buf.subarray(body, end - 1)).toString("latin1").match(PAGE) ?? []).length;
+      } catch {
+        return null;
+      }
+    }
+  }
+  return pages > 0 ? pages : null;
+}
+export function pdfInputTokens(buf: Buffer): number {
+  const byBytes = buf.length / 20;
+  const pages = pdfPages(buf);
+  return pages === null ? byBytes : Math.min(byBytes, pages * PDF_PAGE_TOKENS);
+}
+
 /** Extracts the plain text of a PDF so it can be stored in the business brain. */
 export async function pdfToText(workspaceId: string, base64: string): Promise<string> {
   const model = route("pdf").model;
@@ -391,8 +429,10 @@ export async function pdfToText(workspaceId: string, base64: string): Promise<st
     s.on("error", () => {});
     return s.finalMessage();
   };
-  // A PDF is read as page images plus text: about one token per 20 bytes of file is on the safe side.
-  const est = worstCase(model, 0, 0, 64000) + ((base64.length * 0.75) / 20) * 5e-6;
+  // A PDF is read as page images plus text: about one token per 20 bytes of file is on the safe side. RC check E01: for
+  // a large file of pictures (a 7-15 MB scanned price list or brochure) that alone passed the $3 call cap, so the file
+  // was refused although it reads for well under $1. When the pages can be counted, the bound per page is used instead.
+  const est = worstCase(model, 0, 0, 64000) + pdfInputTokens(Buffer.from(base64, "base64")) * pricesOf(model).cacheWrite / 1e6;
   const msg = await budgeted(workspaceId, "pdf", model, est, send, (m) => m.usage, () => stream?.currentMessage?.usage);
   recordUsage(workspaceId, "pdf", msg.usage, model);
   return msg.content.map((b) => (b.type === "text" ? b.text : "")).join("");
