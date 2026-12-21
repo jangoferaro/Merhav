@@ -44,7 +44,8 @@ beforeEach(() => {
 
 describe("F24 a turn that ended before its action", () => {
   it("max_tokens dropped the tool call: the owner is not left with 'doing it now' (he)", async () => {
-    script.replies = [said("אני קובעת את התור עכשיו.", true, "max_tokens")];
+    // RC check E01: a step cut at the chat cap is made once more with a larger allowance; cut again, the turn ends as before.
+    script.replies = [said("אני קובעת את התור עכשיו.", true, "max_tokens"), said("אני קובעת את התור עכשיו.", true, "max_tokens")];
     const r = await runToolLoop({ workspaceId: "he1", feature: "t", system: "", history: [{ role: "user", content: "קבעי" }], tools: tools as never });
     expect(ran).toBe(0);
     expect(r.text).toMatch(/לא בוצעה/);
