@@ -475,7 +475,36 @@ export function moneyMessageCheck(ws: string, channel: string, to: string, body:
 // A URL that is a way to pay: a pay/checkout path or host part, or a known payment service (not "growth", "display"...).
 const PAY_URL = /([/.\-_](pay|payment|payments|pagamento|pagamenti|paga|checkout|paybox)([/.\-_?#=]|$))|paypal|satispay|stripe\.com|buy\.stripe|meshulam|cardcom|payplus|tranzila|sumup|revolut\.me|grow\.link|pay\.grow|bit\.ly\/pay/i;
 const URLS = /https?:\/\/[^\s<>"')\]]+/gi;
-const IBAN = /[A-Z]{2}\d{2}[A-Z0-9]{11,30}/g;
+// RC check P03: an IBAN is looked for as written (country code and check digits together, the rest optionally in groups),
+// and only with a real IBAN country and that country's exact length. Before, every space was removed from the whole
+// message first, so ordinary Italian ("Santo Stefano 26 dicembre siamo chiusi", "Via Roma 12 Bologna") read as an IBAN
+// and the message was refused.
+const IBAN_CANDIDATE = /\b([A-Z]{2})(\d{2})((?:[ \u00a0-]?[A-Z0-9]){11,30})/gi;
+const IBAN_LENGTH: Record<string, number> = {
+  AD: 24, AE: 23, AL: 28, AT: 20, AZ: 28, BA: 20, BE: 16, BG: 22, BH: 22, BR: 29, BY: 28, CH: 21, CR: 22, CY: 28, CZ: 24, DE: 22, DK: 18, DO: 28,
+  EE: 20, EG: 29, ES: 24, FI: 18, FO: 18, FR: 27, GB: 22, GE: 22, GI: 23, GL: 18, GR: 27, GT: 28, HR: 21, HU: 28, IE: 22, IL: 23, IQ: 23, IS: 26,
+  IT: 27, JO: 30, KW: 30, KZ: 20, LB: 28, LC: 32, LI: 21, LT: 20, LU: 20, LV: 21, MC: 27, MD: 24, ME: 22, MK: 19, MR: 27, MT: 31, MU: 30, NL: 18,
+  NO: 15, PK: 24, PL: 28, PS: 29, PT: 25, QA: 29, RO: 24, RS: 22, SA: 24, SC: 31, SE: 24, SI: 19, SK: 24, SM: 27, ST: 25, SV: 28, TL: 23, TN: 24,
+  TR: 26, UA: 29, VA: 22, VG: 24, XK: 20,
+};
+export function ibansIn(text: string): string[] {
+  const out: string[] = [];
+  for (const m of text.matchAll(IBAN_CANDIDATE)) {
+    const cc = m[1].toUpperCase();
+    const len = IBAN_LENGTH[cc];
+    if (!len) continue;
+    const compact = (cc + m[2] + m[3]).replace(/[ \u00a0-]/g, "").toUpperCase();
+    if (compact.length >= len) out.push(compact.slice(0, len));
+  }
+  return out;
+}
+/** A link as people write it: no scheme, no "www.", no trailing slash or punctuation, host in lower case. */
+const LINKS = /(?:https?:\/\/)?(?:www\.)?[a-z0-9][a-z0-9.-]*\.[a-z]{2,}(?:\/[^\s<>"')\]]*)?/gi;
+const bareLink = (u: string) => {
+  const t = u.replace(/^https?:\/\//i, "").replace(/^www\./i, "").replace(/[.,;:!?]+$/, "").replace(/\/+$/, "");
+  const slash = t.indexOf("/");
+  return slash < 0 ? t.toLowerCase() : t.slice(0, slash).toLowerCase() + t.slice(slash);
+};
 
 /**
  * 7D.17-N10, every role that writes to people (owner, 7D.17 §3): a message may name only payment details the
@@ -486,7 +515,7 @@ const IBAN = /[A-Z]{2}\d{2}[A-Z0-9]{11,30}/g;
  */
 export function paymentDetailsCheck(ws: string, body: string): string {
   const urls = (body.match(URLS) ?? []).map((u) => u.replace(/[.,;:!?]+$/, "")).filter((u) => PAY_URL.test(u));
-  const ibans = body.replace(/[ \u00a0-]/g, "").toUpperCase().match(IBAN) ?? [];
+  const ibans = ibansIn(body);
   if (!urls.length && !ibans.length) return "";
   const w = db().prepare("SELECT business_description, profile FROM workspaces WHERE id = ?").get(ws) as { business_description: string; profile: string } | undefined;
   const docs = (db().prepare("SELECT content FROM docs WHERE workspace_id = ?").all(ws) as { content: string }[]).map((d) => d.content);
@@ -495,7 +524,8 @@ export function paymentDetailsCheck(ws: string, body: string): string {
     .filter(Boolean);
   const known = [w?.business_description ?? "", w?.profile ?? "", ...docs, ...live].join("\n");
   const knownCompact = known.replace(/[ \u00a0-]/g, "").toUpperCase();
-  const invented = [...urls.filter((u) => !known.includes(u)), ...ibans.filter((i) => !knownCompact.includes(i))];
+  const knownLinks = new Set((known.match(LINKS) ?? []).map(bareLink));
+  const invented = [...urls.filter((u) => !known.includes(u) && !knownLinks.has(bareLink(u))), ...ibans.filter((i) => !knownCompact.includes(i))];
   if (!invented.length) return "";
   return `Not queued: it names payment details the business never set (${invented.join(", ")}). ${C.capabilityLine(ws)} Use only the payment methods in the business profile, or a link made with create_payment_link when it is available; otherwise say the business will send the payment details, and tell the owner.`;
 }

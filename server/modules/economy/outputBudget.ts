@@ -25,6 +25,9 @@ export const OUTPUT_CAPS = {
   critique: 6000, // the critic's structured judgement
   final: 3000, // the closing answer to the owner
   chat: 16000, // anything else (ordinary conversation)
+  // RC check E01: a chat step that was cut off at the chat cap (a long document in the owner's chat: production allowed
+  // 32,000) is made once more with this allowance. Only then: every ordinary step still reserves the chat cap.
+  long: 32000,
 } as const;
 export type OutputTask = keyof typeof OUTPUT_CAPS;
 /** Below this a step cannot do useful work (a cut tool input is never run): refuse instead. */
