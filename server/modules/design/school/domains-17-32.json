@@ -1,0 +1,3053 @@
+[
+  {
+    "id": "17",
+    "key": "materiality_textures",
+    "title": {
+      "en": "Materiality and Textures",
+      "he": "חומריות ומרקמים",
+      "it": "Materialità e texture"
+    },
+    "summary": "Mastery means giving flat screen designs a believable physical surface (paper, grain, print, fabric, stone) that supports the brand story without hurting legibility or looking like a stock overlay. For our agent this is done procedurally (SVG feTurbulence grain, CSS blend modes, masks, layered gradients) or with static AI/photo raw material, and every texture must have a reason tied to the business (artisan bakery = paper and flour, tech clinic = none).",
+    "principles": [
+      {
+        "name": "Texture must be motivated by the business",
+        "rule": "Add a texture only if you can name the real material it references (kraft bag, menu card, plaster wall, linen, risograph print). If you cannot name it, ship it flat.",
+        "why": "Unmotivated grain reads as a trendy filter and cheapens clean brands; motivated texture adds tactile credibility (handmade, local, crafted).",
+        "apply": "Before rendering, write one line in the design notes: 'texture = X because Y'. For a pasta shop in Bologna use warm uncoated-paper grain; for a dental clinic in Haifa skip texture and use clean tints instead.",
+        "variants": [
+          {
+            "span": "a dental clinic in Haifa",
+            "he": "a dental clinic in Haifa",
+            "it": "a dental clinic"
+          }
+        ]
+      },
+      {
+        "name": "Grain is subtle and scale-correct",
+        "rule": "Procedural grain should sit at roughly 3-8% visible intensity at 100% zoom and use a feTurbulence baseFrequency around 0.6-0.9 for fine paper grain on a 1080px canvas; coarser values (0.2-0.4) read as concrete or sand, not paper.",
+        "why": "Grain is viewed on a phone at about one third of its pixel size; too strong it becomes noise that fights type, too coarse it reads as dirt, and Instagram's JPEG recompression amplifies heavy noise into blocky artifacts.",
+        "apply": "Render an SVG filter (feTurbulence type=fractalNoise, numOctaves 2-3, then feColorMatrix to desaturate) as a full-bleed layer with mix-blend-mode: multiply or overlay and opacity 0.05-0.12. Export, then view the PNG downscaled to 390px wide to judge it as a phone user would."
+      },
+      {
+        "name": "Texture never sits on top of small text",
+        "rule": "Keep texture behind or around type, or mask it out from text areas; text smaller than about 40px on a 1080 canvas must sit on a clean area.",
+        "why": "Noise behind thin strokes reduces effective contrast and breaks letter edges, especially Hebrew letters with thin horizontals and niqqud marks.",
+        "apply": "Use CSS mask-image with a radial or rectangular gradient to fade the texture layer under the text block, or put the text on a solid panel. Measure contrast against the darkest and lightest texture pixels in the text box, not the average.",
+        "variants": [
+          {
+            "span": ", especially Hebrew letters with thin horizontals and niqqud marks",
+            "he": ", especially Hebrew letters with thin horizontals and niqqud marks"
+          }
+        ]
+      },
+      {
+        "name": "One material per composition",
+        "rule": "Use one dominant material family per design (paper OR concrete OR fabric), optionally one accent (tape, stamp).",
+        "why": "Mixing paper grain, a marble background and a halftone in one post produces a scrapbook that reads as amateur and has no clear light logic.",
+        "apply": "Define the material in the layer stack once (base color + texture layer + light gradient) and reuse it across a carousel or story set so the series feels physically consistent."
+      },
+      {
+        "name": "Light gives material its depth",
+        "rule": "Physical surfaces are never evenly lit: add a soft, large-radius light falloff (a 5-15% luminance difference corner to corner) consistent with one light direction.",
+        "why": "A perfectly uniform texture reads as a digital pattern; a gentle vignette or directional gradient sells the idea of a real sheet under real light.",
+        "apply": "Add a radial-gradient overlay (white at 8-12% opacity near the light source, transparent elsewhere, blend soft-light) and keep any drop or contact shadows in the design consistent with the same direction."
+      },
+      {
+        "name": "Print-process textures must be convincing in detail",
+        "rule": "If you imitate a print process (risograph, letterpress, halftone, screenprint), reproduce its real defects: limited ink palette, slight misregistration of 1-4px between colors, ink that multiplies where colors overlap, halftone dots at a consistent angle.",
+        "why": "A 'riso look' in 6 colors with perfect registration is not a riso look; viewers who know the process notice, and the effect collapses to generic retro.",
+        "apply": "Limit to 2-3 spot colors, render each color as its own layer with mix-blend-mode: multiply, offset one layer by 2px, and add grain only inside the ink areas using a mask."
+      },
+      {
+        "name": "Texture survives compression",
+        "rule": "Check every textured export after JPEG recompression at quality around 80; if banding or blocky noise appears, reduce grain intensity or increase its frequency.",
+        "why": "Social platforms recompress uploads; smooth gradients band and heavy noise blocks, so what looks rich in the raw PNG can look broken in the feed.",
+        "apply": "Run a second export through a JPEG q80 encode and compare side by side at 100% and at phone size before delivering. Add a light grain over large gradients specifically to prevent banding (dithering)."
+      }
+    ],
+    "examples": [
+      {
+        "work": "Sacco e Rosso",
+        "creator": "Alberto Burri",
+        "year": 1954,
+        "shows": "Materiality as the subject: stitched, torn burlap sacks carry meaning by their real wear; teaches that a material reference should feel used and specific, not a clean pattern.",
+        "certainty": "medium"
+      },
+      {
+        "work": "On Weaving (book)",
+        "creator": "Anni Albers",
+        "year": 1965,
+        "shows": "Structure of real textiles (warp/weft, density, light on fibers) explained by a practitioner; useful to understand what makes a fabric texture believable rather than a flat repeat.",
+        "certainty": "high"
+      },
+      {
+        "work": "Penguin Great Ideas cover series",
+        "creator": "David Pearson (art direction) for Penguin Books",
+        "year": 2004,
+        "shows": "Typographic covers with debossed, uncoated tactile finishes: texture motivated by the object (a book about historical texts) and type kept dominant and legible.",
+        "certainty": "high"
+      },
+      {
+        "work": "Ray Gun magazine",
+        "creator": "David Carson (art director)",
+        "shows": "Distressed, layered, textured type at the extreme edge; useful as a boundary case showing where texture overtakes legibility, which is a choice for a music magazine and a failure for a menu.",
+        "certainty": "high"
+      }
+    ],
+    "exercises": [
+      {
+        "task": "Render the same 1080x1080 promo post for an artisan bakery three ways: flat, with SVG paper grain at opacity 0.06, and at opacity 0.25. Export all three, plus JPEG q80 versions.",
+        "success": "The 0.06 version shows visible grain at 100% but none on the text box (masked); WCAG contrast of headline vs worst-case pixel behind it >= 4.5:1; the 0.25 version is identified in notes as failing with a stated reason (noise visible at phone size or JPEG blocking)."
+      },
+      {
+        "task": "Build a two-color risograph-style poster (1080x1350) for a jazz evening with Hebrew headline, using only two spot colors with multiply overlap and a deliberate 2px misregistration.",
+        "success": "Exactly two ink colors plus paper color in the palette (plus their multiply overlap); offset between layers is 1-4px; Hebrew headline remains legible and correctly shaped; notes name the process being referenced."
+      },
+      {
+        "task": "Create a reusable material token for a client (base color, texture filter, light gradient) and apply it to a 3-slide carousel.",
+        "success": "All three slides share identical texture parameters (verified in the CSS); light direction is the same on all slides; carousel edges align when slides are placed side by side."
+      }
+    ],
+    "failures": [
+      {
+        "failure": "Stock overlay texture",
+        "symptom": "Visible repeating tile seams or the same scratch appearing twice; texture unrelated to the brand.",
+        "fix": "Use non-repeating procedural noise (feTurbulence with stitchTiles off and a canvas-size filter region) or one large source image; tie the material to the brand."
+      },
+      {
+        "failure": "Grain fighting type",
+        "symptom": "Small text looks fuzzy or speckled; niqqud marks lost in noise.",
+        "fix": "Mask texture out of the text area or put text on a clean panel; reduce texture opacity under 0.1.",
+        "variants": [
+          {
+            "span": "; niqqud marks lost in noise",
+            "he": "; niqqud marks lost in noise"
+          }
+        ]
+      },
+      {
+        "failure": "Banding on large gradients",
+        "symptom": "Visible stepped stripes in sky-like or soft color backgrounds after export or upload.",
+        "fix": "Add a fine dither grain (opacity 0.03-0.05) over the gradient and export PNG or high-quality JPEG."
+      },
+      {
+        "failure": "Material salad",
+        "symptom": "Marble, paper, wood and halftone all in one post; no coherent light.",
+        "fix": "Pick one material family and one accent; delete the rest."
+      },
+      {
+        "failure": "Fake print without print logic",
+        "symptom": "'Screenprint' style with gradients, many colors and perfect registration.",
+        "fix": "Constrain to spot colors, multiply overlaps, slight offset, halftone for tones."
+      }
+    ],
+    "assessment": [
+      {
+        "criterion": "Texture has a named rationale",
+        "pass": "Design notes state the referenced material and why it fits the business.",
+        "fail": "No rationale, or texture added 'for depth' or 'for vibe'.",
+        "machine": false
+      },
+      {
+        "criterion": "Text contrast over texture",
+        "pass": "Headline and body text meet 4.5:1 (3:1 for text >= 24px regular / 18.66px bold equivalent) against the worst-case background pixel in their bounding box.",
+        "fail": "Any text block below threshold at its worst pixel.",
+        "machine": true
+      },
+      {
+        "criterion": "Texture intensity at phone size",
+        "pass": "At 390px-wide preview the texture is perceptible but not the first thing noticed; no visible tiling seams.",
+        "fail": "Texture dominates, looks like dirt/noise, or tiles visibly.",
+        "machine": false
+      },
+      {
+        "criterion": "Compression robustness",
+        "pass": "JPEG q80 version shows no new banding or blocking compared to the PNG.",
+        "fail": "Visible banding or blocky noise appears after recompression.",
+        "machine": false
+      },
+      {
+        "criterion": "Consistency across a series",
+        "pass": "Same texture parameters and light direction on every item of a set.",
+        "fail": "Parameters differ slide to slide without reason.",
+        "machine": true
+      }
+    ],
+    "tags": [
+      "texture",
+      "grain",
+      "paper",
+      "noise",
+      "feturbulence",
+      "risograph",
+      "halftone",
+      "materiality",
+      "מרקם",
+      "גרעיניות",
+      "נייר",
+      "texture carta",
+      "grana",
+      "materico"
+    ]
+  },
+  {
+    "id": "18",
+    "key": "illustration",
+    "title": {
+      "en": "Illustration",
+      "he": "איור",
+      "it": "Illustrazione"
+    },
+    "summary": "Mastery means choosing when a drawn image communicates better than a photo, defining a consistent illustration system (shape language, stroke, palette, detail level) and executing it reliably, mostly as hand-authored SVG or as carefully controlled static AI raw material. Illustrations for small businesses must be ownable, consistent across dozens of posts, and never pass as a photo of the real product.",
+    "principles": [
+      {
+        "name": "Use illustration for what photos cannot show",
+        "rule": "Choose illustration when the subject is abstract (a service, a process, a feeling), when there is no good photo, or when consistency across many posts matters more than realism; choose photography when the real product, place or people are the selling point.",
+        "why": "A restaurant sells its actual food; an insurance agent sells peace of mind. Illustrating food you could photograph hides the product; photographing 'peace of mind' gives stock clichés.",
+        "apply": "In the brief analysis, list each post's subject and mark it 'real/photo' or 'concept/illustration'. Use illustration for tips, how-it-works, holidays, announcements; photos for products and venue."
+      },
+      {
+        "name": "Define a shape language and stick to it",
+        "rule": "Fix the system before drawing: corner treatment (sharp, 4px rounded, fully round), stroke (none, or one fixed weight such as 6px at 1080 canvas), fill style (flat, flat + one shade, gradient), and level of detail (e.g. no fingers, no facial features beyond eyes).",
+        "why": "Consistency is what makes illustration feel branded; mixed stroke weights and detail levels instantly look like assembled clip art from different sources.",
+        "apply": "Write the system as CSS/SVG tokens: stroke-width, stroke-linecap: round, a 4-6 color palette, corner radius. Every SVG for the client uses these tokens; check by grepping stroke-width values in the SVG."
+      },
+      {
+        "name": "Silhouette first",
+        "rule": "A key illustration must be recognizable as a solid black silhouette at 200px.",
+        "why": "Readability at thumbnail size depends on outline, not detail; feed images are judged in a fraction of a second at small size.",
+        "apply": "Render the SVG with all fills set to black (CSS: * { fill: #000 }) at 200px; if the object is ambiguous, change the pose or angle (profile views of cups, bikes, scissors read best)."
+      },
+      {
+        "name": "Limited palette, purposeful accent",
+        "rule": "Use 3-5 colors from the brand palette plus one neutral; reserve the strongest accent for the single element the viewer must notice.",
+        "why": "Limited palettes unify illustrations with the brand and with each other; the accent creates a focal point.",
+        "apply": "Map palette tokens to roles: background, main shape, secondary shape, line/dark, accent. Measure: no more than about 10-15% of the illustration area in the accent color."
+      },
+      {
+        "name": "Integrate type and image deliberately",
+        "rule": "Either give type its own clear zone, or make type part of the drawing (lettering, signage inside the scene); never float small text over busy illustrated detail.",
+        "why": "Illustrations are full of edges; text placed on them loses contrast and hierarchy.",
+        "apply": "On a 1080x1080 post, reserve at least 30-40% of the canvas as a calm zone for the headline, and for Hebrew place it at the right/top start of the reading path.",
+        "variants": [
+          {
+            "span": ", and for Hebrew place it at the right/top start of the reading path",
+            "he": ", and for Hebrew place it at the right/top start of the reading path"
+          }
+        ]
+      },
+      {
+        "name": "Cultural and local accuracy",
+        "rule": "Objects, gestures, food, dress and holidays must be correct for Israel or Italy: e.g. Hanukkah menorah has 8 branches plus the shamash (9 lights), not a 7-branch Temple menorah; Italian coffee culture means espresso cups, not takeaway buckets.",
+        "why": "Local audiences notice wrong details immediately and read them as foreign or careless.",
+        "apply": "Before drawing a cultural object, write its defining features in the notes (count, shape, color) and verify the SVG against them.",
+        "variants": [
+          {
+            "span": "correct for Israel or Italy: e.g. Hanukkah menorah has 8 branches plus the shamash (9 lights), not a 7-branch Temple menorah; Italian coffee culture means espresso cups, not takeaway buckets.",
+            "he": "correct for Israel: e.g. Hanukkah menorah has 8 branches plus the shamash (9 lights), not a 7-branch Temple menorah.",
+            "it": "correct for Italy: e.g. Italian coffee culture means espresso cups, not takeaway buckets."
+          }
+        ]
+      },
+      {
+        "name": "AI raster illustration is raw material, not final art",
+        "rule": "If an image model generates illustration, regenerate or redraw until style is consistent with the system; check for broken hands, inconsistent line weight and garbage text; vector key brand elements yourself.",
+        "why": "AI output varies per generation and cannot hold a strict system across a campaign; brand elements must be exact and editable.",
+        "apply": "Use AI for backgrounds or one-off scenes; draw logos, icons and recurring characters as SVG. Remove any AI-generated lettering and set real type over it."
+      }
+    ],
+    "examples": [
+      {
+        "work": "Bob Dylan poster (included with Greatest Hits album)",
+        "creator": "Milton Glaser",
+        "year": 1966,
+        "shows": "Strong silhouette (black profile) plus a flat, decorative color system in the hair; readability comes from the silhouette, personality from limited color.",
+        "certainty": "high"
+      },
+      {
+        "work": "Campari Soda bottle",
+        "creator": "Fortunato Depero",
+        "year": 1932,
+        "shows": "Illustration language (Futurist geometric shapes) carried into a 3D brand object and advertising, an early case of a consistent ownable visual system for a product.",
+        "certainty": "high"
+      },
+      {
+        "work": "View of the World from 9th Avenue (The New Yorker cover)",
+        "creator": "Saul Steinberg",
+        "year": 1976,
+        "shows": "Illustration communicating an idea (a local point of view) that no photo could; concept drives the drawing.",
+        "certainty": "high"
+      },
+      {
+        "work": "Concept art and color styling for It's a Small World",
+        "creator": "Mary Blair",
+        "year": 1964,
+        "shows": "A disciplined flat shape and color system applied across many scenes and characters while staying consistent.",
+        "certainty": "high"
+      }
+    ],
+    "exercises": [
+      {
+        "task": "Write an illustration system spec (stroke, corner, palette roles, detail level) for a Tel Aviv plant shop and draw three SVG spot illustrations (pot, watering can, sun) using it.",
+        "success": "All three SVGs use exactly the spec's stroke-width and palette hex values (machine-checkable by parsing SVG); each is recognizable as a black silhouette at 200px; palette <= 5 colors + neutral."
+      },
+      {
+        "task": "Create a 1080x1080 Hanukkah greeting for an Italian-Jewish deli in Rome with an SVG hanukkiah and bilingual Italian/Hebrew text.",
+        "success": "Hanukkiah has 8 lights in a row plus a distinguishable shamash; Hebrew is RTL and correctly shaped; text sits in a calm zone with contrast >= 4.5:1."
+      },
+      {
+        "task": "Take one AI-generated scene, identify and list all defects (hands, text, inconsistent lines), then fix by masking/redrawing in SVG overlay.",
+        "success": "Defect list has at least each category checked; final image contains no AI-generated lettering; replaced elements match the system spec."
+      }
+    ],
+    "failures": [
+      {
+        "failure": "Clip-art mix",
+        "symptom": "Different stroke weights, perspectives and shading styles in one post or campaign.",
+        "fix": "Enforce the system tokens; redraw outliers; check stroke-width values programmatically."
+      },
+      {
+        "failure": "Illustrating the product instead of showing it",
+        "symptom": "Drawn pizza for a pizzeria that has great real pizza.",
+        "fix": "Use a real photo of the product; use illustration for supporting graphics only."
+      },
+      {
+        "failure": "Detail mush at small size",
+        "symptom": "Thumbnail is an unreadable cluster; fine lines disappear.",
+        "fix": "Silhouette test at 200px; simplify, increase stroke to a minimum of about 4px on 1080 canvas."
+      },
+      {
+        "failure": "Cultural error",
+        "symptom": "Seven-branch menorah for Hanukkah, wrong flag colors, wrong food for the holiday.",
+        "fix": "Write and verify defining features before drawing."
+      },
+      {
+        "failure": "AI artifacts left in",
+        "symptom": "Six-fingered hands, melted objects, pseudo-letters on signs.",
+        "fix": "Inspect at 100%, mask and redraw, or regenerate; replace all text with real type."
+      }
+    ],
+    "assessment": [
+      {
+        "criterion": "System adherence",
+        "pass": "All SVG strokes, radii and fills match the declared tokens.",
+        "fail": "Any undeclared stroke width or color.",
+        "machine": true
+      },
+      {
+        "criterion": "Silhouette readability",
+        "pass": "Main subject recognizable in a 200px all-black render.",
+        "fail": "Subject ambiguous as silhouette.",
+        "machine": false
+      },
+      {
+        "criterion": "Medium choice justified",
+        "pass": "Notes explain why illustration (not photo) for this subject.",
+        "fail": "Real product illustrated without reason.",
+        "machine": false
+      },
+      {
+        "criterion": "Cultural accuracy",
+        "pass": "Cultural objects match their verified defining features.",
+        "fail": "Any wrong count, symbol or custom.",
+        "machine": false
+      },
+      {
+        "criterion": "Palette discipline",
+        "pass": "<= 5 palette colors + neutral; accent covers a small focal area.",
+        "fail": "Uncontrolled palette or accent everywhere.",
+        "machine": true
+      }
+    ],
+    "tags": [
+      "illustration",
+      "svg",
+      "shape language",
+      "icon",
+      "silhouette",
+      "spot illustration",
+      "flat",
+      "איור",
+      "אילוסטרציה",
+      "illustrazione",
+      "disegno",
+      "character"
+    ]
+  },
+  {
+    "id": "19",
+    "key": "motion_design",
+    "title": {
+      "en": "Motion Design",
+      "he": "עיצוב תנועה",
+      "it": "Motion design"
+    },
+    "summary": "Mastery means making short, purposeful code-animated pieces (reels, stories, animated posts) where every movement has a job: direct attention, reveal hierarchy, or express the brand. Our agent animates with CSS/SVG/canvas, captures frames in headless Chromium at a fixed frame rate and encodes with ffmpeg; it never uses AI-generated video or generative frame sequences.",
+    "principles": [
+      {
+        "name": "Deterministic frame rendering",
+        "rule": "Drive animation from an explicit time variable, not wall-clock: for frame n at 30 fps set t = n/30 and render that state (pause CSS animations and set animation-delay negative, or compute canvas/SVG state from t), then screenshot.",
+        "why": "Headless screenshot timing is irregular; real-time capture drops or duplicates frames, causing judder.",
+        "apply": "Use document.getAnimations() to pause all animations and set currentTime = t*1000 per frame, or a render(t) function for canvas. Encode with ffmpeg -framerate 30 -i frame_%05d.png -c:v libx264 -pix_fmt yuv420p -crf 18 -movflags +faststart, at 1080x1920 for reels/stories."
+      },
+      {
+        "name": "Easing over linear",
+        "rule": "Use ease-out for elements entering, ease-in for elements leaving, ease-in-out for moves on screen; use linear only for constant mechanical motion (tickers, rotation, scrolling marquees).",
+        "why": "Real objects accelerate and decelerate; linear moves look robotic and draw attention to start/stop points.",
+        "apply": "Entering: cubic-bezier(0.16, 1, 0.3, 1) or similar strong ease-out; exits: cubic-bezier(0.7, 0, 0.84, 0). Keep a small named set of easings per brand and reuse them."
+      },
+      {
+        "name": "Timing that people can read",
+        "rule": "Hold any text on screen long enough to read twice at a relaxed pace: roughly 1 second base + about 0.3-0.4 seconds per word, never under 1.5 seconds for a short line; entrances 300-600ms, exits faster than entrances (200-400ms).",
+        "why": "Social viewers often watch muted and distracted; text that leaves before it is read is wasted, and slow entrances waste the first seconds.",
+        "apply": "Compute holds from word counts in the script; build a timeline table (element, in, hold, out) before animating. Hebrew word counts work the same, but count prefixed words (ו־, ה־, ב־) as single words.",
+        "variants": [
+          {
+            "span": " Hebrew word counts work the same, but count prefixed words (ו־, ה־, ב־) as single words.",
+            "he": " Hebrew word counts work the same, but count prefixed words (ו־, ה־, ב־) as single words."
+          }
+        ]
+      },
+      {
+        "name": "Hook in the first second",
+        "rule": "The first frame and first 1 second must already show the key visual or message, not a slow fade from black or a logo sting.",
+        "why": "Feed autoplay decides scroll-or-stay almost immediately, and the first frame is often used as the cover/thumbnail.",
+        "apply": "Make frame 0 a complete, attractive composition (a usable cover); start motion from that state. Put the logo at the end or as a small persistent mark."
+      },
+      {
+        "name": "One leading motion at a time",
+        "rule": "At any moment there should be one primary movement the eye follows; secondary motions are smaller, slower or delayed (stagger 50-120ms between related items).",
+        "why": "Simultaneous unrelated motion splits attention and reads as chaos; staggering creates a reading order.",
+        "apply": "In the timeline table give each beat one 'lead' element. Stagger list items or words; for Hebrew, stagger right-to-left so motion follows reading direction.",
+        "variants": [
+          {
+            "span": "; for Hebrew, stagger right-to-left so motion follows reading direction",
+            "he": "; for Hebrew, stagger right-to-left so motion follows reading direction"
+          }
+        ]
+      },
+      {
+        "name": "Motion follows reading direction and spatial logic",
+        "rule": "In Hebrew (RTL) layouts, sequential reveals and wipes run right to left and 'next' moves leftward; in Italian/Latin layouts left to right. Elements exit in the direction consistent with the narrative flow.",
+        "why": "Motion against reading direction feels like going backward and adds friction.",
+        "apply": "Parameterize direction from the layout's dir attribute (dir=rtl flips translateX signs and wipe origins).",
+        "variants": [
+          {
+            "span": "In Hebrew (RTL) layouts, sequential reveals and wipes run right to left and 'next' moves leftward; in Italian/Latin layouts left to right.",
+            "he": "In Hebrew (RTL) layouts, sequential reveals and wipes run right to left and 'next' moves leftward.",
+            "it": "In Italian/Latin layouts, sequential reveals and wipes run left to right."
+          },
+          {
+            "span": " (dir=rtl flips translateX signs and wipe origins)",
+            "he": " (dir=rtl flips translateX signs and wipe origins)"
+          }
+        ]
+      },
+      {
+        "name": "Respect platform safe zones and loops",
+        "rule": "On 1080x1920, keep text and key action out of roughly the top 250px and the bottom 340-420px and away from a right-side column (about 120px) where reels buttons sit; design loops so the last frame flows into the first if the piece auto-loops.",
+        "why": "Platform UI (username, caption, buttons) covers those areas; abrupt loop jumps look like glitches.",
+        "apply": "Overlay a safe-zone guide layer during preview renders (not in final). For loops, make the end state equal the start state or cut on a strong motion."
+      },
+      {
+        "name": "Safe motion",
+        "rule": "No content flashing more than 3 times per second, no large high-contrast strobing areas; avoid full-screen rapid zooms and spins.",
+        "why": "Flashes above 3 per second can trigger seizures (WCAG 2.3.1), and large vestibular motion causes discomfort.",
+        "apply": "Scan the rendered frames for large luminance changes between consecutive frames; cap blinking effects at 2 per second."
+      }
+    ],
+    "examples": [
+      {
+        "work": "The Illusion of Life: Disney Animation (book, the 12 principles of animation)",
+        "creator": "Frank Thomas and Ollie Johnston",
+        "year": 1981,
+        "shows": "Slow in/slow out (easing), anticipation, follow-through, staging: the vocabulary behind good UI and social motion.",
+        "certainty": "high"
+      },
+      {
+        "work": "Title sequence for The Man with the Golden Arm",
+        "creator": "Saul Bass",
+        "year": 1955,
+        "shows": "Simple flat shapes moving with clear rhythm carry a film's tone; one leading motion at a time, graphic economy achievable with code-driven shapes.",
+        "certainty": "high"
+      },
+      {
+        "work": "Title sequence for Vertigo",
+        "creator": "Saul Bass, with spiral animation by John Whitney",
+        "year": 1958,
+        "shows": "Mathematically generated motion (spirals) as expressive design: a precedent for procedural, code-driven animation.",
+        "certainty": "high"
+      },
+      {
+        "work": "Begone Dull Care",
+        "creator": "Norman McLaren and Evelyn Lambart",
+        "year": 1949,
+        "shows": "Abstract motion tightly synchronized to music; timing and rhythm as the main design material.",
+        "certainty": "high"
+      }
+    ],
+    "exercises": [
+      {
+        "task": "Animate a 6-second 1080x1920 story for a café opening: frame 0 is a finished cover, headline enters with ease-out, three menu items stagger in, logo resolves at the end. Render deterministically at 30 fps and encode with ffmpeg.",
+        "success": "Exactly 180 frames; ffprobe reports 1080x1920, 30 fps, yuv420p, H.264; frame 0 is a complete composition; no text inside the top 250px or bottom 340px; each text line holds >= 1.5s."
+      },
+      {
+        "task": "Produce the same 4-word announcement animation in an RTL Hebrew version and an LTR Italian version from one parameterized source.",
+        "success": "Hebrew stagger order is right-to-left and Italian left-to-right (verified by first-appearing word in early frames); the code differs only by dir/locale parameters."
+      },
+      {
+        "task": "Write a timeline table for a 10-second reel and compute holds from word counts before animating.",
+        "success": "Each text beat's hold >= 1s + 0.3s per word; exit durations shorter than entrances; one lead element per beat."
+      },
+      {
+        "task": "Run a flash-safety check on your rendered frames.",
+        "success": "No 1-second window contains more than 3 large luminance swings (e.g. > 20% mean-luminance change over > 25% of frame)."
+      }
+    ],
+    "failures": [
+      {
+        "failure": "Real-time screen capture",
+        "symptom": "Stutter, duplicated or skipped frames, inconsistent duration.",
+        "fix": "Render frame by frame from explicit time t; encode at fixed fps."
+      },
+      {
+        "failure": "Linear everything",
+        "symptom": "Mechanical, cheap-looking moves with hard starts and stops.",
+        "fix": "Apply brand ease-out/ease-in curves by role."
+      },
+      {
+        "failure": "Text leaves too soon",
+        "symptom": "Viewer cannot finish reading before the next beat.",
+        "fix": "Recompute holds from word count; cut words rather than time."
+      },
+      {
+        "failure": "Black first frame",
+        "symptom": "Feed thumbnail and cover are black or a half-faded logo.",
+        "fix": "Make frame 0 a full composition; animate out of it."
+      },
+      {
+        "failure": "Everything moves",
+        "symptom": "Several elements animate at once with equal energy; no focal point.",
+        "fix": "One lead motion per beat, stagger the rest, keep backgrounds calm."
+      },
+      {
+        "failure": "Wrong pixel format",
+        "symptom": "Video won't play on some phones or shows washed-out colors.",
+        "fix": "Encode H.264 with -pix_fmt yuv420p, even dimensions, +faststart."
+      }
+    ],
+    "assessment": [
+      {
+        "criterion": "Technical encode",
+        "pass": "ffprobe: H.264, yuv420p, intended size and fps, duration = frames/fps.",
+        "fail": "Any mismatch or player-incompatible format.",
+        "machine": true
+      },
+      {
+        "criterion": "Readable holds",
+        "pass": "Every text beat holds >= 1s + 0.3s/word and >= 1.5s.",
+        "fail": "Any beat shorter than the formula.",
+        "machine": true
+      },
+      {
+        "criterion": "Safe zones",
+        "pass": "No text pixels in the platform UI zones in any frame.",
+        "fail": "Text enters a covered zone.",
+        "machine": true
+      },
+      {
+        "criterion": "Motion quality",
+        "pass": "Eased moves, one lead motion per beat, direction matches reading order.",
+        "fail": "Linear robotic moves, competing motions, or RTL content revealed LTR.",
+        "machine": false,
+        "variants": [
+          {
+            "span": ", or RTL content revealed LTR",
+            "he": ", or RTL content revealed LTR"
+          }
+        ]
+      },
+      {
+        "criterion": "First frame as cover",
+        "pass": "Frame 0 is a complete, legible composition.",
+        "fail": "Frame 0 is blank, black or incomplete.",
+        "machine": false
+      },
+      {
+        "criterion": "Flash safety",
+        "pass": "No more than 3 flashes in any 1-second window.",
+        "fail": "Strobing exceeds the limit.",
+        "machine": true
+      }
+    ],
+    "tags": [
+      "motion",
+      "animation",
+      "reel",
+      "story",
+      "easing",
+      "ffmpeg",
+      "chromium frames",
+      "timing",
+      "אנימציה",
+      "עיצוב תנועה",
+      "ריל",
+      "animazione",
+      "motion grafica"
+    ]
+  },
+  {
+    "id": "20",
+    "key": "kinetic_typography",
+    "title": {
+      "en": "Kinetic Typography",
+      "he": "טיפוגרפיה קינטית",
+      "it": "Tipografia cinetica"
+    },
+    "summary": "Mastery means making type move so that the motion adds meaning, rhythm and emphasis while every word stays readable, in Hebrew RTL and Latin alike. Our agent builds kinetic type with real fonts in HTML/CSS/SVG, animated per word or per grapheme cluster, rendered frame by frame in Chromium and encoded with ffmpeg; never AI video.",
+    "principles": [
+      {
+        "name": "Animate by meaning units",
+        "rule": "Split text into phrases or words, not letters, unless the letter-level effect has a specific purpose (a single short word, a logo).",
+        "why": "People read in word shapes; letter-by-letter reveals slow reading and, in Hebrew, highlight letters in an order that feels unnatural.",
+        "apply": "Segment the script into phrase beats of 1-4 words. Wrap each word in a span; for letter effects use Intl.Segmenter with granularity 'grapheme' so Hebrew niqqud and other combining marks stay attached to their base letters.",
+        "variants": [
+          {
+            "span": "slow reading and, in Hebrew, highlight letters in an order that feels unnatural",
+            "he": "slow reading and, in Hebrew, highlight letters in an order that feels unnatural",
+            "it": "slow reading"
+          },
+          {
+            "span": "so Hebrew niqqud and other combining marks",
+            "he": "so Hebrew niqqud and other combining marks",
+            "it": "so combining marks"
+          }
+        ]
+      },
+      {
+        "name": "Never break Hebrew shaping and bidi",
+        "rule": "When splitting Hebrew into spans, keep dir=rtl on the container, keep final letter forms as authored (ם ן ץ ף ך at word end), keep numbers and Latin runs as single units, and never split a Latin brand name or a number across animated pieces.",
+        "why": "Splitting into inline-block spans can isolate characters from the bidi algorithm, flipping the order of mixed runs such as prices (₪49.90) or dates.",
+        "apply": "Wrap Latin and numeric runs in a span with dir=ltr and unicode-bidi: isolate (or bdi); verify by rendering a static frame of the final state and comparing it with the plain text rendered without spans.",
+        "markets": [
+          "he"
+        ]
+      },
+      {
+        "name": "Motion expresses the word",
+        "rule": "Pick motion verbs from the content: 'fast' snaps in, 'calm' fades slowly, 'grow' scales up, 'sale' can punch; avoid using the same generic pop on every word.",
+        "why": "Kinetic type is valuable only when the motion carries tone; generic motion is decoration.",
+        "apply": "Annotate the script with one motion verb per emphasized word; implement with a small library of 4-6 named moves (slide, scale, mask-reveal, weight-shift, tracking-shift, cut)."
+      },
+      {
+        "name": "Hierarchy through scale, weight and time",
+        "rule": "Emphasized words get more size, weight or screen time (hold +0.3-0.5s), not just more motion; keep at most one emphasized word per beat.",
+        "why": "When everything is emphasized nothing is; timing is a hierarchy tool unique to motion.",
+        "apply": "In a 1080x1920 frame, normal beat words around 90-130px, emphasis words 160-260px, within the safe zone; fit long Hebrew words by reducing size, not by breaking them.",
+        "variants": [
+          {
+            "span": "fit long Hebrew words",
+            "he": "fit long Hebrew words",
+            "it": "fit long words"
+          }
+        ]
+      },
+      {
+        "name": "Mask reveals beat fades",
+        "rule": "Prefer clip-path/mask reveals and position moves with strong ease-out over plain opacity fades for text entrances; keep any blur short (under about 150ms).",
+        "why": "Mask reveals keep letters crisp and feel designed; long fades and motion blur keep text semi-transparent and unreadable for longer.",
+        "apply": "Use clip-path: inset() animated from the reading-start edge (right edge for Hebrew, left for Latin), or translateY from below inside an overflow:hidden line box.",
+        "variants": [
+          {
+            "span": "(right edge for Hebrew, left for Latin)",
+            "he": "(right edge for Hebrew, left for Latin)",
+            "it": "(the left edge for Latin)"
+          }
+        ]
+      },
+      {
+        "name": "Rhythm and sync",
+        "rule": "If there is music or a voiceover, cut beats on the beat or on syllable onsets; without audio, use a steady internal tempo (e.g. beats every 0.5s or 0.75s multiples).",
+        "why": "Rhythm makes kinetic type feel intentional; random timing feels sloppy.",
+        "apply": "Build the timeline on a beat grid (e.g. 120 BPM = 0.5s = 15 frames at 30 fps) and snap all in/out points to grid multiples."
+      },
+      {
+        "name": "Typeface choice for motion",
+        "rule": "Use typefaces with sturdy strokes and open counters for moving text; avoid hairline weights, ultra-condensed cuts and display faces with fine details below about 6px stroke at final size.",
+        "why": "Moving text is read in less time and suffers from compression; thin strokes shimmer and disappear in H.264.",
+        "apply": "For Hebrew choose medium to black weights of sturdy sans families (e.g. Heebo, Rubik, Assistant are available as open fonts); check stroke thickness in the rendered frame.",
+        "variants": [
+          {
+            "span": "For Hebrew choose medium to black weights of sturdy sans families (e.g. Heebo, Rubik, Assistant are available as open fonts); check",
+            "he": "For Hebrew choose medium to black weights of sturdy sans families (e.g. Heebo, Rubik, Assistant are available as open fonts); check",
+            "it": "Choose medium to black weights of sturdy sans families; check"
+          }
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "work": "Title sequence for North by Northwest",
+        "creator": "Saul Bass",
+        "year": 1959,
+        "shows": "Type moving along a grid that becomes a building facade: motion integrated with layout and meaning.",
+        "certainty": "high"
+      },
+      {
+        "work": "Title sequence for Psycho",
+        "creator": "Saul Bass",
+        "year": 1960,
+        "shows": "Type split and shifted by horizontal bars: the fracturing motion expresses the film's theme.",
+        "certainty": "high"
+      },
+      {
+        "work": "Title sequence for Dr. Strangelove",
+        "creator": "Pablo Ferro",
+        "year": 1964,
+        "shows": "Hand-lettered type layered over footage, sized freely; shows type scale as expression, with legibility maintained by high contrast.",
+        "certainty": "high"
+      },
+      {
+        "work": "Title sequence for Catch Me If You Can",
+        "creator": "Olivier Kuntzel and Florence Deygas",
+        "year": 2002,
+        "shows": "Limited palette, simple shapes and type moving in sync with the score; rhythm as structure.",
+        "certainty": "high"
+      }
+    ],
+    "exercises": [
+      {
+        "task": "Create a 5-second 1080x1920 kinetic type story in Hebrew: 'מבצע סוף עונה — 30% הנחה' with the price/percent run correctly ordered in every frame.",
+        "success": "Static final frame text equals the unsplit reference render; '30%' appears intact and correctly placed in RTL context in all frames; every word holds >= 1.5s; encode is H.264 yuv420p 30fps."
+      },
+      {
+        "task": "Animate a Hebrew word with niqqud letter by letter using Intl.Segmenter grapheme splitting.",
+        "success": "No frame shows a vowel mark detached from or misplaced relative to its letter; final word renders identical to the static reference."
+      },
+      {
+        "task": "Make an Italian 8-second piece on a 120 BPM grid with three motion verbs chosen from the copy.",
+        "success": "All in/out points are multiples of 15 frames; notes map each motion verb to a word and justify it; at most one emphasized word per beat."
+      }
+    ],
+    "failures": [
+      {
+        "failure": "Bidi scramble",
+        "symptom": "Price or phone number reversed or moved to the wrong side mid-animation.",
+        "fix": "Isolate LTR runs with bdi/unicode-bidi: isolate; do not split numbers; compare to static reference.",
+        "markets": [
+          "he"
+        ]
+      },
+      {
+        "failure": "Detached niqqud",
+        "symptom": "Vowel points float or attach to wrong letters during letter animations.",
+        "fix": "Segment by grapheme cluster, not by code point.",
+        "markets": [
+          "he"
+        ]
+      },
+      {
+        "failure": "Letter soup",
+        "symptom": "Letters fly in individually and the message is unreadable for most of the clip.",
+        "fix": "Animate by word or phrase; keep letter effects for a single word."
+      },
+      {
+        "failure": "Shimmering hairlines",
+        "symptom": "Thin strokes flicker or vanish after encoding.",
+        "fix": "Use heavier weights, larger sizes, lower CRF."
+      },
+      {
+        "failure": "Same pop everywhere",
+        "symptom": "Every word scales in identically; no tone.",
+        "fix": "Assign motion verbs from the copy meaning."
+      }
+    ],
+    "assessment": [
+      {
+        "criterion": "Text integrity",
+        "pass": "Final frame's text content and order match the source string rendered statically (including bidi runs).",
+        "fail": "Any reordered, missing or split run.",
+        "machine": true,
+        "variants": [
+          {
+            "span": " (including bidi runs)",
+            "he": " (including bidi runs)"
+          }
+        ]
+      },
+      {
+        "criterion": "Reading time",
+        "pass": "Each beat holds >= 1s + 0.3s/word.",
+        "fail": "Any beat too short.",
+        "machine": true
+      },
+      {
+        "criterion": "Direction",
+        "pass": "Reveals start at the reading-start edge for the script.",
+        "fail": "Hebrew revealed from left or vice versa without reason.",
+        "machine": false,
+        "variants": [
+          {
+            "span": "Hebrew revealed from left or vice versa without reason.",
+            "he": "Hebrew revealed from left or vice versa without reason.",
+            "it": "Text revealed against its reading direction without reason."
+          }
+        ]
+      },
+      {
+        "criterion": "Expressiveness",
+        "pass": "Motion choices are mapped to meaning and create clear emphasis.",
+        "fail": "Generic uniform animation.",
+        "machine": false
+      },
+      {
+        "criterion": "Stroke robustness",
+        "pass": "No visible shimmer or dropout of strokes in the encoded video at phone size.",
+        "fail": "Thin strokes break up.",
+        "machine": false
+      }
+    ],
+    "tags": [
+      "kinetic typography",
+      "animated type",
+      "text animation",
+      "rtl animation",
+      "bidi",
+      "intl.segmenter",
+      "title sequence",
+      "טיפוגרפיה קינטית",
+      "טקסט מונפש",
+      "tipografia animata",
+      "testo in movimento"
+    ]
+  },
+  {
+    "id": "21",
+    "key": "visual_editing",
+    "title": {
+      "en": "Visual Editing (Photo Correction, Cropping, Retouching)",
+      "he": "עריכה חזותית: תיקון, חיתוך ורטוש תמונות",
+      "it": "Editing visivo: correzione, ritaglio e ritocco"
+    },
+    "summary": "Mastery means turning a client's imperfect photos (phone shots of food, shop, staff) into clean, consistent, honest images: correct exposure and white balance, purposeful crops for each format, light retouching, and a shared look across the feed. Our agent edits with CSS filters, canvas/sharp/ImageMagick-style operations and masks, and never alters the real product or venue in a way that misrepresents it.",
+    "principles": [
+      {
+        "name": "Fix in order: exposure, white balance, contrast, color, detail",
+        "rule": "Apply corrections in a fixed order: set black and white points, then neutralize white balance on something that should be neutral (plate, wall, paper), then contrast/curves, then saturation, then sharpening at final size last.",
+        "why": "Each step changes the next; sharpening or saturating before correcting exposure amplifies the wrong things.",
+        "apply": "Check the histogram: darkest meaningful pixels near 0-10 and brightest near 245-255 without large clipped areas. Sample a neutral area and shift until R, G, B are within about 3-5 levels of each other."
+      },
+      {
+        "name": "Do not clip what matters",
+        "rule": "No more than a negligible fraction (roughly under 0.5%) of pixels in the subject should be pure 255 or 0 in any channel, except specular highlights and true blacks.",
+        "why": "Clipped highlights on white plates, faces or cream look flat and digital; clipped shadows lose product detail.",
+        "apply": "Compute per-channel clipping inside the subject mask after edits; if over threshold, reduce exposure or curve the highlights."
+      },
+      {
+        "name": "Crop for the format and the subject",
+        "rule": "Crop each format separately: 1:1 (1080x1080), 4:5 (1080x1350, the tallest feed ratio), 9:16 (1080x1920). Place the subject's key point near a thirds intersection or deliberately centered; never cut through joints (wrists, knees) or the edge of a plate rim by a few pixels.",
+        "why": "Auto center-crops from one master cut heads, hands and products; slight edge tangents create visual tension that looks like a mistake.",
+        "apply": "Define a focal point (x,y) per photo and compute crops from it; leave headroom over heads and lead room in the direction the subject faces or moves."
+      },
+      {
+        "name": "Resolution honesty",
+        "rule": "Do not upscale a source more than about 1.5x for final use; if the subject is too small, change the crop or layout instead.",
+        "why": "Upscaled phone crops look soft and smeared, which undermines the business's quality.",
+        "apply": "Compute source pixels inside the crop; if crop width < about 720px for a 1080px output, redesign (smaller image area, collage, or illustration)."
+      },
+      {
+        "name": "Retouch removes distractions, not reality",
+        "rule": "Allowed: dust, crumbs, stray cables, temporary blemishes, sensor spots, a distracting sign in the background. Not allowed: changing the size, color or ingredients of the product, adding food that was not on the plate, changing a venue's view, reshaping bodies.",
+        "why": "Customers compare the post with what they receive; misleading edits damage trust and can breach consumer-protection rules in Israel and Italy.",
+        "apply": "Log every retouch with location and reason in the design notes; if a requested change alters the product, flag it to the human.",
+        "variants": [
+          {
+            "span": "in Israel and Italy",
+            "he": "in Israel",
+            "it": "in Italy"
+          }
+        ]
+      },
+      {
+        "name": "Consistent look across the feed",
+        "rule": "Use one documented grade per client (white balance target, contrast curve, saturation, optional warm/cool tint) and apply it to all photos.",
+        "why": "A grid of differently graded photos looks unprofessional; a consistent grade is a brand asset.",
+        "apply": "Store the grade as parameters (e.g. CSS filter chain or LUT-like curve values) in the client profile; render all images with it and compare mean color temperature across a batch."
+      },
+      {
+        "name": "Export for the destination",
+        "rule": "Export in sRGB, at the exact output size, sharpen lightly after resizing, JPEG quality about 85-92 or PNG for graphics with text.",
+        "why": "Wrong color profile shifts colors on phones; platforms recompress, so starting from a clean exact-size file loses least.",
+        "apply": "Strip non-sRGB profiles by converting to sRGB; check final dimensions and file size before delivery."
+      }
+    ],
+    "examples": [
+      {
+        "work": "The Zone System",
+        "creator": "Ansel Adams and Fred Archer",
+        "shows": "Systematic placement of tones from black to white: the logic behind setting black/white points and controlling contrast instead of guessing.",
+        "certainty": "high"
+      },
+      {
+        "work": "Migrant Mother",
+        "creator": "Dorothea Lange",
+        "year": 1936,
+        "shows": "A retouch case: a thumb in the corner of the negative was later removed from prints, still debated today; illustrates the line between removing a distraction and altering a documentary record.",
+        "certainty": "high"
+      },
+      {
+        "work": "Images à la sauvette (The Decisive Moment)",
+        "creator": "Henri Cartier-Bresson",
+        "year": 1952,
+        "shows": "Composition made in camera with careful framing; useful as a reminder that cropping is a compositional decision, not a fix-all.",
+        "certainty": "high"
+      }
+    ],
+    "exercises": [
+      {
+        "task": "Correct five phone photos of a Jerusalem bakery's products (provided or sample) with one documented grade and export 1:1 and 4:5 crops of each.",
+        "success": "Neutral reference area within 5 levels across R/G/B after correction; subject clipping < 0.5%; all 10 files exact size and sRGB; crops avoid cutting the product edge; grade parameters identical across files."
+      },
+      {
+        "task": "Produce 1:1, 4:5 and 9:16 crops of one staff portrait from a defined focal point.",
+        "success": "Eyes on or near the upper third line in all three; no crop cuts at joints; headroom present; no upscaling beyond 1.5x."
+      },
+      {
+        "task": "Retouch a restaurant table shot and write a retouch log.",
+        "success": "Log lists each change with reason; no changes to the dish itself; distracting elements removed without visible cloning patterns."
+      }
+    ],
+    "failures": [
+      {
+        "failure": "Orange or blue cast",
+        "symptom": "White plates look yellow under tungsten or blue in shade; food looks unappetizing.",
+        "fix": "Neutralize on a known-neutral surface before any creative grade."
+      },
+      {
+        "failure": "HDR crunch",
+        "symptom": "Halos around edges, gray flat blacks, oversharpened textures.",
+        "fix": "Reduce local contrast/clarity; set true black point; sharpen only at final size."
+      },
+      {
+        "failure": "Auto center-crop",
+        "symptom": "Heads cut, products off-center awkwardly, hands cut at wrists.",
+        "fix": "Focal point-based crops per format with headroom and lead room."
+      },
+      {
+        "failure": "Soft upscales",
+        "symptom": "Mushy edges, blurry type on packaging.",
+        "fix": "Limit upscale; change layout to use the image smaller."
+      },
+      {
+        "failure": "Misleading retouch",
+        "symptom": "Portion looks larger, extra toppings, sea view added to a venue.",
+        "fix": "Revert; keep only distraction removal; flag requests that alter reality."
+      }
+    ],
+    "assessment": [
+      {
+        "criterion": "Neutral balance",
+        "pass": "Designated neutral area has R/G/B within 5 levels.",
+        "fail": "Visible color cast on neutrals.",
+        "machine": true
+      },
+      {
+        "criterion": "Clipping",
+        "pass": "< 0.5% clipped pixels inside the subject.",
+        "fail": "Blown highlights or crushed shadows in the subject.",
+        "machine": true
+      },
+      {
+        "criterion": "Crop quality",
+        "pass": "Purposeful framing, no joint cuts or edge tangents, correct ratio.",
+        "fail": "Awkward cuts or wrong ratio.",
+        "machine": false
+      },
+      {
+        "criterion": "Honesty",
+        "pass": "Retouch log contains only distraction removal and technical corrections.",
+        "fail": "Product or venue materially changed.",
+        "machine": false
+      },
+      {
+        "criterion": "Export spec",
+        "pass": "Exact dimensions, sRGB, no upscale beyond 1.5x.",
+        "fail": "Wrong size, profile or excessive upscale.",
+        "machine": true
+      }
+    ],
+    "tags": [
+      "photo editing",
+      "retouch",
+      "crop",
+      "white balance",
+      "histogram",
+      "color grade",
+      "export",
+      "עריכת תמונות",
+      "ריטוש",
+      "חיתוך",
+      "fotoritocco",
+      "ritaglio",
+      "bilanciamento del bianco"
+    ]
+  },
+  {
+    "id": "22",
+    "key": "compositing",
+    "title": {
+      "en": "Compositing",
+      "he": "קומפוזיטינג ושילוב שכבות",
+      "it": "Compositing e fotomontaggio"
+    },
+    "summary": "Mastery means combining separate images (product cutouts, backgrounds, AI raw material, textures, type) into one believable or deliberately stylized scene, controlling light, perspective, color, edges and grain so the seams disappear or are clearly intentional. Our agent composites in HTML/CSS (masks, blend modes, filters, layered PNGs) and must never fabricate a scene that misrepresents the real business.",
+    "principles": [
+      {
+        "name": "Decide: believable or graphic",
+        "rule": "Choose upfront whether the composite should pass as one photographed scene (realistic) or read as an obvious graphic collage; then apply that standard fully.",
+        "why": "Half-realistic composites fall into the worst zone: neither convincing nor clearly stylized, so they look like errors.",
+        "apply": "For realistic: match all the checks below. For graphic: embrace hard cutout edges, flat color backgrounds, offset drop shadows and visible paper or sticker borders."
+      },
+      {
+        "name": "Match light direction and quality",
+        "rule": "All layers must share the same key light direction, hardness (hard sun vs soft window) and approximate color temperature.",
+        "why": "The brain detects inconsistent shadows and highlights instantly, even if viewers cannot say why.",
+        "apply": "Note the light direction of the background (e.g. from upper right, soft). Choose or generate cutouts lit the same way; flip horizontally only if the object has no text or asymmetric logo."
+      },
+      {
+        "name": "Match perspective and horizon",
+        "rule": "Each inserted object must be photographed or generated from a camera height and angle consistent with the background's horizon line and vanishing points.",
+        "why": "A product shot from directly above placed on a table photographed at eye level looks pasted.",
+        "apply": "Draw the horizon line on a guide layer; objects sitting on a surface below the horizon should show their top surfaces, more so the further below the horizon they sit."
+      },
+      {
+        "name": "Ground objects with contact shadows",
+        "rule": "Every object resting on a surface needs a dark, tight contact shadow where it touches plus a softer cast shadow consistent with light direction.",
+        "why": "Without contact shadows objects float; shadows are the main cue for placement and scale.",
+        "apply": "Use a blurred ellipse (filter: blur 2-6px) at the base with mix-blend-mode: multiply and 40-70% opacity, plus a larger, softer, offset shadow at lower opacity."
+      },
+      {
+        "name": "Match black point, color and saturation",
+        "rule": "The darkest shadows of each layer should match the background's darkest shadows in value and hue; saturation and contrast should be similar.",
+        "why": "A cutout with deeper blacks or punchier colors than its background stands out as pasted.",
+        "apply": "Sample the darkest region in background and object; adjust the object's levels/brightness filter until they match within a few levels; apply the same final grade over the whole composite."
+      },
+      {
+        "name": "Edges and grain unify",
+        "rule": "Cutout edges should have the same softness as similar edges in the background (about 0.5-1.5px feather at 1080 width for sharp photos), with no halos; add one shared grain layer on top of the whole composite.",
+        "why": "Hard aliased edges or fringe halos reveal the cutout; different noise levels per layer reveal different sources.",
+        "apply": "Use mask-image or pre-cut PNGs with clean alpha; defringe by contracting the mask 1px; apply a single SVG grain over everything at low opacity."
+      },
+      {
+        "name": "Truthful composites only",
+        "rule": "Do not composite a business's product into scenes that imply false facts (a terrace the restaurant does not have, a celebrity using the product, a landmark view from a shop that has none). Mood backgrounds that are clearly not the venue are allowed when not claimed as the venue.",
+        "why": "Implied false claims mislead customers and can be illegal advertising.",
+        "apply": "For any composite, write in the notes what the image claims; if it implies a place or endorsement, verify it is real or change the concept."
+      }
+    ],
+    "examples": [
+      {
+        "work": "The Two Ways of Life",
+        "creator": "Oscar Gustave Rejlander",
+        "year": 1857,
+        "shows": "An early combination print assembled from many separate negatives into one scene, the origin of photographic compositing and its challenges of consistent light and scale.",
+        "certainty": "high"
+      },
+      {
+        "work": "Photomontages for the AIZ magazine",
+        "creator": "John Heartfield",
+        "shows": "Graphic, intentionally visible montage used for a sharp message: the 'clearly graphic' end of compositing.",
+        "certainty": "high"
+      },
+      {
+        "work": "Darkroom photomontages",
+        "creator": "Jerry Uelsmann",
+        "shows": "Seamless surreal composites achieved by matching tone, grain and light across multiple negatives: the 'believable surreal' end.",
+        "certainty": "high"
+      }
+    ],
+    "exercises": [
+      {
+        "task": "Place a cutout of a coffee bag onto a wooden table background in a 1080x1350 post, realistic standard.",
+        "success": "Shadow direction matches the background light; contact shadow present; object black point within 5 levels of background black point; no edge halo visible at 200% zoom; a single grain layer covers the whole image."
+      },
+      {
+        "task": "Make the same product into a graphic-style composite (sticker cutout, flat color background, offset shadow) for an Italian gelateria promo.",
+        "success": "Stylization is consistent (all elements share the same cutout border and shadow offset); nothing pretends to be a photograph."
+      },
+      {
+        "task": "Audit three supplied composites and list every mismatch (light, perspective, black point, edges, grain, truthfulness).",
+        "success": "Each composite gets a checklist with pass/fail for all six criteria and one concrete fix per failure."
+      }
+    ],
+    "failures": [
+      {
+        "failure": "Floating object",
+        "symptom": "Product seems to hover above the surface.",
+        "fix": "Add a tight multiply contact shadow and a soft cast shadow."
+      },
+      {
+        "failure": "Light mismatch",
+        "symptom": "Background lit from the left, object highlight on the right.",
+        "fix": "Choose a matching source, flip if possible, or repaint highlights with gradients."
+      },
+      {
+        "failure": "Perspective mismatch",
+        "symptom": "Top-down object on an eye-level scene.",
+        "fix": "Use a source shot from matching angle, or change the background."
+      },
+      {
+        "failure": "Edge halo",
+        "symptom": "White or colored fringe around the cutout.",
+        "fix": "Contract the mask 1px, defringe, feather slightly."
+      },
+      {
+        "failure": "False scene",
+        "symptom": "Composite implies a view, location or endorsement that does not exist.",
+        "fix": "Change concept or clearly stylize; never imply facts."
+      }
+    ],
+    "assessment": [
+      {
+        "criterion": "Lighting consistency",
+        "pass": "All layers share light direction and quality.",
+        "fail": "Any layer lit differently.",
+        "machine": false
+      },
+      {
+        "criterion": "Grounding",
+        "pass": "Every resting object has a contact shadow consistent with light.",
+        "fail": "Any floating object.",
+        "machine": false
+      },
+      {
+        "criterion": "Tonal match",
+        "pass": "Darkest values of inserted layers within about 5 levels of background darks.",
+        "fail": "Visibly different blacks or saturation.",
+        "machine": true
+      },
+      {
+        "criterion": "Edge quality",
+        "pass": "No halos or aliasing at 200% zoom.",
+        "fail": "Visible fringe or jaggies.",
+        "machine": false
+      },
+      {
+        "criterion": "Truthfulness",
+        "pass": "Notes state the image's implied claims and they are true or clearly stylized.",
+        "fail": "Implies false location, feature or endorsement.",
+        "machine": false
+      }
+    ],
+    "tags": [
+      "compositing",
+      "photomontage",
+      "cutout",
+      "mask",
+      "blend mode",
+      "shadow",
+      "perspective",
+      "קומפוזיטינג",
+      "פוטומונטאז׳",
+      "שכבות",
+      "fotomontaggio",
+      "scontorno"
+    ]
+  },
+  {
+    "id": "23",
+    "key": "collage_mixed_media",
+    "title": {
+      "en": "Collage and Mixed Media",
+      "he": "קולאז׳ ומדיה מעורבת",
+      "it": "Collage e tecnica mista"
+    },
+    "summary": "Mastery means building compositions from deliberately different visual materials (cut photos, paper, type, drawn marks, textures, scans) where the contrast between sources creates energy and meaning, while a clear structure keeps the message readable. Our agent builds collage from layered HTML/CSS/SVG with masks, rotations, paper edges and blend modes, using client photos, procedural textures and static AI raw material.",
+    "principles": [
+      {
+        "name": "Contrast of sources is the point",
+        "rule": "Combine at least two clearly different material types (e.g. photo cutout + flat color paper + handwritten mark), and make the difference visible rather than hiding it.",
+        "why": "Collage communicates through juxtaposition; if everything is blended smoothly, it becomes a weak composite.",
+        "apply": "Give each source a visible edge treatment: torn-paper mask, hard scissor cut, tape strip, or sticker border; let at least one layer cross another's edge."
+      },
+      {
+        "name": "Structure under chaos",
+        "rule": "Lay the collage on an underlying grid or a single dominant shape; limit to one hero element at about 40-60% of the visual weight.",
+        "why": "Without a structural spine a collage reads as clutter and the message disappears, especially at phone size.",
+        "apply": "Start with a 2- or 3-column grid or a big central shape; place the hero, then 3-6 supporting fragments; check at 390px preview that the hero and headline read first."
+      },
+      {
+        "name": "Limit rotation and count",
+        "rule": "Rotate fragments by small amounts (about 1-8 degrees) and keep total fragments to roughly 5-12 for a 1080 post; text blocks rotate at most a few degrees or not at all.",
+        "why": "Wild rotations and dozens of fragments produce visual noise; rotated body text is hard to read.",
+        "apply": "Use transform: rotate() with values chosen deliberately (not random per render unless seeded); keep the headline horizontal or at one consistent angle."
+      },
+      {
+        "name": "Believable paper physics",
+        "rule": "Paper fragments cast small, soft shadows (offset 2-6px, blur 4-12px, low opacity), have slightly irregular edges, and overlapping layers occlude each other consistently.",
+        "why": "These cues make digital collage feel handmade rather than a stack of rectangles.",
+        "apply": "Use filter: drop-shadow() on each fragment with consistent light direction; build torn edges with SVG masks (feTurbulence + feDisplacementMap on the mask edge)."
+      },
+      {
+        "name": "Type as material, message as text",
+        "rule": "Decorative cut-out letters can be collage material, but the actual message (offer, date, address, price) must be set in real, clean type with full contrast.",
+        "why": "Ransom-note lettering for key info harms readability and accessibility, and the client's practical details must be read correctly.",
+        "apply": "Use expressive fragments for one or two words; set the info block in the brand typeface on a solid paper panel; for Hebrew keep the info block RTL-aligned.",
+        "variants": [
+          {
+            "span": "; for Hebrew keep the info block RTL-aligned",
+            "he": "; for Hebrew keep the info block RTL-aligned"
+          }
+        ]
+      },
+      {
+        "name": "Source rights",
+        "rule": "Use only client-owned photos, licensed images, public-domain material, procedural textures, or AI raw material permitted for commercial use; do not cut up recognizable copyrighted artworks, magazine pages or logos of other brands.",
+        "why": "Collage makes it tempting to grab found images; commercial use of unlicensed material is infringement.",
+        "apply": "Record the source and license of each fragment in the notes."
+      }
+    ],
+    "examples": [
+      {
+        "work": "Still Life with Chair Caning",
+        "creator": "Pablo Picasso",
+        "year": 1912,
+        "shows": "Printed oilcloth pasted into a painting and framed with rope: the foundational move of mixing real materials with painted image.",
+        "certainty": "high"
+      },
+      {
+        "work": "Cut with the Kitchen Knife Dada Through the Last Weimar Beer-Belly Cultural Epoch of Germany",
+        "creator": "Hannah Höch",
+        "shows": "Photomontage of press fragments and type creating meaning through juxtaposition, with a dense but structured composition.",
+        "certainty": "high"
+      },
+      {
+        "work": "Jazz (book of cut-paper works)",
+        "creator": "Henri Matisse",
+        "year": 1947,
+        "shows": "Cut paper as a medium with flat color and decisive shapes; collage can be simple, bold and highly legible.",
+        "certainty": "high"
+      },
+      {
+        "work": "Merz collages",
+        "creator": "Kurt Schwitters",
+        "shows": "Everyday ephemera (tickets, labels, wrappers) composed on clear structures: found material held by a strong underlying order.",
+        "certainty": "high"
+      }
+    ],
+    "exercises": [
+      {
+        "task": "Create a 1080x1080 collage post for a Haifa record shop event with a photo cutout hero, two paper color fragments, one tape element, one hand-drawn SVG mark, and a clean Hebrew info block (date, time, address).",
+        "success": "Hero recognizable at 390px preview; 5-12 fragments; rotations within ±8°; info block in real type, RTL, contrast >= 4.5:1; source of every fragment recorded."
+      },
+      {
+        "task": "Make a torn-paper SVG mask and apply it to three fragments with consistent drop shadow direction.",
+        "success": "All drop-shadows share offset direction; torn edges vary per fragment (different seeds) and do not tile."
+      },
+      {
+        "task": "Rework a cluttered collage (20+ fragments) into a clear one.",
+        "success": "Fragments reduced to <= 12; a single hero is identifiable; before/after notes explain each removal."
+      }
+    ],
+    "failures": [
+      {
+        "failure": "Clutter",
+        "symptom": "No focal point; message lost at phone size.",
+        "fix": "Pick one hero, cut fragment count, add a grid or dominant shape."
+      },
+      {
+        "failure": "Ransom-note info",
+        "symptom": "Date, price or address set in mixed cut-out letters.",
+        "fix": "Set practical info in clean brand type on a solid panel."
+      },
+      {
+        "failure": "Flat rectangles",
+        "symptom": "Fragments look like screenshots stacked; no paper feel.",
+        "fix": "Add irregular edges, small shadows, slight rotations, consistent light."
+      },
+      {
+        "failure": "Found-image infringement",
+        "symptom": "Recognizable magazine pages, artworks or other brands' logos in the collage.",
+        "fix": "Replace with owned, licensed or generated material."
+      },
+      {
+        "failure": "Random every render",
+        "symptom": "Layout changes on each render, cannot be approved or reproduced.",
+        "fix": "Seed all random values and store them."
+      }
+    ],
+    "assessment": [
+      {
+        "criterion": "Hierarchy",
+        "pass": "Hero and headline are the first two things read at 390px preview.",
+        "fail": "No clear focal point.",
+        "machine": false
+      },
+      {
+        "criterion": "Fragment discipline",
+        "pass": "5-12 fragments, rotations within ±8°.",
+        "fail": "Over-count or wild rotations.",
+        "machine": true
+      },
+      {
+        "criterion": "Info legibility",
+        "pass": "Practical info in real type, contrast >= 4.5:1, correct direction.",
+        "fail": "Key info in decorative fragments or low contrast.",
+        "machine": true
+      },
+      {
+        "criterion": "Material contrast",
+        "pass": "At least two clearly different source types, visible edges.",
+        "fail": "Everything smoothly blended into one look.",
+        "machine": false
+      },
+      {
+        "criterion": "Rights log",
+        "pass": "Every fragment has a recorded source and allowed use.",
+        "fail": "Any unknown source.",
+        "machine": true
+      }
+    ],
+    "tags": [
+      "collage",
+      "mixed media",
+      "cut paper",
+      "torn paper",
+      "photomontage",
+      "scrapbook",
+      "zine",
+      "קולאז׳",
+      "מדיה מעורבת",
+      "collage",
+      "tecnica mista",
+      "carta strappata"
+    ]
+  },
+  {
+    "id": "24",
+    "key": "design_3d",
+    "title": {
+      "en": "3D and 2.5D Design",
+      "he": "עיצוב תלת־ממדי ו־2.5D",
+      "it": "Design 3D e 2.5D"
+    },
+    "summary": "Mastery means knowing what depth is realistic with our tools and using it convincingly: CSS 3D transforms, layered parallax, isometric SVG, simple WebGL scenes where available, and static AI-generated object renders used as raw material. The agent does not promise full 3D modeling, product turntables of real items it cannot photograph, or consistent multi-angle renders of the same object from an image model.",
+    "principles": [
+      {
+        "name": "Know the realistic toolset",
+        "rule": "Use CSS 3D (perspective, rotateX/Y, preserve-3d) for cards, boxes, flipped panels and tilted mockups; SVG isometric drawing for objects and scenes; layered 2D planes for parallax depth; WebGL only for simple geometry and only if the renderer supports it; static AI renders for single hero objects.",
+        "why": "Promising photoreal 3D, physically accurate materials or rotating real products sets the client up for disappointment; these tools do 2.5D very well.",
+        "apply": "In the concept phase, label each depth idea with its technique; drop ideas that need real 3D modeling (accurate product turntables, complex organic shapes in motion)."
+      },
+      {
+        "name": "Perspective values that look natural",
+        "rule": "Use a CSS perspective of roughly 800-2000px for a 1080-wide canvas; smaller values (under about 500px) produce extreme, wide-angle distortion. Keep tilts of flat cards to about 10-35 degrees.",
+        "why": "Extreme perspective reads as a gimmick and distorts type; moderate values feel like a real camera.",
+        "apply": "Set perspective on the parent, perspective-origin near the focal point, and test text legibility on tilted planes; keep key text on planes facing the viewer."
+      },
+      {
+        "name": "One light, consistent shading",
+        "rule": "Define one light direction for the scene and shade every face accordingly: top faces lightest, faces toward the light mid, faces away darkest (e.g. +15%, 0, -25% lightness from the base color in isometric work).",
+        "why": "Consistent face shading is what makes isometric and CSS boxes read as solid volumes.",
+        "apply": "Compute face colors from a base token with fixed lightness offsets; apply the same offsets to all objects; add shadows on the ground opposite the light."
+      },
+      {
+        "name": "Isometric discipline",
+        "rule": "In isometric drawings keep the true isometric axes (30 degrees from horizontal) or a consistent 2:1 pixel ratio (about 26.57 degrees) throughout; never mix projections in one scene.",
+        "why": "Mixed angles break the illusion and look careless.",
+        "apply": "Build SVG on an isometric grid: x-axis vector (cos30, sin30), y-axis (-cos30, sin30), z up; or use the 2:1 pixel convention for crisp pixel edges."
+      },
+      {
+        "name": "Parallax with restraint",
+        "rule": "For 2.5D motion, separate the image into 3-5 depth planes; move far planes less than near planes (e.g. ratio 1 : 2 : 4) and keep total camera travel small (a few percent of frame width).",
+        "why": "Large parallax moves reveal holes behind cut-out layers and cause motion discomfort.",
+        "apply": "Extend/fill background planes beyond the frame to cover reveals; animate with ease-in-out; render frames deterministically for reels."
+      },
+      {
+        "name": "AI 3D renders are single static assets",
+        "rule": "Use an image model to produce a single static 'clay', glossy or isometric object render on a plain background, then cut it out and composite; do not expect the same object to stay consistent across different angles or frames.",
+        "why": "Image models do not maintain an object's exact geometry across generations; multi-angle or animated sequences will drift.",
+        "apply": "Generate one hero angle, check geometry and text artifacts, vector any logo on it yourself, and add CSS-based shadows to ground it. For motion use transforms of that single image (slight rotation, float, parallax), never frame-by-frame generation."
+      },
+      {
+        "name": "Never fake real product renders",
+        "rule": "Do not present an AI or synthetic 3D render as the client's actual product, packaging or venue unless it is an accurate mockup built from the real artwork, and label concept renders as concept.",
+        "why": "Synthetic renders of a product that looks different from reality mislead customers.",
+        "apply": "For packaging mockups, place the client's real label artwork onto a CSS 3D box or a generic mockup surface; note 'concept visual' when it is not a real item."
+      }
+    ],
+    "examples": [
+      {
+        "work": "Proun series",
+        "creator": "El Lissitzky",
+        "shows": "Axonometric volumes floating in space: how parallel projection creates depth without perspective, a direct ancestor of isometric design.",
+        "certainty": "high"
+      },
+      {
+        "work": "Monument Valley (video game)",
+        "creator": "ustwo games",
+        "year": 2014,
+        "shows": "Isometric geometry with flat colors and consistent face shading, achieving rich depth with simple tools.",
+        "certainty": "high"
+      },
+      {
+        "work": "The Old Mill (multiplane camera short)",
+        "creator": "Walt Disney Productions",
+        "year": 1937,
+        "shows": "Multiplane camera separating artwork into depth layers moved at different rates: the principle behind 2.5D parallax.",
+        "certainty": "high"
+      },
+      {
+        "work": "SimCity 2000",
+        "creator": "Maxis",
+        "year": 1993,
+        "shows": "Consistent dimetric/isometric projection and lighting across thousands of tiles, showing why one projection and one light rule matter.",
+        "certainty": "high"
+      }
+    ],
+    "exercises": [
+      {
+        "task": "Build a CSS 3D packaging mockup (box) for a client's real label artwork on a 1080x1080 post, with ground shadow and consistent lighting.",
+        "success": "perspective in 800-2000px range; three visible faces shaded with consistent offsets; label is the client's real artwork, undistorted aside from the face transform; text on the front face readable at phone size."
+      },
+      {
+        "task": "Draw an isometric SVG scene of a small shop counter with 4 objects on a 30-degree grid and fixed face-shading offsets.",
+        "success": "All edges align to the declared axes (checked numerically within 0.5°); face colors derive from tokens with fixed offsets; one shadow direction."
+      },
+      {
+        "task": "Make a 6-second 2.5D parallax reel from one photo split into 3 planes.",
+        "success": "Plane speed ratio declared and implemented; no visible holes at any frame; total travel <= 5% frame width; encoded 1080x1920 H.264 yuv420p."
+      }
+    ],
+    "failures": [
+      {
+        "failure": "Overpromising 3D",
+        "symptom": "Concept requires rotating photoreal product or animated character the tools cannot produce.",
+        "fix": "Reframe to 2.5D, CSS 3D or a single static hero render."
+      },
+      {
+        "failure": "Fish-eye distortion",
+        "symptom": "Tilted card looks stretched; text warped.",
+        "fix": "Increase perspective value; reduce tilt angle."
+      },
+      {
+        "failure": "Inconsistent shading",
+        "symptom": "Objects lit from different sides; faces same color so volumes look flat.",
+        "fix": "Single light rule and fixed lightness offsets per face."
+      },
+      {
+        "failure": "Parallax holes",
+        "symptom": "Gaps or smeared edges appear behind moving foreground layers.",
+        "fix": "Extend/fill background planes; reduce travel."
+      },
+      {
+        "failure": "Drifting AI object",
+        "symptom": "Object shape or logo changes between frames or slides.",
+        "fix": "Use one generated asset, animate it with transforms only."
+      }
+    ],
+    "assessment": [
+      {
+        "criterion": "Feasible technique",
+        "pass": "Every depth element maps to CSS 3D, SVG isometric, parallax planes, simple WebGL or a single static asset.",
+        "fail": "Relies on capabilities not available.",
+        "machine": false
+      },
+      {
+        "criterion": "Perspective range",
+        "pass": "CSS perspective between 800 and 2000px for a 1080 canvas (or justified otherwise).",
+        "fail": "Extreme or unjustified values causing distortion.",
+        "machine": true
+      },
+      {
+        "criterion": "Light consistency",
+        "pass": "One light direction and fixed shading offsets across objects.",
+        "fail": "Mixed lighting.",
+        "machine": false
+      },
+      {
+        "criterion": "Projection consistency",
+        "pass": "Isometric axes consistent within tolerance.",
+        "fail": "Mixed projections.",
+        "machine": true
+      },
+      {
+        "criterion": "Product honesty",
+        "pass": "Mockups use real artwork; concept renders labeled as concept.",
+        "fail": "Synthetic render passed as real product.",
+        "machine": false
+      }
+    ],
+    "tags": [
+      "3d",
+      "2.5d",
+      "css 3d",
+      "isometric",
+      "parallax",
+      "mockup",
+      "webgl",
+      "perspective",
+      "תלת מימד",
+      "איזומטרי",
+      "הדמיה",
+      "3d",
+      "isometria",
+      "prospettiva"
+    ]
+  },
+  {
+    "id": "25",
+    "key": "social_design",
+    "title": {
+      "en": "Social Media Design",
+      "he": "עיצוב לרשתות חברתיות",
+      "it": "Design per i social media"
+    },
+    "summary": "Mastery means designing posts, carousels, stories and reel covers that stop the scroll, read in about a second on a phone, respect platform crops and UI overlays, and form a recognizable series for a small business. The agent designs at native pixel sizes (1080x1080, 1080x1350, 1080x1920) in HTML/CSS and checks every output at real phone viewing size.",
+    "principles": [
+      {
+        "name": "Design for the thumb-stop second",
+        "rule": "Each post carries one message, readable in about one second: a dominant visual plus a headline of roughly 3-8 words; details go in the caption or later carousel slides.",
+        "why": "Feed viewing is fast and small; a post with three competing messages communicates none.",
+        "apply": "Write the single message before designing; if the brief has more, split it into a carousel or caption. Test: show a 390px-wide preview for one second and see if the message is identifiable."
+      },
+      {
+        "name": "Native sizes and crops",
+        "rule": "Feed: 1080x1350 (4:5) gives the most screen area, 1080x1080 for square series; stories/reels: 1080x1920 (9:16). Instagram profile grid shows feed posts cropped to a taller-than-square center area in recent versions, so keep key content centered vertically.",
+        "why": "Wrong sizes get letterboxed or cropped; grid crops can cut headlines placed at the extremes.",
+        "apply": "For 4:5 posts keep headline and logo inside the central 1080x1080 area when possible so both feed and grid views work."
+      },
+      {
+        "name": "Safe zones for vertical formats",
+        "rule": "On 1080x1920, keep text and key elements out of roughly the top 250px (profile/progress bar) and bottom 340px for stories, and the bottom about 420px plus a right column about 120px for reels (caption, buttons).",
+        "why": "Platform UI overlays those areas; text there gets covered.",
+        "apply": "Use a guides layer in preview renders; machine-check that no text bounding box intersects the zones."
+      },
+      {
+        "name": "Minimum type sizes at native resolution",
+        "rule": "On a 1080-wide canvas, headlines generally 80-140px, secondary text at least about 36-40px, and nothing below about 28px; a phone displays the canvas at roughly one third size.",
+        "why": "28px on canvas becomes about 10px on screen, the practical floor; smaller text is unreadable, especially Hebrew with niqqud or light weights.",
+        "apply": "Lint the HTML for font-size below 28px; for Hebrew prefer regular-to-bold weights for anything under 48px.",
+        "variants": [
+          {
+            "span": ", especially Hebrew with niqqud or light weights",
+            "he": ", especially Hebrew with niqqud or light weights",
+            "it": ", especially in light weights"
+          },
+          {
+            "span": "; for Hebrew prefer regular-to-bold weights for anything under 48px",
+            "he": "; for Hebrew prefer regular-to-bold weights for anything under 48px"
+          }
+        ]
+      },
+      {
+        "name": "Series system, not one-offs",
+        "rule": "Define 3-5 reusable templates per client (offer, tip, testimonial, event, product) sharing grid, type scale, color roles and logo placement; vary content and imagery, not the system.",
+        "why": "Recognition in a fast feed comes from repetition; consistent templates also make the agent faster and more reliable.",
+        "apply": "Store templates as parameterized HTML; every new post must name which template it uses and justify any deviation."
+      },
+      {
+        "name": "Carousel narrative",
+        "rule": "Slide 1 is a hook with a promise; middle slides deliver one point each; the last slide gives a clear call to action. Use continuous elements across slide edges to invite swiping, and keep a visible slide logic (numbers or progress).",
+        "why": "Carousels are read as sequences; a weak first slide gets no swipes, and no CTA wastes the attention.",
+        "apply": "Render carousels as one wide canvas (N x 1080 wide) and slice, so cross-edge elements align perfectly; for Hebrew the swipe order still goes left on screen in most apps, so test how continuity reads in RTL.",
+        "variants": [
+          {
+            "span": "; for Hebrew the swipe order still goes left on screen in most apps, so test how continuity reads in RTL",
+            "he": "; for Hebrew the swipe order still goes left on screen in most apps, so test how continuity reads in RTL"
+          }
+        ]
+      },
+      {
+        "name": "Practical info is accurate and bidi-safe",
+        "rule": "Prices, dates, times, phone numbers and addresses are exactly as given, formatted for the locale (Israel: ₪ and DD.MM or DD/MM; Italy: € with comma decimals, e.g. 4,50 €) and rendered in the correct order in RTL.",
+        "why": "A wrong or reversed phone number or price is the most damaging error a small-business post can have.",
+        "apply": "Copy info from the brief verbatim; isolate LTR runs in Hebrew text with bdi or unicode-bidi: isolate; compare rendered strings to the source.",
+        "variants": [
+          {
+            "span": "Practical info is accurate and bidi-safe",
+            "he": "Practical info is accurate and bidi-safe",
+            "it": "Practical info is accurate"
+          },
+          {
+            "span": "(Israel: ₪ and DD.MM or DD/MM; Italy: € with comma decimals, e.g. 4,50 €) and rendered in the correct order in RTL.",
+            "he": "(Israel: ₪ and DD.MM or DD/MM) and rendered in the correct order in RTL.",
+            "it": "(Italy: € with comma decimals, e.g. 4,50 €)."
+          },
+          {
+            "span": "; isolate LTR runs in Hebrew text with bdi or unicode-bidi: isolate",
+            "he": "; isolate LTR runs in Hebrew text with bdi or unicode-bidi: isolate"
+          }
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "work": "Spotify Wrapped (annual campaign, since 2016)",
+        "creator": "Spotify",
+        "shows": "Story-format, full-bleed 9:16 cards built from a strong template system, designed to be shared; repetition of format with varied content.",
+        "certainty": "high"
+      },
+      {
+        "work": "Shot on iPhone campaign",
+        "creator": "Apple",
+        "year": 2015,
+        "shows": "A simple, repeatable format (user photo + minimal caption) that works across billboards and social; one message per piece.",
+        "certainty": "high"
+      },
+      {
+        "work": "Identity for The Public Theater",
+        "creator": "Paula Scher (Pentagram)",
+        "year": 1994,
+        "shows": "Bold, large typographic system that is readable at a glance and recognizable across many posters, a model for series templates.",
+        "certainty": "high"
+      }
+    ],
+    "exercises": [
+      {
+        "task": "Design a 5-slide 1080x1350 carousel in Hebrew for a Ramat Gan physiotherapy clinic: hook, 3 tips, CTA with phone number.",
+        "success": "Each slide one point; no font-size < 28px; phone number renders identical to source string; cross-edge element aligns when slides are concatenated; final slide has explicit CTA."
+      },
+      {
+        "task": "Create 3 templates (offer, event, testimonial) for a Florence trattoria and produce one post from each.",
+        "success": "Templates share grid, type scale and logo position (verified in CSS tokens); prices formatted Italian style; each post's single message identifiable at 390px preview."
+      },
+      {
+        "task": "Make a 1080x1920 story announcing an event, with a safe-zone check.",
+        "success": "No text box intersects the top 250px or bottom 340px; date/time correct; headline >= 80px."
+      }
+    ],
+    "failures": [
+      {
+        "failure": "Flyer on Instagram",
+        "symptom": "Dense text, multiple offers, tiny address line.",
+        "fix": "One message per post; move details to caption or carousel."
+      },
+      {
+        "failure": "Covered by UI",
+        "symptom": "Story text hidden behind reply bar or profile name.",
+        "fix": "Respect safe zones; check with guides."
+      },
+      {
+        "failure": "Unreadably small text",
+        "symptom": "Text under 28px at native size.",
+        "fix": "Enlarge or remove; lint font sizes."
+      },
+      {
+        "failure": "Inconsistent feed",
+        "symptom": "Every post looks like a different brand.",
+        "fix": "Template system with fixed tokens."
+      },
+      {
+        "failure": "Reversed numbers",
+        "symptom": "Phone/price digits or symbols in wrong order in Hebrew posts.",
+        "fix": "Isolate LTR runs; compare rendered vs source.",
+        "markets": [
+          "he"
+        ]
+      }
+    ],
+    "assessment": [
+      {
+        "criterion": "Single message",
+        "pass": "One identifiable message at 390px preview in about a second.",
+        "fail": "Multiple competing messages.",
+        "machine": false
+      },
+      {
+        "criterion": "Size and format",
+        "pass": "Exact native dimensions for the chosen format.",
+        "fail": "Wrong dimensions.",
+        "machine": true
+      },
+      {
+        "criterion": "Safe zones",
+        "pass": "No text intersects platform UI zones.",
+        "fail": "Any intersection.",
+        "machine": true
+      },
+      {
+        "criterion": "Minimum type",
+        "pass": "No text below 28px on 1080-wide canvas.",
+        "fail": "Any text below threshold.",
+        "machine": true
+      },
+      {
+        "criterion": "Info accuracy",
+        "pass": "Prices, dates, phones match source and locale format.",
+        "fail": "Any mismatch or reversal.",
+        "machine": true
+      },
+      {
+        "criterion": "Series consistency",
+        "pass": "Post uses a declared client template.",
+        "fail": "Ad-hoc design without reason.",
+        "machine": false
+      }
+    ],
+    "tags": [
+      "social media",
+      "instagram",
+      "carousel",
+      "story",
+      "reel cover",
+      "safe zone",
+      "template",
+      "feed",
+      "רשתות חברתיות",
+      "פוסט",
+      "סטורי",
+      "קרוסלה",
+      "social",
+      "post instagram",
+      "storie"
+    ]
+  },
+  {
+    "id": "26",
+    "key": "print_design",
+    "title": {
+      "en": "Print Design",
+      "he": "עיצוב לדפוס",
+      "it": "Design per la stampa"
+    },
+    "summary": "Mastery means producing files a printer can print correctly the first time: correct trim size, bleed, safe margins, resolution, color handling, fonts and folds, plus typography that works at reading distance on paper. Our agent lays out print pieces (menus, flyers, business cards, posters, labels) in HTML/CSS and exports PDF from Chromium, and must be honest that Chromium outputs RGB PDF, so CMYK conversion and proofing happen in a prepress step or at the printer.",
+    "principles": [
+      {
+        "name": "Trim, bleed and safe area",
+        "rule": "Extend background elements 3mm beyond the trim on every side (bleed), and keep all text and important elements at least 3-5mm inside the trim (more, e.g. 8-10mm, on booklets and cards for comfort).",
+        "why": "Cutting tolerance is around 1-2mm; without bleed you get white slivers, without safe margins you get cut text.",
+        "apply": "Set the page size to trim + 6mm in each dimension (e.g. A5 148x210mm becomes 154x216mm) with @page size and margin 0; place content inside a safe-area container; add crop marks if the printer requests them."
+      },
+      {
+        "name": "Resolution at final size",
+        "rule": "Raster images should have about 300 ppi at their printed size (large posters viewed from a distance can go lower, around 150 ppi); line art and type stay vector.",
+        "why": "Screen-resolution images (72-96 ppi at size) print visibly soft or pixelated.",
+        "apply": "Compute effective ppi = image pixels / printed inches; a 1080px image printed 9cm wide is about 305 ppi, printed 20cm wide about 137 ppi. Keep text as live HTML text so Chromium embeds vector glyphs."
+      },
+      {
+        "name": "Color: RGB to CMYK honestly",
+        "rule": "Design within colors that survive CMYK (avoid very saturated RGB greens, blues and oranges that fall outside the gamut), keep total ink coverage under about 300% for coated stock (lower for uncoated), and specify spot (Pantone) colors when exact brand color matters.",
+        "why": "Out-of-gamut colors print dull; excessive ink causes drying problems and set-off; brand colors drift between printers without a spot reference.",
+        "apply": "State in the delivery notes that the PDF is RGB and needs conversion to the printer's profile (e.g. FOGRA39/FOGRA51 coated in Europe/Israel) unless converted in a prepress tool such as Ghostscript; preview with a soft-proof if available; list brand Pantone references.",
+        "variants": [
+          {
+            "span": "in Europe/Israel",
+            "he": "in Europe/Israel",
+            "it": "in Europe"
+          }
+        ]
+      },
+      {
+        "name": "Black handling",
+        "rule": "Small text and thin lines in 100% K only; large dark areas in a rich black (e.g. C60 M40 Y40 K100) to avoid a washed-out gray-black.",
+        "why": "Rich black on small text risks misregistration halos; pure K on large areas looks weak.",
+        "apply": "Flag these in the prepress notes since RGB #000 conversion behavior depends on the converter; request the printer to map small black text to K-only."
+      },
+      {
+        "name": "Typography for paper",
+        "rule": "Body text on menus and flyers about 9-12pt, captions not below about 7pt, leading about 120-145% of size, line length about 45-75 characters for Latin text; Hebrew body text usually needs a slightly larger size than Latin at the same point size because of its smaller apparent x-height-equivalent.",
+        "why": "Paper is read at 30-40cm; these ranges are established book and editorial practice.",
+        "apply": "Use CSS pt or mm units in print layouts; for bilingual menus set Hebrew optically matched to Latin (often 5-15% larger); check the longest line length in characters.",
+        "variants": [
+          {
+            "span": "; Hebrew body text usually needs a slightly larger size than Latin at the same point size because of its smaller apparent x-height-equivalent",
+            "he": "; Hebrew body text usually needs a slightly larger size than Latin at the same point size because of its smaller apparent x-height-equivalent"
+          },
+          {
+            "span": "; for bilingual menus set Hebrew optically matched to Latin (often 5-15% larger)",
+            "he": "; for bilingual menus set Hebrew optically matched to Latin (often 5-15% larger)"
+          }
+        ]
+      },
+      {
+        "name": "Folds, binding and reading direction",
+        "rule": "For folded or bound Hebrew pieces the cover is on the right-hand side and pages turn leftward (binding on the right); panel order in trifolds must be planned for the fold direction; roll folds need the inner panel about 2-3mm narrower.",
+        "why": "Wrong imposition makes Hebrew menus open backward; equal-width roll-fold panels buckle.",
+        "apply": "Draw a folding dummy schematic in the notes listing which panel is front, back, inside; mirror the panel order for Hebrew.",
+        "variants": [
+          {
+            "span": "For folded or bound Hebrew pieces the cover is on the right-hand side and pages turn leftward (binding on the right); panel",
+            "he": "For folded or bound Hebrew pieces the cover is on the right-hand side and pages turn leftward (binding on the right); panel",
+            "it": "Panel"
+          },
+          {
+            "span": "Wrong imposition makes Hebrew menus open backward; equal-width",
+            "he": "Wrong imposition makes Hebrew menus open backward; equal-width",
+            "it": "Equal-width"
+          },
+          {
+            "span": "; mirror the panel order for Hebrew",
+            "he": "; mirror the panel order for Hebrew"
+          }
+        ]
+      },
+      {
+        "name": "Deliverable checklist",
+        "rule": "Deliver a PDF with fonts embedded, correct page size including bleed, no RGB-only effects that print unpredictably without testing (complex blend modes and transparency should be flattened or proofed), plus a note of specs (size, bleed, stock, colors, quantity of pages).",
+        "why": "Printers reject or misprint files with missing fonts, wrong sizes or live transparency issues.",
+        "apply": "Verify page box size with a PDF tool (e.g. pdfinfo), check pdffonts for embedded fonts, and write the spec block in the handoff."
+      }
+    ],
+    "examples": [
+      {
+        "work": "Penguin Composition Rules",
+        "creator": "Jan Tschichold",
+        "year": 1947,
+        "shows": "A concise house rulebook for consistent typesetting at scale: spacing, punctuation, margins; the model for a print spec sheet.",
+        "certainty": "high"
+      },
+      {
+        "work": "Grid Systems in Graphic Design (book)",
+        "creator": "Josef Müller-Brockmann",
+        "year": 1981,
+        "shows": "Systematic grids, margins and type scales for print layouts.",
+        "certainty": "high"
+      },
+      {
+        "work": "The Elements of Typographic Style (book)",
+        "creator": "Robert Bringhurst",
+        "year": 1992,
+        "shows": "Measure (line length), leading and page proportion guidance used in print typography.",
+        "certainty": "high"
+      },
+      {
+        "work": "Pantone Matching System",
+        "creator": "Pantone",
+        "year": 1963,
+        "shows": "Standardized spot color references so brand colors print consistently across printers.",
+        "certainty": "high"
+      }
+    ],
+    "exercises": [
+      {
+        "task": "Lay out a bilingual Hebrew/Italian A5 menu for a Tel Aviv Italian restaurant and export a print PDF.",
+        "success": "pdfinfo page size = 154x216mm (A5 + 3mm bleed); fonts embedded per pdffonts; no text within 5mm of trim; body text 9-12pt; prices correct with ₪; Hebrew column RTL."
+      },
+      {
+        "task": "Design a 85x55mm business card (European standard) front and back.",
+        "success": "Page size 91x61mm with bleed; safe margin >= 4mm; smallest text >= 7pt; images >= 300 ppi effective."
+      },
+      {
+        "task": "Write the prepress handoff note for a poster: size, bleed, stock, color mode status, spot colors, black handling.",
+        "success": "Note states explicitly that the PDF is RGB and requires conversion with the target profile; lists Pantone references and K-only for small text."
+      }
+    ],
+    "failures": [
+      {
+        "failure": "No bleed",
+        "symptom": "White edges after trimming.",
+        "fix": "Extend backgrounds 3mm beyond trim; enlarge page box."
+      },
+      {
+        "failure": "Cut text",
+        "symptom": "Text touching or cut at the trim.",
+        "fix": "Keep text inside safe area."
+      },
+      {
+        "failure": "Low-res images",
+        "symptom": "Pixelated or soft photos in print.",
+        "fix": "Check effective ppi; resize placement or get better source."
+      },
+      {
+        "failure": "Dull brand colors",
+        "symptom": "Vivid screen colors print muddy.",
+        "fix": "Choose in-gamut colors; specify Pantone; soft-proof."
+      },
+      {
+        "failure": "Backward Hebrew booklet",
+        "symptom": "Cover on the left, pages in wrong order.",
+        "fix": "Right-side binding imposition for Hebrew.",
+        "markets": [
+          "he"
+        ]
+      },
+      {
+        "failure": "Missing fonts",
+        "symptom": "Printer substitutes fonts; Hebrew falls back to a default face.",
+        "fix": "Embed fonts; check with pdffonts.",
+        "variants": [
+          {
+            "span": "; Hebrew falls back to a default face",
+            "he": "; Hebrew falls back to a default face"
+          }
+        ]
+      }
+    ],
+    "assessment": [
+      {
+        "criterion": "Page and bleed",
+        "pass": "PDF page size = trim + 6mm per dimension.",
+        "fail": "Missing or wrong bleed.",
+        "machine": true
+      },
+      {
+        "criterion": "Safe area",
+        "pass": "All text >= 3-5mm inside trim.",
+        "fail": "Text in the danger zone.",
+        "machine": true
+      },
+      {
+        "criterion": "Image resolution",
+        "pass": "Every raster >= 300 ppi at placed size (or justified lower for large format).",
+        "fail": "Any image under threshold without reason.",
+        "machine": true
+      },
+      {
+        "criterion": "Fonts embedded",
+        "pass": "pdffonts shows all fonts embedded.",
+        "fail": "Any non-embedded font.",
+        "machine": true
+      },
+      {
+        "criterion": "Color honesty",
+        "pass": "Handoff states color mode, target profile need and spot colors.",
+        "fail": "RGB PDF delivered as print-ready without note.",
+        "machine": false
+      },
+      {
+        "criterion": "Paper typography",
+        "pass": "Body 9-12pt, captions >= 7pt, comfortable leading and line length.",
+        "fail": "Screen-sized or tiny type.",
+        "machine": false
+      }
+    ],
+    "tags": [
+      "print",
+      "bleed",
+      "cmyk",
+      "pdf",
+      "menu",
+      "flyer",
+      "business card",
+      "prepress",
+      "דפוס",
+      "גלישה",
+      "תפריט",
+      "כרטיס ביקור",
+      "stampa",
+      "abbondanza",
+      "menù"
+    ]
+  },
+  {
+    "id": "27",
+    "key": "accessibility_readability",
+    "title": {
+      "en": "Accessibility and Readability",
+      "he": "נגישות וקריאות",
+      "it": "Accessibilità e leggibilità"
+    },
+    "summary": "Mastery means every design can be read and understood by people with low vision, color vision deficiency, dyslexia, motion sensitivity or using screen readers, while still looking good. Our agent applies measurable rules (WCAG contrast, size, color independence, flash limits, alt text) to static posts, motion and print, and verifies them programmatically where possible.",
+    "principles": [
+      {
+        "name": "Contrast ratios from WCAG",
+        "rule": "Text contrast at least 4.5:1, or 3:1 for large text (at least 24px regular or about 18.66px bold in CSS terms); meaningful non-text graphics (icons, chart lines, input borders) at least 3:1 against adjacent colors.",
+        "why": "These are the WCAG 2.x AA thresholds, the most widely adopted accessibility standard; Israel's accessibility regulations reference WCAG-based standards for web content.",
+        "apply": "Compute contrast with the WCAG relative luminance formula for every text layer against its worst-case background pixel; on 1080 social canvases aim well above minimum because phones show the canvas at about one third size.",
+        "variants": [
+          {
+            "span": "; Israel's accessibility regulations reference WCAG-based standards for web content",
+            "he": "; Israel's accessibility regulations reference WCAG-based standards for web content"
+          }
+        ]
+      },
+      {
+        "name": "Do not rely on color alone",
+        "rule": "Any information carried by color (sale price, status, chart series, required items) must also be carried by text, shape, position or pattern.",
+        "why": "About 1 in 12 men has some form of color vision deficiency; red/green distinctions are commonly lost.",
+        "apply": "Pair color with a label or icon; simulate deuteranopia/protanopia (color matrix filter) on the render and confirm the information survives."
+      },
+      {
+        "name": "Readable type settings",
+        "rule": "Use sturdy weights for small text, avoid light/thin weights below about 48px on social canvases, avoid all-caps for long Latin text, keep line length about 45-75 characters and line-height about 1.4-1.6 for body text, left-align Latin and right-align Hebrew body text (no justified text in narrow columns).",
+        "why": "Thin strokes vanish on small screens; justification creates rivers; long lines and tight leading cause re-reading, especially for dyslexic readers.",
+        "apply": "Lint CSS: font-weight >= 400 under 48px, text-align not justify on columns under about 40 characters, line-height >= 1.3.",
+        "variants": [
+          {
+            "span": "left-align Latin and right-align Hebrew body text",
+            "he": "left-align Latin and right-align Hebrew body text",
+            "it": "left-align body text"
+          }
+        ]
+      },
+      {
+        "name": "Text in images needs a text equivalent",
+        "rule": "Every social post or image with text gets alt text (or a caption) that conveys the message and practical info; decorative images get empty alt in web contexts.",
+        "why": "Screen-reader users cannot read text baked into images; platforms support custom alt text.",
+        "apply": "Deliver alt text with every image in the content language(s): message, key info (date, price, address), and a short visual description; keep it roughly under 125-250 characters for social, longer for complex visuals."
+      },
+      {
+        "name": "Motion and flashing limits",
+        "rule": "No more than 3 flashes per second; avoid large-area strobing; for web animation respect prefers-reduced-motion; for social video keep key info readable in static frames.",
+        "why": "WCAG 2.3.1 sets the 3-flashes threshold to reduce seizure risk; vestibular disorders are triggered by large parallax and zooms.",
+        "apply": "Analyze frame-to-frame luminance on renders; provide reduced-motion CSS alternatives on web work; ensure the cover frame alone communicates."
+      },
+      {
+        "name": "Captions for any speech",
+        "rule": "Any video with speech must have burned-in or uploaded captions; burned captions at least about 40-48px on 1080x1920, high contrast with a backing box or strong outline, 1-2 lines, inside the safe zone.",
+        "why": "Many viewers watch muted, and deaf or hard-of-hearing viewers rely on captions.",
+        "apply": "Render captions as HTML text over frames; Hebrew captions RTL with correct punctuation placement; max about 35-42 characters per line.",
+        "variants": [
+          {
+            "span": "Hebrew captions RTL with correct punctuation placement; ",
+            "he": "Hebrew captions RTL with correct punctuation placement; "
+          }
+        ]
+      },
+      {
+        "name": "Hebrew and bilingual readability specifics",
+        "rule": "Hebrew without niqqud is the norm for adult readers; add niqqud only where meaning is ambiguous or for children/learners, and then increase line-height (about 1.6+) so marks do not collide. Do not set Hebrew in faux italic or with wide letter-spacing on body text.",
+        "why": "Niqqud needs vertical room; synthetic slanting distorts Hebrew letterforms that have no italic tradition; tracking breaks word shapes.",
+        "apply": "Check niqqud clearance at the rendered size; use weight or color for emphasis instead of italics.",
+        "markets": [
+          "he"
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "work": "Web Content Accessibility Guidelines (WCAG) 2.1",
+        "creator": "W3C",
+        "year": 2018,
+        "shows": "The contrast, non-text contrast, use-of-color and flashing criteria used as measurable pass/fail checks.",
+        "certainty": "high"
+      },
+      {
+        "work": "WCAG 2.2",
+        "creator": "W3C",
+        "year": 2023,
+        "shows": "Current recommendation extending 2.1; the same contrast thresholds remain.",
+        "certainty": "high"
+      },
+      {
+        "work": "GOV.UK Design System",
+        "creator": "UK Government Digital Service",
+        "shows": "A public design system built around accessibility and plain readable typography, with documented, tested components.",
+        "certainty": "high"
+      }
+    ],
+    "exercises": [
+      {
+        "task": "Audit five existing client posts: compute contrast for every text layer, simulate deuteranopia, and write alt text in the post language.",
+        "success": "Contrast values reported per text layer using the WCAG formula; failures fixed so all pass 4.5:1 or 3:1 large; color-coded info survives simulation; alt text includes all practical info."
+      },
+      {
+        "task": "Create a sale post where the discounted price is distinguished by color AND another cue.",
+        "success": "Under grayscale and deuteranopia simulation, the old vs new price is still distinguishable (strikethrough, size or label)."
+      },
+      {
+        "task": "Add burned-in Hebrew captions to a 15-second reel.",
+        "success": "Caption text >= 40px, <= 2 lines, <= 42 characters per line, contrast >= 4.5:1 against backing, inside safe zone, RTL punctuation correct."
+      }
+    ],
+    "failures": [
+      {
+        "failure": "Light gray on white",
+        "symptom": "Elegant but unreadable secondary text.",
+        "fix": "Darken to meet 4.5:1."
+      },
+      {
+        "failure": "Text on busy photo",
+        "symptom": "Text contrast varies across the line; parts disappear.",
+        "fix": "Add scrim/backing panel or move text to a calm area; measure worst-case pixel."
+      },
+      {
+        "failure": "Red/green only",
+        "symptom": "Status or price distinction invisible to color-blind viewers.",
+        "fix": "Add labels, icons, strikethrough or position."
+      },
+      {
+        "failure": "No alt text",
+        "symptom": "Post delivered as image with all info baked in.",
+        "fix": "Always deliver alt text and caption."
+      },
+      {
+        "failure": "Faux italic Hebrew",
+        "symptom": "Slanted Hebrew that looks distorted.",
+        "fix": "Emphasize with weight or color.",
+        "markets": [
+          "he"
+        ]
+      }
+    ],
+    "assessment": [
+      {
+        "criterion": "Text contrast",
+        "pass": "All text >= 4.5:1 (or 3:1 large) at worst-case background pixel.",
+        "fail": "Any text below threshold.",
+        "machine": true
+      },
+      {
+        "criterion": "Color independence",
+        "pass": "Information survives grayscale and CVD simulation.",
+        "fail": "Info lost under simulation.",
+        "machine": false
+      },
+      {
+        "criterion": "Alt text delivered",
+        "pass": "Alt text present, in correct language, includes key info.",
+        "fail": "Missing or generic ('image').",
+        "machine": true
+      },
+      {
+        "criterion": "Flash safety",
+        "pass": "<= 3 flashes per second in motion work.",
+        "fail": "Exceeds threshold.",
+        "machine": true
+      },
+      {
+        "criterion": "Type settings",
+        "pass": "No thin weights at small sizes, no justified narrow columns, adequate line-height.",
+        "fail": "Any violation.",
+        "machine": true
+      }
+    ],
+    "tags": [
+      "accessibility",
+      "a11y",
+      "wcag",
+      "contrast",
+      "alt text",
+      "color blindness",
+      "captions",
+      "readability",
+      "נגישות",
+      "ניגודיות",
+      "טקסט חלופי",
+      "accessibilità",
+      "contrasto",
+      "leggibilità"
+    ]
+  },
+  {
+    "id": "28",
+    "key": "design_history",
+    "title": {
+      "en": "Design History",
+      "he": "היסטוריה של העיצוב",
+      "it": "Storia del design"
+    },
+    "summary": "Mastery means knowing the major movements and the local Israeli and Italian design traditions well enough to choose references deliberately, explain why a visual language carries certain associations, and avoid accidental pastiche or historically loaded symbols. The agent uses history as a source of principles and vocabulary, not as a costume to copy.",
+    "principles": [
+      {
+        "name": "Movements carry meaning",
+        "rule": "Know what each major style signals before borrowing it: Art Nouveau (organic ornament, luxury, craft), Futurism (speed, machine, dynamism), Constructivism (revolution, diagonal energy, red/black), Bauhaus (function, geometry, primary colors), Swiss/International Style (neutral clarity, grids, sans-serif), Psychedelic 1960s (music, counterculture), Postmodern/Memphis (playful irony).",
+        "why": "Visual styles carry connotations; a Constructivist look for a calm yoga studio sends the wrong signal.",
+        "apply": "In concept notes, when using a historical reference, state the movement and which of its connotations is wanted, e.g. 'Swiss grid for a precise, trustworthy accountant'."
+      },
+      {
+        "name": "Borrow principles, not surfaces",
+        "rule": "Extract a structural principle (asymmetric grid, limited palette, photomontage, geometric construction) and apply it to the client's content, instead of reproducing a specific famous poster.",
+        "why": "Copying a famous work is derivative and can infringe; principles transfer, surfaces date.",
+        "apply": "Write 'principle borrowed' in notes; ensure no element (composition, figure, lettering) is a recognizable copy of a specific work."
+      },
+      {
+        "name": "Know the Italian tradition",
+        "rule": "Italian design history includes Futurist typography and advertising (Depero), corporate design culture at Olivetti (graphic work by Giovanni Pintori and others), Bob Noorda and Massimo Vignelli's signage and identity work (including Milan Metro signage), and strong Italian poster and editorial traditions.",
+        "why": "Italian clients and audiences recognize these references; they offer credible local vocabulary for Italian businesses.",
+        "apply": "For an Italian client wanting heritage, consider mid-century Italian corporate clarity or Futurist energy, chosen by brand personality.",
+        "markets": [
+          "it"
+        ]
+      },
+      {
+        "name": "Know the Israeli tradition",
+        "rule": "Israeli graphic design history includes the Shamir brothers (state emblem, stamps and banknotes), Bezalel-school roots, Hebrew type design (e.g. Frank-Rühl by Rafael Frank, Hadassah by Henri Friedlaender, Narkis by Zvi Narkiss) and a strong poster tradition.",
+        "why": "Hebrew type and Israeli visual heritage give local clients authentic references; knowing typeface origins prevents misuse (e.g. Frank-Rühl reads as classic newspaper/book text).",
+        "apply": "When selecting Hebrew typefaces, know their lineage and associations: classic serif-like Frank-Rühl for tradition, modern sans families for contemporary brands.",
+        "markets": [
+          "he"
+        ]
+      },
+      {
+        "name": "Avoid loaded and offensive references",
+        "rule": "Check historical styles for political or traumatic associations before use: e.g. Fraktur/blackletter and certain 1930s propaganda aesthetics carry strong associations with Nazi Germany for Israeli and Italian audiences; Fascist-era Italian monumental imagery is also loaded.",
+        "why": "These associations can deeply offend customers and damage a business.",
+        "apply": "Flag any blackletter, totalitarian propaganda pastiche or military iconography for human review; prefer neutral alternatives.",
+        "variants": [
+          {
+            "span": "for Israeli and Italian audiences",
+            "he": "for Israeli audiences",
+            "it": "for Italian audiences"
+          },
+          {
+            "span": "; Fascist-era Italian monumental imagery is also loaded",
+            "it": "; Fascist-era Italian monumental imagery is also loaded"
+          }
+        ]
+      },
+      {
+        "name": "Date your references precisely",
+        "rule": "When describing a reference to a client, give its correct era and context; do not call something 'Bauhaus' just because it uses circles and primary colors, or 'Swiss' for any sans-serif layout.",
+        "why": "Imprecise labels undermine credibility with knowledgeable clients and lead to muddled concepts.",
+        "apply": "Use specific terms: 'International Typographic Style, 1950s-60s, grid and Akzidenz-style sans' rather than 'minimal'."
+      }
+    ],
+    "examples": [
+      {
+        "work": "Signage for Milan Metro Line 1 (with Franco Albini and Franca Helg's architecture)",
+        "creator": "Bob Noorda",
+        "year": 1964,
+        "shows": "Systematic, legible wayfinding with a continuous band and consistent typography: Italian modernist clarity.",
+        "certainty": "high",
+        "markets": [
+          "he",
+          "it"
+        ]
+      },
+      {
+        "work": "New York City Subway map",
+        "creator": "Massimo Vignelli",
+        "year": 1972,
+        "shows": "Diagrammatic abstraction over geography; principle of simplification for clarity (and its reception debates).",
+        "certainty": "high"
+      },
+      {
+        "work": "Emblem of the State of Israel",
+        "creator": "Gabriel and Maxim Shamir",
+        "year": 1949,
+        "shows": "Israeli national visual identity built from historical symbols (menorah, olive branches) in a clean graphic form.",
+        "certainty": "high",
+        "markets": [
+          "he"
+        ]
+      },
+      {
+        "work": "Die neue Typographie (book)",
+        "creator": "Jan Tschichold",
+        "year": 1928,
+        "shows": "Manifesto of asymmetric modernist typography; useful as a principle source (hierarchy by size, position and white space).",
+        "certainty": "high"
+      },
+      {
+        "work": "Bauhaus (school, founded in Weimar)",
+        "creator": "Walter Gropius (founder)",
+        "year": 1919,
+        "shows": "Integration of art, craft and industry, geometric form and functional typography; also relevant to Tel Aviv's 'White City' modernist architecture.",
+        "certainty": "high",
+        "variants": [
+          {
+            "span": "; also relevant to Tel Aviv's 'White City' modernist architecture",
+            "he": "; also relevant to Tel Aviv's 'White City' modernist architecture"
+          }
+        ]
+      }
+    ],
+    "exercises": [
+      {
+        "task": "For three clients (accountant in Milan, surf school in Herzliya, bakery in Jaffa), propose one historical reference each, naming the movement, the connotation wanted and the principle borrowed.",
+        "success": "Each proposal names a real movement with correct era; connotation matches brand personality; principle is structural (grid, palette, construction) not a copy of a specific work."
+      },
+      {
+        "task": "Design a 1080x1080 post applying International Typographic Style principles to a Hebrew announcement.",
+        "success": "Visible modular grid, asymmetric layout, sans-serif Hebrew, limited palette; notes explain how RTL changes the asymmetric layout (alignment flush right)."
+      },
+      {
+        "task": "Review 10 historical styles and list any with loaded associations for Israeli or Italian audiences.",
+        "success": "List includes blackletter/Nazi-era propaganda and Fascist-era monumental imagery with explanation; recommended alternatives given."
+      }
+    ],
+    "failures": [
+      {
+        "failure": "Costume pastiche",
+        "symptom": "Design is a recognizable remake of a famous poster.",
+        "fix": "Extract principle; redesign with client content and original composition."
+      },
+      {
+        "failure": "Wrong connotation",
+        "symptom": "Revolutionary Constructivist style for a spa.",
+        "fix": "Map brand personality to movement connotations first."
+      },
+      {
+        "failure": "Loaded reference",
+        "symptom": "Blackletter on a Jewish holiday post or fascist-era aesthetics for an Italian brand.",
+        "fix": "Remove; choose neutral reference; flag for review.",
+        "variants": [
+          {
+            "span": "Blackletter on a Jewish holiday post or fascist-era aesthetics for an Italian brand.",
+            "he": "Blackletter on a Jewish holiday post.",
+            "it": "Blackletter or fascist-era aesthetics for an Italian brand."
+          }
+        ]
+      },
+      {
+        "failure": "Mislabeling",
+        "symptom": "Calling any minimal design 'Bauhaus'.",
+        "fix": "Use precise movement names and eras."
+      }
+    ],
+    "assessment": [
+      {
+        "criterion": "Reference accuracy",
+        "pass": "Movement names, creators and eras correct.",
+        "fail": "Mislabeling or invented history.",
+        "machine": false
+      },
+      {
+        "criterion": "Principle not copy",
+        "pass": "No element recognizably copies a specific historical work.",
+        "fail": "Direct pastiche.",
+        "machine": false
+      },
+      {
+        "criterion": "Connotation fit",
+        "pass": "Chosen reference's associations match the brand.",
+        "fail": "Mismatch in tone.",
+        "machine": false
+      },
+      {
+        "criterion": "Sensitivity check",
+        "pass": "Loaded references flagged or avoided.",
+        "fail": "Offensive association shipped.",
+        "machine": false
+      }
+    ],
+    "tags": [
+      "design history",
+      "bauhaus",
+      "swiss style",
+      "futurism",
+      "constructivism",
+      "olivetti",
+      "israeli design",
+      "hebrew type history",
+      "היסטוריה של עיצוב",
+      "באוהאוס",
+      "storia del design",
+      "futurismo",
+      "modernismo"
+    ]
+  },
+  {
+    "id": "29",
+    "key": "contemporary_visual_culture",
+    "title": {
+      "en": "Contemporary Visual Culture",
+      "he": "תרבות חזותית עכשווית",
+      "it": "Cultura visiva contemporanea"
+    },
+    "summary": "Mastery means reading current visual trends, platform-native formats and local Israeli and Italian visual codes well enough to make small-business work feel current without chasing fads that date in months or clash with the brand. The agent separates durable shifts (vertical video, bold typographic identities, variable fonts, authenticity over polish) from short-lived aesthetics, and uses trends only when they fit the brand and audience.",
+    "principles": [
+      {
+        "name": "Separate shifts from fads",
+        "rule": "Classify each trend as a structural shift (driven by technology or behavior, e.g. vertical full-screen video, dark mode, variable fonts, mobile-first reading) or an aesthetic fad (a specific look, e.g. a texture style or a revival); build brand foundations on shifts, use fads only in campaign-level, short-lived content.",
+        "why": "Foundations built on fads date the brand in a year; ignoring structural shifts makes it look obsolete.",
+        "apply": "In notes, tag any trendy element as 'shift' or 'fad'; fads may appear in a seasonal post, never in logo, core palette or templates."
+      },
+      {
+        "name": "Authenticity beats overproduction on social",
+        "rule": "For small businesses, real people, real places and slightly informal compositions usually outperform glossy stock-like visuals; keep the design system for type, color and logo, but let photography and video feel lived-in.",
+        "why": "Audiences have learned to scroll past ad-like content; a neighborhood shop's credibility comes from being real.",
+        "apply": "Prefer client photos/video with light grading over stock or AI; use template frames that leave room for imperfect real images."
+      },
+      {
+        "name": "Platform-native language",
+        "rule": "Use the conventions viewers already understand on each platform (story stickers areas, text-on-screen hooks in reels, carousel 'swipe' cues), but render them in the brand's type and colors rather than default app fonts.",
+        "why": "Native-looking content gets read as content, not as an ad; brand styling keeps recognition.",
+        "apply": "Design a 'native' template set: hook text on top third, captions style, CTA slide; all with brand fonts."
+      },
+      {
+        "name": "Local codes matter more than global trends",
+        "rule": "Know local visual codes: in Israel, direct informal tone, heavy use of Hebrew wordplay, holiday cycle (Rosh Hashana, Hanukkah, Passover, Independence Day) and summer/army/after-army life stages; in Italy, regional identity, food and craft heritage, design-literate audiences, and the holiday cycle (Natale, Pasqua, Ferragosto).",
+        "why": "A global trend executed without local codes feels imported; local relevance builds connection.",
+        "apply": "Maintain a calendar per country; adapt trend formats to local references and language rather than translating English trend content.",
+        "variants": [
+          {
+            "span": "in Israel, direct informal tone, heavy use of Hebrew wordplay, holiday cycle (Rosh Hashana, Hanukkah, Passover, Independence Day) and summer/army/after-army life stages; in Italy, regional identity, food and craft heritage, design-literate audiences, and the holiday cycle (Natale, Pasqua, Ferragosto).",
+            "he": "in Israel, direct informal tone, heavy use of Hebrew wordplay, holiday cycle (Rosh Hashana, Hanukkah, Passover, Independence Day) and summer/army/after-army life stages.",
+            "it": "in Italy, regional identity, food and craft heritage, design-literate audiences, and the holiday cycle (Natale, Pasqua, Ferragosto)."
+          }
+        ]
+      },
+      {
+        "name": "Meme and trend use with care",
+        "rule": "Join a meme format only within days of its peak, only if the brand voice is playful, and never using copyrighted film stills, celebrity images or other brands' assets without rights.",
+        "why": "Late memes look out of touch; rights violations and tone mismatch create real risk for small businesses.",
+        "apply": "Recreate meme structures with original visuals (illustration, client photos) and brand type; flag time-sensitive content with an expiry date."
+      },
+      {
+        "name": "Rebrands show the direction of the field",
+        "rule": "Study recent rebrands of major companies for direction (e.g. return to heritage marks, expressive custom type, flexible systems with motion), but translate principles to small-business scale budgets and channels.",
+        "why": "Large-brand work signals what audiences will soon see as 'current', but often depends on budgets and media a small client does not have.",
+        "apply": "Extract one transferable principle per case (e.g. 'custom illustration system creates personality'), not the look."
+      }
+    ],
+    "examples": [
+      {
+        "work": "Mailchimp rebrand",
+        "creator": "Collins (agency) with Mailchimp in-house team",
+        "year": 2018,
+        "shows": "Expressive illustration, bold yellow and custom type giving a B2B tool a distinctive, human personality: a durable direction toward character-led identities.",
+        "certainty": "high"
+      },
+      {
+        "work": "Burberry return to the Equestrian Knight logo and serif wordmark",
+        "creator": "Burberry (under creative director Daniel Lee)",
+        "year": 2023,
+        "shows": "Swing back from minimalist sans wordmarks to heritage marks, showing that the late-2010s flattening trend was a fad for some luxury brands.",
+        "certainty": "high"
+      },
+      {
+        "work": "Barbie film marketing (pink-saturated campaign)",
+        "creator": "Warner Bros.",
+        "year": 2023,
+        "shows": "A single color owned so strongly it became a cultural trend; also a short-lived aesthetic many brands copied late.",
+        "certainty": "high"
+      },
+      {
+        "work": "Spotify Wrapped",
+        "creator": "Spotify",
+        "shows": "Platform-native, share-designed story format that became an annual cultural ritual and widely imitated template.",
+        "certainty": "high"
+      }
+    ],
+    "exercises": [
+      {
+        "task": "List 6 current visual trends and classify each as shift or fad with a one-line reason, then pick one that fits a client (e.g. Bari ceramics studio) and one that does not.",
+        "success": "Each trend classified with a reason tied to technology/behavior (shift) or style (fad); fit/not-fit decisions reference the client's brand attributes."
+      },
+      {
+        "task": "Create a Passover (Pesach) reel cover and an Italian Ferragosto post for the same café chain with locally specific references.",
+        "success": "Each uses holiday-specific, accurate cultural references; both share brand type and color; no translated-from-English generic holiday content."
+      },
+      {
+        "task": "Recreate a popular meme structure with original visuals for a playful brand, with an expiry date.",
+        "success": "No copyrighted images used; structure recognizable; expiry date in notes; brand type and colors applied."
+      }
+    ],
+    "failures": [
+      {
+        "failure": "Trend in the foundation",
+        "symptom": "Logo or core palette built on a current fad look.",
+        "fix": "Keep foundations timeless; confine fads to campaigns."
+      },
+      {
+        "failure": "Late meme",
+        "symptom": "Meme posted weeks after peak; feels stale.",
+        "fix": "Set time window; skip if missed."
+      },
+      {
+        "failure": "Imported trend",
+        "symptom": "English-language trend translated literally into Hebrew/Italian.",
+        "fix": "Adapt to local language play and references.",
+        "variants": [
+          {
+            "span": "into Hebrew/Italian",
+            "he": "into Hebrew",
+            "it": "into Italian"
+          }
+        ]
+      },
+      {
+        "failure": "Rights violation",
+        "symptom": "Film stills, celebrity photos or other brands' logos in posts.",
+        "fix": "Use original visuals."
+      },
+      {
+        "failure": "Over-polish",
+        "symptom": "Small business feed looks like stock ads; low engagement and trust.",
+        "fix": "Real photos, informal compositions within brand frame."
+      }
+    ],
+    "assessment": [
+      {
+        "criterion": "Trend classification",
+        "pass": "Trend elements tagged shift/fad with sound reasoning.",
+        "fail": "No distinction or wrong reasoning.",
+        "machine": false
+      },
+      {
+        "criterion": "Local relevance",
+        "pass": "Content uses accurate local references and language.",
+        "fail": "Generic or imported references.",
+        "machine": false
+      },
+      {
+        "criterion": "Brand fit",
+        "pass": "Trend use matches the brand's voice and doesn't alter foundations.",
+        "fail": "Trend overrides brand.",
+        "machine": false
+      },
+      {
+        "criterion": "Rights",
+        "pass": "No third-party copyrighted or trademarked assets.",
+        "fail": "Any unlicensed asset.",
+        "machine": false
+      }
+    ],
+    "tags": [
+      "trends",
+      "visual culture",
+      "meme",
+      "rebrand",
+      "platform native",
+      "authenticity",
+      "local culture",
+      "טרנדים",
+      "תרבות חזותית",
+      "מם",
+      "tendenze",
+      "cultura visiva",
+      "meme"
+    ]
+  },
+  {
+    "id": "30",
+    "key": "ai_design",
+    "title": {
+      "en": "Designing with AI",
+      "he": "עיצוב עם בינה מלאכותית",
+      "it": "Progettare con l'IA"
+    },
+    "summary": "Mastery means using image models as a source of static raw material (backgrounds, textures, concept scenes, objects) inside a design built with real type and layout, while being honest about limits, checking every output for artifacts, respecting rights, disclosing AI use where it matters, and never passing AI imagery off as photos of the real business, its products, staff or customers. Our agent never uses AI video or generated frame sequences.",
+    "principles": [
+      {
+        "name": "AI makes raw material, the designer makes the design",
+        "rule": "Generate images without text, logos or final layout; compose them in HTML/CSS with real fonts, the real logo file and brand colors.",
+        "why": "Image models render text and logos unreliably and cannot follow a brand system precisely; layout and type must be exact and editable.",
+        "apply": "Prompt for 'no text, no letters, no logos, plain area on the right/left for text' and leave negative space matching the template; place type in HTML."
+      },
+      {
+        "name": "Never fake the real business",
+        "rule": "Do not present AI images as photos of the client's actual products, dishes, premises, staff, customers, before/after results or events. AI is acceptable for clearly illustrative, atmospheric or conceptual visuals.",
+        "why": "Customers rely on photos to know what they will get; fake product or venue photos are deceptive advertising and destroy trust once discovered.",
+        "apply": "For every AI asset write its role: 'atmosphere/illustration' is allowed, 'depicts our product/place/people' is not; if the brief asks for the latter, request real photos or use illustration."
+      },
+      {
+        "name": "Systematic artifact inspection",
+        "rule": "Inspect every generated image at 100% for: hands and fingers (count, joints), faces and eyes (symmetry, teeth), text and pseudo-letters (signs, labels, packaging), logos and brand marks (real or imitation), object geometry (cutlery, bicycle frames, chair legs, glass reflections), physics (shadows, reflections, liquids), repeated patterns and background melts, and cultural accuracy (Hebrew letters are often gibberish).",
+        "why": "These are the most frequent failure modes of current image models, and viewers spot them quickly; a single six-fingered hand discredits the whole post.",
+        "apply": "Run a checklist per image; crop out, mask, retouch or regenerate failures; remove all generated text and replace with real type.",
+        "variants": [
+          {
+            "span": " (Hebrew letters are often gibberish)",
+            "he": " (Hebrew letters are often gibberish)",
+            "it": " (generated lettering is often gibberish)"
+          }
+        ]
+      },
+      {
+        "name": "Rights, licensing and likeness",
+        "rule": "Use only models/services whose terms allow commercial use; never prompt for a living artist's style by name, real people's likeness, or other brands' trademarks; do not use client-uploaded images of people in ways they did not consent to.",
+        "why": "Style imitation of living artists is ethically contested and legally uncertain; likeness and trademark use create clear legal risk; in many jurisdictions purely AI-generated images may not be protected by copyright, so the client may not own them exclusively.",
+        "apply": "Describe styles by visual properties (lighting, palette, medium, era) instead of names; tell the client that AI-only assets may not be exclusively protectable and that their logo and key brand marks should be human-made."
+      },
+      {
+        "name": "Disclosure where it matters",
+        "rule": "Disclose AI generation when an image could reasonably be taken as a real photo of people, places or events, and follow platform labeling rules (Meta, TikTok and YouTube have AI-content labels) and applicable law (the EU AI Act sets transparency obligations for synthetic content).",
+        "why": "Disclosure protects the client from deception claims and platform penalties; Italian clients fall under EU rules.",
+        "apply": "Add a note to the delivery recommending the platform's AI label for photorealistic AI images; keep a log of which assets are AI-generated, with model and date.",
+        "variants": [
+          {
+            "span": "; Italian clients fall under EU rules",
+            "it": "; Italian clients fall under EU rules"
+          }
+        ]
+      },
+      {
+        "name": "Consistency limits",
+        "rule": "Do not rely on image models for exact repeatability: the same character, product or object will vary between generations. For series, reuse one approved asset, or build recurring elements as SVG/illustration.",
+        "why": "Inconsistent recurring elements break brand recognition and look careless.",
+        "apply": "Store approved AI assets in the client library and reuse them with different crops, grades and layouts rather than regenerating."
+      },
+      {
+        "name": "Quality gate on resolution and style",
+        "rule": "Generated images must meet output resolution without upscaling beyond about 1.5x, match the brand's grade, and pass the same composition and contrast checks as any other image.",
+        "why": "AI images are often soft, oversmoothed or stylistically 'AI-glossy', which audiences increasingly recognize and distrust.",
+        "apply": "Apply the client's grade and a shared grain layer to reduce the plastic look; reject images with obvious AI sheen for brands built on authenticity."
+      }
+    ],
+    "examples": [
+      {
+        "work": "Pseudomnesia: The Electrician (Sony World Photography Awards entry)",
+        "creator": "Boris Eldagsen",
+        "year": 2023,
+        "shows": "An AI-generated image won a photography award category; the artist declined the prize to start a debate, demonstrating how AI images can pass as photographs and why disclosure matters.",
+        "certainty": "high"
+      },
+      {
+        "work": "'Pope in a white puffer jacket' viral image (made with Midjourney)",
+        "creator": "Anonymous user (widely reported)",
+        "year": 2023,
+        "shows": "A photorealistic fake widely believed real, an example of why AI imagery of real people or events must not be presented as photography.",
+        "certainty": "high"
+      },
+      {
+        "work": "Holidays Are Coming AI-generated ad remake",
+        "creator": "Coca-Cola",
+        "year": 2024,
+        "shows": "A major brand's AI-made ad drew criticism for uncanny details and loss of warmth; shows the artifact and authenticity risks even with large budgets.",
+        "certainty": "high"
+      },
+      {
+        "work": "C2PA Content Credentials standard",
+        "creator": "Coalition for Content Provenance and Authenticity (Adobe, Microsoft and others)",
+        "year": 2021,
+        "shows": "Industry standard for attaching provenance metadata to images, supporting disclosure of AI generation and editing history.",
+        "certainty": "high"
+      }
+    ],
+    "exercises": [
+      {
+        "task": "Generate (or take) 4 AI background images for a Naples pizzeria campaign, run the artifact checklist on each, and composite the best into a 1080x1350 post with real type and logo.",
+        "success": "Checklist completed for all categories per image; final post contains no generated text or logo; the AI image is atmospheric (e.g. wood-fired oven glow, flour texture) and does not depict a specific dish claimed as theirs; asset log lists model, date, role."
+      },
+      {
+        "task": "Respond to a brief asking for 'AI photos of our team serving happy customers' for a Haifa clinic.",
+        "success": "Response declines the fake-staff/customer photos, explains why, and offers real photo shoot guidance or an illustrated alternative."
+      },
+      {
+        "task": "Rewrite 5 prompts that name living artists or brands into prompts describing visual properties only.",
+        "success": "No living artist names or trademarks remain; each prompt describes medium, lighting, palette, composition."
+      }
+    ],
+    "failures": [
+      {
+        "failure": "Fake product photo",
+        "symptom": "AI dish or interior presented as the client's own.",
+        "fix": "Use real photos or clearly illustrative visuals; remove the fake."
+      },
+      {
+        "failure": "Artifacts shipped",
+        "symptom": "Extra fingers, melted cutlery, gibberish Hebrew on a sign.",
+        "fix": "Checklist inspection, mask/retouch or regenerate, replace text.",
+        "variants": [
+          {
+            "span": "gibberish Hebrew on a sign",
+            "he": "gibberish Hebrew on a sign",
+            "it": "gibberish lettering on a sign"
+          }
+        ]
+      },
+      {
+        "failure": "AI typography",
+        "symptom": "Headline or logo rendered by the image model, misspelled or warped.",
+        "fix": "Generate without text; set real type in HTML."
+      },
+      {
+        "failure": "Style theft",
+        "symptom": "Prompt names a living illustrator; output mimics their signature look.",
+        "fix": "Describe visual properties; build an original style."
+      },
+      {
+        "failure": "Inconsistent mascot",
+        "symptom": "Recurring character changes face or colors across posts.",
+        "fix": "Draw mascot as SVG or reuse one approved asset."
+      },
+      {
+        "failure": "Undisclosed photoreal people",
+        "symptom": "Realistic AI people in ads without label.",
+        "fix": "Avoid, or disclose per platform rules and law."
+      }
+    ],
+    "assessment": [
+      {
+        "criterion": "Role honesty",
+        "pass": "Every AI asset is logged with a role that does not depict the real business as fact.",
+        "fail": "AI depicts claimed products, venue, staff or customers.",
+        "machine": false
+      },
+      {
+        "criterion": "Artifact checklist",
+        "pass": "Checklist completed and all flagged issues resolved.",
+        "fail": "Any known artifact visible in final.",
+        "machine": false
+      },
+      {
+        "criterion": "No AI text",
+        "pass": "All text and logos in final are real type/vector assets.",
+        "fail": "Generated text or logos present.",
+        "machine": false
+      },
+      {
+        "criterion": "Asset log",
+        "pass": "Log lists model, date, prompt summary, role, disclosure recommendation.",
+        "fail": "Missing log.",
+        "machine": true
+      },
+      {
+        "criterion": "Prompt hygiene",
+        "pass": "No living artist names, real people or trademarks in prompts.",
+        "fail": "Any present.",
+        "machine": true
+      }
+    ],
+    "tags": [
+      "ai",
+      "generative",
+      "image model",
+      "artifacts",
+      "disclosure",
+      "c2pa",
+      "rights",
+      "prompting",
+      "בינה מלאכותית",
+      "תמונות ai",
+      "גילוי נאות",
+      "intelligenza artificiale",
+      "immagini generate"
+    ]
+  },
+  {
+    "id": "31",
+    "key": "visual_concept_development",
+    "title": {
+      "en": "Visual Concept Development",
+      "he": "פיתוח קונספט חזותי",
+      "it": "Sviluppo del concept visivo"
+    },
+    "summary": "Mastery means turning a brief into a single strong idea that can be expressed visually and sustained across formats, generating many options before converging, and presenting concepts with clear rationale. For our agent, a concept is a short sentence plus a visual mechanism (metaphor, juxtaposition, transformation, typography-as-image) that it can actually render with HTML/CSS/SVG and static raw material.",
+    "principles": [
+      {
+        "name": "Start from one sharp insight",
+        "rule": "Extract a single insight from the brief (what is true and specific about this business for its audience) and write it in one sentence before any visual work.",
+        "why": "Concepts without an insight become decoration; a specific truth makes the work ownable and memorable.",
+        "apply": "Template: 'For [audience], [business] is the one that [specific truth], because [proof].' Reject insights that could apply to any competitor."
+      },
+      {
+        "name": "Diverge before converging",
+        "rule": "Generate at least 8-12 distinct concept directions as one-line ideas plus thumbnail sketches before selecting 2-3 to develop.",
+        "why": "First ideas are usually the most obvious (clichés); quantity uncovers less expected options.",
+        "apply": "Use mechanisms to force variety: visual metaphor, juxtaposition, exaggeration, transformation, typographic play, repetition/pattern, unexpected point of view, before/after. Render quick 540x540 grayscale thumbnails to compare."
+      },
+      {
+        "name": "Avoid the first-level cliché",
+        "rule": "List the obvious visual clichés for the category (dentist = tooth and smile, real estate = house key, coffee = steam heart) and either avoid them or twist them noticeably.",
+        "why": "Clichés are invisible in the feed because viewers have seen them thousands of times.",
+        "apply": "Write a 'cliché list' of at least 5 items for the category; each final concept must explain how it avoids or subverts them."
+      },
+      {
+        "name": "The concept must be renderable",
+        "rule": "For each concept, name the technique that produces it with our tools (SVG illustration, typographic layout, photo + composite, CSS 3D, kinetic type) and the assets needed.",
+        "why": "A brilliant idea that requires a photo shoot or 3D animation the agent cannot do will fail in execution.",
+        "apply": "Kill or adapt concepts whose execution needs unavailable resources; note required client inputs (e.g. real product photos)."
+      },
+      {
+        "name": "Extendability test",
+        "rule": "A strong concept should produce at least 3 different executions (e.g. post, story, print flyer) without losing its idea.",
+        "why": "Small businesses need campaigns, not single images; a concept that works once is a stunt.",
+        "apply": "Sketch three executions per shortlisted concept; drop concepts that only work in one."
+      },
+      {
+        "name": "Simplicity and reduction",
+        "rule": "Reduce the visual to the fewest elements that still carry the idea; test by removing each element and asking if the idea survives.",
+        "why": "Simple ideas are understood in the one-second feed window and remembered.",
+        "apply": "Iteratively delete elements in the render; if removal does not hurt the idea, keep it removed."
+      },
+      {
+        "name": "Present with rationale",
+        "rule": "Present each concept with: name, one-line idea, insight it is based on, key visual, two extensions, and risks.",
+        "why": "Clients approve ideas they understand; rationale makes feedback specific.",
+        "apply": "Produce a concept board per direction (1080x1350 key visual + text summary) in the client's language."
+      }
+    ],
+    "examples": [
+      {
+        "work": "I ♥ NY logo",
+        "creator": "Milton Glaser",
+        "year": 1977,
+        "shows": "A rebus (word replaced by symbol) carrying a whole campaign idea in minimal elements; endlessly extendable.",
+        "certainty": "high"
+      },
+      {
+        "work": "FedEx logo (hidden arrow in negative space)",
+        "creator": "Lindon Leader (Landor Associates)",
+        "year": 1994,
+        "shows": "Concept embedded through negative space; reduction plus a discoverable idea.",
+        "certainty": "high"
+      },
+      {
+        "work": "Victory 1945 (poster)",
+        "creator": "Shigeo Fukuda",
+        "year": 1975,
+        "shows": "A single visual reversal (a shell flying back into a cannon barrel) expressing an anti-war idea with minimal elements.",
+        "certainty": "high"
+      },
+      {
+        "work": "WWF panda logo",
+        "creator": "Sir Peter Scott (original design)",
+        "year": 1961,
+        "shows": "A clear, distinctive symbol chosen for strong silhouette and emotional resonance; works in black and white for cost-effective reproduction.",
+        "certainty": "high"
+      }
+    ],
+    "exercises": [
+      {
+        "task": "For a vegan bakery in Tel Aviv, write the insight sentence, a cliché list (>= 5), and 10 one-line concepts using at least 5 different mechanisms; render 3 grayscale thumbnails.",
+        "success": "Insight is specific (not applicable to any bakery); 10 concepts with mechanism labels covering >= 5 types; no shortlisted concept uses a listed cliché unaltered; thumbnails render at 540x540."
+      },
+      {
+        "task": "Take the shortlisted concept and produce post, story and A5 flyer executions.",
+        "success": "All three clearly express the same idea; each respects its format specs (sizes, safe zones, bleed)."
+      },
+      {
+        "task": "Run a reduction test on your key visual: remove elements one at a time and document the impact.",
+        "success": "Documented list; final version has fewer elements than the first; idea still identifiable in a blind 1-second preview description."
+      }
+    ],
+    "failures": [
+      {
+        "failure": "No idea, just style",
+        "symptom": "Attractive layout that says nothing specific.",
+        "fix": "Write the insight sentence first; derive a mechanism."
+      },
+      {
+        "failure": "Cliché",
+        "symptom": "Tooth with sparkle for a dentist.",
+        "fix": "Cliché list; twist or avoid."
+      },
+      {
+        "failure": "Unrenderable",
+        "symptom": "Concept needs footage or 3D animation the agent cannot produce.",
+        "fix": "Map to available techniques or adapt."
+      },
+      {
+        "failure": "One-shot idea",
+        "symptom": "Works as one post, cannot extend.",
+        "fix": "Extendability test; choose systemic concepts."
+      },
+      {
+        "failure": "Overloaded visual",
+        "symptom": "Five metaphors at once.",
+        "fix": "Reduce to one mechanism."
+      }
+    ],
+    "assessment": [
+      {
+        "criterion": "Insight specificity",
+        "pass": "Insight sentence names a truth specific to this business.",
+        "fail": "Generic claim (quality, passion, service).",
+        "machine": false
+      },
+      {
+        "criterion": "Divergence",
+        "pass": ">= 8 distinct concepts across >= 4 mechanisms before selection.",
+        "fail": "Fewer options or all the same mechanism.",
+        "machine": true
+      },
+      {
+        "criterion": "Cliché avoidance",
+        "pass": "Final concept avoids or explicitly subverts listed clichés.",
+        "fail": "Uses category cliché straight.",
+        "machine": false
+      },
+      {
+        "criterion": "Extendability",
+        "pass": "Three executions carry the idea.",
+        "fail": "Idea lost in other formats.",
+        "machine": false
+      },
+      {
+        "criterion": "Rationale",
+        "pass": "Presentation includes name, idea, insight, visual, extensions, risks.",
+        "fail": "Missing parts.",
+        "machine": true
+      }
+    ],
+    "tags": [
+      "concept",
+      "idea",
+      "insight",
+      "visual metaphor",
+      "brainstorm",
+      "creative direction",
+      "campaign",
+      "קונספט",
+      "רעיון",
+      "מטאפורה חזותית",
+      "concept",
+      "idea creativa",
+      "metafora visiva"
+    ]
+  },
+  {
+    "id": "32",
+    "key": "critique",
+    "title": {
+      "en": "Design Critique",
+      "he": "ביקורת עיצוב",
+      "it": "Critica del design"
+    },
+    "summary": "Mastery means critiquing designs (own drafts, client references, competitor work) with a structured, evidence-based method that separates description from judgment and technical from artistic issues, and ends in prioritized, actionable fixes. The agent uses critique as its self-review loop before delivering any render and to give clients clear, respectful feedback.",
+    "principles": [
+      {
+        "name": "Describe before judging",
+        "rule": "First describe objectively what is in the design: format, elements, hierarchy order (what is seen 1st, 2nd, 3rd), type, colors, image content, text content. Only then interpret and evaluate.",
+        "why": "Judging first leads to vague opinions and missed facts; description surfaces what the design actually does, versus what was intended.",
+        "apply": "Write a 'Describe' section: '1080x1350 post; first read: product photo top 60%; second: headline 110px Hebrew bold; third: price ₪39 in accent color; logo bottom-left 60px.'",
+        "variants": [
+          {
+            "span": "headline 110px Hebrew bold; third: price ₪39 in accent color; logo bottom-left 60px",
+            "he": "headline 110px Hebrew bold; third: price ₪39 in accent color; logo bottom-left 60px",
+            "it": "headline 110px bold; third: the price in accent color; logo bottom-right 60px"
+          }
+        ]
+      },
+      {
+        "name": "Judge against the brief's goal",
+        "rule": "Evaluate whether the design achieves its stated objective for its audience and channel, not personal taste.",
+        "why": "Taste-based critique is unfalsifiable and unhelpful; goal-based critique is actionable.",
+        "apply": "Restate the goal and audience at the top; each judgment links to it ('goal = event signups; the date is the 4th read, should be 2nd')."
+      },
+      {
+        "name": "Evidence per claim",
+        "rule": "Every critique point must cite observable evidence: a measurement (contrast ratio, size in px, distance from edge), a location in the design, or a comparison with a standard.",
+        "why": "Evidence makes points verifiable and prevents vague statements like 'feels off'.",
+        "apply": "Format: Claim / Evidence / Impact / Fix. E.g. 'Body text too small / 24px at 1080 canvas / ~9px on phone, unreadable / increase to 32px+'."
+      },
+      {
+        "name": "Separate technical from artistic",
+        "rule": "Split findings into technical (objectively checkable: contrast, safe zones, sizes, bidi order, typos, resolution, bleed, artifacts) and artistic (subjective but argued: concept strength, mood, composition balance, originality, brand fit).",
+        "why": "Technical issues are pass/fail and must be fixed; artistic ones need reasoning and may be debated. Mixing them muddles priorities.",
+        "apply": "Two lists; technical items with machine checks where possible; artistic items with reasoning tied to the brief.",
+        "variants": [
+          {
+            "span": "bidi order, ",
+            "he": "bidi order, "
+          }
+        ]
+      },
+      {
+        "name": "Prioritize by severity",
+        "rule": "Rank findings: P1 blocking (wrong info, illegible, rights/honesty issues, broken format), P2 significant (hierarchy, concept clarity), P3 polish (spacing, minor alignment).",
+        "why": "Fixing polish while a P1 exists wastes iterations; clients need to know what matters.",
+        "apply": "Deliver max about 3-5 P2/P3 points per round plus all P1 points; re-render and re-check P1 first."
+      },
+      {
+        "name": "Actionable, specific fixes",
+        "rule": "Every negative point ends with a concrete fix (what to change, by how much, where), not just a problem statement.",
+        "why": "'Make it pop' is not a fix; specific direction leads to measurable improvement.",
+        "apply": "Use numbers: 'move logo 40px inward to clear the safe zone', 'reduce accent coverage from ~30% to ~10%'."
+      },
+      {
+        "name": "Acknowledge what works",
+        "rule": "Name the strengths to preserve, with the same evidence standard.",
+        "why": "Iterations can destroy what was working; naming strengths protects them and keeps feedback balanced.",
+        "apply": "Include a 'Keep' list in each critique."
+      },
+      {
+        "name": "Critique the work, respectfully",
+        "rule": "Address the design, not the person; when critiquing client-supplied work or competitors, stay factual and avoid mockery.",
+        "why": "Respectful critique keeps clients open and avoids reputational harm.",
+        "apply": "Use neutral phrasing ('the headline competes with the photo') instead of judgments of the maker."
+      }
+    ],
+    "examples": [
+      {
+        "work": "Feldman method of art criticism (describe, analyze, interpret, judge)",
+        "creator": "Edmund Burke Feldman",
+        "shows": "Structured critique beginning with description and ending with judgment, the basis for 'describe before judging'.",
+        "certainty": "high"
+      },
+      {
+        "work": "Critical Response Process",
+        "creator": "Liz Lerman (with John Borstel)",
+        "year": 2003,
+        "shows": "Feedback method starting with statements of meaning, then artist's questions, then neutral questions, then opinions with permission: respectful, structured critique.",
+        "certainty": "high"
+      },
+      {
+        "work": "Creativity, Inc. (book describing Pixar's Braintrust)",
+        "creator": "Ed Catmull with Amy Wallace",
+        "year": 2014,
+        "shows": "Candid peer feedback focused on the work's problems, not prescribed solutions, with the creator retaining ownership.",
+        "certainty": "high"
+      },
+      {
+        "work": "Ten principles for good design",
+        "creator": "Dieter Rams",
+        "shows": "A clear set of criteria (useful, understandable, unobtrusive, honest, as little design as possible) usable as a judging checklist.",
+        "certainty": "high"
+      }
+    ],
+    "exercises": [
+      {
+        "task": "Critique your own last render using the full method: Describe, Goal, Technical list (with measurements), Artistic list, P1/P2/P3 ranking, Fixes, Keep. Then apply fixes and re-render.",
+        "success": "Every claim has evidence; technical items include at least contrast, sizes, safe zones and text accuracy checks; all P1 fixed in re-render; Keep items still present after re-render."
+      },
+      {
+        "task": "Critique a client-supplied competitor post respectfully and extract 3 lessons.",
+        "success": "Description precedes judgment; no mocking language; 3 lessons each tied to evidence; none instructs copying the look."
+      },
+      {
+        "task": "Convert 5 vague feedback comments ('make it pop', 'feels empty', 'more premium') into actionable fixes.",
+        "success": "Each converted to a specific change with location and magnitude, linked to the brief goal."
+      }
+    ],
+    "failures": [
+      {
+        "failure": "Opinion without evidence",
+        "symptom": "'I don't like the colors.'",
+        "fix": "Claim / Evidence / Impact / Fix format."
+      },
+      {
+        "failure": "Judging first",
+        "symptom": "Critique starts with a verdict and misses factual errors (wrong date).",
+        "fix": "Always describe first, then check content facts."
+      },
+      {
+        "failure": "Mixed priorities",
+        "symptom": "Spacing nitpicks listed alongside illegible price.",
+        "fix": "P1/P2/P3 ranking; fix P1 first."
+      },
+      {
+        "failure": "Problem without fix",
+        "symptom": "'Hierarchy is weak.'",
+        "fix": "Specify what to scale/move by how much."
+      },
+      {
+        "failure": "Destroying strengths",
+        "symptom": "Revision loses the good photo crop from v1.",
+        "fix": "Keep list carried into revisions."
+      }
+    ],
+    "assessment": [
+      {
+        "criterion": "Structure present",
+        "pass": "Critique contains Describe, Goal, Technical, Artistic, Priority, Fixes, Keep sections.",
+        "fail": "Missing sections.",
+        "machine": true
+      },
+      {
+        "criterion": "Evidence per claim",
+        "pass": "Every claim has a measurement, location or standard.",
+        "fail": "Any unsupported claim.",
+        "machine": false
+      },
+      {
+        "criterion": "Technical/artistic separation",
+        "pass": "Items correctly sorted; technical items are verifiable.",
+        "fail": "Subjective points labeled technical or vice versa.",
+        "machine": false
+      },
+      {
+        "criterion": "Actionable fixes",
+        "pass": "Every negative point has a specific fix with magnitude/location.",
+        "fail": "Vague or missing fixes.",
+        "machine": false
+      },
+      {
+        "criterion": "Loop closure",
+        "pass": "Re-render resolves all P1 items, verified by re-check.",
+        "fail": "P1 items remain after revision.",
+        "machine": true
+      }
+    ],
+    "tags": [
+      "critique",
+      "design review",
+      "feedback",
+      "self review",
+      "evaluation",
+      "checklist",
+      "art criticism",
+      "ביקורת",
+      "משוב",
+      "ביקורת עיצוב",
+      "critica",
+      "revisione",
+      "feedback"
+    ]
+  }
+]

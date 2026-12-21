@@ -1,9 +1,11 @@
+import { USAGE_METER_COLUMNS } from "./modules/economy/metering";
 import type { DatabaseSync as DatabaseSyncT } from "node:sqlite";
 import { createRequire } from "node:module";
 import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
 import { ENV } from "./env";
+import { migrateSchedule } from "./scheduleSchema";
 
 // Loaded through require so bundlers (vite/vitest) leave the built-in module alone.
 const { DatabaseSync } = createRequire(import.meta.url)("node:sqlite") as typeof import("node:sqlite");
@@ -11,6 +13,7 @@ const { DatabaseSync } = createRequire(import.meta.url)("node:sqlite") as typeof
 export type DB = DatabaseSyncT;
 
 const SCHEMA = `
+PRAGMA busy_timeout = 3000;
 PRAGMA journal_mode = WAL;
 PRAGMA foreign_keys = ON;
 
@@ -244,6 +247,11 @@ function migrate(d: DB) {
   addColumnIfMissing(d, "outbox", "sent_at", "INTEGER");
   addColumnIfMissing(d, "outbox", "provider_id", "TEXT NOT NULL DEFAULT ''");
   addColumnIfMissing(d, "outbox", "error", "TEXT NOT NULL DEFAULT ''");
+  // 7D.12: 'marketing' messages are checked against the person's opt-out when queued and again when sent.
+  addColumnIfMissing(d, "outbox", "purpose", "TEXT NOT NULL DEFAULT ''");
+  // 7D.12: what a message is about (e.g. booking:<id>), so a message about a booking that was cancelled
+  // or moved is withdrawn instead of waiting for approval with the old time.
+  addColumnIfMissing(d, "outbox", "ref", "TEXT NOT NULL DEFAULT ''");
   // Hand-off to a person: who is answering the conversation now (ai | human | closed), and why.
   addColumnIfMissing(d, "conversations", "mode", "TEXT NOT NULL DEFAULT 'ai'");
   addColumnIfMissing(d, "conversations", "handoff_summary", "TEXT NOT NULL DEFAULT ''");
@@ -307,6 +315,8 @@ function migrate(d: DB) {
   addColumnIfMissing(d, "bookings", "review_asked_at", "INTEGER");
   d.exec(`CREATE TABLE IF NOT EXISTS review_drafts (workspace_id TEXT NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE, review_id TEXT NOT NULL, author TEXT NOT NULL DEFAULT '', stars INTEGER NOT NULL DEFAULT 0, comment TEXT NOT NULL DEFAULT '', draft TEXT NOT NULL DEFAULT '', status TEXT NOT NULL, created_at INTEGER NOT NULL, PRIMARY KEY (workspace_id, review_id));
   CREATE TABLE IF NOT EXISTS review_poll (workspace_id TEXT PRIMARY KEY REFERENCES workspaces(id) ON DELETE CASCADE, at INTEGER NOT NULL);`);
+  // 7B F20: whether the first look at the reviews worked. Rows from before had their first look already (1).
+  if (!(d.prepare("PRAGMA table_info(review_poll)").all() as { name: string }[]).some((c) => c.name === "seeded")) d.exec("ALTER TABLE review_poll ADD COLUMN seeded INTEGER NOT NULL DEFAULT 1");
   // The languages add-on: the business page in more languages, translated and kept current.
   addColumnIfMissing(d, "workspaces", "site_languages", "TEXT NOT NULL DEFAULT '[]'");
   d.exec(`CREATE TABLE IF NOT EXISTS site_translations (workspace_id TEXT NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE, lang TEXT NOT NULL, data TEXT NOT NULL, source_hash TEXT NOT NULL, updated_at INTEGER NOT NULL, PRIMARY KEY (workspace_id, lang))`);
@@ -353,6 +363,9 @@ function migrate(d: DB) {
   d.exec(`CREATE TABLE IF NOT EXISTS owner_profiles (workspace_id TEXT PRIMARY KEY REFERENCES workspaces(id) ON DELETE CASCADE, sealed TEXT NOT NULL, updated_at INTEGER NOT NULL)`);
   // The caller's number on a phone conversation (its external id is the call's), for the customer card.
   addColumnIfMissing(d, "conversations", "contact", "TEXT NOT NULL DEFAULT ''");
+  // 7D.17 N2: when a person of the team last opened a handed-off conversation in the inbox (the only evidence that
+  // the case was seen; without it, "seen" is unknown, never assumed either way).
+  addColumnIfMissing(d, "conversations", "handoff_seen_at", "INTEGER");
   // Original background music made for the studio's videos (modules/studio/music.ts).
   d.exec(`CREATE TABLE IF NOT EXISTS music_tracks (id TEXT PRIMARY KEY, workspace_id TEXT NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE, file TEXT NOT NULL, brief TEXT NOT NULL DEFAULT '', seconds INTEGER NOT NULL DEFAULT 0, created_at INTEGER NOT NULL)`);
   // The business's own domain, connected for them (modules/domains.ts).
@@ -422,6 +435,25 @@ function migrate(d: DB) {
   d.exec(`CREATE TABLE IF NOT EXISTS wa_answering (id TEXT PRIMARY KEY, workspace_id TEXT NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE, agent_id TEXT NOT NULL, sender TEXT NOT NULL, line TEXT NOT NULL, params TEXT NOT NULL, origin TEXT NOT NULL, created_at INTEGER NOT NULL);`);
   // What Nirit may tell and answer from on a call (the CEO's briefing), beside the task itself.
   addColumnIfMissing(d, "errands", "brief", "TEXT NOT NULL DEFAULT ''");
+  // 7B: what really happened with the calendar for the appointment set on the call ('', added, not_connected, failed).
+  addColumnIfMissing(d, "errands", "calendar", "TEXT NOT NULL DEFAULT ''");
+  // 7B: two active bookings can never start at the same moment in one business, even from two
+  // processes. An old install that already holds such a pair keeps working without the index (logged).
+  // 7B: each broadcast send says how it went: sent, refused (one retry) or unknown (never resent).
+  addColumnIfMissing(d, "broadcast_sends", "state", "TEXT NOT NULL DEFAULT 'sent'");
+  addColumnIfMissing(d, "broadcast_sends", "error", "TEXT NOT NULL DEFAULT ''");
+  addColumnIfMissing(d, "broadcast_sends", "tries", "INTEGER NOT NULL DEFAULT 1");
+  // 7B check: who or what the booking takes ('' = the business's one shared calendar, as today). A future
+  // staff or room calendar gives each its own value, so two staff can take the same hour; the guard is
+  // per business AND per resource. The overlap check itself (booking.ts busyBetween) runs inside an
+  // IMMEDIATE transaction, so bookings that only partly overlap are refused too.
+  addColumnIfMissing(d, "bookings", "resource", "TEXT NOT NULL DEFAULT ''");
+  d.exec("DROP INDEX IF EXISTS bookings_one_active_start");
+  try {
+    d.exec("CREATE UNIQUE INDEX IF NOT EXISTS bookings_one_active_start_res ON bookings(workspace_id, resource, starts_at) WHERE status IN ('confirmed','pending')");
+  } catch (e) {
+    console.warn("bookings: same-start guard not added (existing overlapping bookings):", (e as Error).message);
+  }
   // Where the business advertises, in the owner's words (asked once by the CEO; social.ts channelsPrompt).
   addColumnIfMissing(d, "workspaces", "owner_channels", "TEXT NOT NULL DEFAULT ''");
   // Set at sign-in when the password would not pass today's check: the owner is asked, not forced, to change it.
@@ -443,18 +475,9 @@ function migrate(d: DB) {
   addColumnIfMissing(d, "workspaces", "site_content", "TEXT NOT NULL DEFAULT '{}'");
   // Department of an agent in the full team (ceo, marketing, sales, service, operations), '' for others.
   addColumnIfMissing(d, "agents", "department", "TEXT NOT NULL DEFAULT ''");
-  // The CEO in Hebrew is Maya (the name owners meet on WhatsApp); teams made before keep their CEO, renamed.
-  d.prepare("UPDATE agents SET name = ? WHERE department = 'ceo' AND name = ?").run('מאיה · מנכ"לית', 'רונה · מנכ"לית');
-  // Then Maya (the owner's choice), for teams made while she was Noa.
-  d.prepare("UPDATE agents SET name = ? WHERE department = 'ceo' AND name = ?").run('מאיה · מנכ"לית', 'נועה · מנכ"לית');
-  // The Italian director is Chiara (the owner's choice); the copywriter who was Chiara is now Noemi, Giorgia is Ilaria.
-  d.exec(`UPDATE agents SET name = 'Noemi · Copywriter' WHERE name = 'Chiara · Copywriter';
-    UPDATE agents SET name = 'Ilaria · Promemoria e conferme' WHERE name = 'Giorgia · Promemoria e conferme';
-    UPDATE agents SET name = 'Chiara · Direttrice', instructions = replace(replace(instructions, 'Sei il direttore del team', 'Sei Chiara, la direttrice del team'), 'sai rispondere da solo', 'sai rispondere da sola')
-      WHERE department = 'ceo' AND name = 'Marco · Direttore';
-    UPDATE agents SET instructions = replace(replace(instructions, 'Ricevi dal direttore', 'Ricevi dalla direttrice'), 'al direttore un riepilogo', 'alla direttrice un riepilogo')
-      WHERE instructions LIKE '%Ricevi dal direttore%' OR instructions LIKE '%al direttore un riepilogo%';
-    UPDATE routines SET name = 'Il punto settimanale della direttrice' WHERE name = 'Il punto settimanale del direttore';`);
+  // 7D.1: the old renames by name (Rona/Noa -> Maya, Marco -> Chiara, ...) ran here on every start, and
+  // would also rename an agent the owner chose to call that. They now run once per business, only on an
+  // agent identified by content, through the upgrade engine (server/upgrades/migrations.ts "legacy-names").
   // The agent's picture in the brand's set (e.g. "07" for the BEESNESS bee poses), '' for none.
   addColumnIfMissing(d, "agents", "avatar", "TEXT NOT NULL DEFAULT ''");
   // Full token accounting for cost: prompt-cache reads and writes, and web searches.
@@ -571,6 +594,8 @@ function migrate(d: DB) {
     published_at INTEGER
   );
   CREATE UNIQUE INDEX IF NOT EXISTS posts_slug ON posts(workspace_id, slug);`);
+  // 7D.12: the topic an agent asked for, so the same article is not written twice.
+  addColumnIfMissing(d, "posts", "topic", "TEXT NOT NULL DEFAULT ''");
   d.exec(`CREATE TABLE IF NOT EXISTS ai_replies (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     workspace_id TEXT NOT NULL,
@@ -578,6 +603,251 @@ function migrate(d: DB) {
     created_at INTEGER NOT NULL
   );
   CREATE INDEX IF NOT EXISTS ai_replies_ws ON ai_replies(workspace_id, created_at);`);
+  upgradeTables(d);
+  approvalTables(d);
+}
+
+/**
+ * 7D.13: who may approve (authority.ts): grants the owner gives staff, and the audit trail. And one
+ * message per purpose: outbox.dedupe_key (e.g. reminder:<booking>@<time>) is unique among the messages
+ * that still count (waiting, going out, sent, failed), whoever drafted them. Additive only.
+ */
+function approvalTables(d: DB) {
+  d.exec(`CREATE TABLE IF NOT EXISTS approval_grants (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    workspace_id TEXT NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE,
+    user_id TEXT NOT NULL,
+    kind TEXT NOT NULL,
+    granted_by TEXT NOT NULL,
+    granted_at INTEGER NOT NULL,
+    revoked_at INTEGER,
+    revoked_by TEXT NOT NULL DEFAULT ''
+  );
+  CREATE INDEX IF NOT EXISTS approval_grants_user ON approval_grants(workspace_id, user_id, kind);
+  CREATE TABLE IF NOT EXISTS approval_audit (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    workspace_id TEXT NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE,
+    actor TEXT NOT NULL,
+    action TEXT NOT NULL,
+    kind TEXT NOT NULL,
+    detail TEXT NOT NULL DEFAULT '',
+    by_user TEXT NOT NULL DEFAULT '',
+    created_at INTEGER NOT NULL
+  );
+  CREATE INDEX IF NOT EXISTS approval_audit_ws ON approval_audit(workspace_id, id);`);
+  // 7D.14-T6: per-business overrides of pending product decisions (productDecisions.ts), set by the platform admin.
+  d.exec("CREATE TABLE IF NOT EXISTS product_decisions (workspace_id TEXT NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE, key TEXT NOT NULL, state TEXT NOT NULL CHECK (state IN ('on','off')), set_by TEXT NOT NULL, set_at INTEGER NOT NULL, PRIMARY KEY (workspace_id, key))");
+  // Opt-outs of marketing by people not on the broadcast list (a lead, an e-mail contact), by phone or e-mail.
+  d.exec("CREATE TABLE IF NOT EXISTS marketing_optouts (workspace_id TEXT NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE, contact TEXT NOT NULL, at INTEGER NOT NULL, PRIMARY KEY (workspace_id, contact))");
+  // What a held WhatsApp message part is for: the held rest of a marketing message waits only while consent stands.
+  addColumnIfMissing(d, "wa_pending", "purpose", "TEXT NOT NULL DEFAULT ''");
+  addColumnIfMissing(d, "wa_pending", "workspace_id", "TEXT NOT NULL DEFAULT ''");
+  addColumnIfMissing(d, "outbox", "dedupe_key", "TEXT NOT NULL DEFAULT ''");
+  // 7D.13-S: who last changed a record's data, by kind (user, agent, customer, api): a record the owner
+  // entered and someone outside later edited counts as outside text again (tools.ts query_records).
+  addColumnIfMissing(d, "records", "updated_by", "TEXT NOT NULL DEFAULT ''");
+  d.exec("CREATE UNIQUE INDEX IF NOT EXISTS outbox_dedupe ON outbox(workspace_id, dedupe_key) WHERE dedupe_key <> '' AND status IN ('pending','sending','sent','failed')");
+}
+
+/**
+ * 7C: agent versions and upgrades (server/upgrades). Only empty tables and empty columns are added:
+ * nothing here reads or changes an existing agent. Upgrades run only through server/upgrades/engine.ts.
+ */
+export function upgradeTables(d: DB) {
+  // Which kind of agent this is in the catalog ('' = unknown or the owner's own agent) and its version.
+  addColumnIfMissing(d, "agents", "catalog_key", "TEXT NOT NULL DEFAULT ''");
+  addColumnIfMissing(d, "agents", "catalog_version", "INTEGER NOT NULL DEFAULT 0");
+  // 7D.1: where the agent's shared team rules are ('inline' = copied in rules, as before; 'runtime' = added at run time).
+  addColumnIfMissing(d, "agents", "shared_rules", "TEXT NOT NULL DEFAULT 'inline'");
+  // 7D.1-B: permissions the owner took away from this agent (tool keys). No upgrade or approval re-adds them.
+  addColumnIfMissing(d, "agents", "denied_tools", "TEXT NOT NULL DEFAULT '[]'");
+  // T12: which version of each runtime core text (upgrades/coreTexts.ts) the business is on, as JSON {key: version}.
+  // '{}' = version 1 of every text (a business from before T12). A new business starts on the newest of its market;
+  // an existing one moves only through a release (a platform migration, recorded and reversible).
+  addColumnIfMissing(d, "workspaces", "core_texts", "TEXT NOT NULL DEFAULT '{}'");
+  // 7D.14 T1B: a business that already existed before the active-agent allowance (a database from before 7D.13-P:
+  // agents has no `paused` column yet) keeps its service until an explicit decision: up to the number of agents it
+  // had then, the plan pauses none of them (agentLimit.ts), and customer channels it was answered on stay answered.
+  // NULL = a business made since, under the 7D.13-P rules. Set once, before `paused` exists, so a second start (or a
+  // start after a crash between the two steps) computes the same numbers.
+  addColumnIfMissing(d, "workspaces", "legacy_agents", "INTEGER");
+  if (!(d.prepare("PRAGMA table_info(agents)").all() as { name: string }[]).some((c) => c.name === "paused"))
+    d.exec("UPDATE workspaces SET legacy_agents = (SELECT count(*) FROM agents a WHERE a.workspace_id = workspaces.id)");
+  // 7D.13-P: '' = active; 'plan' = paused because the plan includes fewer active agents (comes back by
+  // itself when there is room again); 'owner' = the owner paused it. Paused agents are kept, never deleted.
+  // 7D.14-T1A: a database from before 7D.13-P (the production version) has no paused column. Its businesses
+  // keep the service they had until the owner decides (owner's rule: no existing agent is switched off and
+  // no existing business's service changes without an explicit decision): no agent is paused by the plan
+  // (agents_plan_hold, cleared by the owner's own choice of active agents) and customer WhatsApp / e-mail
+  // stay answered on Free (channels_plan_hold). Businesses created after the upgrade get the plan as built.
+  const beforeP = !(d.prepare("PRAGMA table_info(agents)").all() as { name: string }[]).some((c) => c.name === "paused");
+  addColumnIfMissing(d, "workspaces", "agents_plan_hold", "INTEGER NOT NULL DEFAULT 0");
+  addColumnIfMissing(d, "workspaces", "channels_plan_hold", "INTEGER NOT NULL DEFAULT 0");
+  if (beforeP) d.exec("UPDATE workspaces SET agents_plan_hold = 1, channels_plan_hold = 1");
+  addColumnIfMissing(d, "agents", "paused", "TEXT NOT NULL DEFAULT ''");
+  // The agent allowance last seen (agentLimit.ts): agents paused by the plan come back only when it grows.
+  addColumnIfMissing(d, "workspaces", "agents_limit_seen", "INTEGER");
+  // 7D.1: routines know their catalog kind, version and the content they were installed from.
+  addColumnIfMissing(d, "routines", "catalog_key", "TEXT NOT NULL DEFAULT ''");
+  addColumnIfMissing(d, "routines", "catalog_version", "INTEGER NOT NULL DEFAULT 0");
+  addColumnIfMissing(d, "routines", "base", "TEXT NOT NULL DEFAULT ''");
+  // The agent that answers customers in the site chat, phone and video (X7). NULL: the old rule.
+  addColumnIfMissing(d, "workspaces", "front_desk_agent_id", "TEXT");
+  d.exec("DROP INDEX IF EXISTS agent_upgrades_once");
+  d.exec(`CREATE TABLE IF NOT EXISTS agent_base (
+    agent_id TEXT PRIMARY KEY REFERENCES agents(id) ON DELETE CASCADE,
+    workspace_id TEXT NOT NULL,
+    catalog_key TEXT NOT NULL,
+    version INTEGER NOT NULL,
+    locale TEXT NOT NULL,
+    base TEXT NOT NULL,
+    identified_by TEXT NOT NULL,
+    updated_at INTEGER NOT NULL
+  );
+  CREATE UNIQUE INDEX IF NOT EXISTS agents_one_catalog_key ON agents(workspace_id, catalog_key) WHERE catalog_key != '';
+  -- Found by the 7C load test: agents, routines and conversations had no index by business or agent,
+  -- so every list scanned all businesses. Indexes only: no data changes.
+  CREATE INDEX IF NOT EXISTS agents_ws ON agents(workspace_id, created_at);
+  CREATE INDEX IF NOT EXISTS routines_ws_agent ON routines(workspace_id, agent_id);
+  CREATE INDEX IF NOT EXISTS conversations_agent ON conversations(agent_id);
+
+  CREATE TABLE IF NOT EXISTS agent_upgrades (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    run_id TEXT NOT NULL,
+    rollout_id TEXT NOT NULL DEFAULT '',
+    workspace_id TEXT NOT NULL,
+    agent_id TEXT NOT NULL,
+    catalog_key TEXT NOT NULL,
+    action TEXT NOT NULL,
+    from_version INTEGER NOT NULL,
+    to_version INTEGER NOT NULL,
+    before TEXT NOT NULL,
+    after TEXT NOT NULL,
+    base_before TEXT,
+    decisions TEXT NOT NULL DEFAULT '[]',
+    status TEXT NOT NULL DEFAULT 'applied',
+    at INTEGER NOT NULL
+  );
+  CREATE UNIQUE INDEX IF NOT EXISTS agent_upgrades_once2 ON agent_upgrades(run_id, workspace_id, agent_id, action);
+  CREATE INDEX IF NOT EXISTS agent_upgrades_ws ON agent_upgrades(workspace_id, at);
+  CREATE TABLE IF NOT EXISTS agent_conflicts (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    workspace_id TEXT NOT NULL,
+    agent_id TEXT NOT NULL DEFAULT '',
+    catalog_key TEXT NOT NULL DEFAULT '',
+    field TEXT NOT NULL,
+    to_version INTEGER NOT NULL DEFAULT 0,
+    reason TEXT NOT NULL,
+    status TEXT NOT NULL DEFAULT 'open',
+    created_at INTEGER NOT NULL
+  );
+  CREATE UNIQUE INDEX IF NOT EXISTS agent_conflicts_once ON agent_conflicts(workspace_id, agent_id, field, to_version);
+  CREATE TABLE IF NOT EXISTS agent_grants (
+    workspace_id TEXT NOT NULL,
+    agent_id TEXT NOT NULL,
+    tool TEXT NOT NULL,
+    to_version INTEGER NOT NULL,
+    status TEXT NOT NULL DEFAULT 'waiting',
+    created_at INTEGER NOT NULL,
+    PRIMARY KEY (agent_id, tool)
+  );
+  CREATE TABLE IF NOT EXISTS rollouts (
+    id TEXT PRIMARY KEY,
+    release TEXT NOT NULL,
+    stages TEXT NOT NULL,
+    stage INTEGER NOT NULL DEFAULT 0,
+    status TEXT NOT NULL DEFAULT 'ready',
+    created_at INTEGER NOT NULL,
+    updated_at INTEGER NOT NULL
+  );
+  CREATE TABLE IF NOT EXISTS rollout_items (
+    rollout_id TEXT NOT NULL,
+    workspace_id TEXT NOT NULL,
+    stage INTEGER NOT NULL,
+    status TEXT NOT NULL,
+    run_id TEXT NOT NULL DEFAULT '',
+    note TEXT NOT NULL DEFAULT '',
+    at INTEGER NOT NULL,
+    PRIMARY KEY (rollout_id, workspace_id)
+  );
+  CREATE INDEX IF NOT EXISTS agent_base_ws ON agent_base(workspace_id);
+  -- 7D.1: platform migrations done per business (shared rules to run time, old names), and the lease
+  -- that lets only one server run a rollout at a time.
+  CREATE TABLE IF NOT EXISTS platform_migrations (workspace_id TEXT NOT NULL, id TEXT NOT NULL, run_id TEXT NOT NULL, at INTEGER NOT NULL, PRIMARY KEY (workspace_id, id));
+  -- 7D.1-D: one record per produced piece, its brief and where it is (draft ... approved ... sent).
+  CREATE TABLE IF NOT EXISTS productions (id TEXT PRIMARY KEY, workspace_id TEXT NOT NULL, agent_id TEXT NOT NULL, format TEXT NOT NULL, brief TEXT NOT NULL, status TEXT NOT NULL, media TEXT NOT NULL DEFAULT '[]', review TEXT NOT NULL DEFAULT '{}', idem TEXT NOT NULL, version INTEGER NOT NULL DEFAULT 1, parent_id TEXT, approved_by TEXT NOT NULL DEFAULT '', created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL);
+  CREATE UNIQUE INDEX IF NOT EXISTS productions_once ON productions(workspace_id, idem);
+  CREATE INDEX IF NOT EXISTS productions_ws ON productions(workspace_id, created_at);
+  -- 7D.4: money control. Every paid call reserves its worst case first (one row, unique key so a retry
+  -- never counts twice), then settles at the real cost. Caps per call, task, piece, campaign, business
+  -- per month, and the whole system per day and per month.
+  CREATE TABLE IF NOT EXISTS budget_ledger (id TEXT PRIMARY KEY, key TEXT NOT NULL UNIQUE, workspace_id TEXT NOT NULL, task TEXT NOT NULL DEFAULT '', piece TEXT NOT NULL DEFAULT '', campaign TEXT NOT NULL DEFAULT '', kind TEXT NOT NULL, what TEXT NOT NULL, model TEXT NOT NULL DEFAULT '', est_usd REAL NOT NULL, cost_usd REAL, state TEXT NOT NULL, note TEXT NOT NULL DEFAULT '', month TEXT NOT NULL, day TEXT NOT NULL, at INTEGER NOT NULL, settled_at INTEGER);
+  CREATE INDEX IF NOT EXISTS budget_ws_month ON budget_ledger(workspace_id, month);
+  CREATE INDEX IF NOT EXISTS budget_month ON budget_ledger(month);
+  CREATE INDEX IF NOT EXISTS budget_day ON budget_ledger(day);
+  CREATE INDEX IF NOT EXISTS budget_task ON budget_ledger(task);
+  CREATE INDEX IF NOT EXISTS budget_piece ON budget_ledger(workspace_id, piece);
+  CREATE INDEX IF NOT EXISTS budget_campaign ON budget_ledger(workspace_id, campaign);
+  CREATE TABLE IF NOT EXISTS budget_caps (level TEXT NOT NULL, scope TEXT NOT NULL, usd REAL NOT NULL, set_by TEXT NOT NULL DEFAULT '', at INTEGER NOT NULL, PRIMARY KEY (level, scope));
+  -- 7D.1-C: the owner's answers on the decisions screen (approved, declined, or "later" until a date).
+  CREATE TABLE IF NOT EXISTS owner_decisions (workspace_id TEXT NOT NULL, item_key TEXT NOT NULL, state TEXT NOT NULL, decided_at INTEGER NOT NULL, later_until INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (workspace_id, item_key));
+  -- 7D.2: the designer. References taken in (global, analysis text only, never images), learnings in
+  -- separate layers (a business's own layers carry its workspace id and are never read by another),
+  -- each business's visual language (versioned), and the directions proposed for a brief.
+  CREATE TABLE IF NOT EXISTS design_refs (id TEXT PRIMARY KEY, url_key TEXT NOT NULL DEFAULT '', fingerprint TEXT NOT NULL, status TEXT NOT NULL, data TEXT NOT NULL, created_at INTEGER NOT NULL);
+  CREATE UNIQUE INDEX IF NOT EXISTS design_refs_fp ON design_refs(fingerprint);
+  CREATE TABLE IF NOT EXISTS design_learnings (id TEXT PRIMARY KEY, workspace_id TEXT, layer TEXT NOT NULL, statement TEXT NOT NULL, source_kind TEXT NOT NULL, source_ref TEXT NOT NULL DEFAULT '', confidence REAL NOT NULL, retest TEXT NOT NULL, evidence TEXT NOT NULL DEFAULT '[]', status TEXT NOT NULL DEFAULT 'active', created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL);
+  CREATE INDEX IF NOT EXISTS design_learnings_ws ON design_learnings(workspace_id, layer);
+  CREATE TABLE IF NOT EXISTS brand_visual_language (workspace_id TEXT NOT NULL, version INTEGER NOT NULL, data TEXT NOT NULL, note TEXT NOT NULL DEFAULT '', created_at INTEGER NOT NULL, PRIMARY KEY (workspace_id, version));
+  CREATE TABLE IF NOT EXISTS design_directions (id TEXT PRIMARY KEY, workspace_id TEXT NOT NULL, brief TEXT NOT NULL, directions TEXT NOT NULL, chosen INTEGER, reason TEXT NOT NULL DEFAULT '', created_at INTEGER NOT NULL);
+  CREATE TABLE IF NOT EXISTS design_critiques (id TEXT PRIMARY KEY, workspace_id TEXT NOT NULL, subject TEXT NOT NULL, round INTEGER NOT NULL, media_id TEXT NOT NULL DEFAULT '', tech TEXT NOT NULL, blind TEXT, judgement TEXT, created_at INTEGER NOT NULL);
+  CREATE INDEX IF NOT EXISTS design_critiques_subject ON design_critiques(workspace_id, subject, round);
+  CREATE INDEX IF NOT EXISTS design_directions_ws ON design_directions(workspace_id, created_at);
+  -- 7D.4 part 6: one ad from an owner's photo, step by step (brief, photo reading, directions, method,
+  -- pieces, critiques, phase times for the cost split), and the owner's decisions with their reasons.
+  CREATE TABLE IF NOT EXISTS ad_jobs (id TEXT PRIMARY KEY, workspace_id TEXT NOT NULL, status TEXT NOT NULL, request TEXT NOT NULL, media_id TEXT NOT NULL DEFAULT '', brief TEXT NOT NULL, photo TEXT NOT NULL DEFAULT '{}', directions_id TEXT NOT NULL DEFAULT '', method TEXT NOT NULL DEFAULT '{}', pieces TEXT NOT NULL DEFAULT '[]', phases TEXT NOT NULL DEFAULT '[]', created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL);
+  CREATE INDEX IF NOT EXISTS ad_jobs_ws ON ad_jobs(workspace_id, status, created_at);
+  CREATE TABLE IF NOT EXISTS ad_decisions (id TEXT PRIMARY KEY, workspace_id TEXT NOT NULL, job_id TEXT NOT NULL DEFAULT '', production_id TEXT NOT NULL, decision TEXT NOT NULL, reason TEXT NOT NULL, reason_kind TEXT NOT NULL, created_at INTEGER NOT NULL);
+  CREATE INDEX IF NOT EXISTS ad_decisions_ws ON ad_decisions(workspace_id, created_at);
+  CREATE TABLE IF NOT EXISTS rollout_leases (rollout_id TEXT PRIMARY KEY, holder TEXT NOT NULL, expires_at INTEGER NOT NULL);
+  CREATE INDEX IF NOT EXISTS agent_grants_ws ON agent_grants(workspace_id, status);`);
+  // 7D.5: the delivery requirements, the piece actually selected for delivery, and a preset an order (a runner,
+  // a campaign) fixes before the designer starts.
+  addColumnIfMissing(d, "ad_jobs", "delivery", "TEXT NOT NULL DEFAULT '{}'");
+  // 7D.5: directions are weighed in a shuffled order; the order they were written in and who wrote them is kept.
+  addColumnIfMissing(d, "design_directions", "written", "TEXT");
+  addColumnIfMissing(d, "ad_jobs", "refs", "TEXT NOT NULL DEFAULT '[]'");
+  // 7D.5-D: a new ad (concept step with Alon and Adi first) or an adaptation (price, size, text, an existing
+  // campaign: no new concept), and the concept step's record (offered, failed, rejected with reason, chosen).
+  addColumnIfMissing(d, "ad_jobs", "kind", "TEXT NOT NULL DEFAULT 'new'");
+  addColumnIfMissing(d, "ad_jobs", "concepts", "TEXT NOT NULL DEFAULT '[]'");
+  addColumnIfMissing(d, "design_directions", "source", "TEXT NOT NULL DEFAULT ''");
+  addColumnIfMissing(d, "ad_jobs", "selected", "TEXT NOT NULL DEFAULT ''");
+  addColumnIfMissing(d, "ad_jobs", "selection", "TEXT NOT NULL DEFAULT '{}'");
+  // 7D.6: a layer document refused before rendering is kept with the job, so a turn that stops (budget, error)
+  // and a later turn can fix only its fields instead of losing it.
+  addColumnIfMissing(d, "ad_jobs", "layer_draft", "TEXT NOT NULL DEFAULT ''");
+  d.exec("CREATE TABLE IF NOT EXISTS ad_delivery_presets (workspace_id TEXT PRIMARY KEY, spec TEXT NOT NULL, created_at INTEGER NOT NULL)");
+  // 7D.13-B: staff, services, rooms, time off, lodging units and stays (server/scheduleSchema.ts).
+  migrateSchedule(d);
+  // 7D.13 E: cost metering per call (economy/metering.ts): agent, task, route, cost and its basis on each usage row,
+  // and the agent on each budget reservation. Additive; old rows keep their defaults.
+  for (const [col, ddl] of USAGE_METER_COLUMNS) addColumnIfMissing(d, "usage", col, ddl);
+  addColumnIfMissing(d, "budget_ledger", "agent_id", "TEXT NOT NULL DEFAULT ''");
+  // 7D.16 M1: what is known about each call's money, apart (budget.ts header). Additive; old rows keep send_state ''.
+  for (const [col, ddl] of [
+    ["send_state", "TEXT NOT NULL DEFAULT ''"],
+    ["measured_usd", "REAL"],
+    ["partial_usd", "REAL"],
+    ["verified_usd", "REAL"],
+    ["verified_source", "TEXT NOT NULL DEFAULT ''"],
+    ["resolution", "TEXT NOT NULL DEFAULT ''"],
+    ["resolved_by", "TEXT NOT NULL DEFAULT ''"],
+    ["resolved_at", "INTEGER"],
+  ])
+    addColumnIfMissing(d, "budget_ledger", col, ddl);
+  d.exec("CREATE INDEX IF NOT EXISTS budget_send_state ON budget_ledger(send_state)");
+  d.exec("CREATE INDEX IF NOT EXISTS usage_ws_time ON usage(workspace_id, created_at)");
 }
 
 export function addColumnIfMissing(d: DB, table: string, column: string, ddl: string) {
@@ -598,8 +868,9 @@ export function setDb(next: DB) {
 export const newId = () => crypto.randomUUID();
 export const now = () => Date.now();
 
-export function tx<T>(d: DB, fn: () => T): T {
-  d.exec("BEGIN");
+export function tx<T>(d: DB, fn: () => T, mode: "" | "IMMEDIATE" = ""): T {
+  // IMMEDIATE takes the write lock before reading, so a check-then-insert cannot race another process.
+  d.exec(mode ? `BEGIN ${mode}` : "BEGIN");
   try {
     const out = fn();
     d.exec("COMMIT");

@@ -1,12 +1,14 @@
 import { useEffect, useMemo, useState } from "react";
-import { confirmDialog } from "../lib/dialogs";
+import { confirmDialog, notify } from "../lib/dialogs";
 import { CalendarDays, Copy, Plus, Trash2 } from "lucide-react";
 import type { MessageKey } from "@shared/i18n";
 import type { BookingSettings } from "@shared/booking";
 import { api } from "../lib/api";
 import { publicBase, useAuth } from "../lib/auth";
+import { todayIn } from "../lib/dates";
 import { useI18n } from "../lib/i18n";
 import { Badge, Button, Card, ErrorText, Input, Label, Modal, PageHeader, Select, Spinner, Textarea, cn } from "../components/ui";
+import { BookingSetupCard, LodgingCard, useSetup, type Staff } from "../components/BookingSetupCard";
 
 type Booking = {
   id: string;
@@ -19,6 +21,7 @@ type Booking = {
   ends_at: number;
   status: "pending" | "confirmed" | "cancelled" | "completed" | "no_show";
   source: "agent" | "public" | "manual";
+  staff_id?: string;
 };
 type Waiting = { id: string; customer_name: string; phone: string; email: string; service: string; from_date: string; to_date: string; notes: string; status: "waiting" | "offered" };
 type Data = { settings: BookingSettings; publicToken: string; services: { name: string; price: string; minutes: number }[]; bookings: Booking[]; waitlist: Waiting[] };
@@ -28,9 +31,16 @@ export default function CalendarPage() {
   const { me } = useAuth();
   const [data, setData] = useState<Data | null>(null);
   const [newOpen, setNewOpen] = useState(false);
+  // 7D.14-T5: move a booking (the API existed, the page had no way to do it: the owner cancelled and re-booked).
+  const [moving, setMoving] = useState<Booking | null>(null);
+  // 7D.14-T5: approving a booking request is the owner's, or a staff member's with an explicit grant: the
+  // button is shown only to them (it was shown to everyone, and a refused click did nothing visible).
+  const [mayApprove, setMayApprove] = useState(me?.isOwner !== false);
+  const { setup, reload: reloadSetup } = useSetup();
   const load = () => api<Data>("/api/calendar").then(setData);
   useEffect(() => {
     load();
+    api<{ kinds: string[] }>("/api/team/my-approvals").then((r) => setMayApprove(r.kinds.includes("bookings"))).catch(() => {});
   }, []);
   const byDay = useMemo(() => {
     const m = new Map<string, Booking[]>();
@@ -45,14 +55,21 @@ export default function CalendarPage() {
   const time = (ms: number) => new Date(ms).toLocaleTimeString(info.intl, { hour: "2-digit", minute: "2-digit", timeZone: info.timeZone });
   const setStatus = async (b: Booking, status: Booking["status"]) => {
     if (status === "cancelled" && !(await confirmDialog(t("calendar.cancelConfirm"), { danger: true }))) return;
-    await api(`/api/calendar/bookings/${b.id}`, { method: "PATCH", body: { status } });
+    // 7D.14-T5: a refusal (no permission, a lost connection) is shown; it used to be swallowed.
+    try {
+      const r = await api<{ customerNotice?: { state: string; reason?: string } }>(`/api/calendar/bookings/${b.id}`, { method: "PATCH", body: { status } });
+      // 7B F14: the customer's confirmation did not go: say so, never only "confirmed".
+      if (r?.customerNotice?.state === "failed") notify(t("calendar.confirmNotSent", { reason: r.customerNotice.reason ?? "" }));
+    } catch (e) {
+      notify((e as Error).message);
+    }
     load();
   };
 
   return (
     <div className="mx-auto max-w-6xl p-6">
       <PageHeader title={t("calendar.title")} subtitle={t("calendar.subtitle")} actions={<Button onClick={() => setNewOpen(true)}><Plus className="size-4" /> {t("calendar.new")}</Button>} />
-      <div className="grid gap-6 lg:grid-cols-5">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-5">
         <div className="space-y-4 lg:col-span-3">
           <Card className="p-5">
             <h2 className="mb-3 flex items-center gap-2 font-semibold"><CalendarDays className="size-4 text-brand-600" /> {t("calendar.upcoming")}</h2>
@@ -66,10 +83,12 @@ export default function CalendarPage() {
                     {list.map((b) => (
                       <li key={b.id} className={cn("flex flex-wrap items-center gap-3 px-3 py-2 text-sm", b.status === "cancelled" && "opacity-50")}>
                         <span className="w-24 shrink-0 font-semibold tabular-nums">{time(b.starts_at)}–{time(b.ends_at)}</span>
-                        <span className="min-w-0 flex-1">
+                        {/* 7D.14-T5: at least ~9rem for the name on a phone (it was squeezed to a word per line); badges wrap below. */}
+                        <span className="min-w-[9rem] flex-1">
                           <span className="font-medium">{b.customer_name}</span>
                           {b.service && <span className="text-slate-500"> · {b.service}</span>}
-                          {b.phone && <span dir="ltr" className="ms-2 text-xs text-slate-400">{b.phone}</span>}
+                          {b.staff_id && setup && <span className="text-slate-500"> · {setup.staff.find((s) => s.id === b.staff_id)?.name}</span>}
+                          {b.phone && <span className="ms-2 text-xs text-slate-400"><bdi dir="ltr">{b.phone}</bdi></span>}
                         </span>
                         <Badge color={b.status === "pending" ? "amber" : b.status === "confirmed" ? "brand" : b.status === "completed" ? "green" : b.status === "no_show" ? "red" : "slate"}>
                           {t(`calendar.status.${b.status}` as MessageKey)}
@@ -77,12 +96,14 @@ export default function CalendarPage() {
                         <span className="text-xs text-slate-400">{t(`calendar.source.${b.source}` as MessageKey)}</span>
                         {b.status === "pending" && (
                           <span className="flex gap-1">
-                            <Button className="px-2 py-1 text-xs" onClick={() => setStatus(b, "confirmed")}>{t("calendar.confirm")}</Button>
+                            {mayApprove && <Button className="px-2 py-1 text-xs" onClick={() => setStatus(b, "confirmed")}>{t("calendar.confirm")}</Button>}
+                            <Button variant="ghost" className="px-2 py-1 text-xs" onClick={() => setMoving(b)}>{t("calendar.move")}</Button>
                             <Button variant="ghost" className="px-2 py-1 text-xs text-red-600" onClick={() => setStatus(b, "cancelled")}>{t("calendar.cancel")}</Button>
                           </span>
                         )}
                         {b.status === "confirmed" && (
-                          <span className="flex gap-1">
+                          <span className="flex flex-wrap gap-1">
+                            <Button variant="ghost" className="px-2 py-1 text-xs" onClick={() => setMoving(b)}>{t("calendar.move")}</Button>
                             <Button variant="ghost" className="px-2 py-1 text-xs" onClick={() => setStatus(b, "completed")}>{t("calendar.markCompleted")}</Button>
                             <Button variant="ghost" className="px-2 py-1 text-xs" onClick={() => setStatus(b, "no_show")}>{t("calendar.markNoShow")}</Button>
                             <Button variant="ghost" className="px-2 py-1 text-xs text-red-600" onClick={() => setStatus(b, "cancelled")}>{t("calendar.cancel")}</Button>
@@ -102,14 +123,17 @@ export default function CalendarPage() {
             <h2 className="font-semibold">{t("calendar.publicLink")}</h2>
             <p className="text-xs text-slate-500">{t("calendar.publicLinkHint")}</p>
             <div className="flex gap-2">
-              <code dir="ltr" className="flex-1 truncate rounded-lg bg-slate-100 px-2 py-1.5 text-xs">{link}</code>
+              <code dir="ltr" className="min-w-0 flex-1 truncate rounded-lg bg-slate-100 px-2 py-1.5 text-xs">{link}</code>
               <Button variant="secondary" className="px-2" onClick={() => navigator.clipboard.writeText(link)} aria-label={t("common.copied")}><Copy className="size-4" /></Button>
             </div>
           </Card>
           <SettingsCard settings={data.settings} onSaved={load} servicesCount={data.services.length} />
+          {setup && <BookingSetupCard setup={setup} businessWeekly={data.settings.weekly} reload={() => { reloadSetup(); load(); }} />}
+          {setup && <LodgingCard setup={setup} reload={reloadSetup} />}
         </div>
       </div>
-      {newOpen && <NewBooking services={data.services} onClose={() => setNewOpen(false)} onDone={() => { setNewOpen(false); load(); }} />}
+      {moving && <MoveBooking booking={moving} staff={(setup?.staff ?? []).filter((s) => s.active)} onClose={() => setMoving(null)} onDone={() => { setMoving(null); load(); }} />}
+      {newOpen && <NewBooking services={data.services} staff={(setup?.staff ?? []).filter((s) => s.active)} onClose={() => setNewOpen(false)} onDone={() => { setNewOpen(false); load(); }} />}
     </div>
   );
 }
@@ -247,10 +271,59 @@ function SettingsCard({ settings, onSaved, servicesCount }: { settings: BookingS
   );
 }
 
-function NewBooking({ services, onClose, onDone }: { services: Data["services"]; onClose: () => void; onDone: () => void }) {
-  const { t } = useI18n();
-  const today = new Date().toISOString().slice(0, 10);
-  const [f, setF] = useState({ service: services[0]?.name ?? "", date: today, time: "10:00", customer_name: "", phone: "", email: "", notes: "" });
+/** 7D.14-T5: the same booking at another day/time (and staff member); a taken time is refused in the form. */
+function MoveBooking({ booking, staff, onClose, onDone }: { booking: Booking; staff: Staff[]; onClose: () => void; onDone: () => void }) {
+  const { t, info } = useI18n();
+  const at = new Date(booking.starts_at);
+  const [f, setF] = useState({
+    date: todayIn(info.timeZone, booking.starts_at),
+    time: at.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", hour12: false, timeZone: info.timeZone }),
+    staff: booking.staff_id ?? "",
+  });
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  return (
+    <Modal open onClose={onClose} title={t("calendar.moveTitle", { name: booking.customer_name })}>
+      <form
+        className="space-y-3"
+        onSubmit={async (e) => {
+          e.preventDefault();
+          if (busy) return;
+          setBusy(true);
+          setError(null);
+          try {
+            await api(`/api/calendar/bookings/${booking.id}/move`, { body: { date: f.date, time: f.time, staff: f.staff || undefined } });
+            onDone();
+          } catch (err) {
+            setError((err as Error).message);
+          } finally {
+            setBusy(false);
+          }
+        }}
+      >
+        <div className="grid grid-cols-2 gap-3">
+          <div><Label>{t("calendar.form.date")}</Label><Input type="date" value={f.date} onChange={(e) => setF({ ...f, date: e.target.value })} required /></div>
+          <div><Label>{t("calendar.form.time")}</Label><Input type="time" value={f.time} onChange={(e) => setF({ ...f, time: e.target.value })} required /></div>
+        </div>
+        {staff.length > 0 && booking.staff_id && (
+          <div>
+            <Label>{t("setup.staffSelect")}</Label>
+            <Select value={f.staff} onChange={(e) => setF({ ...f, staff: e.target.value })}>
+              {staff.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
+            </Select>
+          </div>
+        )}
+        <ErrorText error={error} />
+        <Button type="submit" loading={busy}>{t("calendar.moveSave")}</Button>
+      </form>
+    </Modal>
+  );
+}
+
+function NewBooking({ services, staff, onClose, onDone }: { services: Data["services"]; staff: Staff[]; onClose: () => void; onDone: () => void }) {
+  const { t, info } = useI18n();
+  const today = todayIn(info.timeZone);
+  const [f, setF] = useState({ service: services[0]?.name ?? "", date: today, time: "10:00", customer_name: "", phone: "", email: "", notes: "", staff: "" });
   const [error, setError] = useState<string | null>(null);
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => setF({ ...f, [k]: e.target.value });
   return (
@@ -261,7 +334,7 @@ function NewBooking({ services, onClose, onDone }: { services: Data["services"];
           e.preventDefault();
           setError(null);
           try {
-            await api("/api/calendar/bookings", { body: f });
+            await api("/api/calendar/bookings", { body: { ...f, staff: f.staff || undefined } });
             onDone();
           } catch (err) {
             setError((err as Error).message);
@@ -270,6 +343,15 @@ function NewBooking({ services, onClose, onDone }: { services: Data["services"];
       >
         {services.length > 0 && (
           <div><Label>{t("calendar.form.service")}</Label><Select value={f.service} onChange={set("service")}>{services.map((s) => <option key={s.name}>{s.name}</option>)}</Select></div>
+        )}
+        {staff.length > 0 && (
+          <div>
+            <Label>{t("setup.staffSelect")}</Label>
+            <Select value={f.staff} onChange={set("staff")}>
+              <option value="">{t("setup.anyStaff")}</option>
+              {staff.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
+            </Select>
+          </div>
         )}
         <div className="grid grid-cols-2 gap-3">
           <div><Label>{t("calendar.form.date")}</Label><Input type="date" value={f.date} onChange={set("date")} required /></div>

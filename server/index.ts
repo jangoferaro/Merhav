@@ -19,6 +19,7 @@ import { growth, shareRoute } from "./routes/growth";
 import { googleLogin } from "./routes/googleLogin";
 import { voice } from "./routes/voice";
 import { billing } from "./routes/billing";
+import { payments } from "./routes/payments";
 import { studio } from "./routes/studio";
 import { blog } from "./routes/blog";
 import { handleMcp } from "./mcp";
@@ -58,7 +59,7 @@ export function createApp() {
       (req as typeof req & { businessDomain?: boolean }).businessDomain = true;
       // Express matches paths whatever their letter case, so the check does too.
       const p = req.path.toLowerCase();
-      const appPage = /^\/(login|register|forgot|reset|invite|welcome|dashboard|brain|apps|agents|outbox|results|meeting|google-kit|business|brand|calendar|inbox|settings|plan|studio|launch|social|office|admin)(\/|$)/.test(p) || p === "/blog" || p === "/blog/";
+      const appPage = /^\/(login|register|forgot|reset|invite|welcome|dashboard|brain|apps|agents|outbox|results|meeting|google-kit|business|brand|calendar|inbox|settings|plan|studio|launch|social|office|admin|decisions|payments)(\/|$)/.test(p) || p === "/blog" || p === "/blog/";
       const appApi = /^\/api\/(auth|team|invites|workspaces|account|keys|admin|mcp)(\/|$)/.test(p);
       if (appPage || appApi) return res.status(404).type("text").send("Not found");
     }
@@ -84,6 +85,8 @@ export function createApp() {
   app.use(shareRoute);
   app.use(voice);
   app.use(billing);
+  // 7D.13: the business's own money (its customers' payments), apart from our subscription billing above.
+  app.use(payments);
   // Large bodies (uploads sent as JSON) only from a signed-in caller: anyone else gets 1 MB, so an
   // anonymous request can't make the server hold tens of MB before any check.
   // What the report-only content policy would have blocked. Logged briefly, a few per minute per address.
@@ -147,7 +150,9 @@ async function main() {
   } catch (e) {
     console.error("onboarding resume:", (e as Error).message);
   }
-  app.listen(ENV.port, () => console.log(`Listening on http://localhost:${ENV.port}`));
+  app.listen(ENV.port, () => {
+    console.log(`Listening on http://localhost:${ENV.port}`);
+  });
 }
 
 if (process.env.VITEST === undefined) main();

@@ -12,8 +12,8 @@ import { brandFontCss, getBrandKit, hasBrandKit, logoImg } from "../brandkit";
 import { parseProfile } from "../../../shared/profile";
 import { kitSet, onColor, socialSet } from "../../../shared/brandkit";
 import { assertMedia } from "../../plans";
-import { renderPng } from "./render";
-import { imageHtml, type Copy, type Look } from "./templates";
+import { renderPng, renderPngProbe } from "./render";
+import { imageHtml, type Copy, type KeepOpts, type Look } from "./templates";
 import { renderReel } from "./video";
 import { generateImage, type Aspect } from "./imagegen";
 import { addMusic, trackFor } from "./music";
@@ -51,7 +51,9 @@ export async function createImageFromScratch(workspaceId: string, description: s
   // The picture belongs to the brand: its colours lead the grading and the props, quietly.
   const pal = hasBrandKit(workspaceId) ? getBrandKit(workspaceId).palette : null;
   const tint = pal ? `\nColour direction: let the brand colours ${pal.primary} and ${pal.accent} appear naturally in the scene (clothes, walls, objects, light), subtle, never as a filter.` : "";
-  const png = await generateImage(description + tint, aspect, style);
+  // 7D.14 T1B: metered for this business also when the owner asks from the studio screen (no agent turn around it).
+  const { withMeter } = await import("../economy/metering");
+  const png = await withMeter({ workspaceId }, () => generateImage(description + tint, aspect, style));
   const m = saveUpload(workspaceId, description.replace(/\s+/g, " ").slice(0, 80), png.toString("base64"), { generated: true, aspect, prompt: description.slice(0, 2000) });
   logActivity(workspaceId, "studio", wsText(workspaceId, "activity.photoGenerated", { title: m.title.slice(0, 60) }), { id: m.id });
   return m;
@@ -181,6 +183,14 @@ export type CreateInput = {
   music?: boolean;
   photoIds: string[];
   title?: string;
+  /** Extra facts kept in the media's meta (e.g. that this is a marked alternative to the brief). */
+  notes?: Record<string, unknown>;
+  /**
+   * Round 3 (CREATIVE_FREEDOM only; never set when it is off): a still whose words are kept. The words (`copy`), the
+   * photos and the measured text layers are stored in the media's meta, so a later price-only revision can keep them.
+   * base: the approved words to lay the page out with, before `swaps` put the new price into its own element.
+   */
+  keep?: { base?: CreateInput["copy"]; swaps?: KeepOpts["swaps"] };
 };
 
 function defaultLook(workspaceId: string, input: CreateInput): Look {
@@ -213,6 +223,8 @@ export async function createContent(workspaceId: string, input: CreateInput) {
   let file: string;
   let mime: string;
   let music: string | null = null;
+  let musicReused = false;
+  let kept: Record<string, unknown> | null = null;
   if (input.format === "reel") {
     const scenes = (input.copy.scenes.length ? input.copy.scenes : [{ headline: input.copy.headline, sub: input.copy.sub }]).slice(0, 5);
     const photos = input.photoIds.map((pid) => photoDataUrl(workspaceId, pid));
@@ -225,9 +237,19 @@ export async function createContent(workspaceId: string, input: CreateInput) {
       { cta: input.copy.cta, business },
       silent
     );
-    music = input.music === false ? null : await withMusic(workspaceId, silent, path.join(dir, file), reelSeconds(scenes.length), input.copy.music ?? "");
+    const tr = input.music === false ? null : await withMusicDetailed(workspaceId, silent, path.join(dir, file), reelSeconds(scenes.length), input.copy.music ?? "");
+    music = tr?.id ?? null;
+    musicReused = !!tr?.reused;
     if (!music) fs.renameSync(silent, path.join(dir, file));
     fs.rmSync(silent, { force: true });
+  } else if (input.keep) {
+    const shown = input.keep.base ?? input.copy;
+    const copy: Copy = { setup: shown.setup ?? "", headline: shown.headline, sub: shown.sub, cta: shown.cta, business };
+    const r = await renderPngProbe(imageHtml(input.format, copy, look, photoDataUrl(workspaceId, input.photoIds[0]), { layers: true, ...(input.keep.swaps?.length ? { swaps: input.keep.swaps } : {}) }), 1080, input.format === "post" ? 1350 : 1920);
+    kept = { copy: input.copy, photoIds: input.photoIds, ...((r.probe ?? {}) as object) };
+    file = `${id}.png`;
+    mime = "image/png";
+    fs.writeFileSync(path.join(dir, file), r.png);
   } else {
     const copy: Copy = { setup: input.copy.setup ?? "", headline: input.copy.headline, sub: input.copy.sub, cta: input.copy.cta, business };
     const png = await renderPng(imageHtml(input.format, copy, look, photoDataUrl(workspaceId, input.photoIds[0])), 1080, input.format === "post" ? 1350 : 1920);
@@ -241,7 +263,7 @@ export async function createContent(workspaceId: string, input: CreateInput) {
   const size = fs.statSync(path.join(dir, file)).size;
   db()
     .prepare("INSERT INTO media (id, workspace_id, kind, file, mime, size, title, caption, meta, created_at) VALUES (?,?,?,?,?,?,?,?,?,?)")
-    .run(id, workspaceId, input.format === "reel" ? "video" : "image", file, mime, size, (input.title || input.copy.headline).slice(0, 120), caption, JSON.stringify({ format: input.format, layout: input.layout, ...(music ? { music, musicBrief: (input.copy.music ?? "").slice(0, 400) } : {}) }), now());
+    .run(id, workspaceId, input.format === "reel" ? "video" : "image", file, mime, size, (input.title || input.copy.headline).slice(0, 120), caption, JSON.stringify({ format: input.format, layout: input.layout, ...(music ? { music, musicBrief: (input.copy.music ?? "").slice(0, 400), ...(musicReused ? { musicReused: true } : {}) } : {}), ...(input.notes ?? {}), ...(kept ? { kept } : {}) }), now());
   logActivity(workspaceId, "studio", wsText(workspaceId, input.format === "reel" ? "activity.videoCreated" : "activity.imageCreated", { title: input.copy.headline.slice(0, 60) }), { id });
   return getMedia(workspaceId, id)!;
 }
@@ -253,12 +275,17 @@ export const reelSeconds = (scenes: number) => 3.2 * scenes - 0.5 * Math.max(0, 
 
 /** Writes `out` with a track under `silent`; the track's id, or null when there is no music (then nothing is written). */
 export async function withMusic(ws: string, silent: string, out: string, seconds: number, brief: string, opts: { fresh?: boolean } = {}) {
+  return (await withMusicDetailed(ws, silent, out, seconds, brief, opts))?.id ?? null;
+}
+
+/** As withMusic, and whether the track is an earlier one of the business (not made for this video). */
+export async function withMusicDetailed(ws: string, silent: string, out: string, seconds: number, brief: string, opts: { fresh?: boolean } = {}) {
   try {
     const t = await trackFor(ws, brief, seconds, opts);
     if (!t) return null;
     const { trackPath } = await import("./music");
     await addMusic(silent, trackPath(t), out, seconds);
-    return t.id;
+    return { id: t.id, reused: !!t.reused };
   } catch (e) {
     console.error("studio music:", (e as Error).message);
     fs.rmSync(out, { force: true });
@@ -280,18 +307,21 @@ export async function changeMusic(ws: string, mediaId: string, opts: { brief?: s
   const file = `${id}.mp4`;
   const seconds = await videoSeconds(mediaPath(m));
   let music: string | null = null;
+  let reused = false;
   if (opts.none) {
     await stripAudio(mediaPath(m), path.join(dir, file));
   } else {
     const brief = opts.brief?.trim() || meta.musicBrief || "";
-    music = await withMusic(ws, mediaPath(m), path.join(dir, file), seconds, brief, { fresh: true });
+    const tr = await withMusicDetailed(ws, mediaPath(m), path.join(dir, file), seconds, brief, { fresh: true });
+    music = tr?.id ?? null;
+    reused = !!tr?.reused;
     if (!music) throw new UserError("studio.musicFailed", undefined, 503);
   }
-  const { music: _old, musicBrief: _b, ...rest } = meta;
+  const { music: _old, musicBrief: _b, musicReused: _r, ...rest } = meta as typeof meta & { musicReused?: boolean };
   const size = fs.statSync(path.join(dir, file)).size;
   db()
     .prepare("INSERT INTO media (id, workspace_id, kind, file, mime, size, title, caption, meta, created_at) VALUES (?,?,?,?,?,?,?,?,?,?)")
-    .run(id, ws, "video", file, "video/mp4", size, m.title, m.caption, JSON.stringify({ ...rest, ...(music ? { music, musicBrief: (opts.brief?.trim() || meta.musicBrief || "").slice(0, 400) } : {}) }), m.created_at);
+    .run(id, ws, "video", file, "video/mp4", size, m.title, m.caption, JSON.stringify({ ...rest, ...(music ? { music, musicBrief: (opts.brief?.trim() || meta.musicBrief || "").slice(0, 400), ...(reused ? { musicReused: true } : {}) } : {}) }), m.created_at);
   deleteMedia(ws, m.id, { replaced: true });
   return getMedia(ws, id)!;
 }

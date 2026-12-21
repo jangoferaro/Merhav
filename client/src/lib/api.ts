@@ -2,20 +2,37 @@ import { fmtDateTime } from "@shared/i18n";
 import { getLocale, t } from "./i18n";
 
 export class ApiError extends Error {
-  constructor(message: string, public status: number, public errors?: string[]) {
+  /** 7D.16-M4: `body` is the server's JSON answer (e.g. a code that asks the screen for a confirmation). */
+  constructor(message: string, public status: number, public errors?: string[], public body?: Record<string, unknown>) {
     super(message);
   }
 }
 
+/**
+ * 7D.14-T5: what the person reads when the request itself failed: no connection (the browser's own
+ * "Failed to fetch" was shown in English) or the server not answering (a proxy's 502/503/504 page).
+ */
+export function failureText(status: number, serverError?: string) {
+  if (serverError) return serverError;
+  if (status === 0) return t("common.offline");
+  if (status === 502 || status === 503 || status === 504) return t("common.unavailable");
+  return t("common.error", { status });
+}
+
 export async function api<T = any>(path: string, opts: { method?: string; body?: unknown } = {}): Promise<T> {
-  const res = await fetch(path, {
-    method: opts.method ?? (opts.body !== undefined ? "POST" : "GET"),
-    headers: opts.body !== undefined ? { "Content-Type": "application/json" } : undefined,
-    body: opts.body !== undefined ? JSON.stringify(opts.body) : undefined,
-    credentials: "same-origin",
-  });
+  let res: Response;
+  try {
+    res = await fetch(path, {
+      method: opts.method ?? (opts.body !== undefined ? "POST" : "GET"),
+      headers: opts.body !== undefined ? { "Content-Type": "application/json" } : undefined,
+      body: opts.body !== undefined ? JSON.stringify(opts.body) : undefined,
+      credentials: "same-origin",
+    });
+  } catch {
+    throw new ApiError(failureText(0), 0);
+  }
   const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new ApiError(data.error || t("common.error", { status: res.status }), res.status, data.errors);
+  if (!res.ok) throw new ApiError(failureText(res.status, typeof data.error === "string" ? data.error : undefined), res.status, data.errors, data);
   return data as T;
 }
 
@@ -40,7 +57,7 @@ export async function stream(path: string, body: unknown, onEvent: (e: StreamEve
   });
   if (!res.ok || !res.body) {
     const data = await res.json().catch(() => ({}));
-    throw new ApiError(data.error || t("common.error", { status: res.status }), res.status);
+    throw new ApiError(failureText(res.status, typeof data.error === "string" ? data.error : undefined), res.status);
   }
   const reader = res.body.getReader();
   const decoder = new TextDecoder();

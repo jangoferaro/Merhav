@@ -4,6 +4,7 @@ import { spawn } from "node:child_process";
 import { createRequire } from "node:module";
 import { ENV } from "../../env";
 import { db, newId, now } from "../../db";
+import { MUSIC_OUTPUT_FORMAT, planMusic, type MusicProvider } from "../continuity/music";
 
 /**
  * Original background music for the studio's videos, made by ElevenLabs Eleven Music: trained on
@@ -29,7 +30,7 @@ export const musicReady = () =>
 /** New tracks a business may have made in a month (each costs us music minutes); after that, its library is reused. */
 const monthlyCap = () => Number(process.env.STUDIO_MUSIC_MONTHLY || 30);
 
-export type Track = { id: string; workspace_id: string; file: string; brief: string; seconds: number; created_at: number };
+export type Track = { id: string; workspace_id: string; file: string; brief: string; seconds: number; created_at: number; /** Set when an earlier track was used instead of a new one. */ reused?: true };
 
 const musicDir = (ws: string) => {
   const dir = path.join(ENV.dataDir, "media", ws, "music");
@@ -82,12 +83,18 @@ export function defaultBrief(ws: string) {
   return "warm, friendly, modern acoustic pop feel, light percussion, medium tempo";
 }
 
-async function compose(prompt: string, seconds: number) {
+/** The ElevenLabs provider behind continuity/music.ts. `model` null = no model_id (ElevenLabs' default, as before 7D.13). */
+export const elevenMusic: MusicProvider = {
+  name: "elevenlabs",
+  compose: (prompt, seconds, model) => compose(prompt, seconds, model),
+};
+
+async function compose(prompt: string, seconds: number, model: string | null = null) {
   const f = fetcher ?? fetch;
-  const res = await f("https://api.elevenlabs.io/v1/music?output_format=mp3_44100_128", {
+  const res = await f(`https://api.elevenlabs.io/v1/music?output_format=${MUSIC_OUTPUT_FORMAT}`, {
     method: "POST",
     headers: { "xi-api-key": process.env.ELEVENLABS_API_KEY ?? "", "Content-Type": "application/json" },
-    body: JSON.stringify({ prompt, music_length_ms: Math.round(Math.min(120, Math.max(5, seconds)) * 1000), force_instrumental: true }),
+    body: JSON.stringify({ prompt, music_length_ms: Math.round(Math.min(120, Math.max(5, seconds)) * 1000), force_instrumental: true, ...(model ? { model_id: model } : {}) }),
     signal: AbortSignal.timeout(180_000),
   });
   if (!res.ok) throw new Error(`music ${res.status}: ${(await res.text()).slice(0, 200)}`);
@@ -100,10 +107,12 @@ async function compose(prompt: string, seconds: number) {
  * there is no music at all, so the video goes out silent rather than failing.
  */
 export async function trackFor(ws: string, brief: string, seconds: number, opts: { fresh?: boolean } = {}): Promise<Track | null> {
-  if (musicReady() && tracksThisMonth(ws) < monthlyCap()) {
+  // 7D.13 F: a shut-down music model is never called (continuity/music.ts); the reason is logged for the admin.
+  const plan = musicReady() ? planMusic() : "blocked";
+  if (musicReady() && plan !== "blocked" && tracksThisMonth(ws) < monthlyCap()) {
     for (const b of [brief, defaultBrief(ws)]) {
       try {
-        const mp3 = await compose(musicPrompt(b, seconds), seconds + 1);
+        const mp3 = await elevenMusic.compose(musicPrompt(b, seconds), seconds + 1, plan.modelId);
         const id = newId();
         const file = `${id}.mp3`;
         fs.writeFileSync(path.join(musicDir(ws), file), mp3);
@@ -117,10 +126,12 @@ export async function trackFor(ws: string, brief: string, seconds: number, opts:
     }
   }
   // Over the allowance or the model failed: an earlier track of the business (another one, when a change was asked).
-  const rows = db().prepare("SELECT * FROM music_tracks WHERE workspace_id = ? ORDER BY created_at DESC LIMIT 20").all(ws) as Track[];
+  const rows = db().prepare("SELECT * FROM music_tracks WHERE workspace_id = ? ORDER BY created_at DESC LIMIT 20").all(ws) as unknown as Track[];
   const usable = rows.filter((t) => fs.existsSync(trackPath(t)));
   if (!usable.length) return null;
-  return opts.fresh && usable.length > 1 ? usable[1 + Math.floor(Math.random() * (usable.length - 1))] : usable[0];
+  const pick = opts.fresh && usable.length > 1 ? usable[1 + Math.floor(Math.random() * (usable.length - 1))] : usable[0];
+  // Marked: an earlier track, not one made for this video (F08: never called "made for it").
+  return { ...pick, reused: true };
 }
 
 function run(args: string[]) {

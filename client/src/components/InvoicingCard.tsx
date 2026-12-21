@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { safeLink } from "../../../shared/profile";
 import { confirmDialog } from "../lib/dialogs";
 import { ExternalLink, Receipt } from "lucide-react";
-import type { MessageKey } from "@shared/i18n";
+import { fmtDay, type MessageKey } from "@shared/i18n";
 import { api } from "../lib/api";
 import { useI18n } from "../lib/i18n";
 import { Button, Card, ErrorText, Input, Label, Select } from "./ui";
@@ -65,7 +65,7 @@ export function InvoicingCard() {
       setDoc({ name: "", email: "", what: "", amount: "", payment: doc.payment });
     });
   };
-  const date = (ms: number) => new Date(ms).toLocaleDateString("he-IL");
+  const date = (ms: number) => fmtDay("he", ms); // invoicing is the Israeli market's (Morning, iCount); its zone (7D.17 N3)
 
   return (
     <Card className="space-y-4 p-5">

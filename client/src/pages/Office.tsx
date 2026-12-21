@@ -156,6 +156,7 @@ export default function Office() {
               onEvent={onEvent}
               onTurnStart={onTurnStart}
               allowVoice
+              allowPhoto
               showTools={false}
             />
           </div>

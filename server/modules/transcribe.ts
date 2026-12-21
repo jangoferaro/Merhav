@@ -2,10 +2,13 @@
  * Speech to text through OpenAI's transcription API (the same OPENAI_API_KEY as the image model).
  * Used for voice notes on WhatsApp, the microphone in the dashboard chats, and meeting recordings.
  * OPENAI_TRANSCRIBE_MODEL is optional. Files up to 25 MB.
+ * 7D.13 F: OPENAI_TRANSCRIBE_SUCCESSOR_MODEL replaces gpt-4o-transcribe from its shutdown date;
+ * TRANSCRIBE_FALLBACK=elevenlabs adds ElevenLabs Scribe as a second provider.
  */
 import { UserError } from "../errors";
+import { planTranscription, transcribeFallback, type TranscriberName, type TranscriptionProvider } from "./continuity/transcription";
 
-export const transcribeReady = () => Boolean(process.env.OPENAI_API_KEY);
+export const transcribeReady = () => Boolean(process.env.OPENAI_API_KEY) || transcribeFallback() !== null;
 
 const EXT: Record<string, string> = {
   "audio/ogg": "ogg",
@@ -22,22 +25,69 @@ const EXT: Record<string, string> = {
   "video/mp4": "mp4",
 };
 
-export async function transcribe(audio: Buffer, mime: string, language?: string): Promise<string> {
-  const key = process.env.OPENAI_API_KEY;
-  if (!key) throw new UserError("err.transcribeNotConfigured");
+/** The providers behind continuity/transcription.ts. Both return the trimmed transcript text. */
+const PROVIDERS: Record<TranscriberName, TranscriptionProvider> = {
+  openai: {
+    name: "openai",
+    async transcribe(audio, type, ext, model, language) {
+      const key = process.env.OPENAI_API_KEY;
+      if (!key) throw new UserError("err.transcribeNotConfigured");
+      const form = new FormData();
+      form.append("file", new Blob([new Uint8Array(audio)], { type }), `audio.${ext}`);
+      form.append("model", model);
+      if (language) form.append("language", language);
+      const base = (process.env.OPENAI_BASE_URL || "https://api.openai.com/v1").replace(/\/$/, "");
+      const res = await fetch(`${base}/audio/transcriptions`, { method: "POST", headers: { authorization: `Bearer ${key}` }, body: form, signal: AbortSignal.timeout(300_000) }).catch((e) => {
+        throw new UserError("err.transcribeFailed", { reason: (e as Error).message }, 502);
+      });
+      const data = (await res.json().catch(() => ({}))) as { text?: string; error?: { message?: string } };
+      if (!res.ok || typeof data.text !== "string") throw new UserError("err.transcribeFailed", { reason: data.error?.message ?? `HTTP ${res.status}` }, 502);
+      return data.text.trim();
+    },
+  },
+  elevenlabs: {
+    name: "elevenlabs",
+    async transcribe(audio, type, ext, model, language) {
+      const key = process.env.ELEVENLABS_API_KEY;
+      if (!key) throw new UserError("err.transcribeNotConfigured");
+      const form = new FormData();
+      form.append("file", new Blob([new Uint8Array(audio)], { type }), `audio.${ext}`);
+      form.append("model_id", model);
+      if (language) form.append("language_code", language === "it" ? "ita" : language === "he" ? "heb" : language);
+      form.append("tag_audio_events", "false");
+      const res = await fetch("https://api.elevenlabs.io/v1/speech-to-text", { method: "POST", headers: { "xi-api-key": key }, body: form, signal: AbortSignal.timeout(300_000) }).catch((e) => {
+        throw new UserError("err.transcribeFailed", { reason: (e as Error).message }, 502);
+      });
+      const data = (await res.json().catch(() => ({}))) as { text?: string; detail?: unknown };
+      if (!res.ok || typeof data.text !== "string") throw new UserError("err.transcribeFailed", { reason: `ElevenLabs STT ${res.status} ${JSON.stringify(data.detail ?? "").slice(0, 120)}`.trim() }, 502);
+      return data.text.trim();
+    },
+  },
+};
+
+/**
+ * 7D.13 F: the provider and model come from continuity/transcription.ts. With no fallback set this is
+ * exactly the old single OpenAI call; a shut-down model is never called.
+ */
+export async function transcribe(audio: Buffer, mime: string, language?: string, workspaceId?: string): Promise<string> {
+  const steps = planTranscription();
+  if (steps[0].provider === "openai" && !process.env.OPENAI_API_KEY && steps.length === 1) throw new UserError("err.transcribeNotConfigured");
   if (audio.length > 25 * 1024 * 1024) throw new UserError("err.audioTooBig");
   const type = mime.split(";")[0].trim().toLowerCase();
   const ext = EXT[type];
   if (!ext) throw new UserError("err.audioType");
-  const form = new FormData();
-  form.append("file", new Blob([new Uint8Array(audio)], { type }), `audio.${ext}`);
-  form.append("model", process.env.OPENAI_TRANSCRIBE_MODEL || "gpt-4o-transcribe");
-  if (language) form.append("language", language);
-  const base = (process.env.OPENAI_BASE_URL || "https://api.openai.com/v1").replace(/\/$/, "");
-  const res = await fetch(`${base}/audio/transcriptions`, { method: "POST", headers: { authorization: `Bearer ${key}` }, body: form, signal: AbortSignal.timeout(300_000) }).catch((e) => {
-    throw new UserError("err.transcribeFailed", { reason: (e as Error).message }, 502);
-  });
-  const data = (await res.json().catch(() => ({}))) as { text?: string; error?: { message?: string } };
-  if (!res.ok || typeof data.text !== "string") throw new UserError("err.transcribeFailed", { reason: data.error?.message ?? `HTTP ${res.status}` }, 502);
-  return data.text.trim();
+  for (let i = 0; i < steps.length; i++) {
+    const step = steps[i];
+    try {
+      const text = await PROVIDERS[step.provider].transcribe(audio, type, ext, step.model, language);
+      // 7D.13 E: metered as an estimate of minutes from the file's size (economy/serviceMeter.ts).
+      const { recordService, audioMinutes } = await import("./economy/serviceMeter");
+      recordService({ ws: workspaceId, route: "stt", model: step.model, units: audioMinutes(audio.length) });
+      return text;
+    } catch (e) {
+      if (i === steps.length - 1) throw e;
+      console.error(`transcribe: ${step.provider} (${step.model}) failed, trying ${steps[i + 1].provider}: ${(e as Error).message}`);
+    }
+  }
+  throw new UserError("err.transcribeFailed", { reason: "no provider" }, 502); // unreachable
 }

@@ -9,6 +9,8 @@ import { useI18n } from "../lib/i18n";
 import { Badge, Button, Card, ErrorText, PageHeader, Spinner, cn } from "../components/ui";
 import { AddonsSection } from "../components/AddonsSection";
 import { Meters } from "../components/MetersCard";
+import { ApiError } from "../lib/api";
+import { LEAD_CONFIRM, LeadPauseDialog, type Lead } from "../components/LeadPauseDialog";
 
 type Data = {
   plan: PlanKey;
@@ -21,7 +23,136 @@ type Data = {
   channels?: { whatsapp: boolean; phone: boolean };
   payer: { fullName: string; phone: string; email: string } | null;
   subscription: { plan: PlanKey; status: "active" | "canceled" | "past_due"; periodEnd: number; last4: string; amount: number } | null;
+  /** 7D.13-P: active agents within the plan; paused ones are kept, never deleted. */
+  agentsActive?: AgentsActive;
 };
+
+type AgentsActive = {
+  limit: number | null;
+  active: number;
+  total: number;
+  paused: { id: string; name: string; by: "plan" | "owner" }[];
+  /** 7D.14-T1A: an existing business keeps every agent working until the owner chooses (a preview of the plan). */
+  hold?: boolean;
+  wouldPause?: { id: string; name: string }[];
+};
+
+/**
+ * 7D.13-P: agents over the plan's allowance are paused, not deleted. The owner sees which, and picks who
+ * works (at most the allowance), or brings one back when there is room.
+ */
+function PausedAgents({ state, onChange }: { state: AgentsActive; onChange: () => void }) {
+  const { t, num } = useI18n();
+  const [picking, setPicking] = useState<{ id: string; name: string }[] | null>(null);
+  const [keep, setKeep] = useState<Set<string>>(new Set());
+  const [error, setError] = useState<string | null>(null);
+  // 7D.16-M4: leaving the team lead out of the active list pauses her: the same explanation and confirmation
+  // as on her page (the server asks for it with 409 confirm_team_lead).
+  const [lead, setLead] = useState<Lead | null>(null);
+  const held = Boolean(state.hold && state.wouldPause?.length);
+  if (!state.paused.length && !held) return null;
+  const limit = state.limit;
+  const run = async (f: () => Promise<unknown>) => {
+    setError(null);
+    try {
+      await f();
+      setPicking(null);
+      onChange();
+    } catch (e) {
+      if (!(e as { quiet?: boolean }).quiet) setError((e as Error).message);
+    }
+  };
+  const startPicking = async () => {
+    setError(null);
+    // 7D.13-R2: a failed load says so (it was an unhandled rejection: the button did nothing).
+    try {
+      const all = await api<{ id: string; name: string; paused?: string }[]>("/api/agents");
+      setKeep(new Set(all.filter((a) => !a.paused).map((a) => a.id)));
+      setPicking(all.map((a) => ({ id: a.id, name: a.name })));
+    } catch (e) {
+      setError((e as Error).message);
+    }
+  };
+  return (
+    <Card className="mb-6 space-y-3 border-amber-300 p-5">
+      <h3 className="font-semibold">{t(held && !state.paused.length ? "plan.hold.title" : "plan.paused.title")}</h3>
+      {held && <p className="text-sm text-slate-600">{t("plan.hold.text", { limit: limit === null ? t("plan.unlimited") : num(limit), active: num(state.active), n: num(state.wouldPause!.length) })}</p>}
+      {state.paused.length > 0 && <p className="text-sm text-slate-600">{t("plan.paused.text", { limit: limit === null ? t("plan.unlimited") : num(limit) })}</p>}
+      {!picking && (
+        <ul className="space-y-1.5 text-sm">
+          {state.paused.map((a) => (
+            <li key={a.id} className="flex flex-wrap items-center gap-2">
+              <span>{a.name}</span>
+              {a.by === "owner" && <Badge>{t("plan.paused.byOwner")}</Badge>}
+              {(limit === null || state.active < limit) && (
+                <button className="text-brand-700 underline" onClick={() => run(() => api(`/api/agents/${a.id}/resume`, { method: "POST", body: {} }))}>
+                  {t("plan.paused.resume")}
+                </button>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+      {picking ? (
+        <div className="space-y-2">
+          <p className="text-xs text-slate-500">{t("plan.paused.picked", { n: num(keep.size), limit: limit === null ? t("plan.unlimited") : num(limit) })}</p>
+          <div className="grid gap-1.5 sm:grid-cols-2 lg:grid-cols-3">
+            {picking.map((a) => (
+              <label key={a.id} className="flex items-center gap-2 text-sm">
+                <input
+                  type="checkbox"
+                  checked={keep.has(a.id)}
+                  disabled={!keep.has(a.id) && limit !== null && keep.size >= limit}
+                  onChange={(e) => {
+                    const next = new Set(keep);
+                    if (e.target.checked) next.add(a.id);
+                    else next.delete(a.id);
+                    setKeep(next);
+                  }}
+                />
+                {a.name}
+              </label>
+            ))}
+          </div>
+          <div className="flex gap-2">
+            <Button
+              onClick={() =>
+                run(async () => {
+                  try {
+                    await api("/api/agents-limit/choose", { body: { keep: [...keep] } });
+                  } catch (e) {
+                    if (e instanceof ApiError && e.status === 409 && e.body?.code === "confirm_team_lead") {
+                      setLead(e.body.lead as Lead);
+                      throw Object.assign(new Error(""), { quiet: true });
+                    }
+                    throw e;
+                  }
+                })
+              }
+            >
+              {t("plan.paused.save")}
+            </Button>
+            <Button variant="ghost" onClick={() => setPicking(null)}>{t("common.cancel")}</Button>
+          </div>
+        </div>
+      ) : (
+        <Button variant="ghost" onClick={startPicking}>{t("plan.paused.choose")}</Button>
+      )}
+      <ErrorText error={error} />
+      <LeadPauseDialog
+        lead={lead}
+        open={!!lead}
+        onCancel={() => setLead(null)}
+        onConfirm={async () => {
+          await api("/api/agents-limit/choose", { body: { keep: [...keep], confirm: LEAD_CONFIRM } });
+          setLead(null);
+          setPicking(null);
+          onChange();
+        }}
+      />
+    </Card>
+  );
+}
 
 const UNLIMITED = 1_000_000;
 
@@ -44,7 +175,7 @@ export default function Plan() {
   const name = (k: PlanKey) => t(`plan.name.${k}` as MessageKey);
   const limit = (n: number) => (n >= UNLIMITED ? t("plan.unlimited") : num(n));
 
-  const bar = (label: MessageKey, used: number, max: number) => {
+  const bar = (label: MessageKey, used: number, max: number, atLimit?: MessageKey) => {
     const pct = max >= UNLIMITED ? 0 : Math.min(100, Math.round((used / Math.max(1, max)) * 100));
     return (
       <div key={label}>
@@ -55,6 +186,7 @@ export default function Plan() {
         <div className="h-2 rounded-full bg-slate-100" role="progressbar" aria-label={t(label)} aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
           <div className={cn("h-2 rounded-full", pct >= 90 ? "bg-red-500" : pct >= 70 ? "bg-amber-500" : "bg-brand-600")} style={{ width: `${pct}%` }} />
         </div>
+        {atLimit && max < UNLIMITED && <p className="mt-1 text-xs text-slate-500">{t(atLimit)}</p>}
       </div>
     );
   };
@@ -110,15 +242,17 @@ export default function Plan() {
         )}
         {!personal && <>
         <h3 className="text-sm font-medium text-slate-500">{t("meters.title")}</h3>
-        <Meters showMore={false} />
-        <div className="grid gap-4 border-t border-slate-100 pt-4 md:grid-cols-2">
-          {bar("plan.agents", d.usage.agents, d.limits.agents)}
-          {bar("plan.apps", d.usage.apps, d.limits.apps)}
-          {bar("plan.docs", d.usage.docs, d.limits.docs)}
+        <Meters showMore={false} explain />
+        <h3 className="border-t border-slate-100 pt-4 text-sm font-medium text-slate-500">{t("plan.totalsTitle")}</h3>
+        <div className="grid gap-4 md:grid-cols-2">
+          {bar("plan.activeAgents", d.usage.agents, d.limits.agents, "plan.atLimit.agents")}
+          {bar("plan.apps", d.usage.apps, d.limits.apps, "plan.atLimit.apps")}
+          {bar("plan.docs", d.usage.docs, d.limits.docs, "plan.atLimit.docs")}
         </div>
         <p className="text-xs text-slate-500">{t("plan.aiNote")}</p>
         </>}
       </Card>
+      {!personal && d.agentsActive && <PausedAgents state={d.agentsActive} onChange={load} />}
       <ErrorText error={error} />
       {asking && (
         <Card className="mb-4 space-y-3 p-5">

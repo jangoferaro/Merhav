@@ -4,7 +4,8 @@ import { noteSignupNetwork } from "../modules/trial";
 import { usageReport } from "../llm";
 import { Router } from "express";
 import { z } from "zod";
-import type { Request } from "express";
+import type { NextFunction, Request, Response } from "express";
+import { decide, decisionsEnabled, listDecisions } from "../decisions";
 import { PRIVACY_FIELDS } from "../privacy";
 import { completeness, parseProfile } from "../../shared/profile";
 import { hasBrandKit } from "../modules/brandkit";
@@ -27,8 +28,9 @@ import {
 } from "../auth";
 import { passwordProblem } from "../../shared/password";
 import { h, isOwnerUser, ownerOnly, ws } from "./util";
-import { channelsStatus, sendOutboxItem } from "../channels";
-import { getApprovals, saveApprovals } from "../approvals";
+import { channelsStatus } from "../channels";
+import { approveOutboxItem, decideOutboxItem, getApprovals, saveApprovals } from "../approvals";
+import { actorFromRequest } from "../authority";
 import { isPaused, pausedAt, setPaused } from "../modules/pause";
 import { siteForHost } from "../modules/site";
 import { PLAN_KEYS } from "../../shared/plans";
@@ -141,7 +143,25 @@ core.get(
     if (!site) touchSession(res, auth);
     if (!auth || site) return res.json({ user: auth?.user && !site ? auth.user : null, market: ENV.market, site });
     const workspace = db().prepare("SELECT id, name, kind, business_description, plan, locale, legal_name, vat_id, address, privacy_email, privacy_url, marketing_consent, whatsapp_from FROM workspaces WHERE id = ?").get(auth.workspaceId);
-    res.json({ user: auth.user, workspace, publicUrl: ENV.publicUrl, market: ENV.market });
+    const owner = isOwnerUser(Object.assign(req, { auth }));
+    // The decisions and the business's money are the owner's only (the APIs refuse staff too; 7D.13-C2 hides the menu item).
+    res.json({ user: auth.user, workspace, publicUrl: ENV.publicUrl, market: ENV.market, features: { decisions: decisionsEnabled() && owner, payments: owner }, isOwner: owner }); // isOwner: 7D.13-H (calendar set-up controls)
+  })
+);
+
+/** 7D.1-C: the owner's decisions about the team's upgrades. Off unless OWNER_DECISIONS=on. */
+const decisionsOn = (_req: Request, res: Response, next: NextFunction) => (decisionsEnabled() ? next() : res.status(404).json({ error: "not found" }));
+core.get("/decisions", requireAuth, ownerOnly, decisionsOn, h((req, res) => res.json({ items: listDecisions(ws(req)) })));
+core.post(
+  "/decisions/:key",
+  requireAuth,
+  ownerOnly,
+  decisionsOn,
+  h((req, res) => {
+    const input = z.object({ action: z.enum(["approve", "decline", "later", "choose"]), value: z.string().max(80).optional() }).parse(req.body);
+    const r = decide(ws(req), String(req.params.key), input.action, input.value);
+    if (!r.ok) return res.status(409).json({ error: tr(req, "decisions.stale") });
+    res.json({ ok: true, items: listDecisions(ws(req)) });
   })
 );
 
@@ -220,7 +240,7 @@ core.get(
         agents: count("SELECT count(*) AS n FROM agents WHERE workspace_id = ?"),
         docs: count("SELECT count(*) AS n FROM docs WHERE workspace_id = ?"),
         conversations: count("SELECT count(*) AS n FROM conversations WHERE workspace_id = ?"),
-        outbox: count("SELECT count(*) AS n FROM outbox WHERE workspace_id = ? AND status = 'pending'"),
+        outbox: count("SELECT count(*) AS n FROM outbox WHERE workspace_id = ? AND status IN ('pending','failed')"),
         needsHuman: count("SELECT count(*) AS n FROM conversations WHERE workspace_id = ? AND mode = 'human'"),
       },
       usage,
@@ -251,11 +271,8 @@ core.patch(
   requireAuth,
   h((req, res) => {
     const input = z.object({ status: z.enum(["pending", "sent", "discarded", "failed"]), body: z.string().optional() }).parse(req.body);
-    // What already went out (or is going out) stays as it was: it can't be reopened, rewritten and sent again.
-    db()
-      .prepare("UPDATE outbox SET status = ?, body = coalesce(?, body) WHERE id = ? AND workspace_id = ? AND coalesce(status, 'pending') NOT IN ('sent','sending')")
-      .run(input.status, input.body ?? null, Number(req.params.id), ws(req));
-    res.json({ ok: true });
+    // 7D.13: deciding about a waiting message is the owner's (or a granted staff member's), never an API key's.
+    res.json(decideOutboxItem(ws(req), Number(req.params.id), actorFromRequest(req), input.status, input.body));
   })
 );
 
@@ -265,19 +282,22 @@ core.post(
   requireAuth,
   h(async (req, res) => {
     const { body } = z.object({ body: z.string().min(1).max(5000).optional() }).parse(req.body ?? {});
-    res.json(await sendOutboxItem(ws(req), Number(req.params.id), body));
+    res.json(await approveOutboxItem(ws(req), Number(req.params.id), actorFromRequest(req), body));
   })
 );
 
-/** What the AI cost this business (owners only): tokens and an estimate in US dollars, by feature. */
+/**
+ * What the AI cost a business: tokens and an estimate in US dollars, by feature.
+ * 7D.16-M4, owner decision: "עלויות ה-AI הפנימיות בדולרים יוצגו למנהל המערכת בלבד בשלב זה." Our internal AI
+ * cost in dollars is the platform admin's only (it was the owner's): owners, staff and API keys get 403.
+ * The admin reads their own business, or another one with ?ws=.
+ */
 core.get(
   "/usage",
-  requireAuth,
+  requireAdmin,
   h((req, res) => {
-    const user = req.auth!.user;
-    const role = user ? (db().prepare("SELECT role FROM members WHERE user_id = ? AND workspace_id = ?").get(user.id, ws(req)) as { role: string } | undefined)?.role : null;
-    if (role !== "owner") return res.status(403).json({ error: tr(req, "err.forbidden") });
-    res.json(usageReport(ws(req), Math.min(365, Math.max(1, Number(req.query.days) || 30))));
+    const target = typeof req.query.ws === "string" && req.query.ws ? req.query.ws : ws(req);
+    res.json(usageReport(target, Math.min(365, Math.max(1, Number(req.query.days) || 30))));
   })
 );
 
@@ -397,7 +417,7 @@ core.post(
     if (!canUseTeam(ws(req))) return res.status(402).json({ error: tr(req, "err.planTeamLimit") });
     if (!rateLimit(`stt:${ws(req)}`, 60, 3600e3) || !rateLimit(`stt-day:${ws(req)}`, voicePerDay(ws(req)), 864e5)) return res.status(429).json({ error: tr(req, "err.tooManyAttempts") });
     const { transcribe } = await import("../modules/transcribe");
-    res.json({ text: await transcribe(Buffer.from(base64, "base64"), mime, workspaceLocale(ws(req))) });
+    res.json({ text: await transcribe(Buffer.from(base64, "base64"), mime, workspaceLocale(ws(req)), ws(req)) });
   })
 );
 
@@ -616,6 +636,22 @@ core.get(
   requireAdmin,
   h(async (_req, res) => res.json((await import("../modules/adminStats")).adminStats()))
 );
+// 7D.13 E: model cost per business, agent and task type for a month (UTC), measured vs estimated. Admin: every
+// business. 7D.16-M4 (owner decision, see /usage): /costs is the admin's too (one business: their own, or ?ws=);
+// owners and staff no longer get our dollar cost. What the owner sees is the quota usage (/meters, /plan).
+const costMonth = (q: unknown) => (typeof q === "string" && /^\d{4}-\d{2}$/.test(q) ? q : new Date().toISOString().slice(0, 7));
+core.get(
+  "/admin/costs",
+  requireAdmin,
+  h(async (req, res) => res.json((await import("../modules/economy/costReport")).costReport({ month: costMonth(req.query.month) })))
+);
+core.get(
+  "/costs",
+  requireAdmin,
+  h(async (req, res) =>
+    res.json((await import("../modules/economy/costReport")).costReport({ month: costMonth(req.query.month), ws: typeof req.query.ws === "string" && req.query.ws ? req.query.ws : ws(req) }))
+  )
+);
 // The other market's numbers on the same admin page: each server asks the other with a shared secret
 // (ADMIN_PEER_URL, ADMIN_PEER_TOKEN, the same token on both). Only the numbers and business names cross, no e-mails or customer data.
 const peerToken = () => {
@@ -648,6 +684,17 @@ core.get(
   h(async (req, res) => {
     if (!peerAuthorized(req)) return res.status(401).end();
     res.json((await import("../modules/adminStats")).adminStats());
+  })
+);
+// 7D.14-T6: read only. What each pending product decision would change for each business (or ?ws=one).
+core.get(
+  "/admin/decisions/preview",
+  requireAdmin,
+  h(async (req, res) => {
+    const p = await import("../decisionPreview");
+    const one = typeof req.query.ws === "string" ? req.query.ws : "";
+    if (one && !db().prepare("SELECT 1 FROM workspaces WHERE id = ?").get(one)) return res.status(404).json({ error: "not found" });
+    res.json(one ? p.previewBusiness(one) : p.previewAll());
   })
 );
 // Platform admin: our own test accounts (addresses @example.com), which skew the numbers.
@@ -806,5 +853,31 @@ core.delete(
   h(async (req, res) => {
     if (!isOwnerUser(req)) return res.status(403).json({ error: tr(req, "err.forbidden") });
     res.json(await (await import("../modules/voiceClone")).deleteClone(ws(req)));
+  })
+);
+// 7D.16 M1: model and picture calls sent with an unknown outcome (a timeout, a broken stream) keep their worst case in
+// the budget until resolved. The admin lists them and closes one with what is now known: usage data ("usage"), a
+// provider bill ("provider_bill", also recorded as the verified amount) or a decision ("admin"). Internal dollars:
+// admin only.
+core.get(
+  "/admin/costs/unknown",
+  requireAdmin,
+  h(async (_req, res) => res.json({ calls: (await import("../modules/economy/budget")).unknownCalls() }))
+);
+core.post(
+  "/admin/costs/unknown/:id/resolve",
+  requireAdmin,
+  h(async (req, res) => {
+    const b = (req.body ?? {}) as { costUsd?: unknown; source?: unknown; note?: unknown };
+    const cost = Number(b.costUsd);
+    if (typeof b.costUsd !== "number" || !Number.isFinite(cost) || cost < 0 || cost > 1000) return res.status(400).json({ error: tr(req, "err.invalidInput") });
+    if (b.source !== "usage" && b.source !== "provider_bill" && b.source !== "admin") return res.status(400).json({ error: tr(req, "err.invalidInput") });
+    const B = await import("../modules/economy/budget");
+    try {
+      B.resolveUnknown(String(req.params.id), { costUsd: cost, source: b.source, by: req.auth!.user?.email ?? "admin", note: typeof b.note === "string" ? b.note.slice(0, 120) : undefined });
+    } catch {
+      return res.status(409).json({ error: tr(req, "err.invalidInput") });
+    }
+    res.json({ ok: true });
   })
 );

@@ -8,6 +8,11 @@ vi.mock("./channels", async (orig) => ({
     sentWa.push({ to, body, media });
     return "SM1";
   }),
+  // 7B: owner sends go through the detailed send (what really went out), same fake Twilio.
+  sendWhatsAppDetailed: vi.fn(async (to: string, body: string, _from: string, media?: string) => {
+    sentWa.push({ to, body, media });
+    return { sid: "SM1", template: false, mediaHeld: false, textHeld: false };
+  }),
 }));
 
 const { openDb, setDb, db } = await import("./db");

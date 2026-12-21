@@ -19,6 +19,7 @@ import { logActivity } from "../db";
 import { wsText } from "../locale";
 import { createImageFromScratch, getMedia } from "./studio";
 import { imageGenReady } from "./studio/imagegen";
+import { kitMarket } from "../profession/designkit/mode";
 
 type SiteRow = { id: string; name: string; site_slug: string | null; site_enabled: number; custom_domain: string | null };
 
@@ -35,6 +36,7 @@ import { languageAllowance, siteLanguages, siteTranslation } from "./siteLanguag
 import { callbackReady } from "./leadCallback";
 import { videoAgentReady } from "./videoAgent";
 import { SITE_LANGS, type SiteLang } from "../../shared/siteLangs";
+import { frontDeskOf } from "../upgrades/frontDesk";
 
 export function getSiteSettings(workspaceId: string) {
   let w = db().prepare("SELECT id, name, site_slug, site_enabled, custom_domain FROM workspaces WHERE id = ?").get(workspaceId) as SiteRow;
@@ -108,13 +110,13 @@ export function publicSite(workspaceId: string, lang = "") {
   };
   const p = parseProfile(w.profile);
   const booking = getBookingSettings(workspaceId);
-  const widget = db()
-    .prepare("SELECT public_token FROM agents WHERE workspace_id = ? AND widget_enabled = 1 ORDER BY (role = 'manager') DESC, created_at LIMIT 1")
-    .get(workspaceId) as { public_token: string } | undefined;
+  const widget = frontDeskOf(workspaceId);
   const forms = db().prepare("SELECT slug FROM apps WHERE workspace_id = ? AND published = 1 ORDER BY updated_at DESC LIMIT 1").get(workspaceId) as
     | { slug: string }
     | undefined;
   const content = getSiteContent(workspaceId);
+  // Design toolkit off: a stored signature figure is not shown, so the page reads exactly as before.
+  if (content.figure && !kitMarket(workspaceId)) delete content.figure;
   const slug = getSiteSettings(workspaceId).slug;
   const img = (id: string) => `/api/public/site/${slug}/media/${id}`;
   const tr = lang ? siteTranslation(workspaceId, lang) : null;
@@ -229,7 +231,7 @@ const GENERIC = {
   it: ["a 360 gradi", "professionalità", "passione", "esperienza unica", "qualità e", "il meglio", "non te ne pentirai", "su misura per te", "ampia gamma", "soluzione perfetta", "staff qualificato", "vieni a trovarci", "chi siamo"],
 };
 
-const COPY_RULES = (locale: string) => `How this page must read:
+const PAGE_RULES = (locale: string) => `How this page must read:
 - Like the owner talking to a neighbour, not like marketing. Short sentences. Everyday words.
 - Every sentence carries something only this business could say: a fact, a number, a habit, a place, a name, a phrase a customer said. If a sentence would fit any competitor in the same town, delete it or replace it with a specific one.
 - Use the owner's answers below as the main source, and keep their wording where it is good.
@@ -253,6 +255,10 @@ export async function generateSiteContent(workspaceId: string, opts: { images: b
   const w = db().prepare("SELECT name, business_description, profile FROM workspaces WHERE id = ?").get(workspaceId) as { name: string; business_description: string; profile: string };
   const p = parseProfile(w.profile);
   const brief = getSiteContent(workspaceId).brief;
+  // Design toolkit (DESIGN_TOOLKIT, default off: "" and both writer requests read exactly as before): the page's
+  // anatomy from the business's real booking, address and photos, and the copy principles (Hallmark, Unslop).
+  const kit = await (await import("../profession/designkit/agent")).siteKitNote(workspaceId);
+  const COPY_RULES = (l: string) => (kit ? `${PAGE_RULES(l)}\n\n${kit}` : PAGE_RULES(l));
   const facts = [
     `Business: ${w.name}`,
     w.business_description,
@@ -271,13 +277,18 @@ export async function generateSiteContent(workspaceId: string, opts: { images: b
     `A detail only we have: ${brief.detail || "(not answered)"}`,
   ]
     .join("\n");
+  // Photography knowledge for the hero and gallery (SHOTS_KNOWLEDGE, default off: "" and the request is unchanged).
+  const shots = (await import("../profession/photography/agent")).siteShotsNote(workspaceId, () => {
+    const c = getSiteContent(workspaceId);
+    return { hero: !!c.heroId, gallery: c.gallery.length, images: opts.images && imageGenReady() };
+  });
   const page = await writeContent({
     workspaceId,
     feature: "site",
     schema: WrittenPage,
     maxEmoji: 0,
     textOf: (x) => [x.headline, x.sub, x.ctaLabel, x.storyTitle, x.story, x.closingTitle, x.closingText, ...x.benefits.flatMap((b) => [b.title, b.text]), ...x.steps.flatMap((s) => [s.title, s.text])].join("\n"),
-    system: `You are a senior copywriter who writes the websites of small independent businesses so they sound like the owner, never like a template or like AI. Write in ${languageName(locale)}, natural and native.\n\n${COPY_RULES(locale)}`,
+    system: `You are a senior copywriter who writes the websites of small independent businesses so they sound like the owner, never like a template or like AI. Write in ${languageName(locale)}, natural and native.\n\n${COPY_RULES(locale)}${shots ? `\n\n${shots}` : ""}`,
     prompt: facts,
   });
   // A second reader marks every generic line; the writer rewrites just those, with the facts at hand.
@@ -303,18 +314,36 @@ export async function generateSiteContent(workspaceId: string, opts: { images: b
   const cur = getSiteContent(workspaceId);
   // A design the owner chose stays; otherwise the one that fits the business.
   const next: SiteContent = { ...cur, ...page, style: cur.style || page.style };
+  // F10: every photo that could not be made is counted and recorded, never only dropped.
+  const missing: string[] = [];
   if (opts.images && imageGenReady()) {
     const jobs: Promise<unknown>[] = [];
-    if (!cur.heroId) jobs.push(createImageFromScratch(workspaceId, page.heroPrompt, "landscape").then((m) => (next.heroId = m.id)));
-    if (cur.gallery.length === 0)
+    if (!cur.heroId)
       jobs.push(
-        Promise.allSettled(page.galleryPrompts.slice(0, 3).map((g) => createImageFromScratch(workspaceId, g, "square"))).then((r) => {
+        createImageFromScratch(workspaceId, page.heroPrompt, "landscape").then(
+          (m) => (next.heroId = m.id),
+          (e) => missing.push(`hero (${(e as Error).message.slice(0, 100)})`)
+        )
+      );
+    if (cur.gallery.length === 0) {
+      const want = page.galleryPrompts.slice(0, 3);
+      jobs.push(
+        Promise.allSettled(want.map((g) => createImageFromScratch(workspaceId, g, "square"))).then((r) => {
           next.gallery = r.flatMap((x) => (x.status === "fulfilled" ? [x.value.id] : []));
+          const bad = r.filter((x): x is PromiseRejectedResult => x.status === "rejected");
+          if (bad.length) missing.push(`${bad.length} of ${want.length} gallery photos (${String((bad[0].reason as Error)?.message ?? bad[0].reason).slice(0, 100)})`);
         })
       );
+    }
     await Promise.allSettled(jobs);
   }
   const saved = saveSiteContent(workspaceId, next);
-  logActivity(workspaceId, "site", wsText(workspaceId, "activity.siteWritten"), {});
+  logActivity(workspaceId, "site", wsText(workspaceId, missing.length ? "activity.siteWrittenNoPhotos" : "activity.siteWritten"), {});
+  if (missing.length) {
+    console.warn("site photos:", missing.join("; "));
+    const { recordAction } = await import("../actionResults");
+    recordAction({ workspaceId, kind: "studio.image", status: "PARTIAL_SUCCESS", failure: "partial", reason: `site photos could not be made: ${missing.join("; ")}`, recovery: "the site text is saved; the missing photos can be made again from the site page", needsHuman: false });
+  }
+  if (kit) await (await import("../profession/designkit/agent")).recordPageCheck(workspaceId);
   return saved;
 }

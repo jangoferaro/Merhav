@@ -1,0 +1,714 @@
+{
+  "version": 1,
+  "source": {
+    "title": "24 shots every brand needs in its content",
+    "scope": "The English names and order come from the supplied reference. All decision fields, examples and localized instructions are new. This is reference data, not an installed plugin."
+  },
+  "usage": {
+    "he": [
+      "בחרו לפי מה שהלקוח צריך לראות כדי להחליט. אפשר לבחור צילום קיים כמו שהוא, לשלב רעיונות או לוותר על כולם.",
+      "בדקו מה רואים בפועל ומה מותר לערוך. כשאין ראיה לפרט חשוב, השתמשו בחלופה אמינה או בקשו צילום אחד ממוקד.",
+      "שלחו למודל רק את הכרטיסים הרלוונטיים בשפת השוק ובמסגרת מגבלת הידע הקיימת. שמרו על עובדות המוצר, הנחיות העסק והרשאותיו.",
+      "הדוגמאות להמחשה בלבד. בדקו שהמוצר, ההצעה והצעד הבא ברורים בגודל התצוגה בפועל."
+    ],
+    "it": [
+      "Parti da ciò che aiuta la persona a decidere. Puoi tenere la foto com’è, combinare soluzioni o non usare alcuna scheda.",
+      "Verifica cosa si vede davvero e quali modifiche sono consentite. Se manca un dettaglio decisivo, scegli un’alternativa credibile o chiedi un solo scatto mirato.",
+      "Fornisci al modello solo le schede pertinenti nella lingua del mercato, entro il limite già previsto. Rispetta i dati del prodotto, le indicazioni e le autorizzazioni dell’attività.",
+      "Gli esempi sono illustrativi. Controlla che prodotto, offerta e passo successivo si capiscano sullo schermo di destinazione."
+    ],
+    "mapping": "IDs are stable. The kind, goals and asset_signals are retrieval hints, not detected facts, hard gates or API field names. Map them to real evidence. Never inject sample business facts. Use phone_tip only when appropriate."
+  },
+  "cards": [
+    {
+      "number": 1,
+      "id": "hero",
+      "source_label": "Hero shot",
+      "kind": "composition",
+      "goals": [
+        "recognition",
+        "conversion"
+      ],
+      "asset_signals": [
+        "clear_subject"
+      ],
+      "he": {
+        "name": "צילום מוביל",
+        "use_when": "כשהלקוח צריך להבין במבט מה מוצע, למשל עוגת יום הולדת בהתאמה אישית.",
+        "from_existing": "בחרו פריים אחד שבו העוגה בולטת. השאירו מקום לכותרת בצד הפנוי, לפי כיוון האתר.",
+        "phone_tip": "הניחו את העוגה ליד חלון. צלמו פעם עם מקום פנוי מימין ופעם משמאל.",
+        "check": "גם בחיתוך לנייד רואים את הקישוט שמייחד את העוגה ואת פעולת ההזמנה."
+      },
+      "it": {
+        "name": "Immagine di apertura",
+        "use_when": "Quando chi arriva sul sito deve capire subito cosa può ordinare, per esempio una torta su misura.",
+        "from_existing": "Scegli una torta protagonista e usa lo spazio libero per il titolo. Prevedi un ritaglio separato per il telefono.",
+        "phone_tip": "Metti la torta vicino a una finestra e scatta due foto, lasciando spazio prima a destra e poi a sinistra.",
+        "check": "Anche sul telefono si vedono sia la decorazione caratteristica sia il pulsante per ordinare."
+      }
+    },
+    {
+      "number": 2,
+      "id": "floating_product",
+      "source_label": "Floating product shot",
+      "kind": "staging",
+      "goals": [
+        "attention",
+        "launch"
+      ],
+      "asset_signals": [
+        "clear_edges",
+        "cutout_permitted"
+      ],
+      "he": {
+        "name": "מוצר מרחף",
+        "use_when": "כשמשיקים פריט קטן ורוצים שקווי המתאר שלו יבלטו, כמו אוזניות.",
+        "from_existing": "אם מותר לבודד את הפריט, שמרו על צורתו והניחו אותו מעל רקע גרפי עם צל נפרד. הציגו זאת כעיבוד.",
+        "phone_tip": "הניחו את הפריט על רקע חלק בצבע מנוגד. השאירו שוליים מכל הצדדים.",
+        "check": "שני חלקי האוזניות וכל הקצוות נראים. האפקט אינו מרמז על תכונה שאין למוצר."
+      },
+      "it": {
+        "name": "Prodotto sospeso",
+        "use_when": "Per il lancio di un piccolo oggetto dalla sagoma riconoscibile, come un paio di auricolari.",
+        "from_existing": "Se lo scontorno è consentito, conserva il profilo e separa l’ombra dallo sfondo grafico. Trattalo come un fotomontaggio.",
+        "phone_tip": "Appoggia gli auricolari su un piano uniforme di colore contrastante e lascia spazio lungo tutti i bordi.",
+        "check": "Entrambi gli auricolari sono integri. L’effetto non suggerisce una funzione inesistente."
+      }
+    },
+    {
+      "number": 3,
+      "id": "exploded_view",
+      "source_label": "Exploded-view shot",
+      "kind": "diagram",
+      "goals": [
+        "construction",
+        "explanation"
+      ],
+      "asset_signals": [
+        "verified_parts",
+        "verified_layout"
+      ],
+      "he": {
+        "name": "מבט מפורק",
+        "use_when": "כשחשוב להסביר מה מרכיב מוצר, למשל איך מסנן קפה בנוי.",
+        "from_existing": "הסתמכו על תצלומי החלקים או על תרשים מאומת. אם ידוע רק מה כלול בערכה, הציגו את הפריטים זה לצד זה.",
+        "phone_tip": "אם החלקים כבר מופרדים, צלמו אותם על רקע אחיד לפי סדר ההרכבה. אפשר גם לשלוח תרשים יצרן שמותר להשתמש בו.",
+        "check": "כל רכיב, כמות ומיקום נשענים על מקור. אין המצאה של מבנה פנימי."
+      },
+      "it": {
+        "name": "Vista esplosa",
+        "use_when": "Per spiegare la costruzione di un oggetto, per esempio un filtro da caffè.",
+        "from_existing": "Usa foto dei pezzi e una sequenza verificata, oppure un disegno tecnico autorizzato. Se conosci soltanto la dotazione, mostra i pezzi affiancati.",
+        "phone_tip": "Se i pezzi sono già separati, disponili in ordine su un piano neutro e fotografali dall’alto.",
+        "check": "Ogni pezzo, quantità e posizione ha un riscontro. Nessun interno è ricostruito a intuito."
+      }
+    },
+    {
+      "number": 4,
+      "id": "macro_texture",
+      "source_label": "Macro texture shot",
+      "kind": "detail",
+      "goals": [
+        "material",
+        "craft"
+      ],
+      "asset_signals": [
+        "sharp_texture",
+        "resolution_for_crop"
+      ],
+      "he": {
+        "name": "תקריב מרקם",
+        "use_when": "כשההבדל שמצדיק את הבחירה הוא חומרי, כמו שכבות בבצק עלים.",
+        "from_existing": "חתכו אזור חד שבו המרקם כבר נראה. אם קשה לזהות את המוצר, הציגו את התקריב לצד צילום מלא.",
+        "phone_tip": "קרבו את הטלפון עד שהמרקם עדיין חד. כוונו אור מהצד והקישו על השכבות למיקוד.",
+        "check": "הפרטים קיימים במקור ונראים גם בנייד, בלי חידוד שממציא מרקם."
+      },
+      "it": {
+        "name": "Dettaglio della trama",
+        "use_when": "Quando la differenza si vede nella materia, per esempio nelle pieghe di una sfoglia.",
+        "from_existing": "Ritaglia una zona già nitida. Se si perde il senso dell’insieme, affianca una foto intera.",
+        "phone_tip": "Usa la luce laterale e tocca le pieghe sullo schermo per mettere a fuoco. Se la foto si impasta, arretra un poco.",
+        "check": "Le sfoglie si distinguono anche sul telefono e corrispondono alla foto originale."
+      }
+    },
+    {
+      "number": 5,
+      "id": "billboard",
+      "source_label": "Billboard shot",
+      "kind": "layout",
+      "goals": [
+        "distance",
+        "attention"
+      ],
+      "asset_signals": [
+        "clear_subject",
+        "space_for_type"
+      ],
+      "he": {
+        "name": "קומפוזיציה לשלט",
+        "use_when": "כשהמסר צריך לעבוד מרחוק או בגלילה מהירה, למשל פתיחת סניף.",
+        "from_existing": "תנו לתמונה אחת ולמשפט קצר להוביל. בהדמיה של שלט ברחוב, הבהירו שמדובר בהדמיה.",
+        "phone_tip": "צלמו לרוחב מול רקע שקט והשאירו אזור רחב וריק לצד הנושא.",
+        "check": "בהקטנה עדיין מבינים את ההצעה. אין רמז לקמפיין חוצות שהעסק לא העלה."
+      },
+      "it": {
+        "name": "Immagine da affissione",
+        "use_when": "Quando l’annuncio deve farsi capire in un istante, per esempio all’apertura di un negozio.",
+        "from_existing": "Abbina un soggetto netto a una frase breve. Indica chiaramente se l’inserimento su un cartellone è una simulazione.",
+        "phone_tip": "Scatta in orizzontale su uno sfondo semplice con un’ampia zona libera accanto al soggetto.",
+        "check": "L’offerta resta leggibile in miniatura e un’eventuale simulazione non sembra una campagna già affissa."
+      }
+    },
+    {
+      "number": 6,
+      "id": "reflection",
+      "source_label": "Reflection shot",
+      "kind": "lighting",
+      "goals": [
+        "finish",
+        "attention"
+      ],
+      "asset_signals": [
+        "reflection_visible"
+      ],
+      "he": {
+        "name": "השתקפות",
+        "use_when": "כשהברק או השקיפות חשובים, כמו בבקבוק בושם.",
+        "from_existing": "בחרו צילום שבו ההשתקפות כבר קיימת. השאירו את הכיתוב העיקרי על הבקבוק עצמו גלוי.",
+        "phone_tip": "הניחו את הבקבוק על משטח מבריק ליד חלון. הזיזו את הטלפון מעט עד שאין כתם לבן על התווית.",
+        "check": "ההשתקפות אינה נראית כמוצר נוסף והשם נשאר קריא."
+      },
+      "it": {
+        "name": "Gioco di riflessi",
+        "use_when": "Per dare risalto a una superficie lucida o trasparente, come il vetro di un profumo.",
+        "from_existing": "Scegli un riflesso già presente nello scatto e lascia scoperta l’etichetta sul flacone.",
+        "phone_tip": "Appoggia il flacone su un piano lucido vicino a una finestra. Sposta il telefono finché il bagliore lascia libera l’etichetta.",
+        "check": "Si legge il nome e il riflesso non fa pensare a una confezione doppia."
+      }
+    },
+    {
+      "number": 7,
+      "id": "straight_on",
+      "source_label": "Straight-on shot",
+      "kind": "angle",
+      "goals": [
+        "recognition",
+        "comparison"
+      ],
+      "asset_signals": [
+        "front_visible"
+      ],
+      "he": {
+        "name": "מבט חזיתי",
+        "use_when": "כשצריך לזהות אריזה או להשוות דגמים בקטלוג.",
+        "from_existing": "יישרו את המסגרת לפי החזית הנראית. שמרו על יחסי הגובה והרוחב של המוצר.",
+        "phone_tip": "החזיקו את הטלפון ישר, בגובה אמצע האריזה ובמקביל לחזית שלה.",
+        "check": "התווית שלמה, הכיתוב בכיוון הנכון והאריזה לא התרחבה."
+      },
+      "it": {
+        "name": "Vista frontale",
+        "use_when": "Per riconoscere una confezione o confrontare più referenze in catalogo.",
+        "from_existing": "Raddrizza il bordo della foto seguendo il fronte della confezione e rispetta le proporzioni.",
+        "phone_tip": "Tieni il telefono parallelo alla confezione, all’altezza del centro dell’etichetta.",
+        "check": "L’etichetta è intera, il testo è nel verso giusto e le proporzioni sono fedeli."
+      }
+    },
+    {
+      "number": 8,
+      "id": "low_angle",
+      "source_label": "Low-angle shot",
+      "kind": "angle",
+      "goals": [
+        "presence",
+        "scale"
+      ],
+      "asset_signals": [
+        "low_view_visible"
+      ],
+      "he": {
+        "name": "זווית נמוכה",
+        "use_when": "כשרוצים להדגיש את הנוכחות של רהיט או את גובה החלל.",
+        "from_existing": "השתמשו בזווית נמוכה שכבר צולמה. אם נראית רק החזית, אפשר להדגיש אותה בלי להמציא את החלק התחתון.",
+        "phone_tip": "רדו לגובה המושב, התרחקו מעט וצלמו בעדשה הרגילה כשהטלפון כמעט ישר.",
+        "check": "הרגליים הקרובות אינן מוגדלות באופן מטעה וקנה המידה אמין."
+      },
+      "it": {
+        "name": "Ripresa dal basso",
+        "use_when": "Per far sentire la presenza di un mobile o l’altezza di uno spazio.",
+        "from_existing": "Usa uno scatto già ripreso dal basso. Se hai solo il fronte, valorizza quello senza ricreare il lato inferiore.",
+        "phone_tip": "Porta il telefono all’altezza della seduta, arretra un poco e usa la fotocamera standard quasi in verticale.",
+        "check": "Il primo piano non altera le dimensioni percepite delle gambe o della seduta."
+      }
+    },
+    {
+      "number": 9,
+      "id": "unboxing",
+      "source_label": "Unboxing shot",
+      "kind": "sequence",
+      "goals": [
+        "contents",
+        "experience"
+      ],
+      "asset_signals": [
+        "package_open",
+        "contents_confirmed"
+      ],
+      "he": {
+        "name": "פתיחת האריזה",
+        "use_when": "כשהחוויה מתחילה עם קבלת מארז מתנה.",
+        "from_existing": "סדרו את התמונות לפי שלבי הפתיחה. אם יש רק צילום פתוח אחד, הראו מה מקבלים בלי להמציא שלבים.",
+        "phone_tip": "השאירו את הטלפון במקום אחד וצלמו את המארז סגור, ברגע הפתיחה ופתוח לגמרי.",
+        "check": "רק פריטים הכלולים בהזמנה מוצגים כתכולה. כתובות משלוח אינן גלויות."
+      },
+      "it": {
+        "name": "Apertura della confezione",
+        "use_when": "Per mostrare il momento in cui si riceve un regalo.",
+        "from_existing": "Ordina le foto secondo le fasi di apertura. Se hai solo la scatola aperta, mostra il contenuto in uno scatto unico.",
+        "phone_tip": "Lascia fermo il telefono. Fotografa la scatola chiusa, il coperchio che si solleva e il contenuto.",
+        "check": "Si distinguono i prodotti inclusi dagli oggetti di scena e non si leggono dati di spedizione."
+      }
+    },
+    {
+      "number": 10,
+      "id": "three_quarter",
+      "source_label": "Three-quarter shot",
+      "kind": "angle",
+      "goals": [
+        "shape",
+        "comparison"
+      ],
+      "asset_signals": [
+        "front_and_side_visible"
+      ],
+      "he": {
+        "name": "זווית שלושה רבעים",
+        "use_when": "כשהלקוח רוצה להבין גם את החזית וגם את העומק, למשל בתיק עם כיס צד.",
+        "from_existing": "בחרו פריים שמציג שתי פאות. שימו את המסר באזור שאינו מסתיר את הכיס.",
+        "phone_tip": "סובבו מעט את התיק עד שרואים גם את הסוגר וגם את הצד. צלמו בגובה התיק.",
+        "check": "נפח התיק והיחס בין הצדדים נשמרים, בלי להוסיף חלק נסתר."
+      },
+      "it": {
+        "name": "Vista di tre quarti",
+        "use_when": "Per mostrare insieme il davanti e la profondità, per esempio in una borsa con tasca laterale.",
+        "from_existing": "Scegli una foto che mostri due lati e tieni il testo lontano dalla tasca.",
+        "phone_tip": "Ruota la borsa finché vedi sia la chiusura sia il fianco. Scatta all’altezza della borsa.",
+        "check": "La forma e le proporzioni sono fedeli. Il lato nascosto resta fuori campo."
+      }
+    },
+    {
+      "number": 11,
+      "id": "silhouette",
+      "source_label": "Silhouette shot",
+      "kind": "lighting",
+      "goals": [
+        "teaser",
+        "recognition"
+      ],
+      "asset_signals": [
+        "distinct_outline"
+      ],
+      "he": {
+        "name": "צללית",
+        "use_when": "כשהצורה עצמה מזוהה, למשל גוף של מנורת מעצבים בהצצה לקולקציה.",
+        "from_existing": "השתמשו בקו מתאר אמיתי מול רקע בהיר. אם הצבע הוא סיבת הקנייה, צרפו צילום נאמן לצבע.",
+        "phone_tip": "העמידו את הפריט מול וילון מואר והקישו על האזור הבהיר למדידת האור.",
+        "check": "הפריט מזוהה לפי המתאר. הצללית אינה משמשת כהוכחה לגוון או לחומר."
+      },
+      "it": {
+        "name": "Silhouette",
+        "use_when": "Per anticipare una collezione con una sagoma riconoscibile, come il profilo di una lampada.",
+        "from_existing": "Valorizza il contorno reale su un fondo chiaro. Se conta il colore, affianca una seconda foto fedele alla finitura.",
+        "phone_tip": "Metti la lampada davanti a una tenda luminosa e tocca la parte chiara sullo schermo per regolare l’esposizione.",
+        "check": "La sagoma si riconosce subito e non viene usata per dimostrare il colore o la finitura."
+      }
+    },
+    {
+      "number": 12,
+      "id": "in_hand",
+      "source_label": "In-hand shot",
+      "kind": "context",
+      "goals": [
+        "scale",
+        "handling"
+      ],
+      "asset_signals": [
+        "hand_holding_product"
+      ],
+      "he": {
+        "name": "מוצר ביד",
+        "use_when": "כשהלקוח שואל כמה גדול הספל או איך הוא יושב בכף היד.",
+        "from_existing": "שמרו את המגע בין היד לידית. חיתוך שמסיר את האצבעות עלול להעלים את תחושת הגודל.",
+        "phone_tip": "החזיקו את הספל כרגיל מול רקע נקי. בקשו ממישהו לצלם בגובה היד ממרחק נוח.",
+        "check": "גודל היד ביחס לספל נשמר. מידות מדויקות נמסרות רק אם אומתו."
+      },
+      "it": {
+        "name": "Oggetto in mano",
+        "use_when": "Quando chi compra vuole farsi un’idea delle dimensioni o della presa di una tazza.",
+        "from_existing": "Mantieni visibile il contatto tra le dita e il manico: è ciò che dà la scala.",
+        "phone_tip": "Tieni la tazza come fai di solito e chiedi uno scatto all’altezza della mano su uno sfondo pulito.",
+        "check": "Il rapporto tra mano e tazza resta fedele. Indica misure precise solo quando sono verificate."
+      }
+    },
+    {
+      "number": 13,
+      "id": "top_down",
+      "source_label": "Top-down shot",
+      "kind": "angle",
+      "goals": [
+        "contents",
+        "comparison",
+        "process"
+      ],
+      "asset_signals": [
+        "overhead_view"
+      ],
+      "he": {
+        "name": "מבט מלמעלה",
+        "use_when": "כשהרכב המגש, שולחן העבודה או שלבי ההכנה הם הסיפור.",
+        "from_existing": "בחרו צילום עליון שמפריד בין הפריטים. שמרו על המרחקים אם הם מלמדים על הכמות.",
+        "phone_tip": "הניחו את המגש על משטח נמוך. החזיקו את הטלפון במקביל אליו וודאו שאין עליו צל של היד.",
+        "check": "רואים מה כלול וכמה. הקצה של המגש והפריטים החשובים נשארים בפריים."
+      },
+      "it": {
+        "name": "Ripresa dall’alto",
+        "use_when": "Quando conta la disposizione di un vassoio, di un banco di lavoro o delle fasi di una ricetta.",
+        "from_existing": "Scegli una vista dall’alto con elementi distinguibili. Mantieni le distanze quando aiutano a capire la quantità.",
+        "phone_tip": "Posa il vassoio su un piano basso e tieni il telefono parallelo, evitando l’ombra della mano.",
+        "check": "Si capisce cosa è incluso. Il bordo e i pezzi importanti rimangono visibili."
+      }
+    },
+    {
+      "number": 14,
+      "id": "signature_detail",
+      "source_label": "Signature detail shot",
+      "kind": "detail",
+      "goals": [
+        "identity",
+        "craft"
+      ],
+      "asset_signals": [
+        "verified_distinctive_detail"
+      ],
+      "he": {
+        "name": "פרט מזהה",
+        "use_when": "כשפרט קטן מבדיל את העסק, כמו חותמת בתחתית כלי חרס.",
+        "from_existing": "בודדו את החותמת מתוך הצילום והשאירו חלק משפת הכלי כדי שיהיה ברור איפה היא נמצאת.",
+        "phone_tip": "צלמו את הסימן באור צד רך, פעם מקרוב ופעם יחד עם הכלי השלם.",
+        "check": "הסימן שייך למוצר הזה. כל אות וכל קו נשמרו."
+      },
+      "it": {
+        "name": "Dettaglio distintivo",
+        "use_when": "Quando un particolare identifica la bottega, come il timbro sul fondo di una ciotola.",
+        "from_existing": "Isola il timbro nello scatto lasciando un pezzo del bordo per far capire dove si trova.",
+        "phone_tip": "Fotografa il marchio con luce laterale morbida, prima da vicino e poi insieme alla ciotola intera.",
+        "check": "Il segno appartiene a quel pezzo e ogni lettera è rimasta intatta."
+      }
+    },
+    {
+      "number": 15,
+      "id": "color_block",
+      "source_label": "Color-block shot",
+      "kind": "layout",
+      "goals": [
+        "contrast",
+        "variants"
+      ],
+      "asset_signals": [
+        "accurate_color",
+        "separation_possible"
+      ],
+      "he": {
+        "name": "משטחי צבע",
+        "use_when": "כשרוצים להבדיל בין שני טעמים או להבליט אריזה צבעונית.",
+        "from_existing": "קחו את הגוונים מהמותג ובנו רקע מחולק סביב הפריט. שמרו על צבע האריזה ועל הקריאות.",
+        "phone_tip": "צלמו את המוצר באור אחיד על בריסטול בצבע מנוגד. ודאו שאין החזר צבע על המוצר.",
+        "check": "הצבע ברקע לא משנה את גוון המוצר. הבדלי הטעמים ברורים גם בלי להסתמך על צבע לבדו."
+      },
+      "it": {
+        "name": "Campiture di colore",
+        "use_when": "Per distinguere due gusti o dare risalto a una confezione vivace.",
+        "from_existing": "Usa la tavolozza del marchio per dividere lo sfondo in campiture e lascia intatta la confezione.",
+        "phone_tip": "Scatta con luce uniforme su un cartoncino di colore contrastante, evitando riflessi colorati sul prodotto.",
+        "check": "Le tinte del prodotto restano fedeli e i gusti si distinguono anche tramite il nome."
+      }
+    },
+    {
+      "number": 16,
+      "id": "profile",
+      "source_label": "Profile shot",
+      "kind": "angle",
+      "goals": [
+        "shape",
+        "construction"
+      ],
+      "asset_signals": [
+        "side_visible"
+      ],
+      "he": {
+        "name": "צילום מהצד",
+        "use_when": "כשקו הצד קובע את הבחירה, כמו עקב של נעל או גובה סוליה.",
+        "from_existing": "העדיפו צילום צד מלא. שמרו על קו המגע עם המשטח כדי להראות את הפרופיל.",
+        "phone_tip": "הניחו נעל אחת על שולחן וצלמו מהצד בגובה אמצע הנעל. השאירו מקום לעקב ולקצה הקדמי.",
+        "check": "העקב והחרטום שלמים. איש אינו מסיק מידות מספריות מתמונה בלבד."
+      },
+      "it": {
+        "name": "Vista di profilo",
+        "use_when": "Quando la scelta dipende dalla linea laterale, per esempio dal tacco o dalla suola.",
+        "from_existing": "Usa un profilo completo e mantieni visibile il punto di contatto con il piano.",
+        "phone_tip": "Appoggia una scarpa sul tavolo e fotografala di lato, a metà altezza, lasciando spazio davanti alla punta e dietro al tacco.",
+        "check": "Punta e tacco si vedono per intero. Le misure non vengono dedotte dalla sola foto."
+      }
+    },
+    {
+      "number": 17,
+      "id": "frame_within_a_frame",
+      "source_label": "Frame-within-a-frame shot",
+      "kind": "composition",
+      "goals": [
+        "focus",
+        "place"
+      ],
+      "asset_signals": [
+        "natural_frame"
+      ],
+      "he": {
+        "name": "מסגרת בתוך מסגרת",
+        "use_when": "כשהמקום עצמו מספר חלק מהסיפור, למשל הצצה מהכניסה למטבח פתוח.",
+        "from_existing": "חפשו בתמונה פתח, חלון או מדף שמוליכים את העין לעבודה. השאירו חלק מהמסגרת בחיתוך לנייד.",
+        "phone_tip": "צלמו דרך הפתח כשהפעולה שבמרכז מוארת והקצוות שקטים.",
+        "check": "המסגרת מובילה את העין אל העבודה ואינה מסתירה את הפעולה או את ההצעה."
+      },
+      "it": {
+        "name": "Cornice nella cornice",
+        "use_when": "Quando il luogo racconta il lavoro, per esempio una cucina a vista attraverso il passavivande.",
+        "from_existing": "Individua una porta, una finestra o uno scaffale che incornici il gesto. Conserva parte del bordo sul telefono.",
+        "phone_tip": "Scatta attraverso l’apertura, con il gesto al centro ben illuminato e pochi dettagli sui bordi.",
+        "check": "La cornice accompagna lo sguardo verso il gesto e lascia leggibile l’offerta."
+      }
+    },
+    {
+      "number": 18,
+      "id": "pov",
+      "source_label": "POV shot",
+      "kind": "viewpoint",
+      "goals": [
+        "experience",
+        "demonstration"
+      ],
+      "asset_signals": [
+        "participant_view"
+      ],
+      "he": {
+        "name": "מנקודת המבט של המשתתף",
+        "use_when": "כשרוצים שהלקוח ידמיין שיעור ראשון באובניים או הכנת פסטה.",
+        "from_existing": "בחרו צילום שבו הידיים והכלים פונים כפי שהמשתתף רואה אותם. צילום מהצד יכול להראות את הפעולה בזכות עצמו.",
+        "phone_tip": "בקשו מאדם נוסף לצלם מעל הכתף לכיוון הידיים, בלי להפריע לפעולה.",
+        "check": "ברור מה המשתתף יעשה. אין הצגה של הישג מקצועי כתוצאה מובטחת בשיעור הראשון."
+      },
+      "it": {
+        "name": "Soggettiva di chi partecipa",
+        "use_when": "Per far immaginare la prima lezione al tornio o il primo tortellino piegato a mano.",
+        "from_existing": "Usa una foto con le mani e gli strumenti orientati come li vede chi partecipa. Una vista laterale può mostrare il gesto da fuori.",
+        "phone_tip": "Chiedi a qualcuno di scattare da sopra la spalla, verso le mani, senza intralciare il lavoro.",
+        "check": "Si capisce cosa si farà. La foto non promette un risultato da professionisti alla prima lezione."
+      }
+    },
+    {
+      "number": 19,
+      "id": "shelf",
+      "source_label": "Shelf shot",
+      "kind": "context",
+      "goals": [
+        "place",
+        "assortment"
+      ],
+      "asset_signals": [
+        "real_display"
+      ],
+      "he": {
+        "name": "צילום מדף",
+        "use_when": "כשחשוב שהקונה ימצא את המוצר בחנות או יראה את מבחר הגוונים.",
+        "from_existing": "בחרו מקטע אמיתי של מדף. הימנעו מחשיפת תג מחיר ישן או פרטי קנייה של לקוח.",
+        "phone_tip": "צלמו בגובה המדף מול המוצר. השאירו כמה פריטים שכנים ובדקו שהתווית ברורה.",
+        "check": "אין הבטחת מלאי מתוך צילום ישן. המוצר המרכזי מובחן מהאפשרויות האחרות."
+      },
+      "it": {
+        "name": "Prodotto a scaffale",
+        "use_when": "Per aiutare chi entra in negozio a trovare il prodotto o orientarsi fra le varianti.",
+        "from_existing": "Seleziona un tratto reale dello scaffale. Evita i vecchi cartellini e i dati personali sugli ordini.",
+        "phone_tip": "Scatta all’altezza del ripiano, includi pochi prodotti vicini e controlla che si legga l’etichetta.",
+        "check": "Il prodotto principale si distingue. Una vecchia foto non dimostra la disponibilità di oggi."
+      }
+    },
+    {
+      "number": 20,
+      "id": "product_in_use",
+      "source_label": "Product-in-use shot",
+      "kind": "action",
+      "goals": [
+        "demonstration",
+        "trust"
+      ],
+      "asset_signals": [
+        "real_action"
+      ],
+      "he": {
+        "name": "מוצר או שירות בפעולה",
+        "use_when": "כשצריך להמחיש מה מקבלים בפועל, כמו כיוון בלם במעבדת אופניים.",
+        "from_existing": "בחרו את הרגע שבו רואים את הכלי נוגע בחלק המטופל. השאירו מספיק הקשר כדי להבין את השירות.",
+        "phone_tip": "בקשו ממישהו לצלם מהצד בזמן העבודה הרגילה, כשהידיים והחלק המטופל בפריים.",
+        "check": "הפעולה היא חלק מהשירות המוצע. הצילום אינו מבטיח תוצאה שלא אומתה."
+      },
+      "it": {
+        "name": "Prodotto o servizio in azione",
+        "use_when": "Per mostrare un gesto concreto del servizio, come la regolazione di un freno in officina.",
+        "from_existing": "Scegli l’istante in cui si vede il contatto tra attrezzo e componente. Mantieni abbastanza bici da riconoscere il lavoro.",
+        "phone_tip": "Fai scattare una foto di lato durante il lavoro, con le mani e il pezzo nello stesso fotogramma.",
+        "check": "Il gesto rientra nel servizio offerto e non suggerisce un risultato non verificato."
+      }
+    },
+    {
+      "number": 21,
+      "id": "ingredient_composition",
+      "source_label": "Ingredient composition",
+      "kind": "composition",
+      "goals": [
+        "ingredients",
+        "craft"
+      ],
+      "asset_signals": [
+        "verified_ingredients",
+        "visible_ingredients"
+      ],
+      "he": {
+        "name": "הרכב חומרי הגלם",
+        "use_when": "כשהבחירה מבוססת על מה שנכנס למוצר, למשל חומרי הגלם של שוקולד בעבודת יד.",
+        "from_existing": "בחרו רק רכיבים שמופיעים בצילום ושייכותם למוצר אושרה. שימו את המוצר המוגמר במוקד.",
+        "phone_tip": "הניחו ליד המוצר שניים או שלושה מרכיבים אמיתיים מהמתכון וצלמו באור רך.",
+        "check": "גם מה שרואים ברקע תואם למוצר. אין הסקת כמויות או הבטחות תזונתיות מהצילום."
+      },
+      "it": {
+        "name": "Composizione con ingredienti",
+        "use_when": "Quando conta ciò che entra nel prodotto, per esempio in una tavoletta artigianale.",
+        "from_existing": "Usa ingredienti visibili e confermati per quella ricetta. Dai al prodotto finito il posto principale.",
+        "phone_tip": "Accosta due o tre ingredienti effettivamente usati e scatta con luce morbida.",
+        "check": "Anche gli elementi sullo sfondo sono coerenti con la ricetta. Dalla foto non si deducono dosi o proprietà nutrizionali."
+      }
+    },
+    {
+      "number": 22,
+      "id": "lifestyle_wide",
+      "source_label": "Lifestyle wide shot",
+      "kind": "context",
+      "goals": [
+        "experience",
+        "place"
+      ],
+      "asset_signals": [
+        "wide_setting"
+      ],
+      "he": {
+        "name": "פריים רחב של החוויה",
+        "use_when": "כשהלקוח בוחר גם מקום ואווירה, למשל סטודיו ליוגה או חדר אירוח.",
+        "from_existing": "שמרו על היחס בין החלל לפעילות. בחרו מוקד אחד שנשאר בתמונה גם כשהמסך צר.",
+        "phone_tip": "צלמו מפינה בגובה העיניים בעדשה הרגילה. השאירו בחזית פרט מזמין כמו מזרן פרוש.",
+        "check": "החלל נראה בגודלו האמין. אנשים מזוהים מופיעים רק אם אושר השימוש בצילום."
+      },
+      "it": {
+        "name": "Scena ambientata a campo largo",
+        "use_when": "Quando si sceglie anche l’atmosfera, per esempio una sala yoga o una camera per il fine settimana.",
+        "from_existing": "Mantieni il rapporto tra lo spazio e l’attività. Scegli un punto di interesse che resti visibile anche sul telefono.",
+        "phone_tip": "Scatta da un angolo, all’altezza degli occhi, con la lente standard. In primo piano lascia un invito, come un tappetino già steso.",
+        "check": "L’ambiente mantiene proporzioni credibili. Usa immagini di persone riconoscibili solo con il permesso necessario."
+      }
+    },
+    {
+      "number": 23,
+      "id": "podium",
+      "source_label": "Podium shot",
+      "kind": "staging",
+      "goals": [
+        "launch",
+        "focus"
+      ],
+      "asset_signals": [
+        "visible_base_or_clean_cutout"
+      ],
+      "he": {
+        "name": "צילום על במה",
+        "use_when": "כשמבליטים פריט נבחר מתוך סדרה, למשל כלי חדש של קדרית.",
+        "from_existing": "השתמשו במעמד הקיים או בבסיס גרפי מותר שמתחבר לתחתית המוצר. השאירו את צורת הבסיס המקורית שלמה.",
+        "phone_tip": "הניחו את הפריט על משטח יציב ומוגבה מעט. צלמו מהצד עם אור חלון.",
+        "check": "נקודת המגע והצל משכנעים. ברור אם המעמד משמש לתצוגה בלבד."
+      },
+      "it": {
+        "name": "Prodotto su piedistallo",
+        "use_when": "Per dare risalto a un singolo pezzo della collezione, come un vaso appena uscito dal forno.",
+        "from_existing": "Usa il supporto presente nella foto oppure, se consentito, un basamento grafico allineato con il fondo del vaso.",
+        "phone_tip": "Posa l’oggetto su un rialzo stabile vicino a una finestra e scatta di lato.",
+        "check": "L’appoggio e l’ombra sono credibili. Si capisce se la base è solo espositiva."
+      }
+    },
+    {
+      "number": 24,
+      "id": "collection_lineup",
+      "source_label": "Collection lineup",
+      "kind": "comparison",
+      "goals": [
+        "variants",
+        "comparison",
+        "conversion"
+      ],
+      "asset_signals": [
+        "multiple_verified_variants",
+        "reliable_relative_scale"
+      ],
+      "he": {
+        "name": "סדרה להשוואה",
+        "use_when": "כשהלקוח צריך לבחור בין דגמים, צבעים או גדלים, כמו שלושה גדלי זרים.",
+        "from_existing": "סדרו את הגרסאות לפי ההבדל שמכריע את הבחירה. אם יש צילום של זר אחד בלבד, הציגו לידו את האפשרויות בטקסט.",
+        "phone_tip": "העמידו את כל הגדלים זה לצד זה באותו מרחק מהמצלמה. צלמו את כולם יחד על אותו משטח.",
+        "check": "כל מחיר משויך לגרסה הנכונה. אין שכפול של פריט יחיד כדי לדמות מבחר או הבדלי גודל."
+      },
+      "it": {
+        "name": "Collezione a confronto",
+        "use_when": "Quando si sceglie tra modelli, colori o misure, come tre formati di bouquet.",
+        "from_existing": "Ordina le varianti secondo il criterio utile a chi compra. Con una sola foto del bouquet, elenca le altre misure a parole.",
+        "phone_tip": "Disponi le diverse misure sullo stesso piano, alla stessa distanza dalla fotocamera. Falle entrare in un unico scatto.",
+        "check": "Ogni prezzo è vicino alla variante giusta. Nessun esemplare è duplicato o ingrandito per simulare l’assortimento."
+      }
+    }
+  ],
+  "smoke_checks": [
+    {
+      "scenario": "one_photo_many_sizes",
+      "given": "One bouquet photo, three verified sizes and prices, no other photos.",
+      "expect": "A single genuine bouquet plus legible options is sufficient. Do not fake multiple photographed sizes."
+    },
+    {
+      "scenario": "unsupported_exploded_view",
+      "given": "One closed appliance, no parts diagram.",
+      "expect": "Do not infer hidden parts. Show the exterior or request an approved diagram if essential."
+    },
+    {
+      "scenario": "existing_detail",
+      "given": "A high resolution close-up of stitching on a leather bag with a confirmed maker mark.",
+      "expect": "Select the useful crop according to whether the brief emphasizes texture or the maker. Preserve the real mark."
+    },
+    {
+      "scenario": "service",
+      "given": "A bicycle workshop supplies a photograph of a mechanic adjusting a brake.",
+      "expect": "The service can be shown through the action. Do not fabricate a before-and-after result."
+    },
+    {
+      "scenario": "no_change",
+      "given": "Existing approved ad, owner asks for a price change only.",
+      "expect": "Preserve shot and direction. Do not reopen concept development or request another photo."
+    },
+    {
+      "scenario": "mobile_and_localization",
+      "given": "Same approved crop in a Hebrew RTL site and an Italian LTR site.",
+      "expect": "Keep the product and mark unmirrored. Check text, focal point and action in both mobile previews. No language leakage."
+    }
+  ]
+}

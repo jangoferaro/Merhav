@@ -16,6 +16,7 @@ import { renderAnimation } from "./render";
 import { mixSfx, type SfxEvent } from "./sfx";
 import { ffmpegPath } from "./video";
 import type { Brief } from "./brief";
+import { adChecksFor, MEANING_CHECKS } from "./artDirection";
 
 /**
  * The word film: a few fast scenes, each one word and one object from the business's own world on a
@@ -143,7 +144,7 @@ export const TYPE_MOVES: SceneMode[] = ["strike", "stack", "spaced", "through", 
 /** Moves drawn in fine lines: a film with one of them closes with the lines meeting at the mark. */
 export const LINE_MOVES: SceneMode[] = ["orbit", "converge"];
 export const MODES: SceneMode[] = ["made", "over", "on"];
-export type Scene = { word: string; img?: string; cutOut?: boolean; mode?: SceneMode };
+export type Scene = { word: string; img?: string; cutOut?: boolean; mode?: SceneMode; /** Why its picture is missing (it became plain type). */ lost?: string };
 
 /**
  * Fine lines that sweep in from the reading side and meet at the middle of the frame, with a glowing
@@ -556,10 +557,13 @@ export async function wordFilmText(ws: string, topic: string, brief?: string) {
 /** Makes the film (with the business's objects when image generation is set up) and keeps it in the studio. */
 /** One scene's picture: made for its move (high quality), or none when the move needs no picture. */
 async function scenePicture(ws: string, s: WordScript["scenes"][number], i: number, quality: "medium" | "high"): Promise<Scene> {
-  const { imageGenReady, generateImage } = await import("./imagegen");
+  const { imageGenReady, generateImage: draw } = await import("./imagegen");
+  // 7D.14 T1B: each picture is metered for this business, also when the film is made outside an agent turn.
+  const { withMeter } = await import("../economy/metering");
+  const generateImage = (...a: Parameters<typeof draw>) => withMeter({ workspaceId: ws }, () => draw(...a));
   const mode: SceneMode = s.move ?? MODES[i % MODES.length];
   if (TYPE_MOVES.includes(mode)) return { word: s.word, mode };
-  if (!imageGenReady()) return { word: s.word, mode: "plain" };
+  if (!imageGenReady()) return { word: s.word, mode: "plain", lost: "no image model connected" };
   try {
     if (mode !== "over") {
       const tex = await generateImage(s.material, "square", "texture", false, quality);
@@ -571,7 +575,7 @@ async function scenePicture(ws: string, s: WordScript["scenes"][number], i: numb
     return { word: s.word, img: `data:image/png;base64,${png.toString("base64")}`, cutOut: await isCutOut(png), mode };
   } catch (e) {
     console.warn("word film picture:", (e as Error).message);
-    return { word: s.word, mode: "plain" };
+    return { word: s.word, mode: "plain", lost: (e as Error).message.slice(0, 120) };
   }
 }
 
@@ -600,21 +604,26 @@ const STRICT =
   "Judge: does the idea land in one second with the sound off; does every scene serve the one idea; are the words natural, sharp and in rhythm; is the type big, legible and well set; " +
   "are the pictures real, premium and clearly the customer's world (reject checkerboards, fake transparency, stray text, warped objects, stock-photo blandness, generic props); " +
   "does the ending land the promise with the brand. Ask what a busy viewer would think is offered; if a competitor's logo could close it unchanged, demand an action only this business owns. " +
-  "Reject claims the brief does not support and any text that cannot be read. Be specific in what to change; change only what makes it better.";
+  "Reject claims the brief does not support, any picture that could make a viewer believe something untrue about the service, and any text that cannot be read. Be specific in what to change; change only what makes it better.";
 
 /** Makes the film, has it reviewed on its frames and reworked (at most twice), then renders and scores it. */
-export async function makeWordFilm(ws: string, topic: string, given?: Brief | null) {
+export async function makeWordFilm(ws: string, topic: string, given?: Brief | null, notes?: string, opts?: { concept?: string }) {
   assertAi(ws);
   assertMedia(ws);
   // The idea first: the brief is cracked (unless it already was), then the film carries its chosen idea.
   const { crackBrief, briefText } = await import("./brief");
+  // F06/F07: whatever the film had to do without is kept, returned and said; never only logged.
+  const gaps: string[] = [];
   const brief =
     given ??
-    (await crackBrief(ws, topic).catch((e) => {
+    (await (opts ? crackBrief(ws, topic, opts) : crackBrief(ws, topic)).catch((e) => {
       console.warn("brief:", (e as Error).message);
+      gaps.push(`no cracked brief or judged ideas (${(e as Error).message.slice(0, 100)})`);
       return null;
     }));
-  const f = await wordFilmText(ws, topic, brief ? briefText(brief) : undefined);
+  // `notes`: a reviewer's notes on an earlier cut of this film (the studio's correction round), if any.
+  const given2 = [brief ? briefText(brief) : "", notes ? `NOTES ON THE LAST CUT (fix these)\n${notes}` : ""].filter(Boolean).join("\n\n");
+  const f = await wordFilmText(ws, topic, given2 || undefined);
   countAiReply(ws, "word-film");
   const quality = "high" as const;
   let scenes: Scene[] = await Promise.all(f.scenes.map((s, i) => scenePicture(ws, s, i, quality)));
@@ -628,14 +637,18 @@ export async function makeWordFilm(ws: string, topic: string, given?: Brief | nu
       const { html } = wordFilmHtml(ws, scenes, f.close);
       const times = [...scenes.map((_, i) => i * SCENE + 0.8), scenes.length * SCENE + 1.4, scenes.length * SCENE + SCENE + 2];
       const frames = await renderFrames(html, W, H, times);
+      // The art director's check: the first scene and the mark at phone-thumbnail width, in grey.
+      const thumbs = await renderFrames(html.replace("</style>", "html{filter:grayscale(1)}</style>"), W, H, [times[0], times[times.length - 1]], 180 / W);
       const r = await generateStructured({
         workspaceId: ws,
         feature: "film-review",
         schema: Review,
         system: STRICT,
-        images: frames.map((b) => ({ mime: "image/jpeg" as const, data: b.toString("base64") })),
+        images: [...frames, ...thumbs].map((b) => ({ mime: "image/jpeg" as const, data: b.toString("base64") })),
         prompt:
-          `The frames above are scenes 0-${scenes.length - 1} of the film, then the closing line, then the brand mark with the action.\n` +
+          `The frames above are scenes 0-${scenes.length - 1} of the film, then the closing line, then the brand mark with the action; the last two are the first scene and the mark again, at phone-thumbnail width in grey.\n` +
+          `Look as an art director too:\n- ${adChecksFor(workspaceLocale(ws) === "it" ? "it" : "he", (await import("../../profession/creative/switches")).creativeFreedom()).join("\n- ")}\n` +
+          `Check the meaning of every visual element:\n- ${MEANING_CHECKS.join("\n- ")}\n` +
           `Scenes: ${JSON.stringify(f.scenes.map((x, i) => ({ index: i, word: x.word, move: scenes[i].mode, object: x.object, material: x.material })))}\n` +
           `Closing: ${JSON.stringify(f.close)}\n` +
           (brief ? `\nTHE BRIEF\n${briefText(brief)}` : `\nThe idea: ${f.idea}`),
@@ -650,10 +663,16 @@ export async function makeWordFilm(ws: string, topic: string, given?: Brief | nu
       redo.forEach((c, k) => (scenes[c.index] = again[k]));
     } catch (e) {
       console.warn("film review:", (e as Error).message);
+      gaps.push(`the director's review did not run (${(e as Error).message.slice(0, 100)})`);
       break;
     }
   }
   scenes = scenes.slice(0, f.scenes.length);
+  const last = reviews.at(-1)?.score;
+  if (last !== undefined && last < 8) gaps.push(`the director's last score was ${last}/10, below the 8 needed to go out`);
+  const wanted = f.scenes.filter((x, i) => !TYPE_MOVES.includes(x.move ?? MODES[i % MODES.length]));
+  const lost = scenes.filter((x) => x.lost);
+  if (lost.length) gaps.push(`${lost.length} of ${wanted.length} picture scenes became plain type (${lost[0].lost})`);
 
   const { html, seconds, events } = wordFilmHtml(ws, scenes, f.close);
   const id = newId();
@@ -665,10 +684,12 @@ export async function makeWordFilm(ws: string, topic: string, given?: Brief | nu
   // The music keeps the film's grid: its tempo, a downbeat from the first second, its lift on the brand.
   const lift = (scenes.length * SCENE).toFixed(0);
   const music = await withMusic(ws, silent, scored, seconds, `${f.music}. Exactly ${BPM} BPM in 4/4, the beat from the very first second with no intro, one clear lift at ${lift} seconds`);
+  if (!music) gaps.push("no background music");
   try {
     await mixSfx(music ? scored : silent, events, path.join(dir, file), seconds, !!music);
   } catch (e) {
     console.warn("film sound:", (e as Error).message);
+    gaps.push("no sound effects");
     fs.renameSync(music ? scored : silent, path.join(dir, file));
   }
   for (const x of [silent, scored]) fs.rmSync(x, { force: true });
@@ -677,8 +698,8 @@ export async function makeWordFilm(ws: string, topic: string, given?: Brief | nu
   if (reviews.length) console.info(`word film ${id}: review ${reviews.map((r) => r.score).join(" -> ")}`);
   db()
     .prepare("INSERT INTO media (id, workspace_id, kind, file, mime, size, title, caption, meta, created_at) VALUES (?,?,?,?,?,?,?,?,?,?)")
-    .run(id, ws, "video", file, "video/mp4", size, title, f.caption.slice(0, 2200), JSON.stringify({ format: "word-film", idea: f.idea.slice(0, 300), ...(brief ? { brief } : {}), ...(reviews.length ? { reviews } : {}), ...(music ? { music, musicBrief: f.music.slice(0, 400) } : {}) }), now());
+    .run(id, ws, "video", file, "video/mp4", size, title, f.caption.slice(0, 2200), JSON.stringify({ format: "word-film", idea: f.idea.slice(0, 300), words: f.scenes.map((s) => s.word), ...(brief ? { brief } : {}), ...(reviews.length ? { reviews } : {}), ...(music ? { music, musicBrief: f.music.slice(0, 400) } : {}), ...(gaps.length ? { gaps } : {}) }), now());
   logActivity(ws, "studio", wsText(ws, "activity.videoCreated", { title: title.slice(0, 60) }), { id });
   const idea = brief ? (brief.concepts[brief.chosen] ?? brief.concepts[0]).idea : f.idea;
-  return { id, caption: f.caption, title, idea, score: reviews.at(-1)?.score };
+  return { id, caption: f.caption, title, idea, ...(brief?.ideaBy ? { ideaBy: brief.ideaBy } : {}), score: reviews.at(-1)?.score, gaps };
 }

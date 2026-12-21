@@ -7,12 +7,15 @@ import { db, now } from "./db";
 import { brandFor } from "../shared/brand";
 import { ENV } from "./env";
 import { buildTools } from "./modules/tools";
+import { readOutsideMark } from "./modules/paymentTools";
 import { bookingTools, listBookings } from "./modules/booking";
+import { stayTools } from "./modules/lodging";
 import { getAgent, listAgents, runAgentTurn } from "./modules/agents";
 import { getProfile } from "./modules/profile";
 import { workspaceResults } from "./modules/results";
 import { listInbox } from "./modules/handoff";
 import type { ToolImpl } from "./llm";
+import { withActor } from "./authority";
 
 /**
  * MCP server (Streamable HTTP, stateless): lets AI assistants and automation tools work with a
@@ -25,12 +28,16 @@ function serverFor(workspaceId: string) {
   const fail = (e: unknown) => ({ content: [{ type: "text" as const, text: e instanceof Error ? e.message : String(e) }], isError: true });
 
   // The same tools the platform's own agents use: knowledge, apps and records, messages, bookings.
-  const shared: ToolImpl[] = [...buildTools(workspaceId, ["knowledge", "read_data", "write_data", "messaging"], "API"), ...bookingTools(workspaceId)];
+  const shared: ToolImpl[] = [...buildTools(workspaceId, ["knowledge", "read_data", "write_data", "messaging"], "API"), ...bookingTools(workspaceId), ...stayTools(workspaceId)];
   for (const t of shared) {
     const shape = (t.schema as unknown as z.ZodObject<z.ZodRawShape>).shape ?? {};
     server.registerTool(t.name, { description: t.description, inputSchema: shape }, async (args: unknown) => {
       try {
-        return text(await t.run(args as never));
+        // 7D.13: an API key is never the owner: it approves nothing and its messages wait as drafts.
+        const out = await withActor({ kind: "api_key" }, () => t.run(args as never));
+        // The agents' internal marker for outside text (7D.17-N1: with the payment requests it concerns) is not part of the answer.
+        const m = typeof out === "string" ? readOutsideMark(out) : null;
+        return text(m ? m.text : out);
       } catch (e) {
         return fail(e);
       }
@@ -51,7 +58,7 @@ function serverFor(workspaceId: string) {
       const agent = getAgent(workspaceId, agent_id);
       if (!agent) return fail(new Error("No such agent. Call list_agents."));
       try {
-        return text((await runAgentTurn({ agent, channel: "web", history: [], userText: message })).text);
+        return text((await runAgentTurn({ agent, channel: "web", history: [], userText: message, actor: { kind: "api_key" } })).text);
       } catch (e) {
         return fail(e);
       }

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { Suspense, lazy, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { ArrowLeft, ArrowRight, MessageCircle, Minus, Phone, Plus, Star, X } from "lucide-react";
 import "@fontsource/frank-ruhl-libre/400.css";
 import "@fontsource/frank-ruhl-libre/500.css";
@@ -17,6 +17,9 @@ import { api } from "../lib/api";
 import { useReveal } from "../lib/reveal";
 import { useI18n } from "../lib/i18n";
 import { Spinner, cn } from "../components/ui";
+
+// Design toolkit: the optional Hairline signature, in its own lazy chunk (never loaded by a page without a figure).
+const HairlineSignature = lazy(() => import("../site/HairlineSignature"));
 
 type Site = {
   content: SiteContent & { heroUrl: string | null; galleryUrls: string[] };
@@ -463,6 +466,13 @@ export default function SitePage({ slug }: { slug: string }) {
             )}
           </div>
         </Block>
+      )}
+
+      {/* ---------- Design toolkit: the owner's chosen ready line figure, only when the page carries one ---------- */}
+      {c.figure && (
+        <Suspense fallback={null}>
+          <HairlineSignature figure={c.figure} locale={site.locale} paper={paper} ink={ink} />
+        </Suspense>
       )}
 
       {/* ---------- Why here: a numbered list, not cards ---------- */}

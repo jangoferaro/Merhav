@@ -70,6 +70,8 @@ export async function dueRecalls(at = now()) {
         channel: "whatsapp",
         recipient: c.phone,
         body: wsText(ws, c.services[0] ? "recall.text" : "recall.textNoService", { name: c.name ? ` ${c.name}` : "", business, weeks, service: c.services[0] ?? "", link }),
+      // 7D.13: an invitation (a review, a come-back) is marketing: never to someone who opted out.
+      purpose: "marketing",
       });
       n++;
     }

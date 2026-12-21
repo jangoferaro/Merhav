@@ -1,4 +1,5 @@
-import { Router } from "express";
+import { actorFromRequest } from "../authority";
+import { Router, type Request, type Response } from "express";
 import { z } from "zod";
 import { db, newId, now } from "../db";
 import { requireAuth } from "../auth";
@@ -18,6 +19,8 @@ import { TOOL_CATALOG } from "../modules/tools";
 import { installTemplate, listTemplates } from "../modules/templates";
 import { installTeam, orgChart } from "../modules/team";
 import { assertRoom } from "../plans";
+import { agentLimitState, chooseActiveAgents, pauseAgent, resumeAgent } from "../modules/agentLimit";
+import { teamLead } from "../modules/ownerline";
 import { friendlyError, generateStructured } from "../llm";
 import { runRoutine } from "../scheduler";
 import { brandFor } from "../../shared/brand";
@@ -36,11 +39,48 @@ agents.get(
   h((req, res) => {
     const a = getAgent(ws(req), req.params.id);
     if (!a) return res.status(404).json({ error: tr(req, "err.notFound") });
-    res.json({ ...a, email_key: isOwnerUser(req) ? emailHookKey(a.id) : "" });
+    // 7D.16-M4: the page explains what stops before the team lead is paused, so it is told which agent she is.
+    res.json({ ...a, email_key: isOwnerUser(req) ? emailHookKey(a.id) : "", team_lead: teamLead(ws(req))?.id === a.id });
   })
 );
 
 agents.post("/agents", ownerOnly, h((req, res) => res.json(saveAgent(ws(req), AgentInput.parse(req.body)))));
+
+// 7D.13-P: active agents within the plan. Paused agents are kept; the owner chooses who works.
+agents.get("/agents-limit", h((req, res) => res.json(agentLimitState(ws(req)))));
+/**
+ * 7D.16-M4, owner decision: "אפשר לבעל העסק להשהות את המנכ"לית לאחר הסבר ברור על ההשלכות ואישורו."
+ * The team lead answers the owner's WhatsApp and the owner's chat, and hands the owner's requests to the team:
+ * pausing her stops all of that, so the server asks for the owner's explicit confirmation (the word the screen
+ * sends after the owner read what stops and ticked "I understand"). Staff never reach this (ownerOnly).
+ */
+const LEAD_CONFIRM = "pause_team_lead";
+const leadConfirmNeeded = (req: Request, res: Response, leadId: string) => {
+  const lead = teamLead(ws(req));
+  if (!lead || lead.id !== leadId || (req.body as { confirm?: unknown } | undefined)?.confirm === LEAD_CONFIRM) return false;
+  res.status(409).json({ error: tr(req, "agent.lead.confirmNeeded", { name: lead.name }), code: "confirm_team_lead", lead: { id: lead.id, name: lead.name, widget_enabled: lead.widget_enabled } });
+  return true;
+};
+agents.post(
+  "/agents-limit/choose",
+  ownerOnly,
+  h((req, res) => {
+    const { keep } = z.object({ keep: z.array(z.string()).max(500), confirm: z.string().max(40).optional() }).parse(req.body);
+    const lead = teamLead(ws(req));
+    if (lead && !lead.paused && !keep.includes(lead.id) && leadConfirmNeeded(req, res, lead.id)) return;
+    res.json(chooseActiveAgents(ws(req), keep));
+  })
+);
+agents.post(
+  "/agents/:id/pause",
+  ownerOnly,
+  h((req, res) => {
+    if (!getAgent(ws(req), req.params.id)) return res.status(404).json({ error: tr(req, "err.notFound") });
+    if (leadConfirmNeeded(req, res, req.params.id)) return;
+    res.json(pauseAgent(ws(req), req.params.id));
+  })
+);
+agents.post("/agents/:id/resume", ownerOnly, h((req, res) => res.json(resumeAgent(ws(req), req.params.id))));
 
 agents.put(
   "/agents/:id",
@@ -92,6 +132,8 @@ Available tools (give each agent only what its job needs): ${TOOL_CATALOG.map((t
 Write names, instructions and rules in the language of the request; if that is unclear, in ${languageName(locale)}. The agents will answer customers in that language by default. Instructions should be concrete and practical.`,
       prompt: `${biz ? `About the business: ${biz}\n\n` : ""}Team request:\n${description}`,
     });
+    // 7D.13-P: room for the whole drafted team, before the first one is saved (never half a team).
+    assertRoom(w, "agents", 1 + team.specialists.length);
     const manager = saveAgent(w, { ...team.manager, role: "manager", widget_enabled: false, parent_id: null });
     const specialists = team.specialists.map((s) =>
       saveAgent(w, { ...s, role: "specialist", parent_id: manager.id, widget_enabled: false })
@@ -130,7 +172,9 @@ agents.get(
 agents.post(
   "/agents/:id/chat",
   h(async (req, res) => {
-    const { message, conversationId } = z.object({ message: z.string().min(1).max(8000), conversationId: z.string().optional() }).parse(req.body);
+    const { message, conversationId, image } = z.object({ message: z.string().min(1).max(8000), conversationId: z.string().optional(), image: z.object({ base64: z.string().min(1).max(11_000_000) }).optional() }).parse(req.body);
+    // 7D.4 part 6: the owner can attach a photo (resized to JPEG in the browser); it is kept for the team.
+    const images = image && isOwnerUser(req) ? [{ mime: "image/jpeg", base64: image.base64 }] : undefined;
     const agent = getAgent(ws(req), req.params.id);
     if (!agent) return res.status(404).json({ error: tr(req, "err.notFound") });
     let convId = conversationId;
@@ -145,7 +189,7 @@ agents.post(
     out.send({ type: "conversation", id: convId });
     try {
       await serial(convId, async () => {
-        const result = await runAgentTurn({ agent, channel: "web", history: loadHistory(convId!), userText: message, byOwner: isOwnerUser(req), onEvent: (e) => out.send(e) });
+        const result = await runAgentTurn({ agent, channel: "web", history: loadHistory(convId!), userText: message, images, byOwner: isOwnerUser(req), actor: actorFromRequest(req), onEvent: (e) => out.send(e) });
         appendMessages(convId!, result.appended);
       });
       out.send({ type: "done" });

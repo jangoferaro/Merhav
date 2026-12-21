@@ -5,6 +5,7 @@ import { UserError } from "../errors";
 import { wsText } from "../locale";
 import { PRICES, type PlanKey } from "../../shared/plans";
 import { sendMail } from "../mailer";
+import { billingNotice } from "./billingNotice";
 import { subscription } from "./cardcom";
 import { activateProduct, addonRow, assertCanBuy, type AddonRow } from "./addons";
 import { isProductKey, productPrice, type ProductKey } from "../../shared/addons";
@@ -230,7 +231,7 @@ export async function growWebhook(body: Record<string, unknown>) {
   db().prepare("UPDATE subscriptions SET failures = failures + 1, status = CASE WHEN status = 'canceled' THEN 'canceled' ELSE 'past_due' END WHERE workspace_id = ?").run(s.workspace_id);
   if (first) {
     const owner = db().prepare("SELECT u.email FROM members m JOIN users u ON u.id = m.user_id WHERE m.workspace_id = ? AND m.role = 'owner' LIMIT 1").get(s.workspace_id) as { email: string } | undefined;
-    if (owner) await sendMail({ to: owner.email, subject: wsText(s.workspace_id, "billing.failedSubject"), text: wsText(s.workspace_id, "billing.failedText", { url: `${ENV.publicUrl}/plan` }) }).catch(() => {});
+    await billingNotice(s.workspace_id, owner?.email, "failed", `${ENV.publicUrl}/plan`);
   }
   return "failed";
 }
@@ -248,7 +249,7 @@ export async function dueGrow(at = now()) {
     logActivity(s.workspace_id, "plan", wsText(s.workspace_id, "activity.planChanged", { plan: "Free" }));
     if (unpaid) {
       const owner = db().prepare("SELECT u.email FROM members m JOIN users u ON u.id = m.user_id WHERE m.workspace_id = ? AND m.role = 'owner' LIMIT 1").get(s.workspace_id) as { email: string } | undefined;
-      if (owner) await sendMail({ to: owner.email, subject: wsText(s.workspace_id, "billing.endedSubject"), text: wsText(s.workspace_id, "billing.endedText", { url: `${ENV.publicUrl}/plan` }) }).catch(() => {});
+      await billingNotice(s.workspace_id, owner?.email, "ended", `${ENV.publicUrl}/plan`);
     }
     ended++;
   }

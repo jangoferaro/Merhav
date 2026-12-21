@@ -139,9 +139,10 @@ describe("Word film", () => {
       .mockResolvedValueOnce({ score: 9, verdict: "good", scenes: [], close: { line: "חדש.", cta: "קובעים" } });
     const r = await makeWordFilm("w", "אחרי פן");
     expect(review).toHaveBeenCalledTimes(2);
-    const call = review.mock.calls[0][0] as { images: unknown[]; feature: string };
+    const call = review.mock.calls[0][0] as { images: unknown[]; feature: string; prompt: string };
     expect(call.feature).toBe("film-review");
-    expect(call.images).toHaveLength(6); // four scenes, the closing line and the mark
+    expect(call.prompt).toMatch(/meaning of every visual element/); // does it show the exact service; could it mislead
+    expect(call.images).toHaveLength(8); // four scenes, the closing line and the mark, then two thumbnails in grey
     const m = db().prepare("SELECT title, meta FROM media WHERE id = ?").get(r.id) as { title: string; meta: string };
     expect(m.title).toContain("מבריק");
     expect(JSON.parse(m.meta).reviews.map((x: { score: number }) => x.score)).toEqual([5, 9]);

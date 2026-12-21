@@ -411,6 +411,7 @@ describe("Part 5: MCP tools stay in the key's workspace", () => {
     for (const [name, args] of [
       ["update_record", { record_id: "recB", data: { name: "pwned" } }],
       ["cancel_booking", { booking_id: "bookB", contact: "+972520000009" }],
+      ["reschedule_booking", { booking_id: "bookB", contact: "+972520000009", date: "2030-01-07", time: "10:00" }],
       ["find_booking", { contact: "+972520000009" }],
       ["ask_agent", { agent_id: "agentB", message: "hi" }],
       ["query_records", { app: "appB", entity: "leads" }],

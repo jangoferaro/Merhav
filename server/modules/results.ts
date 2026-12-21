@@ -2,6 +2,7 @@ import { db, now } from "../db";
 import { workspaceLocale } from "../locale";
 import { localeInfo, type Locale } from "../../shared/locale";
 import type { AppSpec } from "../../shared/appSpec";
+import { lastLocalDays } from "../../shared/time";
 
 const DAY_MS = 864e5;
 const CUSTOMER_CHANNELS = ["widget", "whatsapp", "email", "phone"];
@@ -94,10 +95,8 @@ export function workspaceResults(workspaceId: string, days = 30, at = now()) {
   const locale = workspaceLocale(workspaceId);
   const current = periodStats(workspaceId, locale, { from: at - days * DAY_MS, to: at });
   const previous = periodStats(workspaceId, locale, { from: at - 2 * days * DAY_MS, to: at - days * DAY_MS });
-  const daily = Array.from({ length: days }, (_, i) => {
-    const from = at - (days - i) * DAY_MS;
-    return { day: new Date(from + DAY_MS / 2).toISOString().slice(0, 10), inquiries: current._events.filter((t) => t >= from && t < from + DAY_MS).length };
-  });
+  // 7D.17 N3: one bar per local calendar day of the business (midnight to midnight in its zone), today last.
+  const daily = lastLocalDays(at, localeInfo(locale).timeZone, days).map(({ date, from, to }) => ({ day: date, inquiries: current._events.filter((t) => t >= from && t < to).length }));
   const { _events: _a, ...cur } = current;
   const { _events: _b, ...prev } = previous;
   return { days, current: cur, previous: prev, daily };

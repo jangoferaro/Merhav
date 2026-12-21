@@ -53,27 +53,30 @@ export function windowOpen(contact: string, line: string) {
 /** Sends what waited for the person's reply (up to a week old). Returns how many went out. */
 export async function deliverPending(contact: string, line: string) {
   const rows = db()
-    .prepare("SELECT id, body, media FROM wa_pending WHERE contact = ? AND line = ? AND created_at > ? ORDER BY id")
-    .all(bare(contact), bare(line), now() - 7 * 864e5) as { id: number; body: string; media: string }[];
+    .prepare("SELECT id, body, media, purpose, workspace_id FROM wa_pending WHERE contact = ? AND line = ? AND created_at > ? ORDER BY id")
+    .all(bare(contact), bare(line), now() - 7 * 864e5) as { id: number; body: string; media: string; purpose: string; workspace_id: string }[];
   db().prepare("DELETE FROM wa_pending WHERE contact = ? AND line = ?").run(bare(contact), bare(line));
-  for (const r of rows) await sendWhatsApp(contact, r.body, line, r.media || undefined);
-  return rows.length;
+  // 7D.13: the held rest of a marketing message goes only while the person has not opted out (their
+  // reply may be the opt-out itself).
+  const due = rows.filter((r) => !(r.purpose === "marketing" && r.workspace_id && marketingOptedOut(r.workspace_id, bare(contact))));
+  for (const r of due) await sendWhatsApp(contact, r.body, line, r.media || undefined);
+  return due.length;
 }
 
 /**
  * WhatsApp allows no line breaks inside a template variable and about 1,000 characters: the message
  * goes in flat, and what does not fit (or a picture) waits until the person replies.
  */
-function templateText(to: string, from: string, body: string, mediaUrl?: string) {
+function templateText(to: string, from: string, body: string, mediaUrl?: string, held: { purpose?: string; workspaceId?: string } = {}) {
   const flat = body.replace(/\s*\n+\s*/g, " · ").replace(/\s{2,}/g, " ").trim();
   let head = flat;
   if (flat.length > 900) {
     const space = flat.lastIndexOf(" ", 880);
     const cut = space > 600 ? space : 880;
     head = flat.slice(0, cut) + "…";
-    db().prepare("INSERT INTO wa_pending (contact, line, body, media, created_at) VALUES (?,?,?,?,?)").run(bare(to), bare(from), "…" + flat.slice(cut).trim(), mediaUrl ?? "", now());
+    db().prepare("INSERT INTO wa_pending (contact, line, body, media, created_at, purpose, workspace_id) VALUES (?,?,?,?,?,?,?)").run(bare(to), bare(from), "…" + flat.slice(cut).trim(), mediaUrl ?? "", now(), held.purpose ?? "", held.workspaceId ?? "");
   } else if (mediaUrl) {
-    db().prepare("INSERT INTO wa_pending (contact, line, body, media, created_at) VALUES (?,?,?,?,?)").run(bare(to), bare(from), "", mediaUrl, now());
+    db().prepare("INSERT INTO wa_pending (contact, line, body, media, created_at, purpose, workspace_id) VALUES (?,?,?,?,?,?,?)").run(bare(to), bare(from), "", mediaUrl, now(), held.purpose ?? "", held.workspaceId ?? "");
   }
   return head;
 }
@@ -100,16 +103,27 @@ export function whatsappFormat(text: string) {
 }
 
 export async function sendWhatsApp(to: string, body: string, from = ENV.twilioWhatsappFrom, mediaUrl?: string, who?: string, toOwner = false): Promise<string> {
+  return (await sendWhatsAppDetailed(to, body, from, mediaUrl, who, toOwner)).sid;
+}
+
+/**
+ * What really went out. `held`: outside the 24-hour window only the template went, and the picture
+ * or video (or the rest of a long text) waits until the person replies (up to a week). Accepted by
+ * Twilio is not delivered: there is no delivery receipt here.
+ */
+export interface WhatsAppSend { sid: string; template: boolean; mediaHeld: boolean; textHeld: boolean }
+export async function sendWhatsAppDetailed(to: string, body: string, from = ENV.twilioWhatsappFrom, mediaUrl?: string, who?: string, toOwner = false, heldFor: { purpose?: string; workspaceId?: string } = {}): Promise<WhatsAppSend> {
   body = whatsappFormat(body);
-  if (toOwner && ENV.twilioOwnerTemplateSid && !windowOpen(to, from)) {
-    const head = templateText(to, from, body, mediaUrl);
-    return twilioMessage(new URLSearchParams({ From: asWhatsapp(from), To: asWhatsapp(to), ContentSid: ENV.twilioOwnerTemplateSid, ContentVariables: JSON.stringify({ 1: head }) }));
+  const tpl = toOwner && ENV.twilioOwnerTemplateSid ? "owner" : ENV.twilioTemplateSid && who ? "business" : "";
+  if (tpl && !windowOpen(to, from)) {
+    const before = (db().prepare("SELECT count(*) AS n FROM wa_pending WHERE contact = ? AND line = ?").get(bare(to), bare(from)) as { n: number }).n;
+    const head = templateText(to, from, body, mediaUrl, heldFor);
+    const held = (db().prepare("SELECT count(*) AS n FROM wa_pending WHERE contact = ? AND line = ?").get(bare(to), bare(from)) as { n: number }).n > before;
+    const vars = tpl === "owner" ? { 1: head } : { 1: who!.replace(/\s+/g, " ").slice(0, 60), 2: head };
+    const sid = await twilioMessage(new URLSearchParams({ From: asWhatsapp(from), To: asWhatsapp(to), ContentSid: tpl === "owner" ? ENV.twilioOwnerTemplateSid : ENV.twilioTemplateSid, ContentVariables: JSON.stringify(vars) }));
+    return { sid, template: true, mediaHeld: held && !!mediaUrl, textHeld: held && head.endsWith("…") };
   }
-  if (ENV.twilioTemplateSid && who && !windowOpen(to, from)) {
-    const head = templateText(to, from, body, mediaUrl);
-    return twilioMessage(new URLSearchParams({ From: asWhatsapp(from), To: asWhatsapp(to), ContentSid: ENV.twilioTemplateSid, ContentVariables: JSON.stringify({ 1: who.replace(/\s+/g, " ").slice(0, 60), 2: head }) }));
-  }
-  return twilioMessage(new URLSearchParams({ From: asWhatsapp(from), To: asWhatsapp(to), Body: body }), mediaUrl);
+  return { sid: await twilioMessage(new URLSearchParams({ From: asWhatsapp(from), To: asWhatsapp(to), Body: body }), mediaUrl), template: false, mediaHeld: false, textHeld: false };
 }
 
 /**
@@ -158,7 +172,7 @@ async function twilioMessage(form: URLSearchParams, mediaUrl?: string): Promise<
   return data.sid;
 }
 
-type OutboxRow = { id: number; workspace_id: string; channel: string; recipient: string; subject: string; body: string; status: string };
+type OutboxRow = { id: number; workspace_id: string; channel: string; recipient: string; subject: string; body: string; status: string; purpose?: string; ref?: string };
 
 /**
  * Sends one outbox message the owner approved. On success it is marked sent with the provider id;
@@ -176,14 +190,82 @@ export function knownContact(workspaceId: string, phone: string) {
     d.prepare("SELECT 1 FROM conversations WHERE workspace_id = ? AND ((channel = 'whatsapp' AND external_id = ?) OR (channel = 'phone' AND contact = ?)) LIMIT 1").get(workspaceId, `whatsapp:${phone}`, phone) ||
       d.prepare("SELECT 1 FROM bookings WHERE workspace_id = ? AND phone = ? LIMIT 1").get(workspaceId, phone) ||
       d.prepare("SELECT 1 FROM records WHERE workspace_id = ? AND instr(data, ?) > 0 LIMIT 1").get(workspaceId, `"${phone}"`) ||
+      // 7D.17-N8: a customer the business itself asked for a payment (the owner, or the team for them) is
+      // its own contact: otherwise the reminder the owner approved could never go out. Not one an API key wrote.
+      (Boolean(d.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'biz_pay_requests'").get()) &&
+        [phone, ...localForms(phone).flatMap((p) => [p, dashed(p)])].some((p) =>
+        d.prepare("SELECT 1 FROM biz_pay_requests WHERE workspace_id = ? AND customer_contact = ? AND created_by <> 'API' AND created_by NOT LIKE '% (via API key)' LIMIT 1").get(workspaceId, p)
+        )) ||
       // Saved the way people write numbers at home (050..., 333...): the same contact.
       localForms(phone).some((p) => d.prepare("SELECT 1 FROM records WHERE workspace_id = ? AND (instr(data, ?) > 0 OR instr(data, ?) > 0) LIMIT 1").get(workspaceId, `"${p}"`, `"${dashed(p)}"`) || d.prepare("SELECT 1 FROM bookings WHERE workspace_id = ? AND phone = ? LIMIT 1").get(workspaceId, p))
   );
 }
 
+/**
+ * 7D.12: the person asked not to get marketing messages from this business: answered "הסרה"/"STOP"
+ * (broadcast_contacts.opted_out_at), or withdrew the marketing consent they gave on a form (consents).
+ * Checked when a marketing message is queued and again right before it goes out.
+ */
+export function marketingOptedOut(workspaceId: string, recipient: string) {
+  const raw = recipient.replace(/^whatsapp:/, "").trim();
+  const d = db();
+  if (raw.includes("@")) {
+    return Boolean(
+      d.prepare("SELECT 1 FROM marketing_optouts WHERE workspace_id = ? AND contact = ?").get(workspaceId, raw.toLowerCase()) ||
+        d.prepare("SELECT 1 FROM consents c JOIN records r ON r.id = c.record_id WHERE c.workspace_id = ? AND c.purpose = 'marketing' AND c.withdrawn_at IS NOT NULL AND instr(lower(r.data), lower(?)) > 0 LIMIT 1").get(workspaceId, `"${raw}"`)
+    );
+  }
+  const phone = normalizePhone(raw, workspaceLocale(workspaceId));
+  const forms = [phone, ...localForms(phone)];
+  return (
+    forms.some((p) => d.prepare("SELECT 1 FROM marketing_optouts WHERE workspace_id = ? AND contact = ?").get(workspaceId, p)) ||
+    forms.some((p) => d.prepare("SELECT 1 FROM broadcast_contacts WHERE workspace_id = ? AND phone = ? AND opted_out_at IS NOT NULL").get(workspaceId, p)) ||
+    forms.some((p) => d.prepare("SELECT 1 FROM consents c JOIN records r ON r.id = c.record_id WHERE c.workspace_id = ? AND c.purpose = 'marketing' AND c.withdrawn_at IS NOT NULL AND instr(r.data, ?) > 0 LIMIT 1").get(workspaceId, `"${p}"`))
+  );
+}
+
+/**
+ * 7D.12/7D.13: what must still hold for a waiting message to go out (by the provider, or by a person who
+ * marks it sent after sending it by hand): a marketing message only to someone who did not opt out
+ * (checked again now: consent can be withdrawn between the draft and the approval), and a message about a
+ * booking only while that booking still stands at that time. Throws, and marks the item, when not.
+ */
+export function assertStillSendable(workspaceId: string, item: OutboxRow) {
+  if (item.status === "sent") return;
+  if (item.purpose === "marketing" && marketingOptedOut(workspaceId, item.recipient)) {
+    db().prepare("UPDATE outbox SET status = 'failed', error = ? WHERE id = ? AND status NOT IN ('sent','sending')").run("opted out of marketing messages: not sent", item.id);
+    throw new UserError("err.optedOut", undefined, 409);
+  }
+  // A reminder for a cancelled appointment, or for its old time, is withdrawn and never sent.
+  const bookingRef = /^booking:([^@]+)@(\d+)$/.exec(item.ref ?? "");
+  if (bookingRef) {
+    const b = db().prepare("SELECT status, starts_at FROM bookings WHERE id = ? AND workspace_id = ?").get(bookingRef[1], workspaceId) as { status: string; starts_at: number } | undefined;
+    if (!b || !["confirmed", "pending"].includes(b.status) || b.starts_at !== Number(bookingRef[2])) {
+      db().prepare("UPDATE outbox SET status = 'discarded', error = 'the booking was cancelled or moved' WHERE id = ? AND status NOT IN ('sent','sending')").run(item.id);
+      throw new UserError("err.messageStale", undefined, 409);
+    }
+  }
+  // 7D.13-R: the same for a stay (lodging.ts stayRef: stay:<id>@<check_in>[#kind]): a confirmation,
+  // reminder or review request goes out only while the stay still stands at those dates.
+  const stayRef = /^stay:([^@]+)@(\d{4}-\d{2}-\d{2})/.exec(item.ref ?? "");
+  if (stayRef) {
+    const s = db().prepare("SELECT status, check_in FROM stays WHERE id = ? AND workspace_id = ?").get(stayRef[1], workspaceId) as { status: string; check_in: string } | undefined;
+    if (!s || s.status === "cancelled" || s.check_in !== stayRef[2]) {
+      db().prepare("UPDATE outbox SET status = 'discarded', error = 'the stay was cancelled or moved' WHERE id = ? AND status NOT IN ('sent','sending')").run(item.id);
+      throw new UserError("err.messageStale", undefined, 409);
+    }
+  }
+}
+
 export async function sendOutboxItem(workspaceId: string, id: number, editedBody?: string) {
   const item = db().prepare("SELECT * FROM outbox WHERE id = ? AND workspace_id = ?").get(id, workspaceId) as OutboxRow | undefined;
   if (!item) throw new UserError("err.notFound", undefined, 404);
+  assertStillSendable(workspaceId, item);
+  // 7D.13: a payment reminder goes out only with the balance as it is now (payments.ts reminderAtSend).
+  if ((item.ref ?? "").startsWith("payreq:") && item.status !== "sent") {
+    const why = (await import("./modules/payments")).reminderAtSend(workspaceId, item.ref!);
+    if (why) throw new UserError("err.paymentReminderStale", undefined, 409);
+  }
   // Claimed before anything is awaited: two approvals pressed together send once.
   if (item.status === "sent" || db().prepare("UPDATE outbox SET status = 'sending' WHERE id = ? AND status NOT IN ('sent','sending')").run(id).changes === 0)
     throw new UserError("err.alreadySent", undefined, 409);
@@ -212,7 +294,7 @@ export async function sendOutboxItem(workspaceId: string, id: number, editedBody
       // booked, or are in its records): never a cold list, which would get the line blocked for everyone.
       if (!knownContact(workspaceId, to)) throw new UserError("err.unknownContact", { phone: to });
       const biz = (db().prepare("SELECT name FROM workspaces WHERE id = ?").get(workspaceId) as { name: string }).name;
-      providerId = await sendWhatsApp(to, body, whatsappSender(workspaceId), undefined, biz);
+      providerId = (await sendWhatsAppDetailed(to, body, whatsappSender(workspaceId), undefined, biz, false, { purpose: item.purpose ?? "", workspaceId })).sid;
     } else {
       assertFeature(workspaceId, "email");
       if (!mailConfigured()) throw new UserError("err.emailNotConfigured");
@@ -223,6 +305,7 @@ export async function sendOutboxItem(workspaceId: string, id: number, editedBody
     }
     db().prepare("UPDATE outbox SET status = 'sent', sent_at = ?, provider_id = ?, error = '' WHERE id = ?").run(now(), providerId, id);
     logActivity(workspaceId, "outbox", wsText(workspaceId, "activity.messageSent", { to: item.recipient }));
+    if ((item.ref ?? "").startsWith("payreq:")) (await import("./modules/payments")).reminderSent(workspaceId, item.ref!);
     return { ok: true as const };
   } catch (e) {
     const reason = e instanceof UserError ? wsText(workspaceId, e.key, e.vars) : e instanceof Error ? e.message : String(e);

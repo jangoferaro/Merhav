@@ -213,7 +213,8 @@ export function callEnded(id: string, status: string, at = now()) {
     return;
   }
   db().prepare("UPDATE lead_callbacks SET status = 'failed' WHERE id = ?").run(id);
-  void notifyOwner(ws, wsText(ws, "leadCallback.owner.noAnswer", { name: r.name || "—", phone: r.phone }));
+  // The last try failed technically: say so, not "nobody answered".
+  void notifyOwner(ws, wsText(ws, status === "failed" ? "leadCallback.owner.callFailed" : "leadCallback.owner.noAnswer", { name: r.name || "—", phone: r.phone }));
 }
 
 /** Recent requests, for the owner. */

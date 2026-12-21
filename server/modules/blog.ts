@@ -71,7 +71,27 @@ const Written = z.object({
  * The business's content writer drafts an article from a topic, grounded in the profile, with a cover
  * photo drawn from scratch when an image model is connected. It stays a draft until the owner publishes.
  */
-export async function writePost(workspaceId: string, topic: string) {
+/** 7D.12: the same topic asked again within a week (a routine, a retry, two people) gets the article already written. */
+const SAME_TOPIC_MS = 7 * 24 * 3600e3;
+const topicKey = (t: string) => t.toLowerCase().replace(/\s+/g, " ").trim();
+const writing = new Map<string, Promise<Post & { coverError: string | null; duplicate?: boolean }>>();
+
+export async function writePost(workspaceId: string, topic: string): Promise<Post & { coverError: string | null; duplicate?: boolean }> {
+  const key = topicKey(topic);
+  const done = db().prepare("SELECT id FROM posts WHERE workspace_id = ? AND topic = ? AND created_at > ? ORDER BY created_at DESC LIMIT 1").get(workspaceId, key, now() - SAME_TOPIC_MS) as { id: string } | undefined;
+  if (done) return { ...getPost(workspaceId, done.id)!, coverError: null, duplicate: true };
+  const inFlight = writing.get(`${workspaceId}\u0000${key}`);
+  if (inFlight) return { ...(await inFlight), duplicate: true };
+  const job = writeNewPost(workspaceId, topic, key);
+  writing.set(`${workspaceId}\u0000${key}`, job);
+  try {
+    return await job;
+  } finally {
+    writing.delete(`${workspaceId}\u0000${key}`);
+  }
+}
+
+async function writeNewPost(workspaceId: string, topic: string, key: string) {
   const locale = workspaceLocale(workspaceId);
   const w = db().prepare("SELECT name, business_description, profile FROM workspaces WHERE id = ?").get(workspaceId) as { name: string; business_description: string; profile: string };
   const p = parseProfile(w.profile);
@@ -85,14 +105,22 @@ export async function writePost(workspaceId: string, topic: string) {
     prompt: `Business: ${w.name}\n${w.business_description}\nServices: ${p.services.map((s) => `${s.name} ${s.price}`).join("; ")}\nArea: ${p.address || p.serviceArea}\nTone: ${p.tone} ${p.toneNotes}\nArticle topic: ${topic}`,
   });
   let cover = "";
+  let coverError: string | null = null;
   if (imageGenReady() && a.imagePrompt) {
     try {
       cover = (await createImageFromScratch(workspaceId, a.imagePrompt, "landscape")).id;
-    } catch {
-      cover = "";
+    } catch (e) {
+      // F10: kept and recorded, never swallowed.
+      console.warn("blog cover:", (e as Error).message);
+      coverError = (e as Error).message.slice(0, 160);
     }
   }
   const post = savePost(workspaceId, { title: a.title, excerpt: a.excerpt, body: a.body, cover_id: cover, status: "draft" });
+  db().prepare("UPDATE posts SET topic = ? WHERE id = ?").run(key, post.id);
   logActivity(workspaceId, "blog", wsText(workspaceId, "activity.postDrafted", { title: post.title.slice(0, 80) }), { id: post.id });
-  return post;
+  if (coverError) {
+    const { recordAction } = await import("../actionResults");
+    recordAction({ workspaceId, kind: "studio.image", status: "PARTIAL_SUCCESS", failure: "partial", reason: `blog cover photo could not be made: ${coverError}`, recovery: "the draft is saved without a cover; the owner can add one or ask again", proof: { post: post.id }, needsHuman: false });
+  }
+  return { ...post, coverError };
 }

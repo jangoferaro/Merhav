@@ -56,11 +56,15 @@ function seedEverything(id: string) {
   d.exec("PRAGMA foreign_keys = OFF");
   for (const t of wsTables()) {
     const cs = cols(t);
+    // A column limited by CHECK (col IN ('a', ...)) gets its first allowed value (7D.14 product_decisions.state).
+    const sql = (d.prepare("SELECT sql FROM sqlite_master WHERE name = ?").get(t) as { sql: string } | undefined)?.sql ?? "";
+    const allowed = (c: string) => sql.match(new RegExp(`CHECK \\(\\s*"?${c}"?\\s+IN\\s*\\(\\s*'([^']*)'`))?.[1];
     const names: string[] = [];
     const vals: unknown[] = [];
     for (const c of cs) {
       if (c.name === "workspace_id") (names.push(c.name), vals.push(id));
       else if (c.pk && /INT/i.test(c.type) && cs.filter((x) => x.pk).length === 1) continue; // rowid alias
+      else if (allowed(c.name) !== undefined) (names.push(c.name), vals.push(allowed(c.name)));
       else if (c.pk || (c.notnull && c.dflt_value === null)) (names.push(c.name), vals.push(/INT|REAL/i.test(c.type) ? (c.pk ? Math.floor(Math.random() * 1e9) : 1) : `${id}-${t}-${c.name}`));
       else if (!c.type) (names.push(c.name), vals.push(`${id}-${t}-${c.name}`)); // fts5 columns
     }

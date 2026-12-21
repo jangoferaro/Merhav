@@ -22,6 +22,7 @@ export default function Admin() {
     <div className="mx-auto max-w-6xl p-6">
       <PageHeader title={t("nav.admin")} subtitle={t("admin.customers", { n: list.length })} />
       <MarketsStats />
+      <CostsCard names={Object.fromEntries(list.map((w) => [w.id, w.name]))} />
       <ProvidersCard />
       <OwnNumbersCard />
       <ResetLinkCard />
@@ -318,6 +319,77 @@ function TestAccountsCard({ onDone }: { onDone: () => void }) {
       <p className="text-sm text-slate-600">{names.length ? t("admin.test.found", { n: names.length, list: names.slice(0, 8).join(" · ") }) : t("admin.test.none")}</p>
       {names.length > 0 && <Button variant="secondary" loading={busy} onClick={run}>{t("admin.test.delete")}</Button>}
       {msg && <p className="text-sm text-emerald-700">{msg}</p>}
+    </Card>
+  );
+}
+
+type CostLine = { key: string; calls: number; measuredUsd: number; estimatedUsd: number; usd: number; input: number; output: number; cacheRead: number; cacheWrite: number };
+type CostReport = { month: string; totalUsd: number; measuredUsd: number; estimatedUsd: number; byBusiness: CostLine[]; byAgent: (CostLine & { workspace: string; name: string; agentKey: string })[]; byModel: CostLine[]; byRoute: CostLine[]; tasks: { count: number; avgUsd: number; maxUsd: number } };
+
+/**
+ * 7D.14-T5: the model-cost report (7D.13-E, GET /api/admin/costs) had no screen. Per month: total, measured
+ * and estimated shown apart, and the top businesses, agents, models and routes. Dollars at list price.
+ */
+function CostsCard({ names }: { names: Record<string, string> }) {
+  const { t, num } = useI18n();
+  const [month, setMonth] = useState(new Date().toISOString().slice(0, 7));
+  const [r, setR] = useState<CostReport | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  useEffect(() => {
+    setError(null);
+    api<CostReport>(`/api/admin/costs?month=${month}`).then(setR).catch((e) => setError((e as Error).message));
+  }, [month]);
+  const usd = (n: number) => `$${n.toFixed(n < 1 ? 4 : 2)}`;
+  const table = (title: string, rows: { label: string; l: CostLine }[]) => (
+    <div className="min-w-0">
+      <h3 className="mb-1 text-sm font-medium text-slate-600">{title}</h3>
+      {rows.length === 0 ? (
+        <p className="text-xs text-slate-400">{t("admin.costs.none")}</p>
+      ) : (
+        <table className="w-full text-xs">
+          <thead className="text-slate-500">
+            <tr><th className="py-1 text-start font-medium" /><th className="py-1 text-end font-medium">{t("admin.costs.calls")}</th><th className="py-1 text-end font-medium">{t("admin.costs.measured")}</th><th className="py-1 text-end font-medium">{t("admin.costs.estimated")}</th></tr>
+          </thead>
+          <tbody className="divide-y divide-slate-100">
+            {rows.slice(0, 8).map(({ label, l }) => (
+              <tr key={l.key}>
+                <td className="max-w-[12rem] truncate py-1" dir="auto">{label}</td>
+                <td className="py-1 text-end tabular-nums">{num(l.calls)}</td>
+                <td className="py-1 text-end tabular-nums" dir="ltr">{usd(l.measuredUsd)}</td>
+                <td className="py-1 text-end tabular-nums" dir="ltr">{usd(l.estimatedUsd)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+    </div>
+  );
+  return (
+    <Card className="mb-6 space-y-4 p-5">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 className="font-semibold">{t("admin.costs.title")}</h2>
+          <p className="text-xs text-slate-500">{t("admin.costs.text")}</p>
+        </div>
+        <Input type="month" dir="ltr" className="w-40" aria-label={t("admin.costs.month")} value={month} onChange={(e) => e.target.value && setMonth(e.target.value)} />
+      </div>
+      <ErrorText error={error} />
+      {r && (
+        <>
+          <div className="flex flex-wrap gap-6 text-sm">
+            <span>{t("admin.costs.total")}: <b dir="ltr">{usd(r.totalUsd)}</b></span>
+            <span>{t("admin.costs.measured")}: <b dir="ltr">{usd(r.measuredUsd)}</b></span>
+            <span>{t("admin.costs.estimated")}: <b dir="ltr">{usd(r.estimatedUsd)}</b></span>
+            <span>{t("admin.costs.tasks", { n: num(r.tasks.count) })} · {t("admin.costs.avgTask")}: <b dir="ltr">{usd(r.tasks.avgUsd)}</b></span>
+          </div>
+          <div className="grid gap-5 md:grid-cols-2">
+            {table(t("admin.costs.byBusiness"), r.byBusiness.map((l) => ({ label: names[l.key] ?? l.key, l })))}
+            {table(t("admin.costs.byAgent"), r.byAgent.map((l) => ({ label: `${l.name || l.agentKey || "—"}${names[l.workspace] ? ` · ${names[l.workspace]}` : ""}`, l })))}
+            {table(t("admin.costs.byModel"), r.byModel.map((l) => ({ label: l.key, l })))}
+            {table(t("admin.costs.byRoute"), r.byRoute.map((l) => ({ label: l.key, l })))}
+          </div>
+        </>
+      )}
     </Card>
   );
 }

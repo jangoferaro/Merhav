@@ -7,6 +7,7 @@ import { hasAddon } from "./addons";
 import { llmSecret } from "./realtime";
 import { usageCycle, workspacePlan } from "../plans";
 import { ownReplica } from "./twin";
+import { customerAgentOf } from "../upgrades/frontDesk";
 
 /**
  * A live video assistant on the business's page (the "videoAgent" add-on, Tavus): a visitor taps
@@ -42,9 +43,7 @@ export async function tavus<T>(path: string, body?: unknown, method?: string): P
 
 /** The agent that answers: the site's front desk, else the manager. */
 function desk(ws: string) {
-  return db()
-    .prepare("SELECT id, public_token, name FROM agents WHERE workspace_id = ? ORDER BY widget_enabled DESC, (role = 'manager') DESC, created_at LIMIT 1")
-    .get(ws) as { id: string; public_token: string; name: string } | undefined;
+  return customerAgentOf(ws) ?? undefined;
 }
 
 /** Video minutes this month: each call counts until it ended (or its time limit, if never ended). */

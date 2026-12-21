@@ -218,7 +218,7 @@ Contatti: [telefono], [email]. Il titolare risponde di solito entro [tempo di ri
   {
     title: "Check-in e check-out",
     body: `Check-in: dalle [orario check-in] alle [orario fine check-in].
-Arrivi più tardi: [arrivi in tarda serata, es. cassetta chiavi con codice, avvisare entro le 18].
+Arrivi più tardi: [arrivi in tarda serata, es. come accordarsi e entro che ora avvisare]. Codici e dati di accesso non vanno scritti qui: il titolare li invia di persona all'ospite con prenotazione confermata.
 Check-out: entro le [orario check-out]. Deposito bagagli: [deposito bagagli, sì o no].
 All'arrivo servono i documenti d'identità di tutti gli ospiti, per la registrazione degli alloggiati.
 Chiediamo a tutti gli ospiti di comunicarci l'orario di arrivo previsto il giorno prima.`,

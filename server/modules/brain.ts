@@ -113,9 +113,21 @@ export type SearchHit = { chunkId: number; docId: string; title: string; text: s
 // Written up from the owner's own meetings and calls (other clients, proposals): the team's, never a customer's.
 const INTERNAL_SOURCES = ["recording"];
 
+// Entry codes (key box, door, gate, alarm, Wi-Fi password) never reach a customer through search: the owner sends them
+// personally to a confirmed guest. Only the value after the keyword is hidden; the rest of the text stays.
+const ACCESS_CODE = /((?:קוד|סיסמ[הא]|\b(?:code|codice|pin|password|passcode)\b)[^\d\n]{0,24}?)(\d[\d\s#*-]{2,11}\d|\d{3,})/giu;
+export function hideAccessCodes(text: string): string {
+  return text.replace(ACCESS_CODE, (_m, lead: string) => `${lead}[***]`);
+}
+
 export function searchKnowledge(workspaceId: string, query: string, limit = 6, opts: { customer?: boolean } = {}): SearchHit[] {
   const q = buildFtsQuery(query);
   if (!q) return [];
+  const hits = searchRows(workspaceId, q, limit, opts);
+  return opts.customer ? hits.map((h) => ({ ...h, text: hideAccessCodes(h.text) })) : hits;
+}
+
+function searchRows(workspaceId: string, q: string, limit: number, opts: { customer?: boolean }): SearchHit[] {
   return db()
     .prepare(
       `SELECT c.id AS chunkId, c.doc_id AS docId, d.title AS title, c.text AS text,
