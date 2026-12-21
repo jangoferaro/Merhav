@@ -1,4 +1,6 @@
 import crypto from "node:crypto";
+import { hideAccessSecrets } from "../modules/accessSecrets";
+const ACCESS_TAIL = /(?:קוד|סיסמ|\b(?:code|codice|pin|password|passcode)\b)[^\d\n]{0,30}$/iu;
 import express, { Router, type Request } from "express";
 import { db } from "../db";
 import { ENV } from "../env";
@@ -311,7 +313,10 @@ voice.post(
       pending += delta;
       const cut = flush ? pending.length : pending.search(/\s(?=\S*$)/) + 1;
       if (cut <= 0) return;
-      const out = pending.slice(0, cut);
+      // 7D.15 release: an entry code never goes out on a call. A keyword near the end of the piece ("the code is")
+      // waits for the next piece, so the value after it is hidden together with it (accessSecrets.ts).
+      if (!flush && ACCESS_TAIL.test(pending.slice(0, cut))) return;
+      const out = hideAccessSecrets(ws, pending.slice(0, cut));
       pending = pending.slice(cut);
       chunk(he ? speakHebrewNumbers(out) : out);
     };
@@ -428,7 +433,10 @@ voice.post(
       pending += delta;
       const cut = flush ? pending.length : pending.search(/\s(?=\S*$)/) + 1;
       if (cut <= 0) return;
-      const out = pending.slice(0, cut);
+      // 7D.15 release: an entry code never goes out on a call. A keyword near the end of the piece ("the code is")
+      // waits for the next piece, so the value after it is hidden together with it (accessSecrets.ts).
+      if (!flush && ACCESS_TAIL.test(pending.slice(0, cut))) return;
+      const out = hideAccessSecrets(ws, pending.slice(0, cut));
       pending = pending.slice(cut);
       chunk(he ? speakHebrewNumbers(out) : out);
     };
@@ -557,7 +565,10 @@ voice.post(
       pending += delta;
       const cut = flush ? pending.length : pending.search(/\s(?=\S*$)/) + 1;
       if (cut <= 0) return;
-      const out = pending.slice(0, cut);
+      // 7D.15 release: an entry code never goes out on a call. A keyword near the end of the piece ("the code is")
+      // waits for the next piece, so the value after it is hidden together with it (accessSecrets.ts).
+      if (!flush && ACCESS_TAIL.test(pending.slice(0, cut))) return;
+      const out = hideAccessSecrets(ws, pending.slice(0, cut));
       pending = pending.slice(cut);
       chunk(he ? speakHebrewNumbers(out) : out);
     };

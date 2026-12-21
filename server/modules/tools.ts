@@ -17,6 +17,7 @@ import { DOC_KINDS, IssueInput, PAY_METHODS, invoicingConnected, issueDocument }
 import { hasAddon } from "./addons";
 import { gbpConnected } from "./gbp";
 import { pendingDrafts, publishReply, skipReply } from "./reviews";
+import { bizPaymentsOn } from "./bizPaymentsSwitch";
 import { customerPaymentTool, moneyMessageCheck, paymentDetailsCheck, paymentTools } from "./paymentTools";
 import { stayTeamTools } from "./lodging";
 import { wsStamp } from "./localTime";
@@ -593,8 +594,8 @@ export function buildTools(
   // 7D.13: the business's money (payments.ts). Never with a customer. Recording money is the owner's own
   // conversation only (not staff, not an API key, not a routine); reading, requests and reminders follow
   // the agent's read/write/messaging permissions.
-  if (customer?.conversationId && has("write_data")) tools.push(customerPaymentTool(workspaceId, customer.conversationId));
-  if (!customer) {
+  if (bizPaymentsOn() && customer?.conversationId && has("write_data")) tools.push(customerPaymentTool(workspaceId, customer.conversationId));
+  if (!customer && bizPaymentsOn()) {
     const can = { read: has("read_data"), write: has("write_data"), message: has("messaging"), owner: byOwner && (keys.includes("approvals") || keys.includes("invoices")) };
     if (can.read || can.write || can.message || can.owner) tools.push(...paymentTools(workspaceId, can, { actor, agentId: who.agentId ?? null }));
   }

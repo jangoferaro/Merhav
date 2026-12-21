@@ -15,7 +15,8 @@ export default defineConfig({
   test: {
     environment: "node",
     // Tests cover both markets in one process.
-    env: { MARKET: "multi", DATA_DIR: path.join(os.tmpdir(), "beesness-test-data") },
+    // BIZ_PAYMENTS: the payment tests cover the screen as built; payOff.test.ts covers the release default (off).
+    env: { MARKET: "multi", BIZ_PAYMENTS: "on", DATA_DIR: path.join(os.tmpdir(), "beesness-test-data") },
     include: [
       "server/**/*.test.ts",
       "server/**/*.spec.ts",

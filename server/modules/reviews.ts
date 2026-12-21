@@ -56,13 +56,14 @@ export async function dueReviewRequests(at = now()) {
     if ([b.phone, b.email].some((c) => c && listServiceCases(b.workspace_id, { state: "open", contact: c }).length)) continue;
     if (!links.has(b.workspace_id)) links.set(b.workspace_id, await reviewLink(b.workspace_id));
     const link = links.get(b.workspace_id)!;
-    // Marked first, so a slow send never asks twice; a business with no link yet just skips.
+    // Marked first, so a slow send never asks twice for this visit; a business with no link yet just skips.
     db().prepare("UPDATE bookings SET review_asked_at = ? WHERE id = ?").run(link ? at : -1, b.id);
     if (!link) continue;
-    const askedBefore = db()
-      .prepare("SELECT 1 FROM bookings WHERE workspace_id = ? AND id != ? AND review_asked_at > ? AND ((phone != '' AND phone = ?) OR (email != '' AND lower(email) = lower(?))) LIMIT 1")
-      .get(b.workspace_id, b.id, at - ONCE_IN, b.phone, b.email);
-    if (askedBefore) continue;
+    // Release 2026-12-21 (owner decision): the 120 days count from the last request that was really SENT to
+    // this customer. A visit, a failed attempt or a request still waiting for approval does not restart them;
+    // one still waiting (or being sent) is not doubled either.
+    const last = lastReviewRequest(b.workspace_id, [b.phone, b.email]);
+    if (last.waiting || (last.sentAt && last.sentAt > at - ONCE_IN)) continue;
     const channel = b.phone ? "whatsapp" : "email";
     await queueMessage(b.workspace_id, "reminders", {
       channel,
@@ -71,10 +72,34 @@ export async function dueReviewRequests(at = now()) {
       body: wsText(b.workspace_id, "reviews.askText", { name: b.customer_name.split(" ")[0], business: b.business, link }),
       // 7D.13: an invitation (a review, a come-back) is marketing: never to someone who opted out.
       purpose: "marketing",
+      ref: `review:${b.id}`,
+      dedupeKey: `review:${b.id}`,
     });
     sent++;
   }
   return sent;
+}
+
+/**
+ * The last review request to this customer (by phone or e-mail): when one was really sent, and whether one is
+ * still waiting (for the owner's approval, or being sent). Requests from before release 2026-12-21 carry no
+ * ref: such a visit counts only when a message to the same customer was really sent within a week of it.
+ */
+export function lastReviewRequest(ws: string, contacts: string[]): { sentAt: number; waiting: boolean } {
+  const cs = contacts.filter(Boolean).map((c) => c.toLowerCase());
+  if (!cs.length) return { sentAt: 0, waiting: false };
+  const marks = cs.map(() => "?").join(",");
+  const tagged = db()
+    .prepare(`SELECT max(CASE WHEN status = 'sent' THEN sent_at END) AS sentAt, max(status IN ('pending','sending')) AS waiting FROM outbox WHERE workspace_id = ? AND ref LIKE 'review:%' AND lower(recipient) IN (${marks})`)
+    .get(ws, ...cs) as { sentAt: number | null; waiting: number | null };
+  const legacy = db()
+    .prepare(
+      `SELECT max(o.sent_at) AS sentAt FROM bookings b JOIN outbox o ON o.workspace_id = b.workspace_id AND o.status = 'sent' AND o.ref = ''
+         AND lower(o.recipient) IN (${marks}) AND o.sent_at BETWEEN b.review_asked_at AND b.review_asked_at + 7 * 86400000
+       WHERE b.workspace_id = ? AND b.review_asked_at > 0 AND ((b.phone != '' AND lower(b.phone) IN (${marks})) OR (b.email != '' AND lower(b.email) IN (${marks})))`
+    )
+    .get(...cs, ws, ...cs, ...cs) as { sentAt: number | null };
+  return { sentAt: Math.max(tagged.sentAt ?? 0, legacy.sentAt ?? 0), waiting: Boolean(tagged.waiting) };
 }
 
 export type Draft = { review_id: string; author: string; stars: number; comment: string; draft: string; status: "drafted" | "posted" | "skipped"; created_at: number };

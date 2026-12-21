@@ -1,4 +1,5 @@
 import { db, now } from "./db";
+import { hasAccessSecret } from "./modules/accessSecrets";
 import { parseApprovals, type ApprovalRules } from "../shared/approvals";
 import { mailConfigured } from "./mailer";
 import { assertStillSendable, marketingOptedOut, sendOutboxItem, whatsappConfigured } from "./channels";
@@ -67,7 +68,10 @@ export async function queueMessageDetailed(
   // hold: this one waits for the owner whatever the rule says (e.g. a second contact with the same person).
   // 7D.13-S: an API key (REST or MCP, and every agent turn it started) only prepares: whatever path
   // queues the message (a payment reminder, a booking or stay notice, send_message), it waits for the owner.
-  if (msg.hold || currentActor()?.kind === "api_key" || getApprovals(workspaceId)[rule] !== "auto" || !connected(msg.channel) || isPaused(workspaceId)) {
+  // 7D.15 release: a message to anyone that carries one of the business's entry codes goes out only if the owner sends
+  // it (their own action, or approval in the outbox): never by a rule, a routine or a customer's conversation.
+  const secretHeld = currentActor()?.kind !== "owner" && hasAccessSecret(workspaceId, `${msg.subject ?? ""}\n${msg.body}`);
+  if (secretHeld || msg.hold || currentActor()?.kind === "api_key" || getApprovals(workspaceId)[rule] !== "auto" || !connected(msg.channel) || isPaused(workspaceId)) {
     recordAction({ workspaceId, kind: "message.send", status: "PENDING_APPROVAL", proof, next: "waiting for the owner's approval in the outbox" });
     return { state: "queued", id };
   }

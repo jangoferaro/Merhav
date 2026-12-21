@@ -1,4 +1,5 @@
 import { getBrandKit } from "../modules/brandkit";
+import { hideAccessSecretsDeep } from "../modules/accessSecrets";
 import { Router } from "express";
 import { actorFromRequest, assertCanApprove } from "../authority";
 import { z } from "zod";
@@ -458,7 +459,7 @@ calendar.get(
   h((req, res) => {
     const w = workspaceBySite(req.params.slug);
     if (!w) return res.status(404).json({ error: tr(req, "err.notFound") });
-    res.json(publicSite(w, typeof req.query.lang === "string" ? req.query.lang : ""));
+    res.json(hideAccessSecretsDeep(w, publicSite(w, typeof req.query.lang === "string" ? req.query.lang : ""))); // no entry codes on the public page
   })
 );
 // The twin's training video, for Tavus to download (an unguessable address, removed after training).

@@ -22,6 +22,7 @@
  */
 import type { Locale } from "../../shared/locale";
 import { RELEASES } from "./releases";
+import { bizPaymentsOn } from "../modules/bizPaymentsSwitch";
 import type { ToolKey } from "../../shared/tools";
 import { TEAM_HE } from "../../shared/team/he";
 import { TEAM_IT } from "../../shared/team/it";
@@ -197,6 +198,17 @@ export const catalogEntry = (key: string) => CATALOG.get(key) ?? null;
 export const latestVersion = (key: string) => {
   const e = CATALOG.get(key);
   return e ? e.versions[e.versions.length - 1].version : 0;
+};
+
+/** The version a NEW install gets: the newest, except that while the payments ledger is hidden
+ * (bizPaymentsSwitch.ts) the ledger versions at the end are left out, so no agent is told to use tools it
+ * does not have. Upgrades of existing businesses keep using latestVersion (and wait for a person anyway). */
+export const installVersion = (key: string) => {
+  const e = CATALOG.get(key);
+  if (!e) return 0;
+  let n = e.versions.length;
+  if (!bizPaymentsOn()) while (n > 1 && (e.versions[n - 1].capabilitiesAdded ?? []).some((c) => c.startsWith("payments_ledger"))) n--;
+  return e.versions[n - 1].version;
 };
 
 /** The content of one version of one kind of agent in one market (null: no such key, version or market). */

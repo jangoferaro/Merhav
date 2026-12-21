@@ -3,12 +3,12 @@
  * installed from (its base), so later upgrades can tell the owner's changes from the catalog's.
  */
 import { db, now } from "../db";
-import { catalogContent, catalogEntry, catalogRoutines, latestVersion } from "./catalog";
+import { catalogContent, catalogEntry, catalogRoutines, installVersion, latestVersion } from "./catalog";
 import { pick } from "./merge";
 import { workspaceLocaleOf } from "./identify";
 
 export function recordInstalled(workspaceId: string, agentId: string, key: string) {
-  const version = latestVersion(key);
+  const version = installVersion(key);
   const content = catalogContent(key, workspaceLocaleOf(workspaceId), version);
   if (!content) return;
   // Team members read the shared rules at run time (coreRules.ts); template agents never had them.

@@ -8,7 +8,7 @@ import { getAgent, listAgents, saveAgent } from "./agents";
 import { ceoOf, joinService } from "./team";
 import { addDocument } from "./brain";
 import { assertRoom } from "../plans";
-import { catalogContent, latestVersion, templateKeys } from "../upgrades/catalog";
+import { catalogContent, installVersion, templateKeys } from "../upgrades/catalog";
 import { recordInstalled, recordRoutinesInstalled } from "../upgrades/install";
 import { frontDeskOf } from "../upgrades/frontDesk";
 
@@ -61,7 +61,7 @@ export function installTemplate(workspaceId: string, key: string) {
   // its routines use.
   const newest = (a: (typeof t.agents)[number]) => {
     const i = t.agents.indexOf(a);
-    const c = catalogContent(keys[i], locale, latestVersion(keys[i]));
+    const c = catalogContent(keys[i], locale, installVersion(keys[i]));
     return c ? { ...a, name: c.name, description: c.description, instructions: c.instructions, rules: c.rules, greeting: c.greeting, tools: c.tools as typeof a.tools } : a;
   };
   const managerDraft = t.agents.find((a) => a.role === "manager");

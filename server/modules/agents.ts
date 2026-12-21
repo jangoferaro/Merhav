@@ -1,4 +1,5 @@
 import { APPROVAL_TOOLS, canApprove, currentActor, notAllowedText, withActor, type Actor } from "../authority";
+import { hideAccessSecrets } from "./accessSecrets";
 import { ENV } from "../env";
 import { isPersonal, personalPrompt } from "./personal";
 import crypto from "node:crypto";
@@ -618,6 +619,24 @@ function withoutToolNames<T extends object>(r: T): Omit<T, "toolNames"> {
   return rest;
 }
 
+function withoutAccessSecrets<T extends object>(ws: string, r: T): T {
+  const o = r as T & { text?: string; appended?: MessageParam[]; held?: { text: string; appended: MessageParam[] } };
+  const msgs = (list?: MessageParam[]) =>
+    list?.map((m) =>
+      m.role !== "assistant"
+        ? m
+        : typeof m.content === "string"
+          ? { ...m, content: hideAccessSecrets(ws, m.content) }
+          : { ...m, content: m.content.map((b) => (b.type === "text" ? { ...b, text: hideAccessSecrets(ws, b.text) } : b)) }
+    );
+  return {
+    ...o,
+    ...(typeof o.text === "string" ? { text: hideAccessSecrets(ws, o.text) } : {}),
+    ...(o.appended ? { appended: msgs(o.appended) } : {}),
+    ...(o.held ? { held: { ...o.held, text: hideAccessSecrets(ws, o.held.text), appended: msgs(o.held.appended) } } : {}),
+  } as T;
+}
+
 async function runAgentTurnAs(opts: TurnOpts) {
   const ws = opts.agent.workspace_id;
   const kind = CUSTOMER_CHANNELS.has(opts.channel) ? "customer" : "team";
@@ -628,7 +647,9 @@ async function runAgentTurnAs(opts: TurnOpts) {
   try {
     // The owner's own turn: whatever the team did is checked against the action records, and what
     // did not fully work is added under the answer in plain words (7B), even if the model left it out.
-    if (kind === "customer" || !opts.byOwner) return withoutToolNames(await runTurn(opts));
+    // A customer (or anyone not the owner) never gets the business's entry codes from the team, whatever the model
+    // wrote: the owner sends them personally (accessSecrets.ts). The kept history is masked too.
+    if (kind === "customer" || !opts.byOwner) return withoutAccessSecrets(ws, withoutToolNames(await runTurn(opts)));
     // 7D.4 part 6: the owner's photos are kept with the business's photos, so the team can work on them
     // (the designer brings them in by id); the turn still sees them directly.
     let photoIds: string[] = [];

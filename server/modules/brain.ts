@@ -1,4 +1,5 @@
 import { db, newId, now, tx, logActivity } from "../db";
+import { hideAccessSecrets } from "./accessSecrets";
 import { assertRoom } from "../plans";
 import { wsText } from "../locale";
 
@@ -124,7 +125,7 @@ export function searchKnowledge(workspaceId: string, query: string, limit = 6, o
   const q = buildFtsQuery(query);
   if (!q) return [];
   const hits = searchRows(workspaceId, q, limit, opts);
-  return opts.customer ? hits.map((h) => ({ ...h, text: hideAccessCodes(h.text) })) : hits;
+  return opts.customer ? hits.map((h) => ({ ...h, text: hideAccessSecrets(workspaceId, h.text) })) : hits;
 }
 
 function searchRows(workspaceId: string, q: string, limit: number, opts: { customer?: boolean }): SearchHit[] {

@@ -7,6 +7,7 @@
  *  - 7D.17-N10: the business connects ITS OWN provider account (/api/payments/connection, owner only); updates
  *    come to /api/pay-hooks/c/:connection signed with that connection's own secret. We never collect money.
  */
+import { bizPaymentsOn } from "../modules/bizPaymentsSwitch";
 import express, { Router } from "express";
 import { z } from "zod";
 import { requireAuth } from "../auth";
@@ -17,6 +18,8 @@ import { wsText } from "../locale";
 import { appPaymentsOutside, importAppPayments } from "../modules/paymentImport";
 
 export const payments = Router();
+// Hidden until the owner turns it on (bizPaymentsSwitch.ts): every route here answers as if it did not exist.
+payments.use((req, res, next) => (bizPaymentsOn() || !/^\/api\/(payments|pay-hooks)(\/|$)/.test(req.path) ? next() : res.status(404).json({ error: "not found" })));
 const json = express.json({ limit: "64kb" });
 
 // The owner reads the refusal in the business's language (7D.13-H); the English text stays for agents and logs.

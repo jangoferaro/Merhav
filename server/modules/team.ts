@@ -6,7 +6,7 @@ import { listAgents, saveAgent, type Agent } from "./agents";
 import { TEAM_HE } from "../../shared/team/he";
 import { TEAM_IT } from "../../shared/team/it";
 import type { Team } from "../../shared/team/types";
-import { catalogContent, latestVersion } from "../upgrades/catalog";
+import { catalogContent, installVersion } from "../upgrades/catalog";
 import { workspaceLocaleOf } from "../upgrades/identify";
 import { recordInstalled, recordRoutinesInstalled } from "../upgrades/install";
 
@@ -117,7 +117,7 @@ export function orgChart(workspaceId: string) {
 
 /** 7D.1: a new install gets the newest catalog version of each member (the market file is version 1). */
 function latestContent(workspaceId: string, m: { key: string }) {
-  const c = catalogContent(m.key, workspaceLocaleOf(workspaceId), latestVersion(m.key));
+  const c = catalogContent(m.key, workspaceLocaleOf(workspaceId), installVersion(m.key));
   if (!c) throw new Error(`no catalog content for ${m.key}`);
   return c;
 }
