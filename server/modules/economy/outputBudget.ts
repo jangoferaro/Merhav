@@ -24,10 +24,10 @@ export const OUTPUT_CAPS = {
   fix: 6000, // a targeted change (revise_layers) to a piece already made
   critique: 6000, // the critic's structured judgement
   final: 3000, // the closing answer to the owner
-  // RC check E01: 32,000 as in production 458c58b. At 16,000 a long document written in the owner's chat (a long Hebrew
-  // or Italian text plus the thinking before it) was cut off without a note. The reservation is still the full worst case
-  // and fitOutput still lowers it to what the money left pays, so no call is refused for it.
-  chat: 32000, // anything else (ordinary conversation)
+  chat: 16000, // anything else (ordinary conversation)
+  // RC check E01: a chat step that was cut off at the chat cap (a long document in the owner's chat: production allowed
+  // 32,000) is made once more with this allowance. Only then: every ordinary step still reserves the chat cap.
+  long: 32000,
 } as const;
 export type OutputTask = keyof typeof OUTPUT_CAPS;
 /** Below this a step cannot do useful work (a cut tool input is never run): refuse instead. */

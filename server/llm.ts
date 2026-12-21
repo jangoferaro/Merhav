@@ -599,6 +599,9 @@ async function runToolLoopInner(opts: {
     return "close";
   };
   let summarized = false;
+  // RC check E01: one step of this turn made again with the larger allowance after it was cut at the chat cap.
+  let widened = false;
+  let widen = false;
   const endNote = async (key: "ai.cutNote" | "ai.capNote" | "ai.budgetNote", status: "FAILED" | "PARTIAL_SUCCESS", reason: string) => {
     // Close-out (final acceptance, he r-11877e51 turn 2): a design turn that stopped gets the whole summary from the
     // records (made, delivered and in which state, missing, what to do now), not "I could not sum up, see the activity
@@ -632,8 +635,12 @@ async function runToolLoopInner(opts: {
       const inChars = Math.max(byChars, byUsage) * 2.5;
       const inImages = 0;
       let maxTokens: number;
+      // RC check E01: which allowance this step got, so a step cut off at the chat cap can be made once more (below).
+      let cutAtChatCap = false;
       try {
-        maxTokens = allowance(opts.workspaceId, model, inChars, inImages, 32000, closing ? "final" : undefined).maxTokens;
+        const fit = allowance(opts.workspaceId, model, inChars, inImages, 32000, closing ? "final" : widen ? "long" : undefined);
+        maxTokens = fit.maxTokens;
+        cutAtChatCap = !closing && !widen && fit.ok && fit.limitedBy === "task" && stepOf(opts.workspaceId).task === "chat";
       } catch (e) {
         if ((await onBudgetStop(e, i)) === "end") {
           ended = "budget";
@@ -682,6 +689,15 @@ async function runToolLoopInner(opts: {
         continue;
       }
       recordUsage(opts.workspaceId, opts.feature, message.usage, model);
+      // RC check E01: an answer cut off at the chat cap (16,000 tokens, thinking included; production allowed 32,000) is
+      // not kept: a long document written in the owner's chat ended mid-text with no note. The same step is made once
+      // more with the larger allowance (still lowered to what the money left pays). Once a turn; the cut try is paid.
+      if (message.stop_reason === "max_tokens" && cutAtChatCap && !widened) {
+        widened = widen = true;
+        i--;
+        continue;
+      }
+      widen = false;
       {
         const u = message.usage;
         const read = (u.input_tokens ?? 0) + (u.cache_read_input_tokens ?? 0) + (u.cache_creation_input_tokens ?? 0);

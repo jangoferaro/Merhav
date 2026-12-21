@@ -91,7 +91,7 @@ const ledger = (ws: string) =>
 const frontDesk = (ws: string) => listAgents(ws).find((a) => a.widget_enabled)!;
 const ceo = (ws: string) => listAgents(ws).find((a) => a.department === "ceo" && !a.parent_id)!;
 
-function check(ws: string, label: string, seen: Seen[], text: string) {
+function check(ws: string, label: string, seen: Seen[], text: string, caps: number[] = seen.map(() => OB.OUTPUT_CAPS.chat)) {
   const rows = ledger(ws);
   const worst = Math.max(...rows.map((r) => r.est_usd));
   const billed = rows.reduce((s, r) => s + r.cost_usd, 0);
@@ -104,7 +104,7 @@ function check(ws: string, label: string, seen: Seen[], text: string) {
   expect(rows.every((r) => r.state === "settled")).toBe(true);
   expect(worst).toBeLessThan(B.capFor("call", "*")!);
   expect(peakTask).toBeLessThan(B.capFor("task", "x")!);
-  expect(seen.every((s) => s.max_tokens === OB.OUTPUT_CAPS.chat)).toBe(true); // never lowered by the money left
+  expect(seen.map((s) => s.max_tokens)).toEqual(caps); // never lowered by the money left
   expect(text).not.toMatch(/budget|תקציב/i);
   return { worst, peakTask };
 }
@@ -127,11 +127,27 @@ describe.each(["he1", "it1"] as const)("E01 long conversations are not refused o
     expect(worst).toBeGreaterThan(0.5); // a real-size window, not a trivial replay
   });
   it("a long document request in the owner's chat: an 18,000-token answer (thinking included) is not cut", async () => {
+    // e4e2ffa as built: the answer stopped at 16,000 tokens and the cut text was given as the answer, with no note.
+    // Now the step cut at the chat cap is made once more with up to 32,000 (production's allowance).
     const body = txt(ws, 40000);
-    const seen = script([{ tool: true, out: 1500 }, { out: 18000, text: body }]);
+    const seen = script([{ tool: true, out: 1500 }, { out: 18000, text: body }, { out: 18000, text: body }]);
     const r = await runAgentTurn({ agent: ceo(ws), channel: "web", history: thread(ws, 10, 800) as never, userText: txt(ws, 600), byOwner: true });
-    check(ws, `${ws} long document`, seen, r.text);
+    check(ws, `${ws} long document`, seen, r.text, [OB.OUTPUT_CAPS.chat, OB.OUTPUT_CAPS.chat, OB.OUTPUT_CAPS.long]);
     expect(r.text.length).toBe(body.length);
+    expect(JSON.stringify(r.appended)).not.toContain(body.slice(0, 100) + body.slice(0, 100)); // the cut try is not kept
+    expect(r.appended.filter((m) => m.role === "assistant" && JSON.stringify(m.content).includes(body.slice(0, 200)))).toHaveLength(1);
+  });
+  it("a customer's WhatsApp answer cut at the chat cap is redone once and the customer gets only the whole answer", async () => {
+    const body = txt(ws, 40000);
+    const seen = script([{ out: 18000, text: body }, { out: 18000, text: body }]);
+    const r = await runAgentTurn({ agent: frontDesk(ws), channel: "whatsapp", history: [] as never, userText: txt(ws, 200), customerContact: "+972500000003" });
+    check(ws, `${ws} customer long answer`, seen, r.text, [OB.OUTPUT_CAPS.chat, OB.OUTPUT_CAPS.long]);
+    expect(r.text.length).toBe(body.length);
+  });
+  it("an ordinary step is never redone: a step cut by the money left (not the chat cap) keeps today's behaviour", async () => {
+    const seen = script([{ out: 900, text: "ok" }]);
+    await runAgentTurn({ agent: ceo(ws), channel: "web", history: [] as never, userText: "hi", byOwner: true });
+    expect(seen.map((s) => s.max_tokens)).toEqual([OB.OUTPUT_CAPS.chat]);
   });
 });
 

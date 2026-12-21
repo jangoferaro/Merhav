@@ -44,12 +44,7 @@ describe("allowance in the product (business budget, open job's phase)", () => {
     // Before 7D.5 every agent step reserved 32,000 output tokens ($0.64 at Opus prices, plus its input): under a
     // $0.45 cap the very first step was refused. Now an ordinary step gets its task's cap.
     setStepResolver(() => null);
-    // RC check E01: the chat cap is 32,000 again (as in production); under this cap the step is lowered to what the
-    // money left pays instead of being refused.
-    const first = allowance("low", "claude-opus-5-5", 20000, 1, 32000);
-    expect(first).toMatchObject({ ok: true, limitedBy: "budget" });
-    expect(first.ok && first.maxTokens).toBeGreaterThanOrEqual(OUTPUT_FLOOR);
-    expect(first.ok && first.maxTokens).toBeLessThan(OUTPUT_CAPS.chat);
+    expect(allowance("low", "claude-opus-5-5", 20000, 1, 32000)).toEqual({ ok: true, maxTokens: 16000, limitedBy: "task" });
     // In an open job's creative phase, money is kept for the critique and the finish: the step is smaller.
     const chat = allowance("low", "claude-opus-5-5", 20000, 1, 32000).maxTokens;
     setStepResolver(() => ({ task: "creative", reserveAhead: ["critique", "final"] }));
