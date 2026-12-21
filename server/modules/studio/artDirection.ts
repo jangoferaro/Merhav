@@ -25,12 +25,12 @@ export const AD_CHECKS = [
 ];
 
 /**
- * Alon/Luca round 3 (external Italian review, D / team 2; CREATIVE_FREEDOM only): an Italian film's critic is not asked
- * about Hebrew final letters, which an Italian film does not have; it checks the Italian type instead. Hebrew, and
- * Italian with the switch off, get AD_CHECKS exactly as before.
+ * Alon/Luca round 3 (external Italian review, D / team 2): an Italian film's critic is not asked about Hebrew final
+ * letters, which an Italian film does not have; it checks the Italian type instead. Hebrew gets AD_CHECKS exactly as
+ * before. Wrong language: on for everyone since the switch separation (it was behind CREATIVE_FREEDOM).
  */
-export function adChecksFor(market: "he" | "it", free: boolean): string[] {
-  if (market !== "it" || !free) return AD_CHECKS;
+export function adChecksFor(market: "he" | "it"): string[] {
+  if (market !== "it") return AD_CHECKS;
   return AD_CHECKS.map((c) => (c === AD_CHECKS[2] ? "Is the type in its zone, clear of the action, with room at the edges; do accents (à è é ì ò ù), apostrophes and elisions (l’idea, dell’attività), punctuation and any numbers sit right, with no word broken at a line end?" : c));
 }
 

@@ -105,7 +105,8 @@ describe.each(Object.keys(BIKE) as ("he" | "it")[])("market %s", (loc) => {
     const doc = (text: string) => ({ background: "#1d3b2a", layers: [{ id: "w", kind: "text", lang: loc, text: b.word, family: "Heebo", size: 150, x: 300, y: 80, w: 600, h: 200, fill: "#f3d9a4" }, { id: "price", kind: "text", lang: loc, text, family: "Heebo", size: 56, x: 80, y: 1100, w: 920, h: 90, fill: "#f3d9a4" }] });
     const off = buildTools(b.ws, ["knowledge", "studio", "design"], "designer") as never;
     const offOut = await run(off, "compose_layers", { format: "portrait", subject: "pair off", request: "an ad for the service", rationale: "per-pair price, switch off", doc: doc(b.perPair) });
-    expect(offOut).not.toMatch(/a verified price keeps its unit/);
+    // Switch separation (release candidate): a verified fact's check, on with the switch off too.
+    expect(offOut).toMatch(/\[block\] offer: the price .* is shown per pair.*a verified price keeps its unit/);
     process.env.TAMAR_GUIDANCE = "apply";
     const on = buildTools(b.ws, ["knowledge", "studio", "design"], "designer") as never;
     const made = await run(on, "compose_layers", { format: "portrait", subject: "pair on", request: "an ad for the service", rationale: "the preference read as a per-pair price", doc: doc(b.perPair) });

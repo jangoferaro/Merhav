@@ -50,11 +50,10 @@ const line = (r: { id: string; format: string; status: string; media: string; re
 };
 
 /**
- * CREATIVE_FREEDOM (team 7 E5): what the engine said about the piece (the idea it chose, a missing cover) reaches the
- * maker, who reports to the owner. Off: "" (the result is as before).
+ * Team 7 E5: what the engine said about the piece (the idea it chose, a missing cover) reaches the maker, who reports
+ * to the owner. Facts reaching the work: on for everyone since the switch separation (it was behind CREATIVE_FREEDOM).
  */
 function engineNotes(r: { notes?: string }): string {
-  if (!creativeFreedom()) return "";
   const n = (r.notes ?? "").trim();
   return n ? ` Engine notes: ${n}` : "";
 }

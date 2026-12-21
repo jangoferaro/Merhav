@@ -114,19 +114,17 @@ export async function buildBrief(ws: string, input: { request: string; format?: 
     }
   })();
   const own = (db().prepare("SELECT id FROM media WHERE workspace_id = ? AND kind = 'image' AND meta NOT LIKE '%\"format\"%' AND meta NOT LIKE '%\"carousel\"%' ORDER BY created_at DESC LIMIT 4").all(ws) as { id: string }[]).map((r) => r.id);
-  // CREATIVE_FREEDOM (team 7 E4): a photo the owner uploaded (kind 'upload', an image) may be used, but only when the
-  // brief names it by id. The default list (no id named) is unchanged.
+  // Team 7 E4: a photo the owner uploaded (kind 'upload', an image) may be used, but only when the brief names it by
+  // id. The default list (no id named) is unchanged. A product fix (owner data was lost), on for everyone since the
+  // release candidate's switch separation (it was behind CREATIVE_FREEDOM).
   const named = new Set<string>();
   if (input.existingAssets?.length) {
-    const { creativeFreedom } = await import("../../profession/creative/switches");
-    if (creativeFreedom()) {
-      // After R3: the makers name a photo the way the designer's tools do ("media:<id>"); before this, every such id
-      // was dropped here without a word and the post fell back to the type-only layout (R3: 4 of 4 route-A photo runs).
-      const ids = input.existingAssets.map(assetId);
-      input = { ...input, existingAssets: ids };
-      const q = db().prepare("SELECT id FROM media WHERE workspace_id = ? AND id = ? AND kind = 'upload' AND mime LIKE 'image/%'");
-      for (const id of ids) if (q.get(ws, id)) named.add(id);
-    }
+    // After R3: the makers name a photo the way the designer's tools do ("media:<id>"); before this, every such id
+    // was dropped here without a word and the post fell back to the type-only layout (R3: 4 of 4 route-A photo runs).
+    const ids = input.existingAssets.map(assetId);
+    input = { ...input, existingAssets: ids };
+    const q = db().prepare("SELECT id FROM media WHERE workspace_id = ? AND id = ? AND kind = 'upload' AND mime LIKE 'image/%'");
+    for (const id of ids) if (q.get(ws, id)) named.add(id);
   }
   const { imageGenReady } = await import("./imagegen");
   const m = METHODS[format];
@@ -292,16 +290,17 @@ export async function revise(ws: string, agentId: string, id: string, notes: str
   const row = getProduction(ws, id);
   if (!row) throw new Error("no such production");
   const b = JSON.parse(row.brief) as ProBrief;
+  // The prices are read again from the business's list, so a price changed there reaches the new version (a product
+  // fix: the old price stayed in the revised brief; on for everyone since the switch separation, was CREATIVE_FREEDOM).
+  const profile = parseProfile((db().prepare("SELECT profile FROM workspaces WHERE id = ?").get(ws) as { profile: string }).profile);
   const { creativeFreedom } = await import("../../profession/creative/switches");
   if (!creativeFreedom()) {
-    const next = ProBrief.parse({ ...b, constraints: [...b.constraints, `Fix: ${notes.slice(0, 280)}`] });
+    const next = ProBrief.parse({ ...b, verifiedOffer: offerFromProfile(profile, b), constraints: [...b.constraints, `Fix: ${notes.slice(0, 280)}`] });
     return produce(ws, agentId, next, engines, { parentId: row.id, version: row.version + 1 });
   }
   // CREATIVE_FREEDOM (round 2, gap 1): a revision fixes the piece, it does not re-ideate it. Unless the maker asks for a
   // new idea (idea: "new", a structured argument; no free text is read), a film keeps the brief its engine already
-  // cracked (the chosen idea), so crackBrief is not run again: only the words and the render are redone. The prices are
-  // read again from the business's list, so a price changed there reaches the new version.
-  const profile = parseProfile((db().prepare("SELECT profile FROM workspaces WHERE id = ?").get(ws) as { profile: string }).profile);
+  // cracked (the chosen idea), so crackBrief is not run again: only the words and the render are redone.
   // Round 3 (owner decision 2): a price-only change, or the same piece in another format, keeps the approved words.
   if (opts.price || opts.format) {
     const words = keptWordsFor(ws, row, b, opts);

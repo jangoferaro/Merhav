@@ -351,9 +351,10 @@ describe("CREATIVE_FREEDOM on (alone)", () => {
 
   it("E2: an Italian video brief gets no Hebrew handbook and no Hebrew reference cards (team 2 / team 7 lab check)", async () => {
     const ws = business("it");
+    // Switch separation: the leak is fixed with the switch off too (see "product fixes are on with every training switch off").
     const off = await captureBrief(ws);
-    expect(off.call.prompt).toMatch(HEB); // the baseline leak, reproduced
-    expect(off.brief.references?.length).toBeGreaterThan(0);
+    expect(off.call.prompt).not.toMatch(HEB);
+    expect(off.brief.references).toBeUndefined();
     process.env.CREATIVE_FREEDOM = "on";
     const on = await captureBrief(ws);
     expect(on.call.prompt).not.toMatch(HEB);
@@ -377,10 +378,10 @@ describe("CREATIVE_FREEDOM on (alone)", () => {
       const row = P.listProductions(ws, 1)[0];
       return { out, row };
     };
+    // Switch separation: routing and the engine's notes are product fixes, the same with the switch off.
     const off = await make();
-    expect(off.row.agent_id).toBe(`agent ${alon.name}`);
-    expect(await handoffRoute(ws, off.row.agent_id)).not.toContain(alon.name);
-    expect(off.out).not.toContain("ENGINE-IDEA");
+    expect(off.row.agent_id).toBe(alon.id);
+    expect(off.out).toContain("Engine notes: The idea behind it: ENGINE-IDEA.");
     process.env.CREATIVE_FREEDOM = "on";
     const on = await make();
     expect(on.row.agent_id).toBe(alon.id);
@@ -397,7 +398,7 @@ describe("CREATIVE_FREEDOM on (alone)", () => {
     const a = await piece("a post for the morning");
     const b = await piece("a post for the evening");
     const rev = tools.find((t) => t.name === "revise_piece")!;
-    expect(String(await rev.run({ id: a, notes: "a shorter headline" } as never))).toMatch(/^New version: (?!.*REVISED-IDEA)/);
+    expect(String(await rev.run({ id: a, notes: "a shorter headline" } as never))).toContain("Engine notes: The idea behind it: REVISED-IDEA."); // switch separation: off too
     process.env.CREATIVE_FREEDOM = "on";
     // A new task (the three-pieces-a-task cap is per tool set).
     const rev2 = productionTools(ws, "maker").find((t) => t.name === "revise_piece")!;
@@ -411,7 +412,7 @@ describe("CREATIVE_FREEDOM on (alone)", () => {
     const up = saveUpload(ws, "owner photo", jpg.toString("base64"), { from: "owner" }).id;
     const named = async () => (await P.buildBrief(ws, { request: "a post", format: "post", existingAssets: [up, "not-a-real-id"] })).existingAssets;
     const dflt = async () => (await P.buildBrief(ws, { request: "a post", format: "post" })).existingAssets;
-    expect(await named()).toEqual([]);
+    expect(await named()).toEqual([up]); // switch separation: off too
     expect(await dflt()).toEqual([]);
     process.env.CREATIVE_FREEDOM = "on";
     expect(await named()).toEqual([up]);
@@ -657,7 +658,7 @@ describe("round 2, gap 1: a price-only revision of a video keeps the chosen idea
     expect(Object.keys(t().inputSchema.properties)).toEqual(["id", "notes", "idea", "price", "format"]);
   });
 
-  it("on: a price changed in the business's list reaches the revised brief (off: the old price stays in it)", async () => {
+  it("a price changed in the business's list reaches the revised brief, on and off (switch separation; before, off kept the old price)", async () => {
     const run = async () => {
       const ws = business("it");
       P.setEngines({ copyPiece: async () => ({ mediaIds: [], text: "a post" }) });
@@ -667,7 +668,7 @@ describe("round 2, gap 1: a price-only revision of a video keeps the chosen idea
       await tools.find((t) => t.name === "revise_piece")!.run({ id, notes: "il prezzo ora è 20 €" } as never);
       return JSON.parse(P.listProductions(ws, 1)[0].brief).verifiedOffer;
     };
-    expect(await run()).toEqual([{ service: "Taglio uomo", price: "18 €" }]);
+    expect(await run()).toEqual([{ service: "Taglio uomo", price: "20 €" }]);
     process.env.CREATIVE_FREEDOM = "on";
     expect(await run()).toEqual([{ service: "Taglio uomo", price: "20 €" }]);
   });
@@ -726,12 +727,12 @@ describe("round 2, gap 2: in the second concept round the team gets its first co
 });
 
 describe("round 2, gap 4: a paused or unpermitted member does not speak in the concept call (CREATIVE_FREEDOM)", () => {
-  it.each(["he", "it"] as M[])("%s: off, the paused creative lead's name and instructions are used; on, a neutral voice speaks and nobody's name is on the concepts", async (m) => {
+  it.each(["he", "it"] as M[])("%s: on and off (switch separation), a neutral voice speaks for the paused creative lead and nobody's name is on the concepts", async (m) => {
     const ws = business(m);
     const lead = agentOf(ws, "creative");
     const off = await capturePaused(ws);
-    expect(off.call.system).toContain(`${lead.name}, the creative lead`); // the gap, reproduced
-    expect(off.call.system).toContain(lead.instructions.slice(0, 80));
+    expect(off.call.system).not.toContain(`${lead.name}, the creative lead`);
+    expect(off.call.system).not.toContain(lead.instructions.slice(0, 80));
     process.env.CREATIVE_FREEDOM = "on";
     const on = await capturePaused(ws);
     expect(on.result.ok).toBe(true);
@@ -1080,14 +1081,14 @@ describe("round 3: the Italian review's material fixes (CREATIVE_FREEDOM) and th
     expect(on.ceo).toContain("Tone of voice: Warm and friendly, like a helpful person at the front desk.");
   });
 
-  it("Italian owner texts: on, the review's wording; off, as before; Hebrew untouched", async () => {
+  it("Italian owner texts: the review's wording, on and off (switch separation); Hebrew untouched", async () => {
     const w = business("it");
     const t0 = Date.now() - 1000;
     db().prepare("INSERT INTO productions (id, workspace_id, agent_id, format, brief, status, idem, created_at, updated_at) VALUES (?,?,?,?,?,?,?,?,?)").run("p_r3", w, "a", "portrait", "{}", "draft", "p_r3", t0 + 10, t0 + 10);
     const rs = [{ id: "r1", workspaceId: w, kind: "studio.render", agentId: null, delegatedBy: null, status: "PARTIAL_SUCCESS", delivery: "none", proof: {}, failure: null, reason: "", recovery: "" }] as never;
     const off = { line: deliveryLine(w, t0), notice: await ownerNotice(w, rs) };
-    expect(off.line).toContain("Stato dal sistema:");
-    expect(off.notice).toContain("grafica dello studio: riuscito solo in parte");
+    expect(off.line).toContain("Aggiornamento dal sistema:");
+    expect(off.notice).toContain("grafica dello studio: riuscita solo in parte");
     process.env.CREATIVE_FREEDOM = "off";
     expect(JSON.stringify({ line: deliveryLine(w, t0), notice: await ownerNotice(w, rs) })).toBe(JSON.stringify(off));
     process.env.CREATIVE_FREEDOM = "on";
@@ -1101,10 +1102,9 @@ describe("round 3: the Italian review's material fixes (CREATIVE_FREEDOM) and th
     expect(await ownerNotice(h, rh)).toBe(hoff);
   });
 
-  it("the word-film critic: Italian with the switch on checks accents and elisions, not Hebrew final letters; Hebrew and off are as before", () => {
-    expect(adChecksFor("it", false)).toBe(AD_CHECKS);
-    expect(adChecksFor("he", true)).toBe(AD_CHECKS);
-    const it = adChecksFor("it", true);
+  it("the word-film critic: Italian checks accents and elisions, not Hebrew final letters (switch separation: whatever the switch); Hebrew is as before", () => {
+    expect(adChecksFor("he")).toBe(AD_CHECKS);
+    const it = adChecksFor("it");
     expect(it.join(" ")).not.toContain("Hebrew");
     expect(it.join(" ")).toContain("elisions");
     expect(it.length).toBe(AD_CHECKS.length);
@@ -1187,13 +1187,13 @@ describe("R3 close: presentation, photo ids, service notes, the market line", ()
     expect(on).toContain("what is offered, by whom");
   });
 
-  it("a photo named \"media:<id>\" is kept (R3: the prefix dropped every named photo); off, nothing changes", async () => {
+  it("a photo named \"media:<id>\" is kept (R3: the prefix dropped every named photo), on and off (switch separation)", async () => {
     const ws = business("it");
     const sharp = (await import("sharp")).default;
     const jpg = await sharp({ create: { width: 40, height: 40, channels: 3, background: { r: 90, g: 120, b: 60 } } }).jpeg().toBuffer();
     const up = saveUpload(ws, "owner photo", jpg.toString("base64"), { from: "owner" }).id;
     const named = async () => (await P.buildBrief(ws, { request: "un post", format: "post", existingAssets: [`media:${up}`, ` MEDIA:${up}`, "media:not-a-real-id"] })).existingAssets;
-    expect(await named()).toEqual([]);
+    expect([...new Set(await named())]).toEqual([up]);
     process.env.CREATIVE_FREEDOM = "on";
     expect([...new Set(await named())]).toEqual([up]);
     expect(P.assetId(" media:abc ")).toBe("abc");
@@ -1202,16 +1202,109 @@ describe("R3 close: presentation, photo ids, service notes, the market line", ()
     expect((await P.buildBrief(business("it"), { request: "un post", format: "post", existingAssets: [`media:${up}`] })).existingAssets).toEqual([]);
   });
 
-  it("a service's notes are verified facts when on (R3: the critic called the owner's own words invented); off, unchanged", async () => {
+  it("a service's notes are verified facts, on and off (R3: the critic called the owner's own words invented; switch separation)", async () => {
     const { businessFacts } = await import("../modules/design/delivery");
     const { parseProfile } = await import("../../shared/profile");
     const p = parseProfile(JSON.stringify({ services: [{ name: "כיוון פסנתר", price: "₪420", notes: "כולל בדיקה כללית של המנגנון" }, { name: "הגבהת טון", price: "₪150" }] }));
     const off = businessFacts(p, "instagram_feed").facts;
-    expect(off.join(" ")).not.toContain("בדיקה כללית");
     process.env.CREATIVE_FREEDOM = "on";
     const on = businessFacts(p, "instagram_feed").facts;
+    expect(on).toEqual(off);
     expect(on).toContain("כיוון פסנתר: כולל בדיקה כללית של המנגנון [business details: services, notes]");
     expect(on.filter((f) => f.startsWith("הגבהת טון:"))).toEqual([]); // no notes, no line
-    expect(on.slice(0, off.length)).toEqual(off); // the earlier facts unchanged, in order
+    expect(on[0]).toBe("כיוון פסנתר — ₪420 [business details: services]"); // the price line first, as before
+  });
+});
+
+// ================================================================== switch separation (release candidate)
+/**
+ * The owner's rule (release 2026-12-21): a product fix (data loss, wrong language, routing, permissions, facts reaching
+ * the work) is on for everyone, whatever the training switches say. Every training switch is unset here (afterEach),
+ * and each case below was behind one before. Training content (cards, handbooks, method texts, counts) is not.
+ */
+describe("product fixes are on with every training switch off (switch separation)", async () => {
+  const { ownerNotice } = await import("../actionResults");
+  const { deliveryLine } = await import("../modules/design/deliveryLine");
+  const { adChecksFor } = await import("../modules/studio/artDirection");
+
+  it("(a) an owner photo named by id, with or without \"media:\", is used; another business's never; the default list is unchanged", async () => {
+    const ws = business("it");
+    const sharp = (await import("sharp")).default;
+    const jpg = await sharp({ create: { width: 40, height: 40, channels: 3, background: { r: 30, g: 140, b: 90 } } }).jpeg().toBuffer();
+    const up = saveUpload(ws, "owner photo", jpg.toString("base64"), { from: "owner" }).id;
+    expect([...new Set((await P.buildBrief(ws, { request: "un post", format: "post", existingAssets: [`media:${up}`, "media:not-a-real-id"] })).existingAssets)]).toEqual([up]);
+    expect((await P.buildBrief(ws, { request: "un post", format: "post", existingAssets: [up] })).existingAssets).toEqual([up]);
+    expect((await P.buildBrief(ws, { request: "un post", format: "post" })).existingAssets).toEqual([]);
+    expect((await P.buildBrief(business("it"), { request: "un post", format: "post", existingAssets: [`media:${up}`] })).existingAssets).toEqual([]);
+  });
+
+  it("(b) an Italian video brief gets no Hebrew handbook and no Hebrew reference cards; Hebrew keeps both", async () => {
+    const it1 = business("it");
+    const off = await captureBrief(it1);
+    expect(off.call.prompt).not.toMatch(HEB);
+    expect(off.call.system).not.toMatch(HEB);
+    expect(off.call.prompt).not.toContain("From the studio's handbook");
+    expect(off.call.prompt).not.toContain("On the studio's table");
+    expect(off.brief.references).toBeUndefined();
+    const he = await captureBrief(business("he"));
+    expect(he.call.prompt).toContain("From the studio's handbook");
+    expect(he.call.prompt).toContain("On the studio's table");
+  });
+
+  it("Italian never receives Hebrew material in the creative paths (concept call, crackBrief, the creative lead's turn, a video ad and its revision)", async () => {
+    const ws = business("it");
+    // As at sign-up: a new Italian business starts on the newest language rule (v2, its own grammar clause only). An
+    // existing business on v1 moves through the core-text release (upgrades/coreTexts.ts), not through a training switch.
+    (await import("../upgrades/coreTexts")).initCoreTexts(ws, "it");
+    const parts = [JSON.stringify((await captureConcept(ws)).call), JSON.stringify((await captureBrief(ws)).call), JSON.stringify(await captureTurn(ws)), JSON.stringify((await captureRevise("it")).calls)];
+    for (const p of parts) expect(p).not.toMatch(HEB);
+    // The word-film critic of an Italian film checks Italian type, not Hebrew final letters.
+    expect(adChecksFor("it").join(" ")).not.toContain("Hebrew");
+    expect(adChecksFor("it").join(" ")).toContain("elisions");
+  });
+
+  it("Italian owner texts: the review's corrections (\"Aggiornamento dal sistema\", a feminine status)", async () => {
+    const w = business("it");
+    const t0 = Date.now() - 1000;
+    db().prepare("INSERT INTO productions (id, workspace_id, agent_id, format, brief, status, idem, created_at, updated_at) VALUES (?,?,?,?,?,?,?,?,?)").run("p_sep", w, "a", "portrait", "{}", "draft", "p_sep", t0 + 10, t0 + 10);
+    const rs = [{ id: "r1", workspaceId: w, kind: "studio.render", agentId: null, delegatedBy: null, status: "PARTIAL_SUCCESS", delivery: "none", proof: {}, failure: null, reason: "", recovery: "" }] as never;
+    expect(deliveryLine(w, t0)).toContain("Aggiornamento dal sistema:");
+    expect(await ownerNotice(w, rs)).toContain("grafica dello studio: riuscita solo in parte");
+  });
+
+  it("a service's notes reach the work as verified facts", async () => {
+    const { businessFacts } = await import("../modules/design/delivery");
+    const { parseProfile } = await import("../../shared/profile");
+    const p = parseProfile(JSON.stringify({ services: [{ name: "Accordatura pianoforte", price: "90 €", notes: "include un controllo generale della meccanica" }] }));
+    expect(businessFacts(p, "instagram_feed").facts).toContain("Accordatura pianoforte: include un controllo generale della meccanica [business details: services, notes]");
+  });
+
+  it("a paused creative lead does not speak in the concept call (permissions)", async () => {
+    const ws = business("he");
+    const lead = agentOf(ws, "creative");
+    const r = await capturePaused(ws);
+    expect(r.call.system).not.toContain(lead.name);
+    expect(r.call.system).toContain("A neutral creative voice, the creative lead");
+  });
+
+  it("routing: a piece made by the creative lead stores his id, and the engine's notes reach him", async () => {
+    const ws = business("he");
+    const alon = agentOf(ws, "creative");
+    P.setEngines({ copyPiece: async () => ({ mediaIds: [], text: "a post", notes: " NOTE: the cover photo could not be made. Say so to the owner." }) });
+    const t = buildTools(ws, alon.tools, `agent ${alon.name}`, undefined, false, { agentId: alon.id, agentKey: "creative" }).find((x) => x.name === "produce_piece")!;
+    const out = String(await t.run({ request: "a post for the morning", format: "post" } as never));
+    expect(P.listProductions(ws, 1)[0].agent_id).toBe(alon.id);
+    expect(await handoffRoute(ws, alon.id)).toContain(alon.name);
+    expect(out).toContain("Engine notes: NOTE: the cover photo could not be made.");
+  });
+
+  it("a revision reads the business's current prices (a price changed in the list reaches the revised brief)", async () => {
+    const ws = business("it");
+    P.setEngines({ copyPiece: async () => ({ mediaIds: [], text: "a post" }) });
+    const tools = productionTools(ws, "maker");
+    const id = /post (pr_[\w-]+)/.exec(String(await tools.find((t) => t.name === "produce_piece")!.run({ request: "un post per il Taglio uomo", format: "post" } as never)))![1];
+    db().prepare("UPDATE workspaces SET profile = ? WHERE id = ?").run(JSON.stringify({ ...BIZ.it.profile, services: [{ name: "Taglio uomo", price: "20 €" }] }), ws);
+    await tools.find((t) => t.name === "revise_piece")!.run({ id, notes: "il prezzo ora è 20 €" } as never);
+    expect(JSON.parse(P.listProductions(ws, 1)[0].brief).verifiedOffer).toEqual([{ service: "Taglio uomo", price: "20 €" }]);
   });
 });
