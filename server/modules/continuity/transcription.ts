@@ -20,7 +20,7 @@ export interface TranscriptionProvider {
 
 export type TranscriptionStep = { provider: TranscriberName; model: string; decision?: Decision };
 
-export const openaiTranscribeModel = () => process.env.OPENAI_TRANSCRIBE_MODEL || "gpt-4o-transcribe";
+export const openaiTranscribeModel = () => process.env.OPENAI_TRANSCRIBE_MODEL || "gpt-transcribe"; // release 2026-12-21: gpt-4o-transcribe shuts down 26.02.2027
 export const scribeModel = () => process.env.ELEVENLABS_STT_MODEL || "scribe_v1";
 export const transcribeFallback = (): TranscriberName | null => (process.env.TRANSCRIBE_FALLBACK?.trim() === "elevenlabs" && process.env.ELEVENLABS_API_KEY ? "elevenlabs" : null);
 

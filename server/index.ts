@@ -136,6 +136,12 @@ async function main() {
   } catch (e) {
     console.error("reseal:", (e as Error).message);
   }
+  try {
+    const r = (await import("./upgrades/releaseItLanguage")).releaseItLanguageAtStart();
+    if ("applied" in r ? r.applied : true) console.log(`Italian language rule (release 2026-12-21): ${JSON.stringify(r)}`);
+  } catch (e) {
+    console.error("italian language rule:", (e as Error).message);
+  }
   const app = createApp();
   await setupClient(app, ENV.isProd);
   startScheduler();

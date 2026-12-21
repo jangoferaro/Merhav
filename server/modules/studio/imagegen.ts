@@ -28,7 +28,7 @@ const OBJECT_STYLE =
 const TEXTURE_STYLE =
   "Macro photograph of a material filling the entire frame edge to edge, like a sample swatch: rich real texture and detail, vivid saturated colour, even soft light, high contrast in the texture, no single object, no edges, no background, no horizon. No text, no letters, no logos, no watermarks, no frames, no people.";
 
-export const DEFAULT_IMAGE_MODEL = "gpt-image-2";
+export const DEFAULT_IMAGE_MODEL = "gpt-image-2.6-flare"; // release 2026-12-21: gpt-image-2 shuts down 10.02.2027
 
 /** The model the server is set to: OPENAI_IMAGE_MODEL when set, else our default. Read at call time. */
 export const imageModel = () => process.env.OPENAI_IMAGE_MODEL?.trim() || DEFAULT_IMAGE_MODEL;

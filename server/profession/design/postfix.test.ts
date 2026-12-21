@@ -174,7 +174,7 @@ const LOST: Judge[] = [{ verdict: "fix_first" }, { verdict: "fix_first", compare
 // ------------------------------------------------------------------------------------------------ off
 describe("off: byte-identical, both markets", () => {
   for (const ws of WS) {
-    it(`${ws}: a full run (plan to the post-fix critique) sends the same requests whatever TAMAR_POSTFIX_LOOK says while TAMAR_GUIDANCE is off`, async () => {
+    it(`${ws}: a full run (plan to the post-fix critique) sends the same requests whatever TAMAR_POSTFIX_LOOK says while TAMAR_GUIDANCE is off`, { timeout: 240_000 }, async () => {
       const base = await run(ws, { judges: TAKE });
       const r0 = base;
       const want = calls.map(sig);

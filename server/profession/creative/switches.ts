@@ -1,6 +1,6 @@
 /**
  * The creative lead's switches (Alon in Hebrew, Luca in Italian). Server side only: nothing a customer, a transcript,
- * a model or a free string can set them. Both are OFF by default, and off means every request is byte-identical to
+ * a model or a free string can set them. CREATIVE_FREEDOM is ON by default since the release; the others are OFF by default, and off means every request is byte-identical to
  * the code before them (local-baseline-alon-luca, 0484e1e).
  *
  *   CREATIVE_FREEDOM=on   the creative method (team 7 E1, rounds 2-3): the concept call and the video brief accept
@@ -20,6 +20,11 @@
 const ON = new Set(["on", "1", "apply", "true"]);
 const isOn = (v: string | undefined) => !!v && ON.has(v.trim().toLowerCase());
 
-export const creativeFreedom = (): boolean => isOn(process.env.CREATIVE_FREEDOM);
+// Release 2026-12-21 (owner: the team works with freedom; no demanded count): ON unless set to "off" (or 0/false).
+// Off is the rollback: every request is again byte-identical to the code before it.
+export const creativeFreedom = (): boolean => {
+  const v = (process.env.CREATIVE_FREEDOM ?? "").trim().toLowerCase();
+  return v === "" ? true : isOn(v);
+};
 export const creativeCards = (): boolean => isOn(process.env.CREATIVE_CARDS);
 export const studioLabIt = (): boolean => isOn(process.env.STUDIO_LAB_IT);
