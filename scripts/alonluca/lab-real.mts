@@ -112,7 +112,21 @@ fs.mkdirSync(ph, { recursive: true });
 for (const f of fs.readdirSync(path.join(opened, "photos"))) fs.copyFileSync(path.join(opened, "photos", f), path.join(ph, f.replace(/\.jpg$/, ".placeholder.jpg")));
 const dry = run([...common, `--placeholders=${ph}`, `--out=${dryDir}`, `--summary=${path.join(resDir, "dry-summary.json")}`], { ...baseEnv }, path.join(resDir, "dry.log"));
 const dryRows = fs.existsSync(path.join(resDir, "dry-summary.json")) ? (JSON.parse(fs.readFileSync(path.join(resDir, "dry-summary.json"), "utf8")) as { runs: { run: string; exit: number }[] }).runs : [];
-if (dry.code !== 0 || dryRows.length !== 16 || dryRows.some((r) => r.exit !== 0)) stop(`the keyless dry run did not pass (exit ${dry.code}, ${dryRows.filter((r) => r.exit === 0).length}/16 runs exit 0)`);
+if (dry.code !== 0 || dryRows.length !== 16 || dryRows.some((r) => r.exit !== 0)) {
+  // Diagnosis only (served sealed): the end of each failing run's log, and the machine's ffmpeg and fonts.
+  const diag = path.join(resDir, "dry-fail");
+  fs.mkdirSync(diag, { recursive: true });
+  for (const d of fs.existsSync(path.join(dryDir, "runs")) ? fs.readdirSync(path.join(dryDir, "runs")) : []) {
+    if (!dryRows.some((r) => r.exit !== 0 && d.startsWith(`${r.run}-`))) continue;
+    for (const f of ["run.log", "result.json", "REFUSED.json"]) {
+      const p = path.join(dryDir, "runs", d, f);
+      if (fs.existsSync(p)) fs.writeFileSync(path.join(diag, `${d}.${f}`), fs.readFileSync(p, "utf8").slice(-20000));
+    }
+  }
+  const probe = spawnSync("node", ["-e", "try{const b=require('ffmpeg-static');console.log('ffmpeg-static', b, require('fs').existsSync(b))}catch(e){console.log('ffmpeg-static error', String(e))}"], { cwd: root, encoding: "utf8" });
+  fs.writeFileSync(path.join(diag, "machine.txt"), `${probe.stdout}${probe.stderr}\nfree MB: ${Math.round(Number(spawnSync("sh", ["-c", "df -m /data | tail -1 | awk '{print $4}'"], { encoding: "utf8" }).stdout.trim()))}\n`);
+  stop(`the keyless dry run did not pass (exit ${dry.code}, ${dryRows.filter((r) => r.exit === 0).length}/16 runs exit 0)`);
+}
 step(`keyless dry run: 16/16 exit 0 on the real photos (${Math.round(dry.ms / 1000)} s)`);
 
 // ------------------------------------------------------------------ 2. the real run (spends, within the caps)
