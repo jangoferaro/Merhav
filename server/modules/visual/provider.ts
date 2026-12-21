@@ -9,7 +9,7 @@
  * may change; the mask is guidance, not exact); gpt-image-2.5 and 2.6 (Sunburst, Flare) take custom sizes in
  * multiples of 16, 1:3..3:1, 655,360..8,294,400 pixels; input_fidelity exists only for the gpt-image-1 family;
  * 2.5/2.6 take `complexity` (low|medium|high, default high; low suits focused edits such as a background).
- * gpt-image-2 retires on 2027-02-26 (replacements: gpt-image-2.6-sunburst / -flare). Prices (standard, per 1M
+ * gpt-image-2 retires on 2027-02-10 (replacements: gpt-image-2.6-sunburst / -flare). Prices (standard, per 1M
  * tokens, verified for 2.6): image in $8, image out $30, text in $5. Output tokens per image come from OpenAI's
  * own calculator formula (it reproduces the 5,488 tokens measured in 6C for gpt-image-2 high 1024x1536 exactly).
  * Equal token prices do NOT mean equal price per image: 2.6 uses different token counts per quality.
@@ -19,6 +19,7 @@ import { classifyFetchError, type SendOutcome } from "../economy/sendState";
 import { z } from "zod";
 import { getAsset, listAssets, putAsset, type AssetMeta } from "./assets";
 import { reserve, settle } from "./spend";
+import { continuityImageProvider } from "../continuity/images";
 
 // ---- what can be asked for ---------------------------------------------------------------------
 
@@ -260,9 +261,13 @@ async function call(route: string, body: string | FormData, headers: Record<stri
   return { png: Buffer.from(data.data[0].b64_json, "base64"), usage: data.usage };
 }
 
-let provider: ImageProvider = openAI;
-/** Tests use a fake provider; production always uses OpenAI. */
-export const setProvider = (p: ImageProvider) => (provider = p);
+// Service continuity: from gpt-image-2's shutdown date (2027-02-10) a request for it goes out with
+// OPENAI_IMAGE_SUCCESSOR_MODEL, or is refused as "no_access" (nothing spent) when none is set.
+// (Wrapped on first use, not at load: continuity/images.ts imports this module.)
+let chosen: ImageProvider | null = null;
+const provider = (): ImageProvider => (chosen ??= continuityImageProvider(openAI));
+/** Tests use a fake provider; production always uses OpenAI (behind the continuity guard). */
+export const setProvider = (p: ImageProvider) => (chosen = p);
 export const imageModel = () => process.env.OPENAI_IMAGE_MODEL?.trim() || "gpt-image-2";
 
 function actualCost(u: ProviderResult["usage"], fallback: number) {
@@ -318,7 +323,7 @@ export async function generate(ws: string, specIn: unknown, spendId: string): Pr
   }
   let r: ProviderResult;
   try {
-    r = await provider.generate({ prompt, size: size.request, quality: spec.quality, transparent: spec.transparent, model });
+    r = await provider().generate({ prompt, size: size.request, quality: spec.quality, transparent: spec.transparent, model });
   } catch (e) {
     closeFailed(ws, spendId, hold, est.usd, e); // an unclear failure is counted at worst case
     throw e;
@@ -326,7 +331,7 @@ export async function generate(ws: string, specIn: unknown, spendId: string): Pr
   const cost = actualCost(r.usage, est.usd);
   settle(ws, spendId, cost);
   B.settle(hold, cost, "", { measured: Boolean(r.usage?.output_tokens), sent: "completed" });
-  const prov = { name: provider.name, model, prompt, costUsd: Math.round(cost * 1e6) / 1e6 };
+  const prov = { name: provider().name, model, prompt, costUsd: Math.round(cost * 1e6) / 1e6 };
   const raw = await putAsset(ws, r.png, { origin: "generated", parents: [], provider: prov, op: { name: "generate", params: { spec, size: size.request } }, note: "AI raw material (original, kept apart from the final)" });
   const sized = await finalSize(r.png, size.final, spec.transparent);
   const final = sized === r.png ? raw : await putAsset(ws, sized, { origin: "processed", parents: [raw.id], op: { name: "resize", params: { w: size.final.w, h: size.final.h, fit: "cover" } } });
@@ -483,7 +488,7 @@ export async function edit(ws: string, specIn: unknown, spendId: string) {
     throw err;
   }
   try {
-    r = await provider.edit({ prompt, size, quality: e.quality, transparent: false, model, complexity: e.complexity, images: inputs.images, mask: inputs.mask, fidelity: "high" });
+    r = await provider().edit({ prompt, size, quality: e.quality, transparent: false, model, complexity: e.complexity, images: inputs.images, mask: inputs.mask, fidelity: "high" });
   } catch (err) {
     closeFailed(ws, spendId, hold, est.usd, err);
     throw err;
@@ -492,7 +497,7 @@ export async function edit(ws: string, specIn: unknown, spendId: string) {
   settle(ws, spendId, cost);
   B.settle(hold, cost, "", { measured: Boolean(r.usage?.output_tokens), sent: "completed" });
   const back = await sharp(r.png).resize(im.width!, im.height!, { fit: "fill", kernel: "lanczos3" }).png().toBuffer();
-  const prov = { name: provider.name, model, prompt, costUsd: Math.round(cost * 1e6) / 1e6 };
+  const prov = { name: provider().name, model, prompt, costUsd: Math.round(cost * 1e6) / 1e6 };
   const raw = await putAsset(ws, back, { origin: "edit_ai", parents: [e.sourceId, ...e.references, ...(e.productId ? [e.productId] : [])], provider: prov, op: { name: "ai_edit", params: e }, note: `AI edit: ${e.kind}` });
   if (!e.productId) return { raw, final: raw, costUsd: cost, preserved: null };
   // The real product goes back on top, pixel for pixel, where it was photographed.

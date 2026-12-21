@@ -763,7 +763,9 @@ core.get(
     }
     const { railwayReady } = await import("../modules/domains");
     const domains = db().prepare("SELECT w.name AS business, d.host, d.status, d.started_at FROM site_domains d JOIN workspaces w ON w.id = d.workspace_id ORDER BY d.started_at DESC").all();
-    res.json({ elevenlabs: eleven, domains: { auto: railwayReady(), limit: Number(process.env.DOMAIN_LIMIT || 18), list: domains } });
+    // Provider models with a shutdown date that today's settings still use: warned from 30 days before (settings only, no call).
+    const continuity = (await import("../modules/continuity/retirements")).continuityReport().filter((r) => r.inUse && r.status !== "ok");
+    res.json({ elevenlabs: eleven, domains: { auto: railwayReady(), limit: Number(process.env.DOMAIN_LIMIT || 18), list: domains }, continuity });
   })
 );
 core.get(
