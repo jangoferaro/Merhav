@@ -4,7 +4,8 @@ import { fontCss } from "./render";
  * Designs for social content, as HTML. Every layout gets real text layout from the browser:
  * wrapping, right-to-left, and font fallback, so the owner's words never overflow or break.
  */
-export type Copy = { setup?: string; headline: string; sub: string; cta: string; business: string };
+/** contact: the business's contact line under the action (the direct route's copywriter, pieceCopy.ts); absent elsewhere, and then nothing is drawn for it. */
+export type Copy = { setup?: string; headline: string; sub: string; cta: string; contact?: string; business: string };
 export type Look = {
   market: "he" | "it";
   color: string;
@@ -20,6 +21,10 @@ export type Look = {
 };
 
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
+/** A contact line: each phone-like run is isolated left-to-right, so "+972 52 663 1874" keeps its order in a Hebrew design. */
+const contactHtml = (s: string) => esc(s).replace(/\+?\d[\d\s\-().]{5,18}\d/g, (n) => `<bdi dir="ltr">${n}</bdi>`);
+const contactLine = (contact: string | undefined, color: string, dl: (name: string) => string) =>
+  contact?.trim() ? `<div class="s"${dl("contact")} style="font-size:.34em;font-weight:700;margin-top:.7em;color:${color}">${contactHtml(contact.trim())}</div>` : "";
 
 /**
  * The words with their emphasis: *a key phrase* (marked by the writer) is set apart, in the accent colour
@@ -92,7 +97,7 @@ export function imageHtml(kind: "post" | "story", copy: Copy, look: Look, photo:
     ${copy.setup ? `<div class="s"${dl("setup")} style="font-size:.4em;margin:0 0 .35em;color:${subColor}">${rich(copy.setup, { weight: 600 })}</div>` : ""}
     <div class="h"${dl("headline")} style="color:${color}">${rich(copy.headline, {})}</div>
     ${copy.sub ? `<div class="s"${dl("sub")} style="color:${subColor};opacity:.88">${rich(copy.sub, { weight: 600 })}</div>` : ""}
-    ${copy.cta ? `<div class="cta"${dl("cta")} style="background:${look.accent};color:${onAccent(look.accent, ink)}">${esc(copy.cta)}</div>` : ""}`;
+    ${copy.cta ? `<div class="cta"${dl("cta")} style="background:${look.accent};color:${onAccent(look.accent, ink)}">${esc(copy.cta)}</div>` : ""}${contactLine(copy.contact, subColor, dl)}`;
   const footer = (ground: "dark" | "light") =>
     `<div style="position:absolute;inset:auto ${m}px ${m}px ${m}px;display:flex;align-items:center">${mark(ground)}</div>`;
 
@@ -108,7 +113,7 @@ export function imageHtml(kind: "post" | "story", copy: Copy, look: Look, photo:
         ${copy.setup ? `<div class="s"${dl("setup")} style="font-size:.4em;margin:0 0 .35em;color:${ink}">${rich(copy.setup, { weight: 600 })}</div>` : ""}
         <div class="h"${dl("headline")} style="color:${em}">${rich(copy.headline, {})}</div>
         ${copy.sub ? `<div class="s"${dl("sub")} style="color:${ink};opacity:.85">${rich(copy.sub, { weight: 600 })}</div>` : ""}
-        ${copy.cta ? `<div class="cta"${dl("cta")} style="background:${look.accent};color:${onAccent(look.accent, ink)}">${esc(copy.cta)}</div>` : ""}
+        ${copy.cta ? `<div class="cta"${dl("cta")} style="background:${look.accent};color:${onAccent(look.accent, ink)}">${esc(copy.cta)}</div>` : ""}${contactLine(copy.contact, ink, dl)}
       </div>
       ${footer("light")}`, "", false, tail);
   }
@@ -196,7 +201,7 @@ export function sceneBackgroundHtml(look: Look, photo: string | null, w: number,
 }
 
 /** Text layer of a video scene, on a transparent background. */
-export function sceneTextHtml(look: Look, headline: string, sub: string, last: { cta: string; business: string } | null) {
+export function sceneTextHtml(look: Look, headline: string, sub: string, last: { cta: string; business: string; contact?: string } | null) {
   const w = 1080;
   const h = 1920;
   return shell(
@@ -206,7 +211,7 @@ export function sceneTextHtml(look: Look, headline: string, sub: string, last: {
     `<div class="fit" style="position:absolute;inset:auto 0 220px 0;max-height:1100px;padding:0 96px;color:#fff;text-shadow:0 4px 24px rgba(0,0,0,.35);font-size:112px">
       <div class="h">${rich(headline, {})}</div>
       ${sub ? `<div class="s">${rich(sub, { weight: 600 })}</div>` : ""}
-      ${last?.cta ? `<div class="cta" style="background:${look.accent};text-shadow:none">${esc(last.cta)}</div>` : ""}
+      ${last?.cta ? `<div class="cta" style="background:${look.accent};text-shadow:none">${esc(last.cta)}</div>` : ""}${contactLine(last?.contact, "#fff", () => "")}
       ${last ? `<div class="biz">${esc(last.business)}</div>` : ""}
     </div>`,
     "",

@@ -133,7 +133,7 @@ describe("direct route: the copywriter writes the words, in the one copy call", 
     const { copy } = await produceDirect(m);
     expect(copy[0].prompt).toContain(BIZ[m].concept);
     expect(copy[0].prompt).toContain(BIZ[m].cta);
-    expect(copy[0].system).toContain(agentOf(business(m), "creative").name);
+    expect(copy[0].system).toContain(`${agentOf(business(m), "creative").name.split(" · ")[0]} (the creative lead)`);
   });
 
   it.each(["he", "it"] as M[])("%s: the template has room for the contact; no fixed question-then-answer shape and no word caps in the schema", async (m) => {
@@ -213,13 +213,27 @@ describe("every other route is unchanged", () => {
     expect(h(calls[0], ws)).toBe(BEFORE[m]);
   });
 
+  // The direct route's copy request, pinned after this change (the only copy request that changed). Before it (e4e2ffa)
+  // the same capture hashed he 93dd55e2086b3dd3 / it adaf4543c0314052 (see release-prep/COPY-DIRECT.md).
+  const DIRECT: Record<M, string> = { he: "681fe0097f551dd0", it: "78a34f4eef756148" };
+  it.each(["he", "it"] as M[])("%s: the direct route's copy request is the pinned one", async (m) => {
+    const ws = `pc_direct_${m}`;
+    db().prepare("INSERT OR IGNORE INTO workspaces (id, name, business_description, locale, plan, created_at, profile) VALUES (?,?,?,?,'business',0,?)").run(ws, BIZ[m].name, BIZ[m].desc, m, JSON.stringify(BIZ[m].profile));
+    if (!listAgents(ws).length) installTeam(ws);
+    const r = await produceDirect(m, ws);
+    const hash = h(r.copy[0], ws);
+    if (process.env.PIECE_COPY_BASELINE) console.log(`DIRECT ${m} ${hash}\n${r.copy[0].system}\n---\n${r.copy[0].prompt}`);
+    expect(hash).toBe(DIRECT[m]);
+  });
+
   it("the image without a contact is drawn exactly as before (no contact element)", () => {
     const look = { market: "he" as const, color: "#123456", accent: "#facc15", layout: "bold" as const };
     const copy = { setup: "", headline: "כותרת", sub: "שורה", cta: "קבעו", business: "עסק" };
     const html = imageHtml("post", copy, look, null);
-    expect(html).not.toContain("contact");
+    expect(imageHtml("post", { ...copy, contact: "" }, look, null)).toBe(html);
+    expect(html).not.toContain("<bdi");
     const withContact = imageHtml("post", { ...copy, contact: "+972 52 663 1874" }, look, null);
-    expect(withContact).toContain("contact");
+    expect(withContact).not.toBe(html);
     // A phone number with spaces keeps its order in a right-to-left design.
     expect(withContact).toMatch(/<bdi dir="ltr">\+972 52 663 1874<\/bdi>/);
   });

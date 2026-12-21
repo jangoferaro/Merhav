@@ -15,7 +15,7 @@
  */
 import { priceTokens } from "../../precedence";
 
-export type PieceCopy = { setup?: string; headline: string; sub: string; cta: string; caption: string; hashtags: string[]; scenes: { headline: string; sub: string }[]; music?: string };
+export type PieceCopy = { setup?: string; headline: string; sub: string; cta: string; contact?: string; caption: string; hashtags: string[]; scenes: { headline: string; sub: string }[]; music?: string };
 /** The words on the image, in the order they are drawn, then the caption (not on the image). */
 export const IMAGE_LAYERS = ["setup", "headline", "sub", "cta"] as const;
 export type ImageLayer = (typeof IMAGE_LAYERS)[number];

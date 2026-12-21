@@ -178,7 +178,8 @@ export type CreateInput = {
   layout: Look["layout"];
   color?: string;
   accent?: string;
-  copy: { setup?: string; headline: string; sub: string; cta: string; caption: string; hashtags: string[]; scenes: { headline: string; sub: string }[]; music?: string };
+  /** contact: the business's contact line on the image (direct route only, pieceCopy.ts); absent elsewhere. */
+  copy: { setup?: string; headline: string; sub: string; cta: string; contact?: string; caption: string; hashtags: string[]; scenes: { headline: string; sub: string }[]; music?: string };
   /** Original background music under a video (on by default when it can be made). */
   music?: boolean;
   photoIds: string[];
@@ -234,7 +235,7 @@ export async function createContent(workspaceId: string, input: CreateInput) {
     await renderReel(
       scenes.map((s, i) => ({ headline: s.headline, sub: s.sub, photo: photos.length ? photos[i % photos.length] : null })),
       look,
-      { cta: input.copy.cta, business },
+      { cta: input.copy.cta, business, ...(input.copy.contact ? { contact: input.copy.contact } : {}) },
       silent
     );
     const tr = input.music === false ? null : await withMusicDetailed(workspaceId, silent, path.join(dir, file), reelSeconds(scenes.length), input.copy.music ?? "");
@@ -244,14 +245,14 @@ export async function createContent(workspaceId: string, input: CreateInput) {
     fs.rmSync(silent, { force: true });
   } else if (input.keep) {
     const shown = input.keep.base ?? input.copy;
-    const copy: Copy = { setup: shown.setup ?? "", headline: shown.headline, sub: shown.sub, cta: shown.cta, business };
+    const copy: Copy = { setup: shown.setup ?? "", headline: shown.headline, sub: shown.sub, cta: shown.cta, business, ...(shown.contact ? { contact: shown.contact } : {}) };
     const r = await renderPngProbe(imageHtml(input.format, copy, look, photoDataUrl(workspaceId, input.photoIds[0]), { layers: true, ...(input.keep.swaps?.length ? { swaps: input.keep.swaps } : {}) }), 1080, input.format === "post" ? 1350 : 1920);
     kept = { copy: input.copy, photoIds: input.photoIds, ...((r.probe ?? {}) as object) };
     file = `${id}.png`;
     mime = "image/png";
     fs.writeFileSync(path.join(dir, file), r.png);
   } else {
-    const copy: Copy = { setup: input.copy.setup ?? "", headline: input.copy.headline, sub: input.copy.sub, cta: input.copy.cta, business };
+    const copy: Copy = { setup: input.copy.setup ?? "", headline: input.copy.headline, sub: input.copy.sub, cta: input.copy.cta, business, ...(input.copy.contact ? { contact: input.copy.contact } : {}) };
     const png = await renderPng(imageHtml(input.format, copy, look, photoDataUrl(workspaceId, input.photoIds[0])), 1080, input.format === "post" ? 1350 : 1920);
     file = `${id}.png`;
     mime = "image/png";
