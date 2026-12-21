@@ -46,6 +46,10 @@ beforeEach(() => {
   for (const k of SETTINGS) vi.stubEnv(k, "");
   vi.stubEnv("HEBREW_NIQQUD", "off");
   vi.stubEnv("OPENAI_API_KEY", "test-key");
+  // Release 2026-12-21: the code's defaults are now the successors; these tests cover a business still set to the
+  // retiring models (an explicit setting), which is what the guards are for.
+  vi.stubEnv("OPENAI_TRANSCRIBE_MODEL", "gpt-4o-transcribe");
+  vi.stubEnv("OPENAI_IMAGE_MODEL", "gpt-image-2");
   vi.spyOn(console, "warn").mockImplementation(() => {});
   vi.spyOn(console, "error").mockImplementation(() => {});
   seen = [];

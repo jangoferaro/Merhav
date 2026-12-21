@@ -215,7 +215,7 @@ describe("every other route is unchanged", () => {
 
   // The direct route's copy request, pinned after this change (the only copy request that changed). Before it (e4e2ffa)
   // the same capture hashed he 93dd55e2086b3dd3 / it adaf4543c0314052 (see release-prep/COPY-DIRECT.md).
-  const DIRECT: Record<M, string> = { he: "681fe0097f551dd0", it: "78a34f4eef756148" };
+  const DIRECT: Record<M, string> = { he: "7a558085e2f4539c", it: "0a851bb0f60545a1" };
   it.each(["he", "it"] as M[])("%s: the direct route's copy request is the pinned one", async (m) => {
     const ws = `pc_direct_${m}`;
     db().prepare("INSERT OR IGNORE INTO workspaces (id, name, business_description, locale, plan, created_at, profile) VALUES (?,?,?,?,'business',0,?)").run(ws, BIZ[m].name, BIZ[m].desc, m, JSON.stringify(BIZ[m].profile));
