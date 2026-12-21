@@ -26,7 +26,7 @@ export type Scene = { headline: string; sub: string; photo: string | null };
  * camera move across its photo (or colour field) with its text fading in, joined by cross-fades.
  * The last scene carries the call to action. Silent here: index.ts lays original music under it.
  */
-export async function renderReel(scenes: Scene[], look: Look, end: { cta: string; business: string }, outFile: string) {
+export async function renderReel(scenes: Scene[], look: Look, end: { cta: string; business: string; contact?: string }, outFile: string) {
   const W = 1080;
   const H = 1920;
   const SCENE = 3.2; // seconds

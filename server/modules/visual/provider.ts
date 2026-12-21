@@ -268,7 +268,7 @@ let chosen: ImageProvider | null = null;
 const provider = (): ImageProvider => (chosen ??= continuityImageProvider(openAI));
 /** Tests use a fake provider; production always uses OpenAI (behind the continuity guard). */
 export const setProvider = (p: ImageProvider) => (chosen = p);
-export const imageModel = () => process.env.OPENAI_IMAGE_MODEL?.trim() || "gpt-image-2";
+export const imageModel = () => process.env.OPENAI_IMAGE_MODEL?.trim() || "gpt-image-2.6-flare"; // release 2026-12-21: gpt-image-2 shuts down 10.02.2027
 
 function actualCost(u: ProviderResult["usage"], fallback: number) {
   if (!u?.output_tokens) return fallback;

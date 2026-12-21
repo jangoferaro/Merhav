@@ -21,7 +21,7 @@ import { z } from "zod";
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "creative-sw-"));
 process.env.DATA_DIR = tmp;
 process.env.ANTHROPIC_API_KEY ||= "test-not-a-key";
-delete process.env.CREATIVE_FREEDOM;
+process.env.CREATIVE_FREEDOM = "off";
 delete process.env.CREATIVE_CARDS;
 delete process.env.STUDIO_LAB_IT;
 
@@ -250,7 +250,7 @@ beforeAll(async () => {
   sink = await installFakeModel((p, k) => script(p, k));
 });
 afterEach(() => {
-  delete process.env.CREATIVE_FREEDOM;
+  process.env.CREATIVE_FREEDOM = "off";
   delete process.env.CREATIVE_CARDS;
   delete process.env.STUDIO_LAB_IT;
   varyBrief = false;
@@ -818,7 +818,7 @@ describe("round 2, task C: STUDIO_LAB_IT, the Italian handbook by relevance to t
     expect(both.call.prompt).not.toMatch(HEB);
     expect(both.call.prompt).toContain(L.critiqueIt[0].question);
     // Hebrew: identical with the switch on and off.
-    delete process.env.CREATIVE_FREEDOM;
+    process.env.CREATIVE_FREEDOM = "off";
     const he = business("he");
     delete process.env.STUDIO_LAB_IT;
     const heOff = await captureBrief(he);
