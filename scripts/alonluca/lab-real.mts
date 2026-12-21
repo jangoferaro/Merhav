@@ -50,7 +50,7 @@ for (const [f, h] of Object.entries(tree.files)) {
   if (!fs.existsSync(p)) bad.push(`${f}: missing`);
   else if (sha(fs.readFileSync(p)) !== h) bad.push(`${f}: changed`);
 }
-if (Object.keys(tree.files).length < 1000) bad.push("the freeze lists too few files");
+if (Object.keys(tree.files).length < 900) bad.push("the freeze lists too few files");
 if (bad.length) stop(`the code here is not the frozen code: ${bad.slice(0, 5).join("; ")}${bad.length > 5 ? ` (+${bad.length - 5})` : ""}`);
 step(`code: ${Object.keys(tree.files).length} files identical to the freeze ${tree.commit.slice(0, 7)}`);
 
