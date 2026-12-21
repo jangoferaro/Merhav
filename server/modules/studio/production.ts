@@ -217,14 +217,15 @@ export const statusRank = (s: ProductionStatus) => ORDER.indexOf(s);
 export type Engines = {
   /**
    * notes: what the agent must tell the owner (a missing cover, a film's limits); gaps: what a film did without.
-   * ctx (CREATIVE_FREEDOM only; never passed when it is off): a revision that keeps the piece's idea hands the engine
-   * the brief it already cracked. idea: the idea the piece carries and who wrote it.
+   * ctx: with CREATIVE_FREEDOM, a revision that keeps the piece's idea hands the engine the brief it already cracked
+   * (keep) or the approved words (words); with any switch, a revision of a post, story or reel hands the words of the
+   * version before (previous, for the copywriter). idea: the idea the piece carries and who wrote it.
    */
   copyPiece: (ws: string, b: ProBrief, ctx?: PieceContext) => Promise<{ mediaIds: string[]; text: string; notes?: string; gaps?: string[]; review?: { techBlocks?: string[]; tech?: unknown[] }; idea?: IdeaRecord }>;
 };
 /** Who wrote the idea a piece carries: the maker (the creative lead's concept) or the engine (crackBrief's own). */
 export type IdeaRecord = { text: string; by: "creator" | "engine"; kept?: boolean; from?: string };
-export type PieceContext = { keep?: { brief: import("./brief").Brief; from: string }; words?: KeptWords };
+export type PieceContext = { keep?: { brief: import("./brief").Brief; from: string }; words?: KeptWords; /** A revision of a post, story or reel (any switch): the words of the version before, for the copywriter (pieceCopy.ts). */ previous?: import("./pieceCopy").PreviousWords };
 /**
  * Round 3 (CREATIVE_FREEDOM only): a post or story made again with the approved words, not new ones (no copy call).
  * copy: the words of the new version (the approved ones, with only the price changed when price is set); base and swaps:
@@ -294,9 +295,11 @@ export async function revise(ws: string, agentId: string, id: string, notes: str
   // fix: the old price stayed in the revised brief; on for everyone since the switch separation, was CREATIVE_FREEDOM).
   const profile = parseProfile((db().prepare("SELECT profile FROM workspaces WHERE id = ?").get(ws) as { profile: string }).profile);
   const { creativeFreedom } = await import("../../profession/creative/switches");
+  // Owner decision (copy in the direct route): a revision of a post, story or reel hands its words to the copywriter.
+  const previous = previousWordsOf(ws, row, b);
   if (!creativeFreedom()) {
     const next = ProBrief.parse({ ...b, verifiedOffer: offerFromProfile(profile, b), constraints: [...b.constraints, `Fix: ${notes.slice(0, 280)}`] });
-    return produce(ws, agentId, next, engines, { parentId: row.id, version: row.version + 1 });
+    return produce(ws, agentId, next, engines, { parentId: row.id, version: row.version + 1, ...(previous ? { ctx: { previous } } : {}) });
   }
   // CREATIVE_FREEDOM (round 2, gap 1): a revision fixes the piece, it does not re-ideate it. Unless the maker asks for a
   // new idea (idea: "new", a structured argument; no free text is read), a film keeps the brief its engine already
@@ -310,7 +313,24 @@ export async function revise(ws: string, agentId: string, id: string, notes: str
   }
   const next = ProBrief.parse({ ...b, verifiedOffer: offerFromProfile(profile, b), constraints: [...b.constraints, `Fix: ${notes.slice(0, 280)}`] });
   const kept = opts.idea !== "new" && METHODS[b.format].video ? crackedBriefOf(ws, row) : null;
-  return produce(ws, agentId, next, engines, { parentId: row.id, version: row.version + 1, ...(kept ? { ctx: { keep: { brief: kept, from: row.id } } } : {}) });
+  return produce(ws, agentId, next, engines, { parentId: row.id, version: row.version + 1, ...(kept ? { ctx: { keep: { brief: kept, from: row.id } } } : previous ? { ctx: { previous } } : {}) });
+}
+
+/**
+ * The words of a post, story or reel as they were made (media meta `words`, kept since the copywriter writes this
+ * route; `kept.copy` for a still made with CREATIVE_FREEDOM before that), or null.
+ */
+function previousWordsOf(ws: string, row: ProductionRow, b: ProBrief): import("./pieceCopy").PreviousWords | null {
+  if (b.format !== "post" && b.format !== "story" && b.format !== "reel") return null;
+  const mid = (JSON.parse(row.media || "[]") as string[])[0];
+  const r = mid ? (db().prepare("SELECT meta FROM media WHERE workspace_id = ? AND id = ?").get(ws, mid) as { meta: string } | undefined) : undefined;
+  try {
+    const meta = JSON.parse(r?.meta || "{}") as { words?: import("./keepWords").PieceCopy; kept?: { copy?: import("./keepWords").PieceCopy } };
+    const words = meta.words ?? meta.kept?.copy;
+    return words?.headline !== undefined ? { words, from: row.id } : null;
+  } catch {
+    return null;
+  }
 }
 
 /** Round 3: a kept-words revision that was not made (nothing to keep safely); the message is for the maker. */
@@ -409,16 +429,17 @@ export const realEngines: Engines = {
       const m = await studio.createContent(ws, { format: b.format, layout: w.layout as "photo" | "split" | "bold" | "ad", photoIds: w.photoIds, copy: w.copy, title: w.copy.headline, keep: { ...(w.base ? { base: w.base } : {}), ...(w.swaps?.length ? { swaps: w.swaps } : {}) } });
       const fit = ((JSON.parse(m.meta || "{}") as { kept?: { fit?: { layer: string; fromPx: number; toPx: number; shrunk: boolean }[] } }).kept?.fit ?? []).filter((f) => f.shrunk);
       const fitNote = fit.length ? ` The new price did not fit its line, so only that element was set smaller (${fit.map((f) => `${f.layer} ${f.fromPx}px -> ${f.toPx}px`).join(", ")}); every other element is where it was.` : "";
-      return { mediaIds: [m.id], text: [w.copy.setup, w.copy.headline, w.copy.sub, w.copy.cta, w.copy.caption].join("\n"), notes: `${w.report}${fitNote}` };
+      return { mediaIds: [m.id], text: [w.copy.setup, w.copy.headline, w.copy.sub, w.copy.cta, ...(w.copy.contact ? [w.copy.contact] : []), w.copy.caption].join("\n"), notes: `${w.report}${fitNote}` };
     }
     if (b.format === "post" || b.format === "story" || b.format === "reel") {
       const studio = await import("./index");
-      const copy = await studio.writeCopy(ws, topic, b.format);
+      // Owner decision: the business's copywriter writes these words (pieceCopy.ts), in the one copy call there was.
+      const { imagePrompt: _ip, ...copy } = await (await import("./pieceCopy")).writePieceCopy(ws, b, b.format, ctx?.previous);
       const photoIds = b.existingAssets.slice(0, b.format === "reel" ? 4 : 1);
       // Round 3 (CREATIVE_FREEDOM only): a still keeps its words and layer boxes in its meta, for a later price-only change.
       const keepIt = b.format !== "reel" && (await import("../../profession/creative/switches")).creativeFreedom();
-      const m = await studio.createContent(ws, { format: b.format, layout: photoIds.length ? (b.format === "reel" ? "photo" : "ad") : "bold", photoIds, copy, title: copy.headline, ...(keepIt ? { keep: {} } : {}) });
-      return { mediaIds: [m.id], text: [copy.setup, copy.headline, copy.sub, copy.cta, copy.caption].join("\n") };
+      const m = await studio.createContent(ws, { format: b.format, layout: photoIds.length ? (b.format === "reel" ? "photo" : "ad") : "bold", photoIds, copy, title: copy.headline, notes: { words: copy }, ...(keepIt ? { keep: {} } : {}) });
+      return { mediaIds: [m.id], text: [copy.setup, copy.headline, copy.sub, copy.cta, ...(copy.contact ? [copy.contact] : []), copy.caption].join("\n") };
     }
     if (b.format === "carousel") {
       const { makeCarousel } = await import("../carousel");
