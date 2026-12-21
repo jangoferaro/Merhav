@@ -10,7 +10,7 @@ beforeEach(() => {
   calls = [];
   _resetImageModelMemory();
   vi.stubEnv("OPENAI_API_KEY", "test-key");
-  vi.stubEnv("OPENAI_IMAGE_MODEL", "");
+  vi.stubEnv("OPENAI_IMAGE_MODEL", "gpt-image-2"); // release 2026-12-21: the default moved to gpt-image-2.6-flare; these tests cover gpt-image-2 set explicitly
   vi.stubEnv("OPENAI_IMAGE_TRANSPARENT", "");
   vi.spyOn(console, "warn").mockImplementation(() => {});
   vi.spyOn(console, "error").mockImplementation(() => {});
@@ -29,8 +29,10 @@ afterEach(() => {
 });
 
 describe("image model", () => {
-  it("uses gpt-image-2 when nothing is set, and the setting when it is", () => {
+  it("uses the default when nothing is set, and the setting when it is", () => {
+    vi.stubEnv("OPENAI_IMAGE_MODEL", "");
     expect(imageModel()).toBe(DEFAULT_IMAGE_MODEL);
+    expect(DEFAULT_IMAGE_MODEL).toBe("gpt-image-2.6-flare");
     vi.stubEnv("OPENAI_IMAGE_MODEL", " gpt-image-2.5-flare ");
     expect(imageModel()).toBe("gpt-image-2.5-flare");
   });
@@ -66,7 +68,7 @@ describe("image model", () => {
     answer = (b) => (b.model === "gpt-image-1" ? { status: 404, json: { error: { code: "model_not_found", message: "The model `gpt-image-1` does not exist." } } } : { status: 200, json: { data: [{ b64_json: png }] } });
     const out = await generateImage("a street", "portrait");
     expect(out.toString()).toBe("png");
-    expect(calls.map((c) => c.model)).toEqual(["gpt-image-1", "gpt-image-2"]);
+    expect(calls.map((c) => c.model)).toEqual(["gpt-image-1", DEFAULT_IMAGE_MODEL]);
   });
 
   it("does not retry other failures on another model", async () => {
@@ -96,8 +98,8 @@ describe("image model tokens (OpenAI's calculator, 7D.4)", async () => {
       expect(Math.max(rw, rh)).toBeLessThanOrEqual(2560);
     }
   });
-  it("the customer default model has not changed", () => {
+  it("release 2026-12-21: the default model is gpt-image-2.6-flare (gpt-image-2 shuts down 10.02.2027)", () => {
     delete process.env.OPENAI_IMAGE_MODEL;
-    expect(P.imageModel()).toBe("gpt-image-2");
+    expect(P.imageModel()).toBe("gpt-image-2.6-flare");
   });
 });
