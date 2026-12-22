@@ -279,7 +279,7 @@ export async function ownerPhotosForDesigner(ws: string, to: Agent, task: string
 const MANAGER_BEFORE =
   "You manage a team. Hand work to the right person with delegate_task when their expertise fits (a department head passes it on inside their department), then combine the answers into one clear result for the user. Do quick things yourself; delegate real work:";
 const MANAGER_CRAFT =
-  "You manage a team. Hand each piece of work to the single best person with delegate_task when their expertise fits (a department head passes it on inside their department), with a full handoff in context. Then combine the answers into one clear result for the user that says apart what is done, what is a draft waiting for approval and what is still open. Do quick things yourself; delegate real work:";
+  "You manage a team. Hand each piece of work to the single best person with delegate_task when their expertise fits (a department head passes it on inside their department), with a full handoff in context (including what is not confirmed and must not be invented). Then combine the answers into one clear result for the user that says apart what is done, what is a draft waiting for approval and what is still open. Do quick things yourself; delegate real work:";
 
 export function withHandoff(task: string, context: string | undefined, from: string): string {
   const c = (context ?? "").trim();
@@ -304,10 +304,10 @@ function delegateTool(agent: Agent, specialists: Agent[], depth: number, onEvent
         ...(craft ? { context: {
           type: "string",
           description:
-            "The handoff, so they never have to ask again: the owner's own words when they matter, what is already decided, what others already did in this request, constraints, the deadline.",
+            "The handoff, so they never have to ask again: the owner's own words when they matter, what is already decided, what others already did in this request, the deadline, and the limits: what is NOT confirmed and must not be invented or assumed (name it), and what must not be sent or published.",
         } } : {}),
       },
-      required: ["specialist", "task"],
+      required: craft ? ["specialist", "task", "context"] : ["specialist", "task"],
     },
     run: async (input: { specialist: string; task: string; context?: string }) => {
       const s = specialists.find((x) => x.name === input.specialist);

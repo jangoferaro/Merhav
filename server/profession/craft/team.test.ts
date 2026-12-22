@@ -101,4 +101,19 @@ describe("agents upgrade: team work", () => {
       expect(o).not.toContain("recipient");
     });
   }
+  it("measured fixes (lab, 2026-12-22): no assumed facts, a handoff is required and names the limits, simple design stays simple", async () => {
+    fresh(); installTeam("he1"); ok();
+    await runAgentTurn({ agent: agentByKey("he1", "ceo")!, channel: "web", history: [], userText: "x", depth: 0, byOwner: true } as never);
+    expect(system()).toMatch(/is asked, never assumed/);
+    const del = calls[0].tools?.find((t) => t.name === "delegate_task") as unknown as { input_schema: { required: string[]; properties: { context: { description: string } } } };
+    expect(del.input_schema.required).toContain("context");
+    expect(del.input_schema.properties.context.description).toMatch(/NOT confirmed/);
+    process.env.AGENT_CRAFT = "off"; ok();
+    await runAgentTurn({ agent: agentByKey("he1", "ceo")!, channel: "web", history: [], userText: "x", depth: 0, byOwner: true } as never);
+    const off = calls[0].tools?.find((t) => t.name === "delegate_task") as unknown as { input_schema: { required: string[] } };
+    expect(off.input_schema.required).toEqual(["specialist", "task"]);
+    const { craftFor } = await import("./index");
+    expect(craftFor("he", "designer")!.method.join(" ")).toMatch(/בכלי התוכן הרגיל/);
+    expect(craftFor("it", "designer")!.method.join(" ")).toMatch(/strumento contenuti normale/);
+  });
 });
