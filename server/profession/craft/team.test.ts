@@ -8,8 +8,9 @@ const { setBrain, calls } = await import("../../regression-agents/fakeSdk");
 const { db, now } = await import("../../db");
 const { ENV } = await import("../../env");
 const { installTeam } = await import("../../modules/team");
-const { runAgentTurn, peersOf } = await import("../../modules/agents");
-const { fresh, agentByKey } = await import("../../upgrades/tests/setup");
+const { runAgentTurn, peersOf, listAgents } = await import("../../modules/agents");
+const { fresh } = await import("../../upgrades/tests/setup");
+const agentByKey = (ws: string, key: string) => listAgents(ws).find((a) => a.catalog_key === key);
 const { teamOverview } = await import("./teamView");
 
 (ENV as { market?: unknown }).market = null;
