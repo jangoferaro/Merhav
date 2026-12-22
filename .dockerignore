@@ -16,6 +16,7 @@ client/src/**/*.test.ts
 # Release: test, lab and QA material stays out of the image
 scripts
 !scripts/start.sh
+!scripts/agents-eval
 server/**/fixtures
 server/**/__snapshots__
 server/**/evidence.ts
