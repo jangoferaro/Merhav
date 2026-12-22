@@ -47,7 +47,7 @@ http
     if (url.pathname === "/sealed") return void res.writeHead(200).end(seal(Buffer.from(files(OUT).join("\n"))));
     if (url.pathname.startsWith("/sealed/")) {
       const file = path.resolve(OUT, decodeURIComponent(url.pathname.slice(8)));
-      if (!file.startsWith(OUT + path.sep) || file.includes(`${path.sep}data${path.sep}`) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) return void res.writeHead(404).end();
+      if (!file.startsWith(OUT + path.sep) || path.relative(OUT, file).startsWith(`data${path.sep}`) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) return void res.writeHead(404).end();
       return void res.writeHead(200).end(seal(fs.readFileSync(file)));
     }
     res.writeHead(404).end();
