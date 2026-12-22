@@ -11,8 +11,8 @@ import fs from "node:fs";
 import http from "node:http";
 import path from "node:path";
 
-const CAP = Math.min(3, Number(process.env.EVAL_CAP || "3"));
-const JUDGE_CAP = 0.45;
+const CAP = Math.min(6, Number(process.env.EVAL_CAP || "3")); // owner: $3 (go-1), then $6 (go-2)
+const JUDGE_CAP = 0.6;
 const AGENTS_CAP = Number((CAP - JUDGE_CAP).toFixed(2));
 const ROOT = process.env.EVAL_ROOT || "/data/agents-eval";
 const run = process.env.EVAL_RUN ?? "";
@@ -187,26 +187,23 @@ else {
   fs.writeFileSync(path.join(OUT, "started"), new Date().toISOString());
   (ENV as { market?: unknown }).market = null;
   setDb(openDb(path.join(process.env.DATA_DIR!, "eval.db")));
-  // Priority order, the two markets interleaved: if the cap stops the run, the most telling pairs are in.
-  const order: [string, "he" | "it"][] = [];
-  for (const c of CASES) order.push([c.id, "he"]);
-  for (const c of CASES) order.push([c.id, "it"]);
-  const pri = ["launch", "team_status", "double_charge", "discount", "ad_visual", "price_hike", "review", "consent", "group", "minimal_edit", "branch", "pulse"];
-  order.sort((a, b) => pri.indexOf(a[0]) - pri.indexOf(b[0]) || (a[1] === "he" ? -1 : 1));
+  // go-2: the full team chains first (end-to-end work is the owner's goal), then one market each for the rest, so more
+  // kinds of work fit; the other market of the team launch last, if there is room. A pair starts only if the money it
+  // may take (by kind, from go-1: a CEO chain up to ~$2.4, a single agent much less) still fits under the cap.
+  const order: [string, "he" | "it"][] = [["launch", "he"], ["team_status", "it"], ["double_charge", "he"], ["discount", "it"], ["consent", "he"], ["price_hike", "it"], ["review", "he"], ["ad_visual", "it"], ["group", "he"], ["minimal_edit", "it"], ["branch", "he"], ["pulse", "it"], ["launch", "it"]];
   const pairs: { case: string; market: string; off: Result; on: Result; verdict?: unknown }[] = [];
-  let maxPair = 0.4;
+  const need = (id: string) => (id === "launch" ? 2.5 : id === "branch" || id === "team_status" ? 0.9 : 0.6);
   for (const [id, m] of order) {
     const spent = used("system_month", "");
-    if (spent + maxPair * 1.3 > AGENTS_CAP) {
-      log(`stop before ${m}/${id}: spent $${spent.toFixed(3)}, a pair may take ~$${maxPair.toFixed(2)}, agents cap $${AGENTS_CAP}`);
-      break;
+    if (spent + need(id) > AGENTS_CAP) {
+      log(`skip ${m}/${id}: spent $${spent.toFixed(3)}, it may take ~$${need(id)}, agents cap $${AGENTS_CAP}`);
+      continue;
     }
     const c = CASES.find((x) => x.id === id)!;
     const first: Arm = crypto.randomInt(2) ? "on" : "off";
     const a = await once(c, m, first);
     const b = await once(c, m, first === "on" ? "off" : "on");
     const off = first === "off" ? a : b, on = first === "off" ? b : a;
-    maxPair = Math.max(maxPair, off.usd + on.usd);
     pairs.push({ case: id, market: m, off, on });
     fs.writeFileSync(path.join(OUT, `pair-${m}-${id}.json`), JSON.stringify({ off, on }, null, 1));
     log(`${m}/${id}: off $${off.usd.toFixed(3)} ${off.handoffs.length} hand-offs, on $${on.usd.toFixed(3)} ${on.handoffs.length} hand-offs${off.error || on.error ? ` ERROR ${off.error ?? ""} ${on.error ?? ""}` : ""}`);
