@@ -105,6 +105,7 @@ describe("agents upgrade: team work", () => {
     fresh(); installTeam("he1"); ok();
     await runAgentTurn({ agent: agentByKey("he1", "ceo")!, channel: "web", history: [], userText: "x", depth: 0, byOwner: true } as never);
     expect(system()).toMatch(/is asked, never assumed/);
+    expect(system()).toMatch(/Promise only what can really happen/);
     const del = calls[0].tools?.find((t) => t.name === "delegate_task") as unknown as { input_schema: { required: string[]; properties: { context: { description: string } } } };
     expect(del.input_schema.required).toContain("context");
     expect(del.input_schema.properties.context.description).toMatch(/NOT confirmed/);
