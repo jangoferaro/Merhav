@@ -422,6 +422,13 @@ function migrate(d: DB) {
     started_at INTEGER NOT NULL,
     finished_at INTEGER NOT NULL DEFAULT 0
   )`);
+  // Starting from nothing (starter.ts): the page draft, the Google kit and the first-customers plan, each with its state.
+  d.exec(`CREATE TABLE IF NOT EXISTS starter_kits (
+    workspace_id TEXT PRIMARY KEY REFERENCES workspaces(id) ON DELETE CASCADE,
+    parts TEXT NOT NULL,
+    attempts INTEGER NOT NULL DEFAULT 0,
+    updated_at INTEGER NOT NULL
+  )`);
   // What the owner needs from the team (customers, answering, booking, assistant, content), in their words too.
   addColumnIfMissing(d, "workspaces", "owner_needs", "TEXT NOT NULL DEFAULT ''");
   addColumnIfMissing(d, "workspaces", "owner_needs_note", "TEXT NOT NULL DEFAULT ''");

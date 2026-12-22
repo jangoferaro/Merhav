@@ -170,7 +170,8 @@ export async function finishOnboarding(ws: string, answers: { q: string; a: stri
 }
 
 export type Stage = "reading" | "team" | "brand";
-export type FinishInput = { answers: { q: string; a: string }[]; phone: string; website: string };
+/** fromZero: the owner said they have no website and asked us to build it all (starter.ts); story: how it started, in their words. */
+export type FinishInput = { answers: { q: string; a: string }[]; phone: string; website: string; fromZero?: boolean; story?: string };
 type JobRow = { status: "running" | "done" | "failed"; stage: string; input: string; result: string; error: string; attempts: number; started_at: number };
 
 /**
@@ -201,9 +202,18 @@ function runJob(ws: string, input: FinishInput) {
       const built = await finishOnboarding(ws, input.answers, input.phone, (stage) =>
         db().prepare("UPDATE onboarding_jobs SET stage = ? WHERE workspace_id = ?").run(stage, ws)
       );
+      // Nothing online yet: the page draft, the Google kit and the first-customers plan are made next, in the background.
+      const zero = !!input.fromZero && !input.website.trim();
+      if (zero) {
+        try {
+          (await import("./starter")).startStarter(ws, input.story);
+        } catch (e) {
+          console.warn("starter:", (e as Error).message); // a help, never a wall: the business itself is ready
+        }
+      }
       // The screen shows "ready" at once; Maya's message may wait a little for the website reading.
       const willGreet = readyChannel(ws) === "wa";
-      db().prepare("UPDATE onboarding_jobs SET status = 'done', result = ?, finished_at = ? WHERE workspace_id = ?").run(JSON.stringify({ ...built, greeted: willGreet, site }), now(), ws);
+      db().prepare("UPDATE onboarding_jobs SET status = 'done', result = ?, finished_at = ? WHERE workspace_id = ?").run(JSON.stringify({ ...built, greeted: willGreet, site, ...(zero ? { starter: true } : {}) }), now(), ws);
       // One message from Maya: hello, the business is ready, and what the website gave (if it's read by now;
       // else it's told on its own when it is).
       let siteNews = "";

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useLocation } from "wouter";
-import { ArrowLeft, Check, Loader2 } from "lucide-react";
+import { ArrowLeft, Check, ChevronLeft, Loader2 } from "lucide-react";
 import type { MessageKey } from "@shared/i18n";
 import { api } from "../lib/api";
 import { useAuth } from "../lib/auth";
@@ -13,7 +13,8 @@ import { cn } from "../components/ui";
  * questions, one per screen. Each answer is read; a vague one gets one simple follow-up. At the end the system
  * builds the profile, the team and the right template by itself: the owner never picks from a list.
  */
-const QUESTIONS: { q: MessageKey; hint: MessageKey; optional?: boolean; phone?: boolean; site?: boolean }[] = [
+type Question = { q: MessageKey; hint: MessageKey; optional?: boolean; phone?: boolean; site?: boolean; story?: boolean };
+const BASE: Question[] = [
   { q: "welcome.q.what", hint: "welcome.hint.what" },
   { q: "welcome.q.who", hint: "welcome.hint.who" },
   { q: "welcome.q.where", hint: "welcome.hint.where", optional: true },
@@ -22,12 +23,89 @@ const QUESTIONS: { q: MessageKey; hint: MessageKey; optional?: boolean; phone?: 
   { q: "welcome.q.phone", hint: "welcome.hint.phone", optional: true, phone: true },
 ];
 
-type Result = { site?: boolean; name: string; services: string[]; agents: number; team: boolean; template: string; phone: boolean; greeted: boolean; line: string; brand: boolean; code?: string };
+// Asked only when we build everything from nothing: the page is written from the owner's own words.
+const STORY: Question = { q: "welcome.q.story", hint: "welcome.hint.story", optional: true, story: true };
+
+type Result = { starter?: boolean; site?: boolean; name: string; services: string[]; agents: number; team: boolean; template: string; phone: boolean; greeted: boolean; line: string; brand: boolean; code?: string };
+
+const PARTS = [
+  { key: "site", href: "/site" },
+  { key: "google", href: "/google-kit" },
+  { key: "customers", href: "/launch" },
+] as const;
+
+/** What is being prepared for a business that starts from nothing: each part opens as soon as it's ready. */
+function Starter() {
+  const { t } = useI18n();
+  const [, go] = useLocation();
+  const [s, setS] = useState<{ parts: Record<string, string> | null; canRetry: boolean } | null>(null);
+  const [round, setRound] = useState(0);
+  useEffect(() => {
+    let stop = false;
+    const look = async () => {
+      if (document.visibilityState !== "hidden") {
+        const r = await api<{ parts: Record<string, string> | null; canRetry: boolean }>("/api/onboarding/starter").catch(() => null);
+        if (stop) return;
+        if (r) setS(r);
+        if (r && !Object.values(r.parts ?? {}).includes("running")) return;
+      }
+      if (!stop) timer = setTimeout(look, 4000);
+    };
+    let timer = setTimeout(look, 0);
+    return () => {
+      stop = true;
+      clearTimeout(timer);
+    };
+  }, [round]);
+  const retry = async () => {
+    await api("/api/onboarding/starter/retry", { body: {} }).catch(() => {});
+    setRound((n) => n + 1);
+  };
+  const state = (k: string) => s?.parts?.[k] ?? "running";
+  return (
+    <section className="rounded-2xl border border-[#213E32]/15 bg-white p-5" aria-live="polite">
+      <h2 className="font-semibold">{t("welcome.zero.title")}</h2>
+      <ul className="mt-2 divide-y divide-slate-100">
+        {PARTS.map(({ key, href }) => {
+          const st = state(key);
+          const text = (
+            <span className="min-w-0 flex-1 text-start">
+              <span className="block font-semibold">{t(`welcome.zero.${key}` as MessageKey)}</span>
+              <span className="block text-sm text-slate-600">{t((st === "done" ? `welcome.zero.${key}Text` : st === "failed" ? "welcome.zero.failed" : "welcome.zero.working") as MessageKey)}</span>
+            </span>
+          );
+          return (
+            <li key={key}>
+              {st === "done" ? (
+                <button type="button" onClick={() => go(href)} className="flex w-full items-center gap-3 py-3">
+                  <Check className="size-5 shrink-0 text-green-700" />
+                  {text}
+                  <ChevronLeft className="size-5 shrink-0 text-slate-400 ltr:rotate-180" />
+                </button>
+              ) : (
+                <div className="flex items-center gap-3 py-3">
+                  {st === "failed" ? <span className="size-5 shrink-0" /> : <Loader2 className="size-5 shrink-0 animate-spin text-[#213E32]" />}
+                  {text}
+                  {st === "failed" && s?.canRetry && <button type="button" onClick={retry} className="shrink-0 rounded-lg px-3 py-2 text-sm font-semibold text-[#213E32] underline">{t("welcome.retry")}</button>}
+                </div>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+      {PARTS.some((p) => state(p.key) === "running") && <p className="mt-2 text-sm text-slate-600">{t("welcome.zero.leave")}</p>}
+    </section>
+  );
+}
 
 export default function Welcome() {
   const { t, brand } = useI18n();
   const { me } = useAuth();
   const [, go] = useLocation();
+  // "I have no website, build it all": one more question (their story), and the starter kit after the team.
+  const [zero, setZero] = useState(false);
+  const [story, setStory] = useState("");
+  const QUESTIONS = zero ? [...BASE.slice(0, -1), STORY, BASE[BASE.length - 1]] : BASE;
   const [step, setStep] = useState(-2); // -2: your name; -1: hello; 0..n-1: questions; n: building / done
   const [answers, setAnswers] = useState<{ q: string; a: string }[]>([]);
   const [text, setText] = useState("");
@@ -161,7 +239,7 @@ export default function Welcome() {
     setError(null);
     setStage("");
     try {
-      if (!show(await api<Status>("/api/onboarding/finish", { body: { answers: all.filter((x) => x.a.trim()), phone, website } }))) watch();
+      if (!show(await api<Status>("/api/onboarding/finish", { body: { answers: all.filter((x) => x.a.trim()), phone, website: zero ? "" : website, ...(zero ? { fromZero: true, story } : {}) } }))) watch();
     } catch {
       // The request may have been cut off on the way back while the building started: ask, don't give up.
       watch();
@@ -202,7 +280,15 @@ export default function Welcome() {
     }
     // So is the website: it is read in the background after the questions.
     if (cur.site) {
+      setZero(false);
       setWebsite(a);
+      setText("");
+      setStep(step + 1);
+      return;
+    }
+    // Their story goes to the page as they told it: no checking, no follow-up.
+    if (cur.story) {
+      setStory(a);
       setText("");
       setStep(step + 1);
       return;
@@ -230,6 +316,14 @@ export default function Welcome() {
     setAnswers(all);
     setFollowup("");
     setAsked("");
+    setText("");
+    setStep(step + 1);
+  };
+
+  const fromZero = () => {
+    setError(null);
+    setZero(true);
+    setWebsite("");
     setText("");
     setStep(step + 1);
   };
@@ -361,6 +455,7 @@ export default function Welcome() {
               <span className="text-sm text-white/90">{t(result.greeted ? "welcome.waSent" : "welcome.waTap")}</span>
             </a>
           )}
+          {result?.starter && <Starter />}
           <div className="rounded-2xl border border-[#213E32]/15 bg-white p-5">
             <p className="font-semibold">{t("welcome.nextTitle")}</p>
             <p className="mt-1 text-slate-600">{t("welcome.nextText")}</p>
@@ -419,7 +514,7 @@ export default function Welcome() {
         {!followup && <p className="mt-1 text-base text-slate-500">{t(cur.hint)}</p>}
       </Bubble>
       {cur.site ? (
-        <input ref={input} type="text" dir="ltr" inputMode="url" value={text} onChange={(e) => setText(e.target.value)} placeholder="www.example.co.il"
+        <input ref={input} type="text" dir="ltr" inputMode="url" value={text} onChange={(e) => setText(e.target.value)} placeholder={isNoa ? "www.example.co.il" : "www.example.it"}
           className="w-full rounded-2xl border-2 border-[#213E32]/20 bg-white px-5 py-4 text-center text-xl outline-none focus:border-[#213E32]" />
       ) : cur.phone ? (
         <input ref={input} type="tel" dir="ltr" inputMode="tel" value={text} onChange={(e) => setText(e.target.value)} placeholder="050-1234567"
@@ -439,6 +534,12 @@ export default function Welcome() {
           <button type="button" onClick={() => next(true)} disabled={busy} className="rounded-2xl px-5 py-4 text-slate-500 hover:bg-white">{t("welcome.skip")}</button>
         )}
       </div>
+      {cur.site && (
+        <div className="border-t border-[#213E32]/10 pt-4">
+          <button type="button" onClick={fromZero} disabled={busy} className="w-full rounded-2xl border-2 border-[#213E32] bg-white py-4 text-lg font-bold text-[#213E32]">{t("welcome.zero.button")}</button>
+          <p className="mt-2 text-center text-sm text-slate-600">{t("welcome.zero.hint")}</p>
+        </div>
+      )}
     </form>
   );
 }

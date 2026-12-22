@@ -12,6 +12,7 @@ import { nextQuestion, profileSummary, tellBusiness } from "../modules/profileTa
 import { ownerCode, ownerOf, ownerPhones, setOwnerPhones } from "../modules/ownerline";
 import { whatsappConfigured, whatsappSender } from "../channels";
 import { checkAnswer, finishStatus, guessFirstName, retryFinish, saveOwnerName, skipOnboarding, startFinish } from "../modules/onboarding";
+import { retryStarter, starterStatus } from "../modules/starter";
 
 export const profile = Router();
 profile.use(["/profile", "/agents/:id/prompt", "/onboarding", "/site-import"], requireAuth);
@@ -66,7 +67,7 @@ profile.post(
   "/onboarding/finish",
   h(async (req, res) => {
     if (!ownerOnly(req)) return res.status(403).json({ error: tr(req, "err.forbidden") });
-    const b = z.object({ answers: z.array(QA).min(1).max(12), phone: z.string().max(30).default(""), website: z.string().max(300).default("") }).parse(req.body);
+    const b = z.object({ answers: z.array(QA).min(1).max(12), phone: z.string().max(30).default(""), website: z.string().max(300).default(""), fromZero: z.boolean().optional(), story: z.string().max(1000).optional() }).parse(req.body);
     res.json(startFinish(ws(req), b));
   })
 );
@@ -82,6 +83,21 @@ profile.get(
   h((req, res) => {
     if (!ownerOnly(req)) return res.status(403).json({ error: tr(req, "err.forbidden") });
     res.json(finishStatus(ws(req)));
+  })
+);
+// Starting from nothing: how the page draft, the Google kit and the first-customers plan are coming along.
+profile.get(
+  "/onboarding/starter",
+  h((req, res) => {
+    if (!ownerOnly(req)) return res.status(403).json({ error: tr(req, "err.forbidden") });
+    res.json(starterStatus(ws(req)));
+  })
+);
+profile.post(
+  "/onboarding/starter/retry",
+  h((req, res) => {
+    if (!ownerOnly(req)) return res.status(403).json({ error: tr(req, "err.forbidden") });
+    res.json(retryStarter(ws(req)));
   })
 );
 profile.post(

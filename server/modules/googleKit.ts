@@ -31,7 +31,14 @@ export function googleKitNeeded(ws: string) {
 
 export function getGoogleKit(ws: string): GoogleKit | null {
   const r = db().prepare("SELECT kit FROM google_kits WHERE workspace_id = ?").get(ws) as { kit: string } | undefined;
-  return r ? (JSON.parse(r.kit) as GoogleKit) : null;
+  if (!r) return null;
+  const kit = JSON.parse(r.kit) as GoogleKit;
+  // Made before the business page went live (starting from nothing): the page's address joins once there is one.
+  if (!kit.website) {
+    const site = getSiteSettings(ws);
+    if (site.enabled && ENV.publicUrl) kit.website = site.customDomain ? `https://${site.customDomain}` : `${ENV.publicUrl}/p/${site.slug}`;
+  }
+  return kit;
 }
 
 /** Prepares the kit (or again, when the owner asks after changing their details). */

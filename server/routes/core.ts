@@ -1,3 +1,4 @@
+import { starterStatus } from "../modules/starter";
 import { bizPaymentsOn } from "../modules/bizPaymentsSwitch";
 import crypto from "node:crypto";
 import { isDisposableEmail } from "../../shared/disposableEmail";
@@ -221,6 +222,8 @@ function onboarding(w: string) {
     site: row.site_enabled === 1,
     google: has("SELECT 1 FROM google_accounts WHERE workspace_id = ? LIMIT 1"),
     customers: has("SELECT 1 FROM conversations WHERE workspace_id = ? AND channel != 'owner_whatsapp' LIMIT 1"),
+    // Prepared for a business that started from nothing (starter.ts): the step says the draft is waiting.
+    drafts: starterStatus(w).parts,
   };
 }
 
