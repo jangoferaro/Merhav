@@ -124,13 +124,13 @@ export const voiceSet = (v: VoiceId, market: "he" | "it"): FontSet => VOICES[v]?
  * The fonts the kit actually uses: its voice, with the owner's own picks on top. Previews of a voice
  * (opts.voice) show the voice as it is; a preview of a font (opts.font) puts that font on the name.
  */
-export function kitSet(k: { voice: VoiceId; font?: FontId | ""; bodyFont?: FontId | "" }, market: "he" | "it", o: { voice?: VoiceId; font?: FontId } = {}): FontSet {
+export function kitSet(k: { voice: VoiceId; font?: FontId | ""; weight?: number; bodyFont?: FontId | "" }, market: "he" | "it", o: { voice?: VoiceId; font?: FontId } = {}): FontSet {
   const base = voiceSet(o.voice ?? k.voice, market);
   const ok = (id: string | undefined): id is FontId => !!id && id in FONTS && marketFonts(market).includes(id as FontId);
   const disp = o.font ?? (o.voice ? "" : k.font);
   const body = o.voice ? "" : k.bodyFont;
   const out: FontSet = { ...base };
-  if (ok(disp) && disp !== base.display) Object.assign(out, { display: disp, weight: nearestWeight(disp, base.weight), upper: false, tracking: undefined });
+  if (ok(disp) && (disp !== base.display || k.weight)) Object.assign(out, { display: disp, weight: nearestWeight(disp, k.weight ?? base.weight), upper: false, tracking: undefined });
   if (ok(body)) out.body = body;
   return out;
 }
@@ -147,6 +147,8 @@ export const ConceptSchema = z.object({
   title: z.string().max(40).default(""),
   why: z.string().max(220).default(""),
   font: z.enum(FONT_IDS as [FontId, ...FontId[]]),
+  /** The weight the name's face looks right in. Absent: the voice's. */
+  weight: z.number().int().min(100).max(900).optional().catch(undefined),
   bodyFont: z.enum(FONT_IDS as [FontId, ...FontId[]]),
   layout: z.enum(LAYOUTS),
   palette: PaletteSchema,
@@ -163,6 +165,8 @@ export const BrandKitSchema = z.object({
   layout: z.enum(LAYOUTS).catch("wordmark").default("wordmark"),
   /** A font the owner picked for the name, in place of the voice's (empty: the voice decides). */
   font: z.enum(FONT_IDS as [FontId, ...FontId[]]).or(z.literal("")).catch("").default(""),
+  /** The weight that font is set in. Absent unless our designer chose it (no default), so a kit without one is stored as before. */
+  weight: z.number().int().min(100).max(900).optional().catch(undefined),
   /** And for text. */
   bodyFont: z.enum(FONT_IDS as [FontId, ...FontId[]]).or(z.literal("")).catch("").default(""),
   palette: PaletteSchema.nullable().catch(null).default(null),
@@ -260,10 +264,10 @@ export type LogoTone = "color" | "light" | "dark";
  * The logo in one of its layouts. `size` is the name's font size in px. "light" is for dark
  * backgrounds, "dark" a one-colour version. Fonts come from brandFontCss / the brand font stylesheet.
  */
-export function logoHtml(k: BrandKit, market: "he" | "it", opts: { size?: number; tone?: LogoTone; layout?: LogoLayout; voice?: VoiceId; font?: FontId; palette?: Palette; name?: string; tagline?: string } = {}) {
+export function logoHtml(k: BrandKit, market: "he" | "it", opts: { size?: number; tone?: LogoTone; layout?: LogoLayout; voice?: VoiceId; font?: FontId; weight?: number; palette?: Palette; name?: string; tagline?: string } = {}) {
   const size = opts.size ?? 48;
   const p = opts.palette ?? paletteOf(k);
-  const set = kitSet(k, market, { voice: opts.voice, font: opts.font });
+  const set = kitSet(opts.weight || opts.font ? { ...k, weight: opts.weight } : k, market, { voice: opts.voice, font: opts.font });
   const layout = opts.layout ?? k.layout;
   const name = esc(opts.name ?? k.name);
   const tagline = esc(opts.tagline ?? k.tagline);

@@ -146,10 +146,10 @@ export default function BrandPage() {
   const own = !!data.logoUrl;
   const fonts = marketFonts(market);
   const set = kitSet(kit, market);
-  const conceptPatch = (c: Concept): Partial<BrandKit> => ({ font: c.font, bodyFont: c.bodyFont, layout: c.layout, palette: c.palette });
+  const conceptPatch = (c: Concept): Partial<BrandKit> => ({ font: c.font, weight: c.weight, bodyFont: c.bodyFont, layout: c.layout, palette: c.palette });
   const isOn = (c: Concept) => kit.font === c.font && kit.layout === c.layout && SWATCHES.every((k) => c.palette[k].toUpperCase() === pal[k].toUpperCase());
   const current = own ? undefined : kit.ideas.concepts.find(isOn);
-  const preview = (opts: { layout?: LogoLayout; voice?: VoiceId; font?: FontId; palette?: Palette; size?: number; tone?: "color" | "light"; tagline?: string }) => (
+  const preview = (opts: { layout?: LogoLayout; voice?: VoiceId; font?: FontId; weight?: number; palette?: Palette; size?: number; tone?: "color" | "light"; tagline?: string }) => (
     <div dangerouslySetInnerHTML={{ __html: logoHtml(kit, market, { size: 34, ...opts }) }} />
   );
 
@@ -210,7 +210,7 @@ export default function BrandPage() {
                 <button key={c.font + i} type="button" onClick={() => save(conceptPatch(c))} aria-pressed={on}
                   className={cn("relative flex flex-col overflow-hidden rounded-2xl border-2 text-start transition", on ? "border-brand-600 shadow-md" : "border-slate-100 hover:border-slate-300")}>
                   <div className="flex h-40 w-full items-center justify-center overflow-hidden p-4" style={{ background: c.palette.paper }}>
-                    <div className="max-w-full origin-center scale-[0.9]">{preview({ font: c.font, layout: c.layout, palette: c.palette, tagline: kit.tagline || c.tagline, size: 30 })}</div>
+                    <div className="max-w-full origin-center scale-[0.9]">{preview({ font: c.font, weight: c.weight, layout: c.layout, palette: c.palette, tagline: kit.tagline || c.tagline, size: 30 })}</div>
                   </div>
                   <div className="flex h-2 w-full">{SWATCHES.map((k) => <span key={k} className="flex-1" style={{ background: c.palette[k] }} />)}</div>
                   <div className="w-full space-y-1 p-4">

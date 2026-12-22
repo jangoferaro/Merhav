@@ -345,7 +345,7 @@ export default function SitePage({ slug }: { slug: string }) {
               </select>
             ) : null
           }
-          extras={
+          extras={(letters, surface) =>
             site.video || site.callback || posts.length > 0 ? (
               <div className="md:col-span-2">
                 {posts.length > 0 && (
@@ -355,8 +355,8 @@ export default function SitePage({ slug }: { slug: string }) {
                     ))}
                   </ul>
                 )}
-                {site.video && <VideoCall slug={slug} t={t} ink={kit?.palette.paper ?? "#FFFFFF"} accent={accent} />}
-                {site.callback && <CallbackForm slug={slug} t={t} ink={kit?.palette.paper ?? "#FFFFFF"} accent={accent} privacyUrl={site.privacy.url} />}
+                {site.video && <VideoCall slug={slug} t={t} ink={letters} accent={letters} surface={surface} />}
+                {site.callback && <CallbackForm slug={slug} t={t} ink={letters} accent={letters} surface={surface} privacyUrl={site.privacy.url} />}
               </div>
             ) : null
           }
@@ -753,8 +753,15 @@ export default function SitePage({ slug }: { slug: string }) {
   );
 }
 
-/** "Call me back": a name and a number; the business's assistant calls within minutes (the "leadCallback" add-on). */
-function CallbackForm({ slug, t, ink, accent, privacyUrl }: { slug: string; t: ReturnType<typeof useI18n>["t"]; ink: string; accent: string; privacyUrl: string }) {
+/** The add-ons' buttons on a page our designer laid out: cut like the rest of that page. */
+const FRESH_BUTTON = "min-h-14 rounded-[var(--btn)] px-7 text-lg font-semibold transition-opacity duration-200 hover:opacity-90 disabled:opacity-60";
+
+/**
+ * "Call me back": a name and a number; the business's assistant calls within minutes (the "leadCallback" add-on).
+ * `surface`: on a page our designer laid out, the colour it stands on (often nearly black): the button is then cut out
+ * of the letters' colour, and what is typed, asked and refused is as clear there as on paper.
+ */
+function CallbackForm({ slug, t, ink, accent, surface, privacyUrl }: { slug: string; t: ReturnType<typeof useI18n>["t"]; ink: string; accent: string; surface?: string; privacyUrl: string }) {
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [state, setState] = useState<"idle" | "sending" | "now" | "later">("idle");
@@ -771,30 +778,31 @@ function CallbackForm({ slug, t, ink, accent, privacyUrl }: { slug: string; t: R
       setState("idle");
     }
   };
-  const field = "w-full border-b bg-transparent py-3 text-lg outline-none placeholder:opacity-40";
+  const field = cn("w-full border-b bg-transparent py-3 text-lg outline-none", surface ? "placeholder:text-current placeholder:opacity-85 focus-visible:border-b-2" : "placeholder:opacity-40");
+  const line = { borderColor: `${ink}${surface ? "99" : "40"}` };
   return (
     <div className="sx-fade mt-14 border-t pt-10" style={{ borderColor: `${ink}26` }}>
       <h3 className="text-2xl">{t("site.callback.title")}</h3>
-      <p className="mt-2 opacity-70">{t("site.callback.hint")}</p>
+      <p className={cn("mt-2", surface ? "text-lg opacity-85" : "opacity-70")}>{t("site.callback.hint")}</p>
       {state === "now" || state === "later" ? (
         <p className="mt-6 text-lg" role="status">{t(state === "now" ? "site.callback.now" : "site.callback.later")}</p>
       ) : (
         <form onSubmit={send} className="mt-6 grid gap-6 md:grid-cols-[1fr_1fr_auto] md:items-end">
-          <input aria-label={t("site.callback.name")} placeholder={t("site.callback.name")} value={name} onChange={(e) => setName(e.target.value)} maxLength={80} autoComplete="name" className={field} style={{ borderColor: `${ink}40` }} />
-          <input aria-label={t("site.callback.phone")} placeholder={t("site.callback.phone")} value={phone} onChange={(e) => setPhone(e.target.value)} required type="tel" dir="ltr" autoComplete="tel" className={field} style={{ borderColor: `${ink}40` }} />
-          <button type="submit" disabled={state === "sending"} className="px-6 py-3 text-[15px] font-medium text-white disabled:opacity-60" style={{ background: accent }}>
+          <input aria-label={t("site.callback.name")} placeholder={t("site.callback.name")} value={name} onChange={(e) => setName(e.target.value)} maxLength={80} autoComplete="name" className={field} style={line} />
+          <input aria-label={t("site.callback.phone")} placeholder={t("site.callback.phone")} value={phone} onChange={(e) => setPhone(e.target.value)} required type="tel" dir="ltr" autoComplete="tel" className={field} style={line} />
+          <button type="submit" disabled={state === "sending"} className={surface ? FRESH_BUTTON : "px-6 py-3 text-[15px] font-medium text-white disabled:opacity-60"} style={{ background: accent, color: surface }}>
             {t("site.callback.send")}
           </button>
         </form>
       )}
-      {error && <p className="mt-3 text-sm text-red-700" role="alert">{error}</p>}
-      <a href={privacyUrl} className="mt-4 inline-block text-[13px] opacity-55 underline-offset-4 hover:underline">{t("privacy.link")}</a>
+      {error && <p className={surface ? "mt-3 text-lg font-semibold" : "mt-3 text-sm text-red-700"} role="alert">{error}</p>}
+      <a href={privacyUrl} className={cn("mt-4 inline-block underline-offset-4 hover:underline", surface ? "py-2 text-base opacity-85" : "text-[13px] opacity-55")}>{t("privacy.link")}</a>
     </div>
   );
 }
 
 /** A live video call with the assistant (the "videoAgent" add-on): a room shown in a full-screen frame. */
-function VideoCall({ slug, t, ink, accent }: { slug: string; t: ReturnType<typeof useI18n>["t"]; ink: string; accent: string }) {
+function VideoCall({ slug, t, ink, accent, surface }: { slug: string; t: ReturnType<typeof useI18n>["t"]; ink: string; accent: string; surface?: string }) {
   const [call, setCall] = useState<{ id: string; url: string } | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -812,7 +820,7 @@ function VideoCall({ slug, t, ink, accent }: { slug: string; t: ReturnType<typeo
   return (
     <div className="sx-fade mt-14 border-t pt-10" style={{ borderColor: `${ink}26` }}>
       <h3 className="text-2xl">{t("site.video.title")}</h3>
-      <p className="mt-2 opacity-70">{t("site.video.note")}</p>
+      <p className={cn("mt-2", surface ? "text-lg opacity-85" : "opacity-70")}>{t("site.video.note")}</p>
       <button
         type="button"
         disabled={busy}
@@ -827,12 +835,12 @@ function VideoCall({ slug, t, ink, accent }: { slug: string; t: ReturnType<typeo
             setBusy(false);
           }
         }}
-        className="mt-6 px-6 py-3 text-[15px] font-medium text-white disabled:opacity-60"
-        style={{ background: accent }}
+        className={cn("mt-6", surface ? FRESH_BUTTON : "px-6 py-3 text-[15px] font-medium text-white disabled:opacity-60")}
+        style={{ background: accent, color: surface }}
       >
         {t("site.video.open")}
       </button>
-      {error && <p className="mt-3 text-sm text-red-700" role="alert">{error}</p>}
+      {error && <p className={surface ? "mt-3 text-lg font-semibold" : "mt-3 text-sm text-red-700"} role="alert">{error}</p>}
       {call && (
         <div className="fixed inset-0 z-50 flex flex-col bg-black/90 p-3 md:p-8" role="dialog" aria-modal="true" aria-label={t("site.video.title")}>
           <iframe title={t("site.video.title")} src={safeLink(call.url)} allow="camera; microphone; autoplay; fullscreen; display-capture" className="w-full flex-1 rounded-xl border-0 bg-black" />

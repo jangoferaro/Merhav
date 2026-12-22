@@ -1,10 +1,11 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { ArrowLeft, ArrowRight, Phone } from "lucide-react";
+import { ArrowDown, ArrowLeft, ArrowRight, Check, Phone } from "lucide-react";
 import { DEFAULT_PALETTE, contrast, mix, onColor } from "@shared/brandkit";
 import { siteMessage, type SiteDesign } from "@shared/site";
 import { cn } from "../components/ui";
 import type { useI18n } from "../lib/i18n";
 import type { Site } from "../pages/SitePage";
+import { Band, FLOWS, HANGS } from "./Band";
 
 type T = ReturnType<typeof useI18n>["t"];
 
@@ -14,10 +15,11 @@ const CORNERS: Record<SiteDesign["shape"], [string, string]> = { sharp: ["0px", 
 /**
  * A business page as our designer laid it out (content.design): four ways to build a page, not one page in four
  * colours. The business's colours fill whole surfaces, its real prices, days and words are the picture, and every
- * way in opens a message already written, straight in the owner's WhatsApp. A photo, when there is one, takes its
- * place in the opening. No labels in capitals, no numbered rows, no moving strips.
+ * way in opens a message already written, straight in the owner's WhatsApp. One band drawn from its own world (Band.tsx)
+ * runs across it. A photo, when there is one, takes its place in the opening. No labels in capitals, no numbered rows,
+ * no moving strips.
  */
-export default function FreshPage({ site, t, wa, extras, languages, onChat, onReady }: { site: Site; t: T; wa: string | null; extras: ReactNode; languages: ReactNode; onChat: (() => void) | null; onReady: () => void }) {
+export default function FreshPage({ site, t, wa, extras, languages, onChat, onReady }: { site: Site; t: T; wa: string | null; extras: (letters: string, surface: string) => ReactNode; languages: ReactNode; onChat: (() => void) | null; onReady: () => void }) {
   useEffect(onReady, []);
   const away = useAway();
   const c = site.content;
@@ -32,7 +34,13 @@ export default function FreshPage({ site, t, wa, extras, languages, onChat, onRe
   const spot = [pal.accent, pal.primary, paper].find((x) => x !== field && contrast(x, field) >= 1.8) ?? paper;
   const on = (bg: string) => onColor(bg, ink, mix("#FFFFFF", paper, 0.5));
   const soft = mix(paper, field, 0.1);
+  /** Two darks this close look like one of them went wrong. */
+  const near = (a: string, b: string) => contrast(a, b) < 1.5;
+  // The last two surfaces of a page, the way in and the footer: each in a colour of its own.
+  const end = d.layout === "days" && !near(field, ink) ? field : spot;
+  const foot = near(end, ink) ? field : ink;
   const titleColor = contrast(field, paper) >= 4.5 ? field : ink;
+  const beside = near(spot, ink) ? field : ink; // the call button next to the main one, on a phone
   const [btn, card] = CORNERS[d.shape] ?? CORNERS.soft;
   const font = site.brand?.display ? `"${site.brand.display}", ${he ? '"Rubik"' : '"Manrope"'}, sans-serif` : he ? '"Rubik", sans-serif' : '"Manrope", sans-serif';
   const body = site.brand?.body ? `"${site.brand.body}", system-ui, sans-serif` : undefined;
@@ -80,9 +88,9 @@ export default function FreshPage({ site, t, wa, extras, languages, onChat, onRe
       <div className="flex items-center gap-6">
         {languages}
         {site.phone && (
-          <a href={`tel:${site.phone}`} className="hidden min-h-11 items-center gap-2 text-base hover:underline sm:inline-flex">
-            <Phone className="size-4" />
-            <bdi dir="ltr">{local(site.phone)}</bdi>
+          <a href={`tel:${site.phone}`} aria-label={`${t("site.call")} ${local(site.phone)}`} className="-me-2.5 inline-flex min-h-11 min-w-11 items-center justify-center gap-2.5 text-xl font-semibold hover:underline sm:me-0">
+            <Phone className="size-6 sm:size-5" />
+            <bdi dir="ltr" className="hidden sm:inline">{local(site.phone)}</bdi>
           </a>
         )}
       </div>
@@ -98,8 +106,10 @@ export default function FreshPage({ site, t, wa, extras, languages, onChat, onRe
   // ---- The parts every page has, set differently by each layout ----
 
   /** Services as big tiles: the price is the picture. A bigger price stands taller. */
+  const shown = (priced.length ? priced : services).slice(0, 4);
+  // One or two stand on the opening's edge like goods on a counter; more, or over a band that flows on, are cards.
+  const standing = shown.length <= 2 && !FLOWS.has(d.band);
   const tiles = (tones: string[]) => {
-    const shown = (priced.length ? priced : services).slice(0, 4);
     const rank = [...shown].sort((a, b) => amount(a.price) - amount(b.price));
     return (
       <ul className={cn("grid items-end gap-3 md:gap-4", ["", "grid-cols-1", "grid-cols-2", "grid-cols-2 lg:grid-cols-3", "grid-cols-2"][shown.length])}>
@@ -109,15 +119,15 @@ export default function FreshPage({ site, t, wa, extras, languages, onChat, onRe
           const step = priced.length > 1 ? rank.indexOf(s) : 0;
           const inner = (
             <>
-              <span className="text-lg leading-snug md:text-2xl" style={display}>{s.name}</span>
-              <span className="mt-auto flex flex-wrap items-end justify-between gap-x-3 gap-y-2 pt-6">
-                {s.price && <span className="whitespace-nowrap leading-none" style={{ ...display, fontSize: s.price.length > 7 ? "clamp(1.5rem, 2.6vw, 2.4rem)" : "clamp(2.4rem, 5vw, 4.75rem)" }}>{nb(s.price)}</span>}
-                {href && (byMessage ? <WhatsAppMark className="size-7" /> : <Arrow className="size-6" />)}
+              <span className="flex items-start justify-between gap-3">
+                <span className="text-lg leading-snug md:text-2xl" style={display}>{s.name}</span>
+                {href && (byMessage ? <WhatsAppMark className="size-6 md:size-7" /> : <Arrow className="size-6 shrink-0" />)}
               </span>
+              {s.price && <span className="mt-auto whitespace-nowrap pt-6 leading-none" style={{ ...display, fontSize: s.price.length > 7 ? "clamp(1.5rem, 2.6vw, 2.4rem)" : "clamp(2.4rem, 5vw, 4.75rem)" }}>{nb(s.price)}</span>}
             </>
           );
           const css: CSSProperties = { background: bg, color: on(bg), minHeight: `${10.5 + step * 3.5}rem` };
-          const cls = "flex h-full flex-col rounded-t-[var(--card)] p-5 md:p-7";
+          const cls = cn("flex h-full flex-col p-5 md:p-7", standing ? "rounded-t-[var(--card)]" : "rounded-[var(--card)]");
           return (
             <li key={s.name}>
               {href ? <a href={href} {...outside(href)} className={cn(cls, "transition-opacity duration-200 hover:opacity-90")} style={css}>{inner}</a> : <div className={cls} style={css}>{inner}</div>}
@@ -164,20 +174,35 @@ export default function FreshPage({ site, t, wa, extras, languages, onChat, onRe
     );
   };
 
-  const steps = () => (
-    <ol className={cn("grid gap-8 md:gap-10", ["", "", "md:grid-cols-2", "md:grid-cols-3", "md:grid-cols-2 xl:grid-cols-4"][c.steps.length])}>
+  /** How it goes: one thing leads to the next, down the page. */
+  const steps = (mark = titleColor) => (
+    <ol className="grid gap-9 md:gap-10">
       {c.steps.map((s, i) => (
-        <li key={i} className="border-t-[3px] pt-5" style={{ borderColor: field }}>
-          {h3(s.title)}
-          <p className="mt-3 text-lg leading-relaxed">{nb(s.text)}</p>
+        <li key={i} className="grid grid-cols-[2.25rem_1fr] gap-x-4 md:grid-cols-[3.25rem_1fr] md:gap-x-6">
+          <span aria-hidden="true" className="pt-1 md:pt-1.5" style={{ color: mark }}>
+            {i < c.steps.length - 1 ? <ArrowDown className="size-8 md:size-10" strokeWidth={2.5} /> : <Check className="size-8 md:size-10" strokeWidth={2.5} />}
+          </span>
+          <div>
+            {h3(s.title, "text-[1.75rem] md:text-[2.25rem]")}
+            <p className="mt-2 max-w-[34em] text-lg leading-relaxed md:text-xl">{nb(s.text)}</p>
+          </div>
         </li>
       ))}
     </ol>
   );
 
   /** What is good here: across the page, or one under the other with the line itself set large. */
-  const reasons = (as: "across" | "down" | "large") =>
-    as === "across" ? (
+  const reasons = (as: "across" | "down" | "large" | "column", columns = "md:grid-cols-[5fr_7fr]") =>
+    as === "column" ? (
+      <div className="grid content-start gap-10 md:gap-12">
+        {c.benefits.map((b, i) => (
+          <div key={i}>
+            {h3(b.title, "text-[2rem] md:text-[2.75rem]")}
+            <p className="mt-3 max-w-[34em] text-lg leading-relaxed md:text-xl">{nb(b.text)}</p>
+          </div>
+        ))}
+      </div>
+    ) : as === "across" ? (
       <div className={cn("grid gap-10 md:gap-12", ["", "", "md:grid-cols-2", "md:grid-cols-3", "md:grid-cols-2", "md:grid-cols-3", "md:grid-cols-3"][c.benefits.length])}>
         {c.benefits.map((b, i) => (
           <div key={i}>
@@ -189,13 +214,20 @@ export default function FreshPage({ site, t, wa, extras, languages, onChat, onRe
     ) : (
       <div className={cn("grid", as === "large" ? "gap-12 md:gap-16" : "gap-9")}>
         {c.benefits.map((b, i) => (
-          <div key={i} className={cn("grid gap-2 md:gap-8", as === "large" ? "md:grid-cols-[7fr_5fr] md:items-end md:gap-14" : "md:grid-cols-[2fr_3fr]")}>
+          <div key={i} className={cn("grid gap-3 md:items-baseline md:gap-8", as === "large" ? cn(columns, "md:gap-14") : "md:grid-cols-[2fr_3fr]")}>
             {h3(b.title, as === "large" ? "text-[2rem] md:text-[3rem]" : "")}
-            <p className={cn("leading-relaxed", as === "large" ? "text-lg md:text-xl" : "text-lg")}>{nb(b.text)}</p>
+            <p className={cn("max-w-[36em] leading-relaxed", as === "large" ? "text-xl md:text-2xl md:leading-[1.55]" : "text-lg md:text-xl")}>{nb(b.text)}</p>
           </div>
         ))}
       </div>
     );
+
+  /** What is good here beside how it goes, which stands on a colour of its own. */
+  const both = () => {
+    const on1 = <div key="r" className="md:py-10">{reasons("column")}</div>;
+    const on2 = <div key="s" className="self-start rounded-[var(--card)] px-6 py-9 md:p-12" style={{ background: field, color: on(field) }}>{steps(spot)}</div>;
+    return <div className="grid gap-12 md:grid-cols-2 md:gap-14 lg:gap-20">{d.next === "steps" ? [on2, on1] : [on1, on2]}</div>;
+  };
 
   const story = (large = false) =>
     c.story || site.about ? (
@@ -211,7 +243,7 @@ export default function FreshPage({ site, t, wa, extras, languages, onChat, onRe
     <dl className={cn("grid text-lg", className)}>
       {[
         place && { k: site.address ? t("site.addressLabel") : t("site.area"), v: site.address ? <a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(site.address)}`} target="_blank" rel="noopener" className="-my-2.5 inline-flex min-h-12 items-center hover:underline">{site.address}</a> : site.serviceArea },
-        site.hours && { k: t("site.hoursPlain"), v: <span className="whitespace-pre-line">{site.hours}</span> },
+        site.hours && { k: t("site.hoursPlain"), v: <span className="whitespace-pre-line">{whole(site.hours)}</span> },
         site.phone && { k: t("site.phoneLabel"), v: <a href={`tel:${site.phone}`} className="-my-2.5 inline-flex min-h-12 items-center hover:underline"><bdi dir="ltr">{local(site.phone)}</bdi></a> },
         site.email && { k: t("site.emailLabel"), v: <a href={`mailto:${site.email}`} className="-my-2.5 inline-flex min-h-12 items-center break-all hover:underline"><bdi dir="ltr">{site.email}</bdi></a> },
       ]
@@ -233,12 +265,11 @@ export default function FreshPage({ site, t, wa, extras, languages, onChat, onRe
         {c.closingText.trim() && <p className="mt-5 max-w-xl text-xl leading-relaxed">{nb(c.closingText)}</p>}
       </>
     );
-    const button = bg === ink ? spot : ink;
-    if (!send("")) return main ? <div>{head}<div className="mt-8">{cta(button)}</div></div> : null;
+    if (!send("")) return main ? <div>{head}<div className="mt-8">{cta(!near(bg, ink) ? ink : near(spot, ink) ? field : spot)}</div></div> : null;
     return (
       <Composer d={{ ...d, hello }} t={t} head={head} about={about} services={services.map((s) => s.name)} send={send} byMail={!wa} bg={bg} fg={on(bg)} display={display} stack={stack} to={{ name: site.business, where: wa ? local(site.phone) : site.email }}>
         {(href) => (
-          <a href={href} {...outside(href)} data-way="" className="m-2 inline-flex min-h-16 items-center justify-center gap-3 rounded-[calc(var(--card)-8px)] px-6 text-xl font-semibold transition-opacity duration-200 hover:opacity-90" style={{ background: button, color: on(button) }}>
+          <a href={href} {...outside(href)} data-way="" className="m-2 inline-flex min-h-16 items-center justify-center gap-3 rounded-[calc(var(--card)-8px)] px-6 text-xl font-semibold transition-opacity duration-200 hover:opacity-90" style={{ background: ink, color: on(ink) }}>
             {wa && <WhatsAppMark className="size-7" />}
             {wa ? t("site.compose.send") : t("site.compose.mail")}
           </a>
@@ -292,12 +323,16 @@ export default function FreshPage({ site, t, wa, extras, languages, onChat, onRe
     ([d.next, "story", "reasons", "steps"] as const).filter((k, i, all) => all.indexOf(k) === i).map((k) => <div key={k} className="contents">{parts[k]}</div>);
   const hasReasons = c.benefits.length > 0;
   const hasSteps = c.steps.length > 0;
+  /** The drawn band: hung from the top of the page, or where the opening ends and the next surface begins. */
+  const hung = HANGS.has(d.band);
+  const band = (above: string, below = above, className = "") => <Band kind={d.band} colours={{ field, spot, ink, paper, below }} above={above} className={className} />;
 
   let page: ReactNode;
   if (d.layout === "sign") {
     page = (
       <>
-        <section className="flex flex-col md:min-h-[100svh]" style={{ background: field, color: on(field) }}>
+        <section className={cn("flex flex-col", hung || d.band === "none" ? "md:min-h-[100svh]" : "md:min-h-[calc(100svh-7rem)]")} style={{ background: field, color: on(field) }}>
+          {hung && band(field)}
           {bar(field)}
           <div className={cn(wrap, "flex flex-1 flex-col")}>
             {title({ cap: 11.5, tall: 0.42, className: "pt-6 md:pt-8" })}
@@ -307,10 +342,17 @@ export default function FreshPage({ site, t, wa, extras, languages, onChat, onRe
                 <div className="mt-7">{cta(spot, "w-full sm:w-auto", true)}</div>
                 {photo && <img src={photo} alt="" className="mt-8 aspect-[4/3] w-full rounded-[var(--card)] object-cover" />}
               </div>
-              {services.length > 0 && <div className="sx-fade self-end">{tiles([paper, spot === paper ? soft : spot])}</div>}
+              {services.length > 0 && <div className={cn("sx-fade self-end", !standing && (FLOWS.has(d.band) ? "pb-3 md:pb-5" : "pb-8 md:pb-12"))}>{tiles([paper, spot === paper ? soft : spot])}</div>}
             </div>
           </div>
         </section>
+        {!hung && band(field, d.next !== "story" && services.length <= shown.length && (hasReasons || hasSteps) ? soft : paper)}
+        {services.length > shown.length && (
+          <section className={cn(wrap, "grid gap-6 pt-16 md:grid-cols-[5fr_7fr] md:gap-14 md:pt-24", d.next !== "story" && "pb-16 md:pb-24")}>
+            {h2(priced.length ? t("site.prices") : t("site.offer"))}
+            {list({ rows: services.filter((s) => !shown.includes(s)), line: mix(paper, ink, 0.2) })}
+          </section>
+        )}
         {inOrder({
           story: (
             <section className={cn(wrap, "grid gap-6 py-16 md:grid-cols-[5fr_7fr] md:gap-14 md:py-28")}>
@@ -318,17 +360,21 @@ export default function FreshPage({ site, t, wa, extras, languages, onChat, onRe
               {story(true)}
             </section>
           ),
-          reasons: hasReasons && <section style={{ background: soft }}><div className={cn(wrap, "py-16 md:py-24")}>{reasons("large")}</div></section>,
-          steps: hasSteps && <section className={cn(wrap, "py-16 md:py-24")}>{steps()}</section>,
+          [d.next === "steps" ? "steps" : "reasons"]: (hasReasons || hasSteps) && (
+            <section style={{ background: soft }}>
+              <div className={cn(wrap, "py-16 md:py-24")}>{hasReasons && hasSteps ? both() : hasReasons ? reasons("large") : steps()}</div>
+            </section>
+          ),
         })}
         {later()}
-        {main && <section style={{ background: spot, color: on(spot) }}><div className={cn(wrap, "py-14 md:py-24")}>{closing(spot)}</div></section>}
+        {main && <section style={{ background: end, color: on(end) }}><div className={cn(wrap, "py-14 md:py-24")}>{closing(end)}</div></section>}
       </>
     );
   } else if (d.layout === "days") {
     page = (
       <>
         <section style={{ background: paper, color: ink }}>
+          {hung && band(paper)}
           {bar(paper)}
           <div className={cn(wrap, "pb-10 pt-5 md:pb-14 md:pt-6")}>
             {title({ cap: 10.5, tall: 0.4, color: titleColor })}
@@ -338,6 +384,7 @@ export default function FreshPage({ site, t, wa, extras, languages, onChat, onRe
             </div>
           </div>
           {photo && <img src={photo} alt="" className="h-[46svh] w-full object-cover md:h-[60svh]" />}
+          {!hung && band(paper, hasSteps ? field : paper)}
           {hasSteps && bands()}
         </section>
         {services.length > 0 && (
@@ -354,11 +401,11 @@ export default function FreshPage({ site, t, wa, extras, languages, onChat, onRe
                 {story(true)}
               </section>
             ),
-            reasons: hasReasons && <section className={wrap}>{reasons("large")}</section>,
+            reasons: hasReasons && <section className={wrap}>{reasons("large", "md:grid-cols-[1fr_2fr]")}</section>,
           })}
         </div>
         {later()}
-        {main && <section style={{ background: field, color: on(field) }}><div className={cn(wrap, "py-14 md:py-24")}>{closing(field)}</div></section>}
+        {main && <section style={{ background: end, color: on(end) }}><div className={cn(wrap, "py-14 md:py-24")}>{closing(end)}</div></section>}
       </>
     );
   } else if (d.layout === "split") {
@@ -368,6 +415,7 @@ export default function FreshPage({ site, t, wa, extras, languages, onChat, onRe
         {/* The colour runs the whole length of the page; what stands in it stays in view. */}
         <aside style={{ background: field, color: on(field) }}>
           <div className="flex flex-col lg:sticky lg:top-0 lg:h-[100svh]">
+            {hung && band(field, field, "shrink-0")}
             {bar(field)}
             {photo && <img src={photo} alt="" className="h-[38svh] w-full object-cover lg:order-last lg:h-auto lg:min-h-0 lg:flex-1" />}
             <div className={cn("flex flex-col justify-end px-5 pb-10 pt-6 md:px-10 lg:pb-12", !photo && "lg:flex-1")}>
@@ -375,6 +423,7 @@ export default function FreshPage({ site, t, wa, extras, languages, onChat, onRe
               <p className="sx-fade mt-6 max-w-md text-lg leading-relaxed md:text-xl">{sub}</p>
               <div className="sx-fade mt-7">{cta(spot, "w-full sm:w-auto", true)}</div>
             </div>
+            {!hung && band(field, paper, "shrink-0 lg:order-last")}
           </div>
         </aside>
         <div className="grid gap-16 px-5 pt-14 md:gap-24 md:px-12 md:pt-20 xl:px-20">
@@ -390,28 +439,30 @@ export default function FreshPage({ site, t, wa, extras, languages, onChat, onRe
             steps: hasSteps && <section className={cn(bleed, "py-12")} style={{ background: soft }}>{steps()}</section>,
           })}
           <div className="-mx-5 empty:hidden md:-mx-10">{later()}</div>
-          {main && <section className={cn(bleed, "py-14 md:py-20")} style={{ background: spot, color: on(spot) }}>{closing(spot, true)}</section>}
+          {main && <section className={cn(bleed, "py-14 md:py-20")} style={{ background: end, color: on(end) }}>{closing(end, true)}</section>}
         </div>
       </div>
     );
   } else {
     page = (
       <>
+        {band(paper)}
         {bar(paper)}
         <section className={cn(wrap, "grid gap-10 pb-16 pt-4 md:pb-28 md:pt-8 lg:grid-cols-[7fr_5fr] lg:gap-16")}>
           <div>
             {title({ cap: 7, tall: 0.36, color: titleColor })}
             <p className="sx-fade mt-6 max-w-xl text-xl leading-relaxed">{sub}</p>
             <div className="sx-fade mt-7 lg:hidden">{cta(ink, "w-full sm:w-auto", true)}</div>
-            <div className="mt-12 border-s-[3px] ps-6 md:mt-16 md:ps-9" style={{ borderColor: spot === paper ? field : spot }}>
-              {h2(c.storyTitle, "mb-5", { fontSize: "clamp(1.7rem, 2.6vw, 2.1rem)" })}
+            <div className="mt-14 md:mt-20">
+              {h2(c.storyTitle, "mb-5", { fontSize: "clamp(1.8rem, 2.9vw, 2.4rem)" })}
               {story(true)}
             </div>
           </div>
-          <div className="self-start overflow-hidden rounded-[var(--card)] lg:sticky lg:top-8" style={{ background: field, color: on(field) }}>
+          {/* It stays beside the letter while it is read, as long as the whole of it fits on a screen. */}
+          <div className={cn("self-start overflow-hidden rounded-[var(--card)]", services.length <= 4 && !photo && "lg:sticky lg:top-8")} style={{ background: field, color: on(field) }}>
             {photo && <img src={photo} alt="" className="aspect-[4/3] w-full object-cover" />}
             <div className="p-6 md:p-9">
-              {services.length > 0 && list({ rows: services.slice(0, 8), line: mix(field, on(field), 0.28) })}
+              {services.length > 0 && list({ rows: services, line: mix(field, on(field), 0.28) })}
               {facts(field, "mt-2")}
               <div className="mt-7">{cta(spot, "w-full")}</div>
             </div>
@@ -419,33 +470,32 @@ export default function FreshPage({ site, t, wa, extras, languages, onChat, onRe
         </section>
         {(hasReasons || hasSteps) && (
           <section style={{ background: soft }}>
-            <div className={cn(wrap, "grid gap-14 py-14 md:gap-20 md:py-24")}>
-              {inOrder({ reasons: hasReasons && reasons(hasSteps ? "large" : "across"), steps: hasSteps && steps() })}
-            </div>
+            <div className={cn(wrap, "py-14 md:py-24")}>{hasReasons && hasSteps ? both() : hasReasons ? reasons("across") : steps()}</div>
           </section>
         )}
         <div className="pt-14 empty:hidden md:pt-24">{later()}</div>
-        {main && <section style={{ background: spot, color: on(spot) }}><div className={cn(wrap, "py-14 md:py-24")}>{closing(spot)}</div></section>}
+        {main && <section style={{ background: end, color: on(end) }}><div className={cn(wrap, "py-14 md:py-24")}>{closing(end)}</div></section>}
       </>
     );
   }
 
   return (
-    <main dir={site.dir ?? undefined} className="min-h-full pb-16 md:pb-0" style={{ background: paper, color: ink, fontFamily: body, "--color-brand-600": titleColor, "--btn": btn, "--card": card } as CSSProperties}>
+    <main dir={site.dir ?? undefined} className="min-h-full" style={{ background: paper, color: ink, fontFamily: body, "--color-brand-600": titleColor, "--btn": btn, "--card": card } as CSSProperties}>
       {page}
-      <footer style={{ background: ink, color: on(ink) }}>
-        <div className={cn(wrap, "grid gap-10 py-12 md:py-16", d.layout !== "letter" && "md:grid-cols-2")}>
-          <div>
-            {nameOf(ink)}
-            <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2 text-base" style={{ color: quiet(ink, on(ink)) }}>
+      {/* The room for the button that follows a visitor on a phone belongs to the footer, in its own colour. */}
+      <footer className="pb-16 md:pb-0" style={{ background: foot, color: on(foot) }}>
+        <div className={cn(wrap, "grid gap-10", d.layout === "letter" ? "py-9" : "py-12 md:grid-cols-2 md:py-16")}>
+          <div className={cn(d.layout === "letter" && "flex flex-wrap items-center justify-between gap-x-10 gap-y-4")}>
+            {nameOf(foot)}
+            <div className={cn("flex flex-wrap items-center gap-x-6 gap-y-2 text-base", d.layout !== "letter" && "mt-6")} style={{ color: quiet(foot, on(foot)) }}>
               <a href={site.privacy.url} className="inline-flex min-h-11 items-center underline-offset-4 hover:underline">{t("privacy.link")}</a>
               {site.reviewLink && <a href={site.reviewLink} target="_blank" rel="noopener" className="inline-flex min-h-11 items-center underline-offset-4 hover:underline">{t("site.reviews")}</a>}
               {onChat && <button type="button" onClick={onChat} className="min-h-11 underline-offset-4 hover:underline">{t("site.chat")}</button>}
               {site.branding !== false && <span>{t("common.poweredBy", { brand: he ? "BEESNESS.ai" : "AIGENTI.it" })}</span>}
             </div>
           </div>
-          {d.layout !== "letter" && facts(ink)}
-          {extras}
+          {d.layout !== "letter" && facts(foot)}
+          {extras(on(foot), foot)}
         </div>
       </footer>
 
@@ -456,7 +506,7 @@ export default function FreshPage({ site, t, wa, extras, languages, onChat, onRe
             {byMessage ? <WhatsAppMark className="size-6" /> : null}{label}
           </a>
           {site.phone && main !== `tel:${site.phone}` && (
-            <a href={`tel:${site.phone}`} aria-label={t("site.call")} className="grid w-16 place-items-center" style={{ background: ink, color: on(ink) }}><Phone className="size-5" /></a>
+            <a href={`tel:${site.phone}`} aria-label={t("site.call")} className="grid w-16 place-items-center" style={{ background: beside, color: on(beside) }}><Phone className="size-5" /></a>
           )}
         </div>
       )}
@@ -530,8 +580,8 @@ function useAway() {
   return away;
 }
 
-/** A quieter tone of the text colour that still reads on this surface (4.5 to 1). */
-const quiet = (bg: string, fg: string) => [0.35, 0.28, 0.2, 0.12].map((x) => mix(fg, bg, x)).find((x) => contrast(x, bg) >= 4.6) ?? fg;
+/** A slightly quieter tone of the text colour that still reads easily on this surface (6 to 1). */
+const quiet = (bg: string, fg: string) => [0.24, 0.16, 0.08].map((x) => mix(fg, bg, x)).find((x) => contrast(x, bg) >= 6) ?? fg;
 /** The edge of a field or a choice: it has to be seen (3 to 1). */
 const edge = (bg: string, fg: string) => [0.4, 0.5, 0.6, 0.7, 0.8].map((x) => mix(bg, fg, x)).find((x) => contrast(x, bg) >= 3) ?? fg;
 
@@ -567,6 +617,8 @@ function Sign({ text, display, he, cap, tall, color, className }: { text: string
       const rows = (size: number) => lines.reduce((n, l) => n + wrapped(l.split(/\s+/).map(em), em(" "), w / size), 0);
       let size = Math.max(top, Math.min(44, fits));
       while (size > 40 && rows(size) * size * lh > room) size -= 2;
+      // A little smaller, when that saves a row: a phrase broken in one place less.
+      for (let s = size; s >= size * 0.84; s--) if (rows(s) < rows(size)) { size = s; break; }
       // A phrase that fits whole on its line at nearly this size stays whole.
       const whole = w / Math.max(...lines.map(em));
       if (whole < size && whole >= size * (lines.length > 1 ? 0.66 : 0.85)) size = whole;
@@ -602,6 +654,8 @@ function wrapped(words: number[], space: number, width: number) {
 const amount = (price: string) => Number((price.match(/\d[\d.,]*/)?.[0] ?? "0").replace(/[.,](?=\d{3}\b)/g, "").replace(",", ".")) || 0;
 /** Keeps "30 ₪", "€ 39" on one line. */
 const nb = (x: string) => x.replace(/(\d)\s+(₪|€)/g, "$1\u00a0$2").replace(/(€)\s+(\d)/g, "$1\u00a0$2");
+/** "9:00-19:30" stays in one piece: no line ends at its hyphen. */
+const whole = (x: string) => x.split(/(\d[\d:.]*\s?[-–]\s?\d[\d:.]*)/).map((part, i) => (i % 2 ? <span key={i} className="whitespace-nowrap">{part}</span> : part));
 /** The number as people here write it. */
 const local = (p: string) => p.replace(/^\+972/, "0").replace(/^\+39\s?/, "").replace(/^(05\d)(\d{3})(\d{4})$/, "$1-$2-$3").replace(/^(3\d{2})(\d{3})(\d{3,4})$/, "$1 $2 $3");
 

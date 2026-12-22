@@ -1,12 +1,13 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const good = { why: "הכלב לא יוצא מהרחוב", layout: "days", field: "accent", shape: "round", next: "steps", hello: "היי, אשמח לתור", message: "היי, אשמח לתור: {service}", question: "איך קוראים לכלב?", answer: "קוראים לכלב {answer}." };
-const s = vi.hoisted(() => ({ made: [] as string[], prompts: {} as Record<string, string>, design: {} as object | null, during: null as null | (() => void) }));
+const good = { why: "הכלב לא יוצא מהרחוב", layout: "days", field: "accent", shape: "round", next: "steps", band: "road", hello: "היי, אשמח לתור", message: "היי, אשמח לתור: {service}", question: "איך קוראים לכלב?", answer: "קוראים לכלב {answer}." };
+const s = vi.hoisted(() => ({ made: [] as string[], prompts: {} as Record<string, string>, systems: {} as Record<string, string>, design: {} as object | null, during: null as null | (() => void) }));
 vi.mock("./llm", async (orig) => ({
   ...((await orig()) as object),
-  generateStructured: vi.fn(async (o: { feature: string; prompt: string }) => {
+  generateStructured: vi.fn(async (o: { feature: string; prompt: string; system: string }) => {
     s.made.push(o.feature);
     s.prompts[o.feature] = o.prompt;
+    s.systems[o.feature] = o.system;
     if (o.feature === "site:critic") return { generic: [] };
     if (o.feature === "site:design" && s.design) return s.design;
     // Like the translation tests: each text is marked, so a translated one is told from the source.
@@ -28,7 +29,7 @@ const { designSite, plainDesign, writeSite } = await import("./modules/siteDesig
 const check = await import("./modules/siteInspect");
 const { hasBrandKit } = await import("./modules/brandkit");
 const { ProfileSchema } = await import("../shared/profile");
-const { siteMessage, SiteContentSchema } = await import("../shared/site");
+const { siteMessage, SiteContentSchema, SITE_BANDS } = await import("../shared/site");
 const { setSiteLanguages, translateSite } = await import("./modules/siteLanguages");
 
 const opened: string[] = [];
@@ -63,6 +64,8 @@ describe("the first page of a new business", () => {
     expect(s.made.filter((f) => f === "site" || f === "site:design")).toEqual(["site", "site:design"]);
     // The designer is told what is true here: the prices, where, the business's own colours and its words.
     for (const x of ["רחצה 120 ₪", "רחובות", "primary #", "רחוב אחד, כלב נקי"]) expect(s.prompts["site:design"]).toContain(x);
+    // And what can be drawn across the page, each with what it is.
+    for (const band of SITE_BANDS) expect(s.systems["site:design"]).toMatch(new RegExp(`"${band}": \\S`));
     expect(opened).toHaveLength(1);
     expect(site.getSiteSettings("n").enabled).toBe(false);
   });
@@ -176,8 +179,10 @@ describe("what the designer may decide", () => {
   it("asked to lay it out again and the call fails: the first design stays", async () => {
     await laid({});
     s.design = null;
-    await expect(designSite("d", "המחיר נחתך")).rejects.toThrow();
+    await expect(designSite("d", "הפס לא שייך לכאן")).rejects.toThrow();
     expect(page("d").design).toEqual(good);
+    // It was told what is there now, and to change only what was seen.
+    for (const x of ['"band":"road"', "הפס לא שייך לכאן", "keep the rest as it was"]) expect(s.prompts["site:design"]).toContain(x);
   });
   it("the business's own colours come first when it has none, and a failure there does not stop the page", async () => {
     await laid({});
@@ -196,7 +201,8 @@ describe("the message a visitor sends", () => {
   });
   it("a design that cannot be read is no design: the page falls back to the look it always had", () => {
     expect(SiteContentSchema.parse({ headline: "x", design: { layout: "nope" } }).design).toBeUndefined();
-    expect(SiteContentSchema.parse({ headline: "x", design: { layout: "sign", field: "zzz" } }).design).toMatchObject({ field: "primary", shape: "soft", next: "story" });
+    expect(SiteContentSchema.parse({ headline: "x", design: { layout: "sign", field: "zzz" } }).design).toMatchObject({ field: "primary", shape: "soft", next: "story", band: "none" });
+    expect(SiteContentSchema.parse({ headline: "x", design: { ...good, band: "unicorns" } }).design).toMatchObject({ layout: "days", band: "none" });
   });
 });
 

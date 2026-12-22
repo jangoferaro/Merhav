@@ -6,6 +6,39 @@
 type Cat = "serif" | "sans" | "display" | "hand" | "mono";
 const x = (name: string, cat: Cat, weights: number[], id: string) => ({ pkg: "local", id, name, cat, weights, subsets: ["hebrew"] as ("hebrew" | "latin")[], local: true as const });
 
+/**
+ * Latin display faces for Italy, and three for its texts (all OFL, from Fontsource's Latin files; licences beside them):
+ * what a sign, a menu or a poster is set in, so a new business does not end up in the same soft serif as every other.
+ */
+const l = (name: string, cat: Cat, weights: number[], id: string) => ({ pkg: "local", id, name, cat, weights, subsets: ["latin"] as ("hebrew" | "latin")[], local: true as const });
+export const LATIN_FACES = {
+  "alfa-slab-one": l("Alfa Slab One", "display", [400], "alfa-slab-one"),
+  "abril-fatface": l("Abril Fatface", "display", [400], "abril-fatface"),
+  "archivo-black": l("Archivo Black", "display", [400], "archivo-black"),
+  "barlow-condensed": l("Barlow Condensed", "display", [700], "barlow-condensed"),
+  "big-shoulders-display": l("Big Shoulders Display", "display", [800], "big-shoulders-display"),
+  "bodoni-moda": l("Bodoni Moda", "display", [700], "bodoni-moda"),
+  "bricolage-grotesque": l("Bricolage Grotesque", "display", [800], "bricolage-grotesque"),
+  "calistoga": l("Calistoga", "display", [400], "calistoga"),
+  "caprasimo": l("Caprasimo", "display", [400], "caprasimo"),
+  "gabarito": l("Gabarito", "display", [800], "gabarito"),
+  "gloock": l("Gloock", "display", [400], "gloock"),
+  "italiana": l("Italiana", "display", [400], "italiana"),
+  "lilita-one": l("Lilita One", "display", [400], "lilita-one"),
+  "limelight": l("Limelight", "display", [400], "limelight"),
+  "marcellus": l("Marcellus", "display", [400], "marcellus"),
+  "sansita": l("Sansita", "display", [800], "sansita"),
+  "shrikhand": l("Shrikhand", "display", [400], "shrikhand"),
+  "staatliches": l("Staatliches", "display", [400], "staatliches"),
+  "syne": l("Syne", "display", [800], "syne"),
+  "unbounded": l("Unbounded", "display", [700], "unbounded"),
+  "yeseva-one": l("Yeseva One", "display", [400], "yeseva-one"),
+  "young-serif": l("Young Serif", "display", [400], "young-serif"),
+  "vollkorn": l("Vollkorn", "serif", [400, 600, 800], "vollkorn"),
+  "epilogue": l("Epilogue", "sans", [400, 600, 800], "epilogue"),
+  "familjen-grotesk": l("Familjen Grotesk", "sans", [400, 600, 700], "familjen-grotesk"),
+} as const;
+
 export const EXTRA_FONTS = {
   "carmelit": x("Carmelit", "sans", [400, 700], "carmelit"),
   "noot": x("Noot", "display", [400], "noot"),
@@ -47,4 +80,5 @@ export const EXTRA_FONTS = {
   "shlomo": x("Shlomo", "serif", [400, 700], "shlomo"),
   "shlomo-stam": x("Shlomo Stam", "serif", [400], "shlomo-stam"),
   "dyslexia-hebrew": x("Dyslexia Hebrew", "sans", [400], "dyslexia-hebrew"),
+  ...LATIN_FACES,
 } as const;

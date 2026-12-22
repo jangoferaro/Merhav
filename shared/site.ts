@@ -18,6 +18,9 @@ export type SiteLayout = (typeof SITE_LAYOUTS)[number];
 /** How the page is cut (corners), and which part follows the opening. */
 export const SITE_SHAPES = ["sharp", "soft", "round"] as const;
 export const SITE_NEXT = ["story", "reasons", "steps"] as const;
+/** A band drawn from the business's own world, in its colours (client/src/site/Band.tsx); none when nothing fits. */
+export const SITE_BANDS = ["none", "keys", "bars", "pole", "comb", "awning", "pasta", "scallops", "waves", "cloth", "tiles", "suns", "stitch", "ruler", "leaves", "bricks", "road", "bubbles", "arches", "bunting", "windows", "film", "spines", "peaks", "fence", "herringbone"] as const;
+export type SiteBand = (typeof SITE_BANDS)[number];
 
 /**
  * The words and pictures of the business's landing page. Facts (services, prices, hours, contact,
@@ -69,6 +72,7 @@ export const SiteContentSchema = z.object({
       field: z.enum(["primary", "accent", "ink"]).catch("primary"),
       shape: z.enum(SITE_SHAPES).catch("soft"),
       next: z.enum(SITE_NEXT).catch("story"),
+      band: z.enum(SITE_BANDS).catch("none").default("none"),
       /** What the main button sends, ready to go. */
       hello: s(160),
       /** The same about one service: holds {service}. */

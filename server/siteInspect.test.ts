@@ -269,18 +269,30 @@ describe("a first look at a page that was just made", () => {
     expect(site.getSiteContent(ws).design).toMatchObject({ layout: "sign" });
     expect(browser.opened.map((o) => o.shots)).toEqual([true]);
   });
-  it("does not: our designer hears what was seen, lays it out once more, and it is checked again", async () => {
+  it("a fault nobody can choose away is kept for us: nothing is laid out again, and the owner is not told", async () => {
+    const { ws } = make("he");
+    s.look = { broken: ["הטקסט ליד הכותרת קטן"], own: true, change: " " };
+    browser.report = { ...clean, shots: [{ at: "phone", jpeg: await jpeg() }] };
+    await check.startCheck(ws, { first: true });
+    expect(s.asked.map((a) => a.feature)).toEqual(["site:look"]);
+    expect(browser.opened).toHaveLength(1);
+    expect(check.checkView(ws)).toMatchObject({ status: "done", result: "ok" });
+    expect(check.checkView(ws).report!.found).toEqual([]);
+    expect(check.checkView(ws).report!.look!.broken).toEqual(s.look.broken);
+  });
+  it("something about how it is built is wrong: our designer hears just that, lays it out once more, and it is checked again", async () => {
     const { ws } = make("he");
     saveBrandKit(ws, { palette: { primary: "#1E5C4F", secondary: "#2F7A6A", accent: "#F2B544", ink: "#172421", paper: "#FAF7F0" } });
     s.look = { broken: ["המחיר נחתך"], own: false, change: "מבנה אחר" };
     browser.report = { ...clean, shots: [{ at: "phone", jpeg: await jpeg() }] };
     await check.startCheck(ws, { first: true });
     expect(s.asked.map((a) => a.feature)).toEqual(["site:look", "site:design"]);
-    expect(s.asked[1].prompt).toContain("המחיר נחתך מבנה אחר");
+    expect(s.asked[1].prompt).toContain('wrote: "מבנה אחר"');
+    expect(s.asked[1].prompt).not.toContain("המחיר נחתך");
     expect(site.getSiteContent(ws).design).toMatchObject({ layout: "letter", field: "ink" });
     expect(browser.opened).toHaveLength(2);
     expect(check.checkView(ws)).toMatchObject({ status: "done", result: "ok", current: true });
-    expect(check.checkView(ws).report!.look).toEqual({ ...s.look, was: "sign primary soft story" });
+    expect(check.checkView(ws).report!.look).toEqual({ ...s.look, was: "sign primary soft story none" });
   });
   it("the look fails (no budget, no model): the check stands on its own", async () => {
     const { ws } = make("he");

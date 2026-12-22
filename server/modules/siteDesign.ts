@@ -1,9 +1,10 @@
 /**
  * The designer's step for a new business page: after its words are written, our designer decides how THIS page is
  * built (four ways to build a page: shared/site.ts SITE_LAYOUTS), which of the business's colours fills the opening,
- * and the WhatsApp message a visitor sends from it, so two businesses never get the same page and every page has a
- * way in. Only for a page written for the first time, by a business that joined since: a page the owner already has is
- * never redesigned here. If the call fails, a plain rule chooses from the same facts, so a page never waits for it.
+ * what is drawn across it, and the WhatsApp message a visitor sends from it, so two businesses never get the same page
+ * and every page has a way in. Only for a page written for the first time, by a business that joined since: a page the
+ * owner already has is never redesigned here. If the call fails, a plain rule chooses from the same facts, so a page
+ * never waits for it.
  */
 import { z } from "zod";
 import { db } from "../db";
@@ -11,15 +12,17 @@ import { generateStructured } from "../llm";
 import { workspaceLocale } from "../locale";
 import { languageName } from "../../shared/locale";
 import { parseProfile } from "../../shared/profile";
-import { SITE_LAYOUTS, SITE_NEXT, SITE_SHAPES, type SiteContent, type SiteDesign } from "../../shared/site";
+import { SITE_BANDS, SITE_LAYOUTS, SITE_NEXT, SITE_SHAPES, type SiteBand, type SiteContent, type SiteDesign } from "../../shared/site";
 import { family, fontCat, kitSet, paletteOf } from "../../shared/brandkit";
 import { getBrandKit, hasBrandKit, suggestBrand } from "./brandkit";
+import { joinedSince } from "./brandStart";
 import { generateSiteContent, getSiteContent, saveSiteContent } from "./site";
 
 const Choice = z.object({
   why: z.string().describe("one sentence: what is true of this business alone that the page is built around"),
   layout: z.enum(SITE_LAYOUTS),
   field: z.enum(["primary", "accent", "ink"]).describe("which of the business's colours fills the largest surface"),
+  band: z.enum(SITE_BANDS).describe("the drawn band, or none"),
   shape: z.enum(SITE_SHAPES).describe("how buttons, tiles and cards are cut: sharp = square corners, soft = slightly eased, round = generously round. From the business's letters and material: what it works with, not the trade's usual look"),
   next: z.enum(SITE_NEXT).describe("what a visitor of this business needs to read right after the opening: how it started, what is good here, or how it goes"),
   hello: z.string().describe("the WhatsApp message the page's main button sends, written as the customer would write it, one short sentence that asks for exactly what the button says"),
@@ -27,6 +30,36 @@ const Choice = z.object({
   question: z.string().describe("one short question whose answer the owner needs in order to reply at once (for a dog groomer: the dog's name; for a caterer: how many people). Empty when nothing is worth asking"),
   answer: z.string().describe("how the answer is added to the message: a short sentence that contains {answer} exactly once. Empty when there is no question"),
 });
+
+/** What each drawn band is (client/src/site/Band.tsx), for the designer who picks one. */
+const BANDS: Record<SiteBand, string> = {
+  none: "no band",
+  keys: "piano keys, three of them held down",
+  bars: "a sound recording, drawn as bars",
+  pole: "the slanted stripes of a barber's pole",
+  comb: "the teeth of a comb",
+  awning: "the striped awning of a shop or a stall",
+  pasta: "a long ribbon of pasta with wavy edges",
+  scallops: "rows of soft round edges: icing, fur, lace",
+  waves: "running water",
+  cloth: "a checked tablecloth",
+  tiles: "painted floor tiles",
+  suns: "a row of rising suns",
+  stitch: "a ribbon sewn with cross stitches",
+  ruler: "a tape measure",
+  leaves: "leaves in a row",
+  bricks: "a brick wall",
+  road: "a road with its dashed line, for whoever drives to the customer",
+  bubbles: "bubbles of soap or fizz",
+  arches: "an arcade of arches",
+  bunting: "a string of party flags",
+  windows: "the windows of a building in the evening, some of them lit",
+  film: "a strip of film",
+  spines: "books on a shelf",
+  peaks: "mountains",
+  fence: "a wooden garden fence",
+  herringbone: "herringbone: woven cloth, or a wooden floor laid that way",
+};
 
 const SYSTEM = (lang: string) => `You are the designer of a small business's web page. Its words are written; you decide how the page is built so that it could belong to no other business, and you write the message a customer sends from it.
 
@@ -36,6 +69,15 @@ The four ways to build a page:
 - "split": the business stays in a coloured column at the side while the price list and the rest pass by. For five services or more, or where people compare before they book.
 - "letter": the owner's own words open the page like a letter, with the facts in a coloured card beside it. For work built on trust in one person: therapists, teachers, consultants, carers.
 Choose from what is true here, not from the trade's usual look.
+
+The colour that fills the opening:
+- "primary": the deep one, with light letters on it. Weight and calm.
+- "accent": the bright one, with dark letters on it. Seen from across the street: warm, loud, quick, playful.
+- "ink": nearly black. Evening, craft, precision, high prices.
+
+One band is drawn across the page in the business's colours. It is the only picture on it:
+${SITE_BANDS.map((b) => `- "${b}": ${BANDS[b]}`).join("\n")}
+Choose the one a person of this very trade would recognise as theirs: its tool, its material, what it makes, or how it reaches people. When none of them is true of this business, choose "none": a wrong picture is worse than no picture.
 
 The messages: ${lang}, the way a real customer writes on WhatsApp: short, natural, polite, no exclamation marks in a row, no emoji. Write them so that they read right whether a man or a woman sends them. Never promise or state anything about the business, never add a price, a date or a fact. In "message", check that the sentence is grammatical with every service's name in place of {service}.`;
 
@@ -52,6 +94,7 @@ function guard(c: z.infer<typeof Choice>): SiteDesign {
     field: c.field,
     shape: c.shape,
     next: c.next,
+    band: c.band,
     hello: bad(hello) || hello.includes("{") ? "" : hello,
     message: once(message, "{service}") && !bad(message) ? message : "",
     question: asks ? question : "",
@@ -64,7 +107,7 @@ function guard(c: z.infer<typeof Choice>): SiteDesign {
 export function plainDesign(services: { price: string }[], c: Pick<SiteContent, "steps" | "story">): SiteDesign {
   const priced = services.filter((s) => s.price.trim()).length;
   const layout = services.length > 4 ? "split" : priced > 0 ? "sign" : c.steps.length >= 2 ? "days" : c.story.length > 200 ? "letter" : "sign";
-  return { layout, field: "primary", shape: "soft", next: "story", hello: "", message: "", question: "", answer: "", why: "plain" };
+  return { layout, field: "primary", shape: "soft", next: "story", band: "none", hello: "", message: "", question: "", answer: "", why: "plain" };
 }
 
 /** `seen`: what a colleague saw on the page as it was laid out before (siteInspect.ts), when it did not stand up. */
@@ -95,7 +138,7 @@ export async function designSite(ws: string, seen = ""): Promise<SiteContent> {
           `Where: ${p.address ? `${p.address} (customers come here)` : `${p.serviceArea} (no address customers come to)`}`,
           `Its colours: primary ${pal.primary}, accent ${pal.accent}, ink ${pal.ink}, paper ${pal.paper}`,
           `Its letters: ${family(letters)} (${fontCat(letters)})`,
-          seen && c.design && `The page was laid out once already: ${JSON.stringify({ layout: c.design.layout, field: c.design.field, shape: c.design.shape, next: c.design.next })}. A colleague who then looked at it on a phone and on a computer wrote: "${seen}" Choose again with that in mind.`,
+          seen && c.design && `The page was laid out once already: ${JSON.stringify({ layout: c.design.layout, field: c.design.field, shape: c.design.shape, next: c.design.next, band: c.design.band })}. A colleague who then looked at it on a phone and on a computer wrote: "${seen}" Change what this is about and keep the rest as it was.`,
           `The page's words: ${JSON.stringify({ headline: c.headline, sub: c.sub, button: c.ctaLabel, storyTitle: c.storyTitle, story: c.story, steps: c.steps })}`,
         ]
           .filter(Boolean)
@@ -113,12 +156,6 @@ export async function designSite(ws: string, seen = ""): Promise<SiteContent> {
 
 /** Nobody has written this page or chosen anything about it yet. */
 const untouched = (c: SiteContent) => !c.headline.trim() && !c.style && !c.design;
-/**
- * A business that joined from this day on gets its first page laid out by our designer. Those from before keep the page
- * and the way it is written, until it is decided to offer it to them too.
- */
-const SINCE = Date.UTC(2026, 11, 22);
-const joinedSince = (ws: string) => (db().prepare("SELECT created_at FROM workspaces WHERE id = ?").get(ws) as { created_at: number }).created_at >= SINCE;
 /** In `why`, until the designer has been: a restart between the writing and the laying out still finds the page. */
 const WAITING = "waiting";
 

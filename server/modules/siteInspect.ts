@@ -313,7 +313,7 @@ export function setContact(ws: string, phone: string) {
 const Look = z.object({
   broken: z.array(z.string()).describe("what a visitor would take for a mistake in what you SEE (words over words, a cut word, an empty area that looks like something is missing, letters hard to read), each in one short sentence that says where; empty when nothing is wrong"),
   own: z.boolean().describe("true when the page clearly belongs to this business; false when, with the name changed, it could stand for any other business of any kind"),
-  change: z.string().describe("only when own is false or something is broken: the ONE change to how the page is built that would help most (its layout, which colour leads, how it is cut, what comes after the opening); otherwise empty"),
+  change: z.string().describe("usually empty. Only five things about the page can be chosen again: how it is built (a big sign, bands of days, a coloured column, a letter), which colour fills its opening, whether its corners are square or round, what comes right after the opening, and the band drawn across it. Write here only when one of THESE is wrong for this business or is itself the cause of something broken: which one, and why, in one sentence. The size of letters, the spacing and the words cannot be chosen again: those belong in broken"),
 });
 
 /** One paid look at the finished page by someone who did not design it. It never stops a page. True: the page did not stand up and was laid out again. */
@@ -335,12 +335,14 @@ async function secondLook(ws: string, report: SiteReport, shots: BrowserReport["
     return false;
   }
   const d = f.content.design;
-  report.look = { ...seen, was: d ? [d.layout, d.field, d.shape, d.next].join(" ") : "" };
-  if (!seen.broken.length && seen.own) return false;
+  report.look = { ...seen, was: d ? [d.layout, d.field, d.shape, d.next, d.band].join(" ") : "" };
+  // What nobody can choose is ours to fix in the page itself: kept with the report and in the log, not laid out again.
+  if (seen.broken.length) console.warn(`site look (${ws}):`, seen.broken.join(" | ").slice(0, 600));
+  if (!seen.change.trim()) return false;
   // Laid out again with what was seen; the page that results is checked like any other.
   try {
     const { designSite } = await import("./siteDesign");
-    await designSite(ws, [...seen.broken, seen.change].filter(Boolean).join(" ").slice(0, 600));
+    await designSite(ws, seen.change.trim().slice(0, 600));
     return true;
   } catch (e) {
     console.warn("site redesign:", (e as Error).message);

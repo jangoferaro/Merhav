@@ -24,7 +24,8 @@ brand.get("/brand", h((req, res) => {
 brand.put("/brand", h((req, res) => {
   if (!owner(req)) return res.status(403).json({ error: tr(req, "err.forbidden") });
   const patch = BrandKitSchema.omit({ ideas: true }).partial().parse(req.body);
-  res.json({ kit: saveBrandKit(ws(req), patch) });
+  // Another font picked by hand comes in its own weight, not in the one our designer set the last one in.
+  res.json({ kit: saveBrandKit(ws(req), "font" in patch && !patch.weight ? { ...patch, weight: undefined } : patch) });
 }));
 
 brand.post("/brand/suggest", h(async (req, res) => {

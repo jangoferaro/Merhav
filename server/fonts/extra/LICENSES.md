@@ -54,3 +54,35 @@ Fonts under plain GPL (no font exception) or LPPL were left out on purpose.
 ## The font exception (GPL+FE)
 
 As a special exception, if you create a document which uses this font, and embed this font or unaltered portions of this font into the document, this font does not by itself cause the resulting document to be covered by the GNU General Public License. This exception does not however invalidate any other reasons why the document might be covered by the GNU General Public License. If you modify this font, you may extend this exception to your version of the font, but you are not obligated to do so. If you do not wish to do so, delete this exception statement from your version.
+
+# Latin faces for Italy
+
+The Latin files of these families as Fontsource publishes them (format and content unchanged), all under the SIL Open Font License 1.1 (OFL-1.1.txt).
+
+| Font | Copyright | Weights |
+|---|---|---|
+| Alfa Slab One | Copyright 2016 The Alfa Slab One Project Authors (http://www.jmsole.cl | info@jmsole.cl), with Reserved Font Name "Alfa Slab". | 400 |
+| Abril Fatface | Copyright (c) 2011, Copyright (c) 2011, TypeTogether (www.type-together.com info@type-together.com), with Reserved Font Names "Abril" and "Abril Fatfa | 400 |
+| Archivo Black | Copyright 2017 The Archivo Black Project Authors (https://github.com/Omnibus-Type/ArchivoBlack) | 400 |
+| Barlow Condensed | Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow) BarlowCondensed-ThinItalic.ttf: Copyright 2017 The Barlow Project Authors (h | 700 |
+| Big Shoulders Display | Google Inc. | 800 |
+| Bodoni Moda | Copyright 2020 The Bodoni Moda Project Authors (https://github.com/indestructible-type/Bodoni) BodoniModa-Italic[opsz,wght].ttf: Copyright 2020 The Bo | 700 |
+| Bricolage Grotesque | Copyright 2022 The Bricolage Grotesque Project Authors (https://github.com/ateliertriay/bricolage) | 800 |
+| Calistoga | Copyright 2019 The Calistoga Project Authors (https://github.com/SorkinType/Calistoga) | 400 |
+| Caprasimo | Copyright 2023 The Caprasimo Project Authors (https://github.com/docrepair-fonts/caprasimo-fonts). | 400 |
+| Gabarito | Copyright 2023 The Gabarito Project Authors (https://github.com/naipefoundry/gabarito) | 800 |
+| Gloock | Copyright 2022 The Gloock Project Authors (https://github.com/duartp/gloock) | 400 |
+| Italiana | Copyright (c) 2011 by Santiago Orozco (hi@typemade.mx) with reserved name Italiana | 400 |
+| Lilita One | Copyright (c) 2011 Juan Montoreano (juan@remolacha.biz), with Reserved Font Names "Lilita One" | 400 |
+| Limelight | Copyright (c) 2010 by Sorkin Type Co (eben@eyebytes.com) with Reserved Font Name Limelight. This Font Software is licensed under the SIL Open Font Lic | 400 |
+| Marcellus | Copyright (c) 2012 by Brian J. Bonislawsky DBA Astigmatic (AOETI) (astigma@astigmatic.com), with Reserved Font Name "Marcellus" | 400 |
+| Sansita | Copyright 2016 The Sansita Project Authors (omnibus.type@gmail.com) Sansita-Italic.ttf: Copyright 2016 The Sansita Project Authors (omnibus.type@gmail | 800 |
+| Shrikhand | Copyright (c) 2015 Jonny Pinhorn (jonpinhorn.typedesign@gmail.com) | 400 |
+| Staatliches | Copyright 2018 The Staatliches Project Authors (https://github.com/googlefonts/staatliches) | 400 |
+| Syne | Copyright 2019 The Syne Project Authors (https://gitlab.com/bonjour-monde/fonderie/syne-typeface) | 800 |
+| Unbounded | Copyright 2022 The Unbounded Project Authors (https://github.com/googlefonts/unbounded) | 700 |
+| Yeseva One | Copyright 2012 The Yeseva One Project Authors (lemonad@jovanny.ru), with Reserved Font Name "Yeseva". | 400 |
+| Young Serif | Copyright 2023 The Young Serif Project Authors (https://github.com/noirblancrouge/YoungSerif) | 400 |
+| Vollkorn | Copyright 2018 The Vollkorn Project Authors (https://github.com/FAlthausen/Vollkorn-Typeface) Vollkorn-Italic[wght].ttf: Copyright 2018 The Vollkorn P | 400, 600, 800 |
+| Epilogue | Copyright 2020 The Epilogue Project Authors (https://github.com/Etcetera-Type-Co/Epilogue) Epilogue-Italic[wght].ttf: Copyright 2020 The Epilogue Proj | 400, 600, 800 |
+| Familjen Grotesk | Copyright 2021 The Familjen Grotesk Project Authors (https://github.com/Familjen-Sthlm/Familjen-Grotesk) FamiljenGrotesk-Italic[wght].ttf: Copyright 2 | 400, 600, 700 |

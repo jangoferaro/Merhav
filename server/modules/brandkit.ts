@@ -35,6 +35,8 @@ import {
   type FontSet,
   type VoiceId,
 } from "../../shared/brandkit";
+import { LATIN_FACES } from "../../shared/extraFonts";
+import { OwnDesign, joinedSince, offerFor, ownConcepts, ownSystem } from "./brandStart";
 import { getMedia, mediaPath } from "./studio";
 import { renderPng } from "./studio/render";
 
@@ -118,7 +120,15 @@ export async function suggestBrand(ws: string, opts: { apply?: boolean } = {}) {
   const w = db().prepare("SELECT name, business_description FROM workspaces WHERE id = ?").get(ws) as { name: string; business_description: string };
   const m = market(ws);
   const k = getBrandKit(ws);
-  const catalog = marketFonts(m).map((id) => `${id} (${family(id)}, ${fontCat(id)})`).join("; ");
+  const about = `Business name: ${w.name}\nLogo name now: ${k.name}\nAbout: ${w.business_description || "(not written yet)"}`;
+  // A business that joined since: colours and letters of its own, from a short list drawn for it (brandStart.ts).
+  if (joinedSince(ws)) {
+    const offer = offerFor(ws, m, { about: w.business_description, before: k.ideas.concepts });
+    const own = await generateStructured({ workspaceId: ws, feature: "brand", schema: OwnDesign, system: ownSystem(m, offer, family), prompt: about });
+    return keepIdeas(ws, k, own.names, own.taglines, (name) => ownConcepts(own.concepts, offer, m, name), opts.apply);
+  }
+  // The Latin faces came with the new way: here the list stays what it was.
+  const catalog = marketFonts(m).filter((id) => !(id in LATIN_FACES)).map((id) => `${id} (${family(id)}, ${fontCat(id)})`).join("; ");
   const d = await generateStructured({
     workspaceId: ws,
     feature: "brand",
@@ -126,23 +136,29 @@ export async function suggestBrand(ws: string, opts: { apply?: boolean } = {}) {
     system:
       `You are a senior identity designer for small businesses${m === "he" ? " in Israel. Write in Hebrew" : " in Italy. Write in Italian"}. ` +
       `Taste: honest, warm, local, never generic or "AI-looking". You decide; the owner only picks.\n${RULES}\n\nFont catalog (id, family, kind): ${catalog}`,
-    prompt: `Business name: ${w.name}\nLogo name now: ${k.name}\nAbout: ${w.business_description || "(not written yet)"}`,
+    prompt: about,
   });
-  const names = d.names.map((x) => x.trim().slice(0, 40)).filter(Boolean).slice(0, 3);
-  const name = (opts.apply || !k.palette ? names[0] : k.name) || k.name;
   const seen = new Set<string>();
-  const concepts = d.concepts
-    .map((c) => guardConcept(c, m, name))
-    .filter((c): c is Concept => !!c && !seen.has(c.font) && !!seen.add(c.font))
-    .slice(0, 3);
-  const ideas = { ...k.ideas, names, taglines: d.taglines.map((x) => x.trim().slice(0, 60)).filter(Boolean).slice(0, 3), concepts };
+  return keepIdeas(ws, k, d.names, d.taglines, (name) =>
+    d.concepts
+      .map((c) => guardConcept(c, m, name))
+      .filter((c): c is Concept => !!c && !seen.has(c.font) && !!seen.add(c.font))
+      .slice(0, 3), opts.apply);
+}
+
+/** Keeps what was proposed; when asked to (or when there is no kit yet) the first design becomes the kit. */
+function keepIdeas(ws: string, k: BrandKit, said: string[], lines: string[], designs: (name: string) => Concept[], apply = false) {
+  const names = said.map((x) => x.trim().slice(0, 40)).filter(Boolean).slice(0, 3);
+  const name = (apply || !k.palette ? names[0] : k.name) || k.name;
+  const concepts = designs(name);
+  const ideas = { ...k.ideas, names, taglines: lines.map((x) => x.trim().slice(0, 60)).filter(Boolean).slice(0, 3), concepts };
   const patch: Partial<BrandKit> = { ideas };
-  if ((opts.apply || !k.palette) && concepts[0]) Object.assign(patch, { name, initials: initialsOf(name) }, conceptPatch(concepts[0], k));
+  if ((apply || !k.palette) && concepts[0]) Object.assign(patch, { name, initials: initialsOf(name) }, conceptPatch(concepts[0], k));
   return saveBrandKit(ws, patch);
 }
 
 /** A design, as a change to the kit. */
-export const conceptPatch = (c: Concept, k: BrandKit): Partial<BrandKit> => ({ font: c.font, bodyFont: c.bodyFont, layout: c.layout, palette: c.palette, tagline: k.tagline || c.tagline });
+export const conceptPatch = (c: Concept, k: BrandKit): Partial<BrandKit> => ({ font: c.font, weight: c.weight, bodyFont: c.bodyFont, layout: c.layout, palette: c.palette, tagline: k.tagline || c.tagline });
 
 // ---- Fonts: served to pages, and embedded in the images we render. ----
 
