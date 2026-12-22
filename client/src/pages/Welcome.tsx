@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useLocation } from "wouter";
 import { ArrowLeft, Check, ChevronLeft, Loader2 } from "lucide-react";
 import type { MessageKey } from "@shared/i18n";
+import { isStandInName } from "@shared/businessName";
 import { api } from "../lib/api";
 import { useAuth } from "../lib/auth";
 import { useI18n } from "../lib/i18n";
@@ -13,7 +14,7 @@ import { cn } from "../components/ui";
  * questions, one per screen. Each answer is read; a vague one gets one simple follow-up. At the end the system
  * builds the profile, the team and the right template by itself: the owner never picks from a list.
  */
-type Question = { q: MessageKey; hint: MessageKey; optional?: boolean; phone?: boolean; site?: boolean; story?: boolean };
+type Question = { q: MessageKey; hint: MessageKey; optional?: boolean; phone?: boolean; site?: boolean; story?: boolean; plain?: boolean };
 const BASE: Question[] = [
   { q: "welcome.q.what", hint: "welcome.hint.what" },
   { q: "welcome.q.who", hint: "welcome.hint.who" },
@@ -23,7 +24,10 @@ const BASE: Question[] = [
   { q: "welcome.q.phone", hint: "welcome.hint.phone", optional: true, phone: true },
 ];
 
-// Asked only when we build everything from nothing: the page is written from the owner's own words.
+// Asked only when we build everything from nothing.
+// Whoever signed up with Google was never asked for the business's name, and the page and Google both need the real one.
+const NAME: Question = { q: "welcome.q.bizName", hint: "welcome.hint.bizName", optional: true, plain: true };
+// The page is written from the owner's own words.
 const STORY: Question = { q: "welcome.q.story", hint: "welcome.hint.story", optional: true, story: true };
 
 type Result = { starter?: boolean; site?: boolean; name: string; services: string[]; agents: number; team: boolean; template: string; phone: boolean; greeted: boolean; line: string; brand: boolean; code?: string };
@@ -105,7 +109,7 @@ export default function Welcome() {
   // "I have no website, build it all": one more question (their story), and the starter kit after the team.
   const [zero, setZero] = useState(false);
   const [story, setStory] = useState("");
-  const QUESTIONS = zero ? [...BASE.slice(0, -1), STORY, BASE[BASE.length - 1]] : BASE;
+  const QUESTIONS = zero ? [...BASE.slice(0, -1), ...(isStandInName(me?.workspace?.name ?? "") ? [NAME] : []), STORY, BASE[BASE.length - 1]] : BASE;
   const [step, setStep] = useState(-2); // -2: your name; -1: hello; 0..n-1: questions; n: building / done
   const [answers, setAnswers] = useState<{ q: string; a: string }[]>([]);
   const [text, setText] = useState("");
@@ -294,7 +298,7 @@ export default function Welcome() {
       return;
     }
     let full = a;
-    if (!skip && !followup) {
+    if (!skip && !followup && !cur.plain) {
       setBusy(true);
       try {
         const r = await api<{ clear: boolean; followup: string }>("/api/onboarding/check", { body: { question: q, answer: a, before: answers } });

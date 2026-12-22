@@ -7,6 +7,7 @@
  * real place are the owner's to add). What the owner already has is never written over.
  */
 import { db, now } from "../db";
+import { UserError } from "../errors";
 import { getSiteContent, saveSiteContent, generateSiteContent } from "./site";
 
 export const PARTS = ["site", "google", "customers"] as const;
@@ -54,18 +55,23 @@ function run(ws: string) {
   if (!todo.length) return;
   db().prepare("UPDATE starter_kits SET attempts = attempts + 1 WHERE workspace_id = ?").run(ws);
   for (const p of todo) mark(ws, p, "running");
-  const job = Promise.all(
-    todo.map(async (p) => {
-      try {
-        await MAKE[p](ws);
-        mark(ws, p, "done");
-      } catch (e) {
-        console.warn(`starter ${p}:`, (e as Error).message);
-        mark(ws, p, "failed");
-      }
-    })
-  )
-    .then(() => undefined)
+  // Side by side, each call holds its highest possible price until it ends, so under a spending cap one part can be
+  // refused only because the others are still running. That refusal is free (nothing was sent): tried once more after them.
+  const make = async (p: Part, last: boolean): Promise<Part | null> => {
+    try {
+      await MAKE[p](ws);
+      mark(ws, p, "done");
+    } catch (e) {
+      if (!last && e instanceof UserError && e.key === "err.budgetLimit") return p;
+      console.warn(`starter ${p}:`, (e as Error).message);
+      mark(ws, p, "failed");
+    }
+    return null;
+  };
+  const job = (async () => {
+    const again = (await Promise.all(todo.map((p) => make(p, false)))).filter((p) => p !== null);
+    for (const p of again) await make(p, true);
+  })()
     .finally(() => jobs.delete(ws));
   jobs.set(ws, job);
 }

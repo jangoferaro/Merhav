@@ -1,6 +1,6 @@
 import { publicBrand } from "./brandkit";
 import crypto from "node:crypto";
-import { db } from "../db";
+import { db, now } from "../db";
 import { ENV } from "../env";
 import { UserError } from "../errors";
 import { assertFeature, workspacePlan } from "../plans";
@@ -237,6 +237,7 @@ const PAGE_RULES = (locale: string) => `How this page must read:
 - Use the owner's answers below as the main source, and keep their wording where it is good.
 - When the information is thin, write LESS (fewer benefits, a shorter story), never padding.
 - Never invent facts, numbers, years, awards, reviews or quotes.
+- The page stays up for years: never write time that goes stale ("two weeks ago", "just opened", "a month ago"). Leave it out, or give the month and year when they follow from the facts and today's date.
 - Correct native spelling and grammar (Hebrew verb forms especially: "התחרתי", not "התחריתי"); read every sentence once more before returning.
 - Never use these phrases or their spirit: ${[...new Set([...GENERIC[locale === "it" ? "it" : "he"], ...styleFor(asLocale(locale)).banned])].map((x) => `"${x}"`).join(", ")}.`;
 
@@ -260,6 +261,7 @@ export async function generateSiteContent(workspaceId: string, opts: { images: b
   const kit = await (await import("../profession/designkit/agent")).siteKitNote(workspaceId);
   const COPY_RULES = (l: string) => (kit ? `${PAGE_RULES(l)}\n\n${kit}` : PAGE_RULES(l));
   const facts = [
+    `Today: ${new Date(now()).toISOString().slice(0, 7)}`,
     `Business: ${w.name}`,
     w.business_description,
     `Services and prices: ${p.services.map((s) => `${s.name} ${s.price} ${s.duration} ${s.notes}`.trim()).join("; ")}`,
@@ -312,8 +314,17 @@ export async function generateSiteContent(workspaceId: string, opts: { images: b
     Object.assign(page, fixed);
   }
   const cur = getSiteContent(workspaceId);
+  // A line a little too long is shortened, never the reason a whole written page is lost (saving refuses it).
+  const cut = (s: string, max: number) => (s.length <= max ? s : s.slice(0, max).replace(/\s+\S*$/, ""));
+  const fits = {
+    ...page,
+    headline: cut(page.headline, 120), sub: cut(page.sub, 300), ctaLabel: cut(page.ctaLabel, 40), storyTitle: cut(page.storyTitle, 120), story: cut(page.story, 1500),
+    closingTitle: cut(page.closingTitle, 120), closingText: cut(page.closingText, 300),
+    benefits: page.benefits.slice(0, 6).map((b) => ({ ...b, title: cut(b.title, 80), text: cut(b.text, 300) })),
+    steps: page.steps.slice(0, 4).map((s) => ({ title: cut(s.title, 80), text: cut(s.text, 240) })),
+  };
   // A design the owner chose stays; otherwise the one that fits the business.
-  const next: SiteContent = { ...cur, ...page, style: cur.style || page.style };
+  const next: SiteContent = { ...cur, ...fits, style: cur.style || page.style };
   // F10: every photo that could not be made is counted and recorded, never only dropped.
   const missing: string[] = [];
   if (opts.images && imageGenReady()) {

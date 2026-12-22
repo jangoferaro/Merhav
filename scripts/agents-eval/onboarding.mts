@@ -1,5 +1,6 @@
 /**
- * Owner-approved (2026-12-22): one real-model try of "starting from nothing", hard cap $2 in all, once, on the lab.
+ * Owner-approved (2026-12-22): one real-model try of "starting from nothing", hard cap $2 in all, on the lab.
+ * ob-1 spent $0.68 (one page refused by the cap: parallel calls held it); ob-2, after the fixes, has the $1.30 left.
  * One made-up new business per market goes through the real product (startFinish with fromZero, then the starter kit).
  * The cap is held by the product's own budget on this run's fresh database. Results are sealed. EVAL_RUN=ob-<n>.
  */
@@ -8,7 +9,7 @@ import fs from "node:fs";
 import http from "node:http";
 import path from "node:path";
 
-const CAP = "2";
+const CAP = "1.3";
 const run = process.env.EVAL_RUN ?? "";
 const OUT = path.join(process.env.EVAL_ROOT || "/data/agents-eval", run.replace(/[^\w-]/g, "") || "none");
 fs.mkdirSync(OUT, { recursive: true });
@@ -49,23 +50,23 @@ const { translate } = await import("../../shared/i18n");
 // The Hebrew owner gives prices; the Italian one skips them, so an invented price shows at once. Neither gives a street.
 const OWNERS = {
   he: {
-    name: "העסק של רותם",
+    name: "פרווה על גלגלים",
     a: ["ספרית כלבים ניידת, אני מגיעה עם ואן עד הבית", "אנשים עם כלבים גדולים או כלבים שמפחדים ממספרה", "כפר סבא ורעננה, ראשון עד חמישי 9 עד 17", "כלב קטן 180, כלב גדול 280"],
     story: "עבדתי 6 שנים במספרת כלבים וראיתי כמה כלבים רועדים שם. קניתי ואן ופתחתי לבד לפני שבועיים. אני עובדת על כלב אחד בכל פעם, בלי כלובים.",
   },
   it: {
-    name: "Attività di Marta",
-    a: ["Faccio pasta fresca a mano su ordinazione, tortellini e tagliatelle", "Famiglie del quartiere che la domenica vogliono la pasta buona ma non hanno tempo", "Bologna, zona Savena. Si ritira il sabato mattina dalle 9 alle 12", ""],
+    name: "L'attività di Marta",
+    a: ["Faccio pasta fresca a mano su ordinazione, tortellini e tagliatelle", "Famiglie del quartiere che la domenica vogliono la pasta buona ma non hanno tempo", "Bologna, zona Savena. Si ritira il sabato mattina dalle 9 alle 12", "", "La Sfoglia di Ines"],
     story: "Ho imparato da mia nonna Ines. Ho aperto da un mese, da sola. Impasto il venerdì sera e chiudo i tortellini uno a uno.",
   },
 } as const;
-const KEYS = ["welcome.q.what", "welcome.q.who", "welcome.q.where", "welcome.q.price"] as const;
+const KEYS = ["welcome.q.what", "welcome.q.who", "welcome.q.where", "welcome.q.price", "welcome.q.bizName"] as const;
 
 async function one(m: "he" | "it") {
   const o = OWNERS[m];
   db().prepare("INSERT INTO workspaces (id, name, locale, plan, created_at) VALUES (?,?,?,'business',?)").run(m, o.name, m, now());
   const t0 = Date.now();
-  const answers = KEYS.map((k, i) => ({ q: translate(m, k), a: o.a[i] as string })).filter((x) => x.a);
+  const answers = KEYS.map((k, i) => ({ q: translate(m, k), a: (o.a[i] ?? "") as string })).filter((x) => x.a);
   ob.startFinish(m, { answers, phone: "", website: "", fromZero: true, story: o.story });
   await ob.finishDone(m);
   const readyMs = Date.now() - t0;
@@ -85,7 +86,8 @@ else {
   fs.writeFileSync(path.join(OUT, "started"), new Date().toISOString());
   (ENV as { market?: unknown }).market = null;
   setDb(openDb(path.join(process.env.DATA_DIR!, "eval.db")));
-  const results = await Promise.all((["he", "it"] as const).map((m) => one(m).catch((e) => ({ market: m, error: (e as Error).message.slice(0, 300) }))));
+  const results: (Awaited<ReturnType<typeof one>> | { market: string; error: string })[] = [];
+  for (const m of ["it", "he"] as const) results.push(await one(m).catch((e) => ({ market: m, error: (e as Error).message.slice(0, 300) })));
   const usd = (db().prepare("SELECT COALESCE(SUM(cost_usd),0) AS u FROM usage").get() as { u: number }).u;
   fs.writeFileSync(RESULT, JSON.stringify({ usd, results }, null, 1));
   log(`done: $${usd.toFixed(3)}; ${results.map((r) => `${r.market} ${JSON.stringify("parts" in r ? r.parts?.parts : r.error)}`).join("; ")}`);

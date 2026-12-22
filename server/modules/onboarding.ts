@@ -14,6 +14,7 @@ import { whatsappConfigured, whatsappSender } from "../channels";
 import { ENV } from "../env";
 import { wsText } from "../locale";
 import { suggestBrand } from "./brandkit";
+import { isStandInName } from "../../shared/businessName";
 
 /**
  * The first conversation with a new owner: a few plain questions, one at a time. Each answer is read by the
@@ -75,7 +76,7 @@ export async function checkAnswer(ws: string, question: string, answer: string, 
 }
 
 const Plan = z.object({
-  businessName: z.string().describe("the business's name if given, else a short natural name from the answers"),
+  businessName: z.string().describe("the business's name if given (in the answers, else the registered name), else a short natural name from the answers"),
   about: z.string().describe("3-6 sentences about the business, in its own voice (we), rewritten well: only facts from the answers, never copied word for word"),
   services: z.array(z.object({ name: z.string(), price: z.string(), notes: z.string() })).describe("what it sells, prices only if given"),
   address: z.string(),
@@ -89,17 +90,20 @@ const Plan = z.object({
 export async function finishOnboarding(ws: string, answers: { q: string; a: string }[], phone: string, onStage: (s: Stage) => void = () => {}) {
   onStage("reading");
   const templates = listTemplates(ws);
+  // The name they typed when they signed up is their name: a name made up from the answers never replaces it.
+  const registered = (db().prepare("SELECT name FROM workspaces WHERE id = ?").get(ws) as { name: string }).name;
   const plan = await generateStructured({
     workspaceId: ws,
     feature: "onboarding",
     schema: Plan,
     system:
       `You turn a new owner's short answers into their business profile. Write in ${lang(ws)}. Use only what they said; ` +
-      `never invent prices, addresses or hours (leave empty). Choose the template whose business fits best, or 'none'. ` +
+      `never invent prices, addresses or hours (leave empty). Choose the template made for this very kind of business, or 'none' when none is (a dog groomer is not a beauty salon: its questions would be wrong). ` +
       `Owners write fast and not always well: write the description as a good copywriter would, clear, warm and natural, ` +
       `with correct spelling and grammar, facts in a sensible order, no repetition and no hype. Keep every fact, add none.`,
     prompt:
       answers.map((b) => `Q: ${b.q}\nA: ${b.a}`).join("\n\n") +
+      (isStandInName(registered) ? "" : `\n\nRegistered name: ${registered}`) +
       `\n\nTemplates:\n${templates.map((t) => `- ${t.key}: ${t.name}. ${t.description}`).join("\n")}`,
   });
 

@@ -4,6 +4,7 @@ import { workspaceLocale } from "../locale";
 import { languageName } from "../../shared/locale";
 import { parseProfile, profilePrompt } from "../../shared/profile";
 import { writeContent } from "../writing";
+import { getSiteContent } from "./site";
 
 /**
  * "First customers": a business that has no customers yet gets a concrete plan for its first month,
@@ -46,6 +47,7 @@ export function getLaunch(workspaceId: string) {
 export async function generateLaunch(workspaceId: string, goal = "") {
   const locale = workspaceLocale(workspaceId);
   const w = db().prepare("SELECT name, business_description, profile FROM workspaces WHERE id = ?").get(workspaceId) as { name: string; business_description: string; profile: string };
+  const story = getSiteContent(workspaceId).brief.story.trim();
   const plan = await writeContent({
     workspaceId,
     feature: "launch",
@@ -56,9 +58,10 @@ export async function generateLaunch(workspaceId: string, goal = "") {
       `You are a practical small-business marketing coach. The business has just started and has no customers yet. Write a plan for getting the first customers within a month, in ${languageName(locale)}.`,
       "Everything must be doable by one busy owner with no budget for ads: their own network, WhatsApp, Instagram/Facebook, the local area, Google Business Profile, partnerships, word of mouth.",
       "Concrete and local to this business: no generic advice. Never invent prices, services, addresses or results that are not in the business information. Ready-made posts and messages must sound like the owner, warm and natural, not like an ad.",
+      "The business is new and everything in the ready texts must be true today: never write or hint that customers already ask, say, recommend or come back, and never claim experience, demand or popularity that was not given. One person working alone writes as \"I\", not \"we\".",
       "Ready texts go out as they are: no blanks or placeholders like [name] or [שם]. Greet without a name (\"Hi!\"), so one text fits everyone.",
     ].join("\n"),
-    prompt: `Business: ${w.name}\n${w.business_description}\n${profilePrompt(parseProfile(w.profile))}${goal ? `\nThe owner adds: ${goal}` : ""}`,
+    prompt: `Business: ${w.name}\n${w.business_description}\n${profilePrompt(parseProfile(w.profile))}${story ? `\nHow it started, in the owner's words: ${story}` : ""}${goal ? `\nThe owner adds: ${goal}` : ""}`,
   });
   db()
     .prepare("INSERT INTO launch_plans (workspace_id, plan, done, created_at) VALUES (?,?,'[]',?) ON CONFLICT(workspace_id) DO UPDATE SET plan = excluded.plan, done = '[]', created_at = excluded.created_at")

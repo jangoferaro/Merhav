@@ -5,7 +5,7 @@ import { generateStructured } from "../llm";
 import { workspaceLocale } from "../locale";
 import { languageName } from "../../shared/locale";
 import { parseProfile } from "../../shared/profile";
-import { getSiteSettings } from "./site";
+import { getSiteContent, getSiteSettings } from "./site";
 import { gbpChosen } from "./gbp";
 
 /**
@@ -46,16 +46,18 @@ export async function makeGoogleKit(ws: string): Promise<GoogleKit> {
   const w = db().prepare("SELECT name, business_description, profile FROM workspaces WHERE id = ?").get(ws) as { name: string; business_description: string; profile: string };
   const p = parseProfile(w.profile);
   const locale = workspaceLocale(ws);
+  const story = getSiteContent(ws).brief.story.trim();
   const out = await generateStructured({
     workspaceId: ws,
     feature: "google-kit",
     schema: Kit,
     system:
       `You prepare a small business's Google Business Profile, following Google's rules for names, categories and descriptions. Write in ${languageName(locale)}. ` +
-      "Use only what is in the business's details below: never invent services, prices, awards or years in business.",
+      "Use only what is in the business's details below: never invent services, prices, awards or years in business. The profile stays up for years: no \"two weeks ago\" or \"just opened\" in the description.",
     prompt: [
       `Business: ${w.name}`,
       `About: ${w.business_description.slice(0, 2000)}`,
+      ...(story ? [`How it started, in the owner's words: ${story}`] : []),
       `Services: ${p.services.map((s) => s.name).join(", ") || "-"}`,
       `Address: ${p.address || "-"} | Serves: ${p.serviceArea || "-"}`,
     ].join("\n"),

@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const s = vi.hoisted(() => ({ fail: new Set<string>(), made: [] as string[], prompts: [] as string[] }));
+const s = vi.hoisted(() => ({ broke: 0, long: false, fail: new Set<string>(), made: [] as string[], prompts: [] as string[] }));
 vi.mock("./llm", async (orig) => ({
   ...((await orig()) as object),
   generateStructured: vi.fn(async (o: { feature: string; prompt: string }) => {
@@ -11,14 +11,19 @@ vi.mock("./llm", async (orig) => ({
     return { businessName: "סטודיו גב", about: "סטודיו בחיפה.", services: [], address: "", serviceArea: "", hours: "", tone: "warm", template: "none" };
   }),
 }));
+const { UserError } = await import("./errors");
 vi.mock("./writing", async (orig) => ({
   ...((await orig()) as object),
   writeContent: vi.fn(async (o: { feature: string; prompt: string }) => {
     s.made.push(o.feature);
     s.prompts.push(o.prompt);
     if (s.fail.has(o.feature)) throw new Error("down");
+    if (o.feature === "site" && s.broke > 0) {
+      s.broke--;
+      throw new UserError("err.budgetLimit", undefined, 402);
+    }
     if (o.feature === "launch") return { audience: "a", offer: { title: "o", details: "d", why: "w" }, week: [], messages: { friends: "", status: "", partner: "" }, googleProfile: [], month: [] };
-    return { headline: "גב חזק", sub: "s", ctaLabel: "c", benefits: [], storyTitle: "t", story: "st", steps: [], closingTitle: "x", closingText: "y", style: "warm", heroPrompt: "", galleryPrompts: [] };
+    return { headline: s.long ? "מילה ".repeat(60) : "גב חזק", sub: "s", ctaLabel: "c", benefits: [], storyTitle: "t", story: "st", steps: [], closingTitle: "x", closingText: "y", style: "warm", heroPrompt: "", galleryPrompts: [] };
   }),
 }));
 const { openDb, setDb, db } = await import("./db");
@@ -35,7 +40,7 @@ const ALL = { site: "done", google: "done", customers: "done" };
 describe.each(["he", "it"])("starting from nothing (%s)", (locale) => {
   beforeEach(() => {
     setDb(openDb(":memory:"));
-    s.fail.clear(); s.made.length = 0; s.prompts.length = 0;
+    s.broke = 0; s.long = false; s.fail.clear(); s.made.length = 0; s.prompts.length = 0;
     db().prepare("INSERT INTO workspaces (id, name, locale, created_at, trial_ends_at) VALUES ('z','x',?,0,9e15)").run(locale);
   });
   const build = async (extra: object) => {
@@ -87,6 +92,41 @@ describe.each(["he", "it"])("starting from nothing (%s)", (locale) => {
     expect(getSiteContent("z").headline).toBe("שלי");
     expect(s.made.filter((f) => f === "launch")).toHaveLength(1);
     expect(getLaunch("z")).not.toBeNull();
+  });
+
+  it("a part refused by the spending cap while the others were running is made after them; a second refusal is a failure", async () => {
+    s.broke = 1;
+    await build({ fromZero: true });
+    expect(starterStatus("z").parts).toEqual(ALL);
+    expect(s.made.filter((f) => f === "launch")).toHaveLength(1);
+    db().prepare("DELETE FROM starter_kits").run();
+    saveSiteContent("z", { ...getSiteContent("z"), headline: "" });
+    s.broke = 2;
+    startStarter("z"); await starterDone("z");
+    expect(starterStatus("z").parts!.site).toBe("failed");
+  });
+
+  it("a line that is too long is shortened, and the page is kept", async () => {
+    s.long = true;
+    await build({ fromZero: true });
+    expect(starterStatus("z").parts!.site).toBe("done");
+    expect(getSiteContent("z").headline.length).toBeLessThanOrEqual(120);
+    expect(getSiteContent("z").headline.endsWith("מילה")).toBe(true);
+  });
+
+  it("the plan gets the owner's story; the name typed at sign-up goes to the profile, a stand-in name doesn't", async () => {
+    const { generateStructured } = await import("./llm");
+    const asked = () => vi.mocked(generateStructured).mock.calls.map((c) => c[0]).filter((c) => c.prompt.includes("Templates:")).at(-1)!.prompt;
+    db().prepare("UPDATE workspaces SET name = 'פרווה על גלגלים'").run();
+    await build({ fromZero: true, story: "הסיפור שלי" });
+    expect(asked()).toContain("Registered name: פרווה על גלגלים");
+    expect(s.prompts.every((p) => p.includes("הסיפור שלי"))).toBe(true);
+    for (const name of ["העסק של טל", "L'attività di Tal"]) {
+      db().prepare("DELETE FROM onboarding_jobs").run();
+      db().prepare("UPDATE workspaces SET name = ?").run(name);
+      await build({});
+      expect(asked()).not.toContain("Registered name");
+    }
   });
 
   it("a restart in the middle goes on with what is missing; out of attempts it says failed", async () => {

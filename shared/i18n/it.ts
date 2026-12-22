@@ -897,6 +897,8 @@ export const it: Record<MessageKey, string> = {
   "welcome.hint.site": "Incolla l'indirizzo e lo leggiamo noi. Non ce l'hai? Ci pensiamo noi.",
   "welcome.zero.button": "Non ho un sito, pensateci voi",
   "welcome.zero.hint": "Prepariamo la pagina dell'attività, i testi per Google e un piano per i primi clienti. Niente va online senza il tuo ok.",
+  "welcome.q.bizName": "Come si chiama la tua attività?",
+  "welcome.hint.bizName": "Il nome che i clienti vedranno sulla pagina e su Google. Non ce l'hai ancora? Salta, puoi sceglierlo dopo.",
   "welcome.q.story": "Come hai iniziato, e cosa c'è di speciale da te?",
   "welcome.hint.story": "Due parole, come lo racconti a un amico. Da qui scriviamo la tua pagina.",
   "welcome.zero.title": "E prepariamo anche quello che manca",
