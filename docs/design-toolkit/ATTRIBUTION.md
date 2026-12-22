@@ -37,6 +37,14 @@ credit lines in the code and the licence files when copying or adapting any part
   code is shipped. The app builder receives three principles written in our own words from its FormLayout,
   EmptyState and bidirectionality specifications.
 
+## frontend-design (principles only)
+
+- frontend-design 1.1.1 by Anthropic, Apache Licence 2.0,
+  <https://github.com/anthropics/claude-plugins-official/tree/main/plugins/frontend-design>
+- Used as a yardstick for the page a new business gets (`client/src/site/FreshPage.tsx`) and for its colour sets
+  (`server/modules/brandStart.ts`): its list of looks a machine falls back on, no arrow at the end of a button, one bold
+  thing on a page, structure only where the content has it. In our own words and code; none of its text is shipped.
+
 ## 21st (nothing shipped)
 
 - 21st Magic MCP / 21st CLI: needs an account or a key, paid credits for generation, and its host is blocked here; each

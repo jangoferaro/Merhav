@@ -22,33 +22,23 @@ import { languageName } from "../../shared/locale";
 import { normalizePhone } from "../../shared/phone";
 import { parseProfile, type Profile } from "../../shared/profile";
 import type { SiteContent } from "../../shared/site";
+import { beyondTold, type Beyond } from "./facts";
 import { saveProfile } from "./profile";
 import { getSiteContent, getSiteSettings, publicSite, saveSiteSettings, workspaceBySite } from "./site";
 import { inspectPage, type BrowserReport, type Fault } from "./siteBrowser";
 
 export type Level = "stop" | "fix" | "note";
-type TextKey = "noContact" | "noWhatsapp" | "noName" | "notWritten" | "leftover" | "price" | "time" | "number" | "otherPhone" | "stale" | "language" | "noHours" | "noPlace" | "noBrowser" | "eye";
+type TextKey = Beyond["key"] | "noContact" | "noWhatsapp" | "noName" | "notWritten" | "leftover" | "stale" | "language" | "noHours" | "noPlace" | "noBrowser" | "eye";
 export type Found = { key: TextKey | Fault["key"]; level: Level; what: string; at?: "phone" | "desktop" };
 /** `look`: what our own eyes said about a page that was just made (secondLook), and how it was laid out until then. Kept for us, not shown. */
 export type SiteReport = { found: Found[]; controls: number; messages: number; pages: number; browser: boolean; ms: number; look?: z.infer<typeof Look> & { was: string } };
 type Row = { status: "running" | "done"; hash: string; report: string; publish: number; updated_at: number };
 
 /** What the owner can put right themselves; anything else in a report is ours to put right. */
-export const OWNERS: ReadonlySet<Found["key"]> = new Set<Found["key"]>(["noContact", "noWhatsapp", "noName", "notWritten", "leftover", "price", "time", "number", "otherPhone", "stale", "language", "noHours", "noPlace"]);
+export const OWNERS: ReadonlySet<Found["key"]> = new Set<Found["key"]>(["noContact", "noWhatsapp", "noName", "notWritten", "leftover", "price", "time", "number", "otherPhone", "owner", "stale", "language", "noHours", "noPlace"]);
 
 // ---- The words against the facts --------------------------------------------
 
-const digits = (s: string) => s.replace(/\D/g, "");
-/** "180", "1.200", "1,200.00", "12,50" → one way of writing it. */
-const sum = (s: string) => String(Number(s.replace(/[.,](?=\d{3}(?:\D|$))/g, "").replace(",", ".")) || 0);
-const MONEY = /(?:₪|€)\s?(\d[\d.,]*\d|\d)|(\d[\d.,]*\d|\d)\s?(?:₪|€|ש"ח|ש״ח|שקל(?:ים)?|euro\b)/gi;
-const sums = (s: string) => [...s.matchAll(MONEY)].map((m) => ({ text: m[0].trim(), sum: sum(m[1] ?? m[2]) }));
-/** A clock time. The dot ("9.30") is Italian only, and never in a price or a date. */
-const HOUR = { he: /\b([01]?\d|2[0-3]):([0-5]\d)\b/g, it: /(?<![€\d.,]\s?)\b([01]?\d|2[0-3])[:.]([0-5]\d)\b(?!\s?€|[.,]?\d|\s?euro)/gi };
-const hours = (s: string, locale: "he" | "it") => [...s.matchAll(HOUR[locale])].map((m) => ({ text: m[0], hour: `${Number(m[1])}:${m[2]}` }));
-const PHONE = /\+?\d[\d\s().-]{7,}\d/g;
-/** Any other figure ("90 minutes", "since 1987", "over 500 dogs") with the word after it. */
-const FIGURE = /(\d[\d.,]*\d)(?:\s?%|[\s-]+[\p{L}"״']+)?/gu;
 /** How much of a text is written in the page's language (Italian against English: by the small words of each). */
 function inOwn(text: string, locale: "he" | "it") {
   if (locale === "it") {
@@ -63,16 +53,6 @@ const STALE = {
   he: /לפני (?:יומיים|שבועיים|שבוע|חודשיים|חודש|כמה (?:ימים|שבועות|חודשים))|רק (?:עכשיו|לאחרונה) פתח\S*|(?:השבוע|החודש) פתח\S*|אתמול/,
   it: /\b(?:una|due|tre|poche|qualche) settiman[ae] fa\b|\b(?:un|due|tre|pochi|qualche) (?:mes[ei]|giorn[oi]) fa\b|\b(?:la settimana|il mese) scors[ao]\b|\b(?:appena|da poco) aperto\b|\bieri\b/i,
 };
-
-/** "A month ago", "for six years": from these the writer may name the year itself (the page outlives "a month ago"). */
-const AGO = { he: /לפני |מזה |מאז |השנה|החודש|השבוע|\d+ שנ(?:ים|ה)/, it: /\bfa\b|\bda (?:un|due|tre|quattro|poc|qualche|\d)|\bappena\b|\bquest[oa]? ?'?(?:anno|mese|settimana)|\bscors[oa]\b|\d+ ann[io]\b/i };
-/** The years that follow from what the owner said when they joined. */
-function yearsFrom(said: string, joined: number, locale: "he" | "it") {
-  if (!AGO[locale].test(said)) return [];
-  const from = new Date(joined).getUTCFullYear(), to = new Date(now()).getUTCFullYear();
-  const near = Array.from({ length: to - from + 2 }, (_, i) => from - 1 + i);
-  return [...near, ...[...said.matchAll(/(\d{1,2})\s?(?:שנ(?:ים|ה)|ann[io]\b)/gi)].flatMap((m) => [from - Number(m[1]) - 1, from - Number(m[1])])];
-}
 
 /** Every line of the page with words of its own. */
 function linesOf(c: SiteContent) {
@@ -92,24 +72,11 @@ export function checkWords(w: { name: string; about: string; profile: Profile; c
   if (isStandInName(w.name)) add("noName", "stop", w.name);
   const lines = linesOf(c);
   if (!c.headline.trim()) add("notWritten", "stop");
-  // Everything the owner said, in the profile or in their own answers: a figure on the page has to come from there.
-  const said = [w.about, p.hours, p.address, p.serviceArea, p.neverPromise, ...p.services.flatMap((s) => [s.name, s.price, s.duration, s.notes]), ...p.faq.flatMap((f) => [f.q, f.a]), ...Object.values(c.brief), ...c.testimonials.flatMap((q) => [q.quote, q.detail])].join("\n");
-  const known = new Set(sums(said).map((x) => x.sum));
-  // A price list often has the bare number.
-  for (const s of p.services) for (const m of s.price.matchAll(/\d[\d.,]*/g)) known.add(sum(m[0].replace(/[.,]$/, "")));
-  const open = new Set(hours(said, locale).map((x) => x.hour));
-  for (const m of said.matchAll(/\b([01]?\d|2[0-3])\b/g)) open.add(`${Number(m[1])}:00`);
-  // "6 in the evening" and 18:00 are the same hour.
-  for (const h of [...open]) if (Number(h.split(":")[0]) < 12) open.add(`${Number(h.split(":")[0]) + 12}:${h.split(":")[1]}`);
-  const told = new Set([...[...said.matchAll(/\d[\d.,]*/g)].map((m) => sum(m[0].replace(/[.,]$/, ""))), ...yearsFrom(said, w.joined || now(), locale).map(String)]);
+  const beyond = beyondTold(w);
   for (const line of lines) {
     const left = line.match(/\[[^\]]{2,}\]|\{[a-z]+\}|\bundefined\b|\bNaN\b|lorem ipsum/i);
     if (left) add("leftover", "stop", left[0]);
-    for (const x of sums(line)) if (!known.has(x.sum)) add("price", "fix", x.text);
-    for (const x of hours(line, locale)) if (!open.has(x.hour)) add("time", "fix", x.text);
-    for (const m of line.match(PHONE) ?? []) if (digits(m).length >= 9 && digits(m).slice(-8) !== digits(p.phone).slice(-8)) add("otherPhone", "fix", m.trim());
-    const rest = line.replace(MONEY, " ").replace(HOUR[locale], " ").replace(PHONE, " ");
-    for (const m of rest.matchAll(FIGURE)) if (!told.has(sum(m[1]))) add("number", "fix", m[0]);
+    for (const x of beyond(line)) add(x.key, "fix", x.what);
     const old = line.match(STALE[locale]);
     if (old) add("stale", "fix", old[0]);
   }

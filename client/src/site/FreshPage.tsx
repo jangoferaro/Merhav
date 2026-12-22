@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { ArrowDown, ArrowLeft, ArrowRight, Check, Phone } from "lucide-react";
+import { ArrowDown, CalendarDays, Check, Mail, PenLine, Phone } from "lucide-react";
 import { DEFAULT_PALETTE, contrast, mix, onColor } from "@shared/brandkit";
 import { siteMessage, type SiteDesign } from "@shared/site";
 import { cn } from "../components/ui";
@@ -25,8 +25,6 @@ export default function FreshPage({ site, t, wa, extras, languages, onChat, onRe
   const c = site.content;
   const d = c.design!;
   const he = site.locale !== "it";
-  const rtl = site.dir ? site.dir === "rtl" : he;
-  const Arrow = rtl ? ArrowLeft : ArrowRight;
   const pal = site.brand?.palette ?? DEFAULT_PALETTE;
   const { ink, paper } = pal;
   const field = pal[d.field];
@@ -60,16 +58,20 @@ export default function FreshPage({ site, t, wa, extras, languages, onChat, onRe
   const main = book ?? direct ?? site.contactFormPath;
   const label = c.ctaLabel || (book ? t("site.book") : t("site.contact"));
   const outside = (href: string) => (/^https?:/.test(href) ? { target: "_blank", rel: "noopener" } : {});
-  const byMessage = !book && !!wa;
+  /** The mark says what a tap opens: their WhatsApp, a call, a mail, a calendar, a form. Never an arrow. */
+  const mark = (href: string, className: string) => {
+    if (wa && href.startsWith(wa)) return <WhatsAppMark className={className} />;
+    const Icon = href.startsWith("tel:") ? Phone : href.startsWith("mailto:") ? Mail : href === book ? CalendarDays : PenLine;
+    return <Icon aria-hidden="true" className={cn("shrink-0", className)} />;
+  };
 
   // Plain functions, not components: a component made inside a render is a new one every time, and would lose what the
   // visitor typed (and its entrance) whenever the page around it renders again.
   const cta = (bg: string, className = "", first = false) =>
     main ? (
       <a href={main} {...outside(main)} data-way={first ? "" : undefined} className={cn("inline-flex min-h-14 items-center justify-center gap-3 rounded-[var(--btn)] px-7 text-lg font-semibold transition-opacity duration-200 hover:opacity-90", className)} style={{ background: bg, color: on(bg) }}>
-        {byMessage && <WhatsAppMark className="size-6" />}
+        {mark(main, "size-6")}
         {label}
-        {!byMessage && <Arrow className="size-5" />}
       </a>
     ) : null;
 
@@ -121,7 +123,7 @@ export default function FreshPage({ site, t, wa, extras, languages, onChat, onRe
             <>
               <span className="flex items-start justify-between gap-3">
                 <span className="text-lg leading-snug md:text-2xl" style={display}>{s.name}</span>
-                {href && (byMessage ? <WhatsAppMark className="size-6 md:size-7" /> : <Arrow className="size-6 shrink-0" />)}
+                {href && mark(href, "size-6 md:size-7")}
               </span>
               {s.price && <span className="mt-auto whitespace-nowrap pt-6 leading-none" style={{ ...display, fontSize: s.price.length > 7 ? "clamp(1.5rem, 2.6vw, 2.4rem)" : "clamp(2.4rem, 5vw, 4.75rem)" }}>{nb(s.price)}</span>}
             </>
@@ -148,7 +150,7 @@ export default function FreshPage({ site, t, wa, extras, languages, onChat, onRe
             <span className={cn("min-w-0", big ? "text-[1.6rem] md:text-[2.5rem]" : "text-xl md:text-2xl")} style={{ ...display, lineHeight: 1.15 }}>{s.name}</span>
             <span className="ms-auto flex shrink-0 items-center gap-4">
               {s.price && <span className={cn("whitespace-nowrap tabular-nums", big ? "text-[1.6rem] md:text-[2.5rem]" : "text-xl md:text-2xl")} style={{ ...display, lineHeight: 1.15 }}>{nb(s.price)}</span>}
-              {href && (byMessage ? <WhatsAppMark className="size-6" /> : <Arrow className="size-5" />)}
+              {href && mark(href, "size-6")}
             </span>
           </>
         );
@@ -192,12 +194,12 @@ export default function FreshPage({ site, t, wa, extras, languages, onChat, onRe
   );
 
   /** What is good here: across the page, or one under the other with the line itself set large. */
-  const reasons = (as: "across" | "down" | "large" | "column", columns = "md:grid-cols-[5fr_7fr]") =>
-    as === "column" ? (
-      <div className="grid content-start gap-10 md:gap-12">
+  const reasons = (as: "across" | "down" | "large" | "column" | "beside", columns = "md:grid-cols-[5fr_7fr]") =>
+    as === "column" || (as === "beside" && c.benefits.length > 1) ? (
+      <div className={cn("grid content-start gap-10 md:gap-12", as === "beside" && (c.benefits.length % 3 ? "md:grid-cols-2 md:gap-x-14 lg:gap-x-20" : "md:grid-cols-3"))}>
         {c.benefits.map((b, i) => (
           <div key={i}>
-            {h3(b.title, "text-[2rem] md:text-[2.75rem]")}
+            {h3(b.title, as === "beside" && c.benefits.length % 3 === 0 ? "text-[2rem] md:text-[2.25rem]" : "text-[2rem] md:text-[2.75rem]")}
             <p className="mt-3 max-w-[34em] text-lg leading-relaxed md:text-xl">{nb(b.text)}</p>
           </div>
         ))}
@@ -212,11 +214,11 @@ export default function FreshPage({ site, t, wa, extras, languages, onChat, onRe
         ))}
       </div>
     ) : (
-      <div className={cn("grid", as === "large" ? "gap-12 md:gap-16" : "gap-9")}>
+      <div className={cn("grid", as !== "down" ? "gap-12 md:gap-16" : "gap-9")}>
         {c.benefits.map((b, i) => (
-          <div key={i} className={cn("grid gap-3 md:items-baseline md:gap-8", as === "large" ? cn(columns, "md:gap-14") : "md:grid-cols-[2fr_3fr]")}>
-            {h3(b.title, as === "large" ? "text-[2rem] md:text-[3rem]" : "")}
-            <p className={cn("max-w-[36em] leading-relaxed", as === "large" ? "text-xl md:text-2xl md:leading-[1.55]" : "text-lg md:text-xl")}>{nb(b.text)}</p>
+          <div key={i} className={cn("grid gap-3 md:items-baseline md:gap-8", as !== "down" ? cn(columns, "md:gap-14") : "md:grid-cols-[2fr_3fr]")}>
+            {h3(b.title, as !== "down" ? "text-[2rem] md:text-[3rem]" : "")}
+            <p className={cn("max-w-[36em] leading-relaxed", as !== "down" ? "text-xl md:text-2xl md:leading-[1.55]" : "text-lg md:text-xl")}>{nb(b.text)}</p>
           </div>
         ))}
       </div>
@@ -401,7 +403,7 @@ export default function FreshPage({ site, t, wa, extras, languages, onChat, onRe
                 {story(true)}
               </section>
             ),
-            reasons: hasReasons && <section className={wrap}>{reasons("large", "md:grid-cols-[1fr_2fr]")}</section>,
+            reasons: hasReasons && <section className={wrap}>{reasons("beside", "md:grid-cols-[1fr_2fr]")}</section>,
           })}
         </div>
         {later()}
@@ -480,7 +482,7 @@ export default function FreshPage({ site, t, wa, extras, languages, onChat, onRe
   }
 
   return (
-    <main dir={site.dir ?? undefined} className="min-h-full" style={{ background: paper, color: ink, fontFamily: body, "--color-brand-600": titleColor, "--btn": btn, "--card": card } as CSSProperties}>
+    <main dir={site.dir ?? undefined} className="min-h-full [&_p]:[text-wrap:pretty]" style={{ background: paper, color: ink, fontFamily: body, "--color-brand-600": titleColor, "--btn": btn, "--card": card } as CSSProperties}>
       {page}
       {/* The room for the button that follows a visitor on a phone belongs to the footer, in its own colour. */}
       <footer className="pb-16 md:pb-0" style={{ background: foot, color: on(foot) }}>
@@ -503,7 +505,7 @@ export default function FreshPage({ site, t, wa, extras, languages, onChat, onRe
       {main && away && (
         <div className="fixed inset-x-0 bottom-0 z-40 flex md:hidden">
           <a href={main} {...outside(main)} className="flex min-h-16 flex-1 items-center justify-center gap-3 rounded-none text-lg font-semibold" style={{ background: spot, color: on(spot) }}>
-            {byMessage ? <WhatsAppMark className="size-6" /> : null}{label}
+            {mark(main, "size-6")}{label}
           </a>
           {site.phone && main !== `tel:${site.phone}` && (
             <a href={`tel:${site.phone}`} aria-label={t("site.call")} className="grid w-16 place-items-center" style={{ background: beside, color: on(beside) }}><Phone className="size-5" /></a>

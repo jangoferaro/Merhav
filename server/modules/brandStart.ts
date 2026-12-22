@@ -5,6 +5,8 @@
  * mustard detail, and a soft old-style serif. (Measured 2026-12-22: twelve designs for four businesses, twelve cream
  * papers.) So the colour sets here were put together by hand and the faces chosen by eye, and each business is offered
  * a short list of its own: drawn for it, without what the latest new businesses took. The designer decides within it.
+ * Kept out on purpose, as the looks a machine falls back on: cream with a serif and a clay red, and near-black with one
+ * glaring colour, vermilion or acid green (Anthropic's frontend-design skill lists them; so did our own measurement).
  */
 import crypto from "node:crypto";
 import { z } from "zod";
@@ -36,16 +38,16 @@ const SETS = {
   "denim-red": ["#264A86", "#4470B8", "#FF5C4D", "#0E1B33", "#F4F7FC", "denim blue with signal red: work clothes, tools, honest labour"],
   "olive-lilac": ["#4B571C", "#707E35", "#D0BAFF", "#1B200A", "#FAF9FF", "olive green with lilac: herbs, soap, hills in spring"],
   "teal-tangerine": ["#00695B", "#0E8C7B", "#FFA640", "#05231F", "#F2FAF8", "sea green with tangerine: travel, fruit, good humour"],
-  "graphite-signal": ["#2B3035", "#565E66", "#FF5A1F", "#131619", "#F4F5F6", "graphite with signal orange: machines, metal, precision"],
+  "graphite-salmon": ["#2B3035", "#565E66", "#FFA593", "#131619", "#F4F5F6", "graphite with salmon: machines and metal, in a workshop whose door is open at dusk"],
   "royal-lemon": ["#0A3FB0", "#3567D6", "#FFEB3B", "#08183F", "#FFFFFF", "royal blue with lemon on white: certainty, order, a school yard"],
   "red-pink": ["#C20E2C", "#860A1F", "#FFBFD0", "#230509", "#FFFFFF", "red with pale pink on white: love, beauty, sweets, confidence"],
   "navy-mint": ["#12274D", "#2C4A82", "#85E0C0", "#0A1529", "#F4FAF8", "navy with mint: clean and orderly without being cold"],
   "walnut-sky": ["#5B3413", "#8A5527", "#9FD5F2", "#241305", "#F6FBFE", "walnut brown with sky blue: wood, leather, open air"],
   "plum-apricot": ["#5E2350", "#8D4379", "#FFBE85", "#230B1D", "#FCF8FB", "plum with apricot: jam, velvet, music, evening light"],
-  "forest-lime": ["#12402B", "#24694A", "#C8F169", "#0A1F15", "#F6FBF2", "forest green with lime: plants, bicycles, neon at night"],
+  "forest-apricot": ["#12402B", "#24694A", "#FFB57D", "#0A1F15", "#F6FBF2", "forest green with apricot: orchards, plants, bicycles, the hour before evening"],
   "raspberry-mint": ["#B02A4C", "#7F1F38", "#A9E3C6", "#2A0A12", "#FAFBFA", "raspberry with pale mint: ice cream, skin, spring"],
   "steel-yellow": ["#33556B", "#5480A0", "#FFD84A", "#12202A", "#F4F8FA", "steel blue with yellow: building sites, roofs, boats, things that hold"],
-  "black-vermilion": ["#1A1A1C", "#47474C", "#FF4B33", "#121214", "#FFFFFF", "black with vermilion on white: print, rock, a razor, a stamp"],
+  "black-sky": ["#1A1A1C", "#47474C", "#8CCBFF", "#121214", "#FFFFFF", "black with clear sky blue on white: print, ice, denim, a razor"],
   "flag-pink": ["#00703C", "#00512B", "#FFB7D5", "#05230F", "#FFFFFF", "flag green with candy pink on white: bold and cheerful"],
   "sea-blush": ["#0B6C9E", "#084F76", "#FFC0D2", "#07202F", "#F4FAFD", "sea blue with blush pink: swimming, soap, babies, clear air"],
   "ember-ice": ["#C2410C", "#8A2D08", "#AEDCFF", "#24100A", "#F7FBFE", "burnt orange with ice blue: fire and water, ovens, ceramics"],
@@ -128,11 +130,11 @@ const NAMED: [RegExp, ColourSet[]][] = [
   [/כחו(?:ל|לה)|\bblu\b/i, ["royal-lemon", "denim-red", "navy-mint"]],
   [/תכלת|\bazzurr[oa]\b|\bceleste\b/i, ["sea-blush", "grass-sky", "walnut-sky"]],
   [/טורקיז|\bturchese\b/i, ["lagoon-shell", "teal-tangerine"]],
-  [/ירו(?:ק|קה)|\bverde\b/i, ["grass-sky", "forest-lime", "bottle-pink"]],
+  [/ירו(?:ק|קה)|\bverde\b/i, ["grass-sky", "forest-apricot", "bottle-pink"]],
   [/סגו(?:ל|לה)|לילך|\bviola\b|\blilla\b/i, ["aubergine-mint", "plum-apricot", "olive-lilac"]],
   [/כתו(?:ם|מה)|\barancion[ei]\b/i, ["ember-ice", "night-orange", "teal-tangerine"]],
   [/צהו(?:ב|בה)|\bgiall[oa]\b/i, ["black-lemon", "royal-lemon", "petrol-butter"]],
-  [/שחו(?:ר|רה)|\bner[oa]\b/i, ["black-vermilion", "black-lemon", "graphite-signal"]],
+  [/שחו(?:ר|רה)|\bner[oa]\b/i, ["black-sky", "black-lemon", "graphite-salmon"]],
   [/בורדו|\bbordeaux\b/i, ["burgundy-coral", "cherry-ice"]],
   [/צבע[^.]{0,12} חום|\bmarrone\b/i, ["walnut-sky", "chocolate-pistachio"]],
 ];

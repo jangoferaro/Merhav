@@ -48,6 +48,7 @@ export const SITES: Site[] = [
   S("team_builder", "server/routes/agents.ts", "anthropic", "structured", "designs the team", ["judgement"], "advanced", BU),
   S("blog", "server/modules/blog.ts", "anthropic", "structured", "blog article from topic + facts", ["public"], "advanced", BU),
   S("copy-edit", "server/writing.ts", "anthropic", "structured", "editor pass: fix the listed style problems only", [], "cheap", BU, ["<feature>:edit"]),
+  S("copy-facts", "server/modules/facts.ts", "anthropic", "structured", "takes out of a new business's ready text what the owner never told us (only when something was found)", ["public"], "advanced", BU, ["<feature>:facts"]),
   S("brand", "server/modules/brandkit.ts", "anthropic", "structured", "brand identity", ["judgement"], "advanced", BU),
   S("brief", "server/modules/brief.ts", "anthropic", "structured", "morning brief: one content idea for the day (owner-facing)", [], "cheap", BU),
   S("broadcast-draft", "server/modules/broadcast.ts", "anthropic", "structured", "broadcast message draft (owner approves)", ["customer-words"], "advanced", BU),

@@ -87,6 +87,7 @@ export const ROUTES: Record<string, RouteDef> = {
   "gbp:reply": { tier: "standard", model: SONNET, effort: "medium", why: "public reply to a Google review (customer-facing words: advanced until proven)", prove: "E5: 20 reviews he/it incl. angry ones, blind; no promise, no admission, policy-safe" },
   "site:rewrite": { tier: "standard", model: SONNET, effort: "medium", why: "rewrite site copy to answer a given critique", prove: "8 sites blind" },
   "site:critic": { tier: "advanced", why: "judges the business's site" },
+  "copy-facts": { tier: "advanced", why: "takes out of a ready text what the owner never told us (feature \"<x>:facts\")" },
   "site:design": { tier: "advanced", why: "creative: how a new business page is laid out" },
   "site:look": { tier: "advanced", why: "sees the finished page before it is handed over" },
   "studio:highlights": { tier: "standard", model: SONNET, effort: "medium", why: "pick moments from a given transcript", prove: "8 recordings: chosen moments within the transcript, blind" },
@@ -126,6 +127,7 @@ const CUSTOMER = new Set(["widget", "whatsapp", "email", "sms"]);
 export function routeOf(feature: string, channel?: string): string {
   if (feature.startsWith("agent:")) return channel === "phone" ? "agent-phone" : channel === "routine" ? "agent-routine" : channel && CUSTOMER.has(channel) ? "agent-customer" : "agent-team";
   if (feature.endsWith(":edit") && !ROUTES[feature]) return "copy-edit";
+  if (feature.endsWith(":facts") && !ROUTES[feature]) return "copy-facts";
   return feature;
 }
 

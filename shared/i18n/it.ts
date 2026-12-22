@@ -116,6 +116,7 @@ export const it: Record<MessageKey, string> = {
   "inspect.time": "Nella pagina c'è l'orario {what}, ma non è tra gli orari che ci hai dato.",
   "inspect.number": "Nella pagina c'è scritto \"{what}\", ma questo numero non è tra le cose che ci hai detto.",
   "inspect.otherPhone": "Nel testo c'è un numero diverso da quello che ci hai dato: {what}",
+  "inspect.owner": "Nella pagina c'è scritto di te \"{what}\", ma non ce l'hai detto.",
   "inspect.stale": "Le parole \"{what}\" tra qualche settimana non saranno più vere.",
   "inspect.language": "Gran parte del testo non è in italiano.",
   "inspect.noHours": "Non c'è scritto quando lavori.",

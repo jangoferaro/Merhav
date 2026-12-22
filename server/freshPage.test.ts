@@ -107,6 +107,21 @@ describe("a page our designer laid out", () => {
     expect(draw({ locale: "he", site: { hours: "ראשון–חמישי, 9:00–17:00" } })).toContain('ראשון–חמישי, <span class="whitespace-nowrap">9:00–17:00</span>');
   });
 
+  it("the mark on a button says what a tap opens, and none ends in an arrow", () => {
+    const marks = (html: string) => new Set([...html.matchAll(/lucide-(arrow-left|arrow-right|phone|mail|calendar-days|pen-line)\b/g)].map((x) => x[1]));
+    const mail = { email: "info@example.com" };
+    for (const layout of SITE_LAYOUTS) {
+      const design = { layout };
+      expect([...marks(draw({ design }))], layout).toEqual(["phone"]); // the number at the top; the ready messages wear WhatsApp's own mark
+      expect([...marks(draw({ design, wa: null, site: { ...mail, phone: "" } }))], layout).toEqual(["mail"]);
+      expect([...marks(draw({ design, wa: null }))], layout).toEqual(["phone"]);
+      expect([...marks(draw({ design, wa: null, site: { phone: "", contactFormPath: "/f/x" } }))], layout).toEqual(["pen-line"]);
+      const booked = draw({ design, site: { bookingPath: "/b/x" } });
+      expect([...marks(booked)].sort(), layout).toEqual(["calendar-days", "phone"]);
+      expect(booked, layout).toMatch(/<a href="https:\/\/wa\.me[^>]*>(?:(?!<\/a>).)*Taglio/);
+    }
+  });
+
   it("without WhatsApp: the message goes by email, or the button calls; with no way at all the page still stands", () => {
     expect(draw({ wa: null, site: { email: "info@example.com" } })).toContain("mailto:info@example.com?body=");
     const calls = draw({ wa: null });

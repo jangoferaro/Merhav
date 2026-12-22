@@ -49,6 +49,21 @@ describe("the colour sets", () => {
       expect(r > b + 5 && g > b + 3, `${id}: ${paletteOfSet(id).paper} is cream`).toBe(false);
     }
   });
+  it("none is near-black with one glaring colour, vermilion or acid green", () => {
+    const hsl = (h: string) => {
+      const [r, g, b] = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
+      const hi = Math.max(r, g, b), lo = Math.min(r, g, b), d = hi - lo, l = (hi + lo) / 2;
+      const hue = d === 0 ? 0 : hi === r ? ((g - b) / d + 6) % 6 : hi === g ? (b - r) / d + 2 : (r - g) / d + 4;
+      return { hue: hue * 60, sat: d === 0 ? 0 : d / (1 - Math.abs(2 * l - 1)), l };
+    };
+    for (const id of COLOUR_SETS) {
+      const { primary, accent } = paletteOfSet(id), a = hsl(accent);
+      const glaring = a.sat > 0.8 && a.l < 0.72 && (a.hue < 25 || a.hue > 345 || (a.hue > 62 && a.hue < 160));
+      const p = [1, 3, 5].map((i) => parseInt(primary.slice(i, i + 2), 16));
+      const nearBlack = luminance(primary) < 0.045 && Math.max(...p) - Math.min(...p) < 48; // a night blue is a blue
+      expect(nearBlack && glaring, `${id}: ${primary} with ${accent}`).toBe(false);
+    }
+  });
 });
 
 describe("the faces", () => {
@@ -98,7 +113,7 @@ describe("a business's own short list", () => {
     expect(then.faces).toContain(first.faces[1]);
   });
   it("a colour the owner calls theirs is on it, whoever else wears it", () => {
-    for (const [about, id] of [["הצבעים שלנו כחול ולבן", "royal-lemon"], ["il nostro colore è il verde", "forest-lime"], ["סגולה, כמו הלוגו", "plum-apricot"]] as const)
+    for (const [about, id] of [["הצבעים שלנו כחול ולבן", "royal-lemon"], ["il nostro colore è il verde", "forest-apricot"], ["סגולה, כמו הלוגו", "plum-apricot"]] as const)
       for (const ws of ["a", "b", "c", "d"]) expect(offerFor(ws, "he", { about }).sets).toContain(id);
     expect(offerFor("a", "he", { about: "ירקות טריים" }).sets).toHaveLength(9); // vegetables are not a colour
   });

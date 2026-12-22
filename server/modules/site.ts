@@ -272,8 +272,10 @@ export async function generateSiteContent(workspaceId: string, opts: { images: b
   const kit = await (await import("../profession/designkit/agent")).siteKitNote(workspaceId);
   // A business that started from nothing (starter.ts) tells it in today's words ("I opened two weeks ago"), and the page
   // stays up for years. Every other page's request stays as it was.
-  const lasting = db().prepare("SELECT 1 FROM starter_kits WHERE workspace_id = ?").get(workspaceId)
-    ? `\n- The page stays up for years, so no time that goes stale ("two weeks ago", "just opened", "a month ago"): leave it out, or give the month and year when they follow from the owner's words (today is ${new Date(now()).toISOString().slice(0, 7)}).`
+  // It has little to tell, so the same fact tends to come back in every part of the page.
+  const fresh = !!db().prepare("SELECT 1 FROM starter_kits WHERE workspace_id = ?").get(workspaceId);
+  const lasting = fresh
+    ? `\n- The page stays up for years, so no time that goes stale ("two weeks ago", "just opened", "a month ago"): leave it out, or give the month and year when they follow from the owner's words (today is ${new Date(now()).toISOString().slice(0, 7)}).\n- Each thing is said once on the whole page, in the part where it matters most. What the headline says does not come back in the reasons, the story, the steps or the closing, in the same words or in others; every part adds something new. When the facts run out, two reasons and a short story are a whole page.`
     : "";
   const COPY_RULES = (l: string) => (kit ? `${PAGE_RULES(l)}${lasting}\n\n${kit}` : `${PAGE_RULES(l)}${lasting}`);
   const facts = [
@@ -313,7 +315,7 @@ export async function generateSiteContent(workspaceId: string, opts: { images: b
     workspaceId,
     feature: "site:critic",
     schema: Critique,
-    system: `You are a demanding editor of small-business websites. Mark every line that is generic, vague, padded, or sounds like AI marketing copy: anything that could appear on the page of another business of the same kind in the same town, any cliché, any empty adjective. Be strict. Language: ${languageName(locale)}.`,
+    system: `You are a demanding editor of small-business websites. Mark every line that is generic, vague, padded, or sounds like AI marketing copy: anything that could appear on the page of another business of the same kind in the same town, any cliché, any empty adjective.${fresh ? " Mark also a line that says again what another part of the page already says: name that part, and keep the better of the two." : ""} Be strict. Language: ${languageName(locale)}.`,
     prompt: `${facts}\n\nThe page:\n${JSON.stringify({ headline: page.headline, sub: page.sub, ctaLabel: page.ctaLabel, benefits: page.benefits, storyTitle: page.storyTitle, story: page.story, steps: page.steps, closingTitle: page.closingTitle, closingText: page.closingText })}`,
   });
   if (critique.generic.length) {
@@ -327,6 +329,10 @@ export async function generateSiteContent(workspaceId: string, opts: { images: b
       prompt: `${facts}\n\nDraft:\n${JSON.stringify(page)}\n\nThe editor marked:\n${critique.generic.map((g) => `- [${g.field}] "${g.text}": ${g.why}`).join("\n")}`,
     });
     Object.assign(page, fixed);
+  }
+  if (fresh) {
+    const { keepToTold, slots } = await import("./facts");
+    await keepToTold(workspaceId, "site", [...slots(page, "headline", "sub", "storyTitle", "story", "closingTitle", "closingText"), ...[...page.benefits, ...page.steps].flatMap((x) => slots(x, "title", "text"))]);
   }
   const cur = getSiteContent(workspaceId);
   // A line a little too long is shortened, never the reason a whole written page is lost (saving refuses it).

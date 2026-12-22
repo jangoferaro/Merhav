@@ -117,6 +117,7 @@ export const he = {
   "inspect.time": "כתובה בדף השעה {what}, והיא לא מופיעה בשעות שמסרתם.",
   "inspect.number": "כתוב בדף \"{what}\", והמספר הזה לא מופיע במה שמסרתם.",
   "inspect.otherPhone": "כתוב בטקסט מספר אחר מזה שמסרתם: {what}",
+  "inspect.owner": "כתוב בדף עליכם \"{what}\", ולא סיפרתם לנו את זה.",
   "inspect.stale": "המילים \"{what}\" כבר לא יהיו נכונות בעוד כמה שבועות.",
   "inspect.language": "רוב הטקסט בדף לא כתוב בעברית.",
   "inspect.noHours": "לא כתוב מתי אתם עובדים.",

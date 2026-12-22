@@ -103,6 +103,7 @@ describe("7D.13 naming the routes changed no model", () => {
     expect(routeOf("agent:a", "web")).toBe("agent-team");
     expect(routeOf("agent:a")).toBe("agent-team");
     expect(routeOf("blog:edit")).toBe("copy-edit");
+    expect(routeOf("launch:facts")).toBe("copy-facts");
     expect(routeOf("blog")).toBe("blog");
   });
 });

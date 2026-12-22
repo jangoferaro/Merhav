@@ -1,12 +1,12 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const s = vi.hoisted(() => ({ broke: 0, long: false, fail: new Set<string>(), made: [] as string[], prompts: [] as string[] }));
+const s = vi.hoisted(() => ({ broke: 0, long: false, fail: new Set<string>(), made: [] as string[], prompts: [] as string[], invent: "" }));
 vi.mock("./llm", async (orig) => ({
   ...((await orig()) as object),
   generateStructured: vi.fn(async (o: { feature: string; prompt: string }) => {
     s.made.push(o.feature);
-    if (s.fail.has(o.feature)) throw new Error("down");
-    if (o.feature === "google-kit") return { name: "גב", category: "סטודיו", moreCategories: [], description: "d", services: [], firstPost: "p", photos: [] };
+    if (s.fail.has(o.feature) || o.feature.endsWith(":facts")) throw new Error("down");
+    if (o.feature === "google-kit") return { name: "גב", category: "סטודיו", moreCategories: [], description: `d.${s.invent}`, services: [], firstPost: "p", photos: [] };
     if (o.feature === "site:critic") return { generic: [] };
     return { businessName: "סטודיו גב", about: "סטודיו בחיפה.", services: [], address: "", serviceArea: "", hours: "", tone: "warm", template: "none" };
   }),
@@ -22,8 +22,8 @@ vi.mock("./writing", async (orig) => ({
       s.broke--;
       throw new UserError("err.budgetLimit", undefined, 402);
     }
-    if (o.feature === "launch") return { audience: "a", offer: { title: "o", details: "d", why: "w" }, week: [], messages: { friends: "", status: "", partner: "" }, googleProfile: [], month: [] };
-    return { headline: s.long ? "מילה ".repeat(60) : "גב חזק", sub: "s", ctaLabel: "c", benefits: [], storyTitle: "t", story: "st", steps: [], closingTitle: "x", closingText: "y", style: "warm", heroPrompt: "", galleryPrompts: [] };
+    if (o.feature === "launch") return { audience: "a", offer: { title: "o", details: "d", why: "w" }, week: [], messages: { friends: `f.${s.invent}`, status: "", partner: "" }, googleProfile: [], month: [] };
+    return { headline: s.long ? "מילה ".repeat(60) : "גב חזק", sub: "s", ctaLabel: "c", benefits: [], storyTitle: "t", story: `st.${s.invent}`, steps: [], closingTitle: "x", closingText: "y", style: "warm", heroPrompt: "", galleryPrompts: [] };
   }),
 }));
 const { openDb, setDb, db } = await import("./db");
@@ -43,7 +43,7 @@ const ALL = { site: "done", google: "done", customers: "done" };
 describe.each(["he", "it"])("starting from nothing (%s)", (locale) => {
   beforeEach(() => {
     setDb(openDb(":memory:"));
-    s.broke = 0; s.long = false; s.fail.clear(); s.made.length = 0; s.prompts.length = 0;
+    s.broke = 0; s.long = false; s.fail.clear(); s.made.length = 0; s.prompts.length = 0; s.invent = "";
     db().prepare("INSERT INTO workspaces (id, name, locale, created_at, trial_ends_at) VALUES ('z','x',?,0,9e15)").run(locale);
   });
   const build = async (extra: object) => {
@@ -125,13 +125,25 @@ describe.each(["he", "it"])("starting from nothing (%s)", (locale) => {
     expect(asked()).toContain("Registered name: פרווה על גלגלים");
     expect(s.prompts.every((p) => p.includes("הסיפור שלי"))).toBe(true);
     const { writeContent } = await import("./writing");
-    expect(vi.mocked(writeContent).mock.calls.filter((c) => c[0].feature === "site").at(-1)![0].system).toContain("two weeks ago");
+    const writer = vi.mocked(writeContent).mock.calls.filter((c) => c[0].feature === "site").at(-1)![0].system;
+    expect(writer).toContain("two weeks ago");
+    // With little to tell, one fact came back in every part of the page (measured: "no cages" seven times in 200 words).
+    expect(writer).toContain("Each thing is said once on the whole page");
+    expect(vi.mocked(generateStructured).mock.calls.filter((c) => c[0].feature === "site:critic").at(-1)![0].system).toContain("says again what another part");
     for (const name of ["העסק של טל", "L'attività di Tal"]) {
       db().prepare("DELETE FROM onboarding_jobs").run();
       db().prepare("UPDATE workspaces SET name = ?").run(name);
       await build({});
       expect(asked()).not.toContain("Registered name");
     }
+  });
+
+  it("a price nobody gave never reaches the owner: not on the page, not for Google, not in a ready message", async () => {
+    s.invent = locale === "he" ? " רק 99 ₪." : " Solo € 99.";
+    await build({ fromZero: true });
+    expect(starterStatus("z").parts).toEqual(ALL);
+    expect(s.made.filter((f) => f.endsWith(":facts")).sort()).toEqual(["google-kit:facts", "launch:facts", "site:facts"]);
+    expect([getSiteContent("z").story, getGoogleKit("z")!.description, getLaunch("z")!.plan.messages.friends]).toEqual(["st.", "d.", "f."]);
   });
 
   it("the number for customers is asked for apart from the owner's own: only what they gave for the page is on it", async () => {

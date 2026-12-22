@@ -14,6 +14,9 @@ import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
+// Every run here draws real pictures: up to 15 seconds each on a small machine, where the usual 5 cut them off.
+vi.setConfig({ testTimeout: 60_000 });
+
 type Img = { mime: string; data: string };
 type Call = { feature: string; prompt: string; system: string; images?: Img[]; schema: { shape?: Record<string, unknown> } };
 const calls: Call[] = [];

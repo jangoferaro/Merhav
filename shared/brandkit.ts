@@ -260,6 +260,9 @@ const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&l
 
 export type LogoTone = "color" | "light" | "dark";
 
+/** Faces whose letters stand high in their line: in a frame or a circle it shows, so there they are set lower (em). */
+const HIGH: Partial<Record<FontId, number>> = { carmelit: 0.1 };
+
 /**
  * The logo in one of its layouts. `size` is the name's font size in px. "light" is for dark
  * backgrounds, "dark" a one-colour version. Fonts come from brandFontCss / the brand font stylesheet.
@@ -279,9 +282,11 @@ export function logoHtml(k: BrandKit, market: "he" | "it", opts: { size?: number
   const dir = market === "he" ? "rtl" : "ltr";
   const disp = `font-family:'${family(set.display)}',serif;font-weight:${set.weight};letter-spacing:${set.tracking ?? "0"};${set.upper ? "text-transform:uppercase;" : ""}line-height:1`;
   const body = `font-family:'${family(set.body)}',sans-serif`;
+  // A kit from before the faces had weights of their own stays as it was drawn.
+  const sit = (k.weight ?? opts.weight) && HIGH[set.display] ? `position:relative;top:${HIGH[set.display]}em;` : "";
   const tag = (s: number, c: string) => (tagline ? `<div style="${body};font-size:${s}px;letter-spacing:.18em;color:${c};opacity:.85;margin-top:${s * 0.7}px;white-space:nowrap">${tagline}</div>` : "");
   const mono = (d: number, bg: string, fg: string, round = true) =>
-    `<div style="width:${d}px;height:${d}px;border-radius:${round ? "50%" : `${d * 0.22}px`};background:${bg};color:${fg};display:flex;align-items:center;justify-content:center;flex:none"><span style="${disp};font-size:${d * (initials.length > 1 ? 0.42 : 0.56)}px;${set.upper ? "" : ""}">${initials}</span></div>`;
+    `<div style="width:${d}px;height:${d}px;border-radius:${round ? "50%" : `${d * 0.22}px`};background:${bg};color:${fg};display:flex;align-items:center;justify-content:center;flex:none"><span style="${disp};${sit}font-size:${d * (initials.length > 1 ? 0.42 : 0.56)}px;${set.upper ? "" : ""}">${initials}</span></div>`;
   const monoBg = tone === "light" ? p.paper : main;
   const monoFg = tone === "light" ? p.primary : tone === "dark" ? p.paper : onColor(p.primary, p.ink, p.paper);
   const wrap = (inner: string, col = false) =>
@@ -300,7 +305,7 @@ export function logoHtml(k: BrandKit, market: "he" | "it", opts: { size?: number
       );
     case "badge":
       return wrap(
-        `<div style="border:${Math.max(2, size * 0.05)}px solid ${main};border-radius:${size * 0.18}px;padding:${size * 0.35}px ${size * 0.6}px;text-align:center"><div style="${disp};font-size:${size}px;color:${main};white-space:nowrap">${name}</div>${tag(size * 0.22, second)}</div>`
+        `<div style="border:${Math.max(2, size * 0.05)}px solid ${main};border-radius:${size * 0.18}px;padding:${size * 0.35}px ${size * 0.6}px;text-align:center"><div style="${disp};${sit}font-size:${size}px;color:${main};white-space:nowrap">${name}</div>${tag(size * 0.22, second)}</div>`
       );
     default:
       return wrap(`<div><div style="${disp};font-size:${size}px;color:${main};white-space:nowrap">${name}</div>${tag(size * 0.24, second)}</div>`);

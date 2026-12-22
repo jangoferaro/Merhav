@@ -7,6 +7,7 @@ import { languageName } from "../../shared/locale";
 import { parseProfile } from "../../shared/profile";
 import { getSiteContent, getSiteSettings } from "./site";
 import { gbpChosen } from "./gbp";
+import { keepToTold, slots } from "./facts";
 
 /**
  * The Google kit: for a business with no Google Business Profile, the team prepares every field the
@@ -62,6 +63,7 @@ export async function makeGoogleKit(ws: string): Promise<GoogleKit> {
       `Address: ${p.address || "-"} | Serves: ${p.serviceArea || "-"}`,
     ].join("\n"),
   });
+  await keepToTold(ws, "google-kit", slots(out, "description", "firstPost"));
   const site = getSiteSettings(ws);
   const kit: GoogleKit = {
     ...out,

@@ -1,5 +1,5 @@
 import { useId, type ReactNode } from "react";
-import { contrast, mix } from "@shared/brandkit";
+import { contrast, luminance, mix } from "@shared/brandkit";
 import type { SiteBand } from "@shared/site";
 import { cn } from "../components/ui";
 
@@ -45,11 +45,15 @@ const DRAW: Record<Exclude<SiteBand, "none">, (c: BandColours & { above: string;
     const b = above === paper ? ink : paper;
     return { w: 144, bg: above, tile: row(2, (i) => <path key={i} d={`M${i * 72} 0H${i * 72 + 72}V74A36 36 0 0 1 ${i * 72} 74Z`} fill={i ? b : spot} />) };
   },
-  pasta: ({ spot, below, ink }) => ({
-    w: 36,
-    bg: below,
-    tile: <><path d="M0 26 Q9 8 18 26 T36 26 V94 Q27 112 18 94 T0 94Z" fill={spot} /><path d="M0 44 Q9 34 18 44 T36 44 M0 76 Q9 86 18 76 T36 76" fill="none" stroke={mix(spot, ink, 0.22)} strokeWidth={3} /></>,
-  }),
+  // Dough is light, whatever the colours: the lighter of the two is the ribbon, on the first ground it shows on.
+  pasta: ({ field, spot, below, ink }) => {
+    const [dough, other] = luminance(field) > luminance(spot) ? [field, spot] : [spot, field];
+    return {
+      w: 36,
+      bg: [below, other].find((x) => contrast(x, dough) >= 1.8) ?? ink,
+      tile: <><path d="M0 26 Q9 8 18 26 T36 26 V94 Q27 112 18 94 T0 94Z" fill={dough} /><path d="M0 44 Q9 34 18 44 T36 44 M0 76 Q9 86 18 76 T36 76" fill="none" stroke={mix(dough, ink, 0.22)} strokeWidth={3} /></>,
+    };
+  },
   scallops: ({ field, spot, below }) => ({
     w: 104,
     bg: below,
