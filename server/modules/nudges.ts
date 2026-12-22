@@ -6,6 +6,7 @@ import { workspaceLocale, wsText } from "../locale";
 import { localeInfo } from "../../shared/locale";
 import { soldIn } from "../../shared/addons";
 import { sellable } from "./addons";
+import { getSiteContent } from "./site";
 
 /**
  * The CEO moves a new business forward without nagging. First she asks what the owner needs (more
@@ -58,6 +59,7 @@ export function needsPrompt(ws: string) {
 }
 
 export function nudgeTools(ws: string): ToolImpl[] {
+  const designed = !!getSiteContent(ws).design;
   return [
     {
       name: "save_owner_needs",
@@ -100,10 +102,17 @@ export function nudgeTools(ws: string): ToolImpl[] {
     {
       name: "publish_business_page",
       description: "Put the business's web page live (or take it down). Only after the owner said yes.",
-      schema: z.object({ live: z.boolean() }),
-      inputSchema: { type: "object", properties: { live: { type: "boolean" } }, required: ["live"] },
-      run: async ({ live }: { live: boolean }) => {
-        const { saveSiteSettings } = await import("./site");
+      schema: z.object({ live: z.boolean(), ...(designed ? { anyway: z.boolean().optional(), phone: z.string().max(30).optional() } : {}) }),
+      inputSchema: { type: "object", properties: { live: { type: "boolean" }, ...(designed ? { anyway: { type: "boolean", description: "only when the check found things worth correcting, the owner heard them, and still wants the page online now" }, phone: { type: "string", description: "only when the page has no number: the WhatsApp number the owner just gave for customers to write to. It is published on the page" } } : {}) }, required: ["live"] },
+      run: async ({ live, anyway, phone }: { live: boolean; anyway?: boolean; phone?: string }) => {
+        const { getSiteSettings, saveSiteSettings } = await import("./site");
+        const { isDesigned, publishSite, reportText, setContact } = await import("./siteInspect");
+        // A page our designer laid out (maybe a minute ago, in this same talk) is opened and tried first.
+        if (live && isDesigned(ws)) {
+          if (phone?.trim()) setContact(ws, phone);
+          await publishSite(ws, { anyway }).done;
+          if (!getSiteSettings(ws).enabled) return `The page is NOT online. It was opened and tried, and this was found. Tell the owner in plain words what is needed from them:\n${reportText(ws)}`;
+        }
         const s = saveSiteSettings(ws, { enabled: live });
         return live ? `The page is live: ${ENV.publicUrl ?? ""}/p/${s.slug}` : "The page is off.";
       },

@@ -29,7 +29,9 @@ import { requestCallback } from "../modules/leadCallback";
 import { addToWaitlist, listWaitlist, removeFromWaitlist, WaitInput } from "../modules/waitlist";
 import { languageAllowance, setSiteLanguages, translateSite, translationStatus } from "../modules/siteLanguages";
 import { SITE_LANGS, siteLangOptions } from "../../shared/siteLangs";
-import { generateSiteContent, getSiteContent, getSiteSettings, publicSite, saveSiteContent, saveSiteSettings, workspaceBySite } from "../modules/site";
+import { getSiteContent, getSiteSettings, publicSite, saveSiteContent, saveSiteSettings, workspaceBySite } from "../modules/site";
+import { writeSite } from "../modules/siteDesign";
+import { checkView, freshCheck, isDesigned, OWNERS, publishSite, setContact, startCheck, visiblePage } from "../modules/siteInspect";
 import { getMedia, mediaPath } from "../modules/studio";
 import { freshBusy } from "../modules/google";
 import { imageGenReady } from "../modules/studio/imagegen";
@@ -373,8 +375,47 @@ calendar.put(
   requireAuth,
   h((req, res) => {
     // The own domain is set only through /site/domain (owner only, attached and verified there).
-    const input = z.object({ enabled: z.boolean(), slug: z.string().max(60).optional() }).parse(req.body);
-    res.json(saveSiteSettings(ws(req), input));
+    const { anyway, ...input } = z.object({ enabled: z.boolean(), slug: z.string().max(60).optional(), anyway: z.boolean().optional() }).parse(req.body);
+    const w = ws(req);
+    // Going online passes the delivery check when our designer laid the page out (siteInspect.ts); when it is not
+    // ready yet the answer says so (enabled: false), and the page goes online by itself once it passes.
+    const going = input.enabled && !getSiteSettings(w).enabled;
+    saveSiteSettings(w, { ...input, enabled: input.enabled && !going });
+    if (going) publishSite(w, { anyway });
+    res.json(getSiteSettings(w));
+  })
+);
+// The delivery check: what was found, look again, and the number customers write to when it was missing.
+const checkAnswer = (w: string) => {
+  const v = checkView(w);
+  return { designed: isDesigned(w), ...v, report: v.report && { ...v.report, found: v.report.found.map((f) => ({ ...f, ours: !OWNERS.has(f.key) })) } };
+};
+calendar.get(
+  "/site/check",
+  requireAuth,
+  h((req, res) => {
+    freshCheck(ws(req));
+    res.json(checkAnswer(ws(req)));
+  })
+);
+calendar.post(
+  "/site/check",
+  requireAuth,
+  h((req, res) => {
+    const w = ws(req);
+    if (!rateLimit(`site-check:${w}`, 30, 3600e3)) return res.status(429).json({ error: tr(req, "err.tooManyAttempts") });
+    if (isDesigned(w)) void startCheck(w);
+    res.json(checkAnswer(w));
+  })
+);
+calendar.post(
+  "/site/contact",
+  requireAuth,
+  ownerOnlyMw, // it goes into the business profile, which is the owner's to change
+  h((req, res) => {
+    setContact(ws(req), z.object({ phone: z.string().max(40) }).parse(req.body).phone);
+    freshCheck(ws(req));
+    res.json(checkAnswer(ws(req)));
   })
 );
 // The business's own domain (modules/domains.ts): connect, look again, disconnect. Owner only.
@@ -430,26 +471,35 @@ calendar.put(
   })
 );
 calendar.get("/site/content", requireAuth, h((req, res) => res.json({ content: getSiteContent(ws(req)), imageGen: imageGenReady() })));
-calendar.put("/site/content", requireAuth, h((req, res) => res.json({ content: saveSiteContent(ws(req), req.body), imageGen: imageGenReady() })));
+calendar.put(
+  "/site/content",
+  requireAuth,
+  h((req, res) => {
+    const content = saveSiteContent(ws(req), req.body);
+    freshCheck(ws(req));
+    res.json({ content, imageGen: imageGenReady() });
+  })
+);
 calendar.post(
   "/site/content/generate",
   requireAuth,
   h(async (req, res) => {
     const { images } = z.object({ images: z.boolean().default(false) }).parse(req.body ?? {});
-    res.json({ content: await generateSiteContent(ws(req), { images }), imageGen: imageGenReady() });
+    res.json({ content: await writeSite(ws(req), { images }), imageGen: imageGenReady() });
   })
 );
 /** Pictures on a public page: only the ones the business put on it, and its logo. */
 calendar.get(
   "/public/site/:slug/media/:id",
   h((req, res) => {
-    const w = workspaceBySite(req.params.slug);
+    const page = visiblePage(req, req.params.slug);
+    const w = page?.ws ?? null;
     const c = w ? getSiteContent(w) : null;
     const logo = w ? getBrandKit(w).logoMediaId : "";
     const m = w && c && (c.heroId === req.params.id || c.gallery.includes(req.params.id) || (logo && logo === req.params.id)) ? getMedia(w, req.params.id) : null;
     if (!m) return res.status(404).json({ error: tr(req, "err.notFound") });
     res.setHeader("Content-Type", m.mime);
-    res.setHeader("Cache-Control", "public, max-age=86400");
+    res.setHeader("Cache-Control", page!.draft ? "private, no-store" : "public, max-age=86400");
     res.setHeader("X-Content-Type-Options", "nosniff");
     res.sendFile(mediaPath(m));
   })
@@ -457,9 +507,12 @@ calendar.get(
 calendar.get(
   "/public/site/:slug",
   h((req, res) => {
-    const w = workspaceBySite(req.params.slug);
-    if (!w) return res.status(404).json({ error: tr(req, "err.notFound") });
-    res.json(hideAccessSecretsDeep(w, publicSite(w, typeof req.query.lang === "string" ? req.query.lang : ""))); // no entry codes on the public page
+    // A page that is off: only the business's own people, signed in, see it (and the delivery check).
+    const page = visiblePage(req, req.params.slug);
+    if (!page) return res.status(404).json({ error: tr(req, "err.notFound") });
+    if (page.draft) res.setHeader("Cache-Control", "private, no-store").setHeader("X-Robots-Tag", "noindex");
+    const site = hideAccessSecretsDeep(page.ws, publicSite(page.ws, typeof req.query.lang === "string" ? req.query.lang : "")); // no entry codes on the public page
+    res.json(page.draft && page.own ? { ...site, draft: true } : site);
   })
 );
 // The twin's training video, for Tavus to download (an unguessable address, removed after training).

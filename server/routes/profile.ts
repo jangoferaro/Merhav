@@ -67,7 +67,7 @@ profile.post(
   "/onboarding/finish",
   h(async (req, res) => {
     if (!ownerOnly(req)) return res.status(403).json({ error: tr(req, "err.forbidden") });
-    const b = z.object({ answers: z.array(QA).min(1).max(12), phone: z.string().max(30).default(""), website: z.string().max(300).default(""), fromZero: z.boolean().optional(), story: z.string().max(1000).optional() }).parse(req.body);
+    const b = z.object({ answers: z.array(QA).min(1).max(12), phone: z.string().max(30).default(""), website: z.string().max(300).default(""), fromZero: z.boolean().optional(), story: z.string().max(1000).optional(), publicPhone: z.string().max(30).optional() }).parse(req.body);
     res.json(startFinish(ws(req), b));
   })
 );

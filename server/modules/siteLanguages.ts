@@ -25,6 +25,11 @@ export const CHROME_KEYS = [
   "site.callback.title", "site.callback.hint", "site.callback.name", "site.callback.phone", "site.callback.send", "site.callback.now", "site.callback.later",
   "site.video.open", "site.video.title", "site.video.note", "site.video.close",
 ] as const satisfies readonly MessageKey[];
+/** The labels of a page our designer laid out (content.design). Apart, so the source of every other page, and with it its translation, stays as it is. */
+export const DESIGN_KEYS = [
+  "site.compose.title", "site.compose.hint", "site.compose.hintMail", "site.compose.about", "site.compose.other", "site.compose.text", "site.compose.send", "site.compose.mail",
+  "site.compose.hello", "site.compose.service", "site.prices", "site.offer", "site.area", "site.hoursPlain",
+] as const satisfies readonly MessageKey[];
 
 const Bundle = z.object({
   headline: z.string(),
@@ -44,7 +49,9 @@ const Bundle = z.object({
   faq: z.array(z.object({ q: z.string(), a: z.string() })),
   chrome: z.array(z.object({ key: z.string(), text: z.string() })),
 });
-type Bundle = z.infer<typeof Bundle>;
+const Message = z.object({ hello: z.string(), message: z.string(), question: z.string(), answer: z.string() }).describe("the WhatsApp messages a visitor sends from the page: written as the visitor would write them");
+const DesignBundle = Bundle.extend({ design: Message });
+type Bundle = z.infer<typeof Bundle> & { design?: z.infer<typeof Message> };
 
 function source(ws: string): Bundle {
   const c = getSiteContent(ws);
@@ -67,7 +74,8 @@ function source(ws: string): Bundle {
     hours: p.hours,
     serviceArea: p.serviceArea,
     faq: p.faq.filter((f) => f.q.trim() && f.a.trim()),
-    chrome: CHROME_KEYS.map((key) => ({ key, text: translate(loc, key) })),
+    chrome: [...CHROME_KEYS, ...(c.design ? DESIGN_KEYS : [])].map((key) => ({ key, text: translate(loc, key) })),
+    ...(c.design ? { design: { hello: c.design.hello, message: c.design.message, question: c.design.question, answer: c.design.answer } } : {}),
   };
 }
 const hashOf = (b: Bundle) => crypto.createHash("sha256").update(JSON.stringify(b)).digest("hex").slice(0, 32);
@@ -104,7 +112,7 @@ export async function translateSiteTo(ws: string, lang: SiteLang) {
   const out = await generateStructured({
     workspaceId: ws,
     feature: "site-translate",
-    schema: Bundle,
+    schema: src.design ? DesignBundle : Bundle,
     system:
       `You translate a small business's web page into ${SITE_LANGS[lang].name}, as a native copywriter would write it for local customers: natural, warm and plain, never word for word, never more formal or longer than the original. ` +
       "Keep every list in the same order and length. Keep names of people, the business, streets and brands as they are (transliterate only if the script requires it). Keep prices, numbers, phone numbers and {placeholders} exactly. " +

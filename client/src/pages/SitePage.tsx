@@ -20,8 +20,10 @@ import { Spinner, cn } from "../components/ui";
 
 // Design toolkit: the optional Hairline signature, in its own lazy chunk (never loaded by a page without a figure).
 const HairlineSignature = lazy(() => import("../site/HairlineSignature"));
+// The pages our designer lays out for one business (content.design), in their own chunk.
+const FreshPage = lazy(() => import("../site/FreshPage"));
 
-type Site = {
+export type Site = {
   content: SiteContent & { heroUrl: string | null; galleryUrls: string[] };
   business: string;
   locale: string;
@@ -43,11 +45,13 @@ type Site = {
   branding?: boolean;
   callback?: boolean;
   video?: boolean;
+  /** Not online yet: only the business's own people get it. */
+  draft?: boolean;
   languages: { code: string; label: string }[];
   lang: string;
   dir: "rtl" | "ltr" | null;
   chrome: Record<string, string> | null;
-  brand: { palette: { primary: string; accent: string; ink: string; paper: string }; logoUrl: string | null; logoHtml: string | null; logoHtmlLight: string | null; fontCss: string } | null;
+  brand: { palette: { primary: string; accent: string; ink: string; paper: string }; logoUrl: string | null; logoHtml: string | null; logoHtmlLight: string | null; fontCss: string; display?: string; displayWeight?: number; body?: string } | null;
 };
 
 export type PostCard = { slug: string; title: string; excerpt: string; cover: string | null; published_at: number | null };
@@ -219,7 +223,9 @@ export default function SitePage({ slug }: { slug: string }) {
     if (site.brand?.fontCss && !document.querySelector(`link[href="${site.brand.fontCss}"]`))
       document.head.appendChild(Object.assign(document.createElement("link"), { rel: "stylesheet", href: site.brand.fontCss }));
   }, [site]);
-  useReveal(!!site);
+  // A page in its own chunk appears a moment later: its entrances are watched from then.
+  const [ready, setReady] = useState(false);
+  useReveal(!!site && (!site.content.design || ready));
   useDrift(!!site);
 
   if (missing) return <div className="p-10 text-center text-slate-500">{t("site.notFound")}</div>;
@@ -301,10 +307,69 @@ export default function SitePage({ slug }: { slug: string }) {
       </p>
     );
 
+  const chatWindow = (
+    <>
+      {chat && site.widgetToken && (
+        <div className="fixed bottom-4 end-4 z-50 h-[min(600px,calc(100vh-2rem))] w-[min(380px,calc(100vw-2rem))] overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl">
+          <button onClick={() => setChat(false)} className="absolute end-2 top-2 z-10 rounded-full bg-white/80 p-1 text-slate-600" aria-label={t("common.close")}>
+            <X className="size-4" />
+          </button>
+          <iframe title={t("site.chat")} src={`/w/${site.widgetToken}`} className="h-full w-full border-0" />
+        </div>
+      )}
+    </>
+  );
+  // A page that is not online yet, seen by the business's own people.
+  const draftBar = site.draft && (
+    <div className="flex flex-wrap items-center justify-center gap-x-6 bg-slate-900 px-4 py-1 text-base text-white">
+      <p className="py-2">{t("site.draft")}</p>
+      <a href="/site" className="inline-flex min-h-11 items-center underline underline-offset-4">{t("site.draftBack")}</a>
+    </div>
+  );
+  if (c.design)
+    return (
+      <Suspense fallback={<Spinner />}>
+        {draftBar}
+        <FreshPage
+          site={site}
+          t={t}
+          wa={wa}
+          onReady={() => setReady(true)}
+          onChat={site.widgetToken ? () => setChat(true) : null}
+          languages={
+            site.languages.length > 1 ? (
+              <select aria-label={baseT("siteLangs.switch")} value={site.lang} onChange={(e) => pickLang(e.target.value)} className="min-h-11 cursor-pointer appearance-none bg-transparent text-base outline-offset-2">
+                {site.languages.map((l) => (
+                  <option key={l.code} value={l.code} className="text-slate-900">{l.label}</option>
+                ))}
+              </select>
+            ) : null
+          }
+          extras={
+            site.video || site.callback || posts.length > 0 ? (
+              <div className="md:col-span-2">
+                {posts.length > 0 && (
+                  <ul>
+                    {posts.slice(0, 4).map((p) => (
+                      <li key={p.slug}><a href={`${base}/blog/${p.slug}`} className="inline-flex min-h-11 items-center text-xl underline-offset-4 hover:underline">{p.title}</a></li>
+                    ))}
+                  </ul>
+                )}
+                {site.video && <VideoCall slug={slug} t={t} ink={kit?.palette.paper ?? "#FFFFFF"} accent={accent} />}
+                {site.callback && <CallbackForm slug={slug} t={t} ink={kit?.palette.paper ?? "#FFFFFF"} accent={accent} privacyUrl={site.privacy.url} />}
+              </div>
+            ) : null
+          }
+        />
+        {chatWindow}
+      </Suspense>
+    );
+
   const marqueeItems = (site.services.length ? site.services.map((s) => s.name) : c.benefits.map((b) => b.title)).filter(Boolean);
 
   return (
     <main dir={dir} className="min-h-full pb-16 md:pb-0" style={{ background: paper, color: ink, "--color-brand-600": accent } as CSSProperties}>
+      {draftBar && <div className="fixed inset-x-0 bottom-0 z-50">{draftBar}</div>}
       {/* Top bar: a wordmark, a few quiet links, one action. Clear over the opening, paper once scrolled. */}
       <header
         className={cn("fixed inset-x-0 top-0 z-40 transition-all duration-500", scrolled ? "border-b backdrop-blur-md" : "border-b border-transparent")}
@@ -677,14 +742,7 @@ export default function SitePage({ slug }: { slug: string }) {
           <MessageCircle className="size-6" />
         </button>
       )}
-      {chat && site.widgetToken && (
-        <div className="fixed bottom-4 end-4 z-50 h-[min(600px,calc(100vh-2rem))] w-[min(380px,calc(100vw-2rem))] overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl">
-          <button onClick={() => setChat(false)} className="absolute end-2 top-2 z-10 rounded-full bg-white/80 p-1 text-slate-600" aria-label={t("common.close")}>
-            <X className="size-4" />
-          </button>
-          <iframe title={t("site.chat")} src={`/w/${site.widgetToken}`} className="h-full w-full border-0" />
-        </div>
-      )}
+      {chatWindow}
 
       {lightbox && (
         <button onClick={() => setLightbox(null)} className="fixed inset-0 z-50 grid place-items-center bg-black/90 p-6" aria-label={t("common.close")}>

@@ -87,6 +87,8 @@ export const ROUTES: Record<string, RouteDef> = {
   "gbp:reply": { tier: "standard", model: SONNET, effort: "medium", why: "public reply to a Google review (customer-facing words: advanced until proven)", prove: "E5: 20 reviews he/it incl. angry ones, blind; no promise, no admission, policy-safe" },
   "site:rewrite": { tier: "standard", model: SONNET, effort: "medium", why: "rewrite site copy to answer a given critique", prove: "8 sites blind" },
   "site:critic": { tier: "advanced", why: "judges the business's site" },
+  "site:design": { tier: "advanced", why: "creative: how a new business page is laid out" },
+  "site:look": { tier: "advanced", why: "sees the finished page before it is handed over" },
   "studio:highlights": { tier: "standard", model: SONNET, effort: "medium", why: "pick moments from a given transcript", prove: "8 recordings: chosen moments within the transcript, blind" },
   "studio:script": { tier: "advanced", why: "creative: a film script" },
   design_concepts: { tier: "advanced", why: "creative concepts (S2 tests cheaper makers)" },

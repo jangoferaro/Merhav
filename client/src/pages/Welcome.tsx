@@ -3,6 +3,7 @@ import { useLocation } from "wouter";
 import { ArrowLeft, Check, ChevronLeft, Loader2 } from "lucide-react";
 import type { MessageKey } from "@shared/i18n";
 import { isStandInName } from "@shared/businessName";
+import { normalizePhone } from "@shared/phone";
 import { api } from "../lib/api";
 import { useAuth } from "../lib/auth";
 import { useI18n } from "../lib/i18n";
@@ -14,7 +15,7 @@ import { cn } from "../components/ui";
  * questions, one per screen. Each answer is read; a vague one gets one simple follow-up. At the end the system
  * builds the profile, the team and the right template by itself: the owner never picks from a list.
  */
-type Question = { q: MessageKey; hint: MessageKey; optional?: boolean; phone?: boolean; site?: boolean; story?: boolean; plain?: boolean };
+type Question = { q: MessageKey; hint: MessageKey; optional?: boolean; phone?: boolean; public?: boolean; site?: boolean; story?: boolean; plain?: boolean };
 const BASE: Question[] = [
   { q: "welcome.q.what", hint: "welcome.hint.what" },
   { q: "welcome.q.who", hint: "welcome.hint.who" },
@@ -29,6 +30,8 @@ const BASE: Question[] = [
 const NAME: Question = { q: "welcome.q.bizName", hint: "welcome.hint.bizName", optional: true, plain: true };
 // The page is written from the owner's own words.
 const STORY: Question = { q: "welcome.q.story", hint: "welcome.hint.story", optional: true, story: true };
+// The number on the page, for customers. Asked apart from the owner's own number, which is never published.
+const PUBLIC: Question = { q: "welcome.q.public", hint: "welcome.hint.public", optional: true, public: true };
 
 type Result = { starter?: boolean; site?: boolean; name: string; services: string[]; agents: number; team: boolean; template: string; phone: boolean; greeted: boolean; line: string; brand: boolean; code?: string };
 
@@ -109,7 +112,8 @@ export default function Welcome() {
   // "I have no website, build it all": one more question (their story), and the starter kit after the team.
   const [zero, setZero] = useState(false);
   const [story, setStory] = useState("");
-  const QUESTIONS = zero ? [...BASE.slice(0, -1), ...(isStandInName(me?.workspace?.name ?? "") ? [NAME] : []), STORY, BASE[BASE.length - 1]] : BASE;
+  const [publicPhone, setPublicPhone] = useState("");
+  const QUESTIONS = zero ? [...BASE.slice(0, -1), ...(isStandInName(me?.workspace?.name ?? "") ? [NAME] : []), STORY, PUBLIC, { ...BASE[BASE.length - 1], hint: "welcome.hint.phoneZero" as const }] : BASE;
   const [step, setStep] = useState(-2); // -2: your name; -1: hello; 0..n-1: questions; n: building / done
   const [answers, setAnswers] = useState<{ q: string; a: string }[]>([]);
   const [text, setText] = useState("");
@@ -243,7 +247,7 @@ export default function Welcome() {
     setError(null);
     setStage("");
     try {
-      if (!show(await api<Status>("/api/onboarding/finish", { body: { answers: all.filter((x) => x.a.trim()), phone, website: zero ? "" : website, ...(zero ? { fromZero: true, story } : {}) } }))) watch();
+      if (!show(await api<Status>("/api/onboarding/finish", { body: { answers: all.filter((x) => x.a.trim()), phone, website: zero ? "" : website, ...(zero ? { fromZero: true, story, publicPhone } : {}) } }))) watch();
     } catch {
       // The request may have been cut off on the way back while the building started: ask, don't give up.
       watch();
@@ -280,6 +284,15 @@ export default function Welcome() {
       } finally {
         setBusy(false);
       }
+      return;
+    }
+    // The number customers write to goes on the page as it is; most owners use the same one with us.
+    if (cur.public) {
+      const n = normalizePhone(a, me?.workspace?.locale ?? "he");
+      if (a && !/^\+\d{9,15}$/.test(n)) return setError(t("errand.err.phone"));
+      setPublicPhone(a);
+      setText(a);
+      setStep(step + 1);
       return;
     }
     // So is the website: it is read in the background after the questions.
@@ -520,8 +533,8 @@ export default function Welcome() {
       {cur.site ? (
         <input ref={input} type="text" dir="ltr" inputMode="url" value={text} onChange={(e) => setText(e.target.value)} placeholder={isNoa ? "www.example.co.il" : "www.example.it"}
           className="w-full rounded-2xl border-2 border-[#213E32]/20 bg-white px-5 py-4 text-center text-xl outline-none focus:border-[#213E32]" />
-      ) : cur.phone ? (
-        <input ref={input} type="tel" dir="ltr" inputMode="tel" value={text} onChange={(e) => setText(e.target.value)} placeholder="050-1234567"
+      ) : cur.phone || cur.public ? (
+        <input ref={input} type="tel" dir="ltr" inputMode="tel" value={text} onChange={(e) => setText(e.target.value)} placeholder={isNoa ? "050-1234567" : "333 123 4567"}
           className="w-full rounded-2xl border-2 border-[#213E32]/20 bg-white px-5 py-4 text-center text-2xl tracking-wide outline-none focus:border-[#213E32]" />
       ) : (
         <textarea ref={input} rows={3} value={text} onChange={(e) => setText(e.target.value)}

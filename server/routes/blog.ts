@@ -3,7 +3,8 @@ import { z } from "zod";
 import { requireAuth } from "../auth";
 import { PostInput, deletePost, getPost, listPosts, savePost, writePost } from "../modules/blog";
 import { getMedia, mediaPath } from "../modules/studio";
-import { getSiteSettings, workspaceBySite } from "../modules/site";
+import { getSiteSettings } from "../modules/site";
+import { visiblePage } from "../modules/siteInspect";
 import { h, ws } from "./util";
 import { tr } from "../locale";
 
@@ -68,7 +69,7 @@ const publicPost = (slug: string, p: { slug: string; title: string; excerpt: str
 blog.get(
   "/public/site/:slug/blog",
   h((req, res) => {
-    const w = workspaceBySite(req.params.slug);
+    const w = visiblePage(req, req.params.slug)?.ws;
     if (!w) return res.status(404).json({ error: tr(req, "err.notFound") });
     res.json(listPosts(w, true).map(({ body: _b, ...p }) => publicPost(req.params.slug, p)));
   })
@@ -76,7 +77,7 @@ blog.get(
 blog.get(
   "/public/site/:slug/blog/:post",
   h((req, res) => {
-    const w = workspaceBySite(req.params.slug);
+    const w = visiblePage(req, req.params.slug)?.ws ?? null;
     const p = w ? getPost(w, req.params.post) : null;
     if (!p || p.status !== "published") return res.status(404).json({ error: tr(req, "err.notFound") });
     res.json(publicPost(req.params.slug, p));
@@ -86,12 +87,13 @@ blog.get(
 blog.get(
   "/public/site/:slug/blog-media/:id",
   h((req, res) => {
-    const w = workspaceBySite(req.params.slug);
+    const page = visiblePage(req, req.params.slug);
+    const w = page?.ws;
     const used = w && listPosts(w, true).some((p) => p.cover_id === req.params.id);
     const m = used ? getMedia(w!, req.params.id) : null;
     if (!m) return res.status(404).json({ error: tr(req, "err.notFound") });
     res.setHeader("Content-Type", m.mime);
-    res.setHeader("Cache-Control", "public, max-age=86400");
+    res.setHeader("Cache-Control", page!.draft ? "private, no-store" : "public, max-age=86400");
     res.setHeader("X-Content-Type-Options", "nosniff");
     res.sendFile(mediaPath(m));
   })

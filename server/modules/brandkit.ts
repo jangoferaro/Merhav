@@ -270,7 +270,8 @@ for (const b of document.querySelectorAll(".fitbox")) {
 }
 
 /** What the public page needs: the logo (ours as markup, or the uploaded image), colours and fonts. */
-export function publicBrand(ws: string, slug: string) {
+/** `bare`: the logo without its tagline, which at the size of a page's header is too small to read. */
+export function publicBrand(ws: string, slug: string, bare = false) {
   if (!hasBrandKit(ws)) return null;
   const k = getBrandKit(ws);
   const m = market(ws);
@@ -281,8 +282,8 @@ export function publicBrand(ws: string, slug: string) {
     displayWeight: set.weight,
     body: family(set.body),
     palette: paletteOf(k),
-    logoHtml: k.logoMediaId ? null : logoHtml(k, m, { size: 30 }),
-    logoHtmlLight: k.logoMediaId ? null : logoHtml(k, m, { size: 30, tone: "light" }),
+    logoHtml: k.logoMediaId ? null : logoHtml(k, m, { size: 30, ...(bare ? { tagline: "" } : {}) }),
+    logoHtmlLight: k.logoMediaId ? null : logoHtml(k, m, { size: 30, tone: "light", ...(bare ? { tagline: "" } : {}) }),
     logoUrl: k.logoMediaId ? `/api/public/site/${slug}/media/${k.logoMediaId}` : null,
     fontCss: setCssUrl(set),
   };

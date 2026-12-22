@@ -8,6 +8,18 @@ export type SiteIcon = (typeof SITE_ICONS)[number];
 const s = (max: number) => z.string().max(max).default("");
 
 /**
+ * How a page is built, beyond its colours and letters:
+ * "sign": the opening is one field of the business's colour, its line set as large as a shop sign, prices as big tiles;
+ * "days": what happens and when leads, as wide colour bands; "split": the business stays in a coloured column at the
+ * side while the price list and the rest pass by; "letter": the owner's own words open the page, like a letter.
+ */
+export const SITE_LAYOUTS = ["sign", "days", "split", "letter"] as const;
+export type SiteLayout = (typeof SITE_LAYOUTS)[number];
+/** How the page is cut (corners), and which part follows the opening. */
+export const SITE_SHAPES = ["sharp", "soft", "round"] as const;
+export const SITE_NEXT = ["story", "reasons", "steps"] as const;
+
+/**
  * The words and pictures of the business's landing page. Facts (services, prices, hours, contact,
  * FAQ) always come live from the profile; this is the marketing layer on top of them.
  */
@@ -46,6 +58,28 @@ export const SiteContentSchema = z.object({
    * the CEO after the owner's yes. Absent unless set (no default), so a page without one is stored exactly as before.
    */
   figure: z.enum(HAIRLINE_FIGURES).optional().catch(undefined),
+  /**
+   * The page as our designer laid it out for this one business (modules/siteDesign.ts): how it is built, which of its
+   * colours fills the opening, and the WhatsApp message a visitor sends from it. Absent unless set (no default), so
+   * every page made before keeps its look and is stored exactly as before.
+   */
+  design: z
+    .object({
+      layout: z.enum(SITE_LAYOUTS),
+      field: z.enum(["primary", "accent", "ink"]).catch("primary"),
+      shape: z.enum(SITE_SHAPES).catch("soft"),
+      next: z.enum(SITE_NEXT).catch("story"),
+      /** What the main button sends, ready to go. */
+      hello: s(160),
+      /** The same about one service: holds {service}. */
+      message: s(200),
+      /** One more thing worth knowing up front, and how it is added: holds {answer}. */
+      question: s(60),
+      answer: s(100),
+      why: s(240),
+    })
+    .optional()
+    .catch(undefined),
 });
 export type SiteContent = z.infer<typeof SiteContentSchema>;
 
@@ -66,3 +100,12 @@ export const STYLE_BASE: Record<(typeof SITE_STYLES)[number], "editorial" | "bol
   playful: "warm", soft: "warm", handmade: "warm",
 };
 export type SiteStyle = (typeof SITE_STYLES)[number];
+
+export type SiteDesign = NonNullable<SiteContent["design"]>;
+
+/** The message a visitor sends, about a service and with their answer when they gave one. */
+export function siteMessage(d: Pick<SiteDesign, "hello" | "message" | "answer">, service = "", answer = "") {
+  const base = service && d.message.includes("{service}") ? d.message.replace("{service}", () => service) : d.hello;
+  const more = answer.trim() && d.answer.includes("{answer}") ? d.answer.replace("{answer}", () => answer.trim()) : "";
+  return [base.trim(), more.trim()].filter(Boolean).join(" ");
+}

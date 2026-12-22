@@ -33,6 +33,9 @@ const { starterStatus, starterDone, retryStarter, resumeStarters, startStarter }
 const { getSiteContent, getSiteSettings, saveSiteContent, saveSiteSettings } = await import("./modules/site");
 const { getGoogleKit } = await import("./modules/googleKit");
 const { getLaunch } = await import("./modules/launch");
+const { setInspector, checkDone, checkView } = await import("./modules/siteInspect");
+// The page a business gets here is also opened and tried (siteInspect.test.ts, siteBrowser.test.ts); not in these tests.
+setInspector(async () => ({ faults: [], controls: 1, messages: 1, pages: 0, outside: [], shots: [] }));
 
 const answers = [{ q: "מה העסק?", a: "סטודיו לפילאטיס" }];
 const ALL = { site: "done", google: "done", customers: "done" };
@@ -121,12 +124,40 @@ describe.each(["he", "it"])("starting from nothing (%s)", (locale) => {
     await build({ fromZero: true, story: "הסיפור שלי" });
     expect(asked()).toContain("Registered name: פרווה על גלגלים");
     expect(s.prompts.every((p) => p.includes("הסיפור שלי"))).toBe(true);
+    const { writeContent } = await import("./writing");
+    expect(vi.mocked(writeContent).mock.calls.filter((c) => c[0].feature === "site").at(-1)![0].system).toContain("two weeks ago");
     for (const name of ["העסק של טל", "L'attività di Tal"]) {
       db().prepare("DELETE FROM onboarding_jobs").run();
       db().prepare("UPDATE workspaces SET name = ?").run(name);
       await build({});
       expect(asked()).not.toContain("Registered name");
     }
+  });
+
+  it("the number for customers is asked for apart from the owner's own: only what they gave for the page is on it", async () => {
+    const phone = () => JSON.parse((db().prepare("SELECT profile FROM workspaces WHERE id = 'z'").get() as { profile: string }).profile || "{}").phone ?? "";
+    const again = () => db().prepare("DELETE FROM onboarding_jobs").run();
+    const [own, pub, e164, other] = locale === "he" ? ["050-1112233", "052 555 0143", "+972525550143", "054-9998877"] : ["333 111 2233", "351 555 0143", "+393515550143", "333 999 8877"];
+    // Only the owner's own line: it is not put on the page, and the check says a number is missing.
+    await build({ fromZero: true, phone: own });
+    await checkDone("z");
+    expect(phone()).toBe("");
+    expect(checkView("z").report!.found.map((f) => f.key)).toContain("noContact");
+    // Not a number we can read: the same, and the building goes on.
+    again();
+    await build({ fromZero: true, publicPhone: "123" });
+    expect([phone(), finishStatus("z").status]).toEqual(["", "done"]);
+    again();
+    await build({ fromZero: true, phone: own, publicPhone: pub });
+    expect(phone()).toBe(e164);
+    // One that is already there is the owner's; a business with a website is not asked at all.
+    again();
+    await build({ fromZero: true, publicPhone: other });
+    expect(phone()).toBe(e164);
+    db().prepare("UPDATE workspaces SET profile = '{}'").run();
+    again();
+    await build({ publicPhone: pub });
+    expect(phone()).toBe("");
   });
 
   it("a restart in the middle goes on with what is missing; out of attempts it says failed", async () => {

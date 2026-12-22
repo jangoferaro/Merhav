@@ -174,8 +174,8 @@ export async function finishOnboarding(ws: string, answers: { q: string; a: stri
 }
 
 export type Stage = "reading" | "team" | "brand";
-/** fromZero: the owner said they have no website and asked us to build it all (starter.ts); story: how it started, in their words. */
-export type FinishInput = { answers: { q: string; a: string }[]; phone: string; website: string; fromZero?: boolean; story?: string };
+/** fromZero: the owner said they have no website and asked us to build it all (starter.ts); story: how it started, in their words; publicPhone: the number they want on the page. */
+export type FinishInput = { answers: { q: string; a: string }[]; phone: string; website: string; fromZero?: boolean; story?: string; publicPhone?: string };
 type JobRow = { status: "running" | "done" | "failed"; stage: string; input: string; result: string; error: string; attempts: number; started_at: number };
 
 /**
@@ -209,6 +209,14 @@ function runJob(ws: string, input: FinishInput) {
       // Nothing online yet: the page draft, the Google kit and the first-customers plan are made next, in the background.
       const zero = !!input.fromZero && !input.website.trim();
       if (zero) {
+        // The number customers will write to: only the one the owner gave for the page, never their own line with us.
+        if (input.publicPhone?.trim() && !parseProfile((db().prepare("SELECT profile FROM workspaces WHERE id = ?").get(ws) as { profile: string }).profile).phone.trim()) {
+          try {
+            (await import("./siteInspect")).setContact(ws, input.publicPhone);
+          } catch {
+            /* a number we cannot read: the page's check asks for it again */
+          }
+        }
         try {
           (await import("./starter")).startStarter(ws, input.story);
         } catch (e) {

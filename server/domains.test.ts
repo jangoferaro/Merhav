@@ -107,6 +107,25 @@ describe("own domain", () => {
     expect(notified[1]).toContain("נירית");
   });
 
+  it("a page our designer laid out goes online through its check: the domain is connected, the page waits when customers could not reach the business", async () => {
+    const { setInspector, checkDone, checkView } = await import("./modules/siteInspect");
+    const { getSiteContent, getSiteSettings, saveSiteContent } = await import("./modules/site");
+    const { SiteContentSchema } = await import("../shared/site");
+    setInspector(async () => ({ faults: [], controls: 1, messages: 1, pages: 0, outside: [], shots: [] }));
+    db().prepare("INSERT INTO workspaces (id, name, locale, plan, created_at, profile) VALUES ('q','סטודיו נור','he','pro',0,'{}'), ('q2','סטודיו עדי','he','pro',0,'{\"phone\":\"0525550143\"}'), ('q3','סטודיו ליב','he','pro',0,'{}')").run();
+    for (const [id, name, live] of [["q", "nur", false], ["q2", "adi", true], ["q3", "liv", true]] as const) {
+      // The third has a page from before: online at once, as always.
+      saveSiteContent(id, id === "q3" ? { ...getSiteContent(id), headline: "x" } : SiteContentSchema.parse({ headline: "שיעור ראשון", design: { layout: "sign" } }));
+      const v = await d.connectDomain(id, `${name}-studio.co.il`);
+      expect(v.host).toBe(`www.${name}-studio.co.il`);
+      expect(getSiteSettings(id).enabled).toBe(id === "q3");
+      await checkDone(id);
+      expect([id, getSiteSettings(id).enabled]).toEqual([id, live]);
+    }
+    expect(checkView("q").report!.found.map((f) => f.key)).toContain("noContact");
+    expect(checkView("q3").status).toBe("none");
+  });
+
   it("knows OVHcloud", async () => {
     ns = ["dns200.anycast.me", "ns200.anycast.me"];
     expect((await d.dnsProvider("pizzeria.it"))?.name).toBe("OVHcloud");

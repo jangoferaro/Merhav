@@ -6,6 +6,7 @@ import { UserError } from "../errors";
 import { assertFeature } from "../plans";
 import { wsText } from "../locale";
 import { isPlatformHost } from "./site";
+import { isDesigned, publishSite } from "./siteInspect";
 import { notifyOwner } from "./ownerline";
 import { getBookingSettings } from "./booking";
 import { rateLimit } from "../auth";
@@ -381,13 +382,15 @@ export async function connectDomain(ws: string, input: string, opts: { keepSite?
     .run(ws, host, base, mode, JSON.stringify(provider), rid, rid2, JSON.stringify(records), status, now(), now(), error);
   // The page answers on that host (and on the bare name when it is www).
   try {
-    db().prepare("UPDATE workspaces SET custom_domain = ?, site_enabled = 1 WHERE id = ?").run(host.replace(/^www\./, ""), ws);
+    // A page our designer laid out goes online through its check (below); any other, right away.
+    db().prepare(`UPDATE workspaces SET custom_domain = ?${isDesigned(ws) ? "" : ", site_enabled = 1"} WHERE id = ?`).run(host.replace(/^www\./, ""), ws);
   } catch {
     db().prepare("DELETE FROM site_domains WHERE workspace_id = ?").run(ws);
     for (const id of [rid, rid2]) if (id) await detachDomain(id).catch(() => {});
     throw new UserError("err.siteTaken", undefined, 409);
   }
   logActivity(ws, "site", wsText(ws, "domain.activity", { host }), {});
+  if (isDesigned(ws)) void publishSite(ws).done;
   return domainView(ws)!;
 }
 

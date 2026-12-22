@@ -4,28 +4,47 @@ import { confirmDialog } from "../lib/dialogs";
 import { api } from "../lib/api";
 import { publicBase, useAuth } from "../lib/auth";
 import { useI18n } from "../lib/i18n";
+import { DeliveryCheck, type DeliveryCheckState } from "./DeliveryCheck";
 import { Button, Card, ErrorText, Input, Label } from "./ui";
 
 type Site = { slug: string; enabled: boolean; customDomain: string };
 
-/** Settings of the business's public page: on/off, its address, and an own domain. */
-export function SiteCard() {
+/**
+ * Settings of the business's public page: on/off, its address, and an own domain. `edits`: how many times the page was
+ * saved below; `onMaking`: told while the page is still being written, when there is nothing to edit yet.
+ */
+export function SiteCard({ edits = 0, onMaking }: { edits?: number; onMaking?: (making: boolean) => void }) {
   const { t } = useI18n();
   const { me } = useAuth();
   const [s, setS] = useState<Site | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [msg, setMsg] = useState<string | null>(null);
+  const [check, setCheck] = useState<DeliveryCheckState | null>(null);
+  const look = () => api<DeliveryCheckState>("/api/site/check").then(setCheck).catch(() => setCheck((c) => c && { ...c }));
   useEffect(() => {
     api<Site>("/api/site").then(setS);
-  }, []);
+    look();
+  }, [edits]);
+  // While the page is being checked, ask again; when it ends the page may be online.
+  useEffect(() => {
+    onMaking?.(check?.status === "making");
+    if (check?.status !== "running" && check?.status !== "making") return;
+    const id = setTimeout(() => look().then(() => api<Site>("/api/site")).then(setS).catch(() => {}), 2000);
+    return () => clearTimeout(id);
+  }, [check]);
   if (!s) return null;
   const base = publicBase(me);
-  const save = async (next: Site) => {
-    setS(next); // show the change right away; the server's answer replaces it
+  // A page our designer laid out goes online through its check: it is not shown as on before it is.
+  const checked = !!check?.designed;
+  const save = async (next: Site, anyway = false) => {
+    setS(checked && !s.enabled ? { ...next, enabled: false } : next); // show the change right away; the server's answer replaces it
     setError(null);
+    setMsg(null);
     try {
-      setS(await api<Site>("/api/site", { method: "PUT", body: { enabled: next.enabled, slug: next.slug } }));
-      setMsg(t("calendar.saved"));
+      const now = await api<Site>("/api/site", { method: "PUT", body: { enabled: next.enabled, slug: next.slug, ...(anyway ? { anyway } : {}) } });
+      setS(now);
+      if (checked) await look();
+      if (now.enabled === next.enabled) setMsg(t("calendar.saved"));
     } catch (e) {
       setError((e as Error).message);
     }
@@ -36,10 +55,13 @@ export function SiteCard() {
         <h2 className="flex items-center gap-2 font-semibold"><Globe className="size-4 text-brand-600" /> {t("site.settings")}</h2>
         <p className="mt-1 text-sm text-slate-500">{t("site.settingsHint")}</p>
       </div>
-      <label className="flex items-center gap-2 text-sm">
-        <input type="checkbox" className="size-4 accent-brand-600" checked={s.enabled} onChange={(e) => save({ ...s, enabled: e.target.checked })} />
-        {t("site.enabled")}
-      </label>
+      {check?.designed && <DeliveryCheck check={check} live={s.enabled} slug={s.slug} onCheck={setCheck} onPublish={(anyway) => save({ ...s, enabled: true }, anyway)} />}
+      {(!checked || s.enabled) && (
+        <label className="flex items-center gap-2 text-sm">
+          <input type="checkbox" className="size-4 accent-brand-600" checked={s.enabled} onChange={(e) => save({ ...s, enabled: e.target.checked })} />
+          {t("site.enabled")}
+        </label>
+      )}
       <div>
         <Label>{t("site.address")}</Label>
         <div className="flex items-center gap-2" dir="ltr">

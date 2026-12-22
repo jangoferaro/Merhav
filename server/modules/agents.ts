@@ -874,6 +874,12 @@ async function runTurn(opts: {
       tools.push(...gmailTools(ws));
     }
   }
+  // The delivery check (siteInspect.ts): the quality person opens the business page and tries it. Only where our
+  // designer laid the page out, so every other business's team works exactly as before.
+  if (!customer && !personal && opts.agent.catalog_key === "quality") {
+    const { inspectTools, isDesigned } = await import("./siteInspect");
+    if (isDesigned(ws)) tools.push(...(inspectTools(ws) as unknown as ToolImpl[]));
+  }
   if (opts.agent.tools.includes("booking")) {
     const { bookingTools } = await import("./booking");
     // 7D.13-B: lodging units (B&B, zimmer, agriturismo) come with the same tool permission and rules.

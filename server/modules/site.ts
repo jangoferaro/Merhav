@@ -124,8 +124,9 @@ export function publicSite(workspaceId: string, lang = "") {
   const offered = siteLanguages(workspaceId).filter((l) => languageAllowance(workspaceId) > 0);
   const services = p.services.filter((s) => s.name.trim());
   const out = {
-    content: { ...content, heroUrl: content.heroId ? img(content.heroId) : null, galleryUrls: content.gallery.map(img) },
-    brand: publicBrand(workspaceId, slug),
+    // The designer's own reason for the page is not part of it.
+    content: { ...content, ...(content.design ? { design: { ...content.design, why: "" } } : {}), heroUrl: content.heroId ? img(content.heroId) : null, galleryUrls: content.gallery.map(img) },
+    brand: publicBrand(workspaceId, slug, !!content.design),
     business: w.name,
     locale: workspaceLocale(workspaceId),
     about: w.business_description.replace(/\[[^\]]*\]/g, "").trim(),
@@ -179,6 +180,17 @@ export function publicSite(workspaceId: string, lang = "") {
       closingTitle: tr.closingTitle || c.closingTitle,
       closingText: tr.closingText || c.closingText,
       ownerRole: tr.ownerRole || c.ownerRole,
+      ...(c.design && tr.design
+        ? {
+            design: {
+              ...c.design,
+              hello: tr.design.hello || c.design.hello,
+              // A slot lost in translation: the page's own (translated) sentence is used instead.
+              message: tr.design.message.includes("{service}") ? tr.design.message : "",
+              ...(tr.design.question && tr.design.answer.includes("{answer}") ? { question: tr.design.question, answer: tr.design.answer } : { question: "", answer: "" }),
+            },
+          }
+        : {}),
     },
   };
 }
@@ -237,7 +249,6 @@ const PAGE_RULES = (locale: string) => `How this page must read:
 - Use the owner's answers below as the main source, and keep their wording where it is good.
 - When the information is thin, write LESS (fewer benefits, a shorter story), never padding.
 - Never invent facts, numbers, years, awards, reviews or quotes.
-- The page stays up for years: never write time that goes stale ("two weeks ago", "just opened", "a month ago"). Leave it out, or give the month and year when they follow from the facts and today's date.
 - Correct native spelling and grammar (Hebrew verb forms especially: "התחרתי", not "התחריתי"); read every sentence once more before returning.
 - Never use these phrases or their spirit: ${[...new Set([...GENERIC[locale === "it" ? "it" : "he"], ...styleFor(asLocale(locale)).banned])].map((x) => `"${x}"`).join(", ")}.`;
 
@@ -259,9 +270,13 @@ export async function generateSiteContent(workspaceId: string, opts: { images: b
   // Design toolkit (DESIGN_TOOLKIT, default off: "" and both writer requests read exactly as before): the page's
   // anatomy from the business's real booking, address and photos, and the copy principles (Hallmark, Unslop).
   const kit = await (await import("../profession/designkit/agent")).siteKitNote(workspaceId);
-  const COPY_RULES = (l: string) => (kit ? `${PAGE_RULES(l)}\n\n${kit}` : PAGE_RULES(l));
+  // A business that started from nothing (starter.ts) tells it in today's words ("I opened two weeks ago"), and the page
+  // stays up for years. Every other page's request stays as it was.
+  const lasting = db().prepare("SELECT 1 FROM starter_kits WHERE workspace_id = ?").get(workspaceId)
+    ? `\n- The page stays up for years, so no time that goes stale ("two weeks ago", "just opened", "a month ago"): leave it out, or give the month and year when they follow from the owner's words (today is ${new Date(now()).toISOString().slice(0, 7)}).`
+    : "";
+  const COPY_RULES = (l: string) => (kit ? `${PAGE_RULES(l)}${lasting}\n\n${kit}` : `${PAGE_RULES(l)}${lasting}`);
   const facts = [
-    `Today: ${new Date(now()).toISOString().slice(0, 7)}`,
     `Business: ${w.name}`,
     w.business_description,
     `Services and prices: ${p.services.map((s) => `${s.name} ${s.price} ${s.duration} ${s.notes}`.trim()).join("; ")}`,

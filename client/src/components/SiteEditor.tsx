@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Camera, ExternalLink, LayoutTemplate, Plus, Sparkles, Trash2, Upload } from "lucide-react";
-import { SITE_STYLES, type SiteContent } from "@shared/site";
+import { SITE_LAYOUTS, SITE_NEXT, SITE_SHAPES, SITE_STYLES, type SiteContent, type SiteDesign } from "@shared/site";
 import type { MessageKey } from "@shared/i18n";
 import { api } from "../lib/api";
 import { useI18n } from "../lib/i18n";
@@ -10,7 +10,7 @@ type Media = { id: string; kind: string; mime: string; title: string };
 type Res = { content: SiteContent; imageGen: boolean };
 
 /** The words and pictures of the business's landing page: written by the AI, edited by the owner. */
-export function SiteEditor() {
+export function SiteEditor({ onSaved }: { onSaved?: () => void }) {
   const { t, brand } = useI18n();
   const [c, setC] = useState<SiteContent | null>(null);
   const [imageGen, setImageGen] = useState(false);
@@ -41,6 +41,7 @@ export function SiteEditor() {
       setC(r.content);
       setImageGen(r.imageGen);
       setSaved(true);
+      onSaved?.();
       if (what === "gen") loadMedia();
     } catch (e) {
       setError((e as Error).message);
@@ -72,6 +73,7 @@ export function SiteEditor() {
       const next = { ...c, heroId, gallery: [...rest, ...c.gallery.filter((g) => !rest.includes(g))].slice(0, 12) };
       const r = await api<Res>("/api/site/content", { method: "PUT", body: next });
       setC(r.content);
+      onSaved?.();
       await loadMedia();
     } catch (e) {
       setError((e as Error).message);
@@ -85,7 +87,7 @@ export function SiteEditor() {
 
   return (
     <Card className="space-y-5 p-5">
-      <div className="flex flex-wrap items-start justify-between gap-3">
+      <div id="site-editor" className="flex scroll-mt-20 flex-wrap items-start justify-between gap-3">
         <div>
           <h2 className="flex items-center gap-2 font-semibold"><LayoutTemplate className="size-4 text-brand-600" /> {t("siteEditor.title")}</h2>
           <p className="mt-1 text-sm text-slate-500">{t("siteEditor.subtitle")}</p>
@@ -179,7 +181,7 @@ export function SiteEditor() {
           <Label>{t("siteEditor.cta")}</Label>
           <Input value={c.ctaLabel} maxLength={40} onChange={(e) => set({ ctaLabel: e.target.value })} />
         </div>
-        <div className="flex items-end gap-4">
+        {!c.design && <div className="flex items-end gap-4">
           <label className="flex items-center gap-2 text-sm">
             <input type="color" value={c.color || brand.primary} onChange={(e) => set({ color: e.target.value })} className="h-9 w-11 cursor-pointer rounded border border-slate-200" /> {t("siteEditor.color")}
           </label>
@@ -197,8 +199,9 @@ export function SiteEditor() {
               {SITE_STYLES.map((st) => <option key={st} value={st}>{t(`siteEditor.style.${st}` as MessageKey)}</option>)}
             </Select>
           </label>
-        </div>
+        </div>}
       </div>
+      {c.design && <DesignFields d={c.design} set={(patch) => set({ design: { ...c.design!, ...patch } })} />}
 
       <div className="space-y-2">
         <Label>{t("siteEditor.benefits")}</Label>
@@ -283,6 +286,48 @@ export function SiteEditor() {
         {saved && <span className="text-sm text-emerald-700">{t("common.saved")}</span>}
       </div>
     </Card>
+  );
+}
+
+/** How a page our designer laid out is built, and the messages its visitors send: the owner may change any of it. */
+function DesignFields({ d, set }: { d: SiteDesign; set: (patch: Partial<SiteDesign>) => void }) {
+  const { t } = useI18n();
+  const pick = <K extends "layout" | "field" | "shape" | "next">(k: K, options: readonly SiteDesign[K][]) => (
+    <label className="text-sm">
+      <span className="mb-1 block text-slate-700">{t(`siteEditor.${k}`)}</span>
+      <Select value={d[k]} onChange={(e) => set({ [k]: e.target.value } as Partial<SiteDesign>)}>
+        {options.map((o) => <option key={o} value={o}>{t(`siteEditor.${k}.${o}` as MessageKey)}</option>)}
+      </Select>
+    </label>
+  );
+  const line = (k: "hello" | "message" | "question" | "answer", max: number, hint?: MessageKey) => (
+    <label className="block text-sm">
+      <span className="mb-1 block text-slate-700">{t(`siteEditor.${k}`)}</span>
+      <Input value={d[k]} maxLength={max} onChange={(e) => set({ [k]: e.target.value })} />
+      {hint && <span className="mt-1 block text-slate-500">{t(hint)}</span>}
+    </label>
+  );
+  return (
+    <>
+      <div className="space-y-2">
+        <Label hint={t("siteEditor.lookHint")}>{t("siteEditor.look")}</Label>
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {pick("layout", SITE_LAYOUTS)}
+          {pick("field", ["primary", "accent", "ink"])}
+          {pick("shape", SITE_SHAPES)}
+          {pick("next", SITE_NEXT)}
+        </div>
+      </div>
+      <div className="space-y-3">
+        <Label>{t("siteEditor.messages")}</Label>
+        {line("hello", 200)}
+        {line("message", 240, "siteEditor.messageHint")}
+        <div className="grid gap-3 sm:grid-cols-2">
+          {line("question", 80)}
+          {line("answer", 120, "siteEditor.answerHint")}
+        </div>
+      </div>
+    </>
   );
 }
 

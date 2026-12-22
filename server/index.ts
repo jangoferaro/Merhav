@@ -158,8 +158,15 @@ async function main() {
   } catch (e) {
     console.error("onboarding resume:", (e as Error).message);
   }
-  app.listen(ENV.port, () => {
+  app.listen(ENV.port, async () => {
     console.log(`Listening on http://localhost:${ENV.port}`);
+    // The delivery check opens the page on this very server, so it goes on only once the server answers.
+    try {
+      const n = (await import("./modules/siteInspect")).resumeChecks();
+      if (n) console.log(`Page checks resumed: ${n}`);
+    } catch (e) {
+      console.error("page checks resume:", (e as Error).message);
+    }
   });
 }
 

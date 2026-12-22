@@ -8,7 +8,7 @@
  */
 import { db, now } from "../db";
 import { UserError } from "../errors";
-import { getSiteContent, saveSiteContent, generateSiteContent } from "./site";
+import { getSiteContent, saveSiteContent } from "./site";
 
 export const PARTS = ["site", "google", "customers"] as const;
 export type Part = (typeof PARTS)[number];
@@ -27,9 +27,8 @@ function mark(ws: string, part: Part, state: PartState) {
 }
 
 const MAKE: Record<Part, (ws: string) => Promise<unknown>> = {
-  site: async (ws) => {
-    if (!getSiteContent(ws).headline.trim()) await generateSiteContent(ws, { images: false });
-  },
+  // Written, laid out by our designer and checked; a page the owner already had is left as it is.
+  site: async (ws) => (await import("./siteDesign")).writeSite(ws, { images: false, starter: true }),
   google: async (ws) => {
     const kit = await import("./googleKit");
     if (!kit.getGoogleKit(ws)) await kit.makeGoogleKit(ws);

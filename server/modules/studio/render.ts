@@ -19,6 +19,10 @@ async function getBrowser() {
     browser = chromium.launch({
       executablePath: process.env.CHROMIUM_PATH || undefined,
       args: ["--no-sandbox", "--font-render-hinting=none"],
+      // Playwright's own handlers would keep a server that was asked to stop running for as long as a browser is open.
+      handleSIGTERM: false,
+      handleSIGINT: false,
+      handleSIGHUP: false,
     });
     // A failed launch must not stick: the next render tries again.
     browser.catch(() => (browser = null));
@@ -31,6 +35,22 @@ async function getBrowser() {
   }, 120_000);
   idleTimer.unref();
   return browser;
+}
+
+/** Work that needs the browser itself (the delivery check opens a real page in it): in the same queue as the renders, and never holding it for longer than `ms`. */
+export function withBrowser<T>(work: (b: Browser) => Promise<T>, ms: number): Promise<T> {
+  const job = chain.then(async () => {
+    const b = await getBrowser();
+    let timer: NodeJS.Timeout | undefined;
+    const late = new Promise<never>((_, no) => (timer = setTimeout(() => no(new Error("browser: took too long")), ms)));
+    try {
+      return await Promise.race([work(b), late]);
+    } finally {
+      clearTimeout(timer);
+    }
+  });
+  chain = job.catch(() => {});
+  return job;
 }
 
 export function renderPng(html: string, width: number, height: number, opts: { transparent?: boolean } = {}): Promise<Buffer> {

@@ -429,6 +429,16 @@ function migrate(d: DB) {
     attempts INTEGER NOT NULL DEFAULT 0,
     updated_at INTEGER NOT NULL
   )`);
+  // The delivery check of a business page (siteInspect.ts): about which version of the page, what was found, and
+  // whether the owner asked for the page to go online when it passes (1; 2: also with things worth correcting).
+  d.exec(`CREATE TABLE IF NOT EXISTS site_checks (
+    workspace_id TEXT PRIMARY KEY REFERENCES workspaces(id) ON DELETE CASCADE,
+    status TEXT NOT NULL,
+    hash TEXT NOT NULL DEFAULT '',
+    report TEXT NOT NULL DEFAULT '',
+    publish INTEGER NOT NULL DEFAULT 0,
+    updated_at INTEGER NOT NULL
+  )`);
   // What the owner needs from the team (customers, answering, booking, assistant, content), in their words too.
   addColumnIfMissing(d, "workspaces", "owner_needs", "TEXT NOT NULL DEFAULT ''");
   addColumnIfMissing(d, "workspaces", "owner_needs_note", "TEXT NOT NULL DEFAULT ''");

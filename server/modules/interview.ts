@@ -60,8 +60,8 @@ export function interviewTools(workspaceId: string): ToolImpl[] {
       schema: z.object({}),
       inputSchema: { type: "object", properties: {} },
       run: async () => {
-        const { generateSiteContent, getSiteSettings } = await import("./site");
-        const c = await generateSiteContent(workspaceId, { images: false });
+        const { getSiteSettings } = await import("./site");
+        const c = await (await import("./siteDesign")).writeSite(workspaceId, { images: false });
         const s = getSiteSettings(workspaceId);
         return `Page rewritten. New headline: "${c.headline}". ${s.enabled ? `It is live at /p/${s.slug}.` : "The page is not switched on yet (Settings, business page)."}`;
       },
