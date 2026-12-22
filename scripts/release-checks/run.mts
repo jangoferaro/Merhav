@@ -11,7 +11,7 @@ import fs from "node:fs";
 import http from "node:http";
 import path from "node:path";
 
-const CAP = 1.0;
+const CAP = Number(process.env.CHECK_CAP || "0.5"); // owner: $1.00 for all checks; this run takes at most its share
 const ROOT = process.env.CHECKS_ROOT || "/data/release-checks";
 const run = process.env.CHECK_RUN ?? "";
 const OUT = path.join(ROOT, run.replace(/[^\w-]/g, "") || "none");
@@ -71,8 +71,8 @@ async function speak(voice: string, text: string, lang: string) {
 type Clip = { lang: "he" | "it"; voice: string; name: string; gender: string; accent: string; age: string; useCase: string; i: number; text: string; file: string; ms: number };
 async function voices(): Promise<Clip[]> {
   if (!process.env.ELEVENLABS_API_KEY) {
-    log("voices: skipped, no ELEVENLABS_API_KEY on this service");
-    return [];
+    log("voices: no ELEVENLABS_API_KEY on this service; test recordings for transcription come from OpenAI speech");
+    return openaiClips();
   }
   const clips: Clip[] = [];
   const chosen: Record<string, unknown[]> = {};
@@ -97,6 +97,38 @@ async function voices(): Promise<Clip[]> {
     }
   }
   fs.writeFileSync(path.join(OUT, "voices.json"), JSON.stringify({ chosen, clips }, null, 1));
+  return clips;
+}
+
+/** Recordings to transcribe when ElevenLabs is not here: the business sentences, plus three harder ones, said by gpt-4o-mini-tts. */
+const EXTRA: Record<"he" | "it", string[]> = {
+  he: ["אפשר לקבוע לי תור לתספורת ביום רביעי בעשר וחצי? הטלפון שלי אפס חמש שתיים, שלוש ארבע חמש, שש שבע שמונה תשע.", "רציתי לבטל את התור של מחר, ואם אפשר להעביר אותו לשבוע הבא.", "כמה עולה צביעת שורשים, וכמה זמן זה לוקח בערך?"],
+  it: ["Vorrei prenotare un taglio per mercoledì alle dieci e mezza. Il mio numero è tre quattro sette, uno due tre, quattro cinque sei sette.", "Volevo disdire l'appuntamento di domani e, se possibile, spostarlo alla settimana prossima.", "Quanto costa la tinta alla radice e quanto tempo ci vuole più o meno?"],
+};
+async function openaiClips(): Promise<Clip[]> {
+  const clips: Clip[] = [];
+  fs.mkdirSync(path.join(OUT, "voices"), { recursive: true });
+  for (const lang of ["he", "it"] as const) {
+    for (const [i, text] of [...SENTENCES[lang], ...EXTRA[lang]].entries()) {
+      reserve(`speech ${lang} #${i + 1}`, 0.002);
+      const t0 = Date.now();
+      try {
+        const r = await fetch(`${process.env.OPENAI_BASE_URL || "https://api.openai.com/v1"}/audio/speech`, {
+          method: "POST",
+          headers: { authorization: `Bearer ${process.env.OPENAI_API_KEY}`, "content-type": "application/json" },
+          body: JSON.stringify({ model: "gpt-4o-mini-tts", voice: "coral", input: text, response_format: "mp3" }),
+          signal: AbortSignal.timeout(60_000),
+        });
+        if (!r.ok) throw new Error(`speech ${r.status} ${(await r.text()).slice(0, 160)}`);
+        const file = `voices/${lang}-openai-${i + 1}.mp3`;
+        fs.writeFileSync(path.join(OUT, file), Buffer.from(await r.arrayBuffer()));
+        clips.push({ lang, voice: "openai-coral", name: "OpenAI coral (today's voice)", gender: "", accent: "", age: "", useCase: "", i: i + 1, text, file, ms: Date.now() - t0 });
+        log(`speech ${lang} #${i + 1}: ok in ${Date.now() - t0} ms`);
+      } catch (e) {
+        log(`speech ${lang} #${i + 1}: FAILED ${(e as Error).message}`);
+      }
+    }
+  }
   return clips;
 }
 
