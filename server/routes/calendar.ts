@@ -388,7 +388,7 @@ calendar.put(
 // The delivery check: what was found, look again, and the number customers write to when it was missing.
 const checkAnswer = (w: string) => {
   const v = checkView(w);
-  return { designed: isDesigned(w), ...v, report: v.report && { ...v.report, found: v.report.found.map((f) => ({ ...f, ours: !OWNERS.has(f.key) })) } };
+  return { designed: isDesigned(w), ...v, report: v.report && { ...v.report, look: undefined, found: v.report.found.map((f) => ({ ...f, ours: !OWNERS.has(f.key) })) } };
 };
 calendar.get(
   "/site/check",

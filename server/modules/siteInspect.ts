@@ -29,7 +29,8 @@ import { inspectPage, type BrowserReport, type Fault } from "./siteBrowser";
 export type Level = "stop" | "fix" | "note";
 type TextKey = "noContact" | "noWhatsapp" | "noName" | "notWritten" | "leftover" | "price" | "time" | "number" | "otherPhone" | "stale" | "language" | "noHours" | "noPlace" | "noBrowser" | "eye";
 export type Found = { key: TextKey | Fault["key"]; level: Level; what: string; at?: "phone" | "desktop" };
-export type SiteReport = { found: Found[]; controls: number; messages: number; pages: number; browser: boolean; ms: number };
+/** `look`: what our own eyes said about a page that was just made (secondLook), and how it was laid out until then. Kept for us, not shown. */
+export type SiteReport = { found: Found[]; controls: number; messages: number; pages: number; browser: boolean; ms: number; look?: z.infer<typeof Look> & { was: string } };
 type Row = { status: "running" | "done"; hash: string; report: string; publish: number; updated_at: number };
 
 /** What the owner can put right themselves; anything else in a report is ours to put right. */
@@ -63,6 +64,16 @@ const STALE = {
   it: /\b(?:una|due|tre|poche|qualche) settiman[ae] fa\b|\b(?:un|due|tre|pochi|qualche) (?:mes[ei]|giorn[oi]) fa\b|\b(?:la settimana|il mese) scors[ao]\b|\b(?:appena|da poco) aperto\b|\bieri\b/i,
 };
 
+/** "A month ago", "for six years": from these the writer may name the year itself (the page outlives "a month ago"). */
+const AGO = { he: /לפני |מזה |מאז |השנה|החודש|השבוע|\d+ שנ(?:ים|ה)/, it: /\bfa\b|\bda (?:un|due|tre|quattro|poc|qualche|\d)|\bappena\b|\bquest[oa]? ?'?(?:anno|mese|settimana)|\bscors[oa]\b|\d+ ann[io]\b/i };
+/** The years that follow from what the owner said when they joined. */
+function yearsFrom(said: string, joined: number, locale: "he" | "it") {
+  if (!AGO[locale].test(said)) return [];
+  const from = new Date(joined).getUTCFullYear(), to = new Date(now()).getUTCFullYear();
+  const near = Array.from({ length: to - from + 2 }, (_, i) => from - 1 + i);
+  return [...near, ...[...said.matchAll(/(\d{1,2})\s?(?:שנ(?:ים|ה)|ann[io]\b)/gi)].flatMap((m) => [from - Number(m[1]) - 1, from - Number(m[1])])];
+}
+
 /** Every line of the page with words of its own. */
 function linesOf(c: SiteContent) {
   const d = c.design;
@@ -72,7 +83,7 @@ function linesOf(c: SiteContent) {
 }
 
 /** What can be known without opening the page. Free and immediate. */
-export function checkWords(w: { name: string; about: string; profile: Profile; content: SiteContent; locale: "he" | "it"; book: boolean }): Found[] {
+export function checkWords(w: { name: string; about: string; profile: Profile; content: SiteContent; locale: "he" | "it"; book: boolean; joined?: number }): Found[] {
   const { profile: p, content: c, locale } = w;
   const out: Found[] = [];
   const add = (key: Found["key"], level: Level, what = "") => out.push({ key, level, what: what.slice(0, 120) });
@@ -90,7 +101,7 @@ export function checkWords(w: { name: string; about: string; profile: Profile; c
   for (const m of said.matchAll(/\b([01]?\d|2[0-3])\b/g)) open.add(`${Number(m[1])}:00`);
   // "6 in the evening" and 18:00 are the same hour.
   for (const h of [...open]) if (Number(h.split(":")[0]) < 12) open.add(`${Number(h.split(":")[0]) + 12}:${h.split(":")[1]}`);
-  const told = new Set([...said.matchAll(/\d[\d.,]*/g)].map((m) => sum(m[0].replace(/[.,]$/, ""))));
+  const told = new Set([...[...said.matchAll(/\d[\d.,]*/g)].map((m) => sum(m[0].replace(/[.,]$/, ""))), ...yearsFrom(said, w.joined || now(), locale).map(String)]);
   for (const line of lines) {
     const left = line.match(/\[[^\]]{2,}\]|\{[a-z]+\}|\bundefined\b|\bNaN\b|lorem ipsum/i);
     if (left) add("leftover", "stop", left[0]);
@@ -114,8 +125,8 @@ const levelOf = (f: Fault): Level => (["notOpen", "wrongContact", "message"].inc
 // ---- The check of one business's page ---------------------------------------
 
 const facts = (ws: string) => {
-  const w = db().prepare("SELECT name, business_description, profile FROM workspaces WHERE id = ?").get(ws) as { name: string; business_description: string; profile: string };
-  return { name: w.name, about: w.business_description, profile: parseProfile(w.profile), content: getSiteContent(ws), locale: (workspaceLocale(ws) === "it" ? "it" : "he") as "he" | "it" };
+  const w = db().prepare("SELECT name, business_description, profile, created_at FROM workspaces WHERE id = ?").get(ws) as { name: string; business_description: string; profile: string; created_at: number };
+  return { name: w.name, about: w.business_description, joined: w.created_at, profile: parseProfile(w.profile), content: getSiteContent(ws), locale: (workspaceLocale(ws) === "it" ? "it" : "he") as "he" | "it" };
 };
 export const isDesigned = (ws: string) => !!getSiteContent(ws).design;
 
@@ -230,7 +241,8 @@ export function startCheck(ws: string, opts: { publish?: boolean; anyway?: boole
       let { report, shots } = await runCheck(ws, unseen.delete(ws));
       if (shots.length && (await secondLook(ws, report, shots))) {
         hash = pageHash(ws);
-        ({ report } = await runCheck(ws));
+        const { look } = report;
+        report = { ...(await runCheck(ws)).report, look };
       }
       db().prepare("UPDATE site_checks SET status = 'done', hash = ?, report = ?, updated_at = ? WHERE workspace_id = ?").run(hash, JSON.stringify(report), now(), ws);
       if (hash === pageHash(ws) && !unseen.has(ws)) break;
@@ -322,6 +334,8 @@ async function secondLook(ws: string, report: SiteReport, shots: BrowserReport["
     console.warn("site look:", (e as Error).message);
     return false;
   }
+  const d = f.content.design;
+  report.look = { ...seen, was: d ? [d.layout, d.field, d.shape, d.next].join(" ") : "" };
   if (!seen.broken.length && seen.own) return false;
   // Laid out again with what was seen; the page that results is checked like any other.
   try {

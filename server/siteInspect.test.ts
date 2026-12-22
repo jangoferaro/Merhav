@@ -83,6 +83,17 @@ describe.each(["he", "it"] as const)("the words of the page against what the own
     expect(found({ story: locale === "he" ? "מעל 500 לקוחות" : "Oltre 500 clienti" }, {}, { about: "500" })).toEqual([]);
   });
 
+  it("a year that follows from the owner's words is theirs; one that does not is flagged", () => {
+    const at = { joined: Date.UTC(2026, 11, 22) };
+    const [month, opened, since, ago] = locale === "he" ? ["פתחתי לפני חודש, אחרי 6 שנים במספרה", "פתחתי בנובמבר 2026", "מאז 2020 אני מספרת כלבים", "מאז 2009 אני מספרת כלבים"] : ["Ho aperto da un mese, dopo 6 anni in laboratorio", "Ho aperto a novembre 2026 e faccio tutto da sola", "Faccio la pasta dal 2020", "Faccio la pasta dal 2009"];
+    const story = (text: string, told = month) => found({ story: text, brief: { story: told, praise: "", different: "", detail: "" } }, {}, at);
+    expect(story(opened)).toEqual([]);
+    expect(story(since)).toEqual([]);
+    expect(story(ago)).toEqual([expect.stringMatching(/^fix:number:2009/)]);
+    // Nothing about when: a year on the page has no source.
+    expect(story(opened, "x")).toEqual([expect.stringMatching(/^fix:number:2026/)]);
+  });
+
   it("words that will not be true next month, a text left half done, the wrong language", () => {
     expect(found({ story: `x ${x.stale} x` })).toEqual([`fix:stale:${x.stale}`]);
     expect(found({ closingText: "[xx]" })).toEqual(["stop:leftover:[xx]"]);
@@ -269,6 +280,7 @@ describe("a first look at a page that was just made", () => {
     expect(site.getSiteContent(ws).design).toMatchObject({ layout: "letter", field: "ink" });
     expect(browser.opened).toHaveLength(2);
     expect(check.checkView(ws)).toMatchObject({ status: "done", result: "ok", current: true });
+    expect(check.checkView(ws).report!.look).toEqual({ ...s.look, was: "sign primary soft story" });
   });
   it("the look fails (no budget, no model): the check stands on its own", async () => {
     const { ws } = make("he");
