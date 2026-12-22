@@ -1,3 +1,6 @@
+// Agents upgrade: written for the tool lists before the craft layer (colleagues only in the marketing circle); AGENT_CRAFT=off keeps them. The
+// on-behaviour (any colleague, same limits in code) is proven in server/profession/craft/team.test.ts.
+process.env.AGENT_CRAFT = "off";
 /**
  * 7D.17-N7: the 18 agent rows that had NO evidence of their own job (COVERAGE.md 7D.16): ads, qualifier, closer,
  * pricing, suppliers, research, hr (he + it) and the beauty .1 / trades .1 template roles (he + it).

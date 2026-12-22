@@ -1,3 +1,6 @@
+// Agents upgrade: written for the tool lists before the craft layer (colleagues only in the marketing circle); AGENT_CRAFT=off keeps them. The
+// on-behaviour (any colleague, same limits in code) is proven in server/profession/craft/team.test.ts.
+process.env.AGENT_CRAFT = "off";
 /**
  * 7D.12, the 17 historical 7A "peer_handoff" cases: no permission is added. A specialist outside the
  * design/creative/copy/brand/social group cannot hand work to a colleague itself; the safe path is the

@@ -1,3 +1,6 @@
+// Agents upgrade: written for the tool lists before the craft layer (colleagues only in the marketing circle); AGENT_CRAFT=off keeps them. The
+// on-behaviour (any colleague, same limits in code) is proven in server/profession/craft/team.test.ts.
+process.env.AGENT_CRAFT = "off";
 /**
  * 7D.2: the designer in the team (he/it), its arrival in an existing business by upgrade, the chain
  * Maya -> Gal -> designer, and controlled collaboration between colleagues (ask_teammate).

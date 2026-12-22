@@ -229,7 +229,7 @@ export function buildSystemPrompt(agent: Agent, channel: string, specialists: Ag
     personal ? "" : creativeFreedom() && AD_MAKERS.has(agent.catalog_key ?? "") ? profilePrompt(parseProfile(ws.profile), { adVoice: true }) : profilePrompt(parseProfile(ws.profile)),
     agent.description ? `Your role: ${agent.description}` : "",
     // The agent's professional world (profession/craft), by its catalog key; AGENT_CRAFT=off leaves it out.
-    personal ? "" : craftPrompt(asLocale(ws.locale), agent.catalog_key),
+    personal ? "" : craftPrompt(asLocale(ws.locale), agent.catalog_key, CUSTOMER_CHANNELS.has(channel)),
     // Round 3 (CREATIVE_FREEDOM only): the designer's catalog sentences that demanded three ideas (freeText.ts).
     agent.instructions ? `Instructions from the business owner:\n${creativeFreedom() ? freeInstructions(agent.catalog_key, agent.instructions) : agent.instructions}` : "",
     (() => {
@@ -379,6 +379,14 @@ function delegateTool(agent: Agent, specialists: Agent[], depth: number, onEvent
 export const PEER_KINDS = new Set(["designer", "creative", "copywriter", "brand", "social"]);
 export const PEER_MAX = 2;
 export function peersOf(workspaceId: string, agent: Agent): Agent[] {
+  // Agents upgrade (AGENT_CRAFT on): every member can ask any colleague for their part, across departments (care asks
+  // collections, the copywriter asks the designer), with the same limits in code (once per colleague, PEER_MAX per
+  // task, the chain's MAX_DELEGATIONS, no further hand-off by the colleague). The CEO is not asked: she hands work
+  // down with delegate_task. Off: the controlled marketing circle as before.
+  if (craftOn()) {
+    if (agent.catalog_key === "ceo") return [];
+    return listAgents(workspaceId).filter((a) => a.id !== agent.id && !a.paused && a.catalog_key !== "ceo");
+  }
   if (!agent.parent_id || !PEER_KINDS.has(agent.catalog_key ?? "")) return [];
   return listAgents(workspaceId).filter((a) => a.id !== agent.id && !a.paused && a.parent_id === agent.parent_id && a.department === agent.department && PEER_KINDS.has(a.catalog_key ?? ""));
 }
@@ -388,8 +396,10 @@ function peerTool(agent: Agent, peers: Agent[], onEvent?: (e: LoopEvent) => void
   const asked = new Set<string>();
   return {
     name: "ask_teammate",
-    description:
-      "Ask a colleague in your department for their part (the idea, the words, a visual) and get their answer back. They do not become your manager or your report. Each colleague at most once per task; write a complete, self-contained request.",
+    description: craftOn()
+      ? "Ask a colleague on the team for their part (the words, a visual, the payment status, the policy, the numbers) and get their answer back. Pick the one whose job it is. They do not become your manager or your report. Each colleague at most once per task; write a complete, self-contained request with the handoff: the owner's words when they matter, what is decided, what is done, constraints.\nThe team:\n" +
+        peers.map((p) => `- ${p.name}: ${p.description || "colleague"}`).join("\n")
+      : "Ask a colleague in your department for their part (the idea, the words, a visual) and get their answer back. They do not become your manager or your report. Each colleague at most once per task; write a complete, self-contained request.",
     schema: z.object({ teammate: z.string(), request: z.string().min(1) }),
     inputSchema: {
       type: "object",
@@ -816,6 +826,11 @@ async function runTurn(opts: {
   }
   // The agent the owner talks to directly can save and forget the owner's standing preferences.
   const ownerFacing = depth === 0 && (opts.channel === "web" || opts.channel === "owner_whatsapp" || opts.channel === "owner_meeting") && !opts.agent.parent_id;
+  // Agents upgrade (AGENT_CRAFT on): the CEO, talking with the owner, can see the whole team's recent work.
+  if (craftOn() && ownerFacing && opts.byOwner && opts.agent.catalog_key === "ceo" && !isPersonal(ws)) {
+    const { teamOverviewTool } = await import("../profession/craft/teamView");
+    tools.push(teamOverviewTool(ws, opts.agent.id));
+  }
   const personal = isPersonal(ws);
   if (ownerFacing && personal) {
     // A personal account: the assistant remembers, calls, and reads the mail they connected. Nothing about a business.
