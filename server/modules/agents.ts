@@ -25,6 +25,7 @@ import { creativeFreedom } from "../profession/creative/switches";
 import { freeInstructions } from "../profession/creative/freeText";
 import { deniedTools, enforcePermissions, noteOwnerPermissionChange, precedencePrompt } from "../precedence";
 import { wsNowLine } from "./localTime";
+import { craftOn, craftPrompt } from "../profession/craft";
 
 export type AgentRow = {
   id: string;
@@ -227,6 +228,8 @@ export function buildSystemPrompt(agent: Agent, channel: string, specialists: Ag
     // Round 3 (CREATIVE_FREEDOM only): for the ad makers the profile's tone is scoped to conversation (shared/profile.ts).
     personal ? "" : creativeFreedom() && AD_MAKERS.has(agent.catalog_key ?? "") ? profilePrompt(parseProfile(ws.profile), { adVoice: true }) : profilePrompt(parseProfile(ws.profile)),
     agent.description ? `Your role: ${agent.description}` : "",
+    // The agent's professional world (profession/craft), by its catalog key; AGENT_CRAFT=off leaves it out.
+    personal ? "" : craftPrompt(asLocale(ws.locale), agent.catalog_key),
     // Round 3 (CREATIVE_FREEDOM only): the designer's catalog sentences that demanded three ideas (freeText.ts).
     agent.instructions ? `Instructions from the business owner:\n${creativeFreedom() ? freeInstructions(agent.catalog_key, agent.instructions) : agent.instructions}` : "",
     (() => {
@@ -237,7 +240,7 @@ export function buildSystemPrompt(agent: Agent, channel: string, specialists: Ag
     })(),
     precedencePrompt(CUSTOMER_CHANNELS.has(channel)),
     specialists.length
-      ? `You manage a team. Hand work to the right person with delegate_task when their expertise fits (a department head passes it on inside their department), then combine the answers into one clear result for the user. Do quick things yourself; delegate real work:\n${specialists
+      ? `${craftOn() ? MANAGER_CRAFT : MANAGER_BEFORE}\n${specialists
           .map((s) => `- ${s.name}: ${s.description || "specialist"}`)
           .join("\n")}`
       : "",
@@ -272,18 +275,41 @@ export async function ownerPhotosForDesigner(ws: string, to: Agent, task: string
   return ids.length ? `${task}\n[The owner's photo${ids.length > 1 ? "s" : ""} from this request, attached by the system: ${ids.map((id) => `media:${id}`).join(", ")}]` : task;
 }
 
+/** The task as the specialist reads it: the handoff from whoever delegated, when there is one, before the task. */
+const MANAGER_BEFORE =
+  "You manage a team. Hand work to the right person with delegate_task when their expertise fits (a department head passes it on inside their department), then combine the answers into one clear result for the user. Do quick things yourself; delegate real work:";
+const MANAGER_CRAFT =
+  "You manage a team. Hand each piece of work to the single best person with delegate_task when their expertise fits (a department head passes it on inside their department), with a full handoff in context. Then combine the answers into one clear result for the user that says apart what is done, what is a draft waiting for approval and what is still open. Do quick things yourself; delegate real work:";
+
+export function withHandoff(task: string, context: string | undefined, from: string): string {
+  const c = (context ?? "").trim();
+  return c ? `Handoff from ${from}:\n${c}\n\nTask:\n${task}` : task;
+}
+
 function delegateTool(agent: Agent, specialists: Agent[], depth: number, onEvent?: (e: LoopEvent) => void, taint?: Taint): ToolImpl {
   const names = specialists.map((s) => s.name);
+  const craft = craftOn();
   return {
     name: "delegate_task",
-    description: "Give a task to one of your specialists and get their result back. Write a complete, self-contained task description.",
-    schema: z.object({ specialist: z.string(), task: z.string().min(1) }),
+    description: craft
+      ? "Give a task to one of your specialists and get their result back. Write a complete, self-contained task description, and put the handoff in context."
+      : "Give a task to one of your specialists and get their result back. Write a complete, self-contained task description.",
+    schema: z.object({ specialist: z.string(), task: z.string().min(1), context: z.string().optional() }),
+    // AGENT_CRAFT=off: the tool exactly as before (no handoff field), so the rollback is byte for byte.
     inputSchema: {
       type: "object",
-      properties: { specialist: { type: "string", enum: names }, task: { type: "string" } },
+      properties: {
+        specialist: { type: "string", enum: names },
+        task: { type: "string" },
+        ...(craft ? { context: {
+          type: "string",
+          description:
+            "The handoff, so they never have to ask again: the owner's own words when they matter, what is already decided, what others already did in this request, constraints, the deadline.",
+        } } : {}),
+      },
       required: ["specialist", "task"],
     },
-    run: async (input: { specialist: string; task: string }) => {
+    run: async (input: { specialist: string; task: string; context?: string }) => {
       const s = specialists.find((x) => x.name === input.specialist);
       if (!s) throw new Error(`Unknown specialist. Choose one of: ${names.join(", ")}`);
       if (taint) {
@@ -297,7 +323,7 @@ function delegateTool(agent: Agent, specialists: Agent[], depth: number, onEvent
         // never by the model). They go up with the answer, as a fixed block the model cannot rewrite,
         // and on to whoever delegated to this agent (Maya -> head -> specialist). Same business only.
         const { withAgentRun, recordAction, resultsBlock } = await import("../actionResults");
-        const task = await ownerPhotosForDesigner(agent.workspace_id, s, input.task);
+        const task = await ownerPhotosForDesigner(agent.workspace_id, s, withHandoff(input.task, craft ? input.context : undefined, agent.name));
         // T22, behind TAMAR_GUIDANCE=apply (off: nothing below runs and the answer is as before): the piece the designer
         // delivered goes back up with the answer, from the records (design/handback.ts), on up the chain.
         const H = (await import("../profession/design/mode")).tamarApply(agent.workspace_id) ? await import("./design/handback") : null;

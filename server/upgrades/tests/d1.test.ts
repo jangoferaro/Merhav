@@ -1,3 +1,5 @@
+// Agents upgrade: these baselines are the requests before the craft layer; AGENT_CRAFT=off must keep them byte for byte.
+process.env.AGENT_CRAFT = "off";
 /**
  * 7D.1-A: shared team rules read at run time from one versioned source; the old boot renames as a
  * controlled, recorded, reversible migration; versions of routines; one server at a time per rollout

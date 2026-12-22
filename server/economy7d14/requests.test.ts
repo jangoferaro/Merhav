@@ -1,3 +1,5 @@
+// Agents upgrade: these baselines are the requests before the craft layer; AGENT_CRAFT=off must keep them byte for byte.
+process.env.AGENT_CRAFT = "off";
 /**
  * 7D.14 T3: what each agent turn sends, measured on the real assembled request (fake model, no network, no money).
  *  - CACHE_SPLIT off: the request is exactly as before (system one string); checked byte for byte against the

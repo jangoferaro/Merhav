@@ -1,3 +1,5 @@
+// Agents upgrade: these baselines are the requests before the craft layer; AGENT_CRAFT=off must keep them byte for byte.
+process.env.AGENT_CRAFT = "off";
 /**
  * DESIGN_TOOLKIT off = byte-identical to before. This file imports NOTHING from the toolkit, so it runs unchanged on
  * the commit before the toolkit (ff4c801): run there with KIT_BASELINE_WRITE=<file> it writes the hashes of every

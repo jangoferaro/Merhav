@@ -1,3 +1,5 @@
+// Agents upgrade: these baselines are the requests before the craft layer; AGENT_CRAFT=off must keep them byte for byte.
+process.env.AGENT_CRAFT = "off";
 /**
  * 7D.15 K1: the professional-guidance layer through the real agent turn (runAgentTurn, the same path the channels,
  * the owner's chat, routines and delegations use), with a fake model that keeps every request (no network, no money,

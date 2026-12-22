@@ -1,3 +1,5 @@
+// Agents upgrade: these baselines are the requests before the craft layer; AGENT_CRAFT=off must keep them byte for byte.
+process.env.AGENT_CRAFT = "off";
 /**
  * Photography knowledge through the REAL product paths, with a fake model that keeps every request (no network, no
  * money, no key), in both markets:

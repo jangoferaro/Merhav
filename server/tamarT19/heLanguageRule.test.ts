@@ -1,3 +1,5 @@
+// Agents upgrade: these baselines are the requests before the craft layer; AGENT_CRAFT=off must keep them byte for byte.
+process.env.AGENT_CRAFT = "off";
 /**
  * T19 (owner decisions 4, item 5): the Italian grammar clause leaves Hebrew requests where it is irrelevant, as
  * version 3 of the language rule (coreTexts.ts), Hebrew only and NOT RELEASED. It is prepared apart from the freeze:

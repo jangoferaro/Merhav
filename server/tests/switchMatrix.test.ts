@@ -1,3 +1,5 @@
+// Agents upgrade: these baselines are the requests before the craft layer; AGENT_CRAFT=off must keep them byte for byte.
+process.env.AGENT_CRAFT = "off";
 /**
  * The two local embeddings together and apart (owner, Studio close-out: "בדוק את שתי ההטמעות יחד ובנפרד, כשהמתגים
  * דלוקים וכבויים"): SHOTS_KNOWLEDGE (the photography library) x DESIGN_TOOLKIT (the design toolkit), each off / on.
