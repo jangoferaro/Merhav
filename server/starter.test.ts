@@ -28,6 +28,7 @@ vi.mock("./writing", async (orig) => ({
 }));
 const { openDb, setDb, db } = await import("./db");
 const { ENV } = await import("./env");
+const { rateLimit } = await import("./auth");
 const { startFinish, finishDone, finishStatus } = await import("./modules/onboarding");
 const { starterStatus, starterDone, retryStarter, resumeStarters, startStarter } = await import("./modules/starter");
 const { getSiteContent, getSiteSettings, saveSiteContent, saveSiteSettings } = await import("./modules/site");
@@ -43,6 +44,7 @@ const ALL = { site: "done", google: "done", customers: "done" };
 describe.each(["he", "it"])("starting from nothing (%s)", (locale) => {
   beforeEach(() => {
     setDb(openDb(":memory:"));
+    process.env.STARTERS_PER_DAY = "1000"; // these tests make many new businesses in one day
     s.broke = 0; s.long = false; s.fail.clear(); s.made.length = 0; s.prompts.length = 0; s.invent = "";
     db().prepare("INSERT INTO workspaces (id, name, locale, created_at, trial_ends_at) VALUES ('z','x',?,0,9e15)").run(locale);
   });
@@ -107,6 +109,19 @@ describe.each(["he", "it"])("starting from nothing (%s)", (locale) => {
     s.broke = 2;
     startStarter("z"); await starterDone("z");
     expect(starterStatus("z").parts!.site).toBe("failed");
+  });
+
+  it("one ceiling a day for all new businesses together: nothing is paid for past it, and trying again is not used up", async () => {
+    rateLimit("starter-all", 1, 864e5); // the day has begun
+    process.env.STARTERS_PER_DAY = "1"; // and its ceiling is behind it, whatever the tests before this one made
+    startStarter("z");
+    await starterDone("z");
+    expect(starterStatus("z")).toEqual({ parts: { site: "failed", google: "failed", customers: "failed" }, canRetry: true });
+    expect(s.made).toEqual([]);
+    process.env.STARTERS_PER_DAY = "1000";
+    retryStarter("z");
+    await starterDone("z");
+    expect(starterStatus("z").parts).toEqual(ALL);
   });
 
   it("a line that is too long is shortened, and the page is kept", async () => {

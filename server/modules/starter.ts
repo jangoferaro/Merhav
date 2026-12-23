@@ -6,6 +6,7 @@
  * until the owner turns it on, and only the owner can open the Google profile. No pictures are made (photos of the
  * real place are the owner's to add). What the owner already has is never written over.
  */
+import { rateLimit } from "../auth";
 import { db, now } from "../db";
 import { UserError } from "../errors";
 import { getSiteContent, saveSiteContent } from "./site";
@@ -52,6 +53,13 @@ function run(ws: string) {
   const parts = JSON.parse(r.parts) as Record<Part, PartState>;
   const todo = PARTS.filter((p) => parts[p] !== "done");
   if (!todo.length) return;
+  // One ceiling a day for all new businesses together: accounts opened by the hundred do not get hundreds of pages
+  // written on our account. Those refused are told it was not made this time, and "try again" is not used up by it.
+  if (!rateLimit("starter-all", Number(process.env.STARTERS_PER_DAY) || 60, 864e5)) {
+    console.warn("starter: the day's ceiling for new businesses is reached (STARTERS_PER_DAY)");
+    for (const p of todo) mark(ws, p, "failed");
+    return;
+  }
   db().prepare("UPDATE starter_kits SET attempts = attempts + 1 WHERE workspace_id = ?").run(ws);
   for (const p of todo) mark(ws, p, "running");
   // Side by side, each call holds its highest possible price until it ends, so under a spending cap one part can be
