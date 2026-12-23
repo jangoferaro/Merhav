@@ -76,6 +76,7 @@ export const SITES: Site[] = [
   S("site:build", "server/modules/atelier/job.ts", "anthropic", "agent-loop", "our designer builds a business's page from an empty file", ["public", "judgement"], "advanced", BU),
   S("site:eyes", "server/modules/atelier/job.ts", "anthropic", "structured", "someone who never saw the page says what they see, before the owner does", ["judgement"], "advanced", BU),
   S("site:glance", "server/modules/atelier/glance.ts", "anthropic", "structured", "a stranger reads the phone's first screen of a new page for a moment", ["judgement"], "advanced", BU),
+  S("site:lookup", "server/modules/atelier/lookUp.ts", "anthropic", "agent-loop", "how a real thing looks, found on the web for the page's designer", [], "cheap", BU),
   S("site:look", "server/modules/siteInspect.ts", "anthropic", "structured", "one look at a new page before it is handed over", ["judgement"], "advanced", BU),
   S("site:rewrite", "server/modules/site.ts", "anthropic", "structured", "rewrites site copy to a given critique", ["public"], "advanced", BU),
   S("site-import", "server/modules/siteImport.ts", "anthropic", "structured", "structure an existing site's text", [], "cheap", BU),

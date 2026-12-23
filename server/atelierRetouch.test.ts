@@ -1,6 +1,7 @@
 /** What the designer does to a picture after it was taken: nothing new is drawn, a person stays who they are. */
 import sharp from "sharp";
 import { describe, expect, it } from "vitest";
+import { NO_WISH } from "../shared/siteLook";
 import { type Files, type Picture } from "./modules/atelier/page";
 import { retouch } from "./modules/atelier/retouch";
 import { workshopTools, type Desk } from "./modules/atelier/tools";
@@ -83,7 +84,7 @@ describe("the designer's touch_up", () => {
     put({ name: "me-1", origin: "owner", face: true });
     put({ name: "place-1", origin: "owner" });
     put({ name: "portrait", origin: "from-owner", face: true });
-    const d = { facts: (await work("it")).facts, told: null, draw: null, mayUseOwner: true, files: () => ({ title: "", description: "", color: "", body: "", css: "", js: "" }) as Files, write: () => {}, pictures: () => [...all.values()].map((x) => x.p), data: (n: string) => all.get(n)?.data ?? null, keep: (p: Picture, data: Buffer) => void all.set(p.name, { p, data }), drop: (n: string) => void all.delete(n), plan: () => "", setPlan: () => {}, show: () => "(shown)" } as unknown as Desk;
+    const d = { wish: NO_WISH, facts: (await work("it")).facts, told: null, draw: null, mayUseOwner: true, files: () => ({ title: "", description: "", color: "", body: "", css: "", js: "" }) as Files, write: () => {}, pictures: () => [...all.values()].map((x) => x.p), data: (n: string) => all.get(n)?.data ?? null, keep: (p: Picture, data: Buffer) => void all.set(p.name, { p, data }), drop: (n: string) => void all.delete(n), plan: () => "", setPlan: () => {}, show: () => "(shown)" } as unknown as Desk;
     const t = workshopTools(d).find((x) => x.name === "touch_up")!;
     return { all, use: async (i: object) => t.run(t.schema.parse(i) as never) };
   };

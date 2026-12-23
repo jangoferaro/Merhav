@@ -13,6 +13,7 @@ body{margin:0;overflow-x:clip;-webkit-font-smoothing:antialiased}
 h1,h2,h3,p,ul,ol,figure,fieldset{margin:0;padding:0;border:0;min-width:0}
 ul,ol{list-style:none}
 img,canvas,svg,video{display:block;max-width:100%}
+svg:where([data-wa]){display:inline-block;width:1.15em;height:1.15em;vertical-align:-.2em;flex:none}
 img{height:auto}
 a{color:inherit}
 button,input,textarea,select{font:inherit;color:inherit;letter-spacing:inherit}

@@ -1,12 +1,13 @@
 import { Router } from "express";
 import { z } from "zod";
+import { FARS, isFar, isLook, LOOKS } from "../../shared/siteLook";
 import { rateLimit, requireAuth } from "../auth";
 import { tr, wsText } from "../locale";
 import { canDraw } from "../modules/atelier/draw";
 import { buildPage, gaveUp, ideaOf, leftOf, LIMITS, locked, publishPage, takeDown, toApprove } from "../modules/atelier/job";
 import { waHref } from "../modules/atelier/page";
 import { send } from "../modules/atelier/serve";
-import { addPhoto, aiChoice, chooseAi, factsFor, factsOf, getPage, judgePicture, KINDS, livePage, pagesOf, photosOf, picturesOf, removePhoto, workshopOn, type Kept, type Page } from "../modules/atelier/store";
+import { addPhoto, aiChoice, chooseAi, chooseLook, factsFor, factsOf, getPage, judgePicture, KINDS, livePage, pagesOf, photosOf, picturesOf, removePhoto, wishOf, workshopOn, type Kept, type Page } from "../modules/atelier/store";
 import { getSiteSettings } from "../modules/site";
 import { h, ownerOnly, ws } from "./util";
 
@@ -42,6 +43,8 @@ const answer = (w: string) => {
   const next = all.find((p) => (p.status === "making" || p.status === "ready") && p.version > (live?.version ?? 0));
   return {
     on: true as const, url: `/p/${getSiteSettings(w).slug}`,
+    // The kind of site they want, and how far its idea may go.
+    wish: wishOf(w),
     canDraw: canDraw(), choice: aiChoice(w), consent: wsText(w, "sitePage.consent"),
     photos: photosOf(w).map((p) => ({ ...p, url: `/api/studio/media/${p.id}/file` })),
     contact: !!waHref(factsOf(w), ""),
@@ -81,6 +84,7 @@ const own = (path: string, method: "post" | "put" | "delete", run: (w: string, r
   );
 own("/site/page/photos", "post", (w, req) => addPhoto(w, z.object({ id: z.string().max(80), kind: z.enum(KINDS), about: z.string().max(200).default("") }).parse(req.body)));
 own("/site/page/photos/:id", "delete", (w, req) => void removePhoto(w, req.params.id));
+own("/site/page/look", "put", (w, req) => chooseLook(w, z.object({ look: z.custom<"" | (typeof LOOKS)[number]>((x) => x === "" || isLook(x)), far: z.custom<(typeof FARS)[number]>(isFar) }).parse(req.body)));
 own("/site/page/choice", "put", (w, req) => {
   const { choice } = z.object({ choice: z.enum(["me", "things", "none"]) }).parse(req.body);
   return chooseAi(w, choice, { text: wsText(w, "sitePage.consent"), by: req.auth!.user!.id });

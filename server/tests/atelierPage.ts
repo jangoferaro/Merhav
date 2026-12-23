@@ -24,7 +24,7 @@ export async function work(l: L, p: Parts = {}): Promise<Work> {
       title: "{{name}}", description: "x", color: "#ffffff", css: CSS + (p.css ?? ""), js: `const TEXT = ${JSON.stringify(text)};\n${JS}\n${p.js ?? ""}`,
       body: `<main><section class="first"><h1>{{name}}</h1><p>{{area}}</p>${p.first ?? '<img src="{{img:bench}}" alt=""><small>{{ai}}</small>'}</section>
 <section style="min-height:70svh"><h2>{{service.1.name}}</h2><p>{{service.1.price}}</p><button id="pick" type="button">{{service.1.name}}</button>${p.second ?? ""}</section>
-<footer>{{links}}${p.foot ?? ""}</footer></main>${p.wa ?? `<a class="wa" href="{{wa:${text} tutto}}">WhatsApp</a>`}`,
+<footer>{{links}}${p.foot ?? ""}</footer></main>${p.wa ?? `<a class="wa" href="{{wa:${text} tutto}}">{{whatsapp}} WhatsApp</a>`}`,
     },
   };
 }

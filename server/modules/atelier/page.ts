@@ -44,6 +44,8 @@ export type Picture = {
   cut?: boolean;
   /** The owner is in it. */
   face?: boolean;
+  /** Something the business sells: whoever orders it gets what is seen here, so it is never drawn anew. */
+  sold?: boolean;
   /** What it was asked to show, or what the owner wrote about it. */
   about: string;
   from?: string[];
@@ -91,7 +93,19 @@ export function waHref(f: Pick<Facts, "phone" | "email" | "locale">, text: strin
   return telHref(f);
 }
 
+/** What a press on the way in opens, as a drawing people know before they read: WhatsApp's own mark, an envelope, a handset. */
+const SIGNS = {
+  wa: "M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51a12.8 12.8 0 0 0-.57-.01c-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z",
+  mail: "M3 5h18a1 1 0 0 1 1 1v.4l-10 6.2L2 6.4V6a1 1 0 0 1 1-1Zm-1 3.7V18a1 1 0 0 0 1 1h18a1 1 0 0 0 1-1V8.7l-10 6.2Z",
+  tel: "M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02Z",
+};
+/** {{whatsapp}}: stands beside the words of every link that opens WhatsApp, in their colour and as high as they are. For a number without WhatsApp it is what the same link opens instead. */
+export const waMark = (f: Pick<Facts, "phone" | "email" | "locale">) =>
+  `<svg data-wa viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="${SIGNS[waNumber(f) ? "wa" : f.email.trim() ? "mail" : "tel"]}"/></svg>`;
+
 const MARK = /\{\{\s*([^{}]+?)\s*\}\}/g;
+/** These stand for a piece of the page itself, not for a fact: assemble() puts them in. */
+const PIECES = new Set(["links", "ai", "whatsapp"]);
 export type Where = {
   /** The address of a picture of this page. */
   img: (name: string) => string;
@@ -120,7 +134,7 @@ export function valueOf(key: string, f: Facts, pictures: Picture[], at: Where): 
 }
 /** Every {{…}} in a text that leads nowhere. */
 export const lostMarks = (text: string, f: Facts, pictures: Picture[]) =>
-  [...text.matchAll(MARK)].map((m) => m[1]).filter((k) => k !== "links" && k !== "ai" && valueOf(k, f, pictures, { img: () => "x" }) === null);
+  [...text.matchAll(MARK)].map((m) => m[1]).filter((k) => !PIECES.has(k) && valueOf(k, f, pictures, { img: () => "x" }) === null);
 
 const fill = (text: string, f: Facts, pictures: Picture[], at: Where, out: (s: string) => string) => text.replace(MARK, (_, k: string) => out(valueOf(k, f, pictures, at) ?? ""));
 
@@ -203,8 +217,8 @@ const moves = (page: string) => page.replace(/\(\s*prefers-reduced-motion\b[^)]*
 export function assemble(files: Files, f: Facts, pictures: Picture[], at: Where, o: { head?: string; letters?: string } = {}) {
   const small = f.links.map((l) => (l.href ? `<a data-small href="${esc(l.href)}">${esc(l.label)}</a>` : `<span data-small>${esc(l.label)}</span>`)).join(" ");
   const made = aiLine(files, pictures, f.locale), says = made && `<span data-ai>${esc(made).replace(/\S+AI$/, (x) => `<span style="white-space:nowrap">${x}</span>`)}</span>`;
-  const body = measured(files.body, pictures).replace(/\{\{\s*links\s*\}\}/g, () => "\u0002").replace(/\{\{\s*ai\s*\}\}/g, () => "\u0003");
-  const html = fill(body, f, pictures, at, esc).replace(/\u0002/g, () => small).replace(/\u0003/g, () => says);
+  const body = measured(files.body, pictures).replace(/\{\{\s*links\s*\}\}/g, () => "\u0002").replace(/\{\{\s*ai\s*\}\}/g, () => "\u0003").replace(/\{\{\s*whatsapp\s*\}\}/g, () => "\u0004");
+  const html = fill(body, f, pictures, at, esc).replace(/\u0002/g, () => small).replace(/\u0003/g, () => says).replace(/\u0004/g, () => waMark(f));
   const css = fill(files.css, f, pictures, at, (s) => s.replace(/["\\\n<]/g, ""));
   const json = JSON.stringify(site(f, pictures, at)).replace(/</g, "\\u003c");
   const js = files.js.replace(/<\/(script)/gi, "<\\/$1"), says0 = headOf(files, f, pictures);

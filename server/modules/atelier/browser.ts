@@ -686,8 +686,9 @@ async function pass(b: Opens, w: Work, label: string, view: { width: number; hei
   if (o.press) await pressAll(page, add);
   // Whatever was pressed, every way in must lead to the owner, with a message a person would send.
   const wa = waNumber(w.facts);
-  for (const href of await page.evaluate(() => [...document.querySelectorAll("a[href^='https://wa.me/'],a[href^='tel:'],a[href^='mailto:']")].map((a) => a.getAttribute("href")!))) {
+  for (const { href, name, bare } of await page.evaluate(() => [...document.querySelectorAll<HTMLElement>("a[href^='https://wa.me/'],a[href^='tel:'],a[href^='mailto:']")].map((a) => ({ href: a.getAttribute("href")!, name: (a.innerText || a.getAttribute("aria-label") || "").replace(/\s+/g, " ").trim(), bare: !a.matches("[data-wa]") && !a.querySelector("[data-wa]") })))) {
     if (href.startsWith("https://wa.me/")) {
+      if (bare) add("fix", `${quote(name)} opens WhatsApp and does not carry its mark: {{whatsapp}} stands right beside its words. Where your code writes the words anew, keep them in a span of their own, or the mark goes with the old ones`);
       const u = new URL(href), text = u.searchParams.get("text") ?? "";
       if (!wa || u.pathname.slice(1) !== wa) add("stop", "a WhatsApp link does not lead to the owner's number: use {{wa:…}} or kit.wa()");
       if (!text.trim() || /undefined|NaN|null|\[object|\{\{|\}\}/.test(text)) add("stop", `a WhatsApp message is broken: ${quote(text)}`);

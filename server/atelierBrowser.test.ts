@@ -18,7 +18,7 @@ describe.skipIf(!hasBrowser)("trying a page in a browser", () => {
       first: '<img src="{{img:bench}}" alt="">', foot: "<small>{{ai}}</small>",
       // At the last step but one the small links are behind the bar; only at the very end do they stand free above it.
       css: `main{display:flex;flex-direction:column;min-height:calc(220svh + 45px)}footer{margin-top:auto}.bar{position:fixed;inset:auto 0 0;height:84px;background:#141414;color:#fff;display:flex;align-items:center}.bar .wa{position:static;background:none}`,
-      wa: '<nav class="bar"><a class="wa" href="{{wa:היי דפנה, האופניים צריכים טיפול}}">WhatsApp</a></nav>',
+      wa: '<nav class="bar"><a class="wa" href="{{wa:היי דפנה, האופניים צריכים טיפול}}">{{whatsapp}} WhatsApp</a></nav>',
     });
     expect(said(await tryPage(plain))).toEqual([]);
   });
@@ -117,7 +117,7 @@ $$(".step button").forEach((b) => (b.onclick = () => $$(".step").forEach((x) => 
       work("he", {
         first: `<p class="huge" style="top:${high}">מיד</p>`,
         css: `.huge{font:900 60px/1 Rubik;position:absolute;right:20px;margin:0}main{padding-bottom:84px}.bar{position:fixed;inset:auto 0 0;height:84px;background:#141414;color:#fff;display:flex;align-items:center}.bar .wa{position:static;background:none}`,
-        wa: '<nav class="bar"><a class="wa" href="{{wa:היי דפנה, האופניים צריכים טיפול}}">WhatsApp</a></nav>',
+        wa: '<nav class="bar"><a class="wa" href="{{wa:היי דפנה, האופניים צריכים טיפול}}">{{whatsapp}} WhatsApp</a></nav>',
       });
     expect(said(await tryPage(await page("calc(100svh - 76px)"), /^phone 390/))).toEqual([]);
     expect(said(await tryPage(await page("calc(100svh - 116px)"), /^phone 390/))).toEqual([expect.stringMatching(/^fix: "מיד" is cut by the bottom of the window before anyone scrolls/)]);

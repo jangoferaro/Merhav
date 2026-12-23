@@ -116,7 +116,7 @@ const page = (l: L, pictures: string[] = [], more = "") => `<main><h1>{{name}}</
 ${pictures.map((p) => `<img src="{{img:${p}}}" alt="">`).join("\n")}
 <ul><li>{{service.1.name}} {{service.1.price}}</li><li>{{service.2.name}} {{service.2.price}}</li><li>{{service.3.name}} {{service.3.price}}</li></ul>${more}</main>
 <footer>{{ai}}{{links}}</footer>`;
-const PLAN = { idea: "גלגל שהאצבע מסובבת", left: ["x"], screens: Array.from({ length: 4 }, () => ({ seen: "x", words: "x", moves: "x", carries: "x" })) };
+const PLAN = { kind: "different", idea: "גלגל שהאצבע מסובבת", left: ["x"], colours: { owns: "#0d5c3b", from: "הצבע של השלדה", ink: "#141414", light: "#ffffff", guest: "" }, screens: Array.from({ length: 4 }, () => ({ seen: "x", words: "x", moves: "x", carries: "x" })) };
 type Order = { name: string; from?: string[]; cut_out?: boolean };
 /** One conversation: pictures, the three files, and handing in. */
 const builds = (l: L, orders: Order[] = [], shown = orders.map((o) => o.name), more = "") => async (t: Talk) => {

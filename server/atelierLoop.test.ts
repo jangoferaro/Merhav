@@ -31,7 +31,7 @@ function plays(steps: Step[]) {
   };
   api.messages.parse = async () => Promise.reject(new Error("nobody to look at it"));
 }
-const PLAN = { idea: "Una ruota che il dito fa girare", left: ["x"], screens: Array.from({ length: 4 }, () => ({ seen: "x", words: "x", moves: "x", carries: "x" })) };
+const PLAN = { kind: "different", idea: "Una ruota che il dito fa girare", left: ["x"], colours: { owns: "#0d5c3b", from: "il telaio in officina", ink: "#141414", light: "#ffffff", guest: "" }, screens: Array.from({ length: 4 }, () => ({ seen: "x", words: "x", moves: "x", carries: "x" })) };
 const BODY = `<main><h1>{{name}}</h1><p>Riparo biciclette a Torino.</p><a href="{{wa:Ciao Dora, la mia bici ha bisogno di te}}">Scrivimi su WhatsApp</a><ul><li>{{service.1.name}} {{service.1.price}}</li></ul></main><footer>{{links}}</footer>`;
 /** The page, whole, in one answer. */
 const WRITES: [string, object][] = [["write_file", { file: "head", content: JSON.stringify({ title: "{{name}}", description: "Riparo biciclette a Torino.", color: "#ffffff" }) }], ["write_file", { file: "body", content: BODY }]];

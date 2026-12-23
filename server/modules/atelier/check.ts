@@ -3,9 +3,11 @@
  * would simply not work), facts typed by hand where the page must follow the profile, facts nobody told us, and words
  * that sound like every other page. What only a browser can tell is in browser.ts.
  */
+import { NO_WISH, type Wish } from "../../../shared/siteLook";
 import { lintCopy, styleFor } from "../../../shared/style";
 import { beyondTold, type Told } from "../facts";
 import type { Fault } from "./browser";
+import { SIZE } from "./look";
 import { byModel, lostMarks, onPage, valueOf, type Facts, type Files, type Picture } from "./page";
 
 const text = (html: string) =>
@@ -35,8 +37,11 @@ const STOCK: Record<Facts["locale"], RegExp> = {
   it: /^(?:chi siamo|i nostri servizi|servizi|perché sceglierci|perche sceglierci|contatti|contattaci|come funziona|listino|dicono di noi|domande frequenti|la nostra storia)[?!:.]*$/i,
 };
 
+/** On a classic site a plain title is what one looks for: what there is, what it costs, how to reach them. */
+const HELPS: Record<Facts["locale"], RegExp> = { he: /^(?:שירותים|מחירון|שאלות נפוצות|יצירת קשר)/, it: /^(?:servizi|listino|contatti|domande frequenti)/i };
+
 export type Reading = { faults: Fault[]; words: number };
-export function readPage(files: Files, f: Facts, pictures: Picture[], told: Told | null): Reading {
+export function readPage(files: Files, f: Facts, pictures: Picture[], told: Told | null, wish: Wish = NO_WISH): Reading {
   const faults: Fault[] = [], add = (level: Fault["level"], what: string) => faults.push({ level, what });
   const { body, css, js } = files, code = `${body}\n${css}\n${js}`;
   if (!body.trim()) return { faults: [{ level: "stop", what: "there is no page yet" }], words: 0 };
@@ -80,11 +85,13 @@ export function readPage(files: Files, f: Facts, pictures: Picture[], told: Told
     const beyond = beyondTold(told);
     for (const l of lines) for (const x of beyond(l)) add(x.key === "number" ? "fix" : "stop", `"${x.what}" in "${l.slice(0, 80)}": the owner never told us that`);
   }
-  for (const l of typed) if (STOCK[f.locale].test(l)) add("fix", `"${l}" is on every site: say what this part says, or let it stand without a title`);
+  for (const l of typed) if (STOCK[f.locale].test(l) && !(wish.look === "classic" && HELPS[f.locale].test(l))) add("fix", `"${l}" is on every site: say what this part says, or let it stand without a title`);
   for (const p of lintCopy(lines.join("\n"), styleFor(f.locale), { maxEmoji: 0 })) add("fix", p);
   if (/[—–]\s/.test(typed.filter((s) => !/\d\s?[—–]\s?\d/.test(s)).join("\n"))) add("fix", "a dash between two halves of a sentence: people don't write like that; a full stop or a comma");
   const words = text(body).split(/\s+/).filter((w) => /[\p{L}\d]/u.test(w)).length;
-  if (words > 380) add("fix", `${words} words on the page: a visitor reads few, very large ones. Cut to what only this business can say`);
+  // What a minimal page is asked to be ends well below what any page may hold.
+  const most = wish.look === "minimal" ? Math.round(SIZE.minimal.words[1] * 1.8) : 380;
+  if (words > most) add("fix", `${words} words on the page${wish.look === "minimal" ? `: the owner asked for a minimal one (${SIZE.minimal.words.join(" to ")})` : ": a visitor reads few, very large ones"}. Cut to what only this business can say`);
   for (const l of text(show(body)).split("\n")) if (l.split(" ").length > 48) add("note", `a long paragraph: "${l.slice(0, 60)}…"`);
   // The same word written twice in a row, or twice the same line, is usually a slip.
   const seen = new Map<string, number>();

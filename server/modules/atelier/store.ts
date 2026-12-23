@@ -16,6 +16,7 @@ import { workspaceLocale } from "../../locale";
 import { parseProfile } from "../../../shared/profile";
 import { wsText } from "../../locale";
 import { brandFor } from "../../../shared/brand";
+import { isFar, isLook, NO_WISH, settled, type Wish } from "../../../shared/siteLook";
 import { hideAccessSecretsDeep } from "../accessSecrets";
 import { joinedSince } from "../brandStart";
 import type { Told } from "../facts";
@@ -42,12 +43,13 @@ export const MONTH = 30 * 86_400_000;
 export type Stage = "waiting" | "idea" | "pictures" | "building" | "looking" | "trying" | "eyes" | "again" | "";
 /** Where on the page the owner pointed: which screen, how far down (0 to 1), where on the screen (0 to 1), and what lies there, from the front to the back. */
 export type Spot = { screen: "phone" | "computer"; way: number; x: number; y: number; things: string[] };
-export type Page = { id: string; ws: string; version: number; status: Status; stage: Stage; ask: string; /** `ask` is no wish but something that does not work: ours to put right, and not counted as a change. */ wrong: { spot?: Spot } | null; plan: string; files: Files; /** The version that worked before the round now going on, to go back to. */ stood: Files | null; /** The services as they were when the page was built. */ facts: { services: Service[]; /** What moved in the profile since the version this one is made from, in words. */ moved?: string }; eyes: string; faults: Fault[]; /** The picture a shared link shows. */ card: string; tries: number; created: number; updated: number };
+export type Page = { id: string; ws: string; version: number; status: Status; stage: Stage; ask: string; /** `ask` is no wish but something that does not work: ours to put right, and not counted as a change. */ wrong: { spot?: Spot } | null; /** The kind of site and how far its idea goes, as the owner chose before it was built; a change keeps them. */ wish: Wish; plan: string; files: Files; /** The version that worked before the round now going on, to go back to. */ stood: Files | null; /** The services as they were when the page was built. */ facts: { services: Service[]; /** What moved in the profile since the version this one is made from, in words. */ moved?: string }; eyes: string; faults: Fault[]; /** The picture a shared link shows. */ card: string; tries: number; created: number; updated: number };
 export type Kept = Picture & { file: string; /** The owner's upload it is. */ media: string; approved: boolean | null; note: string };
 
-type PageRow = { id: string; workspace_id: string; version: number; status: Status; stage: Stage; ask: string; wrong: string; plan: string; files: string; facts: string; eyes: string; faults: string; stood: string; card: string; tries: number; created_at: number; updated_at: number };
+const wishFrom = (look: unknown, far: unknown): Wish => ({ look: isLook(look) ? look : "", far: isFar(far) ? far : NO_WISH.far });
+type PageRow = { id: string; workspace_id: string; version: number; status: Status; stage: Stage; ask: string; wrong: string; look: string; far: number; plan: string; files: string; facts: string; eyes: string; faults: string; stood: string; card: string; tries: number; created_at: number; updated_at: number };
 const pageOf = (r: PageRow): Page => ({
-  id: r.id, ws: r.workspace_id, version: r.version, status: r.status, stage: r.stage, ask: r.ask, wrong: r.wrong ? (JSON.parse(r.wrong) as NonNullable<Page["wrong"]>) : null, plan: r.plan, eyes: r.eyes, card: r.card, tries: r.tries, created: r.created_at, updated: r.updated_at,
+  id: r.id, ws: r.workspace_id, version: r.version, status: r.status, stage: r.stage, ask: r.ask, wrong: r.wrong ? (JSON.parse(r.wrong) as NonNullable<Page["wrong"]>) : null, wish: wishFrom(r.look, r.far), plan: r.plan, eyes: r.eyes, card: r.card, tries: r.tries, created: r.created_at, updated: r.updated_at,
   files: { ...NO_FILES, ...(JSON.parse(r.files) as Partial<Files>) },
   facts: { services: [], ...(JSON.parse(r.facts) as Partial<Page["facts"]>) },
   faults: JSON.parse(r.faults) as Fault[],
@@ -74,13 +76,13 @@ export const pagesBeingMade = () => (db().prepare("SELECT * FROM site_pages WHER
 
 /** A new version: empty, or everything of an earlier one with what the owner asks to change. */
 export function newPage(ws: string, o: { from?: Page; ask?: string; wrong?: Page["wrong"] } = {}): Page {
-  const id = newId(), at = now(), start = o.from ? inPlace(o.from) : { files: NO_FILES, moved: "" };
+  const id = newId(), at = now(), start = o.from ? inPlace(o.from) : { files: NO_FILES, moved: "" }, wish = o.from?.wish ?? settled(wishOf(ws));
   tx(db(), () => {
     const v = (db().prepare("SELECT max(version) AS v FROM site_pages WHERE workspace_id = ?").get(ws) as { v: number | null }).v ?? 0;
     db()
-      .prepare("INSERT INTO site_pages (id, workspace_id, version, status, stage, ask, wrong, plan, files, facts, created_at, updated_at) VALUES (?,?,?,'making','waiting',?,?,?,?,?,?,?)")
-      .run(id, ws, v + 1, o.ask ?? "", o.wrong ? JSON.stringify(o.wrong) : "", o.from?.plan ?? "", JSON.stringify(start.files), JSON.stringify({ services: [], moved: start.moved }), at, at);
-    if (o.from) db().prepare("INSERT INTO site_page_pictures SELECT ?, workspace_id, name, file, w, h, mime, origin, cut, face, about, made_from, media_id, approved, note FROM site_page_pictures WHERE page_id = ?").run(id, o.from.id);
+      .prepare("INSERT INTO site_pages (id, workspace_id, version, status, stage, ask, wrong, look, far, plan, files, facts, created_at, updated_at) VALUES (?,?,?,'making','waiting',?,?,?,?,?,?,?,?,?)")
+      .run(id, ws, v + 1, o.ask ?? "", o.wrong ? JSON.stringify(o.wrong) : "", wish.look, wish.far, o.from?.plan ?? "", JSON.stringify(start.files), JSON.stringify({ services: [], moved: start.moved }), at, at);
+    if (o.from) db().prepare("INSERT INTO site_page_pictures (page_id, workspace_id, name, file, w, h, mime, origin, cut, face, sold, about, made_from, media_id, approved, note) SELECT ?, workspace_id, name, file, w, h, mime, origin, cut, face, sold, about, made_from, media_id, approved, note FROM site_page_pictures WHERE page_id = ?").run(id, o.from.id);
   });
   return getPage(ws, id)!;
 }
@@ -99,8 +101,8 @@ const dirOf = (ws: string) => {
   fs.mkdirSync(d, { recursive: true });
   return d;
 };
-type PictureRow = { page_id: string; workspace_id: string; name: string; file: string; w: number; h: number; mime: string; origin: Picture["origin"]; cut: number; face: number; about: string; made_from: string; media_id: string; approved: number | null; note: string };
-const keptOf = (r: PictureRow): Kept => ({ name: r.name, file: r.file, w: r.w, h: r.h, mime: r.mime, origin: r.origin, cut: !!r.cut, face: !!r.face, about: r.about, from: JSON.parse(r.made_from) as string[], media: r.media_id, approved: r.approved === null ? null : !!r.approved, note: r.note });
+type PictureRow = { page_id: string; workspace_id: string; name: string; file: string; w: number; h: number; mime: string; origin: Picture["origin"]; cut: number; face: number; sold: number; about: string; made_from: string; media_id: string; approved: number | null; note: string };
+const keptOf = (r: PictureRow): Kept => ({ name: r.name, file: r.file, w: r.w, h: r.h, mime: r.mime, origin: r.origin, cut: !!r.cut, face: !!r.face, sold: !!r.sold, about: r.about, from: JSON.parse(r.made_from) as string[], media: r.media_id, approved: r.approved === null ? null : !!r.approved, note: r.note });
 
 export const picturesOf = (page: string) => (db().prepare("SELECT * FROM site_page_pictures WHERE page_id = ? ORDER BY rowid").all(page) as PictureRow[]).map(keptOf);
 export function pictureData(ws: string, file: string): Buffer | null {
@@ -142,10 +144,12 @@ export function keepPicture(page: Pick<Page, "id" | "ws">, p: Picture, data: Buf
   const file = newFile(page.ws, data, { "image/webp": "webp", "image/jpeg": "jpg", "image/png": "png" }[p.mime] ?? "webp");
   const was = db().prepare("SELECT file FROM site_page_pictures WHERE page_id = ? AND name = ?").get(page.id, p.name) as { file: string } | undefined;
   db()
-    .prepare("INSERT OR REPLACE INTO site_page_pictures (page_id, workspace_id, name, file, w, h, mime, origin, cut, face, about, made_from, media_id) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)")
-    .run(page.id, page.ws, p.name, file, p.w, p.h, p.mime, p.origin, p.cut ? 1 : 0, p.face ? 1 : 0, p.about.slice(0, 2000), JSON.stringify(p.from ?? []), media);
+    .prepare("INSERT OR REPLACE INTO site_page_pictures (page_id, workspace_id, name, file, w, h, mime, origin, cut, face, sold, about, made_from, media_id) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)")
+    .run(page.id, page.ws, p.name, file, p.w, p.h, p.mime, p.origin, p.cut ? 1 : 0, p.face ? 1 : 0, p.sold ? 1 : 0, p.about.slice(0, 2000), JSON.stringify(p.from ?? []), media);
   if (was) sweep(page.ws, [was.file]);
 }
+/** What the owner wrote under a photo of theirs. */
+export const sayAbout = (page: Pick<Page, "id">, media: string, about: string) => void db().prepare("UPDATE site_page_pictures SET about = ? WHERE page_id = ? AND media_id = ? AND origin = 'owner'").run(about.slice(0, 2000), page.id, media);
 export function dropPicture(page: Pick<Page, "id" | "ws">, name: string) {
   const was = db().prepare("SELECT file FROM site_page_pictures WHERE page_id = ? AND name = ?").get(page.id, name) as { file: string } | undefined;
   db().prepare("DELETE FROM site_page_pictures WHERE page_id = ? AND name = ?").run(page.id, name);
@@ -189,10 +193,10 @@ export const passOver = (p: Page) => db().prepare("UPDATE site_pages SET status 
 
 // ---- What the owner gives ------------------------------------------------------------------------------------------
 
-export const KINDS = ["me", "place", "work"] as const;
+export const KINDS = ["me", "place", "work", "product"] as const;
 export type Kind = (typeof KINDS)[number];
 export type Photo = { id: string; kind: Kind; about: string };
-export const MOST_PHOTOS = 12;
+export const MOST_PHOTOS = 20;
 export const photosOf = (ws: string) =>
   db().prepare("SELECT p.media_id AS id, p.kind, p.about FROM site_photos p JOIN media m ON m.id = p.media_id AND m.workspace_id = p.workspace_id WHERE p.workspace_id = ? ORDER BY p.created_at, p.rowid").all(ws) as Photo[];
 export async function addPhoto(ws: string, p: Photo) {
@@ -241,6 +245,13 @@ export function chooseAi(ws: string, choice: Exclude<AiChoice, "">, said: { text
   for (const p of pagesOf(ws)) if (taken.has(p.id)) emptyPage(p, "taken");
   return { tookDown };
 }
+
+/** The kind of site they asked for, and how far its idea may go: for the next page that is built from nothing. */
+export const wishOf = (ws: string): Wish => {
+  const r = db().prepare("SELECT site_look, site_far FROM workspaces WHERE id = ?").get(ws) as { site_look: string; site_far: number } | undefined;
+  return wishFrom(r?.site_look, r?.site_far);
+};
+export const chooseLook = (ws: string, w: Wish) => void db().prepare("UPDATE workspaces SET site_look = ?, site_far = ? WHERE id = ?").run(w.look, w.far, ws);
 
 // ---- The facts -----------------------------------------------------------------------------------------------------
 
@@ -298,8 +309,8 @@ function inPlace(page: Page): { files: Files; moved: string } {
 }
 /** Marks in the page's files that lead nowhere with today's facts. */
 export const lostOn = (page: Page, facts: Facts, pictures: Picture[]) => [page.files.body, page.files.css, page.files.title, page.files.description].flatMap((t) => lostMarks(t, facts, pictures));
-/** Everything the owner told us, for holding the words of the page against it: what they asked for on the way too. */
+/** Everything the owner told us, for holding the words of the page against it: what they asked for on the way too, and what they wrote under a photo. */
 export function toldOf(ws: string): Told {
-  const w = row(ws), more = pagesOf(ws).map((p) => p.ask).filter(Boolean).join("\n");
+  const w = row(ws), more = [...pagesOf(ws).map((p) => p.ask), ...photosOf(ws).map((p) => p.about)].filter(Boolean).join("\n");
   return { name: w.name, about: w.business_description, profile: parseProfile(w.profile), content: getSiteContent(ws), locale: localeOf(ws), joined: w.created_at, more };
 }

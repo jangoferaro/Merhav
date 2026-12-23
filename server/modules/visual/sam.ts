@@ -142,16 +142,82 @@ export type SamPrompt = {
 
 const sigmoid = (v: number) => 1 / (1 + Math.exp(-v));
 
-export async function samCutout(ws: string, assetId: string, p: SamPrompt): Promise<CutoutResult> {
+type Refused = Extract<CutoutResult, { status: "awaiting_install" | "failed" }>;
+/** The runtime, or why this cannot be done here and now. */
+async function runtime(b: SamPrompt["box"]): Promise<{ rt: Runtime } | { no: Refused }> {
   const rt = await runtimeLoader();
   const need = `onnxruntime-node (MIT, ~48 MB) and ${SAM_MODEL.name} (~62 MB)`;
-  if (!rt) return { status: "awaiting_install", need, sizeMb: 110, licence: SAM_MODEL.licence };
+  if (!rt) return { no: { status: "awaiting_install", need, sizeMb: 110, licence: SAM_MODEL.licence } };
   const bad = await samFilesProblem();
-  if (bad) return { status: "awaiting_install", need: bad, sizeMb: 62, licence: SAM_MODEL.licence };
-  const b = p.box;
-  if (![b.x, b.y, b.w, b.h].every(Number.isFinite) || b.w < 1 || b.h < 1 || b.w > 120 || b.h > 120) return { status: "failed", reason: "the box must be in % of the picture (x, y, w, h)", ms: 0 };
+  if (bad) return { no: { status: "awaiting_install", need: bad, sizeMb: 62, licence: SAM_MODEL.licence } };
+  if (![b.x, b.y, b.w, b.h].every(Number.isFinite) || b.w < 1 || b.h < 1 || b.w > 120 || b.h > 120) return { no: { status: "failed", reason: "the box must be in % of the picture (x, y, w, h)", ms: 0 } };
   const freeMb = os.freemem() / 1e6;
-  if (!state && freeMb < SAM_MODEL.memMb * 0.9) return { status: "failed", reason: `not enough free memory now (${Math.round(freeMb)} MB free, ~${SAM_MODEL.memMb} MB needed): try again later, or use a shape cut-out`, ms: 0 };
+  if (!state && freeMb < SAM_MODEL.memMb * 0.9) return { no: { status: "failed", reason: `not enough free memory now (${Math.round(freeMb)} MB free, ~${SAM_MODEL.memMb} MB needed): try again later, or use a shape cut-out`, ms: 0 } };
+  return { rt };
+}
+
+/** `logits`: over 0 is the object, under 0 is not, and near 0 the model does not know; mw x mh of them for the whole picture. */
+export type SamOutline = { logits: Float32Array; mw: number; mh: number; score: number; stability: number };
+
+/** The picture, the box and the points go in; the best of the model's candidate outlines comes out, as it drew it. */
+async function read(rt: Runtime, picture: Buffer, key: string, p: Pick<SamPrompt, "box" | "points">): Promise<SamOutline & { wasLoaded: boolean; cached: boolean; tLoad: number; tEnc: number; tDec: number }> {
+  const sharp = (await import("sharp")).default, S = SAM_MODEL.input, b = p.box;
+  const wasLoaded = !!state;
+  const st = (await load(rt))!;
+  const tLoad = performance.now();
+  let cached = true;
+  if (cache?.key !== key) {
+    cached = false;
+    const px = await sharp(picture).removeAlpha().resize(S, S, { fit: "fill" }).raw().toBuffer();
+    const t = new Float32Array(3 * S * S);
+    for (let i = 0; i < S * S; i++) for (let c = 0; c < 3; c++) t[c * S * S + i] = (px[i * 3 + c] / 255 - SAM_MODEL.mean[c]) / SAM_MODEL.std[c];
+    cache = { key, emb: await st.enc.run({ pixel_values: new rt.Tensor("float32", t, [1, 3, S, S]) }) };
+  }
+  const tEnc = performance.now();
+  const sx = (S / 100), sy = (S / 100);
+  const box = Float32Array.from([b.x * sx, b.y * sy, (b.x + b.w) * sx, (b.y + b.h) * sy].map((v) => Math.max(0, Math.min(S, v))));
+  const pts = p.points ?? [];
+  const out = await st.dec.run({
+    input_boxes: new rt.Tensor("float32", box, [1, 1, 4]),
+    input_points: new rt.Tensor("float32", Float32Array.from(pts.flatMap((q) => [q.x * sx, q.y * sy])), [1, 1, pts.length, 2]),
+    input_labels: new rt.Tensor("int64", BigInt64Array.from(pts.map((q) => (q.keep ? 1n : 0n))), [1, 1, pts.length]),
+    "image_embeddings.0": cache.emb["image_embeddings.0"],
+    "image_embeddings.1": cache.emb["image_embeddings.1"],
+    "image_embeddings.2": cache.emb["image_embeddings.2"],
+  });
+  const tDec = performance.now();
+  // Pick among the model's candidate masks: its own score times stability (how little the mask moves
+  // when the threshold moves): a mask that only exists at one exact threshold is not trusted.
+  const pm = out.pred_masks, mh = pm.dims.at(-2)!, mw = pm.dims.at(-1)!, n = mh * mw, k = pm.dims.at(-3)!;
+  const iou = Array.from(out.iou_scores.data);
+  let best = 0, bestVal = -1, bestStab = 0;
+  for (let m = 0; m < k; m++) {
+    let hi = 0, lo = 0;
+    for (let i = 0; i < n; i++) {
+      const v = pm.data[m * n + i];
+      if (v > 1) hi++;
+      if (v > -1) lo++;
+    }
+    const stab = lo ? hi / lo : 0;
+    const val = iou[m] * stab;
+    if (val > bestVal) (bestVal = val), (best = m), (bestStab = stab);
+  }
+  return { logits: Float32Array.from(pm.data.subarray(best * n, (best + 1) * n)), mw, mh, score: iou[best], stability: bestStab, wasLoaded, cached, tLoad, tEnc, tDec };
+}
+
+/** The outline alone, for whoever makes an edge of it in another way (the site's designer: atelier/lift.ts). `key` names the picture, so that a correction of the same one is quick. */
+export async function samOutline(picture: Buffer, key: string, p: Pick<SamPrompt, "box" | "points">): Promise<SamOutline | { why: string }> {
+  const r = await runtime(p.box);
+  if ("no" in r) return { why: r.no.status === "failed" ? r.no.reason : r.no.need };
+  const job = queue.then(() => read(r.rt, picture, key, p).finally(idle));
+  queue = job.catch(() => {});
+  return job.catch((e) => ({ why: `the model failed: ${(e as Error).message.slice(0, 200)}` }));
+}
+
+export async function samCutout(ws: string, assetId: string, p: SamPrompt): Promise<CutoutResult> {
+  const b = p.box, ready = await runtime(b);
+  if ("no" in ready) return ready.no;
+  const { rt } = ready;
 
   const job = queue.then(async (): Promise<CutoutResult> => {
     const t0 = performance.now();
@@ -163,51 +229,11 @@ export async function samCutout(ws: string, assetId: string, p: SamPrompt): Prom
       if (!src) return { status: "failed", reason: "picture not found in this business", ms: 0 };
       const sharp = (await import("sharp")).default;
       const { data: rgb, info } = await sharp(src.data).removeAlpha().raw().toBuffer({ resolveWithObject: true });
-      const W = info.width, H = info.height, S = SAM_MODEL.input;
-      const wasLoaded = !!state;
-      const st = (await load(rt))!;
-      const tLoad = performance.now();
-      const key = `${ws}/${assetId}`;
-      let cached = true;
-      if (cache?.key !== key) {
-        cached = false;
-        const px = await sharp(src.data).removeAlpha().resize(S, S, { fit: "fill" }).raw().toBuffer();
-        const t = new Float32Array(3 * S * S);
-        for (let i = 0; i < S * S; i++) for (let c = 0; c < 3; c++) t[c * S * S + i] = (px[i * 3 + c] / 255 - SAM_MODEL.mean[c]) / SAM_MODEL.std[c];
-        cache = { key, emb: await st.enc.run({ pixel_values: new rt.Tensor("float32", t, [1, 3, S, S]) }) };
-      }
-      const tEnc = performance.now();
-      const sx = (S / 100), sy = (S / 100);
-      const box = Float32Array.from([b.x * sx, b.y * sy, (b.x + b.w) * sx, (b.y + b.h) * sy].map((v) => Math.max(0, Math.min(S, v))));
-      const pts = p.points ?? [];
-      const out = await st.dec.run({
-        input_boxes: new rt.Tensor("float32", box, [1, 1, 4]),
-        input_points: new rt.Tensor("float32", Float32Array.from(pts.flatMap((q) => [q.x * sx, q.y * sy])), [1, 1, pts.length, 2]),
-        input_labels: new rt.Tensor("int64", BigInt64Array.from(pts.map((q) => (q.keep ? 1n : 0n))), [1, 1, pts.length]),
-        "image_embeddings.0": cache.emb["image_embeddings.0"],
-        "image_embeddings.1": cache.emb["image_embeddings.1"],
-        "image_embeddings.2": cache.emb["image_embeddings.2"],
-      });
-      const tDec = performance.now();
-      // Pick among the model's candidate masks: its own score times stability (how little the mask moves
-      // when the threshold moves): a mask that only exists at one exact threshold is not trusted.
-      const pm = out.pred_masks, mh = pm.dims.at(-2)!, mw = pm.dims.at(-1)!, n = mh * mw, k = pm.dims.at(-3)!;
-      const iou = Array.from(out.iou_scores.data);
-      let best = 0, bestVal = -1, bestStab = 0;
-      for (let m = 0; m < k; m++) {
-        let hi = 0, lo = 0;
-        for (let i = 0; i < n; i++) {
-          const v = pm.data[m * n + i];
-          if (v > 1) hi++;
-          if (v > -1) lo++;
-        }
-        const stab = lo ? hi / lo : 0;
-        const val = iou[m] * stab;
-        if (val > bestVal) (bestVal = val), (best = m), (bestStab = stab);
-      }
+      const W = info.width, H = info.height;
+      const { logits: drawn, mw, mh, score, stability, wasLoaded, cached, tLoad, tEnc, tDec } = await read(rt, src.data, `${ws}/${assetId}`, p), n = mw * mh;
       // Up-sample the logits (not a hard mask) to the photo, then a soft edge of about 1 px.
       const logits = Buffer.alloc(n);
-      for (let i = 0; i < n; i++) logits[i] = Math.max(0, Math.min(255, Math.round(128 + pm.data[best * n + i] * 16)));
+      for (let i = 0; i < n; i++) logits[i] = Math.max(0, Math.min(255, Math.round(128 + drawn[i] * 16)));
       const up = await sharp(logits, { raw: { width: mw, height: mh, channels: 1 } }).resize(W, H, { fit: "fill", kernel: "cubic" }).extractChannel(0).raw().toBuffer();
       let mask: Uint8Array = new Uint8Array(W * H);
       for (let i = 0; i < W * H; i++) mask[i] = Math.round(255 * sigmoid(((up[i] - 128) / 16) * 4));
@@ -230,8 +256,8 @@ export async function samCutout(ws: string, assetId: string, p: SamPrompt): Prom
       const boxArea = Math.max(1, (Math.min(bx1, W) - Math.max(bx0, 0)) * (Math.min(by1, H) - Math.max(by0, 0)));
       const fill = inBox / boxArea;
       const reasons: string[] = [];
-      if (iou[best] < 0.8) reasons.push(`the model is unsure of this object (score ${iou[best].toFixed(2)})`);
-      if (bestStab < 0.85) reasons.push(`the outline is unstable (${Math.round(bestStab * 100)}%): parts may be missing or extra`);
+      if (score < 0.8) reasons.push(`the model is unsure of this object (score ${score.toFixed(2)})`);
+      if (stability < 0.85) reasons.push(`the outline is unstable (${Math.round(stability * 100)}%): parts may be missing or extra`);
       if (fill < 0.15) reasons.push("the mask fills little of the box: the box may be too loose, or the wrong object was found");
       if (outBox > inBox * 0.05) reasons.push("part of the mask spills outside the box");
       let rim = 0;
@@ -242,8 +268,8 @@ export async function samCutout(ws: string, assetId: string, p: SamPrompt): Prom
       clearInterval(iv);
       const c = process.cpuUsage(c0);
       const quality: SamQuality = {
-        score: Math.round(iou[best] * 1000) / 1000,
-        stability: Math.round(bestStab * 1000) / 1000,
+        score: Math.round(score * 1000) / 1000,
+        stability: Math.round(stability * 1000) / 1000,
         boxFill: Math.round(fill * 1000) / 1000,
         holesFilled: holes,
         reasons,

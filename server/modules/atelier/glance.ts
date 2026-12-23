@@ -6,6 +6,7 @@
  */
 import { createHash } from "node:crypto";
 import { z } from "zod";
+import { NO_WISH, type Wish } from "../../../shared/siteLook";
 import { generateStructured } from "../../llm";
 import { thinking } from "./brain";
 import { film, type Fault, type Work } from "./browser";
@@ -47,17 +48,17 @@ const shown = (b: Buffer) => ({ mime: "image/jpeg" as const, data: b.toString("b
 
 const Talk = Moment.extend({
   idea: z.string().describe("what this screen is made of, in one sentence, as you see it; empty when you see no idea, or it could stand on another business's page"),
-  on: z.number().describe("1 to 10: how much you want to see what comes next (5 is a decent professional site, 8 is one you send to people)"),
+  on: z.number().describe("1 to 10: how much you want to see what comes next (5 is a decent site of this kind, 8 is one you send to people)"),
   stops: z.array(z.string()).describe("what looks like an accident, is hard to believe, or feels made by a machine: at most three, the worst first"),
-  braver: z.string().describe("the one change that would make this screen one you remember, concrete enough to do"),
+  braver: z.string().describe("the one change that would lift this screen most, as the kind of site it is meant to be, concrete enough to do"),
 });
 /** How often one page may be shown while it is being made. */
 export const ASKS = 4;
 /** The designer asks: what does someone who knows nothing see on the first screen as it is now? */
-export async function askStranger(ws: string, work: Work): Promise<string> {
+export async function askStranger(ws: string, work: Work, wish: Wish = NO_WISH): Promise<string> {
   const { first, small } = await photograph(work);
   const t = await thinking((model) =>
-    generateStructured({ workspaceId: ws, feature: "site:glance", model, schema: Talk, system: STRANGER, prompt: "Small, in passing, and then as large as it is.", images: [shown(small), shown(first)], effort: "medium", maxTokens: 8000, minTokens: 3000 })
+    generateStructured({ workspaceId: ws, feature: "site:glance", model, schema: Talk, system: STRANGER(wish), prompt: "Small, in passing, and then as large as it is.", images: [shown(small), shown(first)], effort: "medium", maxTokens: 8000, minTokens: 3000 })
   );
   const or = (s: string) => (s.trim() ? `"${s.trim()}"` : "they could not say");
   return `In passing they read:
@@ -67,7 +68,7 @@ export async function askStranger(ws: string, work: Work): Promise<string> {
 - how to write: ${or(t.write)}${t.hard.length ? `\n- hard to read: ${t.hard.slice(0, 6).map((x) => `"${x}"`).join(", ")}` : ""}
 The idea, as they see it: ${t.idea.trim() || "none"}
 How much they want to see what comes next: ${t.on} of 10${t.stops.length ? `\nWhat stops them:\n${t.stops.slice(0, 3).map((x) => `- ${x}`).join("\n")}` : ""}
-What would make it one they remember: ${t.braver}`;
+What would lift it most: ${t.braver}`;
 }
 
 /** What the stranger said last about each page: a screen that did not change is not paid for again. */

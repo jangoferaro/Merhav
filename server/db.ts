@@ -490,6 +490,11 @@ function migrate(d: DB) {
   );`);
   // What the owner answered about pictures made with AI: also from my photos (me), only things and places (things), none.
   addColumnIfMissing(d, "workspaces", "site_ai", "TEXT NOT NULL DEFAULT ''");
+  // The kind of site they asked for ('': the designer chooses) and how far its idea may go, 1 to 4 (shared/siteLook.ts).
+  addColumnIfMissing(d, "workspaces", "site_look", "TEXT NOT NULL DEFAULT ''");
+  addColumnIfMissing(d, "workspaces", "site_far", "INTEGER NOT NULL DEFAULT 3");
+  // What the business sells, as it was photographed: never drawn anew.
+  addColumnIfMissing(d, "site_page_pictures", "sold", "INTEGER NOT NULL DEFAULT 0");
   // What the owner needs from the team (customers, answering, booking, assistant, content), in their words too.
   addColumnIfMissing(d, "workspaces", "owner_needs", "TEXT NOT NULL DEFAULT ''");
   addColumnIfMissing(d, "workspaces", "owner_needs_note", "TEXT NOT NULL DEFAULT ''");
@@ -903,6 +908,8 @@ export function upgradeTables(d: DB) {
   for (const [col, ddl] of USAGE_METER_COLUMNS) addColumnIfMissing(d, "usage", col, ddl);
   addColumnIfMissing(d, "budget_ledger", "agent_id", "TEXT NOT NULL DEFAULT ''");
   addColumnIfMissing(d, "site_pages", "wrong", "TEXT NOT NULL DEFAULT ''");
+  addColumnIfMissing(d, "site_pages", "look", "TEXT NOT NULL DEFAULT ''");
+  addColumnIfMissing(d, "site_pages", "far", "INTEGER NOT NULL DEFAULT 3");
   // 7D.16 M1: what is known about each call's money, apart (budget.ts header). Additive; old rows keep send_state ''.
   for (const [col, ddl] of [
     ["send_state", "TEXT NOT NULL DEFAULT ''"],

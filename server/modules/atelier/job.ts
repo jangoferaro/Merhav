@@ -20,10 +20,12 @@ import { readPage } from "./check";
 import { cover, film, tryPage, type Fault, type Work } from "./browser";
 import { canDraw, drawFor, MOST } from "./draw";
 import { ASKS, askStranger, glance } from "./glance";
+import { asBuilt, BRAVER } from "./look";
+import { lookUp, LOOK_UPS } from "./lookUp";
 import { FRESH_EYES, method } from "./method";
 import { saveSiteSettings } from "../site";
-import { byModel, onPage, type Files } from "./page";
-import { aiChoice, dropPicture, factsFor, factsOf, forgetOldPages, getPage, keepCard, keepPicture, lostOn, MONTH, newPage, pagesBeingMade, pagesOf, passOver, photosOf, pictureData, picturesOf, savePage, toldOf, workshopOn, type Kept, type Page, type Spot, type Stage } from "./store";
+import { byModel, onPage, waNumber, type Files, type Picture } from "./page";
+import { aiChoice, dropPicture, factsFor, factsOf, forgetOldPages, getPage, keepCard, keepPicture, lostOn, MONTH, newPage, pagesBeingMade, pagesOf, passOver, photosOf, pictureData, picturesOf, sayAbout, savePage, toldOf, workshopOn, type Kept, type Page, type Spot, type Stage } from "./store";
 import { saysFaults, workshopTools, type Desk } from "./tools";
 
 /** What a business may ask for in 30 days: whole pages from nothing, changes to one, and things that do not work put right (those cost them nothing, but they cost us). Tries that failed are ours, up to FALLS of them: after that it is for us to look into, not for them to press again. */
@@ -46,12 +48,13 @@ export function leftOf(ws: string) {
 
 // ---- The desk ------------------------------------------------------------------------------------------------------
 
-const STAGE: Record<string, Stage> = { plan: "idea", see_letters: "idea", make_picture: "pictures", cut_out: "pictures", touch_up: "pictures", see_picture: "pictures", drop_picture: "pictures", write_file: "building", edit_file: "building", read_file: "building", look: "looking", show_a_stranger: "looking", hand_in: "trying" };
+const STAGE: Record<string, Stage> = { plan: "idea", look_up: "idea", see_letters: "idea", make_picture: "pictures", cut_out: "pictures", touch_up: "pictures", see_picture: "pictures", drop_picture: "pictures", write_file: "building", edit_file: "building", read_file: "building", look: "looking", show_a_stranger: "looking", hand_in: "trying" };
 
 export function deskOf(page: Page): Desk {
   const { ws, id } = page, at = () => getPage(ws, id)!;
-  let made = 0, asked = 0;
+  let made = 0, asked = 0, looked = 0;
   return {
+    wish: page.wish,
     facts: factsOf(ws),
     told: toldOf(ws),
     // The owner's answer is read each time: they may take it back while the page is being made.
@@ -83,12 +86,13 @@ export function deskOf(page: Page): Desk {
       ? undefined
       : async () => {
           if (asked++ >= ASKS) return `Nobody is left to ask: ${ASKS} people have seen it. Trust your eyes.`;
-          return await askStranger(ws, workOf(page)).catch((e) => {
+          return await askStranger(ws, workOf(page), asBuilt(page.wish, at().plan)).catch((e) => {
             if (isBudgetStop(e)) throw e;
             console.warn("[atelier] stranger:", ws, (e as Error).message);
             return "Nobody was there to look. Go on, and trust your eyes.";
           });
         },
+    lookUp: async (q) => (looked++ < LOOK_UPS ? lookUp(ws, factsOf(ws).locale, q) : null),
   };
 }
 export const workOf = (page: Page, desk = deskOf(page)): Work => ({ files: getPage(page.ws, page.id)!.files, facts: desk.facts, pictures: desk.pictures(), data: desk.data });
@@ -107,14 +111,16 @@ async function layOut(page: Page) {
   for (const n of gone) dropPicture(page, n);
   const have = picturesOf(page.id), names = new Set(have.map((p) => p.name)), there = new Set(have.map((p) => p.media).filter(Boolean));
   for (const p of given) {
-    const m = getMedia(page.ws, p.id);
+    const m = getMedia(page.ws, p.id), about = `${{ me: "the owner", place: "their place", work: "their work", product: "something they sell" }[p.kind]}${p.about ? `: ${p.about}` : ""}`;
+    // What they wrote under it may be new since the last version.
+    if (there.has(p.id)) sayAbout(page, p.id, about);
     if (!m || there.has(p.id)) continue;
     let n = 1;
     while (names.has(`${p.kind}-${n}`)) n++;
     const name = `${p.kind}-${n}`;
     try {
       const r = await sharp(mediaPath(m)).rotate().resize(2000, 2000, { fit: "inside", withoutEnlargement: true }).webp({ quality: 86, effort: 5 }).toBuffer({ resolveWithObject: true });
-      keepPicture(page, { name, w: r.info.width, h: r.info.height, mime: "image/webp", origin: "owner", face: p.kind === "me", about: `${{ me: "the owner", place: "their place", work: "their work" }[p.kind]}${p.about ? `: ${p.about}` : ""}` }, r.data, p.id);
+      keepPicture(page, { name, w: r.info.width, h: r.info.height, mime: "image/webp", origin: "owner", face: p.kind === "me", sold: p.kind === "product", about }, r.data, p.id);
       names.add(name);
     } catch (e) {
       console.warn("[atelier] photo:", page.ws, (e as Error).message);
@@ -158,11 +164,16 @@ export function inTurn(tools: ToolImpl[], seen: (name: string) => void): ToolImp
 
 function brief(page: Page, desk: Desk) {
   const f = desk.facts, t = desk.told!, b = t.content.brief, said = (k: string, v: string) => (v.trim() ? `${k}: ${v.trim()}\n` : "");
-  const photos = desk.pictures().filter((p) => p.origin === "owner"), ai = aiChoice(page.ws);
+  const photos = desk.pictures().filter((p) => p.origin === "owner"), ai = aiChoice(page.ws), flat = (s: string) => s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+  /** A thing they sell that is on their list has its name and price there. */
+  const listed = (p: Picture) => {
+    const n = p.sold ? f.services.findIndex((s) => flat(s.name) && flat(p.about.replace(/^[^:]*:?/, "")).startsWith(flat(s.name))) : -1;
+    return n < 0 ? "" : `, service ${n + 1}`;
+  };
   return `THE BUSINESS
-${said("Name", f.name)}${said("About, in the owner's words", t.about)}${said("Their story", b.story)}${said("What people say or fear", b.praise)}${said("What is different here", b.different)}${said("A small thing they always do", b.detail)}${said("Where", [f.address, f.area].filter(Boolean).join(" | "))}${said("Hours", f.hours)}${said("Phone", f.phone)}${said("Email", f.email)}${f.book ? "Visitors can book by themselves: {{book}}\n" : ""}Services:
+${said("Name", f.name)}${said("About, in the owner's words", t.about)}${said("Their story", b.story)}${said("What people say or fear", b.praise)}${said("What is different here", b.different)}${said("A small thing they always do", b.detail)}${said("Where", [f.address, f.area].filter(Boolean).join(" | "))}${said("Hours", f.hours)}${said("Phone", `${f.phone}${f.phone.trim() && !waNumber(f) ? ` (this number has no WhatsApp: {{wa:…}} opens ${f.email.trim() ? "a mail" : "a call"} instead, and {{whatsapp}} draws that; never write the word WhatsApp)` : ""}`)}${said("Email", f.email)}${f.book ? "Visitors can book by themselves: {{book}}\n" : ""}Services:
 ${f.services.map((s, i) => `  ${i + 1}. ${[s.name, s.price || "no price told", s.duration, s.notes].filter(Boolean).join(" | ")}`).join("\n") || "  none told"}
-${f.faq.length ? `Questions customers ask:\n${f.faq.map((q, i) => `  ${i + 1}. ${q.q} ${q.a}`).join("\n")}\n` : ""}${photos.length ? `Photos the owner sent (see_picture shows them): ${photos.map((p) => `${p.name} (${p.about}, ${p.w}x${p.h})`).join(", ")}.` : "The owner sent no photos: no face that could be taken for the owner."}
+${f.faq.length ? `Questions customers ask:\n${f.faq.map((q, i) => `  ${i + 1}. ${q.q} ${q.a}`).join("\n")}\n` : ""}${photos.length ? `Photos the owner sent (see_picture shows them, up to nine at once): ${photos.map((p) => `${p.name} (${p.about}${listed(p)}, ${p.w}x${p.h})`).join(", ")}.` : "The owner sent no photos: no face that could be taken for the owner."}
 Pictures from the picture model: ${desk.draw ? `yes, up to ${MOST()} in all. ${photos.length ? (ai === "me" ? `The owner agreed to new pictures made out of these photos.${photos.some((p) => p.face) ? "" : " None of them shows the owner, so nobody in a new picture may be taken for the owner."}` : "Only of things and places: the owner does not want new pictures made out of their photos.") : ""} Every one is shown to the owner before the page goes online.` : "no."}`;
 }
 const all = (f: Files) => `head: ${JSON.stringify({ title: f.title, description: f.description, color: f.color })}\n\n--- body ---\n${f.body}\n\n--- css ---\n${f.css}\n\n--- js ---\n${f.js}`;
@@ -196,6 +207,7 @@ const Eyes = z.object({
   wow: z.number().describe("1 to 10"),
   broken: z.array(z.string()),
   machine: z.array(z.string()),
+  colour: z.string().describe("the one colour that owns the page, or what is wrong with its colours"),
   words: z.array(z.string()),
   change: z.array(z.string()),
 });
@@ -206,13 +218,13 @@ export async function freshEyes(page: Page, work: Work): Promise<Eyes> {
   // A page like ours is some ten screens long and moves: seen in ten moments, half of what happens in it falls between them, and the critic calls it broken.
   const [phone, computer] = [await film(work, { screen: "phone", many: 20 }), await film(work, { screen: "computer" })];
   const images = [...phone.sheets, ...computer.sheets].slice(0, 6).map((s) => ({ mime: "image/jpeg" as const, data: s.toString("base64") }));
-  return thinking((model) => generateStructured({ workspaceId: page.ws, feature: "site:eyes", model, schema: Eyes, system: FRESH_EYES(work.facts.locale), prompt: `The first ${phone.sheets.length === 1 ? "picture is" : `${phone.sheets.length} pictures are`} the phone, from top to bottom; the rest is the computer. The page moves as one scrolls: these are moments on the way, and some catch it in the middle of a movement.`, images, effort: "high", task: "long", maxTokens: EYES_ROOM, minTokens: 10_000 }));
+  return thinking((model) => generateStructured({ workspaceId: page.ws, feature: "site:eyes", model, schema: Eyes, system: FRESH_EYES(work.facts.locale, asBuilt(page.wish, getPage(page.ws, page.id)?.plan ?? "")), prompt: `The first ${phone.sheets.length === 1 ? "picture is" : `${phone.sheets.length} pictures are`} the phone, from top to bottom; the rest is the computer. The page moves as one scrolls: these are moments on the way, and some catch it in the middle of a movement.`, images, effort: "high", task: "long", maxTokens: EYES_ROOM, minTokens: 10_000 }));
 }
 const saysEyes = (e: Eyes) => `Someone who had never seen the page, nor your plan, looked at photographs of it:
 What they understood in three seconds: ${e.first}
 The idea, as they see it: ${e.idea}
 The moment they would show a friend: ${e.moment || "none"}
-How much they would want to show it: ${e.wow} of 10
+${e.colour ? `Its colour, as they see it: ${e.colour}\n` : ""}How good it is as what was asked for: ${e.wow} of 10
 ${(["broken", "machine", "words", "change"] as const).filter((k) => e[k].length).map((k) => `${{ broken: "Broken, or looks like an accident", machine: "Looks made by a machine, or taken from a template", words: "Words", change: "What would lift it most" }[k]}:\n${e[k].map((x) => `- ${x}`).join("\n")}`).join("\n")}`;
 
 // ---- The work ------------------------------------------------------------------------------------------------------
@@ -265,6 +277,19 @@ const ideasElsewhere = (ws: string, locale: string) =>
     .map((r) => ideaOf(r.plan))
     .filter(Boolean)
     .slice(0, USED);
+/** The colours that own other businesses' pages, and what each comes from. */
+const coloursElsewhere = (ws: string, locale: string) => {
+  const all = (db().prepare("SELECT p.plan, w.locale FROM site_pages p JOIN workspaces w ON w.id = p.workspace_id WHERE p.workspace_id != ? AND p.status IN ('ready','live') AND p.plan != '' ORDER BY p.updated_at DESC LIMIT 60").all(ws) as { plan: string; locale: string }[]).filter((r) => r.locale === locale);
+  return all.map((r) => colourOf(r.plan)).filter(Boolean).slice(0, USED);
+};
+export function colourOf(plan: string) {
+  try {
+    const c = (JSON.parse(plan) as { colours?: { owns?: string; from?: string } }).colours;
+    return c?.owns ? `${c.owns}${c.from ? ` (${c.from.trim().slice(0, 60)})` : ""}` : "";
+  } catch {
+    return "";
+  }
+}
 export function ideaOf(plan: string) {
   try {
     return String((JSON.parse(plan) as { idea?: string }).idea ?? "").trim();
@@ -287,7 +312,7 @@ const saysRefused = (no: Kept[]) => (no.length ? `\n\nPICTURES THE OWNER SAID NO
 
 /** What a visitor would stumble on, found by code. */
 async function goOver(page: Page, desk: Desk): Promise<Fault[]> {
-  const w = workOf(page, desk), read = readPage(w.files, w.facts, w.pictures, desk.told).faults;
+  const w = workOf(page, desk), read = readPage(w.files, w.facts, w.pictures, desk.told, asBuilt(page.wish, desk.plan())).faults;
   return read.some((f) => f.level === "stop") ? read : [...read, ...(await tryPage(w)), ...((await desk.glance?.()) ?? [])];
 }
 const has = (f: Fault[], ...levels: Fault["level"][]) => f.some((x) => levels.includes(x.level));
@@ -315,7 +340,7 @@ async function make(page: Page) {
     const s = STAGE[name];
     if (s) savePage(id, { stage: round ?? s });
   });
-  const system = method({ locale, used: ideasElsewhere(ws, locale), aiPictures: !!desk.draw, ownerPhotos: photos, stranger: !!desk.stranger, room: roomFor(page) });
+  const system = method({ locale, wish: page.wish, used: ideasElsewhere(ws, locale), colours: coloursElsewhere(ws, locale), aiPictures: !!desk.draw, ownerPhotos: photos, products: desk.pictures().some((p) => p.sold), stranger: !!desk.stranger, lookUp: !!desk.lookUp, room: roomFor(page) });
   const all = tools.map((t) => t.name);
   /** One conversation, until the designer is done (true) or this part's money is (false); null when there was not enough to begin one. `desk`: it starts from what is there already. */
   const talk = async (part: keyof typeof STEPS, o: { say: string; until: number; desk: boolean }) => {
@@ -391,7 +416,7 @@ async function make(page: Page) {
   }
   if (eyes) {
     round = "again";
-    const whole = await talk("again", { desk: true, until: UNTIL.again, say: `${saysEyes(eyes)}${flawed(before)}\n\nOne more round. They saw what a visitor sees, so where they did not understand, the page did not say it. Put right first, all in one answer, what an edit puts right: that stands, whatever comes after. Then take what would lift the page most. Where you disagree, make the page so clear that nobody would say it again. Be braver, not fuller. Look at everything again on a phone and on a computer, then hand_in.` }).catch((e) => {
+    const whole = await talk("again", { desk: true, until: UNTIL.again, say: `${saysEyes(eyes)}${flawed(before)}\n\nOne more round. They saw what a visitor sees, so where they did not understand, the page did not say it. Put right first, all in one answer, what an edit puts right: that stands, whatever comes after. Then take what would lift the page most. Where you disagree, make the page so clear that nobody would say it again. ${BRAVER(asBuilt(page.wish, before.plan))} Look at everything again on a phone and on a computer, then hand_in.` }).catch((e) => {
       if (!isBudgetStop(e)) throw e;
       return false;
     });
@@ -505,7 +530,7 @@ export function resumePages() {
     else if (p.stood) {
       savePage(p.id, { files: p.stood });
       const w = workOf(getPage(p.ws, p.id)!);
-      void finish(p, [...readPage(w.files, w.facts, w.pictures, toldOf(p.ws)).faults.filter((f) => f.level === "stop"), ...p.faults]);
+      void finish(p, [...readPage(w.files, w.facts, w.pictures, toldOf(p.ws), asBuilt(p.wish, p.plan)).faults.filter((f) => f.level === "stop"), ...p.faults]);
     } else void finish(p, [{ level: "stop", what: "started three times and never finished" }]);
   }
   return cut.length;
