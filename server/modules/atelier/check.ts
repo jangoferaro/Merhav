@@ -50,6 +50,7 @@ export function readPage(files: Files, f: Facts, pictures: Picture[], told: Told
     [/\b(?:fetch|XMLHttpRequest|WebSocket|EventSource|sendBeacon|importScripts)\b\s*\(?/, "a network request: the page cannot make any"],
     [/\b(?:localStorage|sessionStorage|indexedDB|document\.cookie)\b/, "storage or cookies: the page has none, and reaching for them throws an error"],
     [/\beval\s*\(|new Function\b/, "code made from text (eval, new Function)"],
+    [/\(\?<[=!]/, "a lookbehind in a regular expression ((?<=…), (?<!…)): an iPhone older than iOS 16.4 cannot read it, and none of your code runs there. Say it another way"],
   ] as [RegExp, string][]) if (re.test(code)) add("stop", what);
   const outside = [...code.matchAll(/(?:https?:)?\/\/(?!www\.w3\.org\/)[a-z0-9-]+\.[a-z]{2,}[^\s"'`)<]*/gi)].map((m) => m[0]);
   if (outside.length) add("stop", `an outside address: ${outside[0].slice(0, 80)}. Pictures are {{img:name}}, WhatsApp is {{wa:message}}`);

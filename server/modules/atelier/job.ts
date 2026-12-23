@@ -122,14 +122,33 @@ async function layOut(page: Page) {
   }
 }
 
-/** One tool after another, in the order they were asked for: two of them may touch the same file. */
-function inTurn(tools: ToolImpl[], seen: (name: string) => void): ToolImpl[] {
-  let last: Promise<unknown> = Promise.resolve();
+/**
+ * One tool after another, in the order they were asked for: two of them may touch the same file. Only pictures asked for
+ * together are made together, three at a time: each takes most of a minute, and a conversation that stands still for more
+ * than five is paid for again from its beginning. A picture made out of another one waits for it.
+ */
+export function inTurn(tools: ToolImpl[], seen: (name: string) => void): ToolImpl[] {
+  let all: Promise<unknown> = Promise.resolve(), door = all, free = 3;
+  const making = new Map<string, Promise<unknown>>(), queue: (() => void)[] = [];
   return tools.map((t) => ({
     ...t,
     run: (input) => {
-      const mine = last.then(() => (seen(t.name), t.run(input)));
-      last = mine.catch(() => {});
+      const before = all, picture = t.name === "make_picture" ? (input as { name: string; from?: string[] }) : null;
+      const wait = picture ? Promise.all([door, ...[picture.name, ...(picture.from ?? [])].map((n) => making.get(n))]) : before;
+      const mine = (async () => {
+        await wait;
+        if (picture && free-- <= 0) await new Promise<void>((go) => queue.push(go));
+        try {
+          seen(t.name);
+          return await t.run(input);
+        } finally {
+          if (picture) free++, queue.shift()?.();
+        }
+      })();
+      const over = mine.catch(() => {});
+      if (picture) making.set(picture.name, over);
+      else door = over;
+      all = Promise.all([before, over]);
       return mine;
     },
   }));
@@ -200,20 +219,28 @@ const STEPS = { build: 120, again: 70, change: 50, repair: 25 } as const;
 /**
  * What one page may cost us in dollars, its pictures included, and how much of that may be gone at the end of each
  * part, so a page is never cut off in its middle: the first version, what the browser found, the second round after
- * fresh eyes, and what was found then. A change to a page that stands takes a part of it. The second round has a good
- * third: in rehearsal the first version stood after a quarter of the work, its maker then polished it for twice as
- * long, and what lifted it was the round after someone else had looked.
+ * fresh eyes, and what was found then. A change to a page that stands takes a part of it. In rehearsal, with five times
+ * the money, the first version stood after a quarter of the work, its maker then polished it for twice as long, and
+ * what lifted it was the round after someone else had looked. So here it has three fifths, is handed over as soon as it
+ * stands, and the second round has a good quarter.
  */
 const PURSE = (p: Page) => Math.min(Number(process.env.SITE_PAGE_USD) || 6, Number(process.env.BUDGET_TASK_USD) || Infinity) * (p.wrong ? 0.25 : p.ask ? 0.4 : 1);
 /** The budget's own hard stop stands this far behind it: the work ends by its plan, not in the middle of a step. */
 const BEHIND = 1.5;
 const taskOf = (p: Page) => `site:${p.id}`;
-const UNTIL = { build: 0.5, repair: 0.58, again: 0.92, last: 1 } as const;
+const UNTIL = { build: 0.6, repair: 0.66, again: 0.94, last: 1 } as const;
+/** What one answer of the designer costs on average, its thinking included. How many there is money for is said as a number: a share of a purse says nothing about how much there is to do. */
+const ANSWER = 0.09;
+const answersFor = (p: Page): [number, number?] => {
+  const n = (share: number) => Math.max(5, Math.round((PURSE(p) * share) / ANSWER / 5) * 5);
+  return p.ask ? [n(UNTIL.again)] : [n(UNTIL.build), n(UNTIL.again - UNTIL.repair)];
+};
 /**
  * A conversation is read again, whole, at every step: a long one costs more for its past than for its work. Past this
  * size the designer gets up and comes back to the desk as it stands, best just after writing something down.
  */
 const HEAVY = 110_000;
+const CUT = (done: number) => `(Your last answer grew longer than one answer may be, its thinking included, and was cut off. ${done ? "What is answered here was done; what came after it was not kept. Go on from there, in shorter pieces." : "Nothing of it was kept. Decide now, and write it down."})`;
 const USED = 12;
 /** One line each: what other businesses' pages were made of, so this one is not the same. */
 const ideasElsewhere = (ws: string, locale: string) =>
@@ -231,6 +258,12 @@ export function ideaOf(plan: string) {
 }
 
 class Stopped extends Error {}
+
+/** What was found when the first version was tried, and is still there. */
+const flawed = (p: Page) => {
+  const left = p.faults.filter((f) => f.level !== "note");
+  return left.length ? `\n\nAND WHEN THE PAGE WAS TRIED, THIS WAS FOUND (put it right in the same round):\n${saysFaults(left)}` : "";
+};
 
 /** Pictures the owner looked at and said no to. */
 const refused = (p: Page) => picturesOf(p.id).filter((x) => byModel(x) && x.approved === false);
@@ -267,7 +300,7 @@ async function make(page: Page) {
     const s = STAGE[name];
     if (s) savePage(id, { stage: round ?? s });
   });
-  const system = method({ locale, used: ideasElsewhere(ws, locale), aiPictures: !!desk.draw, ownerPhotos: photos, stranger: !!desk.stranger });
+  const system = method({ locale, used: ideasElsewhere(ws, locale), aiPictures: !!desk.draw, ownerPhotos: photos, stranger: !!desk.stranger, answers: answersFor(page) });
   const all = tools.map((t) => t.name);
   /** One conversation, until the designer is done (true) or this part's share is used up. `desk`: it starts from what is there already. */
   const talk = async (part: keyof typeof STEPS, o: { say: string; until: number; desk: boolean }) => {
@@ -277,7 +310,7 @@ async function make(page: Page) {
     await thinking((model) =>
       runToolLoop({
         workspaceId: ws, feature: "site:build", model, system, keepSystem: true, history: [{ role: "user", content: `${brief(page, desk)}\n\n${o.say}` }], tools,
-        maxIterations: STEPS[part], effort: part === "repair" ? "medium" : "high", outputTask: "long",
+        maxIterations: STEPS[part], effort: part === "repair" ? "medium" : "high", outputTask: "page", onCut: CUT,
         enough: () => gone() >= until,
         stages: {
           key: (tokens = 0) => String(tokens > HEAVY * (/^(write|edit)_file$/.test(last) ? 1 : 1.4) ? ++sat : sat),
@@ -288,10 +321,10 @@ async function make(page: Page) {
     );
     return gone() < until;
   };
-  /** Until nothing is broken, or two repairs did not help. */
-  const settle = async (share: number): Promise<Fault[]> => {
+  /** Until nothing of these kinds is left, or two repairs did not help. */
+  const settle = async (share: number, ...levels: Fault["level"][]): Promise<Fault[]> => {
     let faults = await goOver(page, desk);
-    for (let i = 0; i < 2 && has(faults, "stop", "fix") && gone() < share; i++) {
+    for (let i = 0; i < 2 && has(faults, ...levels) && gone() < share; i++) {
       await talk("repair", { desk: true, until: share, say: `THE PAGE WAS TRIED BEFORE IT IS SHOWN TO THE OWNER, AND THIS WAS FOUND:\n${saysFaults(faults)}\n\nPut it right without losing what the page is. Look at what you changed, then hand_in.` });
       faults = await goOver(page, desk);
     }
@@ -302,14 +335,15 @@ async function make(page: Page) {
   if (now0.ask && !now0.eyes) {
     // A change the owner asked for: the page stays what it is.
     await talk("change", { desk: true, until: UNTIL.again, say: `${now0.wrong ? saysWrong(now0.ask, now0.wrong.spot) : `THE OWNER HAS SEEN THE PAGE AND ASKS, IN THEIR WORDS:\n"${now0.ask}"\n\nDo exactly this, and do it well; everything they did not mention stays as it is. If it can be understood in two ways, take the one that serves the page.`}${saysRefused(refused(now0))}${now0.facts.moved ? `\n\nTHE OWNER'S SERVICES HAVE CHANGED SINCE THE PAGE WAS BUILT: ${now0.facts.moved}.` : ""}${lostOn(now0, desk.facts, desk.pictures()).some((k) => k.startsWith("img")) ? "\n\nThe owner took back a photo that is on the page, so it is gone: fill its place with something else." : ""}\n\nLook at the result on a phone and on a computer, then hand_in.` });
-    return await finish(page, await settle(UNTIL.last));
+    return await finish(page, await settle(UNTIL.last, "stop", "fix"));
   }
   if (!now0.eyes) {
     const going = now0.tries > 1 && (now0.plan || now0.files.body);
     await talk("build", { desk: !!going, until: UNTIL.build, say: going ? `You were interrupted in the middle of this page. Go on from here until hand_in says everything works and you would sign it.` : `Build this business's page. You are finished when hand_in says everything works and you would sign it.` });
     if (!getPage(ws, id)!.files.body.trim()) throw new Error("the designer ended without a page");
-    const faults = await settle(UNTIL.repair);
-    if (!has(faults, "stop")) savePage(id, { faults, stood: getPage(ws, id)!.files });
+    // Only what is broken is put right before someone else looks: the rest is done in the same round as what they see, not in a conversation of its own.
+    const faults = await settle(UNTIL.repair, "stop");
+    savePage(id, { faults, ...(has(faults, "stop") ? {} : { stood: getPage(ws, id)!.files }) });
   }
   // Someone else's eyes, and one more round.
   const before = getPage(ws, id)!;
@@ -326,13 +360,13 @@ async function make(page: Page) {
   }
   if (eyes) {
     round = "again";
-    const whole = await talk("again", { desk: true, until: UNTIL.again, say: `${saysEyes(eyes)}\n\nOne more round. They saw what a visitor sees, so where they did not understand, the page did not say it. Take what is right in this, beginning with what would lift the page most; where you disagree, make the page so clear that nobody would say it again. Be braver, not fuller. Look at everything again on a phone and on a computer, then hand_in.` }).catch((e) => {
+    const whole = await talk("again", { desk: true, until: UNTIL.again, say: `${saysEyes(eyes)}${flawed(before)}\n\nOne more round. They saw what a visitor sees, so where they did not understand, the page did not say it. Take what is right in this, beginning with what would lift the page most; where you disagree, make the page so clear that nobody would say it again. Be braver, not fuller. Look at everything again on a phone and on a computer, then hand_in.` }).catch((e) => {
       if (!isBudgetStop(e)) throw e;
       return false;
     });
-    return await finish(page, await standing(page, desk, { whole, found: await settle(UNTIL.last) }));
+    return await finish(page, await standing(page, desk, { whole, found: await settle(UNTIL.last, "stop", "fix") }));
   }
-  return await finish(page, await goOver(page, desk));
+  return await finish(page, await settle(UNTIL.last, "stop", "fix"));
 }
 
 async function finish(page: Page, faults: Fault[]) {

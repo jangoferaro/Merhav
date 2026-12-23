@@ -83,6 +83,21 @@ $$(".step button").forEach((b) => (b.onclick = () => $$(".step").forEach((x) => 
     // Each once, with the screens it was seen on, not once for every screen.
     expect(f.filter((x) => /Piccolissimo/.test(x))).toHaveLength(1);
   });
+
+  it("words that stand free only for a moment, and scrolling under which nothing happens; what stands for half a screen is left alone", { timeout: 60_000 }, async () => {
+    const scene = (moments: string) =>
+      work("it", {
+        second: '<div class="tall"><div class="pin"><p class="a">Una frase che passa in un attimo</p><p class="b">Questa invece resta a lungo</p><p class="c">E poi si riparte da qui</p></div></div>',
+        css: ".tall{height:460svh}.pin{position:sticky;top:0;height:100svh;overflow:hidden}.pin p{position:absolute;top:30svh;visibility:hidden}.pin .in{visibility:visible}",
+        js: `const at = ${moments}; const go = () => { const far = -$(".tall").getBoundingClientRect().top / innerHeight; for (const k in at) $("." + k).classList.toggle("in", far >= at[k][0] && far < at[k][1]); }; addEventListener("scroll", go); go();`,
+      });
+    const f = said(await tryPage(await scene("{ a: [0.5, 0.7], b: [0.9, 2.8], c: [2.8, 9] }"), /^phone 390/));
+    expect(f).toEqual([
+      expect.stringMatching(/^fix: "Una frase che passa in un attimo" can be read only for a moment: it stands whole and free for about (15|20|25)% of a screen/),
+      expect.stringMatching(/^fix: nothing on the screen changes for about 1\.[2-8] screens of scrolling, from [\d.]+ screens down/),
+    ]);
+    expect(said(await tryPage(await scene("{ a: [0.3, 1.1], b: [1.1, 2], c: [2, 9] }"), /^phone 390/))).toEqual([]);
+  });
 });
 
 describe("taking a subject off its backdrop", () => {

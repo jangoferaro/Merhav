@@ -11,7 +11,7 @@ import { translate, type MessageKey, type Vars } from "../shared/i18n";
 import { DEFAULT_LOCALE, type Locale } from "../shared/locale";
 import { reserve, settle, release, holdUnknown, currentScope, withBudgetScope, headroom } from "./modules/economy/budget";
 import { classifySend, markClient, probedFetch, withSendProbe } from "./modules/economy/sendState";
-import { aheadUsd, closeInCode, fitOutput, noteConversation, stepOf, type OutputTask } from "./modules/economy/outputBudget";
+import { OUTPUT_CAPS, aheadUsd, closeInCode, fitOutput, noteConversation, stepOf, type OutputTask } from "./modules/economy/outputBudget";
 import { BudgetStop } from "./evals/spendGuard";
 import { route } from "./modules/economy/routing";
 import { meterRow } from "./modules/economy/metering";
@@ -510,6 +510,11 @@ async function runToolLoopInner(opts: {
   onEvent?: (e: LoopEvent) => void;
   /** Read after every step: true ends the conversation there, with nothing to sum up (what was done is on record elsewhere). */
   enough?: () => boolean;
+  /**
+   * Work that must not end with one answer that grew too long: what it had asked for to the end is done, the piece it broke
+   * off in is not kept, and the conversation goes on with these words (`done`: how much was done). Twice at most.
+   */
+  onCut?: (done: number) => string;
   /** The tools and the system prompt are kept in the cache on their own, for a conversation that starts again (stages). */
   keepSystem?: boolean;
   /** Called before any tool of a reply runs when that reply holds web search results (text from strangers). */
@@ -612,6 +617,7 @@ async function runToolLoopInner(opts: {
   // RC check E01: one step of this turn made again with the larger allowance after it was cut at the chat cap.
   let widened = false;
   let widen = false;
+  let cuts = 0;
   const endNote = async (key: "ai.cutNote" | "ai.capNote" | "ai.budgetNote", status: "FAILED" | "PARTIAL_SUCCESS", reason: string) => {
     // Close-out (final acceptance, he r-11877e51 turn 2): a design turn that stopped gets the whole summary from the
     // records (made, delivered and in which state, missing, what to do now), not "I could not sum up, see the activity
@@ -648,7 +654,7 @@ async function runToolLoopInner(opts: {
       // RC check E01: which allowance this step got, so a step cut off at the chat cap can be made once more (below).
       let cutAtChatCap = false;
       try {
-        const fit = allowance(opts.workspaceId, model, inChars, inImages, 32000, closing ? "final" : widen ? "long" : opts.outputTask);
+        const fit = allowance(opts.workspaceId, model, inChars, inImages, opts.outputTask === "page" ? OUTPUT_CAPS.page : 32000, closing ? "final" : widen ? "long" : opts.outputTask);
         maxTokens = fit.maxTokens;
         cutAtChatCap = !closing && !widen && fit.ok && fit.limitedBy === "task" && (opts.outputTask ?? stepOf(opts.workspaceId).task) === "chat";
       } catch (e) {
@@ -737,7 +743,9 @@ async function runToolLoopInner(opts: {
         push({ role: "assistant", content: message.content });
         continue;
       }
-      const toolUses = message.content.filter((b): b is Anthropic.Beta.BetaToolUseBlock => b.type === "tool_use");
+      const cut = message.stop_reason === "max_tokens" && !closing && !!opts.onCut && cuts++ < 2;
+      const content = cut ? message.content.slice(0, -1) : message.content;
+      const toolUses = content.filter((b): b is Anthropic.Beta.BetaToolUseBlock => b.type === "tool_use");
       if (closing) {
         // The closing step: whatever tool it still asked for is not run (and not left unanswered in the history).
         push({ role: "assistant", content: message.content.filter((b) => b.type !== "tool_use") });
@@ -745,20 +753,30 @@ async function runToolLoopInner(opts: {
         ended = text ? "answer" : "budget";
         break;
       }
+      if (cut && !toolUses.length) {
+        if (opts.enough?.()) {
+          ended = "answer";
+          break;
+        }
+        const asked = messages.at(-1)!;
+        messages[messages.length - 1] = { role: "user", content: [...(typeof asked.content === "string" ? [{ type: "text" as const, text: asked.content }] : (asked.content as unknown[])), { type: "text", text: opts.onCut!(0) }] } as MessageParam;
+        seen = null;
+        continue;
+      }
       if (toolUses.length === 0 || message.stop_reason === "end_turn") {
         push({ role: "assistant", content: message.content });
         ended = "answer";
         break;
       }
-      if (message.stop_reason === "max_tokens") {
+      if (message.stop_reason === "max_tokens" && !cut) {
         // A tool input cut off by max_tokens must not run.
         push({ role: "assistant", content: message.content.filter((b) => b.type !== "tool_use") });
         ended = "cut";
         break;
       }
 
-      push({ role: "assistant", content: message.content });
-      const results: Anthropic.Beta.BetaToolResultBlockParam[] = await Promise.all(
+      push({ role: "assistant", content });
+      const results: Anthropic.Beta.BetaContentBlockParam[] = await Promise.all(
         toolUses.map(async (use) => {
           const impl = tools.find((t) => t.name === use.name);
           opts.onEvent?.({ type: "tool", name: use.name, input: use.input });
@@ -801,6 +819,7 @@ async function runToolLoopInner(opts: {
           }
         })
       );
+      if (cut) results.push({ type: "text", text: opts.onCut!(toolUses.length) });
       push({ role: "user", content: results });
       if (opts.enough?.()) {
         ended = "answer";

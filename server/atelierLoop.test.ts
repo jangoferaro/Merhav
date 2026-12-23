@@ -19,7 +19,7 @@ const store = await import("./modules/atelier/store");
 
 type Sent = { model: string; system: unknown; messages: { role: string; content: unknown }[]; tools: { name: string }[]; output_config: { effort: string } };
 const sent: Sent[] = [];
-type Step = { use?: [string, object][]; tokens?: number; output?: number };
+type Step = { use?: [string, object][]; tokens?: number; output?: number; /** It grew too long, and was cut off. */ cut?: boolean };
 /** The model says these steps, one after the other, and then that it is done. */
 function plays(steps: Step[]) {
   let k = 0;
@@ -27,7 +27,7 @@ function plays(steps: Step[]) {
   api.beta.messages.stream = (p: Sent) => {
     sent.push(JSON.parse(JSON.stringify(p)));
     const st = steps[k++] ?? {}, content = st.use?.map(([name, input], i) => ({ type: "tool_use", id: `t${k}-${i}`, name, input })) ?? [{ type: "text", text: "done" }];
-    return { on: () => undefined, finalMessage: async () => ({ id: `m${k}`, type: "message", role: "assistant", model: p.model, content, stop_reason: st.use ? "tool_use" : "end_turn", usage: { input_tokens: st.tokens ?? 3000, output_tokens: st.output ?? 200, cache_read_input_tokens: 0, cache_creation_input_tokens: 0 } }) };
+    return { on: () => undefined, finalMessage: async () => ({ id: `m${k}`, type: "message", role: "assistant", model: p.model, content, stop_reason: st.cut ? "max_tokens" : st.use ? "tool_use" : "end_turn", usage: { input_tokens: st.tokens ?? 3000, output_tokens: st.output ?? 200, cache_read_input_tokens: 0, cache_creation_input_tokens: 0 } }) };
   };
   api.messages.parse = async () => Promise.reject(new Error("nobody to look at it"));
 }
@@ -41,11 +41,15 @@ let ws = "", n = 0;
 beforeAll(() => {
   process.env.SITE_WORKSHOP = "1";
 });
-beforeEach(() => {
-  sent.length = 0;
+/** A business that has no page yet. */
+const another = () => {
   ws = createUserWithWorkspace(`loop${++n}@example.com`, "Dora", "Zx9!kwpq-Lomt", "Ciclofficina Dora", "it", { verified: true }).workspaceId;
   db().prepare("UPDATE workspaces SET business_description = 'Riparo biciclette', profile = ? WHERE id = ?").run(JSON.stringify(ProfileSchema.parse({ phone: "351 555 0143", serviceArea: "Torino", services: [{ name: "Revisione", price: "45 €", duration: "", notes: "" }] })), ws);
   store.chooseAi(ws, "none", { text: "x", by: "u" });
+};
+beforeEach(() => {
+  sent.length = 0;
+  another();
 });
 const build = async () => {
   const p = job.buildPage(ws);
@@ -77,6 +81,57 @@ describe("a conversation with the designer", () => {
     plays([{ use: WRITES }, { use: [look], tokens: 125_000 }, { use: [look], tokens: 160_000 }]);
     await build();
     expect(sent.map((x) => x.messages.length)).toEqual([1, 3, 5, 1]);
+  });
+
+  it("an answer that grew too long and was cut off is asked again, and does not cost the owner the page", async () => {
+    plays([{ use: [["plan", PLAN]], cut: true, output: 64_000 }, { use: [["plan", { ...PLAN, idea: "Una catena che si tende" }]] }, { use: WRITES }]);
+    const p = await build();
+    expect([p.status, JSON.parse(p.plan).idea, turns()]).toEqual(["ready", "Una catena che si tende", 0]);
+    expect(sent.map((x) => x.messages.length)).toEqual([1, 1, 3, 5]);
+    // Asked again with the reason; what was cut off is not in front of the designer any more.
+    expect(said(sent[1])).toContain("and was cut off. Nothing of it was kept");
+    expect(said(sent[1])).not.toContain(PLAN.idea);
+    expect((sent[0] as unknown as { max_tokens: number }).max_tokens).toBe(64_000);
+    // What was written to its end before the cut stays: only the piece it broke off in is written again.
+    const [last] = WRITES.slice(-1);
+    plays([{ use: [["plan", PLAN]] }, { use: WRITES, cut: true }, { use: [last] }]);
+    another();
+    sent.length = 0;
+    expect((await build()).status).toBe("ready");
+    expect(said(sent[2])).toContain("What is answered here was done; what came after it was not kept");
+    expect(said(sent[2]).split('"tool_result"').length - 1).toBe(WRITES.length);
+    // Three times in a row: the page ends there, as one that could not be made.
+    plays(Array.from({ length: 3 }, () => ({ use: [["plan", PLAN]] as [string, object][], cut: true })));
+    another();
+    sent.length = 0;
+    expect((await build()).status).toBe("failed");
+    expect(sent).toHaveLength(3);
+  });
+
+  it("pictures asked for together are made together, three at a time; whatever leans on something else waits for it", async () => {
+    const log: string[] = [], open = new Set<string>();
+    let most = 0;
+    const slow = (name: string) => ({
+      name, description: "", inputSchema: {}, schema: null as never,
+      run: async (i: unknown) => {
+        const me = `${name}:${(i as { name?: string }).name ?? ""}`;
+        log.push(`+${me}`), open.add(me), (most = Math.max(most, open.size));
+        await new Promise((ok) => setTimeout(ok, me.endsWith("a") ? 60 : 20));
+        log.push(`-${me}`), open.delete(me);
+        if (me.endsWith("bad")) throw new Error("no");
+        return me;
+      },
+    });
+    const [draw, write] = job.inTurn([slow("make_picture"), slow("write_file")] as unknown as Parameters<typeof job.inTurn>[0], () => undefined);
+    const got = await Promise.allSettled([write.run({ name: "1" }), ...["a", "b", "bad", "c", "d"].map((name) => draw.run({ name })), draw.run({ name: "e", from: ["a"] }), draw.run({ name: "b" }), write.run({ name: "2" }), draw.run({ name: "f" })]);
+    expect(got.map((r) => (r.status === "fulfilled" ? r.value : "failed"))).toEqual(["write_file:1", "make_picture:a", "make_picture:b", "failed", "make_picture:c", "make_picture:d", "make_picture:e", "make_picture:b", "write_file:2", "make_picture:f"]);
+    const at = (x: string, from = 0) => log.indexOf(x, from);
+    expect(most).toBe(3);
+    expect(log.slice(0, 5)).toEqual(["+write_file:1", "-write_file:1", "+make_picture:a", "+make_picture:b", "+make_picture:bad"]);
+    expect(at("+make_picture:e")).toBeGreaterThan(at("-make_picture:a"));
+    expect(at("+make_picture:b", at("+make_picture:b") + 1)).toBeGreaterThan(at("-make_picture:b"));
+    // The next file waits for every picture before it, and the next picture for the file.
+    expect(log.slice(-4)).toEqual(["+write_file:2", "-write_file:2", "+make_picture:f", "-make_picture:f"]);
   });
 
   it("ends where its share of the money ends, without one more answer to pay for and without a note of something gone wrong", async () => {

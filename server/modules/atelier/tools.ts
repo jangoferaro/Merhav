@@ -76,7 +76,7 @@ export function workshopTools(d: Desk): ToolImpl[] {
         if (!inTheirLanguage(p.idea, d.facts.locale)) return `Not written down: the owner reads the idea on their screen while you work. Write \`idea\` in ${d.facts.locale === "he" ? "Hebrew" : "Italian"}; the rest may stay as it is.`;
         d.setPlan(JSON.stringify(p, null, 1));
         const n = p.screens.reduce((s, x) => s + x.words.split(/\s+/).filter(Boolean).length, 0);
-        return `Written down: ${p.screens.length} screens, ${n} words${n > 220 ? " (too many: cut)" : ""}. Now read it as a stranger who has seen a hundred websites. Is the idea there in the first second, on a phone, before scrolling? Which screen could stand on another business's page? Which two screens look alike? Change those before you go on.`;
+        return `Written down: ${p.screens.length} screens, ${n} words${n > 220 ? " (too many: cut)" : ""}. Now read it as a stranger who has seen a hundred websites. Is the idea there in the first second, on a phone, before scrolling? Which screen could stand on another business's page? Which two screens look alike? Change those before you go on.${saysLeft(d)}`;
       }
     ),
     tool(

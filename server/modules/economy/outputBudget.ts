@@ -28,6 +28,9 @@ export const OUTPUT_CAPS = {
   // RC check E01: a chat step that was cut off at the chat cap (a long document in the owner's chat: production allowed
   // 32,000) is made once more with this allowance. Only then: every ordinary step still reserves the chat cap.
   long: 32000,
+  // The website designer: the idea of a page with the plan and the orders for its pictures, or all of its files, in one
+  // answer. In rehearsal the first of them took 42,000 with its thinking; cut at 32,000 there would have been no page.
+  page: 64000,
 } as const;
 export type OutputTask = keyof typeof OUTPUT_CAPS;
 /** Below this a step cannot do useful work (a cut tool input is never run): refuse instead. */

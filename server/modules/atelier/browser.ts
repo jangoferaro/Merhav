@@ -2,8 +2,8 @@
  * The designer's eyes, and the hands that try the page before anyone else does. The page is opened in a real browser
  * exactly as it will be served (the same locked document, the same headers), from memory: nothing goes out, nobody is
  * contacted. `film` photographs it the way a visitor scrolls it; `tryPage` goes over it on eight screens and says what a
- * visitor would stumble on: words that are never seen whole, words that cannot be read on what is behind them, a
- * button nothing happens under, WhatsApp out of reach.
+ * visitor would stumble on: words that are never seen whole, or only for a moment, words that cannot be read on what is
+ * behind them, scrolling under which nothing happens, a button nothing happens under, WhatsApp out of reach.
  */
 import type { Browser, BrowserContext, Page } from "playwright-core";
 import { brandFontFile } from "../brandkit";
@@ -371,13 +371,13 @@ const lum = (d: Buffer | Uint8Array, i: number) => {
 };
 /** Nothing of a line was to be seen because something lay over it just then: it is looked at again where it is free. */
 const COVERED = 0.01;
-/** How well each line reads on what is really behind it: the same screen photographed with its words and without them. */
-async function readability(page: Page, lines: Line[]): Promise<Map<number, number>> {
+/** How well each line reads on what is really behind it: the same screen photographed with its words and without them. And the screen in small, to hold against the next one. */
+async function readability(page: Page, lines: Line[]): Promise<{ read: Map<number, number>; small: Buffer }> {
   const sharp = (await import("sharp")).default, out = new Map<number, number>();
   const raw = async () => sharp(await page.screenshot({ type: "png", timeout: PATIENCE.ms })).removeAlpha().raw().toBuffer({ resolveWithObject: true });
-  const a = await raw();
+  const a = await raw(), small = await sharp(a.data, { raw: a.info }).resize({ width: 48 }).raw().toBuffer();
   const tag = await page.addStyleTag({ content: "*{color:transparent!important;-webkit-text-fill-color:transparent!important;text-shadow:none!important;transition:none!important}" }).catch(() => null);
-  if (!tag) return out;
+  if (!tag) return { read: out, small };
   const b = await raw();
   await tag.evaluate((el) => (el as Element).remove());
   const W = a.info.width, H = a.info.height;
@@ -403,8 +403,10 @@ async function readability(page: Page, lines: Line[]): Promise<Map<number, numbe
     const ink = found.slice(0, Math.max(8, Math.round(found.length * 0.45))).map((f) => f.ratio).sort((p, q) => p - q);
     out.set(l.id, ink[Math.floor(ink.length * 0.25)]);
   }
-  return out;
+  return { read: out, small };
 }
+/** The same picture, but for what an eye would not notice. */
+const alike = (a: Buffer, b: Buffer) => a.length === b.length && a.every((v, i) => Math.abs(v - b[i]) <= 12);
 
 /** Is a picture made with AI on the screen now, and are the words that say so? Runs inside the page. */
 function labelled(urls: string[]) {
@@ -462,12 +464,41 @@ const blamed = async (page: Page) => {
 };
 
 type Told = { best: number; line: Line; read: number; size: number };
+/** To be read, there and then: whole, and with nothing over it. */
+const free = (l: Line) => !l.under && l.whole >= 0.97 && l.clear >= 0.6;
+/** How long a line stays free while one scrolls: the longest run of steps, and where it began. `rest`: it is free where one stands still anyway, at the top or at the end. */
+type Stay = { long: number; at: number; from: number; last: number; rest: boolean };
+/** The way down is gone in steps of this many screens. */
+const STEP = 0.3;
+/** Less than this much of a screen, and a thumb passes the words before they are read; more than this without anything happening, and the page seems stuck. */
+const BLINK = 0.36, STUCK = 1.1;
+/** The lines that were free at one single step, measured closely: how many screens each really stays. */
+async function stays(page: Page, H: number, lines: { at: number; text: string }[]) {
+  const out = new Map<string, number>(), fine = STEP / 5;
+  for (const at of [...new Set(lines.map((l) => l.at))].slice(0, 12)) {
+    const here = new Set(lines.filter((l) => l.at === at).map((l) => l.text)), run = new Map<string, number>();
+    for (let k = -5; k <= 5; k++) {
+      await page.evaluate(async (y) => {
+        scrollTo({ top: y, behavior: "instant" });
+        for (let k = 0; k < 3; k++) await new Promise((ok) => requestAnimationFrame(ok));
+      }, (at * STEP + k * fine) * H);
+      await page.waitForTimeout(110);
+      const now = new Set(((await page.evaluate(survey)) as Survey).lines.filter(free).map((l) => l.text));
+      for (const t of here) {
+        run.set(t, now.has(t) ? (run.get(t) ?? 0) + 1 : 0);
+        out.set(t, Math.max(out.get(t) ?? 0, run.get(t)! * fine));
+      }
+    }
+  }
+  return out;
+}
 /** One screen size, from top to bottom. */
 async function pass(b: Opens, w: Work, label: string, view: { width: number; height: number }, o: { read?: boolean; calm?: boolean; press?: boolean }) {
   const faults: Fault[] = [];
   const add = (level: Fault["level"], what: string) => faults.push({ level, what: `${what} (${label})` });
   const { page, heard } = await open(b, w, view, { calm: o.calm });
   const lines = new Map<number, Told>(), controls = new Map<number, Control>(), away: number[] = [], clash = new Map<string, number>();
+  const stay = new Map<number, Stay>(), frames: { y: number; small: Buffer }[] = [];
   // Words that code writes anew in the same place (a sentence put together from choices) are the same words.
   const anew = new Map<number, number>();
   let before: { y: number; lines: Line[] } = { y: 0, lines: [] };
@@ -489,7 +520,7 @@ async function pass(b: Opens, w: Work, label: string, view: { width: number; hei
   const made = w.facts.locale === "it" ? onPage(w.files, w.pictures).filter(byModel) : [], urls = made.map((p) => `/img/${p.name}`);
   let untold = made.length > 0;
   const inCode = made.some((p) => new RegExp(`(?<![A-Za-z0-9-])${p.name}(?![A-Za-z0-9-])`).test(w.files.js));
-  const step = view.height * 0.3;
+  const step = view.height * STEP;
   for (let y = 0, i = 0; i < 90; y += step, i++) {
     await page.evaluate(async (y) => {
       scrollTo({ top: y, behavior: "instant" });
@@ -506,14 +537,22 @@ async function pass(b: Opens, w: Work, label: string, view: { width: number; hei
       }
     }
     // Every second screen, the last one, and wherever words that were covered until now stand free.
-    const free = (l: Line) => !l.under && l.whole >= 0.98 && l.clear >= 0.6 && lines.get(anew.get(l.id) ?? l.id)?.read === COVERED;
-    const read = o.read && (i % 2 === 0 || y >= s.end || s.lines.some(free)) ? await readability(page, s.lines) : null, here = new Set(s.lines.map((l) => l.id));
+    const freed = (l: Line) => free(l) && l.whole >= 0.98 && lines.get(anew.get(l.id) ?? l.id)?.read === COVERED;
+    const seen = o.read && (i % 2 === 0 || y >= s.end || s.lines.some(freed)) ? await readability(page, s.lines) : null, read = seen?.read, here = new Set(s.lines.map((l) => l.id));
+    if (seen) frames.push({ y: s.y / view.height, small: seen.small });
     for (const l of s.lines) {
       if (!lines.has(l.id) && !anew.has(l.id)) {
         const old = before.lines.find((b) => b.text === l.text && !here.has(b.id) && Math.abs(b.x - l.x) < 8 && (Math.abs(b.y - l.y) < 8 || Math.abs(b.y + before.y - l.y - y) < 8));
         if (old) anew.set(l.id, anew.get(old.id) ?? old.id);
       }
       const id = anew.get(l.id) ?? l.id, was = lines.get(id), got = l.clear < 0.6 ? Math.min(l.whole, 0.5) : l.whole;
+      if (free(l)) {
+        const k = stay.get(id) ?? { long: 0, at: i, from: i, last: i, rest: false };
+        if (k.last < i - 1) k.from = i;
+        [k.last, k.rest] = [i, k.rest || i === 0 || y >= s.end];
+        if (i - k.from + 1 > k.long) [k.long, k.at] = [i - k.from + 1, k.from];
+        stay.set(id, k);
+      }
       lines.set(id, { best: Math.max(was?.best ?? 0, got), line: !was || got > was.best ? l : was.line, read: Math.max(was?.read ?? 0, read?.get(l.id) ?? 0), size: Math.max(was?.size ?? 0, got >= 0.97 ? l.size : 0) });
     }
     before = { y, lines: s.lines };
@@ -544,6 +583,17 @@ async function pass(b: Opens, w: Work, label: string, view: { width: number; hei
     if (line.alone && best >= 0.97) add("fix", `${quote(line.text)} stands alone on a line of its own`);
     if (line.torn && best >= 0.97) add("fix", `${quote(line.torn)} is broken over two lines`);
     if (size < 11.8 && best >= 0.97) add("fix", `${quote(line.text)} is too small (${size.toFixed(0)}px)`);
+  }
+  if (o.read) {
+    // A tall passage is read while it moves; what says something in a line or two has to stand still long enough.
+    const short = [...stay].filter(([id, k]) => !k.rest && k.long === 1 && lines.get(id)!.line.h < view.height * 0.35 && !lines.get(id)!.line.decor && lines.get(id)!.line.text.split(" ").length > 2).map(([id, k]) => ({ at: k.at, text: lines.get(id)!.line.text }));
+    for (const [text, n] of short.length ? await stays(page, view.height, short) : []) if (n < BLINK) add("fix", `${quote(text)} can be read only for a moment: it stands whole and free for about ${Math.max(5, Math.round(n * 20) * 5)}% of a screen of scrolling, which a thumb passes in a blink. Give it half a screen`);
+    for (let a = 0, b = 1; b <= frames.length; b++) {
+      if (b < frames.length && alike(frames[a].small, frames[b].small)) continue;
+      const n = frames[b - 1].y - frames[a].y;
+      if (n > STUCK) add("fix", `nothing on the screen changes for about ${n.toFixed(1)} screens of scrolling, from ${frames[a].y.toFixed(1)} screens down: a visitor thinks the page is stuck`);
+      a = b;
+    }
   }
   for (const [pair, times] of clash) if (times > 1) add("fix", `words lie on words: ${pair}`);
   for (const c of controls.values()) {
@@ -598,8 +648,8 @@ async function pressAll(page: Page, add: (level: Fault["level"], what: string) =
 /** A phone turned on its side: what breaks there has to be put right, what is only less good there does not. */
 const ASIDE = "phone on its side 844x390", BREAKS = /wider than the screen|never seen whole|words lie on words|can never be pressed|an error in your code|not found:/;
 const aside = (f: Fault): Fault => ({ ...f, level: BREAKS.test(f.what) ? f.level : /made with AI/.test(f.what) ? "fix" : "note" });
-/** The whole page, on the screens people have. Slow (about a minute): run when the designer thinks it is ready. */
-export async function tryPage(w: Work): Promise<Fault[]> {
+/** The whole page, on the screens people have (or on some of them). Slow (about a minute): run when the designer thinks it is ready. */
+export async function tryPage(w: Work, only?: RegExp): Promise<Fault[]> {
   const jobs: [string, { width: number; height: number }, { read?: boolean; calm?: boolean; press?: boolean }][] = [
     ["phone 390x844", SCREENS.phone, { read: true, press: true }],
     ["small phone 360x640", SCREENS["small phone"], {}],
@@ -614,6 +664,7 @@ export async function tryPage(w: Work): Promise<Fault[]> {
   const all: Fault[] = [];
   let bytes = 0;
   for (const [label, view, o] of jobs) {
+    if (only && !only.test(label)) continue;
     // A busy server is slow once. A page that does not answer twice does not answer, on the other screens neither.
     const once = () => inBrowser(120_000, (b) => pass(b, w, label, view, o));
     const r = await once().catch(once).catch((e) => String((e as Error).message).split("\n")[0]);

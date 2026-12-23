@@ -732,7 +732,7 @@ describe("the money of a page", () => {
   it("is shared out between the parts, so what the owner gets is a whole page; the designer hears how much is left", async () => {
     const b = business("it"), seen: unknown[] = [];
     says(b.ws, "none");
-    s.faults.push(...wrong(4)); // the designer's own hand_in finds the first
+    s.faults.push(...wrong(3)); // the designer's own hand_in finds the first
     let id = "";
     const part = (usd: number, first?: (t: Talk) => Promise<unknown>) => async (t: Talk) => {
       await first?.(t);
@@ -742,13 +742,16 @@ describe("the money of a page", () => {
       pays(b.ws, usd / 2);
       seen.push([t.effort, before, told, t.enough()]);
     };
-    // Six dollars: the first version may take 3 of them, what the browser found up to 3.48, the second round up to 5.52.
-    s.designer.push(part(3, async (t) => (seen.push(capFor("task", `site:${id}`)), await builds("it")(t))), part(0.49), part(2.04), part(0.2));
+    // Six dollars: the first version may take 3.60 of them, the second round goes up to 5.64, and what is found then has the rest.
+    s.designer.push(part(3.6, async (t) => (seen.push(capFor("task", `site:${id}`)), await builds("it")(t))), part(2.04), part(0.2));
     ({ id } = job.buildPage(b.ws));
     await job.pageDone(id);
-    expect(seen).toEqual([7.5, ["high", false, "50", true], ["medium", false, "50", true], ["high", false, "50", true], ["medium", false, "80", false]]);
-    // The repair of the first version was not done twice, though something was left: its share was gone, and the second round came.
-    expect(s.talks.map((t) => /TRIED BEFORE|ONE|One more round|Build this/.exec(t.say)?.[0])).toEqual(["Build this", "TRIED BEFORE", "One more round", "TRIED BEFORE"]);
+    expect(seen).toEqual([7.5, ["high", false, "50", true], ["high", false, "50", true], ["medium", false, "70", false]]);
+    // What did not keep the first version from standing got no conversation of its own: it is in the same round as what the fresh eyes saw.
+    expect(s.talks.map((t) => /TRIED BEFORE|One more round|Build this/.exec(t.say)?.[0])).toEqual(["Build this", "One more round", "TRIED BEFORE"]);
+    expect(s.talks[1].say).toMatch(/WHEN THE PAGE WAS TRIED, THIS WAS FOUND[^\n]*\nTO FIX\n- A WORD ON A WORD\n\nOne more round/);
+    // The money, as a number of answers: a share of a purse says nothing about how much there is to do.
+    expect(s.talks[0].system).toContain("room for about 40 answers until someone who has never seen the page looks at it, and for about 20 after that");
     expect(store.getPage(b.ws, id)!.status).toBe("ready");
     expect(capFor("task", `site:${id}`)).toBe(6); // the page's own cap goes with the work
   });
@@ -760,8 +763,8 @@ describe("the money of a page", () => {
     const later = page("he").replace("<main>", "<main><i></i>");
     s.designer.push(builds("he"), async (t) => {
       await t.use("write_file", { file: "body", content: later });
-      pays(b.ws, 2.8);
-      pays(b.ws, 2.8);
+      pays(b.ws, 2.9);
+      pays(b.ws, 2.9);
     }, rests, async () => void kept.push(store.pagesOf(b.ws)[0].files.body));
     const { id } = job.buildPage(b.ws);
     await job.pageDone(id);
@@ -774,9 +777,10 @@ describe("the money of a page", () => {
     says(b.ws, "none");
     const p = await ready(b);
     s.designer.push(async (t) => {
+      expect(t.system).toMatch(/There is room for about 25 answers\. The tools/);
       pays(b.ws, 2);
       seen.push(t.enough());
-      pays(b.ws, 0.25);
+      pays(b.ws, 0.3);
       seen.push(t.enough());
     });
     await job.pageDone(job.buildPage(b.ws, { from: p.id, ask: "יותר אדום" }).id);
@@ -1258,6 +1262,8 @@ describe.each(["he", "it"] as const)("reading the page before it is opened (%s)"
   it("what cannot work in a locked page", () => {
     expect(read({ js: 'fetch("/x")' })[0]).toMatch(/^stop: a network request/);
     expect(read({ js: 'localStorage.setItem("a", "b")' })[0]).toMatch(/^stop: storage or cookies/);
+    expect(read({ js: 'const words = TEXT.split(/(?<=[.!?]) /);' })).toEqual([expect.stringMatching(/^stop: a lookbehind in a regular expression/)]);
+    expect(read({ js: 'const year = /(?<year>\\d{4})/.exec(TEXT);' })).toEqual([]);
     expect(read({ css: '@import url("https://fonts.example.com/x.css")' })).toEqual([expect.stringMatching(/^stop: a <link> or @import/), expect.stringMatching(/^stop: an outside address/)]);
     expect(read({ body: page(l, [], '<button onclick="x()">x</button>') })[0]).toMatch(/^stop: an inline handler/);
   });
