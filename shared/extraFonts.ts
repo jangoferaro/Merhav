@@ -7,7 +7,8 @@ type Cat = "serif" | "sans" | "display" | "hand" | "mono";
 const x = (name: string, cat: Cat, weights: number[], id: string) => ({ pkg: "local", id, name, cat, weights, subsets: ["hebrew"] as ("hebrew" | "latin")[], local: true as const });
 
 /**
- * Latin display faces for Italy, and three for its texts (all OFL, from Fontsource's Latin files; licences beside them):
+ * Latin display faces for Italy, three for its texts, three hands and two typewriters (all OFL, from Fontsource's Latin
+ * files; licences beside them):
  * what a sign, a menu or a poster is set in, so a new business does not end up in the same soft serif as every other.
  */
 const l = (name: string, cat: Cat, weights: number[], id: string) => ({ pkg: "local", id, name, cat, weights, subsets: ["latin"] as ("hebrew" | "latin")[], local: true as const });
@@ -37,6 +38,25 @@ export const LATIN_FACES = {
   "vollkorn": l("Vollkorn", "serif", [400, 600, 800], "vollkorn"),
   "epilogue": l("Epilogue", "sans", [400, 600, 800], "epilogue"),
   "familjen-grotesk": l("Familjen Grotesk", "sans", [400, 600, 700], "familjen-grotesk"),
+  "londrina-solid": l("Londrina Solid", "display", [400, 900], "londrina-solid"),
+  "bowlby-one": l("Bowlby One", "display", [400], "bowlby-one"),
+  "dela-gothic-one": l("Dela Gothic One", "display", [400], "dela-gothic-one"),
+  "passion-one": l("Passion One", "display", [400, 900], "passion-one"),
+  "bungee": l("Bungee", "display", [400], "bungee"),
+  "rammetto-one": l("Rammetto One", "display", [400], "rammetto-one"),
+  "chango": l("Chango", "display", [400], "chango"),
+  "gravitas-one": l("Gravitas One", "display", [400], "gravitas-one"),
+  "rozha-one": l("Rozha One", "display", [400], "rozha-one"),
+  "bagel-fat-one": l("Bagel Fat One", "display", [400], "bagel-fat-one"),
+  "monoton": l("Monoton", "display", [400], "monoton"),
+  "oleo-script-swash-caps": l("Oleo Script Swash Caps", "display", [700], "oleo-script-swash-caps"),
+  "racing-sans-one": l("Racing Sans One", "display", [400], "racing-sans-one"),
+  "ribeye": l("Ribeye", "display", [400], "ribeye"),
+  "caveat-brush": l("Caveat Brush", "hand", [400], "caveat-brush"),
+  "covered-by-your-grace": l("Covered By Your Grace", "hand", [400], "covered-by-your-grace"),
+  "reenie-beanie": l("Reenie Beanie", "hand", [400], "reenie-beanie"),
+  "courier-prime": l("Courier Prime", "mono", [400, 700], "courier-prime"),
+  "space-mono": l("Space Mono", "mono", [400, 700], "space-mono"),
 } as const;
 
 export const EXTRA_FONTS = {

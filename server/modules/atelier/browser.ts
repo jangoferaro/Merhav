@@ -368,6 +368,8 @@ const lum = (d: Buffer | Uint8Array, i: number) => {
   const f = (v: number) => (v <= 10 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4);
   return 0.2126 * f(d[i]) + 0.7152 * f(d[i + 1]) + 0.0722 * f(d[i + 2]);
 };
+/** Nothing of a line was to be seen because something lay over it just then: it is looked at again where it is free. */
+const COVERED = 0.01;
 /** How well each line reads on what is really behind it: the same screen photographed with its words and without them. */
 async function readability(page: Page, lines: Line[]): Promise<Map<number, number>> {
   const sharp = (await import("sharp")).default, out = new Map<number, number>();
@@ -392,7 +394,7 @@ async function readability(page: Page, lines: Line[]): Promise<Map<number, numbe
         found.push({ diff, ratio: (Math.max(p, q) + 0.05) / (Math.min(p, q) + 0.05) });
       }
     if (found.length < 12) {
-      out.set(l.id, 1);
+      out.set(l.id, l.under ? COVERED : 1);
       continue;
     }
     // The middle of the strokes, not their soft edges; and the weaker part of the line, not its average.
@@ -502,7 +504,9 @@ async function pass(b: Opens, w: Work, label: string, view: { width: number; hei
         add("stop", "a picture made with AI is seen before the words that say so: {{ai}} must be on the same screen as the first of them, easy to read");
       }
     }
-    const read = o.read && i % 2 === 0 ? await readability(page, s.lines) : null, here = new Set(s.lines.map((l) => l.id));
+    // Every second screen, the last one, and wherever words that were covered until now stand free.
+    const free = (l: Line) => !l.under && l.whole >= 0.98 && l.clear >= 0.6 && lines.get(anew.get(l.id) ?? l.id)?.read === COVERED;
+    const read = o.read && (i % 2 === 0 || y >= s.end || s.lines.some(free)) ? await readability(page, s.lines) : null, here = new Set(s.lines.map((l) => l.id));
     for (const l of s.lines) {
       if (!lines.has(l.id) && !anew.has(l.id)) {
         const old = before.lines.find((b) => b.text === l.text && !here.has(b.id) && Math.abs(b.x - l.x) < 8 && (Math.abs(b.y - l.y) < 8 || Math.abs(b.y + before.y - l.y - y) < 8));
@@ -534,6 +538,7 @@ async function pass(b: Opens, w: Work, label: string, view: { width: number; hei
   for (const { best, line, read, size } of lines.values()) {
     if (line.decor) continue;
     if (best < 0.97) add("fix", `${quote(line.text)} is never seen whole`);
+    else if (read === COVERED) add("fix", `${quote(line.text)} always has something lying over it`);
     else if (o.read && read && !line.hidden && read < (size >= 24 || (size >= 18.6 && line.bold) ? 2.5 : 3.7)) add(read < 1.6 ? "stop" : "fix", `${quote(line.text)} is hard to read on what is behind it (contrast ${read.toFixed(1)})`);
     if (line.alone && best >= 0.97) add("fix", `${quote(line.text)} stands alone on a line of its own`);
     if (line.torn && best >= 0.97) add("fix", `${quote(line.torn)} is broken over two lines`);

@@ -8,7 +8,7 @@ const HOME = "https://letters.local";
 const esc = (s: string) => s.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]!);
 
 /** Rows of three on one photograph: more would be too small to judge. */
-const ON_SHEET = 36;
+const ON_SHEET = 39;
 /** `large`: a few faces, each in its lightest and heaviest weight; otherwise every face once, heavy. */
 export function letterSheet(text: string, ids: FontId[], locale: L, large: boolean): Promise<Buffer[]> {
   const rows = ids.flatMap((id) => {

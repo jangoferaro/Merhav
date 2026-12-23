@@ -38,7 +38,7 @@ export type Picture = {
   w: number;
   h: number;
   mime: string;
-  /** The owner's own photo; the same with its background taken out; drawn by the picture model; drawn from the owner's photos. */
+  /** The owner's own photo; the same, cut out or touched up; drawn by the picture model; drawn from the owner's photos. */
   origin: "owner" | "trimmed" | "drawn" | "from-owner";
   /** Its background was taken out. */
   cut?: boolean;

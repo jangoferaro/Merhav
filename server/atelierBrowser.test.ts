@@ -14,7 +14,13 @@ const said = (f: Awaited<ReturnType<typeof tryPage>>) => f.map((x) => `${x.level
 
 describe.skipIf(!hasBrowser)("trying a page in a browser", () => {
   it("a page that works has nothing to settle, on eight screens and with less movement; in Hebrew the line about AI may stand at the bottom", { timeout: 90_000 }, async () => {
-    expect(said(await tryPage(await work("he", { first: '<img src="{{img:bench}}" alt="">', foot: "<small>{{ai}}</small>" })))).toEqual([]);
+    const plain = await work("he", {
+      first: '<img src="{{img:bench}}" alt="">', foot: "<small>{{ai}}</small>",
+      // At the last step but one the small links are behind the bar; only at the very end do they stand free above it.
+      css: `main{display:flex;flex-direction:column;min-height:calc(220svh + 45px)}footer{margin-top:auto}.bar{position:fixed;inset:auto 0 0;height:84px;background:#141414;color:#fff;display:flex;align-items:center}.bar .wa{position:static;background:none}`,
+      wa: '<nav class="bar"><a class="wa" href="{{wa:היי דפנה, האופניים צריכים טיפול}}">WhatsApp</a></nav>',
+    });
+    expect(said(await tryPage(plain))).toEqual([]);
   });
 
   it("nor has one that does clever things right", { timeout: 90_000 }, async () => {
@@ -52,7 +58,7 @@ $$(".step button").forEach((b) => (b.onclick = () => $$(".step").forEach((x) => 
           // Pictures made with AI, and the words that say so only at the very bottom.
           first: '<img src="{{img:bench}}" alt=""><p class="long">Unaparolalunghissimachenonstadentroloschermo</p>',
           foot: '<small>{{ai}}</small><div class="row"><i class="tail"></i></div>',
-          second: `<button type="button">Fermo</button><p class="pale">Quasi invisibile</p><p class="tiny">Piccolissimo</p><div class="on"><p>Una riga sopra</p><p>Un'altra riga sotto</p></div><div class="under"><a href="{{tel}}">Chiama Dora</a><b></b></div><p class="mark">Una frase intera<span>.</span></p><p class="torn">da 180 €</p><p class="late">Arrivo dopo, con tutto quello che serve sapere dei prezzi e degli orari.</p>`,
+          second: `<button type="button">Fermo</button><p class="pale">Quasi invisibile</p><p class="tiny">Piccolissimo</p><div class="on"><p>Una riga sopra</p><p>Un'altra riga sotto</p></div><div class="under"><a href="{{tel}}">Chiama Dora</a><b></b></div><div class="under"><p>Sempre coperta</p><b></b></div><p class="mark">Una frase intera<span>.</span></p><p class="torn">da 180 €</p><p class="late">Arrivo dopo, con tutto quello che serve sapere dei prezzi e degli orari.</p>`,
           css: `.tail{display:block;width:130vw;height:6px;background:#111}.long{font-size:60px;white-space:nowrap;overflow:hidden}.pale{color:#d8d8d8}.tiny{font-size:9px}.late{opacity:0}.mark span{display:block}.torn{font-size:40px;width:70px}.on{position:relative;height:30px}.on p{position:absolute;top:0;inset-inline-start:0}.under{position:relative;height:50px}.under a{display:block;padding:12px 0}.under b{position:absolute;inset:0;background:#eee}`,
           js: `setTimeout(() => { throw new Error("rotto"); }, 50);`,
           wa: '<p style="padding:20px"><a href="{{wa:Ciao Dora}}">WhatsApp</a></p>',
@@ -65,6 +71,7 @@ $$(".step button").forEach((b) => (b.onclick = () => $$(".step").forEach((x) => 
     has("stop", /an error in your code: rotto/);
     has("stop", /"Chiama Dora" can never be pressed/);
     has("stop", /"Quasi invisibile" is hard to read/);
+    has("fix", /"Sempre coperta" always has something lying over it/);
     has("fix", /"Unaparolalunghissima[^"]*" is never seen whole/);
     has("fix", /"Piccolissimo" is too small/);
     has("fix", /wider than the screen: i\.tail sticks out/);
