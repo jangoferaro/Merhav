@@ -265,6 +265,12 @@ function survey() {
     }
     return false;
   };
+  /** See-through letters that no background fills and no line draws round: code draws them on a canvas in the same place, and what is seen is as large as their element, not as the letters nobody sees. */
+  const drawn = (el: Element, s: CSSStyleDeclaration) => {
+    if (!hollow(s) || parseFloat(s.webkitTextStrokeWidth) > 0) return false;
+    for (let e: Element | null = el; e && e !== document.body; e = e.parentElement) if (/text/.test(getComputedStyle(e).backgroundClip)) return false;
+    return true;
+  };
   /** What of a box is not cut away by the boxes around it, or by the window. */
   const clip = (el: Element, b: { left: number; right: number; top: number; bottom: number }) => {
     let [l, r, t, d] = [Math.max(0, b.left), Math.min(W, b.right), Math.max(0, b.top), Math.min(H, b.bottom)], short = false;
@@ -345,8 +351,9 @@ function survey() {
       if (near && Math.abs(b.top + b.height / 2 - a.top - a.height / 2) < b.height * 0.4) glued = `${clean(before.n.textContent).split(" ").at(-1)}${text.split(" ")[0]}`;
     }
     // Only the letters count, not the empty part of their line: a tight line-height is not a cut.
-    const one = range.getClientRects()[0]?.height || all.height, [up, down] = air(text, s).map((x) => x * one), v = clip(el, { left: all.left + 1, right: all.right - 1, top: all.top + up, bottom: all.bottom - down });
-    const whole = strip(el) ? 1 : Math.min(1, v.w / Math.max(1, all.width - 2), v.h / Math.max(1, Math.min(all.height - up - down, H * 0.7)));
+    const own = drawn(el, s), box = own ? el.getBoundingClientRect() : all, one = range.getClientRects()[0]?.height || all.height, [up, down] = own ? [0, 0] : air(text, s).map((x) => x * one);
+    const v = clip(el, { left: box.left + 1, right: box.right - 1, top: box.top + up, bottom: box.bottom - down });
+    const whole = strip(el) ? 1 : Math.min(1, v.w / Math.max(1, box.width - 2), v.h / Math.max(1, Math.min(box.height - up - down, H * 0.7)));
     const [cx, cy] = [all.left + all.width / 2, all.top + all.height / 2];
     // Covered only by something one cannot see through: an empty box over words, or other words, hide nothing.
     let cover = false;

@@ -91,6 +91,12 @@ $$(".step button").forEach((b) => (b.onclick = () => $$(".step").forEach((x) => 
     expect(said(await tryPage(await page("max-content", '<p class="paint turned">Perdita</p>'), /^phone 390/))).toEqual([]);
   });
 
+  it("letters that code draws on a canvas are as large as their element, however wide the unseen words under them; an outline is what it is", { timeout: 60_000 }, async () => {
+    const page = (more: string) => work("it", { second: '<div class="cut"><p class="ink">Sostituzione</p></div>', css: `.cut{overflow:clip}.ink{width:100%;height:60px;font:900 64px/60px Rubik;white-space:nowrap;color:#111;-webkit-text-fill-color:transparent;${more}}` });
+    expect(said(await tryPage(await page(""), /^phone 390/))).toEqual([]);
+    expect(said(await tryPage(await page("-webkit-text-stroke:2px #111"), /^phone 390/)).join()).toMatch(/"Sostituzione" is never seen whole/);
+  });
+
   it("one word of a sentence that has the colour of what is behind it, and a headline cut by the bottom of the window", { timeout: 60_000 }, async () => {
     const page = (ink: string, high: string) =>
       work("it", {
