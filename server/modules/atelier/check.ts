@@ -60,6 +60,8 @@ export function readPage(files: Files, f: Facts, pictures: Picture[], told: Told
   if (!/\{\{\s*wa:/.test(body)) add("stop", "no {{wa:…}} link in the body: WhatsApp must work even before any code runs");
   if ((body.match(/\{\{\s*links\s*\}\}/g) ?? []).length !== 1) add("fix", "{{links}} must stand once, at the bottom (the privacy page and who made the site)");
   const ai = (body.match(/\{\{\s*ai\s*\}\}/g) ?? []).length, made = onPage(files, pictures).filter(byModel);
+  const beside = /(?:^|>)([^<>]*)\{\{\s*ai\s*\}\}([^<>]*)/.exec(body);
+  if (beside && /\p{L}{2}/u.test(`${beside[1]} ${beside[2]}`.replace(/\{\{[^}]*\}\}/g, ""))) add("fix", "{{ai}} is a whole sentence, and it changes with the pictures: take away the words of yours beside it");
   if (made.length && ai !== 1) add("stop", `{{ai}} must stand once in the body: a few words of ours that say these pictures were made with AI (${made.map((p) => p.name).join(", ")})`);
   if ((body.match(/<h1\b/gi) ?? []).length !== 1) add("fix", "one <h1>, no more and no less");
   if (!files.title.trim() || !files.description.trim()) add("fix", "title and description are what people see in a search and in a shared link: write both");

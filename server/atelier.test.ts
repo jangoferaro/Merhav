@@ -1329,6 +1329,9 @@ describe.each(["he", "it"] as const)("reading the page before it is opened (%s)"
   it("a picture made with AI is on the page only with the words that say so", () => {
     expect(read({ body: page(l, ["bench"]) }, [made])).toEqual([]);
     expect(read({ body: page(l, ["bench"]).replace("{{ai}}", "") }, [made])).toEqual([expect.stringMatching(/^stop: \{\{ai\}\} must stand once/)]);
+    // It is a sentence, and another one when only some of them were: "except my photo: some of the pictures…" says nothing.
+    expect(read({ body: page(l, ["bench"]).replace("{{ai}}", `<small>${l === "he" ? "חוץ מהתמונה שלי:" : "Tranne la mia foto:"} {{ai}}</small>`) }, [made])).toEqual([expect.stringMatching(/^fix: \{\{ai\}\} is a whole sentence/)]);
+    expect(read({ body: page(l, ["bench"]).replace("{{ai}}", "<small>{{ai}} · {{area}}</small>") }, [made])).toEqual([]);
     // The owner's own photo needs none.
     expect(read({ body: page(l, ["bench"]).replace("{{ai}}", "") }, [{ ...made, origin: "owner" }])).toEqual([]);
   });
