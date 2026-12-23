@@ -31,7 +31,12 @@ import { forPhone, lostMarks, NO_FILES, waHref, type Facts, type Files, type L, 
  */
 export const workshopOn = (ws: string) => process.env.SITE_WORKSHOP === "1" && joinedSince(ws);
 
-export type Status = "making" | "ready" | "live" | "old" | "failed";
+/**
+ * "taken": the owner took their pictures back, and it was made out of them. "gone": newer versions took its place. Of
+ * both only this line is left, so that what a business asked for in a month is still known.
+ */
+export type Status = "making" | "ready" | "live" | "old" | "failed" | "taken" | "gone";
+export const MONTH = 30 * 86_400_000;
 /** What the designer is doing now, as the owner sees it. */
 export type Stage = "waiting" | "idea" | "pictures" | "building" | "looking" | "trying" | "eyes" | "again" | "";
 export type Page = { id: string; ws: string; version: number; status: Status; stage: Stage; ask: string; plan: string; files: Files; /** The version that worked before the round now going on, to go back to. */ stood: Files | null; /** The services as they were when the page was built. */ facts: { services: Service[]; /** What moved in the profile since the version this one is made from, in words. */ moved?: string }; eyes: string; faults: Fault[]; /** The picture a shared link shows. */ card: string; tries: number; created: number; updated: number };
@@ -158,10 +163,26 @@ export function deletePage(p: Page) {
   });
   sweep(p.ws, files);
 }
-/** Only the last few versions are kept beside the one online: each holds megabytes of pictures. */
-export function forgetOldPages(ws: string, keep = 4) {
-  for (const p of pagesOf(ws).filter((x) => x.status === "old" || x.status === "failed").slice(keep)) deletePage(p);
+/** Its pictures, code and card go; the line that it was made stays. */
+function emptyPage(p: Page, status: Status) {
+  const files = [...picturesOf(p.id).map((x) => x.file), p.card].filter(Boolean);
+  tx(db(), () => {
+    db().prepare("DELETE FROM site_page_pictures WHERE page_id = ?").run(p.id);
+    db().prepare("UPDATE site_pages SET card = '' WHERE id = ?").run(p.id);
+    savePage(p.id, { status, stage: "", files: NO_FILES, stood: null });
+  });
+  sweep(p.ws, files);
 }
+/** Only the last few versions are kept beside the one online: each holds megabytes of pictures. Of the others the line stays for a month. */
+export function forgetOldPages(ws: string, keep = 4) {
+  const all = pagesOf(ws), since = now() - MONTH, are = (...s: Status[]) => all.filter((p) => s.includes(p.status));
+  for (const p of [...are("old").slice(keep), ...are("failed").slice(1), ...are("taken", "gone")]) {
+    if (p.created < since) deletePage(p);
+    else if (p.files.body) emptyPage(p, p.status === "old" ? "gone" : p.status);
+  }
+}
+/** A newer version is there to look at: the ones before it that were never put online are earlier versions now. */
+export const passOver = (p: Page) => db().prepare("UPDATE site_pages SET status = 'old' WHERE workspace_id = ? AND status = 'ready' AND version < ?").run(p.ws, p.version);
 
 // ---- What the owner gives ------------------------------------------------------------------------------------------
 
@@ -194,7 +215,7 @@ export const aiChoice = (ws: string) => (db().prepare("SELECT site_ai FROM works
 export function chooseAi(ws: string, choice: Exclude<AiChoice, "">, said: { text: string; by: string }): { tookDown: boolean } {
   const locale = workspaceLocale(ws), before = aiChoice(ws);
   let tookDown = false;
-  const files: string[] = [];
+  const files: string[] = [], taken = new Set<string>();
   tx(db(), () => {
     db().prepare("UPDATE workspaces SET site_ai = ? WHERE id = ?").run(choice, ws);
     if (choice === "me") {
@@ -208,10 +229,13 @@ export function chooseAi(ws: string, choice: Exclude<AiChoice, "">, said: { text
       db().prepare("DELETE FROM site_page_pictures WHERE page_id = ? AND name = ?").run(m.page_id, m.name);
       const p = db().prepare("SELECT status FROM site_pages WHERE id = ?").get(m.page_id) as { status: Status } | undefined;
       if (p?.status === "live") tookDown = true;
-      if (p && p.status !== "making") db().prepare("UPDATE site_pages SET status = 'failed', stage = '', updated_at = ? WHERE id = ?").run(now(), m.page_id);
+      if (!p || p.status === "making" || p.status === "failed") continue;
+      db().prepare("UPDATE site_pages SET status = 'taken', stage = '', updated_at = ? WHERE id = ?").run(now(), m.page_id);
+      taken.add(m.page_id);
     }
   });
   sweep(ws, files);
+  for (const p of pagesOf(ws)) if (taken.has(p.id)) emptyPage(p, "taken");
   return { tookDown };
 }
 

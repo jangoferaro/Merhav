@@ -22,17 +22,18 @@ import { canDraw, drawFor, MOST } from "./draw";
 import { FRESH_EYES, method } from "./method";
 import { saveSiteSettings } from "../site";
 import { byModel, onPage, type Files } from "./page";
-import { aiChoice, dropPicture, factsFor, factsOf, forgetOldPages, getPage, keepCard, keepPicture, lostOn, newPage, pagesBeingMade, pagesOf, photosOf, pictureData, picturesOf, savePage, toldOf, workshopOn, type Kept, type Page, type Stage } from "./store";
+import { aiChoice, dropPicture, factsFor, factsOf, forgetOldPages, getPage, keepCard, keepPicture, lostOn, MONTH, newPage, pagesBeingMade, pagesOf, passOver, photosOf, pictureData, picturesOf, savePage, toldOf, workshopOn, type Kept, type Page, type Stage } from "./store";
 import { saysFaults, workshopTools, type Desk } from "./tools";
 
-const MONTH = 30 * 86_400_000;
 /** What a business may ask for in 30 days: whole pages from nothing, and changes to one. Tries that failed are ours, up to FALLS of them: after that it is for us to look into, not for them to press again. */
 export const LIMITS = () => ({ builds: Number(process.env.SITE_PAGE_BUILDS) || 1, changes: Number(process.env.SITE_PAGE_CHANGES) || 5 });
 const FALLS = 3;
 const fell = (ws: string) => pagesOf(ws).filter((p) => p.status === "failed" && p.created > now() - MONTH).length;
 export function leftOf(ws: string) {
-  const mine = pagesOf(ws).filter((p) => p.status !== "failed" && p.created > now() - MONTH), l = LIMITS();
-  return { builds: Math.max(0, l.builds - mine.filter((p) => !p.ask).length), changes: Math.max(0, l.changes - mine.filter((p) => p.ask).length) };
+  const mine = pagesOf(ws).filter((p) => p.status !== "failed" && p.created > now() - MONTH), l = LIMITS(), whole = mine.filter((p) => !p.ask);
+  // Whoever took their pictures back has no page any more: once a month it is built again without them.
+  const again = mine.some((p) => p.status === "taken") && !mine.some((p) => ["ready", "live", "old"].includes(p.status)) ? 1 : 0;
+  return { builds: Math.max(0, l.builds + again - whole.length), changes: Math.max(0, l.changes - mine.filter((p) => p.ask).length) };
 }
 
 // ---- The desk ------------------------------------------------------------------------------------------------------
@@ -323,6 +324,7 @@ async function finish(page: Page, faults: Fault[]) {
   await cover(workOf(p)).then((jpg) => keepCard(p, jpg)).catch((e) => console.warn("[atelier] share picture:", ws, (e as Error).message));
   if (!getPage(ws, id)) return;
   savePage(id, { status: "ready", stage: "", faults, facts: { services: workOf(p).facts.services } });
+  passOver(p);
   logActivity(ws, "site", wsText(ws, p.ask ? "sitePage.activity.changed" : "sitePage.activity.ready"), { page: id });
 }
 
@@ -426,6 +428,7 @@ export function publishPage(ws: string, id: string): Page {
   tx(db(), () => {
     db().prepare("UPDATE site_pages SET status = 'old' WHERE workspace_id = ? AND status = 'live' AND id != ?").run(ws, id);
     db().prepare("UPDATE site_pages SET status = 'live', updated_at = ? WHERE id = ?").run(now(), id);
+    passOver(p);
   });
   saveSiteSettings(ws, { enabled: true });
   forgetOldPages(ws);

@@ -380,14 +380,39 @@ describe("the owner's own face", () => {
     const file = store.picturesOf(p.id).find((x) => x.name === "dafna")!.file;
     expect((await call("", `/page-pictures/${file}`)).status).toBe(200);
     const r = (await call(b.email, "/api/site/page/choice", "PUT", { choice: "things" })).json;
-    expect(r).toMatchObject({ tookDown: true, choice: "things", live: null });
+    // Not a page that came out badly: nothing is said of that, and there is nothing of it to bring back.
+    expect(r).toMatchObject({ tookDown: true, choice: "things", live: null, page: null, failed: "", earlier: [], left: { builds: 1 } });
     expect((await call("", `/page-pictures/${file}`)).status).toBe(404);
     expect(files(b.ws)).not.toContain(file);
     expect((await call("", `/p/${b.slug}`)).text).toBe("THE STANDARD PAGE");
-    expect(store.picturesOf(p.id).map((x) => x.name)).toEqual(["me-1", "bench"]);
+    expect(store.getPage(b.ws, p.id)).toMatchObject({ status: "taken", files: { body: "" } });
+    expect([store.picturesOf(p.id), files(b.ws)]).toEqual([[], []]);
     expect(db().prepare("SELECT withdrawn_at FROM consents WHERE workspace_id = ?").get(b.ws)).toEqual({ withdrawn_at: expect.any(Number) });
-    // The page that was taken down does not count: they may have a new one.
-    expect(job.leftOf(b.ws).builds).toBe(1);
+    expect(fails(() => job.publishPage(b.ws, p.id))).toBe("err.notFound");
+    // The page that was taken down is made again without them. Once: a yes and a no do not buy one page after another.
+    const q = await ready(b, [{ name: "bench" }]);
+    expect(q.status).toBe("ready");
+    expect(job.leftOf(b.ws).builds).toBe(0);
+    says(b.ws, "me");
+    says(b.ws, "none");
+    expect(store.getPage(b.ws, q.id)!.status).toBe("ready");
+    expect(job.leftOf(b.ws).builds).toBe(0);
+  });
+
+  it("taking it back after several versions is no string of failures: the next page can be asked for", async () => {
+    const b = business("it");
+    await gives(b.ws, "me");
+    says(b.ws, "me");
+    let p = await ready(b, [{ name: "dora", from: ["me-1"] }]);
+    for (let i = 0; i < 3; i++) {
+      s.designer.push(rests);
+      p = job.buildPage(b.ws, { from: p.id, ask: "x" });
+      await job.pageDone(p.id);
+    }
+    says(b.ws, "none");
+    expect(store.pagesOf(b.ws).map((x) => x.status)).toEqual(["taken", "taken", "taken", "taken"]);
+    expect(job.leftOf(b.ws)).toEqual({ builds: 1, changes: 2 });
+    expect((await ready(b)).status).toBe("ready");
   });
 
   it("a yes taken back while the page is being made holds from that moment", async () => {
@@ -507,7 +532,7 @@ describe("the building", () => {
     expect(job.leftOf(c.ws).builds).toBe(1);
     expect(fails(() => job.publishPage(c.ws, q.id))).toBe("err.notFound");
     await enter(c);
-    expect((await call(c.email, "/api/site/page")).json).toMatchObject({ page: { status: "failed" }, left: { builds: 1 } });
+    expect((await call(c.email, "/api/site/page")).json).toMatchObject({ page: null, failed: "page", left: { builds: 1 } });
   });
 
   it("nobody to look at it (no budget, no model): the page stands on its own check", async () => {
@@ -810,6 +835,27 @@ describe("changes", () => {
     expect(store.getPage(b.ws, p.id)!.status).toBe("old");
   });
 
+  it("a change that did not come out well leaves them the page they had, ready to go online or to be changed again", async () => {
+    const b = business("he");
+    says(b.ws, "none");
+    await enter(b);
+    const p = await ready(b), state = async () => (await call(b.email, "/api/site/page")).json;
+    s.designer.push(body("he", [], "<p>{{service.9.price}}</p>"), rests, rests);
+    const q = job.buildPage(b.ws, { from: p.id, ask: "עוד משהו" });
+    await job.pageDone(q.id);
+    expect(await state()).toMatchObject({ failed: "change", page: { id: p.id, status: "ready" }, live: null, left: { builds: 0, changes: 5 } });
+    s.designer.push(body("he", [], "<p>גם בשישי.</p>"));
+    const r = job.buildPage(b.ws, { from: p.id, ask: "גם בשישי" });
+    await job.pageDone(r.id);
+    // The one before it was never online: it is an earlier version now, and there is one page to look at.
+    expect(await state()).toMatchObject({ failed: "", page: { id: r.id }, earlier: [{ id: p.id, version: 1 }] });
+    // The same with a page that is online.
+    job.publishPage(b.ws, r.id);
+    s.designer.push(body("he", [], "<p>{{service.9.price}}</p>"), rests, rests);
+    await job.pageDone(job.buildPage(b.ws, { from: r.id, ask: "עוד משהו" }).id);
+    expect(await state()).toMatchObject({ failed: "change", page: null, live: { id: r.id } });
+  });
+
   it("a picture they said no to does not stay: made again and asked about again, or gone", async () => {
     const b = business("it");
     says(b.ws, "things");
@@ -845,8 +891,14 @@ describe("changes", () => {
       p = store.getPage(b.ws, p.id)!;
     }
     delete process.env.SITE_PAGE_CHANGES;
-    expect(store.pagesOf(b.ws).map((x) => x.status)).toEqual(["ready", "live", "old", "old", "old", "old"]);
+    // Of the two first ones only the line is left, so what was asked for this month is still counted.
+    expect(store.pagesOf(b.ws).map((x) => x.status)).toEqual(["ready", "live", "old", "old", "old", "old", "gone", "gone"]);
+    expect(store.pagesOf(b.ws).map((x) => !!x.files.body)).toEqual([true, true, true, true, true, true, false, false]);
+    expect(job.leftOf(b.ws)).toEqual({ builds: 0, changes: 0 });
     expect(files(b.ws)).toContain(file);
+    db().prepare("UPDATE site_pages SET created_at = created_at - ? WHERE workspace_id = ? AND status = 'gone'").run(31 * 86_400_000, b.ws);
+    store.forgetOldPages(b.ws);
+    expect(store.pagesOf(b.ws)).toHaveLength(6);
     for (const x of store.pagesOf(b.ws)) store.deletePage(x);
     expect(files(b.ws)).toEqual([]);
   });

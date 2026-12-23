@@ -37,7 +37,9 @@ const view = (p: Page) => ({
 });
 const answer = (w: string) => {
   if (!workshopOn(w)) return { on: false as const };
-  const all = pagesOf(w), live = livePage(w), newest = all.find((p) => p.status !== "old") ?? null;
+  const all = pagesOf(w), live = livePage(w), last = all[0];
+  // What the owner has to look at besides the page that is online: the one being made, or made and not yet online.
+  const next = all.find((p) => (p.status === "making" || p.status === "ready") && p.version > (live?.version ?? 0));
   return {
     on: true as const, url: `/p/${getSiteSettings(w).slug}`,
     canDraw: canDraw(), choice: aiChoice(w), consent: wsText(w, "sitePage.consent"),
@@ -45,7 +47,9 @@ const answer = (w: string) => {
     contact: !!waHref(factsOf(w), ""),
     left: leftOf(w), limits: LIMITS(),
     live: live && view(live),
-    page: newest && newest.id !== live?.id ? view(newest) : null,
+    page: next ? view(next) : null,
+    // The last try did not come out well enough to be shown. What stood before it still stands.
+    failed: last?.status !== "failed" || last.updated < Date.now() - 14 * 86_400_000 ? "" : last.ask ? ("change" as const) : ("page" as const),
     earlier: all.filter((p) => p.status === "old").map((p) => ({ id: p.id, version: p.version, updated: p.updated })),
   };
 };

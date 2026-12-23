@@ -10,7 +10,7 @@ type Kind = "me" | "place" | "work";
 type Choice = "me" | "things" | "none";
 type Picture = { name: string; url: string; w: number; h: number; mine: boolean; /** The owner is in it. */ face: boolean; /** Their own photos, to hold it against. */ beside: string[]; approved: boolean | null; note: string };
 type Stage = "waiting" | "idea" | "pictures" | "building" | "looking" | "trying" | "eyes" | "again";
-type Page = { id: string; version: number; status: "making" | "ready" | "live" | "old" | "failed"; stage: Stage | ""; idea: string; ask: string; pictures: Picture[]; stale: boolean };
+type Page = { id: string; version: number; status: "making" | "ready" | "live"; stage: Stage | ""; idea: string; ask: string; pictures: Picture[]; stale: boolean };
 type State = {
   on: true;
   url: string;
@@ -21,7 +21,10 @@ type State = {
   contact: boolean;
   left: { builds: number; changes: number };
   live: Page | null;
+  /** Being made, or made and not yet online. */
   page: Page | null;
+  /** The last try did not come out well: a whole page, or a change to one that stands as it was. */
+  failed: "" | "page" | "change";
   earlier: { id: string; version: number; updated: number }[];
   tookDown?: boolean;
 };
@@ -43,6 +46,11 @@ export function SitePageCard({ onLive }: { onLive?: (live: boolean) => void }) {
   const [asking, setAsking] = useState(false);
 
   const top = useRef<HTMLDivElement>(null);
+  const said = useRef<HTMLDivElement>(null);
+  // An answer that comes under the edge of the screen is brought into sight.
+  useEffect(() => {
+    if (note || error) said.current?.scrollIntoView({ block: "nearest" });
+  }, [note, error]);
   const told = useRef(false);
   const show = (r: State | { on: false }) => {
     setS(r.on ? r : null);
@@ -177,6 +185,7 @@ export function SitePageCard({ onLive }: { onLive?: (live: boolean) => void }) {
         <h2 className="flex items-center gap-2 font-semibold"><Wand2 className="size-4 text-brand-600" aria-hidden /> {t("sitePage.title")}</h2>
         {!live && !p && <p className="mt-1 text-sm text-slate-600">{t("sitePage.intro")}</p>}
       </div>
+      {s.failed && <p className="rounded-xl bg-amber-50 p-4 text-sm text-amber-900">{t(s.failed === "change" && (live || p) ? "sitePage.failedChange" : "sitePage.failed")}</p>}
 
       {p?.status === "making" && (
         <section className="space-y-3 rounded-xl bg-slate-50 p-4" aria-live="polite">
@@ -184,12 +193,6 @@ export function SitePageCard({ onLive }: { onLive?: (live: boolean) => void }) {
           <p className="flex items-center gap-2 text-sm text-slate-700"><Loader2 className="size-4 shrink-0 animate-spin" aria-hidden /> {t(`sitePage.stage.${p.stage || "waiting"}`)}</p>
           {p.idea && <p className="text-sm"><span className="text-slate-500">{t("sitePage.idea")}: </span>{p.idea}</p>}
           <p className="text-sm text-slate-500">{t("sitePage.canLeave")}</p>
-        </section>
-      )}
-      {p?.status === "failed" && (
-        <section className="space-y-3 rounded-xl bg-amber-50 p-4">
-          <p className="text-sm text-amber-900">{t("sitePage.failed")}</p>
-          {live ? null : <Button loading={busy === "build"} disabled={!!busy || !ready} onClick={build}>{t("sitePage.again")}</Button>}
         </section>
       )}
       {p?.status === "ready" && (
@@ -200,7 +203,7 @@ export function SitePageCard({ onLive }: { onLive?: (live: boolean) => void }) {
             {p.idea && <p className="mt-2 text-sm"><span className="text-slate-500">{t("sitePage.idea")}: </span>{p.idea}</p>}
           </div>
           <Preview page={p} />
-          <Pictures page={p} busy={busy} onSay={(name, approved, why) => act(`pic-${name}`, () => api<State>("/api/site/page/pictures", { method: "POST", body: { id: p.id, name, approved, note: why } }))} />
+          <Pictures key={`${p.id}-pictures`} page={p} busy={busy} onSay={(name, approved, why) => act(`pic-${name}`, () => api<State>("/api/site/page/pictures", { method: "POST", body: { id: p.id, name, approved, note: why } }))} />
           <Change key={p.id} page={p} left={s.left.changes} busy={busy} onAsk={(ask) => change(p.id, ask)} />
           {p.pictures.some((x) => x.approved !== true) && <p className="text-sm text-slate-600">{t("sitePage.waiting", { n: p.pictures.filter((x) => x.approved !== true).length })}</p>}
           <Button loading={busy === "publish"} disabled={!!busy || p.pictures.some((x) => x.approved !== true)} onClick={() => publish(p.id)}>{t("sitePage.publish")}</Button>
@@ -219,7 +222,7 @@ export function SitePageCard({ onLive }: { onLive?: (live: boolean) => void }) {
             </div>
           )}
           {!p && <Preview page={live} />}
-          {(!p || p.status === "failed") && <Change key={live.id} page={live} left={s.left.changes} busy={busy} onAsk={(ask) => change(live.id, ask)} />}
+          {!p && <Change key={live.id} page={live} left={s.left.changes} busy={busy} onAsk={(ask) => change(live.id, ask)} />}
           <Button variant="ghost" className="px-2 py-1 text-sm" disabled={!!busy} onClick={async () => { if (await confirmDialog(t("sitePage.standardConfirm"))) await act("standard", () => api<State>("/api/site/page/live", { method: "DELETE" })); }}>{t("sitePage.standard")}</Button>
         </section>
       )}
@@ -227,7 +230,7 @@ export function SitePageCard({ onLive }: { onLive?: (live: boolean) => void }) {
       {!live && !p && (
         <>
           {material}
-          <Button loading={busy === "build"} disabled={!!busy || !ready || !s.left.builds} onClick={build}><Wand2 className="size-4" aria-hidden /> {t("sitePage.build")}</Button>
+          <Button loading={busy === "build"} disabled={!!busy || !ready || !s.left.builds} onClick={build}><Wand2 className="size-4" aria-hidden /> {t(s.failed ? "sitePage.again" : "sitePage.build")}</Button>
         </>
       )}
       {(live || (p && p.status !== "making")) && (
@@ -235,7 +238,7 @@ export function SitePageCard({ onLive }: { onLive?: (live: boolean) => void }) {
           <summary className="cursor-pointer text-sm font-medium">{t("sitePage.photos")}</summary>
           <div className="mt-4 space-y-4">
             {material}
-            {s.left.builds > 0 && p?.status !== "failed" && <Button variant="secondary" loading={busy === "build"} disabled={!!busy || !ready} onClick={build}>{t("sitePage.rebuild")}</Button>}
+            {s.left.builds > 0 && <Button variant="secondary" loading={busy === "build"} disabled={!!busy || !ready} onClick={build}>{t("sitePage.rebuild")}</Button>}
           </div>
         </details>
       )}
@@ -252,8 +255,10 @@ export function SitePageCard({ onLive }: { onLive?: (live: boolean) => void }) {
           </ul>
         </details>
       )}
-      {note && <p className="text-sm text-slate-700" role="status">{note}</p>}
-      <ErrorText error={error} />
+      <div ref={said} className="scroll-mb-6 scroll-mt-44 empty:hidden">
+        {note && <p className="text-sm font-medium text-slate-800" role="status">{note}</p>}
+        <ErrorText error={error} />
+      </div>
     </Card>
   );
 }
@@ -297,15 +302,12 @@ function Preview({ page }: { page: Page }) {
 function Pictures({ page, busy, onSay }: { page: Page; busy: string; onSay: (name: string, approved: boolean | null, note: string) => void }) {
   const { t } = useI18n();
   const [why, setWhy] = useState<Record<string, string>>({});
+  // A yes from before holds (an earlier version, an earlier visit): those wait folded, and only what is new is asked about.
+  const [before] = useState(() => new Set(page.pictures.filter((x) => x.approved === true).map((x) => x.name)));
   if (!page.pictures.length) return null;
-  return (
-    <section className="space-y-3">
-      <div>
-        <h3 className="font-medium">{t("sitePage.check")}</h3>
-        <p className="text-sm text-slate-600">{t("sitePage.checkHint")}</p>
-      </div>
+  const list = (some: Picture[]) => (
       <ul className="grid gap-4 sm:grid-cols-2">
-        {page.pictures.map((x) => (
+        {some.map((x) => (
           <li key={x.name} className={cn("space-y-2 rounded-xl border p-3", x.approved === true ? "border-emerald-300" : x.approved === false ? "border-red-300" : "border-slate-200")}>
             <a href={x.url} target="_blank" rel="noreferrer" className="block rounded-lg bg-slate-200">
               <img src={x.url} alt={x.name} width={x.w} height={x.h} loading="lazy" className="mx-auto h-56 w-auto max-w-full object-contain" />
@@ -330,6 +332,23 @@ function Pictures({ page, busy, onSay }: { page: Page; busy: string; onSay: (nam
           </li>
         ))}
       </ul>
+  );
+  const asked = page.pictures.filter((x) => !before.has(x.name)), held = page.pictures.filter((x) => before.has(x.name));
+  return (
+    <section className="space-y-3">
+      {asked.length > 0 && (
+        <div>
+          <h3 className="font-medium">{t("sitePage.check")}</h3>
+          <p className="text-sm text-slate-600">{t("sitePage.checkHint")}</p>
+        </div>
+      )}
+      {asked.length > 0 && list(asked)}
+      {held.length > 0 && (
+        <details className="rounded-xl border border-slate-200 p-4">
+          <summary className="cursor-pointer text-sm font-medium">{t("sitePage.held", { n: held.length })}</summary>
+          <div className="mt-4">{list(held)}</div>
+        </details>
+      )}
     </section>
   );
 }
