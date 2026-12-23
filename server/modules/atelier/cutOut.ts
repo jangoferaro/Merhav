@@ -12,12 +12,12 @@ import { Worker } from "node:worker_threads";
  * Runs a function in a thread of its own, so that nobody's request waits for its arithmetic. The function travels as
  * text: it may use nothing from outside itself.
  */
-function aside<I, O>(fn: (input: I) => O, input: I): Promise<O> {
+export function aside<I, O>(fn: (input: I) => O, input: I): Promise<O> {
   // Our bundler names inner functions with a helper that is not there.
   const code = `globalThis.__name = (f) => f; const { parentPort, workerData } = require("node:worker_threads"); parentPort.postMessage((${fn.toString()})(workerData));`;
   return new Promise((ok, no) => {
     const w = new Worker(code, { eval: true, workerData: input, execArgv: [] });
-    w.once("message", ok).once("error", no).once("exit", (c) => c && no(new Error(`the cut-out stopped (${c})`)));
+    w.once("message", ok).once("error", no).once("exit", (c) => c && no(new Error(`the work on the picture stopped (${c})`)));
   });
 }
 

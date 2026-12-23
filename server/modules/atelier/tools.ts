@@ -11,6 +11,7 @@ import { film, screenOf, SCREENS, tryPage, type Fault, type Work } from "./brows
 import { letterSheet } from "./letters";
 import { readPage } from "./check";
 import { cutOut } from "./cutOut";
+import { retouch } from "./retouch";
 import { onPage, type Facts, type Files, type Picture } from "./page";
 
 export type Shape = "wide" | "tall" | "square" | "panorama";
@@ -56,6 +57,7 @@ export const saysFaults = (f: Fault[]) => (["stop", "fix", "note"] as const).fil
 export const madeWithAi = (origin: Picture["origin"]) =>
   `<?xpacket begin="\ufeff" id="W5M0MpCehiHzreSzNTczkc9d"?><x:xmpmeta xmlns:x="adobe:ns:meta/"><rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"><rdf:Description rdf:about="" xmlns:Iptc4xmpExt="http://iptc.org/std/Iptc4xmpExt/2008-02-29/"><Iptc4xmpExt:DigitalSourceType>http://cv.iptc.org/newscodes/digitalsourcetype/${origin === "from-owner" ? "compositeWithTrainedAlgorithmicMedia" : "trainedAlgorithmicMedia"}</Iptc4xmpExt:DigitalSourceType></rdf:Description></rdf:RDF></x:xmpmeta><?xpacket end="w"?>`;
 
+const PLACE = z.tuple([z.number(), z.number(), z.number(), z.number()]), POINT = z.tuple([z.number(), z.number()]), MORE = z.number().min(-100).max(100).optional();
 const NAME = z.string().regex(/^[a-z][a-z0-9-]{0,30}$/, "lower-case Latin letters, digits and dashes");
 
 export function workshopTools(d: Desk): ToolImpl[] {
@@ -164,6 +166,45 @@ export function workshopTools(d: Desk): ToolImpl[] {
         if (!c.ok) return `Not possible: ${c.why}`;
         d.keep({ ...from, name: as, w: c.w, h: c.h, mime: "image/webp", cut: true, origin: from.origin === "owner" ? "trimmed" : from.origin, from: [name] }, c.webp);
         return `"${as}" is ready, ${c.w}x${c.h}.${c.notes.length ? `\n${list(c.notes)}` : ""}\n${d.show(await jpg(c.webp), as)}`;
+      }
+    ),
+    tool(
+      "touch_up",
+      "What a photographer does at the desk after the shot, on a picture you already have. Costs nothing and draws nothing new: for a picture that is right but for its crop, its horizon, its light, one stain or a leftover of its background. Every place is of the picture as it is now, from 0 to 1; a box is [left, top, width, height]. Several things at once are fine.",
+      z.object({
+        name: NAME,
+        as: NAME.optional().describe("The name of the new picture; without it, the touched picture takes the old one's place (never an owner's own photo)"),
+        crop: PLACE.optional(),
+        corners: z.tuple([POINT, POINT, POINT, POINT]).optional().describe("Pulls a flat thing seen at an angle (a door, a table top, a wall) square: its top left, top right, bottom right and bottom left corner. In place of crop"),
+        turn: z.number().min(-180).max(180).optional().describe("Degrees clockwise: 1.5 for a horizon, 90 to lay a surface on its side"),
+        mirror: z.boolean().optional().describe("Left becomes right, so that the light comes from the side the page's light comes from"),
+        light: MORE.describe("-100 to 100: opens or closes the dark tones, white stays white"),
+        contrast: MORE,
+        colour: MORE.describe("-100 is black and white"),
+        warmth: MORE,
+        only: PLACE.optional().describe("light, contrast, colour and warmth only here, with a soft edge"),
+        cover: z.array(z.object({ flaw: PLACE, with: POINT.describe("[left, top] of a clean piece of the same size and material") })).max(6).optional().describe("Lays a clean piece of the same picture over a flaw (a stain, a scribble, a socket too many)"),
+        erase: z.array(PLACE).max(8).optional().describe("Of a cut-out: what was left of the background"),
+        sharpen: z.number().min(0).max(100).optional(),
+        grain: z.number().min(0).max(100).optional().describe("A little (10 to 25) makes a too smooth surface believable"),
+      }),
+      async ({ name, as, ...t }) => {
+        const from = d.pictures().find((p) => p.name === name), data = from && d.data(name), to = as ?? name;
+        if (!from || !data) return `There is no picture called "${name}". There are: ${d.pictures().map((q) => q.name).join(", ") || "none"}`;
+        if (d.pictures().find((q) => q.name === to)?.origin === "owner") return "The owner's own photo stays as it is. Give the new picture a name (`as`).";
+        if (t.crop && t.corners) return "`crop` or `corners`, not both: the corners are a crop already.";
+        if (t.erase?.length && !from.cut) return "Only a cut-out has something to erase. On a photograph, `cover` lays a clean piece over a flaw.";
+        // Whoever knows the owner will see this picture: light, colour and framing only.
+        if (from.face && (t.cover?.length || t.corners || t.mirror)) return "The owner is in this picture and stays as they are: no covering, no pulling square, no mirror. Crop, a slight turn, light and colour are fine.";
+        if (from.face) for (const k of ["light", "contrast", "warmth"] as const) if (t[k]) t[k] = Math.max(-40, Math.min(40, t[k]!));
+        if (!Object.values(t).some((v) => (Array.isArray(v) ? v.length : v))) return "Nothing to do: say what changes.";
+        const r = await retouch(data, t, { cut: !!from.cut, xmp: from.origin === "owner" || from.origin === "trimmed" ? "" : madeWithAi(from.origin) });
+        if (!r.ok) return `Not done: ${r.why}.`;
+        d.keep({ ...from, name: to, w: r.w, h: r.h, mime: "image/webp", origin: from.origin === "owner" ? "trimmed" : from.origin, from: to === name ? from.from : [name] }, r.webp);
+        const sharp = (await import("sharp")).default;
+        const two = await Promise.all([data, r.webp].map((b) => sharp(b).rotate().resize(700, 900, { fit: "inside" }).flatten({ background: "#8a8f98" }).jpeg({ quality: 90 }).toBuffer({ resolveWithObject: true })));
+        const both = await sharp({ create: { width: two[0].info.width + two[1].info.width + 14, height: Math.max(two[0].info.height, two[1].info.height), channels: 3, background: "#ffffff" } }).composite(two.map((x, i) => ({ input: x.data, left: i ? two[0].info.width + 14 : 0, top: 0 }))).jpeg({ quality: 88 }).toBuffer();
+        return `"${to}" is ready, ${r.w}x${r.h}: {{img:${to}}}. Before on the left, now on the right. Would anyone see that it was touched?\n${d.show(both, to)}`;
       }
     ),
     tool(

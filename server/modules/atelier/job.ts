@@ -46,7 +46,7 @@ export function leftOf(ws: string) {
 
 // ---- The desk ------------------------------------------------------------------------------------------------------
 
-const STAGE: Record<string, Stage> = { plan: "idea", see_letters: "idea", make_picture: "pictures", cut_out: "pictures", see_picture: "pictures", drop_picture: "pictures", write_file: "building", edit_file: "building", read_file: "building", look: "looking", show_a_stranger: "looking", hand_in: "trying" };
+const STAGE: Record<string, Stage> = { plan: "idea", see_letters: "idea", make_picture: "pictures", cut_out: "pictures", touch_up: "pictures", see_picture: "pictures", drop_picture: "pictures", write_file: "building", edit_file: "building", read_file: "building", look: "looking", show_a_stranger: "looking", hand_in: "trying" };
 
 export function deskOf(page: Page): Desk {
   const { ws, id } = page, at = () => getPage(ws, id)!;
@@ -154,7 +154,7 @@ function asLeft(page: Page, desk: Desk) {
 Your plan:
 ${p.plan || "(none yet)"}
 
-Pictures: ${desk.pictures().map((x) => `${x.name} (${x.w}x${x.h}, ${{ owner: "the owner's photo", trimmed: "the owner's photo, background taken out", drawn: "made for this page", "from-owner": "made out of the owner's photo" }[x.origin]}${x.cut && x.origin !== "trimmed" ? ", cut out" : ""})`).join(", ") || "none"}
+Pictures: ${desk.pictures().map((x) => `${x.name} (${x.w}x${x.h}, ${{ owner: "the owner's photo", trimmed: "the owner's photo, cut out or touched up", drawn: "made for this page", "from-owner": "made out of the owner's photo" }[x.origin]}${x.cut && x.origin !== "trimmed" ? ", cut out" : ""})`).join(", ") || "none"}
 
 The files:
 ${p.files.body ? all(p.files) : "(nothing written yet)"}`;
