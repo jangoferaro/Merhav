@@ -155,6 +155,12 @@ async function main() {
   await new Promise<void>((ok) => void app.listen(ENV.port, "127.0.0.1", () => ok()));
   // The budget's own book, and not the table of usage, which knows the words but not the pictures.
   const spent = () => (db().prepare("SELECT COALESCE(SUM(cost_usd),0) AS u FROM budget_ledger").get() as { u: number }).u;
+  const results: Record<string, unknown>[] = [];
+  /** At every new stage too, and not only at the end: what was paid for is not lost when this machine falls in the middle. */
+  const keep = () => {
+    fs.writeFileSync(`${RESULT}.new`, JSON.stringify({ usd: spent(), results, steps }));
+    fs.renameSync(`${RESULT}.new`, RESULT);
+  };
 
   const one = async (who: keyof typeof BUSINESS) => {
     const b = BUSINESS[who], l = b.l, email = `${who}-${run}@example.com`, password = crypto.randomBytes(12).toString("base64url") + "aA1!", t0 = Date.now(), before = spent();
@@ -177,36 +183,51 @@ async function main() {
     }
     await go("PUT", "/api/site/page/choice", { choice: b.choice });
     const { page: started } = await go("POST", "/api/site/page/build"), id = started.id as string;
-    let stage = "", over = false;
+    let stage = "", over = false, online = "", first: unknown = null;
+    const drawn = () => picturesOf(id).map((x) => ({ ...x, data: pictureData(ws, x.file)?.toString("base64") ?? "" }));
+    const at = results.length;
+    const write = () => {
+      const p = getPage(ws, id)!;
+      const out = {
+        who, l, id, status: p.status, minutes: (Date.now() - t0) / 60_000, usd: spent() - before, plan: p.plan, files: p.files, eyes: p.eyes, faults: p.faults, pictures: drawn(),
+        usage: db().prepare("SELECT what, model, state, count(*) AS n, SUM(cost_usd) AS usd FROM budget_ledger WHERE workspace_id = ? GROUP BY what, model, state").all(ws),
+        first, online,
+      };
+      results[at] = out;
+      keep();
+      return out;
+    };
     void pageDone(id).finally(() => (over = true));
     while (!over) {
       const now = getPage(ws, id)?.stage ?? "";
-      if (now !== stage) log(`${who} ${(stage = now) || "done"} $${(spent() - before).toFixed(2)} ${Math.round((Date.now() - t0) / 60_000)} min`);
+      if (now !== stage) {
+        log(`${who} ${(stage = now) || "done"} $${(spent() - before).toFixed(2)} ${Math.round((Date.now() - t0) / 60_000)} min`);
+        // The page as it was before someone else looked at it, to see afterwards what the second round gave for its money.
+        if (now === "eyes" && !first) first = { usd: spent() - before, files: getPage(ws, id)!.files, faults: getPage(ws, id)!.faults, pictures: drawn() };
+        write();
+      }
       await new Promise((ok) => setTimeout(ok, dry ? 300 : 3000));
     }
-    const p = getPage(ws, id)!, pictures = picturesOf(id);
-    const out = {
-      who, l, id, status: p.status, minutes: (Date.now() - t0) / 60_000, usd: spent() - before, plan: p.plan, files: p.files, eyes: p.eyes, faults: p.faults,
-      pictures: pictures.map((x) => ({ ...x, data: pictureData(ws, x.file)?.toString("base64") ?? "" })),
-      usage: db().prepare("SELECT what, model, state, count(*) AS n, SUM(cost_usd) AS usd FROM budget_ledger WHERE workspace_id = ? GROUP BY what, model, state").all(ws),
-      online: "",
-    };
+    const p = write();
     // The rest of the way: a yes to every picture, the page online on this machine, and a visitor who opens it.
-    if (p.status === "ready") {
-      const { page } = await go("GET", "/api/site/page");
-      if (page.pictures.length) await go("POST", "/api/site/page/pictures", { id, name: page.pictures.map((x: { name: string }) => x.name), approved: true });
-      const on = await go("POST", "/api/site/page/publish", { id });
-      out.online = `${on.live?.status ?? "no"} ${(await go("GET", on.url)).length} letters`;
-    }
-    return out;
+    if (p.status === "ready")
+      try {
+        const { page } = await go("GET", "/api/site/page");
+        if (page.pictures.length) await go("POST", "/api/site/page/pictures", { id, name: page.pictures.map((x: { name: string }) => x.name), approved: true });
+        const on = await go("POST", "/api/site/page/publish", { id });
+        online = `${on.live?.status ?? "no"} ${(await go("GET", on.url)).length} letters`;
+      } catch (e) {
+        online = `not online: ${(e as Error).message.slice(0, 300)}`;
+      }
+    log(`${who}: ${p.status}, $${p.usd.toFixed(2)}, ${p.minutes.toFixed(0)} min, ${p.pictures.length} pictures, ${online}`);
+    write();
   };
-  const results: unknown[] = [];
-  for (const who of WHO) {
-    const r = await one(who).catch((e) => ({ who, error: (e as Error).message.slice(0, 400) }));
-    results.push(r);
-    fs.writeFileSync(RESULT, JSON.stringify({ usd: spent(), results, steps }));
-    log(`${who}: ${"error" in r ? r.error : `${r.status}, $${r.usd.toFixed(2)}, ${r.minutes.toFixed(0)} min, ${r.pictures.length} pictures, ${r.online}`}`);
-  }
+  for (const who of WHO)
+    await one(who).catch((e) => {
+      log(`${who}: ${(e as Error).message.slice(0, 400)}`);
+      results.push({ who, error: (e as Error).message.slice(0, 400) });
+      keep();
+    });
   log(`done: $${spent().toFixed(3)}`);
 }
 await main().catch((e) => log(`stopped: ${(e as Error).message}`));
