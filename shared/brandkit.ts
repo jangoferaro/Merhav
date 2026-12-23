@@ -292,8 +292,12 @@ export function logoHtml(k: BrandKit, market: "he" | "it", opts: { size?: number
   const wrap = (inner: string, col = false) =>
     `<div dir="${dir}" style="display:inline-flex;${col ? "flex-direction:column;" : ""}align-items:center;gap:${size * 0.35}px">${inner}</div>`;
   switch (layout) {
-    case "dot":
-      return wrap(`<div><span style="${disp};font-size:${size}px;color:${main}">${name}</span><span style="${disp};font-size:${size}px;color:${pop}">.</span>${tag(size * 0.24, second)}</div>`);
+    case "dot": {
+      const words = `<span style="${disp};font-size:${size}px;color:${main}">${name}</span><span style="${disp};font-size:${size}px;color:${pop}">.</span>`;
+      // The dot ends the name: a name in Latin letters on a Hebrew page has it on its own right, not in front of it.
+      const other = dir === "rtl" && !/[\u0590-\u05FF]/.test(name);
+      return wrap(`<div>${other ? `<bdi>${words}</bdi>` : words}${tag(size * 0.24, second)}</div>`);
+    }
     case "monogram":
       return wrap(`${mono(size * 1.5, monoBg, monoFg)}<div><div style="${disp};font-size:${size}px;color:${main};white-space:nowrap">${name}</div>${tag(size * 0.24, second)}</div>`);
     case "stacked":

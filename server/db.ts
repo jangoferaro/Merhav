@@ -633,6 +633,8 @@ function migrate(d: DB) {
   addColumnIfMissing(d, "workspaces", "custom_domain", "TEXT");
   d.exec("CREATE UNIQUE INDEX IF NOT EXISTS workspaces_site_slug ON workspaces(site_slug) WHERE site_slug IS NOT NULL");
   d.exec("CREATE UNIQUE INDEX IF NOT EXISTS workspaces_custom_domain ON workspaces(custom_domain) WHERE custom_domain IS NOT NULL");
+  // Addresses a business's page had before: they still lead to it (a link was already sent, a sign already printed), and no other business gets them.
+  d.exec("CREATE TABLE IF NOT EXISTS site_old_slugs (slug TEXT PRIMARY KEY, workspace_id TEXT NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE, created_at INTEGER NOT NULL)");
   // Plans: trial end, and one row per AI reply for the monthly allowance.
   addColumnIfMissing(d, "workspaces", "trial_ends_at", "INTEGER");
   addColumnIfMissing(d, "workspaces", "stripe_customer", "TEXT");

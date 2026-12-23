@@ -220,13 +220,16 @@ type Stats = {
   revenue: { plans: number; addons: number; total: number };
   activity: { conversationsWeek: number; messagesWeek: number; bookingsWeek: number; activeBusinessesWeek: number; tokensMonth: number };
   days: { day: number; count: number }[];
-  recent: { kind: "signup" | "plan" | "addon" | "page"; business: string; what: string; amount: number; at: number }[];
+  recent: { kind: "signup" | "plan" | "asked" | "addon" | "page" | "wrong"; business: string; what: string; amount: number; at: number; fault?: number; done?: number }[];
+  /** What the designer's pages cost this month; the other server may be of an earlier version. */
+  sites?: { on: boolean; usd: number; most: number; repair: number };
 };
 
 /** Both markets on one page: this server's numbers, and the other server's when they are linked. */
 function MarketsStats() {
   const { t } = useI18n();
   const [mine, setMine] = useState<Stats | null>(null);
+  const fix = (fault: number) => api<Stats>(`/api/admin/site-fault/${fault}/fix`, { method: "POST" }).then(setMine, (e) => notify((e as Error).message));
   const [peer, setPeer] = useState<{ available: boolean; stats?: Stats; error?: string } | null>(null);
   useEffect(() => {
     api<Stats>("/api/admin/stats").then(setMine).catch(() => setMine(null));
@@ -234,7 +237,7 @@ function MarketsStats() {
   }, []);
   return (
     <>
-      {mine && <StatsCard s={mine} />}
+      {mine && <StatsCard s={mine} onFix={fix} />}
       {peer?.stats && <StatsCard s={peer.stats} />}
       {peer?.available && !peer.stats && <p className="mb-6 text-sm text-amber-800">{t("admin.stats.peerError", { e: peer.error ?? "" })}</p>}
     </>
@@ -242,8 +245,10 @@ function MarketsStats() {
 }
 
 /** The platform owner's numbers at a glance: who joined, who pays, what it brings in, what's moving. */
-function StatsCard({ s }: { s: Stats }) {
+function StatsCard({ s, onFix }: { s: Stats; onFix?: (fault: number) => Promise<unknown> }) {
   const { t, num } = useI18n();
+  const [fixing, setFixing] = useState(0);
+  const usd = (n: number) => `$${n.toFixed(2)}`;
   const cur = (n: number) => `${s.currency}${num(Math.round(n))}`;
   const max = Math.max(1, ...s.days.map((d) => d.count));
   const tile = (label: string, value: string, sub: string) => (
@@ -271,6 +276,7 @@ function StatsCard({ s }: { s: Stats }) {
           {t("admin.stats.activityLine", { b: s.activity.activeBusinessesWeek, c: s.activity.conversationsWeek, m: s.activity.messagesWeek, k: s.activity.bookingsWeek })} ·{" "}
           {t("admin.stats.tokens", { n: num(s.activity.tokensMonth) })}
         </p>
+        {s.sites?.on && <p className="text-sm text-slate-600">{t("admin.stats.sites", { usd: usd(s.sites.usd), most: usd(s.sites.most) })}</p>}
       </div>
       <div>
         <p className="mb-2 text-sm font-medium">{t("admin.stats.signups")}</p>
@@ -290,10 +296,13 @@ function StatsCard({ s }: { s: Stats }) {
             {s.recent.map((r, i) => (
               <li key={i} className="flex flex-wrap justify-between gap-2 py-1.5">
                 <span>
-                  <span className="font-medium">{r.business}</span> {t(`admin.stats.kind.${r.kind}` as MessageKey)}
-                  {r.what && r.kind !== "signup" && ` · ${r.what}${r.amount ? ` · ${cur(r.amount)}` : ""}`}
+                  <span className="font-semibold">{r.business}</span> {t(`admin.stats.kind.${r.kind}` as MessageKey)}
+                  {r.what && r.kind !== "signup" && ` · ${r.kind === "plan" || r.kind === "asked" ? t(`plan.name.${r.what}` as MessageKey) : r.what}${r.amount ? ` · ${cur(r.amount)}` : ""}`}
                 </span>
-                <span className="text-slate-500">{fmtDate(r.at)}</span>
+                <span className="flex flex-wrap items-center gap-x-3 gap-y-1 text-slate-500">
+                  {!!r.fault && (r.done ? t("admin.stats.fixSent") : onFix && s.sites && <Button variant="secondary" className="whitespace-nowrap" loading={fixing === r.fault} disabled={!!fixing} onClick={() => (setFixing(r.fault!), onFix(r.fault!).finally(() => setFixing(0)))}>{t("admin.stats.fix", { usd: usd(s.sites.repair) })}</Button>)}
+                  {fmtDate(r.at)}
+                </span>
               </li>
             ))}
           </ul>

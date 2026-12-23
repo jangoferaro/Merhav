@@ -48,14 +48,14 @@ export function OwnerLineCard({ personal = false }: { personal?: boolean }) {
       <div>
         <Label>{t("ownerLine.phone")}</Label>
         <div className="flex gap-2">
-          <Input dir="ltr" type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="050-0000000" className="max-w-60" />
+          <Input dir="ltr" type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder={t("common.phoneSample")} className="max-w-60" />
           <Button onClick={save}>{t("common.save")}</Button>
         </div>
       </div>
-      {!personal && <label className="flex items-center gap-2 text-sm">
+      {!personal && <label className="flex items-start gap-2 text-sm">
         <input
           type="checkbox"
-          className="size-4 accent-brand-600"
+          className="mt-0.5 size-4 shrink-0 accent-brand-600"
           checked={brief}
           onChange={async (e) => {
             setBrief(e.target.checked);

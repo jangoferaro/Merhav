@@ -54,7 +54,7 @@ export default function Meeting() {
   };
 
   return (
-    <div className="mx-auto max-w-3xl space-y-5">
+    <div className="mx-auto max-w-3xl space-y-5 p-6">
       <PageHeader title={t("meeting.heading", { name })} subtitle={t("meeting.lead")} />
       {!s.active && (
         <Card className="p-5 text-sm text-slate-600">

@@ -25,6 +25,8 @@ type Data = {
   subscription: { plan: PlanKey; status: "active" | "canceled" | "past_due"; periodEnd: number; last4: string; amount: number } | null;
   /** 7D.13-P: active agents within the plan; paused ones are kept, never deleted. */
   agentsActive?: AgentsActive;
+  /** Plans the owner asked us for, where there is no payment page yet. */
+  asked: PlanKey[];
 };
 
 type AgentsActive = {
@@ -181,7 +183,7 @@ export default function Plan() {
       <div key={label}>
         <div className="mb-1 flex justify-between text-sm">
           <span>{t(label)}</span>
-          <span className="tabular-nums text-slate-500">{num(used)} / {limit(max)}</span>
+          <span className="tabular-nums text-slate-500">{max >= UNLIMITED ? `${num(used)} · ${limit(max)}` : t("plan.of", { used: num(used), max: num(max) })}</span>
         </div>
         <div className="h-2 rounded-full bg-slate-100" role="progressbar" aria-label={t(label)} aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
           <div className={cn("h-2 rounded-full", pct >= 90 ? "bg-red-500" : pct >= 70 ? "bg-amber-500" : "bg-brand-600")} style={{ width: `${pct}%` }} />
@@ -207,6 +209,26 @@ export default function Plan() {
       setBusy(null);
     }
   };
+
+  // No payment page yet: the request goes to us, and stays marked here.
+  const ask = async (k: PlanKey) => {
+    setBusy(k);
+    setError(null);
+    try {
+      await api("/api/plan/ask", { body: { plan: k } });
+      setD({ ...d, asked: [...d.asked, k] });
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setBusy(null);
+    }
+  };
+  const wish = (k: PlanKey) =>
+    d.asked.includes(k) ? (
+      <p role="status" className="text-sm text-emerald-700">{t("plan.asked")}</p>
+    ) : (
+      <Button variant="secondary" className="w-full" loading={busy === k} disabled={!!busy} onClick={() => ask(k)}>{t("plan.ask")}</Button>
+    );
 
   const features: (keyof PlanLimits)[] = ["whatsapp", "email", "customDomain", "removeBranding"];
   return (
@@ -259,7 +281,7 @@ export default function Plan() {
           <h3 className="font-semibold">{t("plan.payer.title")} · {name(asking)}</h3>
           <div className="grid gap-3 sm:grid-cols-2">
             <label className="text-sm">{t("plan.payer.name")}<input className="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2" value={payer.fullName} onChange={(e) => setPayer({ ...payer, fullName: e.target.value })} /></label>
-            <label className="text-sm">{t("plan.payer.phone")}<input dir="ltr" type="tel" className="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2" placeholder="050-0000000" value={payer.phone} onChange={(e) => setPayer({ ...payer, phone: e.target.value })} /></label>
+            <label className="text-sm">{t("plan.payer.phone")}<input dir="ltr" type="tel" className="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2" placeholder={t("common.phoneSample")} value={payer.phone} onChange={(e) => setPayer({ ...payer, phone: e.target.value })} /></label>
           </div>
           <div className="flex gap-2">
             <Button loading={busy === asking} onClick={() => choose(asking, payer)}>{t("plan.payer.go")}</Button>
@@ -278,9 +300,7 @@ export default function Plan() {
               <Badge color="green">{t("plan.yours")}</Badge>
             ) : d.onlinePayment ? (
               <Button className="w-full" loading={busy === p.key} onClick={() => choose(p.key)}>{t("plan.choose")}</Button>
-            ) : (
-              <p className="text-xs text-slate-500">{t("plan.contact")}</p>
-            )}
+            ) : wish(p.key)}
           </div>
         </Card>
       ))}
@@ -298,11 +318,11 @@ export default function Plan() {
                   {!!p.limits.phoneMinutes && d.channels?.phone === false && <span className="ms-1.5"><Badge>{t("addons.soon")}</Badge></span>}</li>
                 <li>{limit(p.limits.media)} {t("plan.media")}</li>
                 <li>{limit(p.limits.agents)} {t("plan.agents")}</li>
-                <li>{limit(p.limits.apps)} {t("plan.apps")}</li>
+                <li>{p.limits.apps === 1 ? t("plan.apps.one") : `${limit(p.limits.apps)} ${t("plan.apps")}`}</li>
                 <li>{limit(p.limits.docs)} {t("plan.docs")}</li>
                 {features.map((f) => (
                   <li key={f} className={cn("flex items-center gap-1.5", !p.limits[f] && "text-slate-400")}>
-                    {p.limits[f] ? <Check className="size-4 text-emerald-600" /> : <X className="size-4" />} {t(`plan.feature.${f}` as MessageKey)}
+                    {p.limits[f] ? <Check className="size-4 shrink-0 text-emerald-600" /> : <X className="size-4 shrink-0" />} {t(`plan.feature.${f}` as MessageKey)}
                     {f === "whatsapp" && !!p.limits[f] && d.channels?.whatsapp === false && <Badge>{t("addons.soon")}</Badge>}
                   </li>
                 ))}
@@ -312,9 +332,7 @@ export default function Plan() {
                   <Badge color="green">{t("plan.yours")}</Badge>
                 ) : p.key === "free" ? null : d.onlinePayment ? (
                   <Button className="w-full" loading={busy === p.key} onClick={() => choose(p.key)}>{t("plan.choose")}</Button>
-                ) : (
-                  <p className="text-xs text-slate-500">{t("plan.contact")}</p>
-                )}
+                ) : wish(p.key)}
               </div>
             </Card>
           );

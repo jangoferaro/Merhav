@@ -2,8 +2,10 @@ import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type 
 import { ArrowDown, CalendarDays, Check, Mail, PenLine, Phone } from "lucide-react";
 import { DEFAULT_PALETTE, contrast, mix, onColor } from "@shared/brandkit";
 import { siteMessage, type SiteDesign } from "@shared/site";
+import { FitLogo } from "../components/FitLogo";
 import { cn } from "../components/ui";
 import type { useI18n } from "../lib/i18n";
+import { localPhone } from "../lib/phone";
 import type { Site } from "../pages/SitePage";
 import { Band, FLOWS, HANGS } from "./Band";
 import { WhatsAppMark } from "./WhatsAppMark";
@@ -81,14 +83,19 @@ export default function FreshPage({ site, t, wa, extras, languages, onChat, onRe
     const kit = site.brand;
     if (kit?.logoUrl) return <img src={kit.logoUrl} alt={site.business} className="h-12 w-auto max-w-[210px] rounded-[var(--btn)] bg-white/90 object-contain p-1" />;
     const drawn = bg === paper ? kit?.logoHtml : on(bg) !== ink ? kit?.logoHtmlLight : null;
-    if (drawn) return <span role="img" aria-label={site.business} className={site.business.length > 18 ? "inline-block [zoom:0.6] sm:[zoom:0.9]" : "inline-block [zoom:0.8] sm:[zoom:1]"} dangerouslySetInnerHTML={{ __html: drawn }} />;
+    if (drawn)
+      return (
+        <span role="img" aria-label={site.business} className={cn("block min-w-0 max-w-full", site.business.length > 18 ? "[zoom:0.6] sm:[zoom:0.9]" : "[zoom:0.8] sm:[zoom:1]")}>
+          <FitLogo html={drawn} start />
+        </span>
+      );
     return <span className="text-2xl leading-tight md:text-[1.75rem]" style={display}>{site.business}</span>;
   };
 
   const bar = (bg: string) => (
     <header className="mx-auto flex w-full max-w-[1360px] items-center justify-between gap-6 px-5 py-5 md:px-10 md:py-7">
       {nameOf(bg)}
-      <div className="flex items-center gap-6">
+      <div className="flex flex-none items-center gap-6">
         {languages}
         {site.phone && (
           <a href={`tel:${site.phone}`} aria-label={`${t("site.call")} ${local(site.phone)}`} className="-me-2.5 inline-flex min-h-11 min-w-11 items-center justify-center gap-2.5 text-xl font-semibold hover:underline sm:me-0">
@@ -122,11 +129,17 @@ export default function FreshPage({ site, t, wa, extras, languages, onChat, onRe
           const step = priced.length > 1 ? rank.indexOf(s) : 0;
           const inner = (
             <>
-              <span className="flex items-start justify-between gap-3">
-                <span className="text-lg leading-snug md:text-2xl" style={display}>{s.name}</span>
+              {/* Where the longest word and the mark don't fit side by side, the mark goes under the name: no word is broken for it. */}
+              <span className="flex flex-wrap items-start justify-between gap-3">
+                <span className="min-w-0 max-w-full hyphens-auto break-words text-lg leading-snug [hyphenate-limit-chars:9] md:text-2xl" style={{ ...display, flex: `1 1 ${(longest(s.name) * 0.58).toFixed(1)}em` }}>{s.name}</span>
                 {href && mark(href, "size-6 md:size-7")}
               </span>
-              {s.price && <span className="mt-auto whitespace-nowrap pt-6 leading-none" style={{ ...display, fontSize: s.price.length > 7 ? "clamp(1.5rem, 2.6vw, 2.4rem)" : "clamp(2.4rem, 5vw, 4.75rem)" }}>{nb(s.price)}</span>}
+              {/* As big as it can be and still stand whole inside its tile, the currency too. */}
+              {s.price && (
+                <span className="mt-auto block pt-6 [container-type:inline-size]">
+                  <span className="block leading-[1.05]" style={{ ...display, fontSize: `min(${s.price.length > 7 ? "clamp(1.5rem, 2.6vw, 2.4rem)" : "clamp(2.4rem, 5vw, 4.75rem)"}, ${(100 / ems(s.price)).toFixed(1)}cqi)` }}>{whole(nb(s.price))}</span>
+                </span>
+              )}
             </>
           );
           const css: CSSProperties = { background: bg, color: on(bg), minHeight: `${10.5 + step * 3.5}rem` };
@@ -149,8 +162,8 @@ export default function FreshPage({ site, t, wa, extras, languages, onChat, onRe
         const inner = (
           <>
             <span className={cn("min-w-0", big ? "text-[1.6rem] md:text-[2.5rem]" : "text-xl md:text-2xl")} style={{ ...display, lineHeight: 1.15 }}>{s.name}</span>
-            <span className="ms-auto flex shrink-0 items-center gap-4">
-              {s.price && <span className={cn("whitespace-nowrap tabular-nums", big ? "text-[1.6rem] md:text-[2.5rem]" : "text-xl md:text-2xl")} style={{ ...display, lineHeight: 1.15 }}>{nb(s.price)}</span>}
+            <span className="ms-auto flex items-center gap-4">
+              {s.price && <span className={cn("text-end tabular-nums", big ? "text-[1.6rem] md:text-[2.5rem]" : "text-xl md:text-2xl")} style={{ ...display, lineHeight: 1.15 }}>{whole(nb(s.price))}</span>}
               {href && mark(href, "size-6")}
             </span>
           </>
@@ -487,7 +500,7 @@ export default function FreshPage({ site, t, wa, extras, languages, onChat, onRe
       {page}
       {/* The room for the button that follows a visitor on a phone belongs to the footer, in its own colour. */}
       <footer className="pb-16 md:pb-0" style={{ background: foot, color: on(foot) }}>
-        <div className={cn(wrap, "grid gap-10", d.layout === "letter" ? "py-9" : "py-12 md:grid-cols-2 md:py-16")}>
+        <div className={cn(wrap, "grid grid-cols-1 gap-10", d.layout === "letter" ? "py-9" : "py-12 md:grid-cols-2 md:py-16")}>
           <div className={cn(d.layout === "letter" && "flex flex-wrap items-center justify-between gap-x-10 gap-y-4")}>
             {nameOf(foot)}
             <div className={cn("flex flex-wrap items-center gap-x-6 gap-y-2 text-base", d.layout !== "letter" && "mt-6")} style={{ color: quiet(foot, on(foot)) }}>
@@ -657,8 +670,11 @@ function wrapped(words: number[], space: number, width: number) {
 }
 const amount = (price: string) => Number((price.match(/\d[\d.,]*/)?.[0] ?? "0").replace(/[.,](?=\d{3}\b)/g, "").replace(",", ".")) || 0;
 /** Keeps "30 ₪", "€ 39" on one line. */
-const nb = (x: string) => x.replace(/(\d)\s+(₪|€)/g, "$1\u00a0$2").replace(/(€)\s+(\d)/g, "$1\u00a0$2");
+const nb = (x: string) => x.replace(/(\d)\s+(₪|€)/g, "$1\u00a0$2").replace(/(₪|€)\s+(\d)/g, "$1\u00a0$2");
+const longest = (x: string) => Math.max(...x.split(/\s+/).map((w) => w.length));
+/** How wide a price is, in its own letters' height: its widest part that stays on one line. */
+const ems = (price: string) => Math.max(1, ...nb(price).split(" ").map((part) => [...part].reduce((n, ch) => n + (/\d/.test(ch) ? 0.63 : /[.,:'\-\s]/.test(ch) ? 0.32 : 0.76), 0)));
 /** "9:00-19:30" stays in one piece: no line ends at its hyphen. */
 const whole = (x: string) => x.split(/(\d[\d:.]*\s?[-–]\s?\d[\d:.]*)/).map((part, i) => (i % 2 ? <span key={i} className="whitespace-nowrap">{part}</span> : part));
 /** The number as people here write it. */
-const local = (p: string) => p.replace(/^\+972/, "0").replace(/^\+39\s?/, "").replace(/^(05\d)(\d{3})(\d{4})$/, "$1-$2-$3").replace(/^(3\d{2})(\d{3})(\d{3,4})$/, "$1 $2 $3");
+const local = localPhone;

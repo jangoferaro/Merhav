@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Link } from "wouter";
 import { confirmDialog } from "../lib/dialogs";
 import { ExternalLink, FileText, Plus, Sparkles, Trash2 } from "lucide-react";
 import { api } from "../lib/api";
@@ -67,7 +68,7 @@ export default function Blog() {
   return (
     <div className="mx-auto max-w-6xl p-6">
       <PageHeader title={t("blog.title")} subtitle={t("blog.subtitle")} />
-      {!data.site.enabled && <p className="mb-4 rounded-lg bg-amber-50 px-4 py-2 text-sm text-amber-900">{t("blog.siteOff")}</p>}
+      {!data.site.enabled && <p className="mb-4 rounded-lg bg-amber-50 px-4 py-2 text-sm text-amber-900">{t("blog.siteOff")} <Link href="/site" className="font-medium underline">{t("nav.site")}</Link></p>}
       <Card className="mb-6 p-4">
         <Label>{t("blog.topic")}</Label>
         <div className="flex flex-wrap gap-2">

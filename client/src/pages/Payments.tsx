@@ -76,6 +76,7 @@ const T = {
       failed: "נכשל",
     } as Record<string, string>,
     ownerOnly: "רק בעלי העסק רואים את התשלומים מלקוחות.",
+    off: "הגבייה מלקוחות עוד לא פעילה אצלכם.",
     col: {
       title: "גבייה מלקוחות",
       none: "אין ספק גבייה מחובר. אנחנו לא סולקים ולא גובים כסף עבורכם: אתם רושמים תשלומים שהתקבלו, והצוות מכין תזכורות עם אמצעי התשלום שהגדרתם בפרופיל העסק בלבד.",
@@ -158,6 +159,7 @@ const T = {
       failed: "Non riuscito",
     } as Record<string, string>,
     ownerOnly: "Solo il titolare vede i pagamenti dei clienti.",
+    off: "I pagamenti dei clienti non sono ancora attivi per la tua attività.",
     col: {
       title: "Incassi dai clienti",
       none: "Nessun servizio di pagamento collegato. Non incassiamo né gestiamo pagamenti per te: registri tu i pagamenti ricevuti, e il team prepara promemoria solo con i metodi di pagamento indicati nel profilo dell'attività.",
@@ -264,7 +266,7 @@ export default function Payments() {
       setBusy(false);
     }
   };
-  const load = () => api("/api/payments").then(setData).catch((e) => setError((e as { status?: number }).status === 403 ? L.ownerOnly : e.message));
+  const load = () => api("/api/payments").then(setData).catch((e) => setError(({ 403: L.ownerOnly, 404: L.off } as Record<number, string>)[(e as { status?: number }).status ?? 0] ?? e.message));
   useEffect(() => {
     load();
   }, []);
@@ -307,7 +309,7 @@ export default function Payments() {
     }
   });
   // 7D.13-R2: a spinner while loading (was an empty page); the error when loading failed.
-  if (!data) return error ? <div className="p-6"><ErrorText error={error} /></div> : <Spinner />;
+  if (!data) return error ? <div className="mx-auto max-w-5xl p-6"><PageHeader title={L.title} subtitle={L.subtitle} /><ErrorText error={error} /></div> : <Spinner />;
   return (
     <div className="mx-auto max-w-5xl p-6">
       <PageHeader title={L.title} subtitle={L.subtitle} />

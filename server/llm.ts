@@ -304,12 +304,16 @@ export async function generateStructured<T extends z.ZodType>(opts: {
             max_tokens: maxTokens,
             system: opts.system,
             messages: [{ role: "user", content }],
-            output_config: { format: zodOutputFormat(opts.schema), effort },
+            output_config: { format: { ...zodOutputFormat(opts.schema), parse: (text: string) => read<T>(opts.schema, text) }, effort },
           }),
         (m) => m.usage
       );
       recordUsage(opts.workspaceId, opts.feature, res.usage, model);
       if (res.stop_reason === "refusal") throw new UserError("err.aiRefused", undefined, 422);
+      if ((res.parsed_output as unknown) instanceof Unfit) {
+        console.warn(`structured: ${opts.feature}: the answer did not match the schema: ${(res.parsed_output as unknown as Unfit).why}`);
+        throw new UserError("err.aiInvalid", undefined, 502);
+      }
       if (!res.parsed_output) throw new UserError("err.aiInvalid", undefined, 502);
       countAiReply(opts.workspaceId, opts.feature);
       return res.parsed_output as z.infer<T>;
@@ -346,6 +350,34 @@ export async function generateStructured<T extends z.ZodType>(opts: {
   return parsed.value as z.infer<T>;
 }
 
+/**
+ * The API holds an answer to its shape, not to our limits (a title of 40 letters, at most four ideas): those the model
+ * only reads. An answer that is one letter too long used to end as "unexpected error" after a minute of waiting, with
+ * what it cost not written down. What is only too much is cut to the limit, a text at the end of a word.
+ */
+function mend(data: unknown, issues: z.core.$ZodIssue[]) {
+  let done = false;
+  for (const i of issues) {
+    if (i.code !== "too_big" || !i.path.length) continue;
+    const at = i.path.slice(0, -1).reduce<unknown>((o, k) => (o as Record<PropertyKey, unknown> | undefined)?.[k], data) as Record<PropertyKey, unknown> | undefined;
+    const key = i.path[i.path.length - 1], v = at?.[key], max = Number(i.maximum);
+    if (!at || !Number.isFinite(max)) continue;
+    if (typeof v === "string") at[key] = v.slice(0, max).replace(v[max] && !/\s/.test(v[max]) ? /\s+\S*$/ : /\s+$/, "");
+    else if (Array.isArray(v)) at[key] = v.slice(0, max);
+    else continue;
+    done = true;
+  }
+  return done;
+}
+/** An answer that is not what was asked for, and why: told after what it cost has been written down. */
+class Unfit {
+  constructor(readonly why: string) {}
+}
+const read = <T extends z.ZodType>(schema: T, text: string) => {
+  const r = parsePlainJson(schema, text);
+  return (r.ok ? r.value : new Unfit(r.why)) as z.infer<T>;
+};
+
 /** Features whose schema the API refused to compile in this process (asked for as plain JSON from then on). */
 const plainJson = new Set<string>();
 export function schemaTooComplex(e: unknown): boolean {
@@ -364,7 +396,9 @@ export function parsePlainJson<T extends z.ZodType>(schema: T, text: string): { 
   } catch (e) {
     return { ok: false, why: `not JSON: ${(e as Error).message}` };
   }
-  const r = schema.safeParse(data);
+  let r = schema.safeParse(data);
+  // A limit inside a list shows only once the list itself fits: a few rounds, each one with something to cut.
+  for (let i = 0; i < 5 && !r.success && mend(data, r.error.issues); i++) r = schema.safeParse(data);
   return r.success ? { ok: true, value: r.data } : { ok: false, why: r.error.issues.slice(0, 3).map((i) => `${i.path.join(".")}: ${i.message}`).join("; ") };
 }
 

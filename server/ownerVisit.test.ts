@@ -150,3 +150,37 @@ describe("a new password", () => {
     expect((await any("/api/auth/reset/nothing-like-this")).status).toBe(400);
   });
 });
+
+describe("the page's address", () => {
+  const put = (b: ReturnType<typeof browser>, enabled: boolean, slug: string) => b("/api/site", { method: "PUT", body: { enabled, slug } });
+  const seen = async (b: ReturnType<typeof browser>, slug: string) => (await b(`/api/public/site/${slug}`)).json?.business ?? null;
+
+  it("a link that was already given out still leads to the page after the address was changed", async () => {
+    const o = await open(), visitor = browser();
+    const first = (await o.mac("/api/site")).json.slug as string;
+    expect((await put(o.mac, true, first)).status).toBe(200);
+    expect((await put(o.mac, true, "noa-one")).json.slug).toBe("noa-one");
+    expect((await put(o.mac, true, "noa-two")).json.slug).toBe("noa-two");
+    for (const s of [first, "noa-one", "noa-two", "NOA-TWO"]) expect(await seen(visitor, s)).toBe("קרמיקה עם נועה");
+    // The page says itself which address is the right one.
+    const { pageFor, siteBase } = await import("./modules/seo");
+    expect(siteBase(pageFor("beesness.ai", "/p/noa-one")!.ws)).toMatch(/\/p\/noa-two$/);
+    // Back to an earlier one: it is the address again, and the later ones still lead there.
+    expect((await put(o.mac, true, first)).json.slug).toBe(first);
+    for (const s of [first, "noa-one", "noa-two"]) expect(await seen(visitor, s)).toBe("קרמיקה עם נועה");
+  });
+
+  it("no other business gets an address that leads to this one, and switching the page off closes them all", async () => {
+    const o = await open(), other = await open({ business: "עסק אחר" }), visitor = browser();
+    await put(o.mac, true, "tslil-a");
+    await put(o.mac, true, "tslil-b");
+    for (const s of ["tslil-a", "tslil-b"]) expect((await put(other.mac, true, s)).status).toBe(409);
+    await put(o.mac, false, "tslil-b");
+    for (const s of ["tslil-a", "tslil-b"]) {
+      expect(await seen(visitor, s)).toBeNull();
+      // Its own people still see the draft, by any of its links.
+      expect(await seen(o.mac, s)).toBe("קרמיקה עם נועה");
+      expect(await seen(other.mac, s)).toBeNull();
+    }
+  });
+});

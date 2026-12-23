@@ -538,7 +538,7 @@ export default function Welcome() {
         {!followup && <p className="mt-1 text-base text-slate-500">{t(cur.hint)}</p>}
       </Bubble>
       {cur.site ? (
-        <input ref={input} type="text" dir="ltr" inputMode="url" value={text} onChange={(e) => setText(e.target.value)} placeholder={isNoa ? "www.example.co.il" : "www.example.it"}
+        <input ref={input} type="text" dir="ltr" inputMode="url" value={text} onChange={(e) => setText(e.target.value)} placeholder={t("common.siteSample")}
           className="w-full rounded-2xl border-2 border-[#213E32]/20 bg-white px-5 py-4 text-center text-xl outline-none focus:border-[#213E32]" />
       ) : cur.phone || cur.public ? (
         <input ref={input} type="tel" dir="ltr" inputMode="tel" value={text} onChange={(e) => setText(e.target.value)} placeholder={isNoa ? "050-1234567" : "333 123 4567"}

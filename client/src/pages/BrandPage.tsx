@@ -4,6 +4,7 @@ import { FONTS, LAYOUTS, VOICE_IDS, family, fontCat, kitSet, logoHtml, marketFon
 import type { MessageKey } from "@shared/i18n";
 import { api } from "../lib/api";
 import { useI18n } from "../lib/i18n";
+import { FitLogo } from "../components/FitLogo";
 import { Button, Card, ErrorText, Input, Label, PageHeader, Spinner, cn } from "../components/ui";
 
 /**
@@ -143,6 +144,8 @@ export default function BrandPage() {
   const voices = useMemo(() => (kit ? [...new Set([...kit.ideas.voices, ...VOICE_IDS])] : []), [kit?.ideas.voices.join()]);
   if (!data || !kit || !pal) return <Spinner />;
   const started = !!kit.palette;
+  // Designs we once made for this business, and none of them on: a press brings the brand back, nothing is made again.
+  const first = kit.ideas.concepts[0];
   const own = !!data.logoUrl;
   const fonts = marketFonts(market);
   const set = kitSet(kit, market);
@@ -150,7 +153,7 @@ export default function BrandPage() {
   const isOn = (c: Concept) => kit.font === c.font && kit.layout === c.layout && SWATCHES.every((k) => c.palette[k].toUpperCase() === pal[k].toUpperCase());
   const current = own ? undefined : kit.ideas.concepts.find(isOn);
   const preview = (opts: { layout?: LogoLayout; voice?: VoiceId; font?: FontId; weight?: number; palette?: Palette; size?: number; tone?: "color" | "light"; tagline?: string }) => (
-    <div dangerouslySetInnerHTML={{ __html: logoHtml(kit, market, { size: 34, ...opts }) }} />
+    <FitLogo html={logoHtml(kit, market, { size: 34, ...opts })} />
   );
 
   if (!started && !own)
@@ -159,10 +162,15 @@ export default function BrandPage() {
         <PageHeader title={t("brand.title")} subtitle={t("brand.subtitle")} />
         <Card className="space-y-5 p-8 text-center">
           <Wand2 className="mx-auto size-10 text-brand-600" />
-          <h2 className="text-xl font-bold">{t("brand.startTitle")}</h2>
-          <p className="text-slate-600">{t("brand.startText")}</p>
+          <h2 className="text-xl font-bold">{t(first ? "brand.stillHere" : "brand.startTitle")}</h2>
+          <p className="text-slate-600">{t(first ? "brand.stillHereText" : "brand.startText")}</p>
           <div className="flex flex-wrap justify-center gap-3">
-            <Button onClick={() => ideas(true)} disabled={!!busy}>
+            {first && (
+              <Button onClick={() => save({ ...conceptPatch(first), name: kit.name || kit.ideas.names[0] || "", tagline: kit.tagline || first.tagline || kit.ideas.taglines[0] || "" })} disabled={!!busy}>
+                {busy === "save" ? <Loader2 className="size-4 animate-spin" /> : <RefreshCw className="size-4" />} {t("brand.bringBack")}
+              </Button>
+            )}
+            <Button variant={first ? "secondary" : undefined} onClick={() => ideas(true)} disabled={!!busy}>
               {busy === "ideas" ? <Loader2 className="size-4 animate-spin" /> : <Wand2 className="size-4" />} {t("brand.make")}
             </Button>
             <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-slate-300 px-4 py-2 font-medium hover:bg-slate-50">
@@ -181,10 +189,10 @@ export default function BrandPage() {
 
       {/* The logo, big, on light and on the brand colour. */}
       <div className="grid gap-4 md:grid-cols-2">
-        <div className="flex min-h-56 items-center justify-center rounded-2xl p-8" style={{ background: pal.paper }}>
+        <div className="flex min-h-56 min-w-0 items-center justify-center rounded-2xl p-8" style={{ background: pal.paper }}>
           {own ? <img src={data.logoUrl!} alt={kit.name} className="max-h-40 max-w-full object-contain" /> : preview({ size: 52 })}
         </div>
-        <div className="flex min-h-56 items-center justify-center rounded-2xl p-8" style={{ background: pal.primary }}>
+        <div className="flex min-h-56 min-w-0 items-center justify-center rounded-2xl p-8" style={{ background: pal.primary }}>
           {own ? <img src={data.logoUrl!} alt="" className="max-h-40 max-w-full rounded-lg bg-white/95 object-contain p-3" /> : preview({ size: 52, tone: "light" })}
         </div>
       </div>
@@ -210,7 +218,7 @@ export default function BrandPage() {
                 <button key={c.font + i} type="button" onClick={() => save(conceptPatch(c))} aria-pressed={on}
                   className={cn("relative flex flex-col overflow-hidden rounded-2xl border-2 text-start transition", on ? "border-brand-600 shadow-md" : "border-slate-100 hover:border-slate-300")}>
                   <div className="flex h-40 w-full items-center justify-center overflow-hidden p-4" style={{ background: c.palette.paper }}>
-                    <div className="max-w-full origin-center scale-[0.9]">{preview({ font: c.font, weight: c.weight, layout: c.layout, palette: c.palette, tagline: kit.tagline || c.tagline, size: 30 })}</div>
+                    {preview({ font: c.font, weight: c.weight, layout: c.layout, palette: c.palette, tagline: kit.tagline || c.tagline, size: 27 })}
                   </div>
                   <div className="flex h-2 w-full">{SWATCHES.map((k) => <span key={k} className="flex-1" style={{ background: c.palette[k] }} />)}</div>
                   <div className="w-full space-y-1 p-4">
@@ -272,7 +280,7 @@ export default function BrandPage() {
                 style={k === "logo-light" ? { background: pal.ink } : undefined}>
                 <img src={`/api/brand/asset/${k}?v=${v}`} alt="" loading="lazy" className={cn("max-h-full max-w-full object-contain", k === "profile" && "aspect-square h-[85%] rounded-full")} />
               </div>
-              <div className="flex items-center justify-between gap-2">
+              <div className="flex flex-col items-start gap-1 sm:flex-row sm:items-center sm:justify-between sm:gap-2">
                 <span className="text-sm font-medium">{t(`brand.asset.${k}` as MessageKey)}</span>
                 <a href={`/api/brand/asset/${k}?download=1&v=${v}`} className="inline-flex items-center gap-1 text-sm text-brand-700 hover:underline">
                   <Download className="size-4" /> {t("brand.download")}
@@ -299,7 +307,7 @@ export default function BrandPage() {
                   <button key={l} type="button" onClick={() => save({ layout: l })}
                     className={cn("relative flex h-36 items-center justify-center overflow-hidden rounded-xl border-2 p-3", kit.layout === l ? "border-brand-600" : "border-transparent hover:border-slate-300")}
                     style={{ background: pal.paper }}>
-                    <div className="origin-center scale-[0.85]">{preview({ layout: l, size: 30 })}</div>
+                    {preview({ layout: l, size: 26 })}
                     {kit.layout === l && <Check className="absolute end-2 top-2 size-5 text-brand-600" />}
                   </button>
                 ))}
@@ -313,7 +321,7 @@ export default function BrandPage() {
                   <button key={vo} type="button" onClick={() => save({ voice: vo, font: "", bodyFont: "" })}
                     className={cn("relative flex h-28 flex-col items-center justify-center gap-1 overflow-hidden rounded-xl border-2 p-2", kit.voice === vo && !kit.font ? "border-brand-600" : "border-slate-100 hover:border-slate-300")}
                     style={{ background: pal.paper }}>
-                    <div className="origin-center">{preview({ voice: vo, layout: "wordmark", size: 30, tagline: "" })}</div>
+                    {preview({ voice: vo, layout: "wordmark", size: 30, tagline: "" })}
                     <span className="text-xs text-slate-500">{t(`brand.voice.${vo}` as MessageKey)}</span>
                     {kit.ideas.voices[0] === vo && <span className="absolute start-2 top-2 rounded-full bg-brand-600 px-2 text-[10px] font-semibold text-white">{t("brand.recommended")}</span>}
                   </button>
@@ -349,7 +357,7 @@ export default function BrandPage() {
               <button key={id} type="button" onClick={() => save({ font: id })}
                 className={cn("relative flex h-24 flex-col items-center justify-center gap-1 overflow-hidden rounded-xl border-2 p-2", set.display === id ? "border-brand-600" : "border-slate-100 hover:border-slate-300")}
                 style={{ background: pal.paper }}>
-                <div className="max-w-full origin-center">{preview({ font: id, layout: "wordmark", size: 24, tagline: "" })}</div>
+                {preview({ font: id, layout: "wordmark", size: 24, tagline: "" })}
                 <span className="text-[11px] text-slate-500" dir="ltr">{family(id)}</span>
                 {set.display === id && <Check className="absolute end-2 top-2 size-4 text-brand-600" />}
               </button>

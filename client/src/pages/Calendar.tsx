@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useState } from "react";
 import { confirmDialog, notify } from "../lib/dialogs";
-import { CalendarDays, Copy, Plus, Trash2 } from "lucide-react";
+import { CalendarDays, Check, Copy, Plus, Trash2 } from "lucide-react";
 import type { MessageKey } from "@shared/i18n";
 import type { BookingSettings } from "@shared/booking";
 import { api } from "../lib/api";
+import { useCopy } from "../lib/copy";
 import { publicBase, useAuth } from "../lib/auth";
 import { todayIn } from "../lib/dates";
 import { useI18n } from "../lib/i18n";
@@ -37,6 +38,7 @@ export default function CalendarPage() {
   // button is shown only to them (it was shown to everyone, and a refused click did nothing visible).
   const [mayApprove, setMayApprove] = useState(me?.isOwner !== false);
   const { setup, reload: reloadSetup } = useSetup();
+  const { copied, copy } = useCopy();
   const load = () => api<Data>("/api/calendar").then(setData);
   useEffect(() => {
     load();
@@ -121,11 +123,20 @@ export default function CalendarPage() {
         <div className="space-y-4 lg:col-span-2">
           <Card className="space-y-2 p-5">
             <h2 className="font-semibold">{t("calendar.publicLink")}</h2>
-            <p className="text-xs text-slate-500">{t("calendar.publicLinkHint")}</p>
-            <div className="flex gap-2">
-              <code dir="ltr" className="min-w-0 flex-1 truncate rounded-lg bg-slate-100 px-2 py-1.5 text-xs">{link}</code>
-              <Button variant="secondary" className="px-2" onClick={() => navigator.clipboard.writeText(link)} aria-label={t("common.copied")}><Copy className="size-4" /></Button>
-            </div>
+            {/* The link of a booking page that is switched off opens a page that takes no bookings: it is not something to send. */}
+            {data.settings.enabled ? (
+              <>
+                <p className="text-xs text-slate-500">{t("calendar.publicLinkHint")}</p>
+                <div className="flex gap-2">
+                  <code dir="ltr" className="min-w-0 flex-1 truncate rounded-lg bg-slate-100 px-2 py-1.5 text-xs">{link}</code>
+                  <Button variant="secondary" className="px-2" onClick={() => copy(link)} aria-label={copied !== null ? t("common.copied") : t("calendar.copyLink")} title={t("calendar.copyLink")}>
+                    {copied !== null ? <Check className="size-4 text-emerald-600" /> : <Copy className="size-4" />}
+                  </Button>
+                </div>
+              </>
+            ) : (
+              <p className="text-sm text-slate-600">{t("calendar.publicLinkOff")}</p>
+            )}
           </Card>
           <SettingsCard settings={data.settings} onSaved={load} servicesCount={data.services.length} />
           {setup && <BookingSetupCard setup={setup} businessWeekly={data.settings.weekly} reload={() => { reloadSetup(); load(); }} />}

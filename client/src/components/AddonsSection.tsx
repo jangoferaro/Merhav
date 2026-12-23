@@ -95,7 +95,7 @@ export function AddonsSection({ plan }: { plan: string }) {
           <h3 className="font-semibold">{t("plan.payer.title")} · {t(`addons.${asking}.name` as MessageKey)}</h3>
           <div className="grid gap-3 md:grid-cols-2">
             <label className="text-sm">{t("plan.payer.name")}<input className="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2" value={payer.fullName} onChange={(e) => setPayer({ ...payer, fullName: e.target.value })} /></label>
-            <label className="text-sm">{t("plan.payer.phone")}<input dir="ltr" type="tel" className="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2" placeholder="050-0000000" value={payer.phone} onChange={(e) => setPayer({ ...payer, phone: e.target.value })} /></label>
+            <label className="text-sm">{t("plan.payer.phone")}<input dir="ltr" type="tel" className="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2" placeholder={t("common.phoneSample")} value={payer.phone} onChange={(e) => setPayer({ ...payer, phone: e.target.value })} /></label>
           </div>
           <div className="flex gap-2">
             <Button loading={busy === asking} onClick={() => buy(asking, payer)}>{t("plan.payer.go")}</Button>

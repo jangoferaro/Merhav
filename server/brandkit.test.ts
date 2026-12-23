@@ -30,6 +30,12 @@ describe("brand kit", () => {
     }
   });
 
+  it("the dot ends the name, also a name in Latin letters on a Hebrew page", () => {
+    const k = (name: string) => logoHtml(parseBrandKit(JSON.stringify({ name })), "he", { layout: "dot" });
+    expect(k("Studio Luce")).toMatch(/<bdi><span[^>]*>Studio Luce<\/span><span[^>]*>\.<\/span><\/bdi>/);
+    expect(k("סטודיו גב")).not.toContain("<bdi>");
+  });
+
   it("starts from the business name, and is saved per workspace", () => {
     expect(getBrandKit("b").name).toBe("טל");
     expect(hasBrandKit("b")).toBe(false);

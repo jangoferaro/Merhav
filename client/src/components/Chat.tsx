@@ -4,6 +4,7 @@ import remarkGfm from "remark-gfm";
 import { ArrowUp, Camera, Loader2, Mic, Square, Wrench, X } from "lucide-react";
 import { api, stream, type StreamEvent } from "../lib/api";
 import { cn } from "./ui";
+import { notify } from "../lib/dialogs";
 import { hasKey } from "@shared/i18n";
 import { t, useI18n } from "../lib/i18n";
 
@@ -91,6 +92,8 @@ export function Chat({
   const [photo, setPhoto] = useState<{ base64: string; preview: string } | null>(null);
   const [recording, setRecording] = useState<MediaRecorder | null>(null);
   const [transcribing, setTranscribing] = useState(false);
+  // A long answer (a page read on the web, work handed on to a colleague): after a while of silence it says so.
+  const [slow, setSlow] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
   const convRef = useRef(conversationId);
   const endRef = useRef<HTMLDivElement>(null);
@@ -105,9 +108,21 @@ export function Chat({
     endRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
   }, [messages, activity]);
 
+  const heard = messages.at(-1)?.text.length ?? 0;
+  useEffect(() => {
+    setSlow(false);
+    if (!busy) return;
+    const id = setTimeout(() => setSlow(true), 20_000);
+    return () => clearTimeout(id);
+  }, [busy, activity, heard]);
+
   const pickPhoto = async (file: File | undefined) => {
     if (!file) return;
-    setPhoto(await resizePhoto(file));
+    try {
+      setPhoto(await resizePhoto(file));
+    } catch {
+      notify(tr("siteEditor.badPhoto", { name: file.name }));
+    }
   };
   const toggleRecording = async () => {
     if (recording) {
@@ -137,7 +152,7 @@ export function Chat({
       rec.start();
       setRecording(rec);
     } catch {
-      /* microphone refused: nothing to do */
+      notify(tr("chat.noMic"));
     }
   };
 
@@ -181,7 +196,7 @@ export function Chat({
     <div className="flex h-full min-h-0 flex-col">
       <div className="flex-1 space-y-4 overflow-y-auto p-4">
         {messages.length === 0 && (
-          <div className="flex h-full flex-col items-center justify-center gap-4 text-center">
+          <div className="flex min-h-full flex-col items-center justify-center gap-4 text-center">
             {emptyState}
             {suggestions.length > 0 && (
               <div className="flex max-w-xl flex-wrap justify-center gap-2">
@@ -220,6 +235,7 @@ export function Chat({
             </div>
           </div>
         ))}
+        {slow && <p role="status" className="flex justify-end text-xs text-slate-500 ltr:justify-start">{tr("chat.slow")}</p>}
         {busy && activity && messages[messages.length - 1]?.text && (
           <div className="flex justify-end text-xs text-slate-400 ltr:justify-start">
             <Loader2 className="me-1 size-3 animate-spin" /> {activity}
@@ -270,7 +286,7 @@ export function Chat({
             }}
             rows={1}
             placeholder={placeholder ?? tr("common.writeMessage")}
-            className="max-h-40 flex-1 resize-none bg-transparent px-2 py-1.5 text-[15px] outline-none"
+            className="max-h-40 min-w-0 flex-1 resize-none bg-transparent px-2 py-1.5 text-[15px] outline-none"
           />
           <button
             type="submit"

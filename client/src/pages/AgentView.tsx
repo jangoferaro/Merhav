@@ -4,12 +4,14 @@ import { confirmDialog, notify } from "../lib/dialogs";
 import { Link, useLocation } from "wouter";
 import { ArrowRight, Check, Clock, Copy, MessageSquarePlus, Play, Trash2 } from "lucide-react";
 import { api, fmtDate } from "../lib/api";
+import { useCopy } from "../lib/copy";
 import { publicBase, useAuth } from "../lib/auth";
 import { Chat, type ChatMessage } from "../components/Chat";
 import { Badge, Button, Card, ErrorText, Input, Label, Modal, Select, Spinner, Textarea, cn } from "../components/ui";
 import type { Agent } from "./Agents";
 import { t as tr, useI18n } from "../lib/i18n";
 import { hasKey } from "@shared/i18n";
+import { shownRole } from "@shared/team/shown";
 import { LEAD_CONFIRM, LeadPauseDialog } from "../components/LeadPauseDialog";
 
 type Tool = { key: string; label: string; description: string };
@@ -164,7 +166,7 @@ function Settings({ agent, onSaved }: { agent: Agent; onSaved: (a: Agent) => voi
             </Select>
           </div>
         )}
-        <div><Label hint={t("agent.descriptionHint")}>{t("agent.description")}</Label><Input value={form.description} onChange={(e) => set("description", e.target.value)} /></div>
+        <div><Label hint={t("agent.descriptionHint")}>{t("agent.description")}</Label><Input value={shownRole(form.description)} onChange={(e) => set("description", e.target.value)} /></div>
         <div><Label hint={t("agent.instructionsHint")}>{t("agent.instructions")}</Label><Textarea rows={8} value={form.instructions} onChange={(e) => set("instructions", e.target.value)} /></div>
         <div><Label hint={t("agent.rulesHint")}>{t("agent.rules")}</Label><Textarea rows={4} value={form.rules} onChange={(e) => set("rules", e.target.value)} /></div>
       </Card>
@@ -228,21 +230,14 @@ function Settings({ agent, onSaved }: { agent: Agent; onSaved: (a: Agent) => voi
 
 function CopyBox({ label, value }: { label: string; value: string }) {
   const { t } = useI18n();
-  const [copied, setCopied] = useState(false);
+  const { copied, copy } = useCopy();
   return (
     <div>
       <Label>{label}</Label>
       <div className="flex gap-2">
         <code dir="ltr" className="flex-1 overflow-x-auto whitespace-pre rounded-lg bg-slate-900 px-3 py-2 text-xs text-slate-100">{value}</code>
-        <Button
-          variant="secondary"
-          onClick={() => {
-            navigator.clipboard.writeText(value);
-            setCopied(true);
-            setTimeout(() => setCopied(false), 1500);
-          }}
-        >
-          <Copy className="size-4" /> {copied ? t("common.copied") : ""}
+        <Button variant="secondary" onClick={() => copy(value)} aria-label={`${t("common.copy")}: ${label}`}>
+          <Copy className="size-4" /> {copied !== null ? t("common.copied") : ""}
         </Button>
       </div>
     </div>

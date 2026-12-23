@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "wouter";
 import { Check, Copy, Rocket, Sparkles } from "lucide-react";
 import { api } from "../lib/api";
+import { useCopy } from "../lib/copy";
 import { useI18n } from "../lib/i18n";
 import { Button, Card, ErrorText, PageHeader, Spinner, Textarea, cn } from "../components/ui";
 
@@ -17,7 +18,8 @@ type Data = { plan: Plan; done: string[]; createdAt: number } | null;
 
 function CopyText({ text }: { text: string }) {
   const { t } = useI18n();
-  const [ok, setOk] = useState(false);
+  const { copied, copy } = useCopy();
+  const ok = copied !== null;
   if (!text.trim()) return null;
   return (
     <div className="mt-2 rounded-lg bg-slate-50 p-3 text-sm">
@@ -25,11 +27,7 @@ function CopyText({ text }: { text: string }) {
       <button
         type="button"
         className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-brand-600"
-        onClick={async () => {
-          await navigator.clipboard.writeText(text);
-          setOk(true);
-          setTimeout(() => setOk(false), 1500);
-        }}
+        onClick={() => copy(text)}
       >
         {ok ? <Check className="size-3.5" /> : <Copy className="size-3.5" />} {ok ? t("common.copied") : t("launch.copy")}
       </button>

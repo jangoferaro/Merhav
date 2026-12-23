@@ -5,6 +5,7 @@ import type { MessageKey } from "@shared/i18n";
 import { TONES, type Profile } from "@shared/profile";
 import { api } from "../lib/api";
 import { useI18n } from "../lib/i18n";
+import { localPhone } from "../lib/phone";
 import { SiteImportCard } from "../components/SiteImportCard";
 import { Button, Card, ErrorText, Input, Label, PageHeader, Select, Spinner, Textarea, cn } from "../components/ui";
 
@@ -353,7 +354,7 @@ function SimpleProfile({ onAdvanced, onChanged }: { onAdvanced: () => void; onCh
         )}
         {s.hours && <p><span className="text-slate-500">{t("profile.simple.hours")}</span> {s.hours}</p>}
         {s.where && <p><span className="text-slate-500">{t("profile.simple.where")}</span> {s.where}</p>}
-        {s.contact && <p dir="auto"><span className="text-slate-500">{t("profile.simple.contact")}</span> {s.contact}</p>}
+        {s.contact && <p><span className="text-slate-500">{t("profile.simple.contact")}</span> <bdi dir="ltr">{s.contact.split(" · ").map(localPhone).join(" · ")}</bdi></p>}
       </Card>
 
       <Card className="space-y-3 p-5">

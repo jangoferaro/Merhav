@@ -91,7 +91,7 @@ export function AssistantCard({ personal = false }: { personal?: boolean }) {
           </div>
         ))}
       </div>
-      <p className="flex items-center gap-1.5 text-xs text-slate-500"><Lock className="size-3.5" /> {t("errand.card.keep")}</p>
+      {fields.some((f) => f.set) && <p className="flex items-center gap-1.5 text-xs text-slate-500"><Lock className="size-3.5 shrink-0" /> {t("errand.card.keep")}</p>}
       <div className="flex flex-wrap items-center gap-3">
         <Button onClick={save} disabled={!Object.values(draft).some((v) => v.trim())}>{t("common.save")}</Button>
         {fields.some((f) => f.set) && (

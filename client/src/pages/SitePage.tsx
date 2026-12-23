@@ -14,9 +14,11 @@ import { normalizePhone } from "@shared/phone";
 import { STYLE_BASE, type SiteContent, type SiteStyle } from "@shared/site";
 import { safeLink } from "@shared/profile";
 import { api } from "../lib/api";
+import { useAuth } from "../lib/auth";
 import { useReveal } from "../lib/reveal";
 import { useI18n } from "../lib/i18n";
 import { Spinner, cn } from "../components/ui";
+import { FitLogo } from "../components/FitLogo";
 import { WhatsAppMark } from "../site/WhatsAppMark";
 
 // Design toolkit: the optional Hairline signature, in its own lazy chunk (never loaded by a page without a figure).
@@ -170,6 +172,7 @@ function Block({ id, label, children, className, tone }: { id?: string; label?: 
 /** The business's public landing page (/p/:slug, or its own domain), from its profile and its page content. */
 export default function SitePage({ slug }: { slug: string }) {
   const { t: baseT, setLocale, brand, info } = useI18n();
+  const { me } = useAuth();
   // The language the visitor chose (the "languages" add-on); empty means the business's own.
   const [lang, setLang] = useState(() => new URLSearchParams(window.location.search).get("lang") ?? "");
   const [site, setSite] = useState<Site | null>(null);
@@ -231,7 +234,14 @@ export default function SitePage({ slug }: { slug: string }) {
   useReveal(!!site && (!site.content.design || ready));
   useDrift(!!site);
 
-  if (missing) return <div className="p-10 text-center text-slate-500">{t("site.notFound")}</div>;
+  if (missing)
+    return (
+      <div className="space-y-3 p-10 text-center text-lg text-slate-600">
+        <p>{t("site.notFound")}</p>
+        {/* A page that is switched off is seen by its own people once they are in: they may have come by their own link, on another device. */}
+        {window.location.pathname.startsWith("/p/") && !me?.user && <a className="inline-flex min-h-11 items-center text-base underline underline-offset-4" href={`/login?next=${encodeURIComponent(window.location.pathname)}`}>{t("site.ownerIn")}</a>}
+      </div>
+    );
   if (!site) return <Spinner />;
 
   const c = site.content;
@@ -251,7 +261,7 @@ export default function SitePage({ slug }: { slug: string }) {
   const logo = kit?.logoUrl ? (
     <img src={kit.logoUrl} alt={site.business} className={cn("h-9 w-auto max-w-[180px] object-contain", logoDark && "rounded bg-white/90 p-1")} />
   ) : kit?.logoHtml ? (
-    <span aria-label={site.business} className="inline-block origin-[inline-start] scale-[0.8]" dangerouslySetInnerHTML={{ __html: logoDark ? kit.logoHtmlLight! : kit.logoHtml }} />
+    <span role="img" aria-label={site.business} className="block [zoom:0.8]"><FitLogo html={logoDark ? kit.logoHtmlLight! : kit.logoHtml} start /></span>
   ) : null;
 
   const base = window.location.pathname.startsWith("/p/") ? `/p/${slug}` : "";
@@ -380,7 +390,7 @@ export default function SitePage({ slug }: { slug: string }) {
         style={scrolled ? { background: `${paper}e6`, borderColor: `${ink}1f` } : undefined}
       >
         <div className="mx-auto flex h-16 max-w-[1320px] items-center gap-8 px-6 md:px-10">
-          <a href="#top" className={cn("text-[1.6rem] leading-none transition-colors", !scrolled && rhythm === "bold" && "text-white")} style={display}>
+          <a href="#top" className={cn("min-w-0 text-[1.6rem] leading-none transition-colors", !scrolled && rhythm === "bold" && "text-white")} style={display}>
             {logo ?? site.business}
           </a>
           <nav className={cn("ms-auto hidden items-center gap-8 text-[14px] md:flex", !scrolled && rhythm === "bold" && "text-white/85")}>
@@ -403,7 +413,7 @@ export default function SitePage({ slug }: { slug: string }) {
             </select>
           )}
           {book && (
-            <a href={book} className={cn("ms-auto inline-flex items-center gap-2 border-b pb-0.5 text-[14px] font-medium md:ms-0", !scrolled && rhythm === "bold" ? "border-white/60 text-white" : "border-current")}>
+            <a href={book} className={cn("ms-auto inline-flex flex-none items-center gap-2 border-b pb-0.5 text-[14px] font-medium md:ms-0", !scrolled && rhythm === "bold" ? "border-white/60 text-white" : "border-current")}>
               {bookLabel} <Arrow className="size-3.5" />
             </a>
           )}

@@ -77,7 +77,7 @@ export function SiteImportCard({ onApplied, reviewOnly }: { onApplied?: () => vo
 
   const ask = (
     <form className="flex flex-wrap gap-2" onSubmit={(e) => { e.preventDefault(); start(); }}>
-      <Input dir="ltr" type="text" inputMode="url" placeholder="www.example.co.il" value={url} onChange={(e) => setUrl(e.target.value)} className="min-w-0 flex-1" />
+      <Input dir="ltr" type="text" inputMode="url" placeholder={t("common.siteSample")} value={url} onChange={(e) => setUrl(e.target.value)} className="min-w-0 flex-1" />
       <Button type="submit" disabled={url.trim().length < 4}>{t("siteImport.read")}</Button>
     </form>
   );

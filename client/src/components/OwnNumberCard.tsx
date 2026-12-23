@@ -14,7 +14,7 @@ type Status = {
 
 /** The business's own WhatsApp number: the owner asks once, the platform registers it. */
 export function OwnNumberCard() {
-  const { t } = useI18n();
+  const { t, info } = useI18n();
   const [s, setS] = useState<Status | null>(null);
   const [name, setName] = useState("");
   const [source, setSource] = useState<"phone" | "new" | "mine">("new");
@@ -92,7 +92,7 @@ export function OwnNumberCard() {
             </div>
             {source === "mine" && (
               <div className="mt-2">
-                <Input dir="ltr" type="tel" value={number} onChange={(e) => setNumber(e.target.value)} placeholder="+972..." />
+                <Input dir="ltr" type="tel" value={number} onChange={(e) => setNumber(e.target.value)} placeholder={`${info.phonePrefix}…`} />
                 <p className="mt-1 text-xs text-slate-500">{t("ownNumber.mineHint")}</p>
               </div>
             )}

@@ -31,6 +31,8 @@ const { asBeforeLucaLabel } = await import("./lucaLabel");
 const { llm } = await import("../llm");
 
 type Req = Record<string, unknown>;
+// 23 Dec 2026 (owner's bugs): rewrite_site_page names the place where the page is switched on today (the menu, not the
+// settings); the two "ceo:page-tools" hashes were taken again for that sentence alone, every other one is as it was.
 const FIXTURE = path.join(import.meta.dirname, "fixtures", "staging55-requests.json");
 // Round 2 (owner decision): Luca's new label reaches new Italian installs; mapped back (tests/lucaLabel.ts), nothing else changed.
 const h = (x: unknown) => crypto.createHash("sha256").update(asBeforeLucaLabel(JSON.stringify(x))).digest("hex").slice(0, 16);

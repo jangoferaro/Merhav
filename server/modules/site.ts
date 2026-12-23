@@ -73,6 +73,7 @@ export function saveSiteSettings(workspaceId: string, input: { enabled: boolean;
   const domain = (input.customDomain ?? cur.customDomain).toLowerCase().trim().replace(/^https?:\/\//, "").replace(/\/.*$/, "").replace(/^www\./, "");
   if (domain && (!DOMAIN_RE.test(domain) || isPlatformHost(domain))) throw new UserError("err.siteDomain");
   if (domain && domain !== cur.customDomain) assertFeature(workspaceId, "customDomain");
+  if (slug !== cur.slug && (siteAt(slug)?.id ?? workspaceId) !== workspaceId) throw new UserError("err.siteTaken", undefined, 409);
   try {
     db()
       .prepare("UPDATE workspaces SET site_enabled = ?, site_slug = ?, custom_domain = ? WHERE id = ?")
@@ -80,12 +81,26 @@ export function saveSiteSettings(workspaceId: string, input: { enabled: boolean;
   } catch {
     throw new UserError("err.siteTaken", undefined, 409);
   }
+  if (slug !== cur.slug) {
+    db().prepare("DELETE FROM site_old_slugs WHERE slug = ?").run(slug);
+    db().prepare("INSERT OR REPLACE INTO site_old_slugs (slug, workspace_id, created_at) VALUES (?,?,?)").run(cur.slug, workspaceId, now());
+    // Nobody gave out more than the last ten.
+    db().prepare("DELETE FROM site_old_slugs WHERE workspace_id = ? AND slug NOT IN (SELECT slug FROM site_old_slugs WHERE workspace_id = ? ORDER BY created_at DESC, rowid DESC LIMIT 10)").run(workspaceId, workspaceId);
+  }
   return getSiteSettings(workspaceId);
 }
 
+/** The business whose page has this address, or had it before. */
+export function siteAt(slug: string): { id: string; enabled: boolean } | null {
+  const s = slug.toLowerCase();
+  const w = (db().prepare("SELECT id, site_enabled AS e FROM workspaces WHERE site_slug = ?").get(s) ??
+    db().prepare("SELECT w.id, w.site_enabled AS e FROM site_old_slugs o JOIN workspaces w ON w.id = o.workspace_id WHERE o.slug = ?").get(s)) as { id: string; e: number } | undefined;
+  return w ? { id: w.id, enabled: !!w.e } : null;
+}
+
 export function workspaceBySite(slug: string): string | null {
-  const w = db().prepare("SELECT id FROM workspaces WHERE site_slug = ? AND site_enabled = 1").get(slug.toLowerCase()) as { id: string } | undefined;
-  return w?.id ?? null;
+  const w = siteAt(slug);
+  return w?.enabled ? w.id : null;
 }
 
 /** The business whose own domain this host is (www. or not). */

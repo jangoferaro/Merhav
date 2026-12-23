@@ -274,13 +274,18 @@ ${brandFontCss(set, true)}
 </style></head><body>${body}
 <script>
 // Scale the logo down until it fits its box, whatever the name's length.
-for (const b of document.querySelectorAll(".fitbox")) {
-  const el = b.firstElementChild; if (!el) continue;
-  const pw = b.parentElement.clientWidth - parseFloat(getComputedStyle(b.parentElement).paddingLeft) * 2;
-  const ph = b.parentElement.clientHeight - parseFloat(getComputedStyle(b.parentElement).paddingTop) * 2;
-  const s = Math.min(1, pw / el.scrollWidth, ph / el.scrollHeight);
-  if (s < 1) el.style.transform = "scale(" + s + ")";
-}
+const fit = () => {
+  for (const b of document.querySelectorAll(".fitbox")) {
+    const el = b.firstElementChild; if (!el) continue;
+    const pw = b.parentElement.clientWidth - parseFloat(getComputedStyle(b.parentElement).paddingLeft) * 2;
+    const ph = b.parentElement.clientHeight - parseFloat(getComputedStyle(b.parentElement).paddingTop) * 2;
+    const s = Math.min(1, pw / el.scrollWidth, ph / el.scrollHeight);
+    el.style.transform = s < 1 ? "scale(" + s + ")" : "";
+  }
+};
+fit();
+// Measured above in the letters that stand in until its own have loaded: wider or narrower than these.
+document.fonts.ready.then(fit);
 </script></body></html>`;
   return renderPng(html, w, h, { transparent });
 }

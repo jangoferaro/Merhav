@@ -38,7 +38,7 @@ export function ApprovalsCard() {
   const row = (key: keyof ApprovalRules, label: MessageKey, auto: MessageKey) => (
     <div className="flex flex-wrap items-center justify-between gap-2 py-2">
       <span className="text-sm">{t(label)}</span>
-      <Select className="w-48 py-1.5" disabled={!owner} value={rules[key]} onChange={(e) => change({ ...rules, [key]: e.target.value } as ApprovalRules)}>
+      <Select aria-label={t(label)} className="w-48 py-1.5" disabled={!owner} value={rules[key]} onChange={(e) => change({ ...rules, [key]: e.target.value } as ApprovalRules)}>
         <option value="approve">{t("approvals.approve")}</option>
         <option value="auto">{t(auto)}</option>
       </Select>

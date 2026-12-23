@@ -640,6 +640,15 @@ core.get(
   requireAdmin,
   h(async (_req, res) => res.json((await import("../modules/adminStats")).adminStats()))
 );
+/** A fault on a customer's page that came to us because nothing was left for it there: the designer puts it right, on us. */
+core.post(
+  "/admin/site-fault/:id/fix",
+  requireAdmin,
+  h(async (req, res) => {
+    (await import("../modules/atelier/job")).putRightOnUs(Number(req.params.id) || 0);
+    res.json((await import("../modules/adminStats")).adminStats());
+  })
+);
 // 7D.13 E: model cost per business, agent and task type for a month (UTC), measured vs estimated. Admin: every
 // business. 7D.16-M4 (owner decision, see /usage): /costs is the admin's too (one business: their own, or ?ws=);
 // owners and staff no longer get our dollar cost. What the owner sees is the quota usage (/meters, /plan).

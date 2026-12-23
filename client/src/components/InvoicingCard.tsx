@@ -74,7 +74,7 @@ export function InvoicingCard() {
 
       {!s.active && !s.connected && (
         <p className="text-sm text-slate-600">
-          {t("invoicing.needAddon")} <a href="/plan" className="text-brand-700 hover:underline">→</a>
+          {t("invoicing.needAddon")} <a href="/plan" className="text-brand-600 underline">{t("plan.title")}</a>
         </p>
       )}
 

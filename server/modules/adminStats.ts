@@ -1,13 +1,16 @@
 /**
  * The platform owner's numbers, for this server (one market): businesses and people, trials and paying
  * customers, monthly revenue (plans at list price plus add-ons in force), activity, and what happened lately
- * (also a page our designer could not finish for a business: why is in the server's log, under [atelier]).
+ * (also a page our designer could not finish for a business: why is in the server's log, under [atelier]; and a fault
+ * on a page that a business reported when its money for the month was gone, for us to decide: `fault` is its number,
+ * for the press that sends the designer, and `done` that somebody pressed). What the designer's pages cost is in `sites`.
  */
 import { db, now } from "../db";
 import { ENV } from "../env";
 import { PLAN_KEYS, PRICES, type PlanKey } from "../../shared/plans";
 import { lastLocalDays } from "../../shared/time";
 import { localeInfo } from "../../shared/locale";
+import { spentOnSites } from "./atelier/job";
 
 const DAY = 864e5;
 const priceOf = (plan: PlanKey) => Number(PRICES[ENV.market === "it" ? "it" : "he"][plan].replace(/[^\d.]/g, "")) || 0;
@@ -25,10 +28,12 @@ export function adminStats(at = now()) {
   const recent = db()
     .prepare(
       `SELECT * FROM (
-         SELECT 'signup' AS kind, w.name AS business, w.plan AS what, 0 AS amount, w.created_at AS at FROM workspaces w
-         UNION ALL SELECT 'plan', w.name, c.plan, c.amount, c.created_at FROM billing_checkouts c JOIN workspaces w ON w.id = c.workspace_id WHERE c.status = 'paid'
-         UNION ALL SELECT 'addon', w.name, a.product, a.amount, a.created_at FROM addon_subscriptions a JOIN workspaces w ON w.id = a.workspace_id
-         UNION ALL SELECT 'page', w.name, '', 0, p.updated_at FROM site_pages p JOIN workspaces w ON w.id = p.workspace_id WHERE p.status = 'failed'
+         SELECT 'signup' AS kind, w.name AS business, w.plan AS what, 0 AS amount, w.created_at AS at, 0 AS fault, 0 AS done FROM workspaces w
+         UNION ALL SELECT 'plan', w.name, c.plan, c.amount, c.created_at, 0, 0 FROM billing_checkouts c JOIN workspaces w ON w.id = c.workspace_id WHERE c.status = 'paid'
+         UNION ALL SELECT 'asked', w.name, c.plan, 0, c.created_at, 0, 0 FROM billing_checkouts c JOIN workspaces w ON w.id = c.workspace_id WHERE c.status = 'asked'
+         UNION ALL SELECT 'addon', w.name, a.product, a.amount, a.created_at, 0, 0 FROM addon_subscriptions a JOIN workspaces w ON w.id = a.workspace_id
+         UNION ALL SELECT 'page', w.name, '', 0, p.updated_at, 0, 0 FROM site_pages p JOIN workspaces w ON w.id = p.workspace_id WHERE p.status = 'failed'
+         UNION ALL SELECT 'wrong', w.name, substr(json_extract(a.detail, '$.what'), 1, 300), 0, a.created_at, a.id, f.id IS NOT NULL FROM activity a JOIN workspaces w ON w.id = a.workspace_id LEFT JOIN site_pages f ON f.id = json_extract(a.detail, '$.fixed') AND f.status != 'failed' WHERE a.kind = 'site_wrong'
        ) ORDER BY at DESC LIMIT 20`
     )
     .all();
@@ -54,6 +59,7 @@ export function adminStats(at = now()) {
       tokensMonth: n("SELECT sum(input_tokens + output_tokens) AS n FROM usage WHERE created_at > ?", at - 30 * DAY),
     },
     days,
+    sites: spentOnSites(),
     recent,
   };
 }

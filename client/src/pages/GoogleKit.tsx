@@ -3,6 +3,7 @@ import { Link } from "wouter";
 import { Check, Copy } from "lucide-react";
 import type { MessageKey } from "@shared/i18n";
 import { api } from "../lib/api";
+import { useCopy } from "../lib/copy";
 import { useI18n } from "../lib/i18n";
 import { Button, Card, ErrorText, PageHeader, Spinner } from "../components/ui";
 
@@ -12,23 +13,21 @@ type Kit = {
 };
 
 /** One field to copy into Google, with a copy button. */
-function Field({ label, value }: { label: string; value: string }) {
+/** `ltr`: a number or an address of the web, which is read from the left also inside Hebrew. */
+function Field({ label, value, ltr }: { label: string; value: string; ltr?: boolean }) {
   const { t } = useI18n();
-  const [done, setDone] = useState(false);
+  const { copied, copy } = useCopy();
+  const done = copied !== null;
   if (!value) return null;
   return (
     <div className="flex items-start gap-3 border-b border-slate-100 py-3 last:border-0">
       <div className="min-w-0 flex-1">
         <p className="text-xs font-medium text-slate-500">{label}</p>
-        <p className="whitespace-pre-line text-sm">{value}</p>
+        <p className="whitespace-pre-line break-words text-sm">{ltr ? <bdi dir="ltr">{value}</bdi> : value}</p>
       </div>
       <button
         type="button"
-        onClick={async () => {
-          await navigator.clipboard.writeText(value);
-          setDone(true);
-          setTimeout(() => setDone(false), 1500);
-        }}
+        onClick={() => copy(value)}
         className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs text-slate-700 hover:bg-slate-50"
         aria-label={`${t("gkit.copy")}: ${label}`}
       >
@@ -95,8 +94,8 @@ export default function GoogleKit() {
             <Field label={t("gkit.f.moreCategories")} value={k.moreCategories.join(", ")} />
             <Field label={t("gkit.f.address")} value={k.address} />
             <Field label={t("gkit.f.serviceArea")} value={k.serviceArea} />
-            <Field label={t("gkit.f.phone")} value={k.phone} />
-            <Field label={t("gkit.f.website")} value={k.website} />
+            <Field label={t("gkit.f.phone")} value={k.phone} ltr />
+            <Field label={t("gkit.f.website")} value={k.website} ltr />
             <Field label={t("gkit.f.hours")} value={k.hours} />
             <Field label={t("gkit.f.description")} value={k.description} />
             <Field label={t("gkit.f.services")} value={k.services.join("\n")} />

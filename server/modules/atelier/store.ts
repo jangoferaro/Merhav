@@ -13,6 +13,7 @@ import { ENV } from "../../env";
 import { db, newId, now, tx } from "../../db";
 import { UserError } from "../../errors";
 import { workspaceLocale } from "../../locale";
+import { ownerIsAdmin } from "../../plans";
 import { parseProfile } from "../../../shared/profile";
 import { wsText } from "../../locale";
 import { brandFor } from "../../../shared/brand";
@@ -21,17 +22,23 @@ import { hideAccessSecretsDeep } from "../accessSecrets";
 import { joinedSince } from "../brandStart";
 import type { Told } from "../facts";
 import { siteBase } from "../seo";
-import { getSiteContent, publicSite } from "../site";
+import { getSiteContent, publicSite, siteAt } from "../site";
 import { getMedia, mediaPath } from "../studio";
 import type { Fault } from "./browser";
 import { forPhone, lostMarks, NO_FILES, waHref, type Facts, type Files, type L, type Picture, type Service } from "./page";
 
+/** The platform owner's own business: its owner's address is one of ADMIN_EMAILS, or its page is named in SITE_WORKSHOP_FOR ("one-page, another"). */
+export const ourOwn = (ws: string) => ownerIsAdmin(ws) || (process.env.SITE_WORKSHOP_FOR ?? "").split(",").some((s) => !!s.trim() && siteAt(s.trim())?.id === ws);
 /**
- * Off unless SITE_WORKSHOP is set, and then only for businesses that joined since the new pages: nobody who is already
- * here finds their page changed. "1": for all of them. "paying": building and changing are for those who pay (`locked`
- * in job.ts); what is online stays online.
+ * Who the designer works for. Nobody, unless SITE_WORKSHOP is set. "own": the platform owner's own business, as the
+ * first step. "paying": also those who joined since the new pages, and building and changing are for whoever pays
+ * (`locked` in job.ts); what is online stays online. "1": the same, without asking who pays. A business that was here
+ * before finds nothing changed.
  */
-export const workshopOn = (ws: string) => /^(1|paying)$/.test(process.env.SITE_WORKSHOP ?? "") && joinedSince(ws);
+export const workshopOn = (ws: string) => {
+  const to = process.env.SITE_WORKSHOP ?? "";
+  return /^(own|paying|1)$/.test(to) && (ourOwn(ws) || (to !== "own" && joinedSince(ws)));
+};
 
 /**
  * "taken": the owner took their pictures back, and it was made out of them. "gone": newer versions took its place. Of
@@ -43,7 +50,7 @@ export const MONTH = 30 * 86_400_000;
 export type Stage = "waiting" | "idea" | "pictures" | "building" | "looking" | "trying" | "eyes" | "again" | "";
 /** Where on the page the owner pointed: which screen, how far down (0 to 1), where on the screen (0 to 1), and what lies there, from the front to the back. */
 export type Spot = { screen: "phone" | "computer"; way: number; x: number; y: number; things: string[] };
-export type Page = { id: string; ws: string; version: number; status: Status; stage: Stage; ask: string; /** `ask` is no wish but something that does not work: ours to put right, and not counted as a change. */ wrong: { spot?: Spot } | null; /** The kind of site and how far its idea goes, as the owner chose before it was built; a change keeps them. */ wish: Wish; plan: string; files: Files; /** The version that worked before the round now going on, to go back to. */ stood: Files | null; /** The services as they were when the page was built. */ facts: { services: Service[]; /** What moved in the profile since the version this one is made from, in words. */ moved?: string }; eyes: string; faults: Fault[]; /** The picture a shared link shows. */ card: string; tries: number; created: number; updated: number };
+export type Page = { id: string; ws: string; version: number; status: Status; stage: Stage; ask: string; /** `ask` is no wish but something that does not work: ours to put right, and not counted as a change. */ wrong: { spot?: Spot; /** The platform's people sent the designer: it is on us, and takes nothing from what the business has. */ ours?: true } | null; /** The kind of site and how far its idea goes, as the owner chose before it was built; a change keeps them. */ wish: Wish; plan: string; files: Files; /** The version that worked before the round now going on, to go back to. */ stood: Files | null; /** The services as they were when the page was built. */ facts: { services: Service[]; /** What moved in the profile since the version this one is made from, in words. */ moved?: string }; eyes: string; faults: Fault[]; /** The picture a shared link shows. */ card: string; tries: number; created: number; updated: number };
 export type Kept = Picture & { file: string; /** The owner's upload it is. */ media: string; approved: boolean | null; note: string };
 
 const wishFrom = (look: unknown, far: unknown): Wish => ({ look: isLook(look) ? look : "", far: isFar(far) ? far : NO_WISH.far });

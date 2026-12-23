@@ -6,6 +6,7 @@ import { api, type StreamEvent } from "../lib/api";
 import { useI18n } from "../lib/i18n";
 import { Chat, toolLabel } from "../components/Chat";
 import { AgentBee } from "../components/Bee";
+import { shownRole } from "@shared/team/shown";
 import { Button, Card, ErrorText, PageHeader, Spinner, cn } from "../components/ui";
 
 type Member = { id: string; name: string; role: string; parent_id: string | null; department: string; avatar: string; description: string; widget_enabled: boolean };
@@ -130,7 +131,7 @@ export default function Office() {
             <BeeAvatar agent={ceo} state={states[ceo.id]} big />
             <div className="min-w-0 flex-1">
               <p className="font-bold">{ceo.name}</p>
-              <p className="truncate text-xs text-slate-500">{states[ceo.id]?.status === "working" ? states[ceo.id].note : ceo.description}</p>
+              <p className="truncate text-xs text-slate-500">{states[ceo.id]?.status === "working" ? states[ceo.id].note : shownRole(ceo.description)}</p>
             </div>
             <button
               type="button"
@@ -232,7 +233,7 @@ function AgentChip({ agent, state, head }: { agent: Member; state?: State; head?
   return (
     <Link
       href={`/agents/${agent.id}`}
-      title={agent.description}
+      title={shownRole(agent.description)}
       className={cn(
         "flex items-center gap-2 rounded-xl px-2 py-1.5 transition duration-200",
         head ? "bg-brand-50" : "bg-slate-50 hover:bg-slate-100",
@@ -243,8 +244,8 @@ function AgentChip({ agent, state, head }: { agent: Member; state?: State; head?
       <span className="min-w-0 flex-1">
         <span className="flex items-center gap-1 text-sm font-bold">
           {head && <Crown className="size-3 shrink-0 text-orange" />}
-          {/* Up to two lines: job titles are longer in some languages (Italian "Valutazione contatti"). */}
-          <span className="line-clamp-2 leading-tight">{agent.name}</span>
+          {/* Up to three lines: some job titles are long ("Valutazione contatti"), and a name cut in the middle says nothing. */}
+          <span className="line-clamp-3 leading-tight">{agent.name}</span>
         </span>
         <span className={cn("block truncate text-xs", working ? "font-medium text-ink" : "text-slate-400")}>
           {state ? (state.status === "done" ? t("office.done") : state.status === "failed" ? t("office.failed") : state.note) : t("office.idle")}

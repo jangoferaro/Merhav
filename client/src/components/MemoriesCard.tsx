@@ -42,7 +42,7 @@ export function MemoriesCard() {
         }}
       >
         <Input value={text} onChange={(e) => setText(e.target.value)} placeholder={t("memory.placeholder")} maxLength={300} />
-        <Button type="submit">{t("memory.add")}</Button>
+        <Button type="submit" disabled={text.trim().length < 3}>{t("memory.add")}</Button>
       </form>
     </Card>
   );

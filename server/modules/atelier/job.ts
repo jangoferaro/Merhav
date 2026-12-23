@@ -13,7 +13,11 @@ import { generateStructured, isBudgetStop, pricesOf, runToolLoop, type ToolImpl 
 import { thinking } from "./brain";
 import { wsText } from "../../locale";
 import { assertAi, workspacePlan } from "../../plans";
-import { setCap, used, withBudgetScope } from "../economy/budget";
+import { fmtDay } from "../../../shared/i18n";
+import { ENV } from "../../env";
+import { sendMail } from "../../mailer";
+import { capFor, setCap, used, withBudgetScope } from "../economy/budget";
+import { siteBase } from "../seo";
 import { getMedia, mediaPath } from "../studio";
 import { seeOnce } from "../visual/see";
 import { readPage } from "./check";
@@ -26,25 +30,118 @@ import { lookUp, LOOK_UPS } from "./lookUp";
 import { FRESH_EYES, method } from "./method";
 import { saveSiteSettings } from "../site";
 import { byModel, onPage, waNumber, type Files, type Picture } from "./page";
-import { aiChoice, dropPicture, factsFor, factsOf, forgetOldPages, getPage, keepCard, keepPicture, lostOn, MONTH, newPage, pagesBeingMade, pagesOf, passOver, photosOf, pictureData, picturesOf, sayAbout, savePage, toldOf, workshopOn, type Kept, type Page, type Spot, type Stage } from "./store";
+import { aiChoice, dropPicture, factsFor, factsOf, forgetOldPages, getPage, keepCard, keepPicture, lostOn, MONTH, newPage, ourOwn, pagesBeingMade, pagesOf, passOver, photosOf, pictureData, picturesOf, sayAbout, savePage, toldOf, workshopOn, type Kept, type Page, type Spot, type Stage } from "./store";
 import { saysFaults, workshopTools, type Desk } from "./tools";
 
 /** What a business may ask for in 30 days: whole pages from nothing, changes to one, and things that do not work put right (those cost them nothing, but they cost us). Tries that failed are ours, up to FALLS of them: after that it is for us to look into, not for them to press again. */
 export const LIMITS = () => ({ builds: Number(process.env.SITE_PAGE_BUILDS) || 1, changes: Number(process.env.SITE_PAGE_CHANGES) || 5, fixes: Number(process.env.SITE_PAGE_FIXES) || 3 });
 const FALLS = 3;
-/** We tried as often as we do, and could not: the owner is told so, and the platform's owner sees it among the latest news (adminStats). */
-export const gaveUp = (ws: string) => pagesOf(ws).filter((p) => p.status === "failed" && p.created > now() - MONTH).length >= FALLS;
+/** We tried as often as we do, or as the month's money lets us, and could not: the owner is told so, and the platform's owner sees it among the latest news (adminStats). */
+export const gaveUp = (ws: string) => {
+  const all = pagesOf(ws), fell = all.filter((p) => p.status === "failed" && p.created > now() - MONTH).length;
+  return fell >= FALLS || (fell > 0 && all[0].status === "failed" && roomOf(ws) < LEAST(all[0].ask ? "changes" : "builds"));
+};
 /** A page like this costs us dollars: with SITE_WORKSHOP=paying a trial sees what it would get, and has the standard page. */
 export function locked(ws: string) {
-  if (process.env.SITE_WORKSHOP !== "paying") return false;
+  if (process.env.SITE_WORKSHOP !== "paying" || ourOwn(ws)) return false;
   const p = workspacePlan(ws);
   return p.trial || p.plan === "free" || p.plan === "personal";
 }
-export function leftOf(ws: string) {
+function counted(ws: string): Record<Kind, number> {
   const mine = pagesOf(ws).filter((p) => p.status !== "failed" && p.created > now() - MONTH), l = LIMITS(), whole = mine.filter((p) => !p.ask);
   // Whoever took their pictures back has no page any more: once a month it is built again without them.
   const again = mine.some((p) => p.status === "taken") && !mine.some((p) => ["ready", "live", "old"].includes(p.status)) ? 1 : 0;
-  return { builds: Math.max(0, l.builds + again - whole.length), changes: Math.max(0, l.changes - mine.filter((p) => p.ask && !p.wrong).length), fixes: Math.max(0, l.fixes - mine.filter((p) => p.wrong).length) };
+  return { builds: Math.max(0, l.builds + again - whole.length), changes: Math.max(0, l.changes - mine.filter((p) => p.ask && !p.wrong).length), fixes: Math.max(0, l.fixes - mine.filter((p) => p.wrong && !p.wrong.ours).length) };
+}
+/** What may be asked for now: what is left of their number, and no more than there is money for. One of them may take its whole purse; most take less, and then there is more. */
+export function leftOf(ws: string) {
+  const n = counted(ws), money = roomOf(ws);
+  const carried = (kind: Kind) => (money < LEAST(kind) ? 0 : Math.min(n[kind], Math.max(1, Math.floor(money / (WHOLE() * PART[kind]) + 1e-6))));
+  return { builds: carried("builds"), changes: carried("changes"), fixes: carried("fixes") };
+}
+
+// ---- What pages may cost in a month: nobody's site eats the plan it comes with, and all of them together have a ceiling ---
+
+type Kind = "builds" | "changes" | "fixes";
+const kindOfWork = (p: Pick<Page, "ask" | "wrong">): Kind => (p.wrong ? "fixes" : p.ask ? "changes" : "builds");
+/** What one page may cost us in dollars, its pictures included, and the part of it that a change or a repair may take. */
+const WHOLE = () => Math.min(Number(process.env.SITE_PAGE_USD) || 6, Number(process.env.BUDGET_TASK_USD) || Infinity);
+const PART: Record<Kind, number> = { builds: 1, changes: 0.4, fixes: 0.25 };
+/** With less than this it is not worth beginning: a page that stops in its middle is money thrown away, a change can do with half. */
+const LEAST = (kind: Kind) => WHOLE() * (kind === "builds" ? 1 : PART[kind] / 2) - 1e-6;
+/**
+ * What the pages of one business may cost in 30 days, everything counted: the page, changes, what we put right, and tries
+ * that did not come out. It is about a fifth of what its plan leaves us in a month (SITE_MONTH_USD: starter, pro,
+ * business). The platform owner's own business has a sum of its own (SITE_OWN_USD).
+ */
+const monthly = (ws: string) => {
+  if (ourOwn(ws)) return Number(process.env.SITE_OWN_USD ?? 12) || 0;
+  const [starter, pro, business] = (process.env.SITE_MONTH_USD || "8,19,45").split(",").map((x) => Number(x) || 0), { plan } = workspacePlan(ws);
+  return (plan === "business" ? business : plan === "pro" ? pro : starter) ?? 0;
+};
+/** And all pages of all businesses together, in a calendar month, the way the bills come. Nought stops all new work. */
+const EVERYBODY = () => Number(process.env.SITE_ALL_USD ?? 60) || 0;
+const COST = "sum(CASE state WHEN 'settled' THEN cost_usd WHEN 'reserved' THEN est_usd ELSE 0 END)";
+/** What each page of a business cost, the oldest first, as long as it counts. */
+const spentOn = (ws: string, but: string) =>
+  db().prepare(`SELECT ${COST} AS usd, max(at) AS at FROM budget_ledger WHERE workspace_id = ? AND task LIKE 'site:%' AND task != ? AND at > ? GROUP BY task ORDER BY at`).all(ws, but, now() - MONTH) as { usd: number; at: number }[];
+/** A page that is being made holds all it may take, so that two of them never count on the same money. */
+const spentByAll = (but: string) => {
+  const r = db().prepare(`SELECT ${COST} AS usd FROM budget_ledger WHERE month = ? AND (task LIKE 'site:%' OR task LIKE 'site-ours:%') AND task != ?`).get(new Date(now()).toISOString().slice(0, 7), but) as { usd: number | null };
+  return pagesBeingMade().filter((p) => taskOf(p) !== but).reduce((n, p) => n + Math.max(0, Math.min(WHOLE() * PART[kindOfWork(p)], capFor("task", taskOf(p)) ?? Infinity) - used("task", p.ws, { task: taskOf(p) })), r.usd ?? 0);
+};
+/** For the platform's own people: whether the designer works here, what that cost this month and may cost at most, and what one repair may take. */
+export const spentOnSites = () => ({ on: !!process.env.SITE_WORKSHOP, usd: spentByAll(""), most: EVERYBODY(), repair: WHOLE() * PART.fixes });
+/** What there is for the next page of this business; for one that is being made (its key in the money book), without counting itself. */
+const roomOf = (ws: string, but = "") => Math.min(monthly(ws) - spentOn(ws, but).reduce((n, p) => n + p.usd, 0), EVERYBODY() - spentByAll(but));
+
+/** The money for this kind of work is gone for now: whose it is, and the day there is some again (0: no day can be named). */
+function lacks(ws: string, kind: Kind): { why: "month" | "all" | "closed"; until: number } | null {
+  const least = LEAST(kind), d = new Date(now());
+  if (roomOf(ws) >= least) return null;
+  if (EVERYBODY() < least || monthly(ws) < least) return { why: "closed", until: 0 };
+  if (EVERYBODY() - spentByAll("") < least) return { why: "all", until: Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 1) };
+  const spent = spentOn(ws, "");
+  let left = monthly(ws) - spent.reduce((n, p) => n + p.usd, 0), until = 0;
+  for (const p of spent) if (left < least) [left, until] = [left + p.usd, p.at + MONTH];
+  return { why: "month", until };
+}
+/** The same for what this owner would ask for next: a page, or a change to the one they have. */
+export const waits = (ws: string) => {
+  const kind = pagesOf(ws).some((p) => ["ready", "live"].includes(p.status)) ? "changes" : "builds";
+  return counted(ws)[kind] > 0 ? lacks(ws, kind) : null;
+};
+const refuse = (ws: string, l: NonNullable<ReturnType<typeof lacks>>) => new UserError(`sitePage.err.${l.why}`, { date: fmtDay(factsOf(ws).locale, l.until) }, 402);
+
+/**
+ * Something on the page does not work. The designer puts it right; and when that cannot be (the money or the number of
+ * repairs is used up, or we gave up), it is not refused: it comes to the platform's people, who decide (true). A page
+ * nobody can write from does not wait for next month.
+ */
+export async function putRight(ws: string, o: { from: string; ask: string; spot?: Spot }): Promise<boolean> {
+  const from = getPage(ws, o.from);
+  if (!from || locked(ws) || (!gaveUp(ws) && counted(ws).fixes && !lacks(ws, "fixes"))) {
+    buildPage(ws, { from: o.from, ask: o.ask, wrong: { spot: o.spot } });
+    return false;
+  }
+  const about = { business: factsOf(ws).name, what: o.ask, page: siteBase(ws) };
+  const { n } = db().prepare("SELECT count(*) AS n FROM activity WHERE workspace_id = ? AND kind = 'site_wrong' AND created_at > ?").get(ws, now() - 864e5) as { n: number };
+  logActivity(ws, "site_wrong", wsText(ws, "sitePage.activity.told"), { page: from.id, what: o.ask, spot: o.spot });
+  // The same day's further words are in the list; three letters are enough to be heard.
+  if (n < 3) for (const to of ENV.adminEmails) await sendMail({ to, subject: wsText(ws, "sitePage.told.mailSubject", about), text: wsText(ws, "sitePage.told.mailText", about) }).catch(() => false);
+  return true;
+}
+/** Their answer to such a fault, with one press: the designer goes and puts it right, on us. The new version waits for the owner like any other. */
+export function putRightOnUs(fault: number): Page {
+  const a = db().prepare("SELECT workspace_id AS ws, detail FROM activity WHERE id = ? AND kind = 'site_wrong'").get(fault) as { ws: string; detail: string } | undefined;
+  if (!a) throw new UserError("err.notFound", undefined, 404);
+  const d = JSON.parse(a.detail) as { page: string; what: string; spot?: Spot; fixed?: string }, pages = pagesOf(a.ws);
+  if (pages.some((p) => p.id === d.fixed && p.status !== "failed")) throw new UserError("sitePage.err.busy", undefined, 409);
+  // What stands now: since they wrote there may have been another version.
+  const from = pages.find((p) => p.status === "ready" || p.status === "live")?.id ?? d.page;
+  const p = buildPage(a.ws, { from, ask: d.what, wrong: { spot: d.spot, ours: true } });
+  db().prepare("UPDATE activity SET detail = json_set(detail, '$.fixed', ?) WHERE id = ?").run(p.id, fault);
+  return p;
 }
 
 // ---- The desk ------------------------------------------------------------------------------------------------------
@@ -233,15 +330,16 @@ ${(["broken", "machine", "words", "change"] as const).filter((k) => e[k].length)
 /** Steps one conversation may take: a stop for a loop that goes nowhere. What a page takes is held by its money. */
 const STEPS = { build: 120, again: 70, change: 50, repair: 25 } as const;
 /**
- * What one page may cost us in dollars, its pictures included. The budget itself stops there: "up to six" is never seven.
+ * What this page may cost: its own purse, and never more than its business, and everybody together, have left this month.
+ * The budget itself stops there: "up to six" is never seven.
  * And how much of it may be gone at the end of each part, so a page is never cut off in its middle: the first version,
  * what the browser found, the second round after fresh eyes, and what was found then. A change to a page that stands
  * takes a part of it. In rehearsal, with five times the money, the first version stood after a quarter of the work, its
  * maker then polished it for twice as long, and what lifted it was the round after someone else had looked. So here it
  * has three fifths, is handed over as soon as it stands, and the second round has a good quarter.
  */
-const PURSE = (p: Page) => Math.min(Number(process.env.SITE_PAGE_USD) || 6, Number(process.env.BUDGET_TASK_USD) || Infinity) * (p.wrong ? 0.25 : p.ask ? 0.4 : 1);
-const taskOf = (p: Page) => `site:${p.id}`;
+const PURSE = (p: Page) => (p.wrong?.ours ? WHOLE() * PART.fixes : Math.max(0.01, Math.min(WHOLE() * PART[kindOfWork(p)], roomOf(p.ws, taskOf(p)))));
+const taskOf = (p: Page) => `${p.wrong?.ours ? "site-ours" : "site"}:${p.id}`;
 const UNTIL = { build: 0.6, repair: 0.66, again: 0.94, last: 1 } as const;
 /**
  * How much the designer may think and write for one dollar, in tokens, beside what it reads and the pictures it buys: in
@@ -435,7 +533,7 @@ async function finish(page: Page, faults: Fault[]) {
   if (has(faults, "stop")) {
     console.error("[atelier] a page that does not stand:", ws, id, faults.filter((f) => f.level === "stop").map((f) => f.what).join(" | ").slice(0, 800));
     savePage(id, { status: "failed", stage: "", faults });
-    logActivity(ws, "site", wsText(ws, "sitePage.activity.failed"), { page: id });
+    logActivity(ws, "site", wsText(ws, gaveUp(ws) ? "sitePage.err.fell" : "sitePage.activity.failed"), { page: id });
     return;
   }
   // What nobody uses is not kept.
@@ -477,7 +575,7 @@ function start(page: Page) {
       if (!p || p.status !== "making") return;
       savePage(p.id, { tries: p.tries + 1 });
       // One page is one piece of work for the budget, however many conversations and restarts it takes.
-      if (!process.env.BUDGET_TASK_USD) setCap("task", taskOf(p), PURSE(p), "atelier");
+      setCap("task", taskOf(p), PURSE(p), "atelier");
       await withBudgetScope({ task: taskOf(p) }, () => make({ ...p, tries: p.tries + 1 }));
     } catch (e) {
       if (e instanceof Stopped) return;
@@ -498,23 +596,26 @@ function start(page: Page) {
 /** The owner's press: a page from nothing, or a change to the one they are looking at. */
 export function buildPage(ws: string, o: { ask?: string; from?: string; /** `ask` is something that does not work. */ wrong?: Page["wrong"] } = {}): Page {
   if (!workshopOn(ws)) throw new UserError("err.notFound", undefined, 404);
-  if (locked(ws)) throw new UserError(o.from ? "sitePage.lockedLive" : "sitePage.locked", undefined, 402);
+  const ours = o.wrong?.ours; // whoever pays for it decided already
+  if (locked(ws) && !ours) throw new UserError(o.from ? "sitePage.lockedLive" : "sitePage.locked", undefined, 402);
   assertAi(ws);
   if (pagesOf(ws).some((p) => p.status === "making")) throw new UserError("sitePage.err.busy", undefined, 409);
-  if (gaveUp(ws)) throw new UserError("sitePage.err.fell", undefined, 402);
-  const left = leftOf(ws);
+  if (gaveUp(ws) && !ours) throw new UserError("sitePage.err.fell", undefined, 402);
+  const left = counted(ws), short = lacks(ws, o.wrong ? "fixes" : o.from ? "changes" : "builds");
   if (o.from) {
     const from = getPage(ws, o.from);
     if (!from || !["ready", "live", "old"].includes(from.status)) throw new UserError("err.notFound", undefined, 404);
     // Nothing written, but a picture refused, or services that changed: that is what there is to do.
     const ask = o.ask?.trim() || (refused(from).length ? wsText(ws, "sitePage.ask.pictures") : factsFor(from).stale ? wsText(ws, "sitePage.ask.facts") : "");
     if (!ask) throw new UserError("sitePage.err.ask");
-    if (o.wrong ? !left.fixes : !left.changes) throw new UserError(o.wrong ? "sitePage.err.fixes" : "sitePage.err.changes", { n: LIMITS()[o.wrong ? "fixes" : "changes"] }, 402);
+    if (!ours && (o.wrong ? !left.fixes : !left.changes)) throw new UserError(o.wrong ? "sitePage.err.fixes" : "sitePage.err.changes", { n: LIMITS()[o.wrong ? "fixes" : "changes"] }, 402);
+    if (short && !ours) throw refuse(ws, short);
     const p = newPage(ws, { from, ask: ask.slice(0, 2000), wrong: o.wrong });
     start(p);
     return p;
   }
   if (!left.builds) throw new UserError("sitePage.err.builds", undefined, 402);
+  if (short) throw refuse(ws, short);
   if (canDraw() && !aiChoice(ws)) throw new UserError("sitePage.err.choose");
   const f = factsOf(ws);
   if (!f.phone.trim() && !f.email.trim()) throw new UserError("sitePage.err.contact");

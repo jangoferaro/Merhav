@@ -6,6 +6,7 @@ import { TEAM_HE } from "../shared/team/he";
 import { TEAM_IT } from "../shared/team/it";
 import { DEPARTMENTS } from "../shared/team/types";
 import { TOOL_KEYS } from "../shared/tools";
+import { shownRole } from "../shared/team/shown";
 import { createApp } from "./index";
 
 setDb(openDb(":memory:"));
@@ -139,6 +140,14 @@ describe("team names", () => {
     const names = TEAM_HE.members.map((m) => m.person);
     expect(names.every(Boolean)).toBe(true);
     expect(new Set(names).size).toBe(31);
+  });
+
+  it("on the screen, a member with a woman's name does things as a woman, and nobody else's text is touched", () => {
+    const women = ["ceo", "social", "seo", "email", "qualifier", "retention", "cxo", "frontdesk", "reminders", "collections", "pricing", "research", "hr"];
+    const changed = TEAM_HE.members.filter((m) => shownRole(m.description) !== m.description);
+    expect(changed.map((m) => m.key)).toEqual(TEAM_HE.members.map((m) => m.key).filter((k) => women.includes(k)));
+    for (const m of changed) expect(shownRole(m.description)).toMatch(/^(מנהלת|מתכננת|כותבת|מכינה|בודקת|מחזירה|אחראית|עונה|מזכירה|עוקבת|חוקרת) /);
+    expect(shownRole("מנהל את כל הצוות, בדרך שלי")).toBe("מנהל את כל הצוות, בדרך שלי");
   });
 
   it("every Italian member has an Italian first name and a role label, all different", () => {

@@ -23,6 +23,7 @@ import { recallSchool } from "./school";
 import { recallRefs, refText } from "./library";
 import { learn, learningsFor, learningsText, LAYERS, SOURCES, LearningRefused, type Layer, type SourceKind } from "./learnings";
 import { visualLanguage, visualLanguageText, updateVisualLanguage, VisualLanguage, PROPOSAL } from "./visualLanguage";
+import { changeOf } from "../../../shared/changeOf";
 import { DesignDirection, directionProblems, conceptProblems, saveDirections, chooseDirection, getDirections, directionBrief } from "./directions";
 import { FORMAT_SPECS, techCheck, blocking, type DesignFormat, type DesignIntent, type TechFinding } from "./techCheck";
 import type { Inspection } from "../studio/render";
@@ -272,7 +273,7 @@ export function designTools(ws: string, maker: string): ToolImpl[] {
       name: "brand_visual_language",
       description:
         "Read the business's visual language and brand kit (action get), or save a change as a new version (action save; lists replace, so you can remove an item). source: owner = the owner agreed to it (it binds every piece); proposal = your own suggestion (it is read as a suggestion until the owner agrees). Do not turn the choices of one piece (its background colour, its layout) into the brand's rules on your own. Rules are what every piece keeps; range is where campaigns may differ.",
-      schema: z.object({ action: z.enum(["get", "save"]), patch: VisualLanguage.partial().optional(), note: z.string().max(280).optional(), source: z.enum(["owner", "proposal"]).optional() }),
+      schema: z.object({ action: z.enum(["get", "save"]), patch: changeOf(VisualLanguage).optional(), note: z.string().max(280).optional(), source: z.enum(["owner", "proposal"]).optional() }),
       inputSchema: { type: "object", properties: { action: { type: "string", enum: ["get", "save"] }, patch: { type: "object" }, note: { type: "string" }, source: { type: "string", enum: ["owner", "proposal"], description: "owner = the owner agreed; proposal = your suggestion" } }, required: ["action"] },
       run: async (i: { action: "get" | "save"; patch?: Partial<VisualLanguage>; note?: string; source?: "owner" | "proposal" }) => {
         if (i.action === "get") return visualLanguageText(ws);

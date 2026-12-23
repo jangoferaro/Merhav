@@ -7,7 +7,7 @@ import express, { type NextFunction, type Request, type Response } from "express
 import { ENV } from "../../env";
 import { workspaceLocale } from "../../locale";
 import { linkTags, pageMeta } from "../seo";
-import { siteForHost, workspaceBySite } from "../site";
+import { siteAt, siteForHost, workspaceBySite } from "../site";
 import { exampleDocument, exampleFile } from "./examples";
 import { assemble, headOf, locked } from "./page";
 import { factsFor, pageOnline, pictureAt, pictureForPhone, picturesOf, type Page } from "./store";
@@ -105,5 +105,5 @@ pages.get("/", (req, res, next) => {
 });
 pages.get("/p/:slug", (req, res, next) => {
   const own = siteForHost(req.get("host") ?? "");
-  return !own || own === req.params.slug.toLowerCase() ? show(req.params.slug, req, res, next) : next();
+  return !own || siteAt(own)?.id === siteAt(req.params.slug)?.id ? show(req.params.slug, req, res, next) : next();
 });

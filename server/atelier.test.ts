@@ -85,7 +85,8 @@ const { interviewTools } = await import("./modules/interview");
 const { publishSite } = await import("./modules/siteInspect");
 const { deleteWorkspace } = await import("./modules/deleteAccount");
 const { ProfileSchema } = await import("../shared/profile");
-const { translate } = await import("../shared/i18n");
+const { fmtDay, translate } = await import("../shared/i18n");
+const { sentMail } = await import("./mailer");
 const store = await import("./modules/atelier/store");
 const job = await import("./modules/atelier/job");
 const { documentOf } = await import("./modules/atelier/serve");
@@ -1007,12 +1008,12 @@ describe("the building", () => {
   });
 });
 
+const pays = (ws: string, usd: number) => {
+  const r = reserve({ ws, kind: "llm", what: "site:build", model: "m", estUsd: usd });
+  if (!r.ok) throw new Error(r.message);
+  settle(r.id, usd);
+};
 describe("the money of a page", () => {
-  const pays = (ws: string, usd: number) => {
-    const r = reserve({ ws, kind: "llm", what: "site:build", model: "m", estUsd: usd });
-    if (!r.ok) throw new Error(r.message);
-    settle(r.id, usd);
-  };
   const wrong = (n: number): Fault[][] => Array.from({ length: n }, () => [{ level: "fix", what: "A WORD ON A WORD" }]);
 
   it("is shared out between the parts, so what the owner gets is a whole page; the designer hears how much is left", async () => {
@@ -1139,6 +1140,171 @@ describe("the money of a page", () => {
     // Someone on our side hears of it: the owner is told that we are looking into it.
     const { adminStats } = await import("./modules/adminStats");
     expect(adminStats().recent.filter((r) => r.kind === "page" && Number(r.at) >= start)).toHaveLength(3);
+  });
+});
+
+describe("what pages may cost in a month", () => {
+  const admins = [...ENV.adminEmails], owns = (...emails: string[]) => void ENV.adminEmails.splice(0, ENV.adminEmails.length, ...emails);
+  beforeEach(() => void db().prepare("DELETE FROM budget_ledger").run());
+  afterEach(() => {
+    owns(...admins);
+    for (const k of ["SITE_WORKSHOP_FOR", "SITE_ALL_USD", "SITE_OWN_USD", "SITE_MONTH_USD"]) delete process.env[k];
+    vi.restoreAllMocks();
+  });
+  const on = (l: L, plan: string) => {
+    const b = business(l);
+    db().prepare("UPDATE workspaces SET plan = ?, trial_ends_at = NULL WHERE id = ?").run(plan, b.ws);
+    says(b.ws, "none");
+    return b;
+  };
+  /** A page from nothing, or something asked for on one, that costs so much; and what it was allowed to cost. */
+  const costs = async (b: { ws: string; l: L }, usd: number, o: Parameters<typeof job.buildPage>[1] = {}) => {
+    let cap: number | null = null;
+    s.designer.length = 0; // a page that took all it may has no second round
+    s.designer.push(async (t) => {
+      cap = capFor("task", `site:${store.pagesOf(b.ws)[0].id}`);
+      await (o.from ? body(b.l, [], `<p>${"אבגד"[store.pagesOf(b.ws).length % 4]}</p>`) : builds(b.l))(t);
+      for (let left = usd; left > 0.001; left -= 2.5) pays(b.ws, Math.min(2.5, left));
+    }, ...(o.from ? [] : [rests]));
+    const p = job.buildPage(b.ws, o);
+    await job.pageDone(p.id);
+    return { p: store.getPage(b.ws, p.id)!, cap: cap as number | null };
+  };
+
+  it("first of all only the platform owner's own business, with a purse of its own; a customer sees nothing of it", async () => {
+    const mine = business("he"), named = on("it", "free"), other = business("he");
+    owns(mine.email);
+    process.env.SITE_WORKSHOP = "own";
+    process.env.SITE_WORKSHOP_FOR = ` nobody-here, ${named.slug.toUpperCase()}`;
+    const open = () => [mine, named, other].map((b) => (store.workshopOn(b.ws) ? (job.locked(b.ws) ? "locked" : "open") : "nothing"));
+    expect(open()).toEqual(["open", "open", "nothing"]);
+    expect(fails(() => job.buildPage(other.ws))).toBe("err.notFound");
+    // Whoever was here before is not opened to customers' new pages, but one's own business is one's own.
+    db().prepare("UPDATE workspaces SET created_at = 1 WHERE id = ?").run(mine.ws);
+    expect(open()[0]).toBe("open");
+    expect((await costs(named, 5.5)).cap).toBe(6);
+    expect(job.leftOf(named.ws)).toEqual({ builds: 0, changes: 2, fixes: 3 }); // 6.50 of its twelve
+    process.env.SITE_OWN_USD = "6";
+    expect(job.leftOf(named.ws)).toEqual({ builds: 0, changes: 0, fixes: 0 });
+    // The next step: also who pays. A trial sees what it would get.
+    process.env.SITE_WORKSHOP = "paying";
+    expect(open()).toEqual(["open", "open", "locked"]);
+  });
+
+  it.each([
+    ["starter", { builds: 1, changes: 3, fixes: 3 }, { builds: 0, changes: 1, fixes: 1 }],
+    ["pro", { builds: 1, changes: 5, fixes: 3 }, { builds: 0, changes: 5, fixes: 3 }],
+    ["business", { builds: 1, changes: 5, fixes: 3 }, { builds: 0, changes: 5, fixes: 3 }],
+  ])("%s: what is left is what its plan can carry", async (plan, before, after) => {
+    const b = on("it", plan);
+    expect(job.leftOf(b.ws)).toEqual(before);
+    await costs(b, 5.18); // what the first real one cost
+    expect(job.leftOf(b.ws)).toEqual(after);
+  });
+
+  it("the smallest plan has a page and what is left for it, never more; then it waits, and what is online stays", async () => {
+    const b = on("he", "starter");
+    await enter(b);
+    const { p } = await costs(b, 5.18);
+    job.publishPage(b.ws, p.id);
+    const first = await costs(b, 1, { from: p.id, ask: "יותר אדום" }), next = await costs(b, 1.3, { from: first.p.id, ask: "יותר גדול" });
+    expect([first.cap, next.cap]).toEqual([expect.closeTo(2.4, 5), expect.closeTo(1.82, 5)]);
+    expect([first.p.status, next.p.status]).toEqual(["ready", "ready"]);
+    const a = (await call(b.email, "/api/site/page")).json;
+    expect(a).toMatchObject({ left: { builds: 0, changes: 0, fixes: 0 }, waits: { why: "month" }, gaveUp: false, locked: false });
+    const no = await call(b.email, "/api/site/page/change", "POST", { id: next.p.id, ask: "עוד" });
+    expect([no.status, no.json.error]).toEqual([402, translate("he", "sitePage.err.month", { date: fmtDay("he", a.waits.until) })]);
+    expect((await call("", `/p/${b.slug}`)).text).toContain(TEXT.he.line);
+    // It says from when: on that day there is room, and not a moment before.
+    const clock = vi.spyOn(Date, "now").mockReturnValue(a.waits.until - 1);
+    expect(job.leftOf(b.ws).changes).toBe(0);
+    clock.mockReturnValue(a.waits.until + 1);
+    expect(job.leftOf(b.ws).changes).toBeGreaterThan(0);
+    expect(job.waits(b.ws)).toBeNull();
+  });
+
+  it("everybody's pages together have a ceiling for the calendar month; one that is being made holds all it may take", async () => {
+    process.env.SITE_ALL_USD = "10";
+    const a = on("he", "business"), b = on("it", "business"), d = new Date();
+    let go = () => {};
+    const held = new Promise<void>((ok) => (go = ok));
+    s.designer.push(async (t) => {
+      await held;
+      await builds("he")(t);
+      pays(a.ws, 2.5);
+    }, rests);
+    const p = job.buildPage(a.ws);
+    expect(fails(() => job.buildPage(b.ws))).toBe("sitePage.err.all");
+    go();
+    await job.pageDone(p.id);
+    const q = await costs(b, 5.5); // it took 2.50 of its six: there was room for one more
+    expect(q.p.status).toBe("ready");
+    expect(job.leftOf(a.ws).changes).toBe(1); // two dollars, and a change begins with 1.20
+    await costs(b, 1, { from: q.p.id, ask: "più rosso" });
+    expect(job.waits(a.ws)).toEqual({ why: "all", until: Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 1) });
+    expect(fails(() => job.buildPage(a.ws, { from: p.id, ask: "עוד" }))).toBe("sitePage.err.all");
+    // Stopped by hand: no day is promised.
+    process.env.SITE_ALL_USD = "0";
+    expect(job.waits(a.ws)).toEqual({ why: "closed", until: 0 });
+    expect(fails(() => job.buildPage(a.ws, { from: p.id, ask: "עוד" }))).toBe("sitePage.err.closed");
+  });
+
+  it.each(["he", "it"] as const)("something that does not work never stays without an answer: with the money gone it comes to us (%s)", async (l) => {
+    const b = on(l, "starter"), what = { he: "לוחצים על הכפתור ולא קורה כלום", it: "Il pulsante non fa niente" }[l];
+    owns("us@visit.test");
+    await enter(b);
+    const { p } = await costs(b, 5.9);
+    job.publishPage(b.ws, p.id);
+    await costs(b, 1.5, { from: p.id, ask: "x" });
+    const r = await call(b.email, "/api/site/page/wrong", "POST", { id: p.id, what });
+    expect([r.status, r.json.told, store.pagesOf(b.ws).length]).toEqual([200, true, 2]);
+    // Said again and again it stays in the list, and is no storm of letters.
+    const letters = sentMail.length;
+    for (let i = 0; i < 4; i++) expect((await call(b.email, "/api/site/page/wrong", "POST", { id: p.id, what })).json.told).toBe(true);
+    expect(sentMail.length - letters).toBe(2);
+    const { adminStats } = await import("./modules/adminStats");
+    expect(adminStats().recent.find((x) => x.kind === "wrong" && x.business === TEXT[l].name)).toMatchObject({ what });
+    const mail = sentMail.at(-1)!;
+    expect(mail.to).toBe("us@visit.test");
+    for (const x of [TEXT[l].name, what, `/p/${b.slug}`]) expect(mail.text).toContain(x);
+    // One press of ours sends the designer all the same. It is on us: nothing of it is taken from the owner, and the day they were told stands.
+    const { until } = job.waits(b.ws)!, us = business("he"), fault = () => adminStats().recent.find((x) => x.kind === "wrong" && x.business === TEXT[l].name)!;
+    await enter(us);
+    owns(us.email);
+    const fix = `/api/admin/site-fault/${fault().fault}/fix`;
+    expect((await call(b.email, fix, "POST", {})).status).toBe(403);
+    let cap: number | null = null;
+    s.designer.length = 0;
+    s.designer.push(async (t) => {
+      const p = store.pagesOf(b.ws)[0];
+      cap = capFor("task", `site-ours:${p.id}`);
+      expect(p).toMatchObject({ ask: what, wrong: { ours: true } });
+      await body(l, [], "<p>z</p>")(t);
+      pays(b.ws, 1.4);
+    });
+    expect((await call(us.email, fix, "POST", {})).status).toBe(200);
+    expect([fault().done, (await call(us.email, fix, "POST", {})).status]).toEqual([1, 409]);
+    await job.pageDone(store.pagesOf(b.ws)[0].id);
+    expect([cap, store.pagesOf(b.ws)[0].status, job.waits(b.ws)!.until]).toEqual([1.5, "ready", until]);
+    expect(job.spentOnSites()).toEqual({ on: true, usd: expect.closeTo(8.8, 5), most: 60, repair: 1.5 });
+    // The team says the same, and does not promise a repair.
+    const tool = interviewTools(b.ws).find((t) => t.name === "change_site_page")!;
+    expect(await tool.run({ ask: what, broken: true })).toMatch(/^Passed on/);
+    expect(await tool.run({ ask: what })).toBe(`Not started: ${translate(l, "sitePage.err.month", { date: fmtDay(l, job.waits(b.ws)!.until) })}`);
+  });
+
+  it("a page that did not come out and took the month's money with it is for us to look into, and the owner hears that", async () => {
+    const b = on("he", "starter");
+    s.designer.push(async () => {
+      pays(b.ws, 2.5);
+      throw new Error("the line fell");
+    });
+    const { id } = job.buildPage(b.ws);
+    await job.pageDone(id);
+    expect(store.getPage(b.ws, id)!.status).toBe("failed");
+    expect(job.gaveUp(b.ws)).toBe(true);
+    expect(fails(() => job.buildPage(b.ws))).toBe("sitePage.err.fell");
+    expect((db().prepare("SELECT summary FROM activity WHERE workspace_id = ? AND kind = 'site' ORDER BY id DESC LIMIT 1").get(b.ws) as { summary: string }).summary).toBe(translate("he", "sitePage.err.fell"));
   });
 });
 

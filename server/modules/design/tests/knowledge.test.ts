@@ -9,6 +9,7 @@ import { learn, learningsFor, promote, LearningRefused } from "../learnings";
 import { directionProblems, type DesignDirection } from "../directions";
 import { visualLanguage, updateVisualLanguage, restoreVisualLanguage } from "../visualLanguage";
 import { TOOLBOX, usable } from "../toolbox";
+import { designTools } from "../tools";
 
 beforeEach(() => {
   setDb(openDb(":memory:"));
@@ -128,6 +129,14 @@ describe("visual language and toolbox", () => {
     restoreVisualLanguage("a", 1);
     expect(visualLanguage("a")).toMatchObject({ version: 3, data: { composition: "asymmetric, lots of air" } });
     expect(visualLanguage("b").version).toBe(0);
+  });
+
+  it("the designer changes one line, and every other line of the language stays", async () => {
+    const tool = designTools("c", "agent").find((t) => t.name === "brand_visual_language")!;
+    const save = (patch: object) => tool.run(tool.schema.parse({ action: "save", patch, note: "the owner said so", source: "owner" }) as never);
+    await save({ composition: "asymmetric, lots of air", rules: ["logo bottom right"], minimalism: 4 });
+    await save({ lighting: "low sun from the side" });
+    expect(visualLanguage("c").data).toMatchObject({ composition: "asymmetric, lots of air", rules: ["logo bottom right"], minimalism: 4, lighting: "low sun from the side" });
   });
 
   it("the toolbox is honest: missing tools are listed as missing and unusable; AI video is never usable", () => {

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Download, Images, MessageCircle } from "lucide-react";
 import { api } from "../lib/api";
+import { useCopy } from "../lib/copy";
 import { useI18n } from "../lib/i18n";
 import { Button, ErrorText } from "./ui";
 
@@ -14,6 +15,7 @@ export function CarouselPanel({ postId }: { postId: string }) {
   const [made, setMade] = useState<Made | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [note, setNote] = useState<string | null>(null);
+  const { copied, copy } = useCopy();
   // Sending is offered only where a WhatsApp line exists (there is nothing to connect otherwise).
   const [wa, setWa] = useState(false);
   useEffect(() => {
@@ -75,8 +77,8 @@ export function CarouselPanel({ postId }: { postId: string }) {
             <MessageCircle className="size-4" /> {t("carousel.send")}
           </Button>
         )}
-        <Button variant="secondary" onClick={() => navigator.clipboard?.writeText(made.caption).then(() => setNote(t("common.copied")))}>
-          {t("carousel.copy")}
+        <Button variant="secondary" onClick={() => copy(made.caption)}>
+          {copied !== null ? t("common.copied") : t("carousel.copy")}
         </Button>
       </div>
       {note && <p className="text-sm text-green-700">{note}</p>}

@@ -5,7 +5,7 @@ import { rateLimit, requireAuth } from "../auth";
 import { tr, wsText } from "../locale";
 import { canDraw } from "../modules/atelier/draw";
 import { examplesFor } from "../modules/atelier/examples";
-import { buildPage, gaveUp, ideaOf, leftOf, LIMITS, locked, publishPage, takeDown, toApprove } from "../modules/atelier/job";
+import { buildPage, gaveUp, ideaOf, leftOf, LIMITS, locked, publishPage, putRight, takeDown, toApprove, waits } from "../modules/atelier/job";
 import { waHref } from "../modules/atelier/page";
 import { send } from "../modules/atelier/serve";
 import { addPhoto, aiChoice, chooseAi, chooseLook, factsFor, factsOf, getPage, judgePicture, KINDS, livePage, localeOf, pagesOf, photosOf, picturesOf, removePhoto, wishOf, workshopOn, type Kept, type Page } from "../modules/atelier/store";
@@ -52,6 +52,8 @@ const answer = (w: string) => {
     services: factsOf(w).services.map((s) => s.name),
     contact: !!waHref(factsOf(w), ""),
     left: leftOf(w), limits: LIMITS(), gaveUp: gaveUp(w), locked: locked(w),
+    // There would be something left to ask for, but not the money for it: why, and from when there is.
+    waits: waits(w),
     live: live && view(live),
     page: next ? view(next) : null,
     // The last try did not come out well enough to be shown. What stood before it still stands.
@@ -102,7 +104,7 @@ const share = z.number().min(0).max(1);
 /** Something on the page does not work: what, in their words, and the place they pointed at. */
 own("/site/page/wrong", "post", (w, req) => {
   const b = z.object({ id: z.string().max(80), what: z.string().trim().min(3).max(1500), spot: z.object({ screen: z.enum(["phone", "computer"]), way: share, x: share, y: share, things: z.array(z.string().max(200)).max(6) }).optional() }).parse(req.body);
-  buildPage(w, { from: b.id, ask: b.what, wrong: { spot: b.spot } });
+  return putRight(w, { from: b.id, ask: b.what, spot: b.spot }).then((told) => ({ told }));
 });
 own("/site/page/pictures", "post", (w, req) => {
   const b = z.object({ id: z.string().max(80), name: z.string().max(40).or(z.array(z.string().max(40)).max(60)), approved: z.boolean().nullable(), note: z.string().max(400).default("") }).parse(req.body);

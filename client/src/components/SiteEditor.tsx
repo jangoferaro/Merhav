@@ -3,14 +3,14 @@ import { Camera, ExternalLink, LayoutTemplate, Plus, Sparkles, Trash2, Upload } 
 import { SITE_LAYOUTS, SITE_NEXT, SITE_SHAPES, SITE_STYLES, type SiteContent, type SiteDesign } from "@shared/site";
 import type { MessageKey } from "@shared/i18n";
 import { api } from "../lib/api";
-import { useI18n } from "../lib/i18n";
+import { t, useI18n } from "../lib/i18n";
 import { Button, Card, ErrorText, Input, Label, Select, Textarea, cn } from "./ui";
 
 type Media = { id: string; kind: string; mime: string; title: string };
 type Res = { content: SiteContent; imageGen: boolean };
 
-/** The words and pictures of the business's landing page: written by the AI, edited by the owner. */
-export function SiteEditor({ onSaved }: { onSaved?: () => void }) {
+/** The words and pictures of the business's landing page: written by the AI, edited by the owner. `slug`: the page's address. */
+export function SiteEditor({ slug, onSaved }: { slug: string; onSaved?: () => void }) {
   const { t, brand } = useI18n();
   const [c, setC] = useState<SiteContent | null>(null);
   const [imageGen, setImageGen] = useState(false);
@@ -19,7 +19,6 @@ export function SiteEditor({ onSaved }: { onSaved?: () => void }) {
   const [busy, setBusy] = useState<"" | "gen" | "save" | "upload">("");
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
-  const [slug, setSlug] = useState<string>("");
 
   const loadMedia = () => api<{ media: Media[] }>("/api/studio").then((d) => setMedia(d.media.filter((m) => m.mime.startsWith("image/"))));
   useEffect(() => {
@@ -28,7 +27,6 @@ export function SiteEditor({ onSaved }: { onSaved?: () => void }) {
       setImageGen(r.imageGen);
     });
     loadMedia();
-    api<{ slug: string }>("/api/site").then((s) => setSlug(s.slug));
   }, []);
   if (!c) return null;
 
@@ -104,7 +102,7 @@ export function SiteEditor({ onSaved }: { onSaved?: () => void }) {
         {(["story", "praise", "different", "detail"] as const).map((k) => (
           <div key={k}>
             <p className="mb-1 text-sm text-slate-700">{t(`siteEditor.brief.${k}`)}</p>
-            <Textarea rows={2} value={c.brief[k]} maxLength={k === "story" ? 1000 : 600} onChange={(e) => set({ brief: { ...c.brief, [k]: e.target.value } })} />
+            <Textarea rows={2} aria-label={t(`siteEditor.brief.${k}`)} value={c.brief[k]} maxLength={k === "story" ? 1000 : 600} onChange={(e) => set({ brief: { ...c.brief, [k]: e.target.value } })} />
           </div>
         ))}
       </div>
@@ -181,20 +179,21 @@ export function SiteEditor({ onSaved }: { onSaved?: () => void }) {
           <Label>{t("siteEditor.cta")}</Label>
           <Input value={c.ctaLabel} maxLength={40} onChange={(e) => set({ ctaLabel: e.target.value })} />
         </div>
-        {!c.design && <div className="flex items-end gap-4">
-          <label className="flex items-center gap-2 text-sm">
-            <input type="color" value={c.color || brand.primary} onChange={(e) => set({ color: e.target.value })} className="h-9 w-11 cursor-pointer rounded border border-slate-200" /> {t("siteEditor.color")}
+        {!c.design && <div className="grid grid-cols-[auto_1fr_1fr] items-end gap-3">
+          <label className="text-sm">
+            <span className="mb-1 block text-slate-700">{t("siteEditor.color")}</span>
+            <input type="color" value={c.color || brand.primary} onChange={(e) => set({ color: e.target.value })} className="block h-10 w-12 cursor-pointer rounded border border-slate-200" />
           </label>
-          <label className="flex items-center gap-2 text-sm">
-            {t("siteEditor.theme")}
-            <Select value={c.theme} onChange={(e) => set({ theme: e.target.value as SiteContent["theme"] })} className="w-auto">
+          <label className="min-w-0 text-sm">
+            <span className="mb-1 block text-slate-700">{t("siteEditor.theme")}</span>
+            <Select value={c.theme} onChange={(e) => set({ theme: e.target.value as SiteContent["theme"] })}>
               <option value="light">{t("siteEditor.theme.light")}</option>
               <option value="dark">{t("siteEditor.theme.dark")}</option>
             </Select>
           </label>
-          <label className="flex items-center gap-2 text-sm">
-            {t("siteEditor.style")}
-            <Select value={c.style} onChange={(e) => set({ style: e.target.value as SiteContent["style"] })} className="w-auto">
+          <label className="min-w-0 text-sm">
+            <span className="mb-1 block text-slate-700">{t("siteEditor.style")}</span>
+            <Select value={c.style} onChange={(e) => set({ style: e.target.value as SiteContent["style"] })}>
               <option value="">{t("siteEditor.style.auto")}</option>
               {SITE_STYLES.map((st) => <option key={st} value={st}>{t(`siteEditor.style.${st}` as MessageKey)}</option>)}
             </Select>
@@ -345,7 +344,10 @@ export function shrink(file: File): Promise<string> {
       URL.revokeObjectURL(url);
       resolve(cv.toDataURL("image/jpeg", 0.86).split(",")[1]);
     };
-    im.onerror = () => reject(new Error(file.name));
+    im.onerror = () => {
+      URL.revokeObjectURL(url);
+      reject(new Error(t("siteEditor.badPhoto", { name: file.name })));
+    };
     im.src = url;
   });
 }

@@ -92,7 +92,7 @@ export function BookingSetupCard({ setup, reload, businessWeekly }: { setup: Set
           ))}
         </ul>
         {owner && <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); if (staffName.trim()) run(() => api("/api/calendar/staff", { body: { name: staffName } })).then((ok) => ok && setStaffName("")); }}>
-          <Input aria-label={t("setup.staffName")} placeholder={t("setup.staffName")} value={staffName} onChange={(e) => setStaffName(e.target.value)} />
+          <Input aria-label={t("setup.staffName")} placeholder={t("setup.staffName")} value={staffName} onChange={(e) => setStaffName(e.target.value)} required />
           <Button type="submit" variant="secondary">{t("setup.add")}</Button>
         </form>}
       </section>
@@ -108,7 +108,7 @@ export function BookingSetupCard({ setup, reload, businessWeekly }: { setup: Set
           ))}
         </ul>
         {owner && <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); if (roomName.trim()) run(() => api("/api/calendar/rooms", { body: { name: roomName } })).then((ok) => ok && setRoomName("")); }}>
-          <Input aria-label={t("setup.roomName")} placeholder={t("setup.roomName")} value={roomName} onChange={(e) => setRoomName(e.target.value)} />
+          <Input aria-label={t("setup.roomName")} placeholder={t("setup.roomName")} value={roomName} onChange={(e) => setRoomName(e.target.value)} required />
           <Button type="submit" variant="secondary">{t("setup.add")}</Button>
         </form>}
       </section>
@@ -138,7 +138,7 @@ export function BookingSetupCard({ setup, reload, businessWeekly }: { setup: Set
             ).then((ok) => ok && setSvc({ ...svc, name: "", price: "" }));
           }}
         >
-          <div className="col-span-2 sm:col-span-3"><Input aria-label={t("setup.serviceName")} placeholder={t("setup.serviceName")} value={svc.name} onChange={(e) => setSvc({ ...svc, name: e.target.value })} /></div>
+          <div className="col-span-2 sm:col-span-3"><Input aria-label={t("setup.serviceName")} placeholder={t("setup.serviceName")} value={svc.name} onChange={(e) => setSvc({ ...svc, name: e.target.value })} required /></div>
           <div><Label>{t("setup.minutes")}</Label><Input type="number" dir="ltr" min={5} value={svc.minutes} onChange={(e) => setSvc({ ...svc, minutes: e.target.value })} /></div>
           <div><Label>{t("setup.buffer")}</Label><Input type="number" dir="ltr" min={0} value={svc.buffer_minutes} onChange={(e) => setSvc({ ...svc, buffer_minutes: e.target.value })} /></div>
           <div><Label>{t("setup.capacity")}</Label><Input type="number" dir="ltr" min={1} value={svc.capacity} onChange={(e) => setSvc({ ...svc, capacity: e.target.value })} /></div>
@@ -229,6 +229,15 @@ export function LodgingCard({ setup, reload }: { setup: Setup; reload: () => voi
     }
   };
   const unitName = (id: string) => setup.units.find((x) => x.id === id)?.name ?? "";
+  // Most businesses don't host anyone: one line, until they open it or have a unit.
+  const [open, setOpen] = useState(false);
+  if (!units.length && !open)
+    return owner ? (
+      <Card className="flex flex-wrap items-center gap-x-4 gap-y-2 p-5 text-sm text-slate-600">
+        <span>{t("setup.unitsClosed")}</span>
+        <button type="button" className="font-medium text-brand-600 underline" onClick={() => setOpen(true)}>{t("setup.units")}</button>
+      </Card>
+    ) : null;
   return (
     <Card className="space-y-4 p-5">
       <h2 className="font-semibold">{t("setup.units")}</h2>
@@ -249,7 +258,7 @@ export function LodgingCard({ setup, reload }: { setup: Setup; reload: () => voi
           if (u.name.trim() && (await run(() => api("/api/calendar/units", { body: { name: u.name, max_adults: Number(u.max_adults), max_children: Number(u.max_children), pets: u.pets, notes: u.notes } })))) setU({ ...u, name: "", notes: "" });
         }}
       >
-        <div className="col-span-2"><Input aria-label={t("setup.unitName")} placeholder={t("setup.unitName")} value={u.name} onChange={(e) => setU({ ...u, name: e.target.value })} /></div>
+        <div className="col-span-2"><Input aria-label={t("setup.unitName")} placeholder={t("setup.unitName")} value={u.name} onChange={(e) => setU({ ...u, name: e.target.value })} required /></div>
         <div><Label>{t("setup.adults")}</Label><Input type="number" dir="ltr" min={1} value={u.max_adults} onChange={(e) => setU({ ...u, max_adults: e.target.value })} /></div>
         <div><Label>{t("setup.children")}</Label><Input type="number" dir="ltr" min={0} value={u.max_children} onChange={(e) => setU({ ...u, max_children: e.target.value })} /></div>
         <label className="col-span-2 flex items-center gap-2 text-sm"><input type="checkbox" className="size-4 accent-brand-600" checked={u.pets} onChange={(e) => setU({ ...u, pets: e.target.checked })} />{t("setup.pets")}</label>

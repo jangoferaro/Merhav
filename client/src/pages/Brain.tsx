@@ -54,12 +54,12 @@ export default function Brain() {
   return (
     <div className="flex h-full flex-col lg:flex-row">
       <div className="flex min-h-[60vh] min-w-0 flex-1 flex-col lg:min-h-0">
-        <div className="flex items-center justify-between border-b border-slate-200 bg-white px-5 py-3">
-          <div>
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 bg-white px-5 py-3">
+          <div className="min-w-0 flex-1 basis-44">
             <h1 className="text-lg font-bold">{t("brain.title")}</h1>
             <p className="text-sm text-slate-500">{t("brain.subtitle")}</p>
           </div>
-          <Button variant="secondary" onClick={() => openConv(undefined)}>
+          <Button variant="secondary" className="shrink-0 whitespace-nowrap" onClick={() => openConv(undefined)}>
             <MessageSquarePlus className="size-4" /> {t("common.newConversation")}
           </Button>
         </div>
@@ -106,7 +106,7 @@ export default function Brain() {
                   <FileText className="size-4 shrink-0 text-slate-400" />
                   <span className="flex-1 truncate" title={d.title}>{d.title}</span>
                   <button
-                    className="invisible text-slate-400 hover:text-red-600 group-hover:visible"
+                    className="text-slate-400 opacity-0 hover:text-red-600 focus-visible:opacity-100 group-hover:opacity-100 pointer-coarse:opacity-100"
                     onClick={async () => {
                       if (!(await confirmDialog(t("common.confirmDeleteNamed", { name: d.title }), { danger: true }))) return;
                       await api(`/api/brain/docs/${d.id}`, { method: "DELETE" });

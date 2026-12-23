@@ -6,6 +6,7 @@ import { tr, workspaceLocale } from "../locale";
 import { h, ws } from "./util";
 import { ASSETS, brandFontCss, brandFontFile, getBrandKit, renderBrandAsset, saveBrandKit, suggestBrand, type AssetKind } from "../modules/brandkit";
 import { BrandKitSchema, FONTS, VOICE_IDS, marketFonts, nearestWeight, voiceSet, type FontId, type VoiceId } from "../../shared/brandkit";
+import { changeOf } from "../../shared/changeOf";
 import { saveUpload } from "../modules/studio";
 
 /** The brand kit: read, change, ideas, the logo upload, and the files (logo, profile picture, cover...). */
@@ -23,7 +24,7 @@ brand.get("/brand", h((req, res) => {
 
 brand.put("/brand", h((req, res) => {
   if (!owner(req)) return res.status(403).json({ error: tr(req, "err.forbidden") });
-  const patch = BrandKitSchema.omit({ ideas: true }).partial().parse(req.body);
+  const patch = changeOf(BrandKitSchema.omit({ ideas: true })).parse(req.body);
   // Another font picked by hand comes in its own weight, not in the one our designer set the last one in.
   res.json({ kit: saveBrandKit(ws(req), "font" in patch && !patch.weight ? { ...patch, weight: undefined } : patch) });
 }));

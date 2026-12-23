@@ -66,7 +66,7 @@ export function interviewTools(workspaceId: string): ToolImpl[] {
         const { getSiteSettings } = await import("./site");
         const c = await (await import("./siteDesign")).writeSite(workspaceId, { images: false });
         const s = getSiteSettings(workspaceId);
-        return `Page rewritten. New headline: "${c.headline}". ${s.enabled ? `It is live at /p/${s.slug}.` : "The page is not switched on yet (Settings, business page)."}`;
+        return `Page rewritten. New headline: "${c.headline}". ${s.enabled ? `It is live at /p/${s.slug}.` : `The page is not switched on yet: the owner switches it on in the menu, under "${wsText(workspaceId, "nav.site")}".`}`;
       },
     },
     ...(workshopOn(workspaceId) && pagesOf(workspaceId).some((p) => p.status === "live" || p.status === "ready")
@@ -80,7 +80,9 @@ export function interviewTools(workspaceId: string): ToolImpl[] {
               const pages = pagesOf(workspaceId), from = pages.find((p) => p.status === "ready" || p.status === "live");
               if (!from) return "There is no page to change yet.";
               try {
-                (await import("./atelier/job")).buildPage(workspaceId, { from: from.id, ask, wrong: broken ? {} : undefined });
+                const job = await import("./atelier/job");
+                if (!broken) job.buildPage(workspaceId, { from: from.id, ask });
+                else if (await job.putRight(workspaceId, { from: from.id, ask })) return "Passed on to the people of the platform, who look at it themselves. Nothing was changed yet, and no time can be promised.";
               } catch (e) {
                 if (e instanceof UserError) return `Not started: ${wsText(workspaceId, e.key, e.vars)}`;
                 throw e;

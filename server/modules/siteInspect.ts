@@ -25,7 +25,7 @@ import type { SiteContent } from "../../shared/site";
 import { pageOnline } from "./atelier/store";
 import { beyondTold, type Beyond } from "./facts";
 import { saveProfile } from "./profile";
-import { getSiteContent, getSiteSettings, publicSite, saveSiteSettings, workspaceBySite } from "./site";
+import { getSiteContent, getSiteSettings, publicSite, saveSiteSettings, siteAt, workspaceBySite } from "./site";
 import { inspectPage, type BrowserReport, type Fault } from "./siteBrowser";
 
 export type Level = "stop" | "fix" | "note";
@@ -109,8 +109,8 @@ export function pageHash(ws: string) {
 const passes = new Map<string, string>();
 /** The draft this request may see: the business's own people (signed in), or our check. */
 export function draftFor(req: Request, slug: string): { ws: string; own: boolean } | null {
-  const row = db().prepare("SELECT id FROM workspaces WHERE site_slug = ? AND site_enabled = 0").get(slug.toLowerCase()) as { id: string } | undefined;
-  if (!row) return null;
+  const row = siteAt(slug);
+  if (!row || row.enabled) return null;
   if (passes.get(String(req.headers["x-site-check"] ?? "")) === row.id) return { ws: row.id, own: false };
   const auth = resolveAuth(req);
   return auth?.user && auth.workspaceId === row.id ? { ws: row.id, own: true } : null;

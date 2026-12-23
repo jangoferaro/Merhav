@@ -6,6 +6,7 @@ import { Badge, Button, Card, Empty, ErrorText, PageHeader, Spinner, Textarea } 
 import { useI18n } from "../lib/i18n";
 import { TemplateButton } from "../components/TemplatePicker";
 import { AgentBee } from "../components/Bee";
+import { shownRole } from "@shared/team/shown";
 
 export type Agent = {
   id: string;
@@ -123,7 +124,7 @@ function AgentLine({ agent }: { agent: Agent }) {
           {agent.widget_enabled && <Badge color="green">{t("agents.onSite")}</Badge>}
           {!!agent.paused && <Badge color="amber">{t("agents.paused")}</Badge>}
         </div>
-        <p className="mt-0.5 line-clamp-2 text-sm text-slate-500">{agent.description}</p>
+        <p className="mt-0.5 line-clamp-2 text-sm text-slate-500">{shownRole(agent.description)}</p>
       </div>
     </Link>
   );

@@ -56,6 +56,8 @@ const { asBeforeLucaLabel } = await import("../../tests/lucaLabel");
 
 // Round 2 (owner decision): Luca's new label reaches new Italian installs; mapped back (tests/lucaLabel.ts), nothing else changed.
 const h = (s: unknown) => crypto.createHash("sha256").update(asBeforeLucaLabel(typeof s === "string" ? s : JSON.stringify(s))).digest("hex").slice(0, 24);
+// 23 Dec 2026 (owner's bugs): rewrite_site_page names the place where the page is switched on today (the menu, not the
+// settings); the two "ceo:page-tools" hashes were taken again for that sentence alone, every other one is as it was.
 const FIXTURE = path.join(import.meta.dirname, "offBaseline.json");
 
 function fresh() {

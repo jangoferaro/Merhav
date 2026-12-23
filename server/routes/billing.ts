@@ -10,7 +10,7 @@ import { agentLimitState } from "../modules/agentLimit";
 import { BUSINESS_PLAN_KEYS, PLANS, PRICES, isPlanKey, type PlanKey } from "../../shared/plans";
 import { isPersonal } from "../modules/personal";
 import { workspaceLocale, tr, wsText } from "../locale";
-import { linkBase } from "../mailer";
+import { linkBase, sendMail } from "../mailer";
 import { h, isOwnerUser, ws } from "./util";
 import { cancel as cardcomCancel, cardcomReady, checkout as cardcomCheckout, confirm as cardcomConfirm, subscription } from "../modules/cardcom";
 import { growAddonCheckout, growCancel, growCancelAddon, growCheckout, growConfirm, growReady, growWebhook } from "../modules/grow";
@@ -58,7 +58,33 @@ billing.get(
       // Grow needs the payer's full name and Israeli mobile on the payment page.
       payer: growReady() ? { fullName: req.auth!.user?.name ?? "", phone: ownerPhone(w), email: req.auth!.user?.email ?? "" } : null,
       subscription: subscriptionView(w),
+      // Plans this business asked for in the last month, while there is no payment page to send it to.
+      asked: (db().prepare("SELECT plan FROM billing_checkouts WHERE workspace_id = ? AND status = 'asked' AND created_at > ?").all(w, Date.now() - 30 * 864e5) as { plan: string }[]).map((r) => r.plan),
     });
+  })
+);
+
+/**
+ * No payment page on this server yet: the owner asks for a plan here, and the platform's people hear of it by mail and
+ * in what happened lately (adminStats.ts). Asked again within a week, it is the same request: no second mail.
+ */
+billing.post(
+  "/api/plan/ask",
+  express.json(),
+  requireAuth,
+  h(async (req, res) => {
+    const { plan } = z.object({ plan: z.enum(["starter", "pro", "business", "personal"]) }).parse(req.body);
+    const w = ws(req), at = Date.now();
+    if (!isOwnerUser(req) || (plan === "personal") !== isPersonal(w)) return res.status(403).json({ error: tr(req, "err.forbidden") });
+    const fresh = db()
+      .prepare("INSERT INTO billing_checkouts (lp_id, workspace_id, plan, amount, status, created_at, provider) VALUES (?,?,?,0,'asked',?,'asked') ON CONFLICT(lp_id) DO UPDATE SET created_at = excluded.created_at WHERE billing_checkouts.created_at < excluded.created_at - 604800000")
+      .run(`asked:${w}:${plan}`, w, plan, at).changes;
+    if (fresh) {
+      const { name: business } = db().prepare("SELECT name FROM workspaces WHERE id = ?").get(w) as { name: string }, today = workspacePlan(w);
+      const about = { business, plan: wsText(w, `plan.name.${plan}`), name: req.auth!.user!.name || "-", email: req.auth!.user!.email, phone: ownerPhone(w) || "-", now: wsText(w, today.trial ? "plan.trialNow" : `plan.name.${today.plan}`) };
+      for (const to of ENV.adminEmails) await sendMail({ to, subject: wsText(w, "plan.ask.mailSubject", about), text: wsText(w, "plan.ask.mailText", about) }).catch(() => false);
+    }
+    res.json({ ok: true });
   })
 );
 

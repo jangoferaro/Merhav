@@ -4,6 +4,7 @@ import { Check, Copy, Download, Film, Music, VolumeX, ImagePlus, Plus, Send, Sma
 import { PublishModal } from "../components/PublishModal";
 import type { MessageKey } from "@shared/i18n";
 import { ApiError, api, fileToBase64 } from "../lib/api";
+import { useCopy } from "../lib/copy";
 import { useI18n } from "../lib/i18n";
 import { VideoClips } from "../components/VideoClips";
 import { TwinCard } from "../components/TwinCard";
@@ -33,7 +34,7 @@ export default function Studio() {
   const [busy, setBusy] = useState<"" | "copy" | "upload" | "create" | "generate" | `music:${string}`>("");
   const [genPrompt, setGenPrompt] = useState("");
   const [error, setError] = useState<string | null>(null);
-  const [copied, setCopied] = useState<string | null>(null);
+  const { copied, copy: copyText } = useCopy();
   const fileInput = useRef<HTMLInputElement>(null);
 
   const load = () => api<Data>("/api/studio").then(setData);
@@ -123,12 +124,6 @@ export default function Studio() {
     load();
   };
 
-  const copyText = (m: Media) => {
-    navigator.clipboard.writeText(m.caption);
-    setCopied(m.id);
-    setTimeout(() => setCopied(null), 1500);
-  };
-
   const setScene = (i: number, patch: Partial<Scene>) => setCopy((c) => ({ ...c, scenes: c.scenes.map((s, j) => (j === i ? { ...s, ...patch } : s)) }));
   const formats: { key: Format; icon: typeof Square }[] = [
     { key: "post", icon: Square },
@@ -209,16 +204,16 @@ export default function Studio() {
               <p className="text-sm text-slate-500">{t("studio.noPhotos")}</p>
             ) : (
               <div className="grid grid-cols-4 gap-2 sm:grid-cols-6">
-                {uploads.map((m) => {
+                {uploads.map((m, at) => {
                   const i = photos.indexOf(m.id);
                   return (
                     <div key={m.id} className="group relative">
-                      <button type="button" onClick={() => togglePhoto(m.id)} className={cn("block aspect-square w-full overflow-hidden rounded-lg border-2", i >= 0 ? "border-brand-600" : "border-transparent")}>
+                      <button type="button" aria-label={m.title || t("studio.photoN", { n: at + 1 })} aria-pressed={i >= 0} onClick={() => togglePhoto(m.id)} className={cn("block aspect-square w-full overflow-hidden rounded-lg border-2", i >= 0 ? "border-brand-600" : "border-transparent")}>
                         <img src={fileUrl(m.id)} alt={m.title} className="size-full object-cover" loading="lazy" />
                       </button>
                       {m.meta.generated && <span className="absolute bottom-1 start-1 rounded bg-black/60 px-1 text-[10px] text-white"><Wand2 className="inline size-3" /></span>}
                       {i >= 0 && <span className="absolute start-1 top-1 grid size-5 place-items-center rounded-full bg-brand-600 text-xs font-bold text-white">{maxPhotos === 1 ? <Check className="size-3" /> : i + 1}</span>}
-                      <button type="button" onClick={() => remove(m)} aria-label={t("common.delete")} className="absolute end-1 top-1 hidden rounded-full bg-white/90 p-0.5 text-red-600 group-hover:block">
+                      <button type="button" onClick={() => remove(m)} aria-label={t("common.delete")} className="absolute end-1 top-1 rounded-full bg-white/90 p-0.5 text-red-600 opacity-0 focus-visible:opacity-100 group-hover:opacity-100 pointer-coarse:opacity-100">
                         <X className="size-3.5" />
                       </button>
                     </div>
@@ -326,7 +321,7 @@ export default function Studio() {
                           <Download className="size-3.5" /> {t("studio.download")}
                         </a>
                         {m.caption && (
-                          <Button variant="secondary" className="px-3 py-1.5 text-xs" onClick={() => copyText(m)}>
+                          <Button variant="secondary" className="px-3 py-1.5 text-xs" onClick={() => copyText(m.caption, m.id)}>
                             {copied === m.id ? <Check className="size-3.5" /> : <Copy className="size-3.5" />} {copied === m.id ? t("common.copied") : t("studio.copyCaption")}
                           </Button>
                         )}

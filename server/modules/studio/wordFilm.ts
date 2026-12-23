@@ -496,6 +496,9 @@ window.__ready = () => {
     const size = Math.min(${Math.round(SAFE / 4 / 0.92)}, Math.floor(parseFloat(getComputedStyle(first).fontSize) * ${Math.round(W * 0.8)} / first.offsetWidth));
     for (const r of q.querySelectorAll(".qr")) r.style.fontSize = size + "px";
   }
+  // The mark is as long as the business's name: a long one is drawn smaller, never past the frame.
+  const mark = document.querySelector("#end .mk > div");
+  if (mark && mark.offsetWidth > ${W - 192}) mark.style.zoom = String(${W - 192} / mark.offsetWidth);
   const l = document.querySelector("#end .l");
   let s = 200;
   while (s > 70 && (l.scrollWidth > ${W - 192} || l.offsetHeight > 620)) { s -= 4; l.style.fontSize = s + "px"; }

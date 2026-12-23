@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Check, Copy, Globe, Mail, MessageCircle, RefreshCw } from "lucide-react";
 import { confirmDialog } from "../lib/dialogs";
 import { api } from "../lib/api";
+import { useCopy } from "../lib/copy";
 import { publicBase, useAuth } from "../lib/auth";
 import { useI18n } from "../lib/i18n";
 import { DeliveryCheck, type DeliveryCheckState } from "./DeliveryCheck";
@@ -11,12 +12,15 @@ type Site = { slug: string; enabled: boolean; customDomain: string };
 
 /**
  * Settings of the business's public page: on/off, its address, and an own domain. `edits`: how many times the page was
- * saved below; `onMaking`: told while the page is still being written, when there is nothing to edit yet.
+ * saved below; `onMaking`: told while the page is still being written, when there is nothing to edit yet; `onAddress`:
+ * told the address the page has now.
  */
-export function SiteCard({ edits = 0, onMaking }: { edits?: number; onMaking?: (making: boolean) => void }) {
+export function SiteCard({ edits = 0, onMaking, onAddress }: { edits?: number; onMaking?: (making: boolean) => void; onAddress?: (slug: string) => void }) {
   const { t } = useI18n();
   const { me } = useAuth();
   const [s, setS] = useState<Site | null>(null);
+  // What is being typed as the address; null while nobody types. It is the page's address only once it was saved.
+  const [typed, setTyped] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [msg, setMsg] = useState<string | null>(null);
   const [check, setCheck] = useState<DeliveryCheckState | null>(null);
@@ -32,6 +36,9 @@ export function SiteCard({ edits = 0, onMaking }: { edits?: number; onMaking?: (
     const id = setTimeout(() => look().then(() => api<Site>("/api/site")).then(setS).catch(() => {}), 2000);
     return () => clearTimeout(id);
   }, [check]);
+  useEffect(() => {
+    if (s) onAddress?.(s.slug);
+  }, [s?.slug]);
   if (!s) return null;
   const base = publicBase(me);
   // A page our designer laid out goes online through its check: it is not shown as on before it is.
@@ -43,11 +50,19 @@ export function SiteCard({ edits = 0, onMaking }: { edits?: number; onMaking?: (
     try {
       const now = await api<Site>("/api/site", { method: "PUT", body: { enabled: next.enabled, slug: next.slug, ...(anyway ? { anyway } : {}) } });
       setS(now);
+      setTyped(null);
       if (checked) await look();
-      if (now.enabled === next.enabled) setMsg(t("calendar.saved"));
+      if (now.enabled === next.enabled) setMsg(t("common.saved"));
     } catch (e) {
+      // It stays as it was; an address that could not be had stays in its field, to be corrected.
+      setS(s);
       setError((e as Error).message);
     }
+  };
+  const saveAddress = () => {
+    const slug = (typed ?? s.slug).replace(/^-+|-+$/g, "");
+    if (!slug || slug === s.slug) return setTyped(null);
+    void save({ ...s, slug });
   };
   return (
     <Card className="space-y-4 p-5">
@@ -64,10 +79,21 @@ export function SiteCard({ edits = 0, onMaking }: { edits?: number; onMaking?: (
       )}
       <div>
         <Label>{t("site.address")}</Label>
-        <div className="flex items-center gap-2" dir="ltr">
-          <span className="text-sm text-slate-400">{base}/p/</span>
-          <Input value={s.slug} onChange={(e) => setS({ ...s, slug: e.target.value })} onBlur={() => save(s)} />
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 sm:flex-nowrap" dir="ltr">
+          <span className="text-sm text-slate-500">{base}/p/</span>
+          <Input
+            className="min-w-0"
+            autoCapitalize="none"
+            autoCorrect="off"
+            spellCheck={false}
+            maxLength={41}
+            value={typed ?? s.slug}
+            onChange={(e) => setTyped(e.target.value.toLowerCase().replace(/[\s_]+/g, "-"))}
+            onBlur={saveAddress}
+            onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
+          />
         </div>
+        <p className="mt-1 text-sm text-slate-500">{t("site.addressHint")}</p>
         {s.enabled && <a href={`/p/${s.slug}`} target="_blank" rel="noreferrer" className="mt-1 inline-block text-sm text-brand-600 underline">{t("site.open")}</a>}
       </div>
       <VatNumber />
@@ -141,7 +167,7 @@ function DomainSection() {
   const [buy, setBuy] = useState("");
   const [name, setName] = useState("");
   const [busy, setBusy] = useState<"" | "connect" | "check">("");
-  const [copied, setCopied] = useState(false);
+  const { copied, copy } = useCopy();
   const [error, setError] = useState<string | null>(null);
   useEffect(() => {
     api<{ domain: Domain | null; buy: string }>("/api/site/domain").then((r) => {
@@ -179,18 +205,13 @@ function DomainSection() {
     await api("/api/site/domain", { method: "DELETE" });
     setD(null);
   };
-  const copy = () => {
-    navigator.clipboard.writeText(d?.message ?? "");
-    setCopied(true);
-    setTimeout(() => setCopied(false), 1500);
-  };
 
   if (!d)
     return (
       <div>
         <Label hint={t("domain.hint")}>{t("domain.title")}</Label>
         <div className="flex gap-2">
-          <Input dir="ltr" placeholder="studio-gal.co.il" value={name} onChange={(e) => setName(e.target.value)} onKeyDown={(e) => e.key === "Enter" && name.trim() && connect()} />
+          <Input dir="ltr" placeholder={t("domain.example")} value={name} onChange={(e) => setName(e.target.value)} onKeyDown={(e) => e.key === "Enter" && name.trim() && connect()} />
           <Button onClick={connect} loading={busy === "connect"} disabled={!name.trim() || !!busy}>{t("domain.connect")}</Button>
         </div>
         <p className="mt-1 text-xs text-slate-500">
@@ -228,8 +249,8 @@ function DomainSection() {
           <p className="text-sm font-medium">{t("domain.oneStep", { provider: d.provider ? ` (${d.provider})` : "" })}</p>
           <pre className="whitespace-pre-wrap rounded-lg bg-slate-50 p-3 text-xs text-slate-700">{d.message}</pre>
           <div className="flex flex-wrap gap-2">
-            <Button variant="secondary" className="px-3 py-1.5 text-xs" onClick={copy}>
-              {copied ? <Check className="size-3.5" /> : <Copy className="size-3.5" />} {copied ? t("common.copied") : t("domain.copyMessage")}
+            <Button variant="secondary" className="px-3 py-1.5 text-xs" onClick={() => copy(d.message)}>
+              {copied !== null ? <Check className="size-3.5" /> : <Copy className="size-3.5" />} {copied !== null ? t("common.copied") : t("domain.copyMessage")}
             </Button>
             <a className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium hover:bg-slate-50" href={`https://wa.me/?text=${encodeURIComponent(d.message)}`} target="_blank" rel="noreferrer">
               <MessageCircle className="size-3.5" /> {t("domain.sendWhatsapp")}
@@ -298,7 +319,7 @@ function SiteLanguages() {
     }
   };
   return (
-    <div className="border-t pt-4">
+    <div className="border-t border-slate-100 pt-4">
       <Label hint={l.allowance ? t("siteLangs.hint") : undefined}>{t("siteLangs.title")}</Label>
       {!l.allowance ? (
         <p className="text-sm text-slate-500">
