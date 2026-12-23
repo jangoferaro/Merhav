@@ -19,6 +19,7 @@ import { seeOnce } from "../visual/see";
 import { readPage } from "./check";
 import { cover, film, tryPage, type Fault, type Work } from "./browser";
 import { canDraw, drawFor, MOST } from "./draw";
+import { glance } from "./glance";
 import { FRESH_EYES, method } from "./method";
 import { saveSiteSettings } from "../site";
 import { byModel, onPage, type Files } from "./page";
@@ -76,6 +77,8 @@ export function deskOf(page: Page): Desk {
     plan: () => at().plan,
     setPlan: (plan) => savePage(id, { plan }),
     show: (image) => seeOnce(ws, image),
+    // An owner who asks for a change knows their page: only what they asked for is touched.
+    glance: page.ask ? undefined : () => glance(ws, id, workOf(page)),
   };
 }
 export const workOf = (page: Page, desk = deskOf(page)): Work => ({ files: getPage(page.ws, page.id)!.files, facts: desk.facts, pictures: desk.pictures(), data: desk.data });
@@ -216,7 +219,7 @@ const saysRefused = (no: Kept[]) => (no.length ? `\n\nPICTURES THE OWNER SAID NO
 /** What a visitor would stumble on, found by code. */
 async function goOver(page: Page, desk: Desk): Promise<Fault[]> {
   const w = workOf(page, desk), read = readPage(w.files, w.facts, w.pictures, desk.told).faults;
-  return read.some((f) => f.level === "stop") ? read : [...read, ...(await tryPage(w))];
+  return read.some((f) => f.level === "stop") ? read : [...read, ...(await tryPage(w)), ...((await desk.glance?.()) ?? [])];
 }
 const has = (f: Fault[], ...levels: Fault["level"][]) => f.some((x) => levels.includes(x.level));
 const flaws = (f: Fault[]) => f.filter((x) => x.level === "fix").length;

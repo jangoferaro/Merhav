@@ -36,6 +36,8 @@ export type Desk = {
   setPlan: (s: string) => void;
   /** Puts a picture before the designer's eyes; what it returns stands in the tool's answer. */
   show: (image: Buffer, name: string) => string;
+  /** What someone who never saw the page reads on a phone's first screen in one moment. Not there: nobody to ask. */
+  glance?: () => Promise<Fault[]>;
   /** How much of this round's work is still to be had, from 0 to 1. */
   left?: () => number;
 };
@@ -230,10 +232,10 @@ export function workshopTools(d: Desk): ToolImpl[] {
         return `${r.notes.join("\n")}${saysLeft(d)}\n${r.sheets.map((s, i) => d.show(s, `look-${q.screen.replace(/\W+/g, "-")}-${i + 1}`)).join("\n")}`;
       }
     ),
-    tool("hand_in", "When you think it is ready: reads every line, then opens the page on seven screens, scrolls it, presses every button, follows every link, and lists what is wrong. Takes about a minute.", z.object({}), async () => {
+    tool("hand_in", "When you think it is ready: reads every line, then opens the page on seven screens, scrolls it, presses every button, follows every link, shows a stranger the phone's first screen for a moment, and lists what is wrong. Takes about a minute.", z.object({}), async () => {
       const mine = d.pictures(), used = new Set(onPage(d.files(), mine)), unused = mine.filter((p) => p.origin !== "owner" && !used.has(p));
       const f = [...readPage(d.files(), d.facts, d.pictures(), d.told).faults];
-      if (!f.some((x) => x.level === "stop")) f.push(...(await tryPage(work())));
+      if (!f.some((x) => x.level === "stop")) f.push(...(await tryPage(work())), ...((await d.glance?.()) ?? []));
       if (unused.length) f.push({ level: "note", what: `pictures you made and did not use: ${unused.map((p) => p.name).join(", ")} (drop_picture)` });
       const bad = f.filter((x) => x.level !== "note").length;
       return `${bad ? `Not yet: ${bad} thing${bad > 1 ? "s" : ""} to settle.` : "Everything works. The page is handed in."}${saysLeft(d)}${f.length ? `\n\n${saysFaults(f)}` : ""}`;

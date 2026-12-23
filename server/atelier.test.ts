@@ -21,6 +21,9 @@ const s = vi.hoisted(() => ({
   /** What the designer does in each conversation, in order. */
   designer: [] as ((t: Talk) => Promise<unknown>)[],
   eyes: { first: "אופניים", idea: "גלגל", moment: "", wow: 6, broken: [] as string[], machine: [] as string[], words: [] as string[], change: ["THE WHEEL SHOULD BE HUGE"] } as object | null,
+  /** What a stranger reads on the first screen (null: nobody looked), and every time one was shown it. */
+  glance: null as object | null,
+  glances: [] as { model?: string; images?: unknown[] }[],
   asked: [] as { feature: string; model?: string; system: string; images?: unknown[] }[],
   /** What the browser finds each time, in order; then nothing. */
   faults: [] as { level: "stop" | "fix" | "note"; what: string }[][],
@@ -42,6 +45,11 @@ vi.mock("./llm", async (orig) => ({
     return { appended: [], text: "ok" };
   }),
   generateStructured: vi.fn(async (o: { feature: string; model?: string; system: string; images?: unknown[] }) => {
+    if (o.feature === "site:glance") {
+      s.glances.push(o);
+      if (s.glance) return s.glance;
+      throw new Error("down");
+    }
     s.asked.push(o);
     if (o.feature === "site:eyes" && s.eyes) return s.eyes;
     throw new Error("down");
@@ -191,8 +199,9 @@ beforeEach(() => {
   process.env.SITE_WORKSHOP = "1";
   process.env.OPENAI_API_KEY = "test-key";
   setMaker(draws);
-  for (const list of [s.talks, s.designer, s.asked, s.faults, drawn]) list.length = 0;
+  for (const list of [s.talks, s.designer, s.asked, s.glances, s.faults, drawn]) list.length = 0;
   s.tried = 0;
+  s.glance = null;
   brain.forget();
   s.eyes = { first: "אופניים", idea: "גלגל", moment: "", wow: 6, broken: [], machine: [], words: [], change: ["THE WHEEL SHOULD BE HUGE"] };
 });
@@ -521,6 +530,40 @@ describe("the building", () => {
     expect(s.talks[1].say).toContain("THE WHEEL SHOULD BE HUGE");
     expect(s.talks[1].say).toContain("<h1>{{name}}</h1>"); // the desk as it was left
     expect(store.getPage(b.ws, p.id)!.files.body).toContain("Più grande.");
+  });
+
+  it("a name that a stranger cannot read in a moment is put right before the owner sees the page", async () => {
+    const b = business("it"), read = { name: TEXT.it.name, does: "biciclette", where: "Torino", write: "WhatsApp", hard: [] };
+    says(b.ws, "none");
+    s.eyes = null;
+    s.glance = { ...read, name: "FIR BEE", does: "" };
+    s.designer.push(builds("it"), async (t) => {
+      expect(t.say).toContain('read the name as "FIR BEE". It is "' + TEXT.it.name + '"');
+      expect(t.say).toContain("could not say what this business does");
+      s.glance = read;
+      await body("it", [], "<p>Più chiaro.</p>")(t);
+    });
+    const p = job.buildPage(b.ws);
+    await job.pageDone(p.id);
+    expect(store.getPage(b.ws, p.id)!).toMatchObject({ status: "ready", faults: [] });
+    // Once for each state of the page: what did not change is not paid for again. One small picture each time.
+    expect(s.glances.map((g) => g.images?.length)).toEqual([1, 1]);
+    // An owner's change touches what they asked for: nobody is asked about the name.
+    s.glance = { ...read, name: "" };
+    s.designer.push(async (t) => void (await t.use("hand_in")));
+    const c = job.buildPage(b.ws, { ask: "il titolo più grande", from: p.id });
+    await job.pageDone(c.id);
+    expect(s.glances).toHaveLength(2);
+  });
+
+  it("a name counts as read when most of its words were, wherever the stranger put them", async () => {
+    const { nameRead } = await import("./modules/atelier/glance");
+    const m = (name: string, does = "") => ({ name, does, where: "", write: "", hard: [] });
+    for (const [name, read, yes] of [
+      ["Marta Idraulica", m("Marta", "idraulica a Torino"), true], ["Marta Idraulica", m("Marta"), false],
+      ["קיר כפול", m("קיר כפול"), true], ["קיר כפול", m("פיר בפל"), false], ["קִיר כָּפוּל", m("קיר כפול"), true],
+      ["L'Officina di Gió", m("L’Officina di Giò"), true], ["פרווה על גלגלים", m("פרווה גלגלים"), true], ["3", m(""), true],
+    ] as const) expect(nameRead(name, read), name).toBe(yes);
   });
 
   it("a second round that leaves the page broken is undone", async () => {

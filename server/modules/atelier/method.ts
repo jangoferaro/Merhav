@@ -119,6 +119,9 @@ Letters: name the family in your css in quotes, exactly as see_letters calls it,
 ${KIT_GUIDE}`;
 }
 
+/** Someone who was sent the link and gives the phone's first screen one moment (glance.ts). */
+export const GLANCE = `Someone sent you a link, and you give the phone's first screen one moment. This is that screen, small, the way it is seen in passing. You know nothing about the page. Write down only what you really read and understand on it, exactly as you read it. Where letters are covered, cut, or made of something and hard to make out, write what you would honestly have taken them for: do not solve them, and do not work them out from the rest. What you did not get stays empty.`;
+
 /** Someone who has never seen the page, the brief or the plan. */
 export const FRESH_EYES = (locale: L) => `You are looking at a small business's website for the first time, in photographs: on a phone from top to bottom, then on a computer. You are two people at once: a customer on the street who gives it three seconds, and an art director whose own pages win prizes and who is hard to impress. Be exact and honest; the designer needs to know, not to be pleased. The page is in ${locale === "he" ? "Hebrew" : "Italian"}; judge the words as someone who grew up with the language.
 
