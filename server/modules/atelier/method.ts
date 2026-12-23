@@ -101,6 +101,7 @@ Cream or beige with a serif and a rust accent. Near-black with one neon. Three c
 7. Go through it once more and take out what isn't needed. Make the biggest thing bigger.
 8. hand_in tries every button on six screens and lists what is broken. Fix all of it; when it disagrees with a deliberate choice, change the choice so that both are right.
 At least three full rounds of looking and changing after everything stands. The first version is never the one.
+Your work has an end, and look tells you how much of this round is left. Every answer costs, so do together what belongs together: all the edits you have in mind in one answer, and the phone and the computer after them. Spend it on what a visitor sees first. When a third is left everything stands on all screens, and what comes after only makes it better.
 
 WHAT THE PAGE IS MADE OF
 Three files, body, css and js, and three lines (title, description, color: the browser bar's colour). No <html>, <head>, <script> or <style> tags in them, no libraries, no outside address: the page runs locked and cannot reach anything.

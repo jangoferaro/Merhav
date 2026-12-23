@@ -10,9 +10,10 @@ import { z } from "zod";
 import { db, logActivity, now, tx } from "../../db";
 import { UserError } from "../../errors";
 import { generateStructured, isBudgetStop, runToolLoop, type ToolImpl } from "../../llm";
+import { thinking } from "./brain";
 import { wsText } from "../../locale";
 import { assertAi } from "../../plans";
-import { withBudgetScope } from "../economy/budget";
+import { setCap, used, withBudgetScope } from "../economy/budget";
 import { getMedia, mediaPath } from "../studio";
 import { seeOnce } from "../visual/see";
 import { readPage } from "./check";
@@ -25,8 +26,10 @@ import { aiChoice, dropPicture, factsFor, factsOf, forgetOldPages, getPage, keep
 import { saysFaults, workshopTools, type Desk } from "./tools";
 
 const MONTH = 30 * 86_400_000;
-/** What a business may ask for in 30 days: whole pages from nothing, and changes to one. Tries that failed are ours. */
+/** What a business may ask for in 30 days: whole pages from nothing, and changes to one. Tries that failed are ours, up to FALLS of them: after that it is for us to look into, not for them to press again. */
 export const LIMITS = () => ({ builds: Number(process.env.SITE_PAGE_BUILDS) || 1, changes: Number(process.env.SITE_PAGE_CHANGES) || 5 });
+const FALLS = 3;
+const fell = (ws: string) => pagesOf(ws).filter((p) => p.status === "failed" && p.created > now() - MONTH).length;
 export function leftOf(ws: string) {
   const mine = pagesOf(ws).filter((p) => p.status !== "failed" && p.created > now() - MONTH), l = LIMITS();
   return { builds: Math.max(0, l.builds - mine.filter((p) => !p.ask).length), changes: Math.max(0, l.changes - mine.filter((p) => p.ask).length) };
@@ -152,7 +155,7 @@ export type Eyes = z.infer<typeof Eyes>;
 export async function freshEyes(page: Page, work: Work): Promise<Eyes> {
   const [phone, computer] = [await film(work, { screen: "phone" }), await film(work, { screen: "computer" })];
   const images = [...phone.sheets, ...computer.sheets].slice(0, 6).map((s) => ({ mime: "image/jpeg" as const, data: s.toString("base64") }));
-  return generateStructured({ workspaceId: page.ws, feature: "site:eyes", schema: Eyes, system: FRESH_EYES(work.facts.locale), prompt: `The first ${phone.sheets.length === 1 ? "picture is" : `${phone.sheets.length} pictures are`} the phone, from top to bottom; the rest is the computer.`, images, effort: "high", maxTokens: 8000 });
+  return thinking((model) => generateStructured({ workspaceId: page.ws, feature: "site:eyes", model, schema: Eyes, system: FRESH_EYES(work.facts.locale), prompt: `The first ${phone.sheets.length === 1 ? "picture is" : `${phone.sheets.length} pictures are`} the phone, from top to bottom; the rest is the computer.`, images, effort: "high", maxTokens: 8000 }));
 }
 const saysEyes = (e: Eyes) => `Someone who had never seen the page, nor your plan, looked at photographs of it:
 What they understood in three seconds: ${e.first}
@@ -163,8 +166,23 @@ ${(["broken", "machine", "words", "change"] as const).filter((k) => e[k].length)
 
 // ---- The work ------------------------------------------------------------------------------------------------------
 
-/** Steps one conversation may take. */
+/** Steps one conversation may take: a stop for a loop that goes nowhere. What a page takes is held by its money. */
 const STEPS = { build: 120, again: 70, change: 50, repair: 25 } as const;
+/**
+ * What one page may cost us in dollars, its pictures included, and how much of that may be gone at the end of each
+ * part, so a page is never cut off in its middle: the first version, what the browser found, the second round after
+ * fresh eyes, and what was found then. A change to a page that stands takes a part of it.
+ */
+const PURSE = (p: Page) => Math.min(Number(process.env.SITE_PAGE_USD) || 6, Number(process.env.BUDGET_TASK_USD) || Infinity) * (p.ask ? 0.4 : 1);
+/** The budget's own hard stop stands this far behind it: the work ends by its plan, not in the middle of a step. */
+const BEHIND = 1.5;
+const taskOf = (p: Page) => `site:${p.id}`;
+const UNTIL = { build: 0.6, repair: 0.7, again: 0.9, last: 1 } as const;
+/**
+ * A conversation is read again, whole, at every step: a long one costs more for its past than for its work. Past this
+ * size the designer gets up and comes back to the desk as it stands, best just after writing something down.
+ */
+const HEAVY = 110_000;
 const USED = 12;
 /** One line each: what other businesses' pages were made of, so this one is not the same. */
 const ideasElsewhere = (ws: string, locale: string) =>
@@ -198,21 +216,40 @@ async function make(page: Page) {
   const { ws, id } = page;
   await layOut(page);
   const desk = deskOf(page), locale = desk.facts.locale, photos = desk.pictures().some((p) => p.origin === "owner");
-  let round: Stage | null = null;
+  let round: Stage | null = null, last = "", from = 0, until = 1;
+  const purse = PURSE(page), gone = () => used("task", ws, { task: taskOf(page) }) / purse;
+  desk.left = () => Math.min(1, Math.max(0, (until - gone()) / Math.max(0.01, until - from)));
   const tools = inTurn(workshopTools(desk), (name) => {
     if (!getPage(ws, id)) throw new Stopped("the page was deleted");
+    last = name;
     const s = STAGE[name];
     if (s) savePage(id, { stage: round ?? s });
   });
   const system = method({ locale, used: ideasElsewhere(ws, locale), aiPictures: !!desk.draw, ownerPhotos: photos });
-  const talk = async (say: string, steps: number) => {
-    await runToolLoop({ workspaceId: ws, feature: "site:build", system, history: [{ role: "user", content: say }], tools, maxIterations: steps, effort: "high", outputTask: "long" });
+  const all = tools.map((t) => t.name);
+  /** One conversation, until the designer is done or this part's share is used up. `desk`: it starts from what is there already. */
+  const talk = async (part: keyof typeof STEPS, o: { say: string; until: number; desk: boolean }) => {
+    [from, until] = [gone(), o.until];
+    if (from >= until) return;
+    let sat = 0;
+    await thinking((model) =>
+      runToolLoop({
+        workspaceId: ws, feature: "site:build", model, system, keepSystem: true, history: [{ role: "user", content: `${brief(page, desk)}\n\n${o.say}` }], tools,
+        maxIterations: STEPS[part], effort: part === "repair" ? "medium" : "high", outputTask: "long",
+        enough: () => gone() >= until,
+        stages: {
+          key: (tokens = 0) => String(tokens > HEAVY * (/^(write|edit)_file$/.test(last) ? 1 : 1.4) ? ++sat : sat),
+          tools: (k) => (k === "0" && !o.desk ? null : all),
+          card: async () => `${asLeft(page, desk)}\n\n${sat ? "All of this is your own work. You got up for a moment, and what you saw and thought before is no longer in front of you: look at the page, then go on with what is asked above." : "Now do what is asked above."}`,
+        },
+      })
+    );
   };
   /** Until nothing is broken, or two repairs did not help. */
-  const settle = async (): Promise<Fault[]> => {
+  const settle = async (share: number): Promise<Fault[]> => {
     let faults = await goOver(page, desk);
-    for (let i = 0; i < 2 && has(faults, "stop", "fix"); i++) {
-      await talk(`${brief(page, desk)}\n\n${asLeft(page, desk)}\n\nTHE PAGE WAS TRIED BEFORE IT IS SHOWN TO THE OWNER, AND THIS WAS FOUND:\n${saysFaults(faults)}\n\nPut it right without losing what the page is. Look at what you changed, then hand_in.`, STEPS.repair);
+    for (let i = 0; i < 2 && has(faults, "stop", "fix") && gone() < share; i++) {
+      await talk("repair", { desk: true, until: share, say: `THE PAGE WAS TRIED BEFORE IT IS SHOWN TO THE OWNER, AND THIS WAS FOUND:\n${saysFaults(faults)}\n\nPut it right without losing what the page is. Look at what you changed, then hand_in.` });
       faults = await goOver(page, desk);
     }
     return faults;
@@ -221,14 +258,14 @@ async function make(page: Page) {
   const now0 = getPage(ws, id)!;
   if (now0.ask && !now0.eyes) {
     // A change the owner asked for: the page stays what it is.
-    await talk(`${brief(page, desk)}\n\n${asLeft(page, desk)}\n\nTHE OWNER HAS SEEN THE PAGE AND ASKS, IN THEIR WORDS:\n"${now0.ask}"\n\nDo exactly this, and do it well; everything they did not mention stays as it is. If it can be understood in two ways, take the one that serves the page.${saysRefused(refused(now0))}${now0.facts.moved ? `\n\nTHE OWNER'S SERVICES HAVE CHANGED SINCE THE PAGE WAS BUILT: ${now0.facts.moved}.` : ""}${lostOn(now0, desk.facts, desk.pictures()).some((k) => k.startsWith("img")) ? "\n\nThe owner took back a photo that is on the page, so it is gone: fill its place with something else." : ""}\n\nLook at the result on a phone and on a computer, then hand_in.`, STEPS.change);
-    return await finish(page, await settle());
+    await talk("change", { desk: true, until: UNTIL.again, say: `THE OWNER HAS SEEN THE PAGE AND ASKS, IN THEIR WORDS:\n"${now0.ask}"\n\nDo exactly this, and do it well; everything they did not mention stays as it is. If it can be understood in two ways, take the one that serves the page.${saysRefused(refused(now0))}${now0.facts.moved ? `\n\nTHE OWNER'S SERVICES HAVE CHANGED SINCE THE PAGE WAS BUILT: ${now0.facts.moved}.` : ""}${lostOn(now0, desk.facts, desk.pictures()).some((k) => k.startsWith("img")) ? "\n\nThe owner took back a photo that is on the page, so it is gone: fill its place with something else." : ""}\n\nLook at the result on a phone and on a computer, then hand_in.` });
+    return await finish(page, await settle(UNTIL.last));
   }
   if (!now0.eyes) {
     const going = now0.tries > 1 && (now0.plan || now0.files.body);
-    await talk(going ? `${brief(page, desk)}\n\n${asLeft(page, desk)}\n\nYou were interrupted in the middle of this page. Go on from here until hand_in says everything works and you would sign it.` : `${brief(page, desk)}\n\nBuild this business's page. You are finished when hand_in says everything works and you would sign it.`, STEPS.build);
+    await talk("build", { desk: !!going, until: UNTIL.build, say: going ? `You were interrupted in the middle of this page. Go on from here until hand_in says everything works and you would sign it.` : `Build this business's page. You are finished when hand_in says everything works and you would sign it.` });
     if (!getPage(ws, id)!.files.body.trim()) throw new Error("the designer ended without a page");
-    await settle();
+    await settle(UNTIL.repair);
   }
   // Someone else's eyes, and one more round.
   const before = getPage(ws, id)!;
@@ -246,10 +283,10 @@ async function make(page: Page) {
   if (eyes) {
     round = "again";
     const kept = getPage(ws, id)!.files;
-    await talk(`${brief(page, desk)}\n\n${asLeft(page, desk)}\n\n${saysEyes(eyes)}\n\nOne more round. They saw what a visitor sees, so where they did not understand, the page did not say it. Take what is right in this, beginning with what would lift the page most; where you disagree, make the page so clear that nobody would say it again. Be braver, not fuller. Look at everything again on a phone and on a computer, then hand_in.`, STEPS.again).catch((e) => {
+    await talk("again", { desk: true, until: UNTIL.again, say: `${saysEyes(eyes)}\n\nOne more round. They saw what a visitor sees, so where they did not understand, the page did not say it. Take what is right in this, beginning with what would lift the page most; where you disagree, make the page so clear that nobody would say it again. Be braver, not fuller. Look at everything again on a phone and on a computer, then hand_in.` }).catch((e) => {
       if (!isBudgetStop(e)) throw e;
     });
-    const after = await settle();
+    const after = await settle(UNTIL.last);
     // A round that left the page broken is undone: what stood before it worked.
     if (has(after, "stop")) {
       savePage(id, { files: kept });
@@ -310,7 +347,8 @@ function start(page: Page) {
       if (!p || p.status !== "making") return;
       savePage(p.id, { tries: p.tries + 1 });
       // One page is one piece of work for the budget, however many conversations and restarts it takes.
-      await withBudgetScope({ task: `site:${p.id}` }, () => make({ ...p, tries: p.tries + 1 }));
+      if (!process.env.BUDGET_TASK_USD) setCap("task", taskOf(p), PURSE(p) + BEHIND, "atelier");
+      await withBudgetScope({ task: taskOf(p) }, () => make({ ...p, tries: p.tries + 1 }));
     } catch (e) {
       if (e instanceof Stopped) return;
       console.error("[atelier]", page.ws, page.id, (e as Error).message);
@@ -320,6 +358,7 @@ function start(page: Page) {
       const faults = p.files.body.trim() ? await goOver(p, deskOf(p)).catch((): Fault[] => [{ level: "stop", what: (e as Error).message }]) : [{ level: "stop" as const, what: (e as Error).message }];
       await finish(p, faults);
     } finally {
+      setCap("task", taskOf(page), null);
       done();
     }
   })().finally(() => jobs.delete(page.id));
@@ -331,6 +370,7 @@ export function buildPage(ws: string, o: { ask?: string; from?: string } = {}): 
   if (!workshopOn(ws)) throw new UserError("err.notFound", undefined, 404);
   assertAi(ws);
   if (pagesOf(ws).some((p) => p.status === "making")) throw new UserError("sitePage.err.busy", undefined, 409);
+  if (fell(ws) >= FALLS) throw new UserError("sitePage.err.fell", undefined, 402);
   const left = leftOf(ws);
   if (o.from) {
     const from = getPage(ws, o.from);

@@ -14,31 +14,34 @@ import type { Kind } from "./modules/atelier/store";
 import type { Drawing, Drawn } from "./modules/atelier/tools";
 
 type Tool = { name: string; schema: { parse: (x: unknown) => unknown }; run: (x: unknown) => Promise<string> };
-type Talk = { system: string; say: string; tools: string[]; use: (name: string, input?: object) => Promise<string> };
+type Talk = { model?: string; effort?: string; enough: () => boolean; system: string; say: string; tools: string[]; use: (name: string, input?: object) => Promise<string> };
+type Loop = { model?: string; effort?: string; system: string; history: { content: string }[]; tools: Tool[]; enough?: () => boolean; stages?: { key: () => string; tools: (k: string) => string[] | null; card: () => Promise<string> } };
 const s = vi.hoisted(() => ({
-  talks: [] as { system: string; say: string; tools: string[]; use: (name: string, input?: object) => Promise<string> }[],
+  talks: [] as Talk[],
   /** What the designer does in each conversation, in order. */
-  designer: [] as ((t: { system: string; say: string; tools: string[]; use: (name: string, input?: object) => Promise<string> }) => Promise<unknown>)[],
+  designer: [] as ((t: Talk) => Promise<unknown>)[],
   eyes: { first: "אופניים", idea: "גלגל", moment: "", wow: 6, broken: [] as string[], machine: [] as string[], words: [] as string[], change: ["THE WHEEL SHOULD BE HUGE"] } as object | null,
-  asked: [] as { feature: string; system: string; images?: unknown[] }[],
+  asked: [] as { feature: string; model?: string; system: string; images?: unknown[] }[],
   /** What the browser finds each time, in order; then nothing. */
   faults: [] as { level: "stop" | "fix" | "note"; what: string }[][],
   tried: 0,
 }));
 vi.mock("./llm", async (orig) => ({
   ...((await orig()) as object),
-  runToolLoop: vi.fn(async (o: { system: string; history: { content: string }[]; tools: Tool[] }) => {
+  runToolLoop: vi.fn(async (o: Loop) => {
     const use = (name: string, input: object = {}) => {
       const t = o.tools.find((x) => x.name === name);
       if (!t) throw new Error(`no tool ${name}`);
       return t.run(t.schema.parse(input));
     };
-    const talk = { system: o.system, say: o.history[0].content, tools: o.tools.map((t) => t.name), use };
+    // What stands on the desk comes with the request, as the loop itself puts it there.
+    const desk = o.stages?.tools(o.stages.key()) ? `\n\n${await o.stages.card()}` : "";
+    const talk = { model: o.model, effort: o.effort, enough: () => !!o.enough?.(), system: o.system, say: o.history[0].content + desk, tools: o.tools.map((t) => t.name), use };
     s.talks.push(talk);
     await s.designer.shift()?.(talk);
     return { appended: [], text: "ok" };
   }),
-  generateStructured: vi.fn(async (o: { feature: string; system: string; images?: unknown[] }) => {
+  generateStructured: vi.fn(async (o: { feature: string; model?: string; system: string; images?: unknown[] }) => {
     s.asked.push(o);
     if (o.feature === "site:eyes" && s.eyes) return s.eyes;
     throw new Error("down");
@@ -72,8 +75,9 @@ const job = await import("./modules/atelier/job");
 const { drawFor, setMaker } = await import("./modules/atelier/draw");
 const { openAI, ProviderError, setProvider } = await import("./modules/visual/provider");
 const { requests } = await import("./modules/visual/spend");
-const { withBudgetScope } = await import("./modules/economy/budget");
+const { capFor, reserve, settle, withBudgetScope } = await import("./modules/economy/budget");
 const { readPage } = await import("./modules/atelier/check");
+const brain = await import("./modules/atelier/brain");
 const { assemble, headOf, waHref } = await import("./modules/atelier/page");
 
 type L = "he" | "it";
@@ -189,6 +193,7 @@ beforeEach(() => {
   setMaker(draws);
   for (const list of [s.talks, s.designer, s.asked, s.faults, drawn]) list.length = 0;
   s.tried = 0;
+  brain.forget();
   s.eyes = { first: "אופניים", idea: "גלגל", moment: "", wow: 6, broken: [], machine: [], words: [], change: ["THE WHEEL SHOULD BE HUGE"] };
 });
 
@@ -545,6 +550,66 @@ describe("the building", () => {
   });
 });
 
+describe("the money of a page", () => {
+  const pays = (ws: string, usd: number) => {
+    const r = reserve({ ws, kind: "llm", what: "site:build", model: "m", estUsd: usd });
+    if (!r.ok) throw new Error(r.message);
+    settle(r.id, usd);
+  };
+  const wrong = (n: number): Fault[][] => Array.from({ length: n }, () => [{ level: "fix", what: "A WORD ON A WORD" }]);
+
+  it("is shared out between the parts, so what the owner gets is a whole page; the designer hears how much is left", async () => {
+    const b = business("it"), seen: unknown[] = [];
+    says(b.ws, "none");
+    s.faults.push(...wrong(4)); // the designer's own hand_in finds the first
+    let id = "";
+    const part = (usd: number, first?: (t: Talk) => Promise<unknown>) => async (t: Talk) => {
+      await first?.(t);
+      const before = t.enough();
+      pays(b.ws, usd / 2);
+      const told = /About (\d+)% of this round/.exec(await t.use("look", { screen: "phone" }))?.[1];
+      pays(b.ws, usd / 2);
+      seen.push([t.effort, before, told, t.enough()]);
+    };
+    // Six dollars: the first version may take 3.6 of them, what the browser found up to 4.2, the second round up to 5.4.
+    s.designer.push(part(3.6, async (t) => (seen.push(capFor("task", `site:${id}`)), await builds("it")(t))), part(0.6), part(1.2), part(0.2));
+    ({ id } = job.buildPage(b.ws));
+    await job.pageDone(id);
+    expect(seen).toEqual([7.5, ["high", false, "50", true], ["medium", false, "50", true], ["high", false, "50", true], ["medium", false, "85", false]]);
+    // The repair of the first version was not done twice, though something was left: its share was gone, and the second round came.
+    expect(s.talks.map((t) => /TRIED BEFORE|ONE|One more round|Build this/.exec(t.say)?.[0])).toEqual(["Build this", "TRIED BEFORE", "One more round", "TRIED BEFORE"]);
+    expect(store.getPage(b.ws, id)!.status).toBe("ready");
+    expect(capFor("task", `site:${id}`)).toBe(6); // the page's own cap goes with the work
+  });
+
+  it("a change takes a smaller part", async () => {
+    const b = business("he"), seen: boolean[] = [];
+    says(b.ws, "none");
+    const p = await ready(b);
+    s.designer.push(async (t) => {
+      pays(b.ws, 2);
+      seen.push(t.enough());
+      pays(b.ws, 0.2);
+      seen.push(t.enough());
+    });
+    await job.pageDone(job.buildPage(b.ws, { from: p.id, ask: "יותר אדום" }).id);
+    expect(seen).toEqual([false, true]);
+  });
+
+  it("three tries that failed are ours; then it is for us to look into, and the button does not go on spending", async () => {
+    const b = business("it");
+    says(b.ws, "none");
+    for (let i = 0; i < 3; i++) {
+      s.designer.push(async () => Promise.reject(new Error("the line fell")));
+      const { id } = job.buildPage(b.ws);
+      await job.pageDone(id);
+      expect(store.getPage(b.ws, id)!.status).toBe("failed");
+      expect(job.leftOf(b.ws)).toEqual({ builds: 1, changes: 5 });
+    }
+    expect(fails(() => job.buildPage(b.ws))).toBe("sitePage.err.fell");
+  });
+});
+
 describe("paying for a picture", () => {
   const png = () => sharp({ create: { width: 64, height: 64, channels: 3, background: "#888" } }).png().toBuffer();
   const usage = { output_tokens: 1838, input_tokens: 1200, input_tokens_details: { image_tokens: 1000, text_tokens: 200 } };
@@ -601,6 +666,43 @@ describe("paying for a picture", () => {
     expect(last.map((r) => r.ok)).toEqual([true, false, false]);
     expect(last[1]).toEqual({ ok: false, why: expect.stringContaining("no money left") });
     expect(asked).toHaveLength(1);
+  });
+});
+
+describe("the model that designs", () => {
+  const no = (status: number, message: string) => Object.assign(new Error(message), { status });
+
+  it("the newest one designs and looks, for this work only; another can be set", async () => {
+    const b = business("he");
+    says(b.ws, "none");
+    expect((await ready(b)).status).toBe("ready");
+    expect([...s.talks, ...s.asked].map((x) => x.model)).toEqual(["claude-opus-5-6", "claude-opus-5-6", "claude-opus-5-6"]);
+    expect(ENV.model).not.toBe("claude-opus-5-6");
+    process.env.SITE_PAGE_MODEL = "claude-fable-5-2";
+    try {
+      expect(await brain.thinking(async (m) => m)).toBe("claude-fable-5-2");
+    } finally {
+      delete process.env.SITE_PAGE_MODEL;
+    }
+  });
+
+  it.each([
+    [404, "model: claude-opus-5-6"],
+    [400, "claude-opus-5-6 is not available under your organization's data retention settings"],
+  ])("an account that may not use it (%i) gets the one everything else runs on; asked once, and the page is built all the same", async (status, message) => {
+    const b = business("it");
+    says(b.ws, "none");
+    s.designer.push(async () => {
+      throw no(status, message);
+    });
+    const p = await ready(b);
+    expect([p.status, p.tries]).toEqual(["ready", 1]);
+    expect([...s.talks, ...s.asked].map((x) => x.model)).toEqual(["claude-opus-5-6", ENV.model, ENV.model, ENV.model]);
+  });
+
+  it("a busy or broken moment is not a missing model", async () => {
+    for (const e of [no(529, "overloaded"), no(400, "messages: something is wrong"), new Error("the line fell")]) await expect(brain.thinking(async () => Promise.reject(e))).rejects.toBe(e);
+    expect(await brain.thinking(async (m) => m)).toBe("claude-opus-5-6");
   });
 });
 

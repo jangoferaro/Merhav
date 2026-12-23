@@ -15,6 +15,7 @@ const r6 = (x: number) => Math.round(x * 1e6) / 1e6;
 
 /** List prices per million tokens (the same as llm.ts MODEL_PRICES; the main model's for unknown ids). */
 const P: Record<string, { i: number; o: number; cr: number; cw: number }> = {
+  "claude-opus-5-6": { i: 4, o: 20, cr: 0.2, cw: 5 },
   "claude-opus-5-5": { i: 4, o: 20, cr: 0.2, cw: 5 },
   "claude-sonnet-5-5": { i: 2, o: 10, cr: 0.1, cw: 2.5 },
   "claude-haiku-5-5": { i: 0.1, o: 0.5, cr: 0.01, cw: 0.125 },

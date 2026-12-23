@@ -1746,6 +1746,7 @@ export const it: Record<MessageKey, string> = {
   "sitePage.err.busy": "La pagina è già in lavorazione",
   "sitePage.err.changes": "Hai già chiesto {n} modifiche negli ultimi 30 giorni",
   "sitePage.err.builds": "Negli ultimi 30 giorni abbiamo già costruito una pagina. Puoi chiedere modifiche a quella",
+  "sitePage.err.fell": "Ci abbiamo provato più volte e non ci siamo riusciti. Stiamo cercando di capire perché, e intanto il tuo sito normale continua a funzionare",
   "sitePage.err.choose": "Prima scegli se vuoi immagini create con l'AI",
   "sitePage.err.contact": "Nel profilo manca un telefono o un'email, e i clienti non potrebbero scriverti",
   "sitePage.err.approve": "Ci sono immagini che non hai ancora approvato: {n}",

@@ -26,8 +26,31 @@ export function screenOf(s: string) {
   return m ? { width: Number(m[1]), height: Number(m[2]) } : (SCREENS[s.trim().toLowerCase()] ?? null);
 }
 
+/** What the designer is told when their page takes the browser with it. */
+export const HANGS = "the page stopped answering: something in your code never ends, or asks too much of the browser";
+/** How long a page may take to answer whatever it is asked. */
+export const PATIENCE = { ms: 20_000 };
+/** What is asked of a page has an end, also when the page does not. */
+function within<T>(ms: number, p: Promise<T>): Promise<T> {
+  let t: NodeJS.Timeout | undefined;
+  p.catch(() => {});
+  return Promise.race([p, new Promise<never>((_, no) => (t = setTimeout(() => no(new Error(HANGS)), ms)))]).finally(() => clearTimeout(t));
+}
+type Opens = Pick<Browser, "newContext">;
+/** One piece of work in the shared browser. Whatever it opened is closed, also when nobody waits for it any more: a loop that never ends would otherwise go on turning. */
+async function inBrowser<T>(ms: number, work: (b: Opens) => Promise<T>): Promise<T> {
+  const mine: BrowserContext[] = [];
+  try {
+    return await withBrowser((b) => work({ newContext: async (o) => (mine.push(await b.newContext(o)), mine.at(-1)!) }), ms);
+  } catch (e) {
+    throw /took too long|goto: Timeout|screenshot: Timeout|has been closed|crashed/.test((e as Error).message) ? new Error(HANGS) : e;
+  } finally {
+    await Promise.all(mine.map((c) => within(5000, c.close()).catch(() => {})));
+  }
+}
+
 export type Heard = { errors: string[]; outside: string[]; missing: string[]; bytes: number };
-async function open(b: Browser, w: Work, view: { width: number; height: number }, o: { calm?: boolean } = {}) {
+async function open(b: Opens, w: Work, view: { width: number; height: number }, o: { calm?: boolean } = {}) {
   const heard: Heard = { errors: [], outside: [], missing: [], bytes: 0 };
   const touch = view.width < 1000, phone = view.width < 500;
   const ctx = await b.newContext({ viewport: view, hasTouch: touch, locale: w.facts.locale === "he" ? "he-IL" : "it-IT", reducedMotion: o.calm ? "reduce" : "no-preference" });
@@ -54,10 +77,11 @@ async function open(b: Browser, w: Work, view: { width: number; height: number }
     heard.bytes += body.length;
     return r.fulfill({ status: 200, contentType: kind === "img" ? (phone ? "image/webp" : (w.pictures.find((p) => p.name === a)?.mime ?? "image/webp")) : "font/woff2", headers: { "access-control-allow-origin": "*" }, body });
   });
-  const page = await ctx.newPage();
+  const page = await ctx.newPage(), ask = page.evaluate.bind(page) as (...a: unknown[]) => Promise<unknown>;
+  page.evaluate = ((...a: unknown[]) => within(PATIENCE.ms, ask(...a))) as typeof page.evaluate;
   page.on("pageerror", (e) => heard.errors.push(e.message.split("\n")[0]));
   page.on("console", (m) => m.type() === "error" && !/Failed to load resource/.test(m.text()) && heard.errors.push(m.text().slice(0, 200)));
-  await page.goto(`${HOME}/`, { waitUntil: "load", timeout: 20_000 });
+  await page.goto(`${HOME}/`, { waitUntil: "load", timeout: PATIENCE.ms });
   await page.evaluate(() => document.fonts.ready.then(() => null));
   return { ctx, page, heard, html };
 }
@@ -138,62 +162,55 @@ export type Looked = { sheets: Buffer[]; notes: string[] };
 /** What a visitor sees: the page from top to bottom, or the places asked for, or what happens after each action. */
 export function film(w: Work, q: LookAt): Promise<Looked> {
   const view = screenOf(q.screen) ?? SCREENS.phone;
-  return withBrowser(async (b) => {
-    const { ctx, page, heard } = await open(b, w, view, { calm: q.calm });
-    try {
-      await page.waitForTimeout(1400);
-      const shots: { label: string; png: Buffer }[] = [];
-      const snap = async (label: string) => shots.push({ label, png: await page.screenshot({ type: "png" }) });
-      const screens = await page.evaluate(() => document.documentElement.scrollHeight / innerHeight);
-      const narrow = view.width < 700, most = narrow ? 10 : 8;
-      const places = q.at?.length ? q.at.slice(0, 12) : q.act?.length ? [0] : Array.from({ length: most }, (_, i) => i / (most - 1));
-      const notes: string[] = [];
-      for (const p of places) {
-        try {
-          await goTo(page, p);
-        } catch (e) {
-          notes.push((e as Error).message.split("\n")[0].replace(/^.*Error: /, ""));
-          continue;
-        }
-        await page.waitForTimeout(450);
-        await snap(typeof p === "number" ? `${Math.round(p * 100)}% of the way down` : p);
+  return inBrowser(120_000, async (b) => {
+    const { page, heard } = await open(b, w, view, { calm: q.calm });
+    await page.waitForTimeout(1400);
+    const shots: { label: string; png: Buffer }[] = [];
+    const snap = async (label: string) => shots.push({ label, png: await page.screenshot({ type: "png", timeout: PATIENCE.ms }) });
+    const screens = await page.evaluate(() => document.documentElement.scrollHeight / innerHeight);
+    const narrow = view.width < 700, most = narrow ? 10 : 8;
+    const places = q.at?.length ? q.at.slice(0, 12) : q.act?.length ? [0] : Array.from({ length: most }, (_, i) => i / (most - 1));
+    const notes: string[] = [];
+    for (const p of places) {
+      try {
+        await goTo(page, p);
+      } catch (e) {
+        if ((e as Error).message === HANGS) throw e;
+        notes.push((e as Error).message.split("\n")[0].replace(/^.*Error: /, ""));
+        continue;
       }
-      for (const [i, a] of (q.act ?? []).slice(0, 10).entries()) {
-        const name = a.press ? `press ${a.press}` : a.hover ? `hover ${a.hover}` : a.drag ? `drag on ${a.on ?? "the screen"}` : a.type !== undefined ? `type in ${a.on}` : `wait ${a.wait} ms`;
-        await act(page, a, view.width < 1000).catch((e) => notes.push(`"${name}" did not work: ${(e as Error).message.split("\n")[0]}`));
-        await page.waitForTimeout(a.wait ? 0 : 450);
-        await snap(`${i + 1}. after ${name}`);
-      }
-      const wide = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
-      if (wide > 1) notes.push(`the page is ${wide}px wider than the screen`);
-      if (heard.errors.length) notes.push(`errors in your code: ${[...new Set(heard.errors)].slice(0, 6).join(" | ")}`);
-      if (heard.missing.length) notes.push(`not found: ${[...new Set(heard.missing)].join(", ")}`);
-      if (heard.outside.length) notes.push(`outside addresses are blocked: ${[...new Set(heard.outside)].slice(0, 4).join(", ")}`);
-      notes.unshift(`${view.width}x${view.height}. The page is ${screens.toFixed(1)} screens long; ${Math.round(heard.bytes / 1024)} KB of pictures and letters were loaded.`);
-      const sheets: Buffer[] = [];
-      if (q.close) for (const s of shots.slice(0, 2)) sheets.push(await (await import("sharp")).default(s.png).jpeg({ quality: 90 }).toBuffer());
-      else {
-        const per = narrow ? 5 : view.width < 1000 ? 4 : 2, wideEach = narrow ? 300 : view.width < 1000 ? 380 : 770, onSheet = per * (narrow ? 2 : view.width < 1000 ? 2 : 4);
-        for (let i = 0; i < shots.length; i += onSheet) sheets.push(await sheetOf(shots.slice(i, i + onSheet), per, wideEach));
-      }
-      return { sheets, notes };
-    } finally {
-      await ctx.close();
+      await page.waitForTimeout(450);
+      await snap(typeof p === "number" ? `${Math.round(p * 100)}% of the way down` : p);
     }
-  }, 120_000);
+    for (const [i, a] of (q.act ?? []).slice(0, 10).entries()) {
+      const name = a.press ? `press ${a.press}` : a.hover ? `hover ${a.hover}` : a.drag ? `drag on ${a.on ?? "the screen"}` : a.type !== undefined ? `type in ${a.on}` : `wait ${a.wait} ms`;
+      await act(page, a, view.width < 1000).catch((e) => notes.push(`"${name}" did not work: ${(e as Error).message.split("\n")[0]}`));
+      await page.waitForTimeout(a.wait ? 0 : 450);
+      await snap(`${i + 1}. after ${name}`);
+    }
+    const wide = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+    if (wide > 1) notes.push(`the page is ${wide}px wider than the screen`);
+    if (heard.errors.length) notes.push(`errors in your code: ${[...new Set(heard.errors)].slice(0, 6).join(" | ")}`);
+    if (heard.missing.length) notes.push(`not found: ${[...new Set(heard.missing)].join(", ")}`);
+    if (heard.outside.length) notes.push(`outside addresses are blocked: ${[...new Set(heard.outside)].slice(0, 4).join(", ")}`);
+    notes.unshift(`${view.width}x${view.height}. The page is ${screens.toFixed(1)} screens long; ${Math.round(heard.bytes / 1024)} KB of pictures and letters were loaded.`);
+    const sheets: Buffer[] = [];
+    if (q.close) for (const s of shots.slice(0, 2)) sheets.push(await (await import("sharp")).default(s.png).jpeg({ quality: 90 }).toBuffer());
+    else {
+      const per = narrow ? 5 : view.width < 1000 ? 4 : 2, wideEach = narrow ? 300 : view.width < 1000 ? 380 : 770, onSheet = per * (narrow ? 2 : view.width < 1000 ? 2 : 4);
+      for (let i = 0; i < shots.length; i += onSheet) sheets.push(await sheetOf(shots.slice(i, i + onSheet), per, wideEach));
+    }
+    return { sheets, notes };
+  });
 }
 
 /** The first screen as a shared link shows it (WhatsApp, Facebook): 1200x630. */
 export function cover(w: Work): Promise<Buffer> {
-  return withBrowser(async (b) => {
-    const { ctx, page } = await open(b, w, { width: 1200, height: 630 });
-    try {
-      await page.waitForTimeout(2600);
-      return await page.screenshot({ type: "jpeg", quality: 86 });
-    } finally {
-      await ctx.close();
-    }
-  }, 60_000);
+  return inBrowser(60_000, async (b) => {
+    const { page } = await open(b, w, { width: 1200, height: 630 });
+    await page.waitForTimeout(2600);
+    return page.screenshot({ type: "jpeg", quality: 86, timeout: PATIENCE.ms });
+  });
 }
 
 // ---- Going over the page before anyone else does ----------------------------------------------------------------
@@ -284,7 +301,7 @@ const lum = (d: Buffer | Uint8Array, i: number) => {
 /** How well each line reads on what is really behind it: the same screen photographed with its words and without them. */
 async function readability(page: Page, lines: Line[]): Promise<Map<number, number>> {
   const sharp = (await import("sharp")).default, out = new Map<number, number>();
-  const raw = async () => sharp(await page.screenshot({ type: "png" })).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+  const raw = async () => sharp(await page.screenshot({ type: "png", timeout: PATIENCE.ms })).removeAlpha().raw().toBuffer({ resolveWithObject: true });
   const a = await raw();
   const tag = await page.addStyleTag({ content: "*{color:transparent!important;-webkit-text-fill-color:transparent!important;text-shadow:none!important;transition:none!important}" }).catch(() => null);
   if (!tag) return out;
@@ -337,96 +354,92 @@ function labelled(urls: string[]) {
 
 type Told = { best: number; line: Line; read: number };
 /** One screen size, from top to bottom. */
-async function pass(b: Browser, w: Work, label: string, view: { width: number; height: number }, o: { read?: boolean; calm?: boolean; press?: boolean }) {
+async function pass(b: Opens, w: Work, label: string, view: { width: number; height: number }, o: { read?: boolean; calm?: boolean; press?: boolean }) {
   const faults: Fault[] = [];
   const add = (level: Fault["level"], what: string) => faults.push({ level, what: `${what} (${label})` });
-  const { ctx, page, heard } = await open(b, w, view, { calm: o.calm });
+  const { page, heard } = await open(b, w, view, { calm: o.calm });
   const lines = new Map<number, Told>(), controls = new Map<number, Control>(), away: number[] = [], clash = new Map<string, number>();
   const ours = (c: Control) => /^(https:\/\/wa\.me\/|mailto:|tel:)/.test(c.href);
-  try {
-    await page.waitForTimeout(2200);
-    const first = (await page.evaluate(survey)) as Survey;
-    const phone = view.width < 700;
-    if (!first.controls.some((c) => ours(c) && c.reach)) add("stop", "no way to write to the business on the first screen: WhatsApp must be there before any scrolling");
-    const named = await page.evaluate((name) => {
-      const flat = (s: string) => s.replace(/[\s\u00a0]+/g, "").toLowerCase(), want = flat(name);
-      return [...document.querySelectorAll("body *")].some((e) => {
-        const r = e.getBoundingClientRect();
-        return r.height > 4 && r.top < innerHeight * 0.98 && r.bottom > 0 && r.height < innerHeight * 1.2 && (flat(e.getAttribute("aria-label") ?? "").includes(want) || flat((e as HTMLImageElement).alt ?? "").includes(want) || flat((e as HTMLElement).innerText ?? "").includes(want));
-      });
-    }, w.facts.name);
-    if (!named) add("fix", "the business's name is not on the first screen");
-    if (first.wide > 1) add("fix", `the page is ${first.wide}px wider than the screen`);
-    // In the European Union a visitor is told at first sight that a realistic picture was made with AI (AI Act, art. 50).
-    const made = w.facts.locale === "it" ? onPage(w.files, w.pictures).filter(byModel) : [], urls = made.map((p) => `/img/${p.name}`);
-    let untold = made.length > 0;
-    const inCode = made.some((p) => new RegExp(`(?<![A-Za-z0-9-])${p.name}(?![A-Za-z0-9-])`).test(w.files.js));
-    const step = view.height * 0.3;
-    for (let y = 0, i = 0; i < 90; y += step, i++) {
-      await page.evaluate(async (y) => {
-        scrollTo({ top: y, behavior: "instant" });
-        for (let k = 0; k < 3; k++) await new Promise((ok) => requestAnimationFrame(ok));
-      }, y);
-      await page.waitForTimeout(o.read ? 230 : 130);
-      const s = (await page.evaluate(survey)) as Survey;
-      if (untold) {
-        const now = await page.evaluate(labelled, urls);
-        if (now.says) untold = false;
-        else if (now.picture || (inCode && i === 0)) {
-          untold = false;
-          add("stop", "a picture made with AI is seen before the words that say so: {{ai}} must be on the same screen as the first of them, easy to read");
-        }
+  await page.waitForTimeout(2200);
+  const first = (await page.evaluate(survey)) as Survey;
+  const phone = view.width < 700;
+  if (!first.controls.some((c) => ours(c) && c.reach)) add("stop", "no way to write to the business on the first screen: WhatsApp must be there before any scrolling");
+  const named = await page.evaluate((name) => {
+    const flat = (s: string) => s.replace(/[\s\u00a0]+/g, "").toLowerCase(), want = flat(name);
+    return [...document.querySelectorAll("body *")].some((e) => {
+      const r = e.getBoundingClientRect();
+      return r.height > 4 && r.top < innerHeight * 0.98 && r.bottom > 0 && r.height < innerHeight * 1.2 && (flat(e.getAttribute("aria-label") ?? "").includes(want) || flat((e as HTMLImageElement).alt ?? "").includes(want) || flat((e as HTMLElement).innerText ?? "").includes(want));
+    });
+  }, w.facts.name);
+  if (!named) add("fix", "the business's name is not on the first screen");
+  if (first.wide > 1) add("fix", `the page is ${first.wide}px wider than the screen`);
+  // In the European Union a visitor is told at first sight that a realistic picture was made with AI (AI Act, art. 50).
+  const made = w.facts.locale === "it" ? onPage(w.files, w.pictures).filter(byModel) : [], urls = made.map((p) => `/img/${p.name}`);
+  let untold = made.length > 0;
+  const inCode = made.some((p) => new RegExp(`(?<![A-Za-z0-9-])${p.name}(?![A-Za-z0-9-])`).test(w.files.js));
+  const step = view.height * 0.3;
+  for (let y = 0, i = 0; i < 90; y += step, i++) {
+    await page.evaluate(async (y) => {
+      scrollTo({ top: y, behavior: "instant" });
+      for (let k = 0; k < 3; k++) await new Promise((ok) => requestAnimationFrame(ok));
+    }, y);
+    await page.waitForTimeout(o.read ? 230 : 130);
+    const s = (await page.evaluate(survey)) as Survey;
+    if (untold) {
+      const now = await page.evaluate(labelled, urls);
+      if (now.says) untold = false;
+      else if (now.picture || (inCode && i === 0)) {
+        untold = false;
+        add("stop", "a picture made with AI is seen before the words that say so: {{ai}} must be on the same screen as the first of them, easy to read");
       }
-      const read = o.read && i % 2 === 0 ? await readability(page, s.lines) : null;
-      for (const l of s.lines) {
-        const was = lines.get(l.id), got = l.clear < 0.6 ? Math.min(l.whole, 0.5) : l.whole;
-        lines.set(l.id, { best: Math.max(was?.best ?? 0, got), line: !was || got > was.best ? l : was.line, read: Math.max(was?.read ?? 0, read?.get(l.id) ?? 0) });
+    }
+    const read = o.read && i % 2 === 0 ? await readability(page, s.lines) : null;
+    for (const l of s.lines) {
+      const was = lines.get(l.id), got = l.clear < 0.6 ? Math.min(l.whole, 0.5) : l.whole;
+      lines.set(l.id, { best: Math.max(was?.best ?? 0, got), line: !was || got > was.best ? l : was.line, read: Math.max(was?.read ?? 0, read?.get(l.id) ?? 0) });
+    }
+    for (const c of s.controls) {
+      const was = controls.get(c.id);
+      controls.set(c.id, !was || (c.reach && !was.reach) ? c : { ...was, href: c.href });
+    }
+    if (!s.controls.some((c) => ours(c) && c.reach)) away.push(y / view.height);
+    const strong = s.lines.filter((l) => !l.decor && !l.under && l.clear > 0.9 && l.whole > 0.6);
+    for (let p = 0; p < strong.length; p++)
+      for (let q = p + 1; q < strong.length; q++) {
+        const [A, B] = [strong[p], strong[q]], cut = (l: Line) => ({ t: l.y + l.h * 0.22, b: l.y + l.h * 0.78 }), [a, c] = [cut(A), cut(B)];
+        const over = Math.max(0, Math.min(A.x + A.w, B.x + B.w) - Math.max(A.x, B.x)) * Math.max(0, Math.min(a.b, c.b) - Math.max(a.t, c.t));
+        if (over > 0.12 * Math.min(A.w * (a.b - a.t), B.w * (c.b - c.t))) clash.set(`${quote(A.text)} and ${quote(B.text)}`, (clash.get(`${quote(A.text)} and ${quote(B.text)}`) ?? 0) + 1);
       }
-      for (const c of s.controls) {
-        const was = controls.get(c.id);
-        controls.set(c.id, !was || (c.reach && !was.reach) ? c : { ...was, href: c.href });
-      }
-      if (!s.controls.some((c) => ours(c) && c.reach)) away.push(y / view.height);
-      const strong = s.lines.filter((l) => !l.decor && !l.under && l.clear > 0.9 && l.whole > 0.6);
-      for (let p = 0; p < strong.length; p++)
-        for (let q = p + 1; q < strong.length; q++) {
-          const [A, B] = [strong[p], strong[q]], cut = (l: Line) => ({ t: l.y + l.h * 0.22, b: l.y + l.h * 0.78 }), [a, c] = [cut(A), cut(B)];
-          const over = Math.max(0, Math.min(A.x + A.w, B.x + B.w) - Math.max(A.x, B.x)) * Math.max(0, Math.min(a.b, c.b) - Math.max(a.t, c.t));
-          if (over > 0.12 * Math.min(A.w * (a.b - a.t), B.w * (c.b - c.t))) clash.set(`${quote(A.text)} and ${quote(B.text)}`, (clash.get(`${quote(A.text)} and ${quote(B.text)}`) ?? 0) + 1);
-        }
-      if (y >= s.end) break;
-    }
-    for (const { best, line, read } of lines.values()) {
-      if (line.decor) continue;
-      if (best < 0.97) add("fix", `${quote(line.text)} is never seen whole`);
-      else if (o.read && read && !line.hidden && read < (line.size >= 24 || (line.size >= 18.6 && line.bold) ? 2.5 : 3.7)) add(read < 1.6 ? "stop" : "fix", `${quote(line.text)} is hard to read on what is behind it (contrast ${read.toFixed(1)})`);
-      if (line.size < 11.8 && best >= 0.97) add("fix", `${quote(line.text)} is too small (${line.size.toFixed(0)}px)`);
-    }
-    for (const [pair, times] of clash) if (times > 1) add("fix", `words lie on words: ${pair}`);
-    for (const c of controls.values()) {
-      if (!c.name) add("fix", `a ${c.tag} has no name a screen reader can say${c.href ? ` (${c.href.slice(0, 40)})` : ""}`);
-      if (!c.reach) add(ours(c) ? "stop" : "fix", `${quote(c.name || c.href)} can never be pressed: ${quote(c.by)} is over it, or it is outside the screen`);
-      if (!c.inText && (c.w < 24 || c.h < 24)) add("fix", `${quote(c.name)} is too small to press (${Math.round(c.w)}x${Math.round(c.h)})`);
-      else if (phone && !c.inText && c.tag !== "input" && c.h < 40 && ours(c)) add("note", `${quote(c.name)} is a small target for a thumb (${Math.round(c.h)}px high)`);
-    }
-    if (away.length > 2 && phone) add(away.length > 8 ? "fix" : "note", `no WhatsApp button on the screen for ${away.length * 0.3 > 1 ? `about ${Math.round(away.length * 0.3)} screens` : "a while"}, from ${away[0].toFixed(1)} screens down`);
-    if (o.press) await pressAll(page, add);
-    // Whatever was pressed, every way in must lead to the owner, with a message a person would send.
-    const wa = waNumber(w.facts);
-    for (const href of await page.evaluate(() => [...document.querySelectorAll("a[href^='https://wa.me/'],a[href^='tel:'],a[href^='mailto:']")].map((a) => a.getAttribute("href")!))) {
-      if (href.startsWith("https://wa.me/")) {
-        const u = new URL(href), text = u.searchParams.get("text") ?? "";
-        if (!wa || u.pathname.slice(1) !== wa) add("stop", "a WhatsApp link does not lead to the owner's number: use {{wa:…}} or kit.wa()");
-        if (!text.trim() || /undefined|NaN|null|\[object|\{\{|\}\}/.test(text)) add("stop", `a WhatsApp message is broken: ${quote(text)}`);
-      } else if (href.startsWith("tel:") && href.replace(/\D/g, "").slice(-8) !== w.facts.phone.replace(/\D/g, "").slice(-8)) add("stop", `a call link leads elsewhere: ${href}`);
-    }
-    for (const e of new Set(heard.errors)) add("stop", `an error in your code: ${e}`);
-    for (const m of new Set(heard.missing)) add("stop", `not found: ${m}`);
-    for (const u of new Set(heard.outside)) if (!u.startsWith("https://wa.me/")) add("stop", `an outside address, which is blocked: ${u.slice(0, 80)}`);
-    return { faults, bytes: heard.bytes };
-  } finally {
-    await ctx.close();
+    if (y >= s.end) break;
   }
+  for (const { best, line, read } of lines.values()) {
+    if (line.decor) continue;
+    if (best < 0.97) add("fix", `${quote(line.text)} is never seen whole`);
+    else if (o.read && read && !line.hidden && read < (line.size >= 24 || (line.size >= 18.6 && line.bold) ? 2.5 : 3.7)) add(read < 1.6 ? "stop" : "fix", `${quote(line.text)} is hard to read on what is behind it (contrast ${read.toFixed(1)})`);
+    if (line.size < 11.8 && best >= 0.97) add("fix", `${quote(line.text)} is too small (${line.size.toFixed(0)}px)`);
+  }
+  for (const [pair, times] of clash) if (times > 1) add("fix", `words lie on words: ${pair}`);
+  for (const c of controls.values()) {
+    if (!c.name) add("fix", `a ${c.tag} has no name a screen reader can say${c.href ? ` (${c.href.slice(0, 40)})` : ""}`);
+    if (!c.reach) add(ours(c) ? "stop" : "fix", `${quote(c.name || c.href)} can never be pressed: ${quote(c.by)} is over it, or it is outside the screen`);
+    if (!c.inText && (c.w < 24 || c.h < 24)) add("fix", `${quote(c.name)} is too small to press (${Math.round(c.w)}x${Math.round(c.h)})`);
+    else if (phone && !c.inText && c.tag !== "input" && c.h < 40 && ours(c)) add("note", `${quote(c.name)} is a small target for a thumb (${Math.round(c.h)}px high)`);
+  }
+  if (away.length > 2 && phone) add(away.length > 8 ? "fix" : "note", `no WhatsApp button on the screen for ${away.length * 0.3 > 1 ? `about ${Math.round(away.length * 0.3)} screens` : "a while"}, from ${away[0].toFixed(1)} screens down`);
+  if (o.press) await pressAll(page, add);
+  // Whatever was pressed, every way in must lead to the owner, with a message a person would send.
+  const wa = waNumber(w.facts);
+  for (const href of await page.evaluate(() => [...document.querySelectorAll("a[href^='https://wa.me/'],a[href^='tel:'],a[href^='mailto:']")].map((a) => a.getAttribute("href")!))) {
+    if (href.startsWith("https://wa.me/")) {
+      const u = new URL(href), text = u.searchParams.get("text") ?? "";
+      if (!wa || u.pathname.slice(1) !== wa) add("stop", "a WhatsApp link does not lead to the owner's number: use {{wa:…}} or kit.wa()");
+      if (!text.trim() || /undefined|NaN|null|\[object|\{\{|\}\}/.test(text)) add("stop", `a WhatsApp message is broken: ${quote(text)}`);
+    } else if (href.startsWith("tel:") && href.replace(/\D/g, "").slice(-8) !== w.facts.phone.replace(/\D/g, "").slice(-8)) add("stop", `a call link leads elsewhere: ${href}`);
+  }
+  for (const e of new Set(heard.errors)) add("stop", `an error in your code: ${e}`);
+  for (const m of new Set(heard.missing)) add("stop", `not found: ${m}`);
+  for (const u of new Set(heard.outside)) if (!u.startsWith("https://wa.me/")) add("stop", `an outside address, which is blocked: ${u.slice(0, 80)}`);
+  return { faults, bytes: heard.bytes };
 }
 
 /** Every button, pressed once: something has to change. */
@@ -436,7 +449,7 @@ async function pressAll(page: Page, add: (level: Fault["level"], what: string) =
     const b = all.nth(i);
     const name = await b.evaluate((el) => ((el as HTMLElement).getAttribute("aria-label") || (el as HTMLInputElement).labels?.[0]?.innerText || (el as HTMLElement).innerText || el.id).replace(/\s+/g, " ").trim()).catch(() => "");
     if (await b.evaluate((el) => (el as HTMLButtonElement).disabled || !(el as HTMLElement).checkVisibility({ checkVisibilityCSS: true }) && !(el as HTMLInputElement).labels?.length).catch(() => true)) continue;
-    await b.evaluate((el) => {
+    const press = b.evaluate((el) => {
       const face = (el as HTMLInputElement).labels?.[0] ?? el, pinned = (() => {
         for (let e = face.parentElement; e; e = e.parentElement) if (getComputedStyle(e).position === "sticky") return e;
         return null;
@@ -448,6 +461,7 @@ async function pressAll(page: Page, add: (level: Fault["level"], what: string) =
       el.addEventListener("change", () => w.__moves++, { once: true });
       (el as HTMLElement).click();
     });
+    await within(PATIENCE.ms, press);
     await page.waitForTimeout(260);
     if (!(await page.evaluate(() => (window as unknown as { __moves: number }).__moves).catch(() => 1))) add("fix", `nothing happens when ${quote(name)} is pressed`);
   }
@@ -467,7 +481,13 @@ export async function tryPage(w: Work): Promise<Fault[]> {
   const all: Fault[] = [];
   let bytes = 0;
   for (const [label, view, o] of jobs) {
-    const r = await withBrowser((b) => pass(b, w, label, view, o), 120_000).catch((e): { faults: Fault[]; bytes: number } => ({ faults: [{ level: "stop", what: `the page did not open: ${(e as Error).message.split("\n")[0]} (${label})` }], bytes: 0 }));
+    // A busy server is slow once. A page that does not answer twice does not answer, on the other screens neither.
+    const once = () => inBrowser(120_000, (b) => pass(b, w, label, view, o));
+    const r = await once().catch(once).catch((e) => String((e as Error).message).split("\n")[0]);
+    if (typeof r === "string") {
+      all.push({ level: "stop", what: `${r} (${label})` });
+      break;
+    }
     all.push(...r.faults);
     if (view.width < 500) bytes = Math.max(bytes, r.bytes);
   }

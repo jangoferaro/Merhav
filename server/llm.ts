@@ -30,7 +30,7 @@ export function llm(): Anthropic {
 export type MessageParam = Anthropic.Beta.BetaMessageParam;
 
 /** Models that accept the server-side refusal fallback ("default" routing). */
-const FALLBACK_MODELS = new Set(["claude-opus-5-5", "claude-opus-5", "claude-fable-5-2", "claude-fable-5-1", "claude-sonnet-5-5"]);
+const FALLBACK_MODELS = new Set(["claude-opus-5-6", "claude-opus-5-5", "claude-opus-5", "claude-fable-5-2", "claude-fable-5-1", "claude-sonnet-5-5"]);
 
 type Usage = {
   input_tokens?: number | null;
@@ -96,6 +96,7 @@ function recordAttempt(workspaceId: string, feature: string, usage: Usage, model
 export const PRICE = { input: 4, output: 20, cacheRead: 0.2, cacheWrite: 5, perSearch: 0.01, perImage: 0.05 };
 /** List prices per million tokens of the models we may run (cache write about 1.25x input). */
 const MODEL_PRICES: Record<string, { input: number; output: number; cacheRead: number; cacheWrite: number }> = {
+  "claude-opus-5-6": { input: 4, output: 20, cacheRead: 0.2, cacheWrite: 5 }, // the web page's designer (atelier/brain.ts)
   "claude-opus-5-5": { input: 4, output: 20, cacheRead: 0.2, cacheWrite: 5 },
   "claude-sonnet-5-5": { input: 2, output: 10, cacheRead: 0.1, cacheWrite: 2.5 },
   "claude-haiku-5-5": { input: 0.1, output: 0.5, cacheRead: 0.01, cacheWrite: 0.125 },
@@ -264,6 +265,8 @@ export async function generateStructured<T extends z.ZodType>(opts: {
   /** How hard the model thinks (default high), and its whole output allowance, thinking included (default 16000). */
   effort?: "low" | "medium" | "high";
   maxTokens?: number;
+  /** Another model than the feature's own route. */
+  model?: string;
   /** 7D.8: which budgeted task this call is (its output cap), when it is not the agent step's own. */
   task?: OutputTask;
   /**
@@ -277,7 +280,7 @@ export async function generateStructured<T extends z.ZodType>(opts: {
     ? [...opts.images.map((i) => ({ type: "image" as const, source: { type: "base64" as const, media_type: i.mime, data: i.data } })), { type: "text" as const, text: opts.prompt }]
     : opts.prompt;
   const r = route(opts.feature);
-  const model = r.model;
+  const model = opts.model ?? r.model;
   const maxTokens = allowance(opts.workspaceId, model, opts.system.length + opts.prompt.length, opts.images?.length ?? 0, opts.maxTokens ?? 16000, opts.task ?? (opts.feature.startsWith("design_critic") ? "critique" : undefined)).maxTokens;
   if (opts.minTokens && maxTokens < Math.min(opts.minTokens, opts.maxTokens ?? 16000)) {
     console.warn(`budget: ${opts.workspaceId} ${opts.feature}: the money left allows ${maxTokens} output tokens, below the ${opts.minTokens} this answer needs`);
@@ -505,6 +508,10 @@ async function runToolLoopInner(opts: {
   /** Thinking effort for this loop (default ENV.chatEffort); live phone calls use "low" for speed. */
   effort?: "low" | "medium" | "high" | "xhigh" | "max";
   onEvent?: (e: LoopEvent) => void;
+  /** Read after every step: true ends the conversation there, with nothing to sum up (what was done is on record elsewhere). */
+  enough?: () => boolean;
+  /** The tools and the system prompt are kept in the cache on their own, for a conversation that starts again (stages). */
+  keepSystem?: boolean;
   /** Called before any tool of a reply runs when that reply holds web search results (text from strangers). */
   onWebResults?: () => void;
   /**
@@ -513,7 +520,8 @@ async function runToolLoopInner(opts: {
    * tools tools(key) names are offered (null: every tool). The whole transcript is still returned in appended.
    */
   stages?: {
-    key: () => string;
+    /** `tokens`: how large the conversation is by now, as the last answer measured it. */
+    key: (tokens?: number) => string;
     card: () => Promise<string>;
     tools: (key: string) => string[] | null;
     drafts?: () => import("./modules/economy/loopSavings").Draft[];
@@ -545,7 +553,7 @@ async function runToolLoopInner(opts: {
   // so a reservation could be below what a cache miss would bill. Now the tool definitions are counted, and once a
   // call was billed its measured input and output are the floor of the next one, plus what was added since.
   const toolChars = JSON.stringify(toolDefs).length;
-  const system = systemParam(opts.system, opts.systemTail);
+  const system = opts.keepSystem ? [{ type: "text" as const, text: opts.system, cache_control: { type: "ephemeral" as const } }] : systemParam(opts.system, opts.systemTail);
   const systemChars = opts.system.length + (opts.systemTail ? opts.systemTail.length + 2 : 0);
   let stageKey = opts.stages?.key() ?? "";
   const restarts: { stage: string; atStep: number; cardChars: number; tools: number }[] = [];
@@ -794,8 +802,12 @@ async function runToolLoopInner(opts: {
         })
       );
       push({ role: "user", content: results });
+      if (opts.enough?.()) {
+        ended = "answer";
+        break;
+      }
       if (opts.stages) {
-        const k = opts.stages.key();
+        const k = opts.stages.key(seen?.tokens);
         if (k !== stageKey) {
           stageKey = k;
           // The tool definitions stay as they were: they open the cached prefix (tools → system → messages), and

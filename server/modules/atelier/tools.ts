@@ -36,6 +36,8 @@ export type Desk = {
   setPlan: (s: string) => void;
   /** Puts a picture before the designer's eyes; what it returns stands in the tool's answer. */
   show: (image: Buffer, name: string) => string;
+  /** How much of this round's work is still to be had, from 0 to 1. */
+  left?: () => number;
 };
 
 const tool = <S extends z.ZodType>(name: string, description: string, schema: S, run: (i: z.infer<S>) => Promise<string>): ToolImpl =>
@@ -224,7 +226,7 @@ export function workshopTools(d: Desk): ToolImpl[] {
         if (!screenOf(q.screen)) return `There is no screen "${q.screen}".`;
         if (!d.files().body.trim()) return "There is no page yet.";
         const r = await film(work(), q);
-        return `${r.notes.join("\n")}\n${r.sheets.map((s, i) => d.show(s, `look-${q.screen.replace(/\W+/g, "-")}-${i + 1}`)).join("\n")}`;
+        return `${r.notes.join("\n")}${saysLeft(d)}\n${r.sheets.map((s, i) => d.show(s, `look-${q.screen.replace(/\W+/g, "-")}-${i + 1}`)).join("\n")}`;
       }
     ),
     tool("hand_in", "When you think it is ready: reads every line, then opens the page on six screens, scrolls it, presses every button, follows every link, and lists what is wrong. Takes about a minute.", z.object({}), async () => {
@@ -233,11 +235,15 @@ export function workshopTools(d: Desk): ToolImpl[] {
       if (!f.some((x) => x.level === "stop")) f.push(...(await tryPage(work())));
       if (unused.length) f.push({ level: "note", what: `pictures you made and did not use: ${unused.map((p) => p.name).join(", ")} (drop_picture)` });
       const bad = f.filter((x) => x.level !== "note").length;
-      return `${bad ? `Not yet: ${bad} thing${bad > 1 ? "s" : ""} to settle.` : "Everything works. The page is handed in."}${f.length ? `\n\n${saysFaults(f)}` : ""}`;
+      return `${bad ? `Not yet: ${bad} thing${bad > 1 ? "s" : ""} to settle.` : "Everything works. The page is handed in."}${saysLeft(d)}${f.length ? `\n\n${saysFaults(f)}` : ""}`;
     }),
   ];
   return tools;
 }
+const saysLeft = (d: Desk) => {
+  const left = d.left?.();
+  return left === undefined ? "" : `\n(About ${Math.max(0, Math.round(left * 20) * 5)}% of this round's work is left.)`;
+};
 /** After a change: only what is certainly wrong, so the designer is not nagged about a page half made. */
 const says = (f: Fault[]) => {
   // While the page is still being written, what is not there yet is no news.
