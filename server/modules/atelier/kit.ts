@@ -17,7 +17,7 @@ img{height:auto}
 a{color:inherit}
 button,input,textarea,select{font:inherit;color:inherit;letter-spacing:inherit}
 button{cursor:pointer}
-:where(a[data-small]){display:inline-block;margin-inline-end:1.4em}
+:where([data-small]){display:inline-block;margin-inline-end:1.4em}
 :where([data-ai]){display:inline-block}
 [hidden]{display:none!important}
 .sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}`;

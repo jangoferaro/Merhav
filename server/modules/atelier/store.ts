@@ -259,6 +259,7 @@ export function factsOf(ws: string): Facts {
     chat: s.widgetToken ? `/w/${s.widgetToken}` : "",
     links: [
       { label: wsText(ws, "privacy.link"), href: s.privacy.url },
+      ...(s.vat ? [{ label: wsText(ws, "site.vat", { vat: s.vat }), href: "" }] : []),
       ...(article ? [{ label: wsText(ws, "blog.title"), href: `${base}/blog/${encodeURIComponent(article.slug)}` }] : []),
       ...s.languages.slice(1).map((l) => ({ label: l.label, href: `${base}?lang=${encodeURIComponent(l.code)}` })),
       ...(s.branding ? [{ label: wsText(ws, "common.poweredBy", { brand: brandFor(ENV.market).name }), href: ENV.publicUrl || "/" }] : []),

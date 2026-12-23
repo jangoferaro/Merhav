@@ -493,6 +493,7 @@ export default function FreshPage({ site, t, wa, extras, languages, onChat, onRe
               <a href={site.privacy.url} className="inline-flex min-h-11 items-center underline-offset-4 hover:underline">{t("privacy.link")}</a>
               {site.reviewLink && <a href={site.reviewLink} target="_blank" rel="noopener" className="inline-flex min-h-11 items-center underline-offset-4 hover:underline">{t("site.reviews")}</a>}
               {onChat && <button type="button" onClick={onChat} className="min-h-11 underline-offset-4 hover:underline">{t("site.chat")}</button>}
+              {site.vat && <span>{t("site.vat", { vat: site.vat })}</span>}
               {site.branding !== false && <span>{t("common.poweredBy", { brand: he ? "BEESNESS.ai" : "AIGENTI.it" })}</span>}
             </div>
           </div>

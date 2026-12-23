@@ -1222,6 +1222,18 @@ describe("what a visitor is served", () => {
     expect((await at("evil.example;script-src *", `/p/${b.slug}`)).headers["content-security-policy"]).not.toContain("evil.example");
   });
 
+  it("an Italian business's VAT number stands with the small links, as words; nobody else's does", async () => {
+    const { factsOf } = await import("./modules/atelier/store");
+    const of = (locale: "he" | "it", email: string, vat: string) => {
+      const ws = createUserWithWorkspace(email, "Dana", "Zx9!kwpq-Lomt", "Marta Idraulica", locale, { verified: true }).workspaceId;
+      db().prepare("UPDATE workspaces SET vat_id = ? WHERE id = ?").run(vat, ws);
+      return assemble({ title: "", description: "", color: "", body: "<footer>{{links}}</footer>", css: "", js: "" }, factsOf(ws), [], { img: () => "" });
+    };
+    expect(of("it", "piva@example.com", "IT 01234567890")).toMatch(/<a data-small href="[^"]+">Privacy<\/a> <span data-small>P\.IVA 01234567890<\/span> <a data-small/);
+    expect(of("it", "cf@example.com", "RSSMRA80A01H501U")).not.toMatch(/<span data-small>|RSSMRA/);
+    expect(of("he", "hp@example.com", "515151515")).not.toMatch(/<span data-small>|515151515/);
+  });
+
   it("nothing the owner or the designer wrote can break out of its place", () => {
     const facts = { ...store.factsOf(business("it").ws), name: '</script><script>alert(1)</script>"', hours: "<b>9-13</b>" };
     const html = assemble({ title: "{{name}}", description: "{{hours}}", color: "", css: 'h1::after{content:"{{name}}"}', body: "<h1>{{name}}</h1><p>{{hours}}</p>", js: 'const a = "</script>";' }, facts, [], { img: () => "" });

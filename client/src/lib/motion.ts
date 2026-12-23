@@ -17,7 +17,10 @@ export function useMotion(): [boolean, (on: boolean) => void] {
   useEffect(() => {
     if (on) delete document.documentElement.dataset.motion;
     else document.documentElement.dataset.motion = "off";
-    localStorage.setItem(KEY, on ? "on" : "off");
   }, [on]);
-  return [on, setOn];
+  // Kept only for who pressed it: a visitor who chose nothing leaves with nothing of ours in the browser.
+  return [on, (to) => {
+    localStorage.setItem(KEY, to ? "on" : "off");
+    setOn(to);
+  }];
 }

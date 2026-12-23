@@ -19,6 +19,17 @@ export function workspacePrivacy(workspaceId: string) {
   return { ...w, controller: w.legal_name || w.name, marketing_consent: !!w.marketing_consent };
 }
 
+/**
+ * The VAT number an Italian business must show on the home page of its site, also of one that sells nothing there
+ * (art. 35 DPR 633/1972). "" when it gave none, and in the other markets. A person's tax code (codice fiscale, letters
+ * and digits) says when and where they were born: it is never shown.
+ */
+export function publicVat(workspaceId: string) {
+  if (workspaceLocale(workspaceId) !== "it") return "";
+  const said = workspacePrivacy(workspaceId).vat_id, eleven = /(?<!\d)\d{11}(?!\d)/;
+  return (eleven.exec(said) ?? eleven.exec(said.replace(/(\d)[\s.]+(?=\d)/g, "$1")))?.[0] ?? "";
+}
+
 /** The exact consent sentence shown under a public form (stored with the consent as proof). */
 export function marketingConsentText(workspaceId: string) {
   return translate(workspaceLocale(workspaceId), "privacy.marketingConsent", { business: workspacePrivacy(workspaceId).controller });
