@@ -8,7 +8,7 @@
 import type { Browser, BrowserContext, Page } from "playwright-core";
 import { brandFontFile } from "../brandkit";
 import { withBrowser } from "../studio/render";
-import { assemble, byModel, forPhone, locked, onPage, waNumber, type Facts, type Files, type Picture } from "./page";
+import { MAPS, assemble, byModel, forPhone, locked, onPage, waNumber, type Facts, type Files, type Picture } from "./page";
 
 export type Work = { files: Files; facts: Facts; pictures: Picture[]; data: (name: string) => Buffer | null };
 const HOME = "https://page.local";
@@ -232,7 +232,7 @@ export function cover(w: Work): Promise<Buffer> {
 
 /** stop: a visitor is lost or misled; fix: something a visitor sees is broken; note: worth a look. */
 export type Fault = { level: "stop" | "fix" | "note"; what: string };
-type Line = { id: number; text: string; x: number; y: number; w: number; h: number; whole: number; clear: number; size: number; bold: boolean; decor: boolean; hidden: boolean; under: boolean; /** On a ground of its own that stays where it is while the page passes under it: the WhatsApp button. */ plate: boolean; /** A mark left alone on a line of its own. */ alone: boolean; /** Two words with nothing between them, where a line break is switched off. */ glued: string; /** A phone number or a price broken over two lines. */ torn: string; /** Its letters are filled by a background that ends before they do. */ short: boolean; words: Word[] };
+type Line = { id: number; text: string; x: number; y: number; w: number; h: number; whole: number; clear: number; size: number; bold: boolean; decor: boolean; hidden: boolean; under: boolean; /** On a ground of its own that stays where it is while the page passes under it: the WhatsApp button. */ plate: boolean; /** A mark left alone on a line of its own. */ alone: boolean; /** Two words with nothing between them, where a line break is switched off. */ glued: string; /** A phone number or a price broken over two lines. */ torn: string; /** Its letters are filled by a background that ends before they do. */ short: boolean; words: Word[]; /** Each of its lines on the screen, one by one: a sentence that goes on under a link has the link inside its whole box, and no word lies on a word. */ rows: Omit<Word, "t">[] };
 type Word = { t: string; x: number; y: number; w: number; h: number };
 type Control = { id: number; name: string; tag: string; href: string; w: number; h: number; reach: boolean; by: string; inText: boolean; decor: boolean };
 
@@ -385,7 +385,8 @@ function survey() {
       const b = f.getBoundingClientRect();
       words.push({ t: m[0], x: b.left, y: b.top, w: b.width, h: b.height });
     }
-    lines.push({ words, alone, torn, glued, id: idOf(n), text: text.slice(0, 70), x: all.left, y: all.top, w: all.width, h: all.height, whole: all.height > H ? 1 : whole, clear: seen, size: parseFloat(s.fontSize) * (all.height && el.offsetHeight ? Math.min(4, el.getBoundingClientRect().height / el.offsetHeight || 1) : 1), bold: Number(s.fontWeight) >= 700, decor: !!el.closest("[aria-hidden=true]"), hidden: hollow(s), under: cover, plate, short: v.short });
+    const rows = own ? [all] : [...range.getClientRects()].filter((r) => r.width > 1).slice(0, 30);
+    lines.push({ words, rows: rows.map((r) => ({ x: r.left, y: r.top, w: r.width, h: r.height })), alone, torn, glued, id: idOf(n), text: text.slice(0, 70), x: all.left, y: all.top, w: all.width, h: all.height, whole: all.height > H ? 1 : whole, clear: seen, size: parseFloat(s.fontSize) * (all.height && el.offsetHeight ? Math.min(4, el.getBoundingClientRect().height / el.offsetHeight || 1) : 1), bold: Number(s.fontWeight) >= 700, decor: !!el.closest("[aria-hidden=true]"), hidden: hollow(s), under: cover, plate, short: v.short });
   }
   solid.remove();
   const controls: Control[] = [];
@@ -622,9 +623,10 @@ async function pass(b: Opens, w: Work, label: string, view: { width: number; hei
       for (let q = p + 1; q < strong.length; q++) {
         const [A, B] = [strong[p], strong[q]];
         if (A.plate !== B.plate) continue;
-        const cut = (l: Line) => ({ t: l.y + l.h * 0.22, b: l.y + l.h * 0.78 }), [a, c] = [cut(A), cut(B)];
-        const over = Math.max(0, Math.min(A.x + A.w, B.x + B.w) - Math.max(A.x, B.x)) * Math.max(0, Math.min(a.b, c.b) - Math.max(a.t, c.t));
-        if (over > 0.12 * Math.min(A.w * (a.b - a.t), B.w * (c.b - c.t))) clash.set(`${quote(A.text)} and ${quote(B.text)}`, (clash.get(`${quote(A.text)} and ${quote(B.text)}`) ?? 0) + 1);
+        // The letters of a line, without the air above and below them.
+        const over = A.rows.reduce((sum, a) => sum + B.rows.reduce((s, b) => s + Math.max(0, Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x)) * Math.max(0, Math.min(a.y + a.h * 0.78, b.y + b.h * 0.78) - Math.max(a.y + a.h * 0.22, b.y + b.h * 0.22)), 0), 0);
+        const room = (l: Line) => l.rows.reduce((s, r) => s + r.w * r.h * 0.56, 0);
+        if (over > 0.12 * Math.min(room(A), room(B))) clash.set(`${quote(A.text)} and ${quote(B.text)}`, (clash.get(`${quote(A.text)} and ${quote(B.text)}`) ?? 0) + 1);
       }
     if (y >= s.end) break;
   }
@@ -696,7 +698,7 @@ async function pass(b: Opens, w: Work, label: string, view: { width: number; hei
   }
   for (const e of new Set(heard.errors)) add("stop", `an error in your code: ${e}`);
   for (const m of new Set(heard.missing)) add("stop", `not found: ${m}`);
-  for (const u of new Set(heard.outside)) if (!u.startsWith("https://wa.me/")) add("stop", `an outside address, which is blocked: ${u.slice(0, 80)}`);
+  for (const u of new Set(heard.outside)) if (!u.startsWith("https://wa.me/") && !u.startsWith(MAPS)) add("stop", `an outside address, which is blocked: ${u.slice(0, 80)}`);
   return { faults, bytes: heard.bytes };
 }
 

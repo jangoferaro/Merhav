@@ -20,6 +20,7 @@ import { readPage } from "./check";
 import { cover, film, tryPage, type Fault, type Work } from "./browser";
 import { canDraw, drawFor, MOST } from "./draw";
 import { ASKS, askStranger, glance } from "./glance";
+import { canLift } from "./lift";
 import { asBuilt, BRAVER } from "./look";
 import { lookUp, LOOK_UPS } from "./lookUp";
 import { FRESH_EYES, method } from "./method";
@@ -331,7 +332,7 @@ async function standing(page: Page, desk: Desk, o: { whole: boolean; found?: Fau
 async function make(page: Page) {
   const { ws, id } = page;
   await layOut(page);
-  const desk = deskOf(page), locale = desk.facts.locale, photos = desk.pictures().some((p) => p.origin === "owner");
+  const desk = Object.assign(deskOf(page), { lift: await canLift() }), locale = desk.facts.locale, photos = desk.pictures().some((p) => p.origin === "owner");
   let round: Stage | null = null, last = "";
   const purse = PURSE(page), gone = () => used("task", ws, { task: taskOf(page) }) / purse;
   const tools = inTurn(workshopTools(desk), (name) => {
@@ -340,7 +341,7 @@ async function make(page: Page) {
     const s = STAGE[name];
     if (s) savePage(id, { stage: round ?? s });
   });
-  const system = method({ locale, wish: page.wish, used: ideasElsewhere(ws, locale), colours: coloursElsewhere(ws, locale), aiPictures: !!desk.draw, ownerPhotos: photos, products: desk.pictures().some((p) => p.sold), stranger: !!desk.stranger, lookUp: !!desk.lookUp, room: roomFor(page) });
+  const system = method({ locale, wish: page.wish, used: ideasElsewhere(ws, locale), colours: coloursElsewhere(ws, locale), aiPictures: !!desk.draw, ownerPhotos: photos, products: desk.pictures().some((p) => p.sold), lift: desk.lift, stranger: !!desk.stranger, lookUp: !!desk.lookUp, room: roomFor(page) });
   const all = tools.map((t) => t.name);
   /** One conversation, until the designer is done (true) or this part's money is (false); null when there was not enough to begin one. `desk`: it starts from what is there already. */
   const talk = async (part: keyof typeof STEPS, o: { say: string; until: number; desk: boolean }) => {

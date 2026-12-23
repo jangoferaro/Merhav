@@ -8,11 +8,14 @@
  * coarse grid, so its edge is found again in the photograph itself, leaf by leaf, and what the old background left on the
  * edge is taken out of its colour. Where the model is not installed the tool is not offered (tools.ts).
  */
-import { samFilesProblem, samOutline, samRuntimeReady } from "../visual/sam";
+import { samFilesProblem, samOutline, samRuntimeReady, type SamOutline } from "../visual/sam";
 import { aside, type Cut } from "./cutOut";
 
 /** Everything from 0 to 1 of the picture: a box is [left, top, width, height], a point [left, top]. */
 export type Where = { box: [number, number, number, number]; keep?: [number, number][]; leave?: [number, number][] };
+
+/** How much of the thing may be only half there (leaves, hair, glass always are) before the designer is told to look again. */
+const DOUBT = 0.15;
 
 export const canLift = async () => (await samRuntimeReady()) && !(await samFilesProblem());
 
@@ -30,29 +33,48 @@ export async function liftOut(picture: Buffer, key: string, { box: [x, y, w, h],
   part.height = Math.min(part.height, up.info.height - part.top);
   const crop = await sharp(up.data).extract(part).resize({ width: 2000, height: 2000, fit: "inside", withoutEnlargement: true }).png({ compressionLevel: 1 }).toBuffer();
   const at = ([px, py]: [number, number], on: boolean) => ({ x: (cl(px) - l) / (r - l) * 100, y: (cl(py) - t) / (b - t) * 100, keep: on });
-  const o = await samOutline(crop, `${key}#${[l, t, r, b].map((v) => v.toFixed(4)).join()}`, {
-    box: { x: (cl(x) - l) / (r - l) * 100, y: (cl(y) - t) / (b - t) * 100, w: (cl(x + w) - cl(x)) / (r - l) * 100, h: (cl(y + h) - cl(y)) / (b - t) * 100 },
-    points: [...keep.map((p) => at(p, true)), ...leave.map((p) => at(p, false))].filter((p) => p.x >= 0 && p.x <= 100 && p.y >= 0 && p.y <= 100),
-  });
-  if ("why" in o) return { ok: false, why: o.why };
+  const inside = (p: { x: number; y: number }) => p.x >= 0 && p.x <= 100 && p.y >= 0 && p.y <= 100;
+  const [on, off] = [keep.map((p) => at(p, true)).filter(inside), leave.map((p) => at(p, false)).filter(inside)], all = [...on, ...off];
+  const frame = { x: (cl(x) - l) / (r - l) * 100, y: (cl(y) - t) / (b - t) * 100, w: (cl(x + w) - cl(x)) / (r - l) * 100, h: (cl(y + h) - cl(y)) / (b - t) * 100 };
+  // An answer to the same picture costs a tenth of a second, and one question alone wavers: asked with all the points, with the first few and with none, in the photograph and in its mirror image, the answers are laid over each other. What all of them see is there; a rim that one of them lost is held by the others.
+  const mirror = await sharp(crop).flop().png({ compressionLevel: 1 }).toBuffer(), name = `${key}#${[l, t, r, b].map((v) => v.toFixed(4)).join()}`;
+  const asked = [...new Set([14, 6, 4, 2, 0].map((k) => Math.min(k, Math.max(on.length, off.length))))], heard: { a: SamOutline; bad: number }[] = [];
+  let why = "";
+  for (const flip of [false, true]) for (const k of asked) {
+    const x = (p: { x: number; y: number; keep: boolean }) => (flip ? { ...p, x: 100 - p.x } : p);
+    const a = await samOutline(flip ? mirror : crop, flip ? `${name}~` : name, { box: flip ? { ...frame, x: 100 - frame.x - frame.w } : frame, points: [...on.slice(0, k), ...off.slice(0, k)].map(x) });
+    if ("why" in a) { why = a.why; continue; }
+    if (flip) for (let y = 0; y < a.mh; y++) a.logits.subarray(y * a.mw, (y + 1) * a.mw).reverse();
+    let thing = 0, wavers = 0;
+    for (const v of a.logits) (v > 0 && thing++), (Math.abs(v) < 2 && wavers++);
+    const against = all.filter((p) => { const v = a.logits[Math.min(a.mh - 1, Math.floor((p.y / 100) * a.mh)) * a.mw + Math.min(a.mw - 1, Math.floor((p.x / 100) * a.mw))]; return p.keep ? v < 0 : v > 0; }).length;
+    const bad = wavers / Math.max(1, thing) + (all.length ? (2 * against) / all.length : 0);
+    heard.push({ a, bad });
+  }
+  const best = Math.min(...heard.map((h) => h.bad)), o = heard.length ? { ...heard[0].a, logits: new Float32Array(heard[0].a.logits.length) } : null;
+  if (o) {
+    const say = heard.map((h) => Math.exp((best - h.bad) * 2)), whole = say.reduce((a, b) => a + b, 0);
+    heard.forEach((h, i) => { for (let j = 0; j < o.logits.length; j++) o.logits[j] += (Math.max(-9, Math.min(9, h.a.logits[j])) * say[i]) / whole; });
+  }
+  if (!o) return { ok: false, why };
   const { data, info } = await sharp(crop).removeAlpha().raw().toBuffer({ resolveWithObject: true });
-  const out = await aside(edge, { rgb: new Uint8Array(data), W: info.width, H: info.height, logits: o.logits, mw: o.mw, mh: o.mh });
+  const out = await aside(edge, { rgb: new Uint8Array(data), W: info.width, H: info.height, logits: o.logits, mw: o.mw, mh: o.mh, said: all.map((p) => ({ x: p.x / 100, y: p.y / 100, keep: p.keep })) });
   if (!out.ok) return out;
   const cut = sharp(Buffer.from(out.rgba), { raw: { width: info.width, height: info.height, channels: 4 } }).extract(out.box).resize({ width: Math.min(wide, out.box.width), withoutEnlargement: true });
   const done = await (xmp ? cut.withXmp(xmp) : cut).webp({ quality: 90, alphaQuality: 94, effort: 5 }).toBuffer({ resolveWithObject: true });
   // Where the box itself is cut by the end of the photograph, so is the thing.
   const ends = { left: l === 0, top: t === 0, right: r === 1, bottom: b === 1 }, cutBy = out.cutBy.filter((s) => ends[s as keyof typeof ends]);
   return {
-    ok: true, webp: done.data, w: done.info.width, h: done.info.height, backdrop: "", share: out.share,
+    ok: true, webp: done.data, w: done.info.width, h: done.info.height, backdrop: "", share: out.share, doubt: out.rough,
     notes: [
-      ...(o.stability < 0.8 || o.score < 0.8 || out.rough > 0.16 ? ["The outline was not certain. Look at it on a light ground and on a dark one: where a piece is missing put a `keep` point on it, where something else came along a `leave` point, and cut it out again under the same name."] : []),
+      ...(out.rough > DOUBT ? ["A part of its outline was guessed. Look at it on the light ground and on the dark one: where a piece is missing or only half there put a `keep` point on it, where something else came along a `leave` point, and cut it out again under the same name, with the box and the points of before."] : []),
       ...(cutBy.length ? [`The photograph itself cuts it at the ${cutBy.join(" and the ")}: there it has to stand on an edge of the page, or be covered.`] : []),
     ],
   };
 }
 
 /** A few seconds of arithmetic, run aside: nothing in it comes from outside. */
-function edge({ rgb, W, H, logits, mw, mh }: { rgb: Uint8Array; W: number; H: number; logits: Float32Array; mw: number; mh: number }): Lifted {
+function edge({ rgb, W, H, logits, mw, mh, said }: { rgb: Uint8Array; W: number; H: number; logits: Float32Array; mw: number; mh: number; said: { x: number; y: number; keep: boolean }[] }): Lifted {
   const n = W * H, cl = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
   /** The mean around each point, up to the borders. */
   function mean(src: Float32Array, w: number, h: number, r: number): Float32Array {
@@ -142,9 +164,30 @@ function edge({ rgb, W, H, logits, mw, mh }: { rgb: Uint8Array; W: number; H: nu
         // They may complete what the model half saw, and take away what it half doubted; they make no hole in what it saw (a pale branch before a pale sky).
         soft[i] += o > 0 ? o : soft[i] > 0 ? o * 0.12 : o * 0.9;
       }
-      soft[i] = 1 / (1 + Math.exp(-1.6 * soft[i]));
     }
   }
+  // Whoever looked at the photograph knows best: around each of their points, whatever has the colour of that place goes the way they said. What has to go, only as far as it hangs together: a pale stick behind a pale trunk takes nothing of the trunk with it.
+  const reach = Math.round(Math.max(W, H) * 0.055), joined = new Uint8Array(n), line = new Int32Array(16 * reach * reach + 4);
+  for (const q of said) {
+    const cx = cl(Math.round(q.x * W), 2, W - 3), cy = cl(Math.round(q.y * H), 2, H - 3), own = [0, 0, 0];
+    for (let y = -2; y <= 2; y++) for (let x = -2; x <= 2; x++) for (let c = 0; c < 3; c++) own[c] += rgb[((cy + y) * W + cx + x) * 3 + c] / 25;
+    const [xa, xb, ya, yb] = [Math.max(0, cx - 2 * reach), Math.min(W, cx + 2 * reach), Math.max(0, cy - 2 * reach), Math.min(H, cy + 2 * reach)];
+    const unlike = (i: number) => ((rgb[i * 3] - own[0]) ** 2 + (rgb[i * 3 + 1] - own[1]) ** 2 + (rgb[i * 3 + 2] - own[2]) ** 2) / (2 * 26 * 26);
+    let end = 0;
+    if (!q.keep) {
+      joined.fill(0);
+      joined[(line[end++] = cy * W + cx)] = 1;
+      for (let k = 0; k < end; k++) {
+        const i = line[k], x = i % W, y = (i - x) / W;
+        for (const j of [x > xa ? i - 1 : -1, x < xb - 1 ? i + 1 : -1, y > ya ? i - W : -1, y < yb - 1 ? i + W : -1]) if (j >= 0 && !joined[j] && unlike(j) < 2) (joined[j] = 1), (line[end++] = j);
+      }
+    }
+    for (let y = ya; y < yb; y++) for (let x = xa; x < xb; x++) {
+      const i = y * W + x;
+      if (q.keep || joined[i]) soft[i] += (q.keep ? 6 : -6) * Math.exp(-((x - cx) ** 2 + (y - cy) ** 2) / (2 * reach * reach) - unlike(i));
+    }
+  }
+  for (let i = 0; i < n; i++) soft[i] = 1 / (1 + Math.exp(-3 * soft[i]));
 
   // 2. Its edge, found again in the photograph (guided filter, He, Sun and Tang 2010, with the colours as the guide), on a smaller copy and laid over the large one.
   const s = Math.max(1, Math.round(Math.max(W, H) / 1000)), w = Math.ceil(W / s), h = Math.ceil(H / s), m = w * h;
@@ -207,7 +250,7 @@ function edge({ rgb, W, H, logits, mw, mh }: { rgb: Uint8Array; W: number; H: nu
 
   // 4. At the edge a pixel holds a little of the old background. Its colour is worked out from the thing beside it (blur fusion, Forte 2021), first from afar and then from near.
   const own = [0, 1, 2].map((c) => { const o = new Float32Array(n); for (let i = 0; i < n; i++) o[i] = rgb[i * 3 + c]; return o; }), full = own.map((c) => c.slice());
-  let back = own.map((c) => c.slice());
+  let back: Float32Array[] = own.map((c) => c.slice());
   for (const r of [Math.round(Math.max(W, H) / 28), Math.max(3, Math.round(Math.max(W, H) / 330))]) {
     const ma = mean(alpha, W, H, r), next: Float32Array[] = [];
     for (let c = 0; c < 3; c++) {

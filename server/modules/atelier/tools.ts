@@ -12,6 +12,7 @@ import { film, screenOf, SCREENS, sheetOf, tryPage, type Fault, type Work } from
 import { letterSheet } from "./letters";
 import { readPage } from "./check";
 import { cutOut } from "./cutOut";
+import { liftOut, type Where } from "./lift";
 import { asBuilt, SIZE } from "./look";
 import type { LookedUp } from "./lookUp";
 import { retouch } from "./retouch";
@@ -46,6 +47,8 @@ export type Desk = {
   glance?: () => Promise<Fault[]>;
   /** The same someone, asked by the designer while the page is being made. */
   stranger?: () => Promise<string>;
+  /** The model that finds a thing in an ordinary photograph is installed here. */
+  lift?: boolean;
   /** Someone who finds out how a real thing looks. null: they have been asked often enough. Not there: nobody to ask. */
   lookUp?: (q: { what: string; words: string }) => Promise<LookedUp | null>;
 };
@@ -59,6 +62,13 @@ const tells = (s: string, f: Facts) => (flat(f.name).length > 4 && flat(s).inclu
 /** Is this sentence in the page's language, and not in English? */
 const inTheirLanguage = (t: string, l: "he" | "it") => (l === "he" ? (t.match(/[א-ת]/g)?.length ?? 0) > (t.match(/[a-z]/gi)?.length ?? 0) : (t.match(/\b(the|and|of|is|are|with|that|its|a|on|you|your)\b/gi)?.length ?? 0) <= (t.match(/\b(il|lo|la|i|gli|le|un|una|di|che|e|è|si|con|per|del|della|dal|nel|al|non|a)\b|\bl'/gi)?.length ?? 0));
 const jpg = async (b: Buffer, long = 1400) => (await import("sharp")).default(b).rotate().resize(long, long, { fit: "inside", withoutEnlargement: true }).flatten({ background: "#8a8f98" }).jpeg({ quality: 88 }).toBuffer();
+/** A cut-out on a light and on a dark ground, side by side: what is missing shows on the one, what came along on the other. */
+async function onBoth(webp: Buffer) {
+  const sharp = (await import("sharp")).default, one = await sharp(webp).resize(820, 900, { fit: "inside", withoutEnlargement: true }).png().toBuffer({ resolveWithObject: true });
+  const [w, h] = [one.info.width + 40, one.info.height + 40];
+  const [a, b] = await Promise.all(["#eceeea", "#1c1e1d"].map((background) => sharp({ create: { width: w, height: h, channels: 3, background } }).composite([{ input: one.data, left: 20, top: 20 }]).png().toBuffer()));
+  return sharp({ create: { width: w * 2, height: h, channels: 3, background: "#ffffff" } }).composite([{ input: a, left: 0, top: 0 }, { input: b, left: w, top: 0 }]).jpeg({ quality: 88 }).toBuffer();
+}
 export const saysFaults = (f: Fault[]) => (["stop", "fix", "note"] as const).filter((l) => f.some((x) => x.level === l)).map((l) => `${{ stop: "BROKEN (a visitor is lost or misled)", fix: "TO FIX", note: "WORTH A LOOK" }[l]}\n${list(f.filter((x) => x.level === l).map((x) => x.what))}`).join("\n\n");
 
 /** What a machine reads in a picture made with AI (the IPTC term search engines and platforms look for). */
@@ -200,16 +210,27 @@ export function workshopTools(d: Desk): ToolImpl[] {
       : []),
     tool(
       "cut_out",
-      "Takes the background out of a picture you already have. Works only when it stands on one flat, clear colour.",
-      z.object({ name: NAME, as: NAME.describe("The name of the new picture") }),
-      async ({ name, as }) => {
+      `Takes the background out of a picture you already have. On one flat, clear colour it needs nothing more.${d.lift ? " Out of an ordinary photograph (what the owner sells, on a table, with other things behind it) it needs to know where the thing stands: `box`, and points. Nothing is drawn: every pixel that stays is the photograph's own." : " On anything else it does not work."}`,
+      z.object({
+        name: NAME, as: NAME.describe("The name of the new picture"),
+        ...(d.lift
+          ? {
+              box: PLACE.optional().describe("Close around the thing: [left, top, width, height], each from 0 to 1 of the picture"),
+              keep: z.array(POINT).max(14).optional().describe("Points on the thing itself: its far ends, and each part of another colour or material (the pot, the handle, the lid). Whatever has the colour of that place, around the point, comes along: one that lies beside the thing brings the table with it"),
+              leave: z.array(POINT).max(14).optional().describe("Points on what is not it: whatever touches it, stands behind it or looks like it (the table under it, the next one in the row)"),
+            }
+          : {}),
+      }),
+      async (q) => {
+        const { name, as, box, keep, leave } = q as { name: string; as: string } & Partial<Where>;
         const from = d.pictures().find((p) => p.name === name), data = from && d.data(name);
         if (!from || !data) return `There is no picture called "${name}".`;
         if (d.pictures().find((q) => q.name === as)?.origin === "owner") return "That is the owner's own photo. Give the new picture another name.";
-        const c = await cutOut(data, 1400, from.origin === "owner" ? "" : madeWithAi(from.origin));
-        if (!c.ok) return `Not possible: ${c.why}`;
+        const xmp = from.origin === "owner" || from.origin === "trimmed" ? "" : madeWithAi(from.origin);
+        const c = box ? await liftOut(data, `${name}:${data.length}`, { box, keep, leave }, 1800, xmp) : await cutOut(data, 1400, xmp);
+        if (!c.ok) return `Not possible: ${c.why}${!box && d.lift ? ". Say where the thing stands (`box`, `keep`, `leave`), and it comes out of an ordinary photograph too" : ""}`;
         d.keep({ ...from, name: as, w: c.w, h: c.h, mime: "image/webp", cut: true, origin: from.origin === "owner" ? "trimmed" : from.origin, from: [name] }, c.webp);
-        return `"${as}" is ready, ${c.w}x${c.h}.${c.notes.length ? `\n${list(c.notes)}` : ""}\n${d.show(await jpg(c.webp), as)}`;
+        return `"${as}" is ready, ${c.w}x${c.h}.${c.notes.length ? `\n${list(c.notes)}` : ""}\n${box ? `On a light ground and on a dark one: is it whole, and is it alone? What hangs on it still goes with touch_up (erase).\n${d.show(await onBoth(c.webp), as)}` : d.show(await jpg(c.webp), as)}`;
       }
     ),
     tool(

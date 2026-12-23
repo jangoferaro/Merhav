@@ -85,6 +85,9 @@ export function waNumber(f: Pick<Facts, "phone" | "locale">) {
   return /^\+(9725\d{8}|393\d{8,9})$/.test(n) ? n.slice(1) : "";
 }
 export const telHref = (f: Pick<Facts, "phone" | "locale">) => (f.phone.trim() ? `tel:${normalizePhone(f.phone, f.locale) || f.phone.replace(/[^\d+]/g, "")}` : "");
+/** The way there, in the visitor's own map app: a link that is pressed, never a map inside the page (that one brings other people's cookies along). */
+export const MAPS = "https://www.google.com/maps/search/?api=1&query=";
+export const mapHref = (f: Pick<Facts, "address" | "area">) => ((f.address || f.area).trim() ? MAPS + encodeURIComponent((f.address || f.area).trim()) : "");
 /** The way in: WhatsApp when the number has it, else mail, else a call. */
 export function waHref(f: Pick<Facts, "phone" | "email" | "locale">, text: string) {
   const wa = waNumber(f);
@@ -116,7 +119,7 @@ export function valueOf(key: string, f: Facts, pictures: Picture[], at: Where): 
   const [, head, rest] = /^([a-z]+)(?:[.:]([\s\S]*))?$/i.exec(key) ?? [];
   if (!head) return null;
   if (rest === undefined) {
-    const plain: Record<string, string> = { name: f.name, phone: f.phone, email: f.email, hours: f.hours, address: f.address, area: f.area, book: f.book, chat: f.chat, tel: telHref(f), mail: f.email && `mailto:${f.email}` };
+    const plain: Record<string, string> = { name: f.name, phone: f.phone, email: f.email, hours: f.hours, address: f.address, area: f.area, book: f.book, chat: f.chat, tel: telHref(f), mail: f.email && `mailto:${f.email}`, map: mapHref(f) };
     return head in plain ? whole(plain[head]) : null;
   }
   if (head === "wa") return waHref(f, rest);

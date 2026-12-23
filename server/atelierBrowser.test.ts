@@ -15,9 +15,10 @@ const said = (f: Awaited<ReturnType<typeof tryPage>>) => f.map((x) => `${x.level
 describe.skipIf(!hasBrowser)("trying a page in a browser", () => {
   it("a page that works has nothing to settle, on eight screens; in Hebrew the line about AI may stand at the bottom", { timeout: 90_000 }, async () => {
     const plain = await work("he", {
-      first: '<img src="{{img:bench}}" alt="">', foot: "<small>{{ai}}</small>",
+      first: '<img src="{{img:bench}}" alt="">', foot: '<p class="way"><a href="{{tel}}">דפנה</a>, מאחורי הבית עם הגג האדום שבסוף הסמטה.</p><small>{{ai}}</small>',
+      // A sentence that goes on under the link it begins with: no word lies on a word.
       // At the last step but one the small links are behind the bar; only at the very end do they stand free above it.
-      css: `main{display:flex;flex-direction:column;min-height:calc(220svh + 45px)}footer{margin-top:auto}.bar{position:fixed;inset:auto 0 0;height:84px;background:#141414;color:#fff;display:flex;align-items:center}.bar .wa{position:static;background:none}`,
+      css: `.way{width:160px}main{display:flex;flex-direction:column;min-height:calc(220svh + 45px)}footer{margin-top:auto}.bar{position:fixed;inset:auto 0 0;height:84px;background:#141414;color:#fff;display:flex;align-items:center}.bar .wa{position:static;background:none}`,
       wa: '<nav class="bar"><a class="wa" href="{{wa:היי דפנה, האופניים צריכים טיפול}}">{{whatsapp}} WhatsApp</a></nav>',
     });
     expect(said(await tryPage(plain))).toEqual([]);
