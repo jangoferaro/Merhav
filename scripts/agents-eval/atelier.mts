@@ -11,8 +11,8 @@ import fs from "node:fs";
 import http from "node:http";
 import path from "node:path";
 
-/** Dollars for the whole run, and for one page, its pictures included. Zero until the owner has said how much. */
-const CAP = 0, PAGE = 0;
+/** Dollars for the whole run, and for one page, its pictures included. The owner said yes to one run of up to 6 on 23 Dec 2026; zero again after it. */
+const CAP = 6, PAGE = 6;
 const WHO = ["drive"] as const;
 
 const dry = /^http:\/\/127\.0\.0\.1:/.test(process.env.ANTHROPIC_BASE_URL ?? "");
