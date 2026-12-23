@@ -82,9 +82,9 @@ const monthly = (ws: string) => {
 /** And all pages of all businesses together, in a calendar month, the way the bills come. Nought stops all new work. */
 const EVERYBODY = () => Number(process.env.SITE_ALL_USD ?? 60) || 0;
 const COST = "sum(CASE state WHEN 'settled' THEN cost_usd WHEN 'reserved' THEN est_usd ELSE 0 END)";
-/** What each page of a business cost, the oldest first, as long as it counts. */
+/** What each page of a business cost, the oldest first, as long as it counts: as a whole, for a month from its last cent. */
 const spentOn = (ws: string, but: string) =>
-  db().prepare(`SELECT ${COST} AS usd, max(at) AS at FROM budget_ledger WHERE workspace_id = ? AND task LIKE 'site:%' AND task != ? AND at > ? GROUP BY task ORDER BY at`).all(ws, but, now() - MONTH) as { usd: number; at: number }[];
+  db().prepare(`SELECT ${COST} AS usd, max(at) AS at FROM budget_ledger WHERE workspace_id = ? AND task LIKE 'site:%' AND task != ? GROUP BY task HAVING max(at) > ? ORDER BY max(at)`).all(ws, but, now() - MONTH) as { usd: number; at: number }[];
 /** A page that is being made holds all it may take, so that two of them never count on the same money. */
 const spentByAll = (but: string) => {
   const r = db().prepare(`SELECT ${COST} AS usd FROM budget_ledger WHERE month = ? AND (task LIKE 'site:%' OR task LIKE 'site-ours:%') AND task != ?`).get(new Date(now()).toISOString().slice(0, 7), but) as { usd: number | null };

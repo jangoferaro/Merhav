@@ -1206,6 +1206,7 @@ describe("what pages may cost in a month", () => {
     const b = on("he", "starter");
     await enter(b);
     const { p } = await costs(b, 5.18);
+    db().prepare("UPDATE budget_ledger SET at = at - 1800000 WHERE rowid = (SELECT min(rowid) FROM budget_ledger WHERE task = ?)").run(`site:${p.id}`); // a page is paid for bit by bit, over most of an hour
     job.publishPage(b.ws, p.id);
     const first = await costs(b, 1, { from: p.id, ask: "יותר אדום" }), next = await costs(b, 1.3, { from: first.p.id, ask: "יותר גדול" });
     expect([first.cap, next.cap]).toEqual([expect.closeTo(2.4, 5), expect.closeTo(1.82, 5)]);
