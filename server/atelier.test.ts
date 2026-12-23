@@ -216,6 +216,28 @@ describe("where it is not switched on", () => {
   });
 });
 
+describe("only for those who pay (SITE_WORKSHOP=paying)", () => {
+  it("a trial sees what it would get and cannot start; who pays builds; what is online stays when they stop paying", async () => {
+    const b = business("he");
+    await enter(b);
+    says(b.ws, "none");
+    const plan = (name: string) => db().prepare("UPDATE workspaces SET plan = ? WHERE id = ?").run(name, b.ws);
+    expect((await call(b.email, "/api/site/page")).json).toMatchObject({ on: true, locked: false });
+    process.env.SITE_WORKSHOP = "paying";
+    plan("free");
+    expect((await call(b.email, "/api/site/page")).json).toMatchObject({ on: true, locked: true });
+    const no = await call(b.email, "/api/site/page/build", "POST");
+    expect([no.status, no.json.error, store.pagesOf(b.ws).length]).toEqual([402, translate("he", "sitePage.locked"), 0]);
+    plan("pro");
+    expect((await call(b.email, "/api/site/page")).json.locked).toBe(false);
+    const p = await ready(b);
+    job.publishPage(b.ws, p.id);
+    plan("free");
+    expect((await call("", `/p/${b.slug}`)).text).toContain(TEXT.he.line);
+    expect(fails(() => job.buildPage(b.ws, { from: p.id, ask: "יותר אדום" }))).toBe("sitePage.lockedLive");
+  });
+});
+
 describe.each(["he", "it"] as const)("from the owner's photos to a page online (%s)", (l) => {
   it("photos, a consent, the building, a yes to every picture, and the page is there", async () => {
     const b = business(l), me = b.email;

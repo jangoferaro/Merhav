@@ -12,7 +12,7 @@ import { UserError } from "../../errors";
 import { generateStructured, isBudgetStop, runToolLoop, type ToolImpl } from "../../llm";
 import { thinking } from "./brain";
 import { wsText } from "../../locale";
-import { assertAi } from "../../plans";
+import { assertAi, workspacePlan } from "../../plans";
 import { setCap, used, withBudgetScope } from "../economy/budget";
 import { getMedia, mediaPath } from "../studio";
 import { seeOnce } from "../visual/see";
@@ -30,6 +30,12 @@ export const LIMITS = () => ({ builds: Number(process.env.SITE_PAGE_BUILDS) || 1
 const FALLS = 3;
 /** We tried as often as we do, and could not: the owner is told so, and the platform's owner sees it among the latest news (adminStats). */
 export const gaveUp = (ws: string) => pagesOf(ws).filter((p) => p.status === "failed" && p.created > now() - MONTH).length >= FALLS;
+/** A page like this costs us dollars: with SITE_WORKSHOP=paying a trial sees what it would get, and has the standard page. */
+export function locked(ws: string) {
+  if (process.env.SITE_WORKSHOP !== "paying") return false;
+  const p = workspacePlan(ws);
+  return p.trial || p.plan === "free" || p.plan === "personal";
+}
 export function leftOf(ws: string) {
   const mine = pagesOf(ws).filter((p) => p.status !== "failed" && p.created > now() - MONTH), l = LIMITS(), whole = mine.filter((p) => !p.ask);
   // Whoever took their pictures back has no page any more: once a month it is built again without them.
@@ -378,6 +384,7 @@ function start(page: Page) {
 /** The owner's press: a page from nothing, or a change to the one they are looking at. */
 export function buildPage(ws: string, o: { ask?: string; from?: string } = {}): Page {
   if (!workshopOn(ws)) throw new UserError("err.notFound", undefined, 404);
+  if (locked(ws)) throw new UserError(o.from ? "sitePage.lockedLive" : "sitePage.locked", undefined, 402);
   assertAi(ws);
   if (pagesOf(ws).some((p) => p.status === "making")) throw new UserError("sitePage.err.busy", undefined, 409);
   if (gaveUp(ws)) throw new UserError("sitePage.err.fell", undefined, 402);

@@ -3,7 +3,7 @@ import { z } from "zod";
 import { rateLimit, requireAuth } from "../auth";
 import { tr, wsText } from "../locale";
 import { canDraw } from "../modules/atelier/draw";
-import { buildPage, gaveUp, ideaOf, leftOf, LIMITS, publishPage, takeDown, toApprove } from "../modules/atelier/job";
+import { buildPage, gaveUp, ideaOf, leftOf, LIMITS, locked, publishPage, takeDown, toApprove } from "../modules/atelier/job";
 import { waHref } from "../modules/atelier/page";
 import { send } from "../modules/atelier/serve";
 import { addPhoto, aiChoice, chooseAi, factsFor, factsOf, getPage, judgePicture, KINDS, livePage, pagesOf, photosOf, picturesOf, removePhoto, workshopOn, type Kept, type Page } from "../modules/atelier/store";
@@ -45,7 +45,7 @@ const answer = (w: string) => {
     canDraw: canDraw(), choice: aiChoice(w), consent: wsText(w, "sitePage.consent"),
     photos: photosOf(w).map((p) => ({ ...p, url: `/api/studio/media/${p.id}/file` })),
     contact: !!waHref(factsOf(w), ""),
-    left: leftOf(w), limits: LIMITS(), gaveUp: gaveUp(w),
+    left: leftOf(w), limits: LIMITS(), gaveUp: gaveUp(w), locked: locked(w),
     live: live && view(live),
     page: next ? view(next) : null,
     // The last try did not come out well enough to be shown. What stood before it still stands.

@@ -26,10 +26,11 @@ import type { Fault } from "./browser";
 import { forPhone, lostMarks, NO_FILES, waHref, type Facts, type Files, type L, type Picture, type Service } from "./page";
 
 /**
- * Off unless SITE_WORKSHOP=1, and then only for businesses that joined since the new pages: nobody who is already here
- * finds their page changed.
+ * Off unless SITE_WORKSHOP is set, and then only for businesses that joined since the new pages: nobody who is already
+ * here finds their page changed. "1": for all of them. "paying": building and changing are for those who pay (`locked`
+ * in job.ts); what is online stays online.
  */
-export const workshopOn = (ws: string) => process.env.SITE_WORKSHOP === "1" && joinedSince(ws);
+export const workshopOn = (ws: string) => /^(1|paying)$/.test(process.env.SITE_WORKSHOP ?? "") && joinedSince(ws);
 
 /**
  * "taken": the owner took their pictures back, and it was made out of them. "gone": newer versions took its place. Of

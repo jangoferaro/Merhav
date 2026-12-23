@@ -1685,6 +1685,8 @@ export const it: Record<MessageKey, string> = {
   "sitePage.consentYes": "Accetto",
   "sitePage.withdrawConfirm": "Le immagini create dalle tue foto vengono cancellate adesso. Se la pagina online le usa, viene tolta e torna quella standard, finché non la rifacciamo senza. Continuare?",
   "sitePage.tookDown": "Le immagini sono state cancellate. La pagina le usava, quindi online è tornata quella standard.",
+  "sitePage.locked": "Questa pagina la costruiamo per le attività con un piano a pagamento. Fino ad allora hai a disposizione la pagina standard.",
+  "sitePage.lockedLive": "La pagina che abbiamo costruito per te resta. Modifiche e pagine nuove sono per le attività con un piano a pagamento.",
   "sitePage.build": "Costruisci la pagina",
   "sitePage.rebuild": "Costruisci una pagina tutta nuova",
   "sitePage.contact": "Perché i clienti possano scriverti serve un telefono o un'email nel profilo dell'attività.",
