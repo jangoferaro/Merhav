@@ -92,5 +92,7 @@ brandFonts.get("/brand-fonts/:pkg/:file", (req, res) => {
   if (!buf) return res.status(404).end();
   res.setHeader("Content-Type", "font/woff2");
   res.setHeader("Cache-Control", "public, max-age=31536000, immutable");
+  // A page our designer built runs locked, as if from nowhere (atelier/): letters are fetched like from another site.
+  res.setHeader("Access-Control-Allow-Origin", "*");
   res.send(buf);
 });

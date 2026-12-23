@@ -1,0 +1,228 @@
+/**
+ * The workshop (7D.17): our designer builds a business's page from an empty file, instead of choosing one of our
+ * layouts. This part holds what the page is made of and puts it together: the designer writes HTML, CSS and JavaScript
+ * with full freedom, and never types a fact. A name, a price, a number to call or a picture stands in the page as
+ * {{name}}, {{service.1.price}}, {{phone}}, {{img:door}}, and the server fills it in from the profile each time the page
+ * is served. So a price the owner changes changes on the page, and a fact cannot be invented by a slip of the pen.
+ *
+ * The page's code was written by a model. It is served in a locked document (locked() below): it runs with no access to
+ * our site, to anybody's session or to the network, whatever is written in it.
+ */
+import { FONT_IDS, FONTS, HEBREW_RANGE, marketFonts, type FontId } from "../../../shared/brandkit";
+import { normalizePhone } from "../../../shared/phone";
+import { BASE_CSS, KIT_JS } from "./kit";
+
+export type L = "he" | "it";
+export type Service = { name: string; price: string; duration: string; notes: string };
+/** What the owner told us. Empty text: not told. */
+export type Facts = {
+  name: string;
+  locale: L;
+  phone: string;
+  email: string;
+  hours: string;
+  address: string;
+  area: string;
+  services: Service[];
+  faq: { q: string; a: string }[];
+  /** Pages of ours a visitor may go on to; empty when the business does not have them. */
+  book: string;
+  chat: string;
+  /** The small links every page must carry (privacy, and who made it). */
+  links: { label: string; href: string }[];
+};
+/** What the designer writes. */
+export type Files = { title: string; description: string; color: string; body: string; css: string; js: string };
+export type Picture = {
+  name: string;
+  w: number;
+  h: number;
+  mime: string;
+  /** The owner's own photo; the same with its background taken out; drawn by the picture model; drawn from the owner's photos. */
+  origin: "owner" | "trimmed" | "drawn" | "from-owner";
+  /** Its background was taken out. */
+  cut?: boolean;
+  /** The owner is in it. */
+  face?: boolean;
+  /** What it was asked to show, or what the owner wrote about it. */
+  about: string;
+  from?: string[];
+};
+/** Made by the picture model, wholly or out of the owner's photo: the owner approves it, and the page says so. */
+export const byModel = (p: Pick<Picture, "origin">) => p.origin === "drawn" || p.origin === "from-owner";
+/** A picture as a phone gets it: as sharp as its screen can show even when only a part of it is seen, and half the weight. */
+export async function forPhone(picture: Buffer): Promise<Buffer> {
+  const sharp = (await import("sharp")).default;
+  return sharp(picture).resize({ width: 1080, height: 1080, fit: "outside", withoutEnlargement: true }).keepXmp().webp({ quality: 78, effort: 4 }).toBuffer();
+}
+/** The pictures a page names anywhere in its files. */
+export const onPage = <P extends Pick<Picture, "name">>(f: Files, pictures: P[]): P[] => {
+  const all = `${f.body}\n${f.css}\n${f.js}`;
+  return pictures.filter((p) => new RegExp(`(?<![A-Za-z0-9-])${p.name}(?![A-Za-z0-9-])`).test(all));
+};
+const AI_LINE: Record<L, [all: string, some: string, verb: string, also: string]> = {
+  he: ["התמונות", "חלק מהתמונות", "נוצרו ב-AI", "נוצרו או עובדו ב-AI"],
+  it: ["Immagini", "Alcune immagini", "create con l'AI", "create o modificate con l'AI"],
+};
+/** What the page says about its pictures ({{ai}}): empty when all of them are the owner's own photos. */
+export function aiLine(f: Files, pictures: Picture[], locale: L) {
+  const here = onPage(f, pictures), made = here.filter(byModel);
+  if (!made.length) return "";
+  const [all, some, verb, also] = AI_LINE[locale];
+  return `${made.length === here.length ? all : some} ${made.some((p) => p.origin === "from-owner") ? also : verb}`;
+}
+export const NO_FILES: Files = { title: "", description: "", color: "", body: "", css: "", js: "" };
+
+const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
+/** "30 ₪" and "€ 39" never break over two lines. */
+const whole = (s: string) => s.replace(/(\d)\s+(₪|€)/g, "$1\u00a0$2").replace(/(₪|€)\s+(\d)/g, "$1\u00a0$2");
+
+/** The number customers write to, as WhatsApp wants it: only a mobile number has WhatsApp ("" otherwise). */
+export function waNumber(f: Pick<Facts, "phone" | "locale">) {
+  const n = normalizePhone(f.phone, f.locale);
+  return /^\+(9725\d{8}|393\d{8,9})$/.test(n) ? n.slice(1) : "";
+}
+export const telHref = (f: Pick<Facts, "phone" | "locale">) => (f.phone.trim() ? `tel:${normalizePhone(f.phone, f.locale) || f.phone.replace(/[^\d+]/g, "")}` : "");
+/** The way in: WhatsApp when the number has it, else mail, else a call. */
+export function waHref(f: Pick<Facts, "phone" | "email" | "locale">, text: string) {
+  const wa = waNumber(f);
+  if (wa) return `https://wa.me/${wa}?text=${encodeURIComponent(text)}`;
+  if (f.email.trim()) return `mailto:${encodeURIComponent(f.email.trim())}?body=${encodeURIComponent(text)}`;
+  return telHref(f);
+}
+
+const MARK = /\{\{\s*([^{}]+?)\s*\}\}/g;
+export type Where = {
+  /** The address of a picture of this page. */
+  img: (name: string) => string;
+};
+
+/** One {{…}}: its value, or null when there is no such thing. Values are plain text; the caller escapes them. */
+export function valueOf(key: string, f: Facts, pictures: Picture[], at: Where): string | null {
+  const [, head, rest] = /^([a-z]+)(?:[.:]([\s\S]*))?$/i.exec(key) ?? [];
+  if (!head) return null;
+  if (rest === undefined) {
+    const plain: Record<string, string> = { name: f.name, phone: f.phone, email: f.email, hours: f.hours, address: f.address, area: f.area, book: f.book, chat: f.chat, tel: telHref(f), mail: f.email && `mailto:${f.email}` };
+    return head in plain ? whole(plain[head]) : null;
+  }
+  if (head === "wa") return waHref(f, rest);
+  if (head === "img") return pictures.some((p) => p.name === rest) ? at.img(rest) : null;
+  const [n, field] = rest.split(".");
+  if (head === "service") {
+    const s = f.services[Number(n) - 1];
+    return s && field in s ? whole(s[field as keyof Service]) : null;
+  }
+  if (head === "faq") {
+    const q = f.faq[Number(n) - 1];
+    return q && (field === "q" || field === "a") ? q[field] : null;
+  }
+  return null;
+}
+/** Every {{…}} in a text that leads nowhere. */
+export const lostMarks = (text: string, f: Facts, pictures: Picture[]) =>
+  [...text.matchAll(MARK)].map((m) => m[1]).filter((k) => k !== "links" && k !== "ai" && valueOf(k, f, pictures, { img: () => "x" }) === null);
+
+const fill = (text: string, f: Facts, pictures: Picture[], at: Where, out: (s: string) => string) => text.replace(MARK, (_, k: string) => out(valueOf(k, f, pictures, at) ?? ""));
+
+/** What search and shared links say about the page. */
+export const headOf = (files: Files, f: Facts, pictures: Picture[]) => {
+  const say = (t: string) => fill(t, f, pictures, { img: () => "" }, (s) => s).replace(/\s+/g, " ").trim();
+  return { title: say(files.title || "{{name}}"), description: say(files.description) };
+};
+
+/** The letters the page names in its CSS, each with every weight it has: a browser fetches only what it uses. */
+export function lettersOf(css: string, locale: L): FontId[] {
+  const there = new Set<string>(marketFonts(locale));
+  return FONT_IDS.filter((id) => there.has(id) && new RegExp(`(["'])${FONTS[id].name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\1`, "i").test(css));
+}
+/** `address`: where a letter's file is served from. */
+export function lettersCss(ids: FontId[], address = (pkg: string, file: string) => `/brand-fonts/${pkg}/${file}`) {
+  return ids
+    .flatMap((id) => {
+      const face = FONTS[id] as { name: string; id: string; weights: readonly number[]; subsets: readonly string[]; local?: true };
+      const one = (file: string, w: number, range = "") => `@font-face{font-family:'${face.name}';font-weight:${w};font-display:block;src:url(${address(face.id, file)}) format("woff2");${range}}`;
+      if (face.local) return face.weights.map((w) => one(`${face.id}-${w}.woff2`, w));
+      // The Hebrew file first and only for Hebrew letters: the Latin one carries everything else.
+      return face.weights.flatMap((w) => face.subsets.map((s) => one(`${face.id}-${s}-${w}-normal.woff2`, w, s === "hebrew" ? `unicode-range:${HEBREW_RANGE};` : "")));
+    })
+    .join("\n");
+}
+
+/**
+ * Everything a page's code may do: run, show pictures and letters from the address it is served from, and open
+ * WhatsApp, a call or a page of ours when the visitor presses. Nothing else: no session, no storage, no requests.
+ */
+export const locked = (origin: string) =>
+  [
+    "sandbox allow-scripts allow-popups allow-popups-to-escape-sandbox allow-top-navigation-by-user-activation",
+    "default-src 'none'",
+    "script-src 'unsafe-inline'",
+    "style-src 'unsafe-inline'",
+    `img-src ${origin} data: blob:`,
+    `media-src ${origin} data: blob:`,
+    `font-src ${origin} data:`,
+    "connect-src 'none'",
+    "form-action 'none'",
+    "base-uri 'none'",
+    "frame-ancestors 'self'",
+  ].join("; ");
+
+/** What the page's code knows: the same facts, as an object. */
+const site = (f: Facts, pictures: Picture[], at: Where) => ({
+  name: f.name,
+  phone: f.phone,
+  email: f.email,
+  hours: f.hours,
+  address: f.address,
+  area: f.area,
+  services: f.services.map((s) => ({ ...s, price: whole(s.price), amount: Number((s.price.replace(/[.,](?=\d{3}(?:\D|$))/g, "").match(/\d+(?:[.,]\d+)?/) ?? ["0"])[0].replace(",", ".")) })),
+  faq: f.faq,
+  book: f.book,
+  chat: f.chat,
+  wa: waHref(f, "\u0001"),
+  img: Object.fromEntries(pictures.map((p) => [p.name, at.img(p.name)])),
+});
+
+/** `<img src="{{img:door}}">` gets its measures (nothing jumps while it loads) and everything below the opening waits its turn. */
+const measured = (body: string, pictures: Picture[]) => {
+  let n = 0;
+  return body.replace(/<img\b[^>]*>/gi, (tag) => {
+    const p = pictures.find((x) => new RegExp(`\\{\\{\\s*img:${x.name}\\s*\\}\\}`).test(tag));
+    const add = [p && !/\swidth=/.test(tag) ? ` width="${p.w}" height="${p.h}"` : "", /\sdecoding=/.test(tag) ? "" : ' decoding="async"', n++ < 4 || /\sloading=/.test(tag) ? "" : ' loading="lazy"', /\salt=/.test(tag) ? "" : ' alt=""'].join("");
+    return tag.replace(/\s*\/?>$/, `${add}>`);
+  });
+};
+
+/** The whole document. `head`: more for the head (what search and link previews read). `letters`: their CSS when it is not ours to serve (a page in one file). */
+export function assemble(files: Files, f: Facts, pictures: Picture[], at: Where, o: { head?: string; letters?: string } = {}) {
+  const small = f.links.map((l) => `<a href="${esc(l.href)}">${esc(l.label)}</a>`).join(" ");
+  const made = aiLine(files, pictures, f.locale), says = made && `<span data-ai>${esc(made)}</span>`;
+  const body = measured(files.body, pictures).replace(/\{\{\s*links\s*\}\}/g, () => "\u0002").replace(/\{\{\s*ai\s*\}\}/g, () => "\u0003");
+  const html = fill(body, f, pictures, at, esc).replace(/\u0002/g, () => small).replace(/\u0003/g, () => says);
+  const css = fill(files.css, f, pictures, at, (s) => s.replace(/["\\\n<]/g, ""));
+  const json = JSON.stringify(site(f, pictures, at)).replace(/</g, "\\u003c");
+  const js = files.js.replace(/<\/(script)/gi, "<\\/$1"), says0 = headOf(files, f, pictures);
+  return `<!doctype html>
+<html lang="${f.locale}" dir="${f.locale === "he" ? "rtl" : "ltr"}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>${esc(says0.title)}</title>
+<meta name="description" content="${esc(says0.description)}">
+${files.color ? `<meta name="theme-color" content="${esc(files.color)}">\n` : ""}${o.head ?? ""}<style>
+${o.letters ?? lettersCss(lettersOf(files.css, f.locale))}
+${BASE_CSS}
+${css}
+</style>
+</head>
+<body>
+${html}
+<script>const SITE = ${json};
+${KIT_JS}</script>
+<script>(() => {
+${js}
+})();</script>
+</body>
+</html>
+`;
+}

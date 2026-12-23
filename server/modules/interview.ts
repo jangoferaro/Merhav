@@ -3,6 +3,8 @@ import type { ToolImpl } from "../llm";
 import { db, now, logActivity } from "../db";
 import { workspaceLocale, wsText } from "../locale";
 import { localeInfo } from "../../shared/locale";
+import { UserError } from "../errors";
+import { pageOnline, pagesOf, workshopOn } from "./atelier/store";
 import { getSiteContent, saveSiteContent } from "./site";
 
 /**
@@ -60,12 +62,34 @@ export function interviewTools(workspaceId: string): ToolImpl[] {
       schema: z.object({}),
       inputSchema: { type: "object", properties: {} },
       run: async () => {
+        if (pageOnline(workspaceId)) return "Nothing was changed: the page that is online was built for this business from an empty file, and this tool writes only the standard page, which nobody sees now. For a change on it use change_site_page.";
         const { getSiteSettings } = await import("./site");
         const c = await (await import("./siteDesign")).writeSite(workspaceId, { images: false });
         const s = getSiteSettings(workspaceId);
         return `Page rewritten. New headline: "${c.headline}". ${s.enabled ? `It is live at /p/${s.slug}.` : "The page is not switched on yet (Settings, business page)."}`;
       },
     },
+    ...(workshopOn(workspaceId) && pagesOf(workspaceId).some((p) => p.status === "live" || p.status === "ready")
+      ? [
+          {
+            name: "change_site_page",
+            description: "Has the designer change something on the business's own page (its words, pictures, sizes, a part of it). Only what the owner asked for, in their words. The designer works in the background; the new version waits for the owner in the dashboard (My Site), and nothing online changes until they put it there.",
+            schema: z.object({ ask: z.string().min(3).max(2000) }),
+            inputSchema: { type: "object", properties: { ask: { type: "string", description: "what the owner wants changed, as they said it" } }, required: ["ask"] },
+            run: async ({ ask }: { ask: string }) => {
+              const pages = pagesOf(workspaceId), from = pages.find((p) => p.status === "ready" || p.status === "live");
+              if (!from) return "There is no page to change yet.";
+              try {
+                (await import("./atelier/job")).buildPage(workspaceId, { from: from.id, ask });
+              } catch (e) {
+                if (e instanceof UserError) return `Not started: ${wsText(workspaceId, e.key, e.vars)}`;
+                throw e;
+              }
+              return "The designer started. It takes a while; the new version will wait for the owner in My Site, where they look at it and put it online themselves. Nothing online has changed yet.";
+            },
+          },
+        ]
+      : []),
   ] as unknown as ToolImpl[];
 }
 

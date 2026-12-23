@@ -1,0 +1,77 @@
+/**
+ * What the browser itself finds on a page our designer built: a small page that works, on every screen, gives nothing
+ * to settle; the same page with known faults gives each of them, by its name. And the scissors that take a subject off
+ * its backdrop. (What the designer sees of a page: atelierLook.test.ts.)
+ */
+import sharp from "sharp";
+import { describe, expect, it } from "vitest";
+import { tryPage } from "./modules/atelier/browser";
+import { cutOut } from "./modules/atelier/cutOut";
+import { madeWithAi } from "./modules/atelier/tools";
+import { hasBrowser, work } from "./tests/atelierPage";
+
+const said = (f: Awaited<ReturnType<typeof tryPage>>) => f.map((x) => `${x.level}: ${x.what}`);
+
+describe.skipIf(!hasBrowser)("trying a page in a browser", () => {
+  it("a page that works has nothing to settle, on six screens and with less movement; in Hebrew the line about AI may stand at the bottom", { timeout: 90_000 }, async () => {
+    expect(said(await tryPage(await work("he", { first: '<img src="{{img:bench}}" alt="">', foot: "<small>{{ai}}</small>" })))).toEqual([]);
+  });
+
+  it("whatever a visitor would stumble on is found", { timeout: 90_000 }, async () => {
+    const f = said(
+      await tryPage(
+        await work("it", {
+          // Pictures made with AI, and the words that say so only at the very bottom.
+          first: '<img src="{{img:bench}}" alt=""><p class="long">Unaparolalunghissimachenonstadentroloschermo</p>',
+          foot: "<small>{{ai}}</small>",
+          second: `<button type="button">Fermo</button><p class="pale">Quasi invisibile</p><p class="tiny">Piccolissimo</p><div class="on"><p>Una riga sopra</p><p>Un'altra riga sotto</p></div><div class="under"><a href="{{tel}}">Chiama Dora</a><b></b></div>`,
+          css: `.long{font-size:60px;white-space:nowrap;overflow:hidden}.pale{color:#d8d8d8}.tiny{font-size:9px}.on{position:relative;height:30px}.on p{position:absolute;top:0;inset-inline-start:0}.under{position:relative;height:50px}.under a{display:block;padding:12px 0}.under b{position:absolute;inset:0;background:#eee}`,
+          js: `setTimeout(() => { throw new Error("rotto"); }, 50);`,
+          wa: '<p style="padding:20px"><a href="{{wa:Ciao Dora}}">WhatsApp</a></p>',
+        })
+      )
+    );
+    const has = (level: string, re: RegExp) => expect(f.filter((x) => x.startsWith(level) && re.test(x)), `${level} ${re}\n${f.join("\n")}`).not.toEqual([]);
+    has("stop", /no way to write to the business on the first screen/);
+    has("stop", /a picture made with AI is seen before the words that say so/);
+    has("stop", /an error in your code: rotto/);
+    has("stop", /"Chiama Dora" can never be pressed/);
+    has("stop", /"Quasi invisibile" is hard to read/);
+    has("fix", /"Unaparolalunghissima[^"]*" is never seen whole/);
+    has("fix", /"Piccolissimo" is too small/);
+    has("fix", /words lie on words: "Una riga sopra" and "Un'altra riga sotto"/);
+    has("fix", /nothing happens when "Fermo" is pressed/);
+    // Each once, with the screens it was seen on, not once for every screen.
+    expect(f.filter((x) => /Piccolissimo/.test(x))).toHaveLength(1);
+  });
+});
+
+describe("taking a subject off its backdrop", () => {
+  const drawn = (ground: string, inside: string, w = 900, h = 600) => sharp({ create: { width: w, height: h, channels: 3, background: ground } }).composite([{ input: Buffer.from(`<svg width="${w}" height="${h}">${inside}</svg>`) }]).png().toBuffer();
+
+  it("the subject stays whole and in its own colour, and nothing of the backdrop stays around it", async () => {
+    const c = await cutOut(await drawn("#F2401F", '<ellipse cx="450" cy="300" rx="200" ry="180" fill="#1d2b64"/><circle cx="450" cy="300" r="40" fill="#F2401F"/>'), 1400, madeWithAi("drawn"));
+    if (!c.ok) throw new Error(c.why);
+    expect(c.w / c.h).toBeCloseTo(400 / 360, 1);
+    const { data, info } = await sharp(c.webp).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+    const at = (x: number, y: number) => [...data.subarray((Math.round(y * (info.height - 1)) * info.width + Math.round(x * (info.width - 1))) * 4).subarray(0, 4)];
+    expect(at(0.01, 0.01)[3]).toBe(0);
+    expect(at(0.5, 0.5)[3]).toBe(255); // a hole no edge leads to belongs to the subject
+    const [r, g, b, a] = at(0.25, 0.5);
+    expect(a).toBe(255);
+    expect(Math.hypot(r - 0x1d, g - 0x2b, b - 0x64)).toBeLessThan(12);
+    // Along the rim, no red one could see.
+    let rim = 0, red = 0;
+    for (let i = 0; i < data.length; i += 4) if (data[i + 3] > 200 && Math.hypot((i / 4) % info.width - info.width / 2, Math.floor(i / 4 / info.width) - info.height / 2) > 120) (rim++, data[i] > 110 && red++);
+    expect(red / rim).toBeLessThan(0.002);
+    expect((await sharp(c.webp).metadata()).xmp?.toString()).toContain("trainedAlgorithmicMedia");
+  });
+
+  it("where it cannot be done it says why, and gives nothing", async () => {
+    expect(await cutOut(await drawn("#8a8a88", '<circle cx="450" cy="300" r="150" fill="#1d2b64"/>'))).toEqual({ ok: false, why: expect.stringContaining("too grey") });
+    expect(await cutOut(await drawn("#F2401F", '<rect x="0" y="0" width="500" height="600" fill="#1d2b64"/>'))).toEqual({ ok: false, why: expect.stringContaining("something other than one flat colour") });
+    expect(await cutOut(await drawn("#F2401F", ""))).toEqual({ ok: false, why: expect.stringContaining("nothing stands out") });
+    const low = await cutOut(await drawn("#F2401F", '<rect x="300" y="250" width="300" height="350" fill="#1d2b64"/>'));
+    expect(low).toMatchObject({ ok: true, notes: [expect.stringContaining("cut by the bottom")] });
+  });
+});

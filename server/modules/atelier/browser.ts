@@ -1,0 +1,489 @@
+/**
+ * The designer's eyes, and the hands that try the page before anyone else does. The page is opened in a real browser
+ * exactly as it will be served (the same locked document, the same headers), from memory: nothing goes out, nobody is
+ * contacted. `film` photographs it the way a visitor scrolls it; `tryPage` goes over it on six screens and says what a
+ * visitor would stumble on: words that are never seen whole, words that cannot be read on what is behind them, a
+ * button nothing happens under, WhatsApp out of reach.
+ */
+import type { Browser, BrowserContext, Page } from "playwright-core";
+import { brandFontFile } from "../brandkit";
+import { withBrowser } from "../studio/render";
+import { assemble, byModel, forPhone, locked, onPage, waNumber, type Facts, type Files, type Picture } from "./page";
+
+export type Work = { files: Files; facts: Facts; pictures: Picture[]; data: (name: string) => Buffer | null };
+const HOME = "https://page.local";
+
+export const SCREENS: Record<string, { width: number; height: number }> = {
+  phone: { width: 390, height: 844 },
+  "small phone": { width: 360, height: 640 },
+  tablet: { width: 820, height: 1180 },
+  laptop: { width: 1366, height: 650 },
+  computer: { width: 1440, height: 900 },
+  "big screen": { width: 1920, height: 1080 },
+};
+export function screenOf(s: string) {
+  const m = /^(\d{3,4})\s*x\s*(\d{3,4})$/.exec(s.trim());
+  return m ? { width: Number(m[1]), height: Number(m[2]) } : (SCREENS[s.trim().toLowerCase()] ?? null);
+}
+
+export type Heard = { errors: string[]; outside: string[]; missing: string[]; bytes: number };
+async function open(b: Browser, w: Work, view: { width: number; height: number }, o: { calm?: boolean } = {}) {
+  const heard: Heard = { errors: [], outside: [], missing: [], bytes: 0 };
+  const touch = view.width < 1000, phone = view.width < 500;
+  const ctx = await b.newContext({ viewport: view, hasTouch: touch, locale: w.facts.locale === "he" ? "he-IL" : "it-IT", reducedMotion: o.calm ? "reduce" : "no-preference" });
+  ctx.setDefaultTimeout(5000);
+  // Our bundler names inner functions with a helper the page does not have.
+  await ctx.addInitScript("window.__name ??= (f) => f");
+  const html = assemble(w.files, w.facts, w.pictures, { img: (n) => `/img/${n}` });
+  await ctx.route("**", async (r) => {
+    const u = r.request().url();
+    if (/^(data|blob|about):/.test(u)) return r.continue();
+    const { origin, pathname } = new URL(u);
+    if (origin !== HOME) {
+      heard.outside.push(u);
+      return r.abort();
+    }
+    if (pathname === "/") return r.fulfill({ status: 200, contentType: "text/html; charset=utf-8", headers: { "content-security-policy": locked(HOME) }, body: html });
+    const [, kind, a, f] = pathname.split("/").map(decodeURIComponent);
+    const whole = kind === "img" ? w.data(a) : kind === "brand-fonts" && f ? brandFontFile(a, f) : null;
+    const body = whole && phone && kind === "img" ? await forPhone(whole) : whole;
+    if (!body) {
+      heard.missing.push(pathname);
+      return r.fulfill({ status: 404, body: "" });
+    }
+    heard.bytes += body.length;
+    return r.fulfill({ status: 200, contentType: kind === "img" ? (phone ? "image/webp" : (w.pictures.find((p) => p.name === a)?.mime ?? "image/webp")) : "font/woff2", headers: { "access-control-allow-origin": "*" }, body });
+  });
+  const page = await ctx.newPage();
+  page.on("pageerror", (e) => heard.errors.push(e.message.split("\n")[0]));
+  page.on("console", (m) => m.type() === "error" && !/Failed to load resource/.test(m.text()) && heard.errors.push(m.text().slice(0, 200)));
+  await page.goto(`${HOME}/`, { waitUntil: "load", timeout: 20_000 });
+  await page.evaluate(() => document.fonts.ready.then(() => null));
+  return { ctx, page, heard, html };
+}
+
+/** Goes to a place in the page the way a hand does, in small steps, so whatever follows the scroll has followed. */
+async function goTo(page: Page, to: number | string, steps = 10) {
+  await page.evaluate(
+    async ({ to, steps }) => {
+      const end = document.documentElement.scrollHeight - innerHeight;
+      let y = typeof to === "number" ? to * end : 0;
+      if (typeof to === "string") {
+        const el = document.querySelector(to);
+        if (!el) throw new Error(`nothing matches ${to}`);
+        const r = el.getBoundingClientRect();
+        y = r.height > innerHeight ? r.top + scrollY : r.top + scrollY - (innerHeight - r.height) / 2;
+      }
+      const from = scrollY;
+      for (let k = 1; k <= steps; k++) {
+        scrollTo({ top: from + ((Math.min(end, Math.max(0, y)) - from) * k) / steps, behavior: "instant" });
+        await new Promise((ok) => requestAnimationFrame(ok));
+      }
+    },
+    { to, steps }
+  );
+}
+
+export type Act = { press?: string; hover?: string; drag?: [number, number][]; type?: string; on?: string; wait?: number };
+async function act(page: Page, a: Act, touch: boolean) {
+  if (a.wait) return void (await page.waitForTimeout(Math.min(6000, a.wait)));
+  if (a.hover) return void (await page.hover(a.hover));
+  if (a.press) return void (touch ? await page.tap(a.press) : await page.click(a.press));
+  if (a.type !== undefined && a.on) return void (await page.fill(a.on, a.type));
+  if (a.drag?.length) {
+    const box = a.on ? await page.locator(a.on).first().boundingBox() : { x: 0, y: 0, ...page.viewportSize()! };
+    if (!box) throw new Error(`nothing to drag on: ${a.on}`);
+    const at = (p: [number, number]) => [box.x + p[0] * box.width, box.y + p[1] * box.height] as const;
+    if (touch) {
+      // A finger, not a mouse: what stands under it may scroll instead of moving.
+      const cdp = await page.context().newCDPSession(page);
+      const send = (type: "touchStart" | "touchMove" | "touchEnd", p?: readonly [number, number]) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints: p ? [{ x: p[0], y: p[1] }] : [] });
+      await send("touchStart", at(a.drag[0]));
+      for (let i = 1; i < a.drag.length; i++) {
+        const [from, to] = [at(a.drag[i - 1]), at(a.drag[i])];
+        for (let k = 1; k <= 14; k++) {
+          await send("touchMove", [from[0] + ((to[0] - from[0]) * k) / 14, from[1] + ((to[1] - from[1]) * k) / 14]);
+          await page.waitForTimeout(12);
+        }
+      }
+      await send("touchEnd");
+      return void (await cdp.detach());
+    }
+    await page.mouse.move(...at(a.drag[0]));
+    await page.mouse.down();
+    for (let i = 1; i < a.drag.length; i++) await page.mouse.move(...at(a.drag[i]), { steps: 14 });
+    await page.mouse.up();
+  }
+}
+
+/** Many photographs on one sheet, each with where it was taken. */
+export async function sheetOf(shots: { label: string; png: Buffer }[], per: number, wide: number) {
+  const sharp = (await import("sharp")).default;
+  const gap = 10, bar = 22, rows = Math.ceil(shots.length / per), cols = Math.min(per, shots.length);
+  const small = await Promise.all(shots.map(async (s) => ({ label: s.label, ...(await sharp(s.png).resize({ width: wide }).png().toBuffer({ resolveWithObject: true })) })));
+  const tall = Math.max(...small.map((s) => s.info.height)) + bar + gap;
+  const W = cols * (wide + gap) - gap, H = rows * tall - gap;
+  const label = (t: string) => Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${wide}" height="${bar}"><text x="2" y="16" font-family="sans-serif" font-size="13" fill="#444">${t.replace(/[&<>]/g, "")}</text></svg>`);
+  return sharp({ create: { width: W, height: H, channels: 3, background: "#ffffff" } })
+    .composite(small.flatMap((s, i) => {
+      const left = (i % per) * (wide + gap), top = Math.floor(i / per) * tall;
+      return [{ input: label(s.label), left, top }, { input: s.data, left, top: top + bar }];
+    }))
+    .jpeg({ quality: 84 })
+    .toBuffer();
+}
+
+export type LookAt = { screen: string; at?: (number | string)[]; act?: Act[]; close?: boolean; calm?: boolean };
+export type Looked = { sheets: Buffer[]; notes: string[] };
+/** What a visitor sees: the page from top to bottom, or the places asked for, or what happens after each action. */
+export function film(w: Work, q: LookAt): Promise<Looked> {
+  const view = screenOf(q.screen) ?? SCREENS.phone;
+  return withBrowser(async (b) => {
+    const { ctx, page, heard } = await open(b, w, view, { calm: q.calm });
+    try {
+      await page.waitForTimeout(1400);
+      const shots: { label: string; png: Buffer }[] = [];
+      const snap = async (label: string) => shots.push({ label, png: await page.screenshot({ type: "png" }) });
+      const screens = await page.evaluate(() => document.documentElement.scrollHeight / innerHeight);
+      const narrow = view.width < 700, most = narrow ? 10 : 8;
+      const places = q.at?.length ? q.at.slice(0, 12) : q.act?.length ? [0] : Array.from({ length: most }, (_, i) => i / (most - 1));
+      const notes: string[] = [];
+      for (const p of places) {
+        try {
+          await goTo(page, p);
+        } catch (e) {
+          notes.push((e as Error).message.split("\n")[0].replace(/^.*Error: /, ""));
+          continue;
+        }
+        await page.waitForTimeout(450);
+        await snap(typeof p === "number" ? `${Math.round(p * 100)}% of the way down` : p);
+      }
+      for (const [i, a] of (q.act ?? []).slice(0, 10).entries()) {
+        const name = a.press ? `press ${a.press}` : a.hover ? `hover ${a.hover}` : a.drag ? `drag on ${a.on ?? "the screen"}` : a.type !== undefined ? `type in ${a.on}` : `wait ${a.wait} ms`;
+        await act(page, a, view.width < 1000).catch((e) => notes.push(`"${name}" did not work: ${(e as Error).message.split("\n")[0]}`));
+        await page.waitForTimeout(a.wait ? 0 : 450);
+        await snap(`${i + 1}. after ${name}`);
+      }
+      const wide = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+      if (wide > 1) notes.push(`the page is ${wide}px wider than the screen`);
+      if (heard.errors.length) notes.push(`errors in your code: ${[...new Set(heard.errors)].slice(0, 6).join(" | ")}`);
+      if (heard.missing.length) notes.push(`not found: ${[...new Set(heard.missing)].join(", ")}`);
+      if (heard.outside.length) notes.push(`outside addresses are blocked: ${[...new Set(heard.outside)].slice(0, 4).join(", ")}`);
+      notes.unshift(`${view.width}x${view.height}. The page is ${screens.toFixed(1)} screens long; ${Math.round(heard.bytes / 1024)} KB of pictures and letters were loaded.`);
+      const sheets: Buffer[] = [];
+      if (q.close) for (const s of shots.slice(0, 2)) sheets.push(await (await import("sharp")).default(s.png).jpeg({ quality: 90 }).toBuffer());
+      else {
+        const per = narrow ? 5 : view.width < 1000 ? 4 : 2, wideEach = narrow ? 300 : view.width < 1000 ? 380 : 770, onSheet = per * (narrow ? 2 : view.width < 1000 ? 2 : 4);
+        for (let i = 0; i < shots.length; i += onSheet) sheets.push(await sheetOf(shots.slice(i, i + onSheet), per, wideEach));
+      }
+      return { sheets, notes };
+    } finally {
+      await ctx.close();
+    }
+  }, 120_000);
+}
+
+/** The first screen as a shared link shows it (WhatsApp, Facebook): 1200x630. */
+export function cover(w: Work): Promise<Buffer> {
+  return withBrowser(async (b) => {
+    const { ctx, page } = await open(b, w, { width: 1200, height: 630 });
+    try {
+      await page.waitForTimeout(2600);
+      return await page.screenshot({ type: "jpeg", quality: 86 });
+    } finally {
+      await ctx.close();
+    }
+  }, 60_000);
+}
+
+// ---- Going over the page before anyone else does ----------------------------------------------------------------
+
+/** stop: a visitor is lost or misled; fix: something a visitor sees is broken; note: worth a look. */
+export type Fault = { level: "stop" | "fix" | "note"; what: string };
+type Line = { id: number; text: string; x: number; y: number; w: number; h: number; whole: number; clear: number; size: number; bold: boolean; decor: boolean; hidden: boolean; under: boolean };
+type Control = { id: number; name: string; tag: string; href: string; w: number; h: number; reach: boolean; by: string; inText: boolean };
+
+/** Everything written and everything that can be pressed on the screen right now. Runs inside the page. */
+function survey() {
+  const W = innerWidth, H = innerHeight;
+  const store = window as unknown as { __ids?: WeakMap<Node, number>; __n?: number };
+  store.__ids ??= new WeakMap();
+  store.__n ??= 0;
+  const idOf = (n: Node) => {
+    if (!store.__ids!.has(n)) store.__ids!.set(n, store.__n!++);
+    return store.__ids!.get(n)!;
+  };
+  const clean = (s: string | null | undefined) => (s ?? "").replace(/\s+/g, " ").trim();
+  const clear = (el: Element) => {
+    let o = 1;
+    for (let e: Element | null = el; e; e = e.parentElement) {
+      const s = getComputedStyle(e);
+      if (s.visibility === "hidden" || s.display === "none") return 0;
+      o *= Number(s.opacity);
+    }
+    return o;
+  };
+  /** What of a box is not cut away by the boxes around it, or by the window. */
+  const clip = (el: Element, b: { left: number; right: number; top: number; bottom: number }) => {
+    let [l, r, t, d] = [Math.max(0, b.left), Math.min(W, b.right), Math.max(0, b.top), Math.min(H, b.bottom)];
+    for (let e: Element | null = el; e && e !== document.body; e = e.parentElement) {
+      const s = getComputedStyle(e);
+      if (s.overflowX === "visible" && s.overflowY === "visible") continue;
+      const q = e.getBoundingClientRect();
+      if (s.overflowX !== "visible") [l, r] = [Math.max(l, q.left), Math.min(r, q.right)];
+      if (s.overflowY !== "visible") [t, d] = [Math.max(t, q.top), Math.min(d, q.bottom)];
+    }
+    return { w: Math.max(0, r - l), h: Math.max(0, d - t) };
+  };
+  const strip = (el: Element) => {
+    for (let e = el.parentElement; e && e !== document.body; e = e.parentElement) if (/auto|scroll/.test(getComputedStyle(e).overflowX) && e.scrollWidth > e.clientWidth + 4) return true;
+    return false;
+  };
+  const lines: Line[] = [];
+  const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+    const el = n.parentElement, text = clean(n.textContent);
+    if (!el || !/[\p{L}\d]/u.test(text) || /^(SCRIPT|STYLE|NOSCRIPT|OPTION|TITLE)$/.test(el.tagName) || el.closest(".sr")) continue;
+    const s = getComputedStyle(el), range = document.createRange();
+    range.selectNodeContents(n);
+    const all = range.getBoundingClientRect();
+    if (all.bottom < 0 || all.top > H || !all.width || !all.height) continue;
+    const seen = clear(el);
+    if (seen < 0.02 || s.clipPath === "inset(50%)") continue;
+    // Letters stand well inside their line: a tight line-height is not a cut.
+    const pad = Math.max(0, all.height * 0.12), v = clip(el, { left: all.left + 1, right: all.right - 1, top: all.top + pad, bottom: all.bottom - pad });
+    const whole = strip(el) ? 1 : Math.min(v.w / Math.max(1, all.width - 2), v.h / Math.max(1, all.height - 2 * pad));
+    const [cx, cy] = [all.left + all.width / 2, all.top + all.height / 2];
+    const top = cx > 0 && cy > 0 && cx < W && cy < H ? document.elementFromPoint(cx, cy) : null;
+    // Covered only by something one cannot see through: an empty box over words, or other words, hide nothing.
+    let cover = false;
+    for (let e: Element | null = top; e && !e.contains(el) && !el.contains(e); e = e.parentElement) {
+      const q = getComputedStyle(e);
+      if (/^(IMG|CANVAS|VIDEO|svg)$/.test(e.tagName) || q.backgroundImage !== "none" || !/transparent|, 0(?:\.\d+)?\)$/.test(q.backgroundColor)) cover = true;
+    }
+    lines.push({ id: idOf(n), text: text.slice(0, 70), x: all.left, y: all.top, w: all.width, h: all.height, whole: all.height > H ? 1 : whole, clear: seen, size: parseFloat(s.fontSize) * (all.height && el.offsetHeight ? Math.min(4, el.getBoundingClientRect().height / el.offsetHeight || 1) : 1), bold: Number(s.fontWeight) >= 700, decor: !!el.closest("[aria-hidden=true]"), hidden: /transparent|rgba\(0, 0, 0, 0\)/.test(s.webkitTextFillColor), under: cover });
+  }
+  const controls: Control[] = [];
+  for (const el of document.querySelectorAll<HTMLElement>("a[href],button,summary,input,textarea,select,[role=button]")) {
+    if ((el as HTMLButtonElement).disabled || (el as HTMLInputElement).type === "hidden") continue;
+    const labels = (el as HTMLInputElement).labels, face = labels?.[0] && el.getBoundingClientRect().width < 24 ? labels[0] : el, b = face.getBoundingClientRect();
+    if (b.bottom < 0 || b.top > H || b.right < 0 || b.left > W || !b.width || !b.height) continue;
+    const [cx, cy] = [Math.min(W - 1, Math.max(1, b.left + b.width / 2)), Math.min(H - 1, Math.max(1, b.top + b.height / 2))];
+    const top = document.elementFromPoint(cx, cy), mine = (t: Element | null) => !!t && (el.contains(t) || face.contains(t) || t.contains(face) && t.tagName !== "BODY" && t.tagName !== "HTML" && t.children.length < 3 || !!labels && [...labels].some((l) => l.contains(t)));
+    controls.push({ id: idOf(el), name: clean(el.getAttribute("aria-label")) || clean(el.innerText) || clean(labels?.[0]?.innerText) || clean(el.querySelector("img")?.alt) || clean(el.getAttribute("title")) || clean(el.getAttribute("placeholder")), tag: el.tagName.toLowerCase(), href: el.getAttribute("href") ?? "", w: b.width, h: b.height, reach: clear(face) > 0.5 && mine(top) && b.top > -b.height / 2 && b.bottom < H + b.height / 2, by: top ? clean((top as HTMLElement).innerText).slice(0, 30) || top.tagName.toLowerCase() : "nothing", inText: el.tagName === "A" && getComputedStyle(el).display === "inline" });
+  }
+  return { lines, controls, y: scrollY, end: document.documentElement.scrollHeight - H, wide: document.documentElement.scrollWidth - W };
+}
+type Survey = ReturnType<typeof survey>;
+
+const quote = (s: string) => `"${s.length > 46 ? `${s.slice(0, 45)}…` : s}"`;
+const lum = (d: Buffer | Uint8Array, i: number) => {
+  const f = (v: number) => (v <= 10 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4);
+  return 0.2126 * f(d[i]) + 0.7152 * f(d[i + 1]) + 0.0722 * f(d[i + 2]);
+};
+/** How well each line reads on what is really behind it: the same screen photographed with its words and without them. */
+async function readability(page: Page, lines: Line[]): Promise<Map<number, number>> {
+  const sharp = (await import("sharp")).default, out = new Map<number, number>();
+  const raw = async () => sharp(await page.screenshot({ type: "png" })).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+  const a = await raw();
+  const tag = await page.addStyleTag({ content: "*{color:transparent!important;-webkit-text-fill-color:transparent!important;text-shadow:none!important;transition:none!important}" }).catch(() => null);
+  if (!tag) return out;
+  const b = await raw();
+  await tag.evaluate((el) => (el as Element).remove());
+  const W = a.info.width, H = a.info.height;
+  for (const l of lines) {
+    if (l.hidden || l.whole < 0.98 || l.clear < 0.6) continue;
+    const [x0, x1, y0, y1] = [Math.max(0, Math.floor(l.x)), Math.min(W, Math.ceil(l.x + l.w)), Math.max(0, Math.floor(l.y)), Math.min(H, Math.ceil(l.y + l.h))];
+    const step = Math.max(1, Math.round(Math.sqrt(((x1 - x0) * (y1 - y0)) / 24000)));
+    const found: { diff: number; ratio: number }[] = [];
+    for (let y = y0; y < y1; y += step)
+      for (let x = x0; x < x1; x += step) {
+        const i = (y * W + x) * 3, diff = Math.abs(a.data[i] - b.data[i]) + Math.abs(a.data[i + 1] - b.data[i + 1]) + Math.abs(a.data[i + 2] - b.data[i + 2]);
+        if (diff < 18) continue;
+        const [p, q] = [lum(a.data, i), lum(b.data, i)];
+        found.push({ diff, ratio: (Math.max(p, q) + 0.05) / (Math.min(p, q) + 0.05) });
+      }
+    if (found.length < 12) {
+      out.set(l.id, 1);
+      continue;
+    }
+    // The middle of the strokes, not their soft edges; and the weaker part of the line, not its average.
+    found.sort((p, q) => q.diff - p.diff);
+    const ink = found.slice(0, Math.max(8, Math.round(found.length * 0.45))).map((f) => f.ratio).sort((p, q) => p - q);
+    out.set(l.id, ink[Math.floor(ink.length * 0.25)]);
+  }
+  return out;
+}
+
+/** Is a picture made with AI on the screen now, and are the words that say so? Runs inside the page. */
+function labelled(urls: string[]) {
+  const seen = (el: Element, least: number, clear: number) => {
+    const r = el.getBoundingClientRect();
+    if (r.width < least || r.height < least || r.bottom < 8 || r.top > innerHeight - 8 || r.right < 8 || r.left > innerWidth - 8) return false;
+    let o = 1;
+    for (let e: Element | null = el; e; e = e.parentElement) {
+      const s = getComputedStyle(e);
+      if (s.visibility === "hidden" || s.display === "none") return false;
+      o *= Number(s.opacity);
+    }
+    return o > clear;
+  };
+  const picture = [...document.querySelectorAll("body *")].some((e) => {
+    const src = e.tagName === "IMG" ? (e as HTMLImageElement).currentSrc || (e as HTMLImageElement).src : getComputedStyle(e).backgroundImage;
+    return urls.some((u) => src.endsWith(u) || src.includes(`${u}"`)) && seen(e, 40, 0.2);
+  });
+  return { picture, says: [...document.querySelectorAll("[data-ai]")].some((e) => seen(e, 8, 0.6)) };
+}
+
+type Told = { best: number; line: Line; read: number };
+/** One screen size, from top to bottom. */
+async function pass(b: Browser, w: Work, label: string, view: { width: number; height: number }, o: { read?: boolean; calm?: boolean; press?: boolean }) {
+  const faults: Fault[] = [];
+  const add = (level: Fault["level"], what: string) => faults.push({ level, what: `${what} (${label})` });
+  const { ctx, page, heard } = await open(b, w, view, { calm: o.calm });
+  const lines = new Map<number, Told>(), controls = new Map<number, Control>(), away: number[] = [], clash = new Map<string, number>();
+  const ours = (c: Control) => /^(https:\/\/wa\.me\/|mailto:|tel:)/.test(c.href);
+  try {
+    await page.waitForTimeout(2200);
+    const first = (await page.evaluate(survey)) as Survey;
+    const phone = view.width < 700;
+    if (!first.controls.some((c) => ours(c) && c.reach)) add("stop", "no way to write to the business on the first screen: WhatsApp must be there before any scrolling");
+    const named = await page.evaluate((name) => {
+      const flat = (s: string) => s.replace(/[\s\u00a0]+/g, "").toLowerCase(), want = flat(name);
+      return [...document.querySelectorAll("body *")].some((e) => {
+        const r = e.getBoundingClientRect();
+        return r.height > 4 && r.top < innerHeight * 0.98 && r.bottom > 0 && r.height < innerHeight * 1.2 && (flat(e.getAttribute("aria-label") ?? "").includes(want) || flat((e as HTMLImageElement).alt ?? "").includes(want) || flat((e as HTMLElement).innerText ?? "").includes(want));
+      });
+    }, w.facts.name);
+    if (!named) add("fix", "the business's name is not on the first screen");
+    if (first.wide > 1) add("fix", `the page is ${first.wide}px wider than the screen`);
+    // In the European Union a visitor is told at first sight that a realistic picture was made with AI (AI Act, art. 50).
+    const made = w.facts.locale === "it" ? onPage(w.files, w.pictures).filter(byModel) : [], urls = made.map((p) => `/img/${p.name}`);
+    let untold = made.length > 0;
+    const inCode = made.some((p) => new RegExp(`(?<![A-Za-z0-9-])${p.name}(?![A-Za-z0-9-])`).test(w.files.js));
+    const step = view.height * 0.3;
+    for (let y = 0, i = 0; i < 90; y += step, i++) {
+      await page.evaluate(async (y) => {
+        scrollTo({ top: y, behavior: "instant" });
+        for (let k = 0; k < 3; k++) await new Promise((ok) => requestAnimationFrame(ok));
+      }, y);
+      await page.waitForTimeout(o.read ? 230 : 130);
+      const s = (await page.evaluate(survey)) as Survey;
+      if (untold) {
+        const now = await page.evaluate(labelled, urls);
+        if (now.says) untold = false;
+        else if (now.picture || (inCode && i === 0)) {
+          untold = false;
+          add("stop", "a picture made with AI is seen before the words that say so: {{ai}} must be on the same screen as the first of them, easy to read");
+        }
+      }
+      const read = o.read && i % 2 === 0 ? await readability(page, s.lines) : null;
+      for (const l of s.lines) {
+        const was = lines.get(l.id), got = l.clear < 0.6 ? Math.min(l.whole, 0.5) : l.whole;
+        lines.set(l.id, { best: Math.max(was?.best ?? 0, got), line: !was || got > was.best ? l : was.line, read: Math.max(was?.read ?? 0, read?.get(l.id) ?? 0) });
+      }
+      for (const c of s.controls) {
+        const was = controls.get(c.id);
+        controls.set(c.id, !was || (c.reach && !was.reach) ? c : { ...was, href: c.href });
+      }
+      if (!s.controls.some((c) => ours(c) && c.reach)) away.push(y / view.height);
+      const strong = s.lines.filter((l) => !l.decor && !l.under && l.clear > 0.9 && l.whole > 0.6);
+      for (let p = 0; p < strong.length; p++)
+        for (let q = p + 1; q < strong.length; q++) {
+          const [A, B] = [strong[p], strong[q]], cut = (l: Line) => ({ t: l.y + l.h * 0.22, b: l.y + l.h * 0.78 }), [a, c] = [cut(A), cut(B)];
+          const over = Math.max(0, Math.min(A.x + A.w, B.x + B.w) - Math.max(A.x, B.x)) * Math.max(0, Math.min(a.b, c.b) - Math.max(a.t, c.t));
+          if (over > 0.12 * Math.min(A.w * (a.b - a.t), B.w * (c.b - c.t))) clash.set(`${quote(A.text)} and ${quote(B.text)}`, (clash.get(`${quote(A.text)} and ${quote(B.text)}`) ?? 0) + 1);
+        }
+      if (y >= s.end) break;
+    }
+    for (const { best, line, read } of lines.values()) {
+      if (line.decor) continue;
+      if (best < 0.97) add("fix", `${quote(line.text)} is never seen whole`);
+      else if (o.read && read && !line.hidden && read < (line.size >= 24 || (line.size >= 18.6 && line.bold) ? 2.5 : 3.7)) add(read < 1.6 ? "stop" : "fix", `${quote(line.text)} is hard to read on what is behind it (contrast ${read.toFixed(1)})`);
+      if (line.size < 11.8 && best >= 0.97) add("fix", `${quote(line.text)} is too small (${line.size.toFixed(0)}px)`);
+    }
+    for (const [pair, times] of clash) if (times > 1) add("fix", `words lie on words: ${pair}`);
+    for (const c of controls.values()) {
+      if (!c.name) add("fix", `a ${c.tag} has no name a screen reader can say${c.href ? ` (${c.href.slice(0, 40)})` : ""}`);
+      if (!c.reach) add(ours(c) ? "stop" : "fix", `${quote(c.name || c.href)} can never be pressed: ${quote(c.by)} is over it, or it is outside the screen`);
+      if (!c.inText && (c.w < 24 || c.h < 24)) add("fix", `${quote(c.name)} is too small to press (${Math.round(c.w)}x${Math.round(c.h)})`);
+      else if (phone && !c.inText && c.tag !== "input" && c.h < 40 && ours(c)) add("note", `${quote(c.name)} is a small target for a thumb (${Math.round(c.h)}px high)`);
+    }
+    if (away.length > 2 && phone) add(away.length > 8 ? "fix" : "note", `no WhatsApp button on the screen for ${away.length * 0.3 > 1 ? `about ${Math.round(away.length * 0.3)} screens` : "a while"}, from ${away[0].toFixed(1)} screens down`);
+    if (o.press) await pressAll(page, add);
+    // Whatever was pressed, every way in must lead to the owner, with a message a person would send.
+    const wa = waNumber(w.facts);
+    for (const href of await page.evaluate(() => [...document.querySelectorAll("a[href^='https://wa.me/'],a[href^='tel:'],a[href^='mailto:']")].map((a) => a.getAttribute("href")!))) {
+      if (href.startsWith("https://wa.me/")) {
+        const u = new URL(href), text = u.searchParams.get("text") ?? "";
+        if (!wa || u.pathname.slice(1) !== wa) add("stop", "a WhatsApp link does not lead to the owner's number: use {{wa:…}} or kit.wa()");
+        if (!text.trim() || /undefined|NaN|null|\[object|\{\{|\}\}/.test(text)) add("stop", `a WhatsApp message is broken: ${quote(text)}`);
+      } else if (href.startsWith("tel:") && href.replace(/\D/g, "").slice(-8) !== w.facts.phone.replace(/\D/g, "").slice(-8)) add("stop", `a call link leads elsewhere: ${href}`);
+    }
+    for (const e of new Set(heard.errors)) add("stop", `an error in your code: ${e}`);
+    for (const m of new Set(heard.missing)) add("stop", `not found: ${m}`);
+    for (const u of new Set(heard.outside)) if (!u.startsWith("https://wa.me/")) add("stop", `an outside address, which is blocked: ${u.slice(0, 80)}`);
+    return { faults, bytes: heard.bytes };
+  } finally {
+    await ctx.close();
+  }
+}
+
+/** Every button, pressed once: something has to change. */
+async function pressAll(page: Page, add: (level: Fault["level"], what: string) => void) {
+  const all = page.locator("button, summary, input[type=radio], input[type=checkbox]");
+  for (let i = 0; i < Math.min(await all.count(), 40); i++) {
+    const b = all.nth(i);
+    const name = await b.evaluate((el) => ((el as HTMLElement).getAttribute("aria-label") || (el as HTMLInputElement).labels?.[0]?.innerText || (el as HTMLElement).innerText || el.id).replace(/\s+/g, " ").trim()).catch(() => "");
+    if (await b.evaluate((el) => (el as HTMLButtonElement).disabled || !(el as HTMLElement).checkVisibility({ checkVisibilityCSS: true }) && !(el as HTMLInputElement).labels?.length).catch(() => true)) continue;
+    await b.evaluate((el) => {
+      const face = (el as HTMLInputElement).labels?.[0] ?? el, pinned = (() => {
+        for (let e = face.parentElement; e; e = e.parentElement) if (getComputedStyle(e).position === "sticky") return e;
+        return null;
+      })();
+      if (!pinned) face.scrollIntoView({ block: "center", behavior: "instant" });
+      const w = window as unknown as { __moves: number };
+      w.__moves = 0;
+      new MutationObserver((m) => (w.__moves += m.length)).observe(document.documentElement, { subtree: true, childList: true, attributes: true, characterData: true });
+      el.addEventListener("change", () => w.__moves++, { once: true });
+      (el as HTMLElement).click();
+    });
+    await page.waitForTimeout(260);
+    if (!(await page.evaluate(() => (window as unknown as { __moves: number }).__moves).catch(() => 1))) add("fix", `nothing happens when ${quote(name)} is pressed`);
+  }
+}
+
+/** The whole page, on the screens people have. Slow (about a minute): run when the designer thinks it is ready. */
+export async function tryPage(w: Work): Promise<Fault[]> {
+  const jobs: [string, { width: number; height: number }, { read?: boolean; calm?: boolean; press?: boolean }][] = [
+    ["phone 390x844", SCREENS.phone, { read: true, press: true }],
+    ["small phone 360x640", SCREENS["small phone"], {}],
+    ["phone, less movement", SCREENS.phone, { calm: true }],
+    ["tablet 820x1180", SCREENS.tablet, {}],
+    ["laptop 1366x650", SCREENS.laptop, {}],
+    ["computer 1440x900", SCREENS.computer, { read: true, press: true }],
+    ["big screen 1920x1080", SCREENS["big screen"], {}],
+  ];
+  const all: Fault[] = [];
+  let bytes = 0;
+  for (const [label, view, o] of jobs) {
+    const r = await withBrowser((b) => pass(b, w, label, view, o), 120_000).catch((e): { faults: Fault[]; bytes: number } => ({ faults: [{ level: "stop", what: `the page did not open: ${(e as Error).message.split("\n")[0]} (${label})` }], bytes: 0 }));
+    all.push(...r.faults);
+    if (view.width < 500) bytes = Math.max(bytes, r.bytes);
+  }
+  if (bytes > 4e6) all.push({ level: "fix", what: `on a phone the page weighs ${(bytes / 1e6).toFixed(1)} MB: too much on the street (up to 3)` });
+  else if (bytes > 3e6) all.push({ level: "note", what: `on a phone the page weighs ${(bytes / 1e6).toFixed(1)} MB` });
+  // The same fault on several screens is one line that names them.
+  const same = new Map<string, { level: Fault["level"]; at: string[] }>();
+  for (const f of all) {
+    const m = /^([\s\S]*) \(([^()]*\d+x\d+|phone, less movement)\)$/.exec(f.what), key = (m ? m[1] : f.what).replace(/contrast [\d.]+/, "contrast");
+    const was = same.get(key) ?? { level: f.level, at: [] };
+    if (m) was.at.push(m[2]);
+    if (f.level === "stop") was.level = "stop";
+    same.set(key, was);
+  }
+  const rank = { stop: 0, fix: 1, note: 2 };
+  return [...same].map(([what, v]) => ({ level: v.level, what: v.at.length ? `${what} [${v.at.join(", ")}]` : what })).sort((a, b) => rank[a.level] - rank[b.level]);
+}
+
+export type { BrowserContext };

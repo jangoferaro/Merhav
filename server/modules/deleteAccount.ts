@@ -33,7 +33,8 @@ export function deleteWorkspace(workspaceId: string, userId: string | null) {
     }
     d.exec("PRAGMA foreign_keys = ON");
   });
-  fs.rmSync(path.join(ENV.dataDir, "media", workspaceId), { recursive: true, force: true });
+  // Everything kept in files, by business: uploads, the visual engine's pictures, the pictures of its web page.
+  if (/^[\w-]+$/.test(workspaceId)) for (const kept of ["media", "visual", "pages"]) fs.rmSync(path.join(ENV.dataDir, kept, workspaceId), { recursive: true, force: true });
   for (const id of clips) if (/^[\w-]+$/.test(id)) fs.rmSync(path.join(ENV.dataDir, "voice", `${id}.mp3`), { force: true });
   return { tables: withWs.length };
 }

@@ -165,6 +165,7 @@ export function signatureTool(ws: string): ToolImpl {
       const p = Sig.safeParse(raw);
       if (!p.success) return "Not understood: figure must be one of the ready figures, or none.";
       if (!kitMarket(ws)) return "The design toolkit is not available now.";
+      if ((await import("../../modules/atelier/store")).pageOnline(ws)) return "Nothing was changed: the page that is online was built for this business from an empty file and carries no ready figures.";
       const { getSiteContent, saveSiteContent } = await import("../../modules/site");
       const c = getSiteContent(ws);
       const next = { ...c } as typeof c & { figure?: string };

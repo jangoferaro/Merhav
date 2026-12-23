@@ -1,0 +1,95 @@
+import { Router } from "express";
+import { z } from "zod";
+import { rateLimit, requireAuth } from "../auth";
+import { tr, wsText } from "../locale";
+import { canDraw } from "../modules/atelier/draw";
+import { buildPage, ideaOf, leftOf, LIMITS, publishPage, takeDown, toApprove } from "../modules/atelier/job";
+import { waHref } from "../modules/atelier/page";
+import { send } from "../modules/atelier/serve";
+import { addPhoto, aiChoice, chooseAi, factsFor, factsOf, getPage, judgePicture, KINDS, livePage, pagesOf, photosOf, picturesOf, removePhoto, workshopOn, type Kept, type Page } from "../modules/atelier/store";
+import { getSiteSettings } from "../modules/site";
+import { h, ownerOnly, ws } from "./util";
+
+/**
+ * The page our designer builds for one business, from the owner's side: their photos, their answer about pictures made
+ * with AI, the work as it goes on, every such picture before it is used, and the page going online. What is said here in
+ * the owner's name (a consent, a yes to a picture, going online) only the signed-in owner can say.
+ */
+export const atelier = Router();
+
+/** The owner's own photos a picture was made out of, to hold it against: for a picture with the owner in it, their face. */
+const besides = (p: Page, x: Kept) => {
+  if (x.origin !== "from-owner") return [];
+  const all = picturesOf(p.id), own = all.filter((q) => q.origin === "owner");
+  const from = new Set(x.from ?? []);
+  for (let n = -1; n !== from.size; ) {
+    n = from.size;
+    for (const q of all) if (from.has(q.name)) q.from?.forEach((f) => from.add(f));
+  }
+  const used = x.face ? own.filter((q) => q.face) : own.filter((q) => from.has(q.name));
+  return (used.length ? used : own).slice(0, 3).map((q) => `/page-pictures/${q.file}`);
+};
+const view = (p: Page) => ({
+  id: p.id, version: p.version, status: p.status, stage: p.stage, idea: ideaOf(p.plan), ask: p.ask, created: p.created, updated: p.updated,
+  // While it is being made pictures come and go: they are shown for a yes only when the page is ready.
+  pictures: p.status === "making" ? [] : toApprove(p).map((x) => ({ name: x.name, url: `/page-pictures/${x.file}`, w: x.w, h: x.h, mine: x.origin === "from-owner", face: !!x.face, beside: besides(p, x), approved: x.approved, note: x.note })),
+  stale: p.status !== "making" && factsFor(p).stale,
+});
+const answer = (w: string) => {
+  if (!workshopOn(w)) return { on: false as const };
+  const all = pagesOf(w), live = livePage(w), newest = all.find((p) => p.status !== "old") ?? null;
+  return {
+    on: true as const, url: `/p/${getSiteSettings(w).slug}`,
+    canDraw: canDraw(), choice: aiChoice(w), consent: wsText(w, "sitePage.consent"),
+    photos: photosOf(w).map((p) => ({ ...p, url: `/api/studio/media/${p.id}/file` })),
+    contact: !!waHref(factsOf(w), ""),
+    left: leftOf(w), limits: LIMITS(),
+    live: live && view(live),
+    page: newest && newest.id !== live?.id ? view(newest) : null,
+    earlier: all.filter((p) => p.status === "old").map((p) => ({ id: p.id, version: p.version, updated: p.updated })),
+  };
+};
+
+atelier.get("/site/page", requireAuth, h((req, res) => res.json(answer(ws(req)))));
+atelier.get(
+  "/site/page/:id/preview",
+  requireAuth,
+  h((req, res) => {
+    const p = workshopOn(ws(req)) ? getPage(ws(req), req.params.id) : null;
+    if (!p || !p.files.body.trim()) return res.status(404).type("text").send(tr(req, "err.notFound"));
+    send(req, res, p, false);
+  })
+);
+
+/** Everything below is the owner's to say; the answer is always the whole picture. */
+const own = (path: string, method: "post" | "put" | "delete", run: (w: string, req: import("express").Request) => unknown) =>
+  atelier[method](
+    path,
+    requireAuth,
+    ownerOnly,
+    h(async (req, res) => {
+      const w = ws(req);
+      if (!workshopOn(w)) return res.status(404).json({ error: tr(req, "err.notFound") });
+      if (!rateLimit(`site-page:${w}`, 120, 3600e3)) return res.status(429).json({ error: tr(req, "err.tooManyAttempts") });
+      const more = await run(w, req);
+      res.json({ ...answer(w), ...(more && typeof more === "object" ? more : {}) });
+    })
+  );
+own("/site/page/photos", "post", (w, req) => addPhoto(w, z.object({ id: z.string().max(80), kind: z.enum(KINDS), about: z.string().max(200).default("") }).parse(req.body)));
+own("/site/page/photos/:id", "delete", (w, req) => void removePhoto(w, req.params.id));
+own("/site/page/choice", "put", (w, req) => {
+  const { choice } = z.object({ choice: z.enum(["me", "things", "none"]) }).parse(req.body);
+  return chooseAi(w, choice, { text: wsText(w, "sitePage.consent"), by: req.auth!.user!.id });
+});
+own("/site/page/build", "post", (w) => void buildPage(w));
+own("/site/page/change", "post", (w, req) => {
+  const b = z.object({ id: z.string().max(80), ask: z.string().max(2000).default("") }).parse(req.body);
+  buildPage(w, { from: b.id, ask: b.ask });
+});
+own("/site/page/pictures", "post", (w, req) => {
+  const b = z.object({ id: z.string().max(80), name: z.string().max(40), approved: z.boolean().nullable(), note: z.string().max(400).default("") }).parse(req.body);
+  const p = getPage(w, b.id);
+  if (p && p.status !== "making") judgePicture(p.id, b.name, b.approved, b.note);
+});
+own("/site/page/publish", "post", (w, req) => void publishPage(w, z.object({ id: z.string().max(80) }).parse(req.body).id));
+own("/site/page/live", "delete", (w) => takeDown(w));

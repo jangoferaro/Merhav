@@ -252,7 +252,7 @@ async function call(route: string, body: string | FormData, headers: Record<stri
   const data = (await res.json().catch(() => ({}))) as { data?: { b64_json?: string }[]; usage?: ProviderResult["usage"]; error?: { message?: string; code?: string } };
   if (!res.ok || !data.data?.[0]?.b64_json) {
     const msg = (data.error?.message ?? `HTTP ${res.status}`).slice(0, 300);
-    if (res.status === 403) throw new ProviderError("no_access", `this account has no access to the model: ${msg}`);
+    if (res.status === 403 || data.error?.code === "model_not_found") throw new ProviderError("no_access", `this account has no access to the model: ${msg}`);
     if (data.error?.code === "moderation_blocked" || data.error?.code === "content_policy_violation") throw new ProviderError("refused", msg);
     if (res.status === 400) throw new ProviderError("bad_request", msg);
     // An HTTP error status: the service refused, nothing was made. A 200 without a picture may have been billed.
@@ -336,6 +336,36 @@ export async function generate(ws: string, specIn: unknown, spendId: string): Pr
   const sized = await finalSize(r.png, size.final, spec.transparent);
   const final = sized === r.png ? raw : await putAsset(ws, sized, { origin: "processed", parents: [raw.id], op: { name: "resize", params: { w: size.final.w, h: size.final.h, fit: "cover" } } });
   return { raw, final, costUsd: cost, prompt };
+}
+
+export type Brief = { prompt: string; size: string; quality: "low" | "medium" | "high"; images: { data: Buffer; mime: string }[] };
+/** What a picture after a free brief may cost at most. */
+export const briefEstimate = (r: Pick<Brief, "prompt" | "size" | "quality"> & { images: unknown[] }, model = imageModel()) => estimate({ quality: r.quality, size: r.size, inputImages: r.images.length, promptChars: r.prompt.length, model });
+/**
+ * A picture after a free brief, for the page workshop (atelier/draw.ts): the same approval, the same budget and the same
+ * counting as generate(). It is not kept here: the workshop keeps its own pictures.
+ */
+export async function pictureFor(ws: string, r: Brief, spendId: string, model = imageModel()): Promise<{ png: Buffer; costUsd: number }> {
+  const est = briefEstimate(r, model);
+  const hold = holdBudget(ws, spendId, est.usd, r.images.length ? "ai-edit" : "ai-image", model);
+  try {
+    reserve(ws, spendId, est.usd);
+  } catch (e) {
+    B.release(hold, "not approved");
+    throw e;
+  }
+  let made: ProviderResult;
+  try {
+    const q: GenRequest = { prompt: r.prompt, size: r.size, quality: r.quality, transparent: false, model };
+    made = r.images.length ? await provider().edit({ ...q, images: r.images }) : await provider().generate(q);
+  } catch (e) {
+    closeFailed(ws, spendId, hold, est.usd, e);
+    throw e;
+  }
+  const cost = actualCost(made.usage, est.usd);
+  settle(ws, spendId, cost);
+  B.settle(hold, cost, "", { measured: Boolean(made.usage?.output_tokens), sent: "completed" });
+  return { png: made.png, costUsd: cost };
 }
 
 /** 7D.4 reuse: the same brief, model, size and quality were already made for this business: use that one ($0). */

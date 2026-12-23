@@ -22,6 +22,7 @@ import { languageName } from "../../shared/locale";
 import { normalizePhone } from "../../shared/phone";
 import { parseProfile, type Profile } from "../../shared/profile";
 import type { SiteContent } from "../../shared/site";
+import { pageOnline } from "./atelier/store";
 import { beyondTold, type Beyond } from "./facts";
 import { saveProfile } from "./profile";
 import { getSiteContent, getSiteSettings, publicSite, saveSiteSettings, workspaceBySite } from "./site";
@@ -236,6 +237,11 @@ export function startCheck(ws: string, opts: { publish?: boolean; anyway?: boole
  */
 export function publishSite(ws: string, opts: { anyway?: boolean } = {}): { live: boolean; done: Promise<void> } {
   if (getSiteSettings(ws).enabled) return { live: true, done: Promise.resolve() };
+  // What goes back online is the page our designer built from an empty file: it passed its own check.
+  if (pageOnline(ws)) {
+    saveSiteSettings(ws, { enabled: true });
+    return { live: true, done: Promise.resolve() };
+  }
   const v = isDesigned(ws) ? checkView(ws) : null;
   const known = v?.status === "done" && v.current;
   if (!v || (known && (v.result === "ok" || (v.result === "fix" && opts.anyway)))) {

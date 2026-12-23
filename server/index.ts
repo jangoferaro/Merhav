@@ -22,6 +22,8 @@ import { billing } from "./routes/billing";
 import { payments } from "./routes/payments";
 import { studio } from "./routes/studio";
 import { blog } from "./routes/blog";
+import { atelier } from "./routes/atelier";
+import { pages } from "./modules/atelier/serve";
 import { handleMcp } from "./mcp";
 import { setupClient } from "./vite";
 import { startScheduler } from "./scheduler";
@@ -82,6 +84,8 @@ export function createApp() {
   });
   app.use(pub);
   app.use(brandFonts);
+  // The pages our designer built from an empty file (atelier/): with SITE_WORKSHOP off, and for every other business, on to the standard page.
+  app.use(pages);
   app.use(shareRoute);
   app.use(voice);
   app.use(billing);
@@ -115,6 +119,7 @@ export function createApp() {
   app.use("/api", inbox);
   app.use("/api", profile);
   app.use("/api", calendar);
+  app.use("/api", atelier);
   app.use("/api", google);
   app.use("/api", growth);
   app.use("/api", googleLogin);
@@ -166,6 +171,12 @@ async function main() {
       if (n) console.log(`Page checks resumed: ${n}`);
     } catch (e) {
       console.error("page checks resume:", (e as Error).message);
+    }
+    try {
+      const n = (await import("./modules/atelier/job")).resumePages();
+      if (n) console.log(`Pages our designer was building, resumed: ${n}`);
+    } catch (e) {
+      console.error("designer pages resume:", (e as Error).message);
     }
   });
 }

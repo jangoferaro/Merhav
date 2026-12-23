@@ -500,6 +500,8 @@ async function runToolLoopInner(opts: {
    * which a customer should never see. The text arrives as one delta when the turn ends.
    */
   finalTextOnly?: boolean;
+  /** How much one step of this loop may write (default: what the current step of the business is, usually a chat). */
+  outputTask?: OutputTask;
   /** Thinking effort for this loop (default ENV.chatEffort); live phone calls use "low" for speed. */
   effort?: "low" | "medium" | "high" | "xhigh" | "max";
   onEvent?: (e: LoopEvent) => void;
@@ -638,9 +640,9 @@ async function runToolLoopInner(opts: {
       // RC check E01: which allowance this step got, so a step cut off at the chat cap can be made once more (below).
       let cutAtChatCap = false;
       try {
-        const fit = allowance(opts.workspaceId, model, inChars, inImages, 32000, closing ? "final" : widen ? "long" : undefined);
+        const fit = allowance(opts.workspaceId, model, inChars, inImages, 32000, closing ? "final" : widen ? "long" : opts.outputTask);
         maxTokens = fit.maxTokens;
-        cutAtChatCap = !closing && !widen && fit.ok && fit.limitedBy === "task" && stepOf(opts.workspaceId).task === "chat";
+        cutAtChatCap = !closing && !widen && fit.ok && fit.limitedBy === "task" && (opts.outputTask ?? stepOf(opts.workspaceId).task) === "chat";
       } catch (e) {
         if ((await onBudgetStop(e, i)) === "end") {
           ended = "budget";

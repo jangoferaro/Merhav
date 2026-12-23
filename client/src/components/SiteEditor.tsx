@@ -332,7 +332,7 @@ function DesignFields({ d, set }: { d: SiteDesign; set: (patch: Partial<SiteDesi
 }
 
 /** A phone photo, resized to at most 2000 px and saved as JPEG (base64 without the data: prefix). */
-function shrink(file: File): Promise<string> {
+export function shrink(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
     const url = URL.createObjectURL(file);
     const im = new Image();

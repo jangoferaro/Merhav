@@ -1,0 +1,346 @@
+import { useEffect, useRef, useState } from "react";
+import { Check, ExternalLink, Loader2, Monitor, Plus, Smartphone, Wand2, X } from "lucide-react";
+import { confirmDialog } from "../lib/dialogs";
+import { api } from "../lib/api";
+import { useI18n } from "../lib/i18n";
+import { shrink } from "./SiteEditor";
+import { Button, Card, ErrorText, Textarea, cn } from "./ui";
+
+type Kind = "me" | "place" | "work";
+type Choice = "me" | "things" | "none";
+type Picture = { name: string; url: string; w: number; h: number; mine: boolean; /** The owner is in it. */ face: boolean; /** Their own photos, to hold it against. */ beside: string[]; approved: boolean | null; note: string };
+type Stage = "waiting" | "idea" | "pictures" | "building" | "looking" | "trying" | "eyes" | "again";
+type Page = { id: string; version: number; status: "making" | "ready" | "live" | "old" | "failed"; stage: Stage | ""; idea: string; ask: string; pictures: Picture[]; stale: boolean };
+type State = {
+  on: true;
+  url: string;
+  canDraw: boolean;
+  choice: Choice | "";
+  consent: string;
+  photos: { id: string; kind: Kind; about: string; url: string }[];
+  contact: boolean;
+  left: { builds: number; changes: number };
+  live: Page | null;
+  page: Page | null;
+  earlier: { id: string; version: number; updated: number }[];
+  tookDown?: boolean;
+};
+
+const KINDS: Kind[] = ["me", "place", "work"];
+const CHOICES: Choice[] = ["me", "things", "none"];
+
+/**
+ * The page our designer builds for this business from an empty file (server/modules/atelier): the owner's photos and
+ * their answer about pictures made with AI, the work while it goes on, a look at the result, a yes to every such
+ * picture, and the page going online. Nothing at all where it is switched off.
+ */
+export function SitePageCard({ onLive }: { onLive?: (live: boolean) => void }) {
+  const { t, locale } = useI18n();
+  const [s, setS] = useState<State | null>(null);
+  const [busy, setBusy] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [note, setNote] = useState<string | null>(null);
+  const [asking, setAsking] = useState(false);
+
+  const told = useRef(false);
+  const show = (r: State | { on: false }) => {
+    setS(r.on ? r : null);
+    const live = r.on && !!r.live;
+    if (live !== told.current) onLive?.((told.current = live));
+  };
+  useEffect(() => {
+    api<State | { on: false }>("/api/site/page").then(show).catch(() => {});
+  }, []);
+  // While it is being made, look again every few seconds.
+  const making = s?.page?.status === "making";
+  useEffect(() => {
+    if (!making) return;
+    const id = setInterval(() => api<State | { on: false }>("/api/site/page").then(show).catch(() => {}), 5000);
+    return () => clearInterval(id);
+  }, [making]);
+  if (!s) return null;
+
+  const act = async (what: string, fn: () => Promise<State>) => {
+    setBusy(what);
+    setError(null);
+    setNote(null);
+    try {
+      const r = await fn();
+      show(r);
+      if (r.tookDown) setNote(t("sitePage.tookDown"));
+      return r;
+    } catch (e) {
+      setError((e as Error).message);
+      return null;
+    } finally {
+      setBusy("");
+    }
+  };
+  const upload = (kind: Kind, files: FileList | null) =>
+    files?.length &&
+    act(`up-${kind}`, async () => {
+      let r = s;
+      for (const f of [...files].slice(0, 12)) {
+        const m = await api<{ id: string }>("/api/studio/uploads", { method: "POST", body: { filename: `${f.name.replace(/\.[^.]+$/, "")}.jpg`, base64: await shrink(f) } });
+        r = await api<State>("/api/site/page/photos", { method: "POST", body: { id: m.id, kind } });
+      }
+      return r;
+    });
+  const drop = async (id: string) => {
+    const r = await act("drop", () => api<State>(`/api/site/page/photos/${id}`, { method: "DELETE" }));
+    if (r && (r.live || r.page?.status === "ready")) setNote(t("sitePage.removeUsed"));
+  };
+  const choose = async (choice: Choice) => {
+    // Their own likeness: they read what it means first, and say yes to exactly that.
+    if (choice === "me" && s.choice !== "me") return setAsking(true);
+    setAsking(false);
+    if (choice === s.choice) return;
+    if (s.choice === "me" && (s.live || s.page) && !(await confirmDialog(t("sitePage.withdrawConfirm")))) return;
+    await act("choice", () => api<State>("/api/site/page/choice", { method: "PUT", body: { choice } }));
+  };
+  const build = () => act("build", () => api<State>("/api/site/page/build", { method: "POST" }));
+  const change = (id: string, ask: string) => act("change", () => api<State>("/api/site/page/change", { method: "POST", body: { id, ask } }));
+
+  const chosen: Choice | "" = asking ? "me" : s.choice;
+  /** What the owner gives: shown until there is a page, and again before a new one. */
+  const material = (
+    <div className="space-y-5">
+      <section className="space-y-2">
+        <h3 className="font-medium">{t("sitePage.photos")}</h3>
+        <p className="text-sm text-slate-600">{t("sitePage.photosHint")}</p>
+        <div className="grid gap-3 sm:grid-cols-3">
+          {KINDS.map((k) => (
+            <div key={k} className="rounded-xl border border-slate-200 p-3">
+              <p className="text-sm font-medium">{t(`sitePage.kind.${k}`)}</p>
+              <p className="text-xs text-slate-500">{t(`sitePage.kindHint.${k}`)}</p>
+              <div className="mt-2 flex flex-wrap gap-2">
+                {s.photos.filter((p) => p.kind === k).map((p) => (
+                  <span key={p.id} className="relative">
+                    <img src={p.url} alt={t(`sitePage.kind.${k}`)} className="size-16 rounded-lg object-cover" />
+                    <button type="button" aria-label={t("sitePage.removePhoto")} disabled={!!busy} onClick={() => drop(p.id)} className="absolute -end-2 -top-2 grid size-6 place-items-center rounded-full bg-slate-900 text-white">
+                      <X className="size-3.5" aria-hidden />
+                    </button>
+                  </span>
+                ))}
+                <label className={cn("grid size-16 cursor-pointer place-items-center rounded-lg border border-dashed border-slate-300 text-slate-500 focus-within:ring-2 focus-within:ring-brand-500 hover:bg-slate-50", busy && "pointer-events-none opacity-60")}>
+                  {busy === `up-${k}` ? <Loader2 className="size-5 animate-spin" aria-hidden /> : <Plus className="size-5" aria-hidden />}
+                  <span className="sr-only">{t("sitePage.addPhoto", { kind: t(`sitePage.kind.${k}`) })}</span>
+                  <input type="file" accept="image/*" multiple className="sr-only" onChange={(e) => { upload(k, e.target.files); e.target.value = ""; }} />
+                </label>
+              </div>
+            </div>
+          ))}
+        </div>
+        <p className="text-xs text-slate-500">{t("sitePage.people")}</p>
+      </section>
+      {s.canDraw && (
+        <fieldset className="space-y-2">
+          <legend className="font-medium">{t("sitePage.ai")}</legend>
+          <p className="text-sm text-slate-600">{t("sitePage.aiHint")}</p>
+          {CHOICES.map((c) => (
+            <label key={c} className={cn("flex cursor-pointer items-start gap-3 rounded-xl border p-3", chosen === c ? "border-brand-500 bg-brand-50" : "border-slate-200")}>
+              <input type="radio" name="site-ai" className="mt-1 size-4 accent-brand-600" checked={chosen === c} disabled={!!busy} onChange={() => choose(c)} />
+              <span>
+                <span className="block text-sm font-medium">{t(`sitePage.choice.${c}`)}</span>
+                <span className="block text-sm text-slate-600">{t(`sitePage.choiceHint.${c}`)}</span>
+                {c === "me" && chosen === "me" && !s.photos.some((p) => p.kind === "me") && <span className="mt-1 block text-sm font-medium text-amber-800">{t("sitePage.noFace")}</span>}
+              </span>
+            </label>
+          ))}
+          {asking && s.choice !== "me" && (
+            <div className="space-y-3 rounded-xl bg-slate-50 p-4">
+              <p className="text-sm text-slate-800">{s.consent}</p>
+              <Button loading={busy === "choice"} disabled={!!busy} onClick={async () => { if (await act("choice", () => api<State>("/api/site/page/choice", { method: "PUT", body: { choice: "me" } }))) setAsking(false); }}>{t("sitePage.consentYes")}</Button>
+            </div>
+          )}
+        </fieldset>
+      )}
+      {!s.contact && (
+        <p className="rounded-lg bg-amber-50 p-3 text-sm text-amber-900">
+          {t("sitePage.contact")} <a href="/business" className="font-medium underline">{t("sitePage.contactGo")}</a>
+        </p>
+      )}
+    </div>
+  );
+  const ready = s.contact && (!s.canDraw || (!!s.choice && !asking));
+
+  const p = s.page, live = s.live;
+  return (
+    <Card className="space-y-5 p-5">
+      <div>
+        <h2 className="flex items-center gap-2 font-semibold"><Wand2 className="size-4 text-brand-600" aria-hidden /> {t("sitePage.title")}</h2>
+        {!live && !p && <p className="mt-1 text-sm text-slate-600">{t("sitePage.intro")}</p>}
+      </div>
+
+      {p?.status === "making" && (
+        <section className="space-y-3 rounded-xl bg-slate-50 p-4" aria-live="polite">
+          <p className="font-medium">{t(p.ask ? "sitePage.makingChange" : "sitePage.making")}</p>
+          <p className="flex items-center gap-2 text-sm text-slate-700"><Loader2 className="size-4 shrink-0 animate-spin" aria-hidden /> {t(`sitePage.stage.${p.stage || "waiting"}`)}</p>
+          {p.idea && <p className="text-sm"><span className="text-slate-500">{t("sitePage.idea")}: </span>{p.idea}</p>}
+          <p className="text-sm text-slate-500">{t("sitePage.canLeave")}</p>
+        </section>
+      )}
+      {p?.status === "failed" && (
+        <section className="space-y-3 rounded-xl bg-amber-50 p-4">
+          <p className="text-sm text-amber-900">{t("sitePage.failed")}</p>
+          {live ? null : <Button loading={busy === "build"} disabled={!!busy || !ready} onClick={build}>{t("sitePage.again")}</Button>}
+        </section>
+      )}
+      {p?.status === "ready" && (
+        <section className="space-y-5">
+          <div>
+            <p className="font-medium">{t("sitePage.ready")}</p>
+            <p className="text-sm text-slate-600">{t(live ? "sitePage.readyNew" : "sitePage.readyHint")}</p>
+            {p.idea && <p className="mt-2 text-sm"><span className="text-slate-500">{t("sitePage.idea")}: </span>{p.idea}</p>}
+          </div>
+          <Preview page={p} />
+          <Pictures page={p} busy={busy} onSay={(name, approved, why) => act(`pic-${name}`, () => api<State>("/api/site/page/pictures", { method: "POST", body: { id: p.id, name, approved, note: why } }))} />
+          <Change key={p.id} page={p} left={s.left.changes} busy={busy} onAsk={(ask) => change(p.id, ask)} />
+          {p.pictures.some((x) => x.approved !== true) && <p className="text-sm text-slate-600">{t("sitePage.waiting", { n: p.pictures.filter((x) => x.approved !== true).length })}</p>}
+          <Button loading={busy === "publish"} disabled={!!busy || p.pictures.some((x) => x.approved !== true)} onClick={() => act("publish", () => api<State>("/api/site/page/publish", { method: "POST", body: { id: p.id } }))}>{t("sitePage.publish")}</Button>
+        </section>
+      )}
+
+      {live && (
+        <section className={cn("space-y-4", p && "border-t border-slate-200 pt-5")}>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <p className="flex items-center gap-2 font-medium text-emerald-700"><Check className="size-4" aria-hidden /> {t("sitePage.live")}</p>
+            <a href={s.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-sm text-brand-700 underline">{t("sitePage.open")} <ExternalLink className="size-3.5" aria-hidden /></a>
+          </div>
+          {live.stale && !p && (
+            <div className="flex flex-wrap items-center gap-3 rounded-lg bg-amber-50 p-3 text-sm text-amber-900">
+              {t("sitePage.stale")} <Button variant="secondary" disabled={!!busy || !s.left.changes} loading={busy === "change"} onClick={() => change(live.id, "")}>{t("sitePage.staleGo")}</Button>
+            </div>
+          )}
+          {!p && <Preview page={live} />}
+          {(!p || p.status === "failed") && <Change key={live.id} page={live} left={s.left.changes} busy={busy} onAsk={(ask) => change(live.id, ask)} />}
+          <Button variant="ghost" className="px-2 py-1 text-sm" disabled={!!busy} onClick={async () => { if (await confirmDialog(t("sitePage.standardConfirm"))) await act("standard", () => api<State>("/api/site/page/live", { method: "DELETE" })); }}>{t("sitePage.standard")}</Button>
+        </section>
+      )}
+
+      {!live && !p && (
+        <>
+          {material}
+          <Button loading={busy === "build"} disabled={!!busy || !ready || !s.left.builds} onClick={build}><Wand2 className="size-4" aria-hidden /> {t("sitePage.build")}</Button>
+        </>
+      )}
+      {(live || (p && p.status !== "making")) && (
+        <details className="rounded-xl border border-slate-200 p-4">
+          <summary className="cursor-pointer text-sm font-medium">{t("sitePage.photos")}</summary>
+          <div className="mt-4 space-y-4">
+            {material}
+            {s.left.builds > 0 && p?.status !== "failed" && <Button variant="secondary" loading={busy === "build"} disabled={!!busy || !ready} onClick={build}>{t("sitePage.rebuild")}</Button>}
+          </div>
+        </details>
+      )}
+      {s.earlier.length > 0 && !making && (
+        <details className="text-sm">
+          <summary className="cursor-pointer text-slate-600">{t("sitePage.earlier")}</summary>
+          <ul className="mt-2 space-y-1">
+            {s.earlier.map((e) => (
+              <li key={e.id} className="flex flex-wrap items-center gap-3">
+                <a href={`/api/site/page/${e.id}/preview`} target="_blank" rel="noreferrer" className="text-brand-700 underline">{t("sitePage.version", { n: e.version, date: new Date(e.updated).toLocaleDateString(locale === "it" ? "it-IT" : "he-IL") })}</a>
+                <Button variant="ghost" className="px-2 py-1 text-xs" disabled={!!busy} onClick={() => act("publish", () => api<State>("/api/site/page/publish", { method: "POST", body: { id: e.id } }))}>{t("sitePage.bring")}</Button>
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
+      {note && <p className="text-sm text-slate-700" role="status">{note}</p>}
+      <ErrorText error={error} />
+    </Card>
+  );
+}
+
+/** The page as a visitor sees it, small: a real phone's and a real computer's width, scrolled and pressed like the real one. */
+function Preview({ page }: { page: Page }) {
+  const { t } = useI18n();
+  const [on, setOn] = useState<"phone" | "computer">("phone");
+  const box = useRef<HTMLDivElement>(null);
+  const [wide, setWide] = useState(0);
+  useEffect(() => {
+    if (!box.current) return;
+    const o = new ResizeObserver(([e]) => setWide(e.contentRect.width));
+    o.observe(box.current);
+    return () => o.disconnect();
+  }, []);
+  const [w, h] = on === "phone" ? [390, 844] : [1440, 900];
+  const k = Math.min(on === "phone" ? 0.8 : 1, (wide || w) / w), src = `/api/site/page/${page.id}/preview`;
+  return (
+    <div className="space-y-3">
+      <div className="flex flex-wrap items-center gap-2">
+        {(["phone", "computer"] as const).map((x) => (
+          <button key={x} type="button" aria-pressed={on === x} onClick={() => setOn(x)} className={cn("inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-sm", on === x ? "border-brand-500 bg-brand-50 font-medium text-brand-800" : "border-slate-200 text-slate-600 hover:bg-slate-50")}>
+            {x === "phone" ? <Smartphone className="size-4" aria-hidden /> : <Monitor className="size-4" aria-hidden />} {t(`sitePage.${x}`)}
+          </button>
+        ))}
+        <a href={src} target="_blank" rel="noreferrer" className="ms-auto inline-flex items-center gap-1 text-sm text-brand-700 underline">{t("sitePage.openBig")} <ExternalLink className="size-3.5" aria-hidden /></a>
+      </div>
+      <div ref={box} dir="ltr">
+        {wide > 0 && (
+          <div className="mx-auto overflow-hidden rounded-xl border border-slate-300 bg-white" style={{ width: Math.floor(w * k), height: Math.floor(h * k) }}>
+            <iframe key={`${page.id}-${on}`} src={src} title={t("sitePage.preview")} sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox" style={{ width: w, height: h, border: 0, transform: `scale(${k})`, transformOrigin: "0 0" }} />
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/** Every picture made with AI, and the owner's yes or no to each: only they know what the place really looks like. */
+function Pictures({ page, busy, onSay }: { page: Page; busy: string; onSay: (name: string, approved: boolean | null, note: string) => void }) {
+  const { t } = useI18n();
+  const [why, setWhy] = useState<Record<string, string>>({});
+  if (!page.pictures.length) return null;
+  return (
+    <section className="space-y-3">
+      <div>
+        <h3 className="font-medium">{t("sitePage.check")}</h3>
+        <p className="text-sm text-slate-600">{t("sitePage.checkHint")}</p>
+      </div>
+      <ul className="grid gap-4 sm:grid-cols-2">
+        {page.pictures.map((x) => (
+          <li key={x.name} className={cn("space-y-2 rounded-xl border p-3", x.approved === true ? "border-emerald-300" : x.approved === false ? "border-red-300" : "border-slate-200")}>
+            <a href={x.url} target="_blank" rel="noreferrer" className="block rounded-lg bg-slate-200">
+              <img src={x.url} alt={x.name} width={x.w} height={x.h} loading="lazy" className="mx-auto h-56 w-auto max-w-full object-contain" />
+            </a>
+            {x.beside.length > 0 && (
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-xs text-slate-500">{t("sitePage.beside")}</span>
+                {x.beside.map((u) => <a key={u} href={u} target="_blank" rel="noreferrer"><img src={u} alt={t("sitePage.beside")} className="size-14 rounded-lg object-cover" /></a>)}
+              </div>
+            )}
+            <p className="text-sm font-medium">{t(x.face ? "sitePage.askFace" : "sitePage.askThing")}</p>
+            <div className="flex gap-2">
+              <Button variant={x.approved === true ? "primary" : "secondary"} className="flex-1" aria-pressed={x.approved === true} disabled={!!busy} loading={busy === `pic-${x.name}`} onClick={() => onSay(x.name, x.approved === true ? null : true, "")}>{t(x.face ? "sitePage.yesFace" : "sitePage.yes")}</Button>
+              <Button variant={x.approved === false ? "danger" : "secondary"} aria-pressed={x.approved === false} disabled={!!busy} onClick={() => onSay(x.name, x.approved === false ? null : false, why[x.name] ?? x.note)}>{t("sitePage.no")}</Button>
+            </div>
+            {x.approved === false && (
+              <div>
+                <label htmlFor={`why-${x.name}`} className="mb-1 block text-sm">{t("sitePage.noWhy")}</label>
+                <Textarea id={`why-${x.name}`} rows={2} maxLength={400} value={why[x.name] ?? x.note} onChange={(e) => setWhy({ ...why, [x.name]: e.target.value })} onBlur={() => (why[x.name] ?? x.note) !== x.note && onSay(x.name, false, why[x.name])} />
+              </div>
+            )}
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+/** "What to change?", in the owner's own words. */
+function Change({ page, left, busy, onAsk }: { page: Page; left: number; busy: string; onAsk: (ask: string) => void }) {
+  const { t } = useI18n();
+  const [ask, setAsk] = useState("");
+  const refused = page.pictures.some((x) => x.approved === false);
+  return (
+    <form className="space-y-2" onSubmit={(e) => { e.preventDefault(); onAsk(ask); }}>
+      <label htmlFor={`ask-${page.id}`} className="block font-medium">{t("sitePage.change")}</label>
+      <Textarea id={`ask-${page.id}`} rows={3} maxLength={2000} value={ask} placeholder={t("sitePage.changePh")} onChange={(e) => setAsk(e.target.value)} />
+      <div className="flex flex-wrap items-center gap-3">
+        <Button type="submit" variant="secondary" loading={busy === "change"} disabled={!!busy || !left || (!ask.trim() && !refused)}>{t(refused && !ask.trim() ? "sitePage.fix" : "sitePage.changeGo")}</Button>
+        <span className="text-sm text-slate-500">{t("sitePage.left", { n: left })}</span>
+      </div>
+    </form>
+  );
+}

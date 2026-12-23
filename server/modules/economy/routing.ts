@@ -90,6 +90,8 @@ export const ROUTES: Record<string, RouteDef> = {
   "copy-facts": { tier: "advanced", why: "takes out of a ready text what the owner never told us (feature \"<x>:facts\")" },
   "site:design": { tier: "advanced", why: "creative: how a new business page is laid out" },
   "site:look": { tier: "advanced", why: "sees the finished page before it is handed over" },
+  "site:build": { tier: "advanced", why: "creative: builds a business's page from an empty file" },
+  "site:eyes": { tier: "advanced", why: "judges a page that was just built, from photographs alone" },
   "studio:highlights": { tier: "standard", model: SONNET, effort: "medium", why: "pick moments from a given transcript", prove: "8 recordings: chosen moments within the transcript, blind" },
   "studio:script": { tier: "advanced", why: "creative: a film script" },
   design_concepts: { tier: "advanced", why: "creative concepts (S2 tests cheaper makers)" },

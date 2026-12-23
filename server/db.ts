@@ -439,6 +439,56 @@ function migrate(d: DB) {
     publish INTEGER NOT NULL DEFAULT 0,
     updated_at INTEGER NOT NULL
   )`);
+  // The pages our designer builds from an empty file (atelier/). Every try is a version of its own: one is being made,
+  // one waits for the owner, one is online. Its pictures have random file names, which are also their addresses; a
+  // version made out of another shares them. approved: null until the owner said yes (1) or no (0).
+  d.exec(`CREATE TABLE IF NOT EXISTS site_pages (
+    id TEXT PRIMARY KEY,
+    workspace_id TEXT NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE,
+    version INTEGER NOT NULL,
+    status TEXT NOT NULL,
+    stage TEXT NOT NULL DEFAULT '',
+    ask TEXT NOT NULL DEFAULT '',
+    plan TEXT NOT NULL DEFAULT '',
+    files TEXT NOT NULL DEFAULT '{}',
+    facts TEXT NOT NULL DEFAULT '{}',
+    eyes TEXT NOT NULL DEFAULT '',
+    faults TEXT NOT NULL DEFAULT '[]',
+    card TEXT NOT NULL DEFAULT '',
+    tries INTEGER NOT NULL DEFAULT 0,
+    created_at INTEGER NOT NULL,
+    updated_at INTEGER NOT NULL
+  );
+  CREATE INDEX IF NOT EXISTS site_pages_ws ON site_pages(workspace_id, version);
+  CREATE TABLE IF NOT EXISTS site_page_pictures (
+    page_id TEXT NOT NULL,
+    workspace_id TEXT NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE,
+    name TEXT NOT NULL,
+    file TEXT NOT NULL,
+    w INTEGER NOT NULL,
+    h INTEGER NOT NULL,
+    mime TEXT NOT NULL,
+    origin TEXT NOT NULL,
+    cut INTEGER NOT NULL DEFAULT 0,
+    face INTEGER NOT NULL DEFAULT 0,
+    about TEXT NOT NULL DEFAULT '',
+    made_from TEXT NOT NULL DEFAULT '[]',
+    media_id TEXT NOT NULL DEFAULT '',
+    approved INTEGER,
+    note TEXT NOT NULL DEFAULT '',
+    PRIMARY KEY (page_id, name)
+  );
+  CREATE INDEX IF NOT EXISTS site_page_pictures_file ON site_page_pictures(file);
+  CREATE TABLE IF NOT EXISTS site_photos (
+    workspace_id TEXT NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE,
+    media_id TEXT NOT NULL,
+    kind TEXT NOT NULL,
+    about TEXT NOT NULL DEFAULT '',
+    created_at INTEGER NOT NULL,
+    PRIMARY KEY (workspace_id, media_id)
+  );`);
+  // What the owner answered about pictures made with AI: also from my photos (me), only things and places (things), none.
+  addColumnIfMissing(d, "workspaces", "site_ai", "TEXT NOT NULL DEFAULT ''");
   // What the owner needs from the team (customers, answering, booking, assistant, content), in their words too.
   addColumnIfMissing(d, "workspaces", "owner_needs", "TEXT NOT NULL DEFAULT ''");
   addColumnIfMissing(d, "workspaces", "owner_needs_note", "TEXT NOT NULL DEFAULT ''");

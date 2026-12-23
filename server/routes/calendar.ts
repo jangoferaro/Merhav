@@ -29,6 +29,7 @@ import { requestCallback } from "../modules/leadCallback";
 import { addToWaitlist, listWaitlist, removeFromWaitlist, WaitInput } from "../modules/waitlist";
 import { languageAllowance, setSiteLanguages, translateSite, translationStatus } from "../modules/siteLanguages";
 import { SITE_LANGS, siteLangOptions } from "../../shared/siteLangs";
+import { pageOnline } from "../modules/atelier/store";
 import { getSiteContent, getSiteSettings, publicSite, saveSiteContent, saveSiteSettings, workspaceBySite } from "../modules/site";
 import { writeSite } from "../modules/siteDesign";
 import { checkView, freshCheck, isDesigned, OWNERS, publishSite, setContact, startCheck, visiblePage } from "../modules/siteInspect";
@@ -388,7 +389,8 @@ calendar.put(
 // The delivery check: what was found, look again, and the number customers write to when it was missing.
 const checkAnswer = (w: string) => {
   const v = checkView(w);
-  return { designed: isDesigned(w), ...v, report: v.report && { ...v.report, look: undefined, found: v.report.found.map((f) => ({ ...f, ours: !OWNERS.has(f.key) })) } };
+  // A page built from an empty file was tried before it went online, by its own check; this one is about the standard page.
+  return { designed: isDesigned(w) && !pageOnline(w), ...v, report: v.report && { ...v.report, look: undefined, found: v.report.found.map((f) => ({ ...f, ours: !OWNERS.has(f.key) })) } };
 };
 calendar.get(
   "/site/check",

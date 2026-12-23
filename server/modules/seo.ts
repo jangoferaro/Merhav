@@ -103,10 +103,9 @@ function openingHours(hours: string) {
   return out.length ? out : undefined;
 }
 
-/** Puts the business's title, description, picture and structured data into the page's HTML. */
-export function injectMeta(html: string, m: Meta) {
-  const tags = [
-    `<meta name="description" content="${esc(m.description)}" />`,
+/** What link previews and search engines read, beside the page's own title and description. */
+export const linkTags = (m: Meta) =>
+  [
     `<link rel="canonical" href="${esc(m.url)}" />`,
     `<meta property="og:type" content="website" />`,
     `<meta property="og:title" content="${esc(m.title)}" />`,
@@ -116,6 +115,9 @@ export function injectMeta(html: string, m: Meta) {
     ...(m.image ? [`<meta property="og:image" content="${esc(m.image)}" />`, `<meta name="twitter:card" content="summary_large_image" />`] : [`<meta name="twitter:card" content="summary" />`]),
     ...m.jsonLd.map((j) => `<script type="application/ld+json">${JSON.stringify(j).replace(/</g, "\\u003c")}</script>`),
   ].join("\n    ");
+/** Puts the business's title, description, picture and structured data into the page's HTML. */
+export function injectMeta(html: string, m: Meta) {
+  const tags = `<meta name="description" content="${esc(m.description)}" />\n    ${linkTags(m)}`;
   // Replacer functions, so "$&" or "$`" in a business's own text is kept as text.
   return html.replace(/<title>[^<]*<\/title>/, () => `<title>${esc(m.title)}</title>`).replace("</head>", () => `    ${tags}\n  </head>`);
 }

@@ -167,7 +167,7 @@ export function PrivacyIt() {
       <h2>5. Fornitori (sub-responsabili)</h2>
       <ul>
         <li>Anthropic PBC (Stati Uniti): elaborazione con intelligenza artificiale di conversazioni e contenuti.</li>
-        <li>OpenAI (Stati Uniti): creazione di immagini. Riceve solo la descrizione testuale dell'immagine, senza dati dei clienti.</li>
+        <li>OpenAI (Stati Uniti): creazione di immagini. Riceve la descrizione testuale dell'immagine, senza dati dei clienti; le foto caricate dal titolare solo se ha dato il consenso esplicito a crearne immagini nuove per la pagina della sua attività.</li>
         <li>Railway (server nell'Unione europea, Paesi Bassi): hosting del server e dei dati, con backup.</li>
         <li>Google (Stati Uniti), se scegli di entrare con Google: verifica della tua identità (nome ed email).</li>
         <li>Google (Stati Uniti), solo se l'attività collega il proprio Google Calendar o Gmail: sincronizzazione degli appuntamenti e, se scelto, lettura delle email e preparazione di bozze. Le email non vengono mai inviate dal Servizio.</li>

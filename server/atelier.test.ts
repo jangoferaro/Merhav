@@ -1,0 +1,919 @@
+/**
+ * The page our designer builds from an empty file, the whole way: the owner's photos, their answer about pictures made
+ * with AI, the building, their yes to each such picture, and the page going online. The designer, the picture model and
+ * the browser are stand-ins here; what the browser itself finds is in atelierBrowser.test.ts.
+ */
+import fs from "node:fs";
+import http, { type Server } from "node:http";
+import type { AddressInfo } from "node:net";
+import path from "node:path";
+import sharp from "sharp";
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import type { Fault } from "./modules/atelier/browser";
+import type { Kind } from "./modules/atelier/store";
+import type { Drawing, Drawn } from "./modules/atelier/tools";
+
+type Tool = { name: string; schema: { parse: (x: unknown) => unknown }; run: (x: unknown) => Promise<string> };
+type Talk = { system: string; say: string; tools: string[]; use: (name: string, input?: object) => Promise<string> };
+const s = vi.hoisted(() => ({
+  talks: [] as { system: string; say: string; tools: string[]; use: (name: string, input?: object) => Promise<string> }[],
+  /** What the designer does in each conversation, in order. */
+  designer: [] as ((t: { system: string; say: string; tools: string[]; use: (name: string, input?: object) => Promise<string> }) => Promise<unknown>)[],
+  eyes: { first: "אופניים", idea: "גלגל", moment: "", wow: 6, broken: [] as string[], machine: [] as string[], words: [] as string[], change: ["THE WHEEL SHOULD BE HUGE"] } as object | null,
+  asked: [] as { feature: string; system: string; images?: unknown[] }[],
+  /** What the browser finds each time, in order; then nothing. */
+  faults: [] as { level: "stop" | "fix" | "note"; what: string }[][],
+  tried: 0,
+}));
+vi.mock("./llm", async (orig) => ({
+  ...((await orig()) as object),
+  runToolLoop: vi.fn(async (o: { system: string; history: { content: string }[]; tools: Tool[] }) => {
+    const use = (name: string, input: object = {}) => {
+      const t = o.tools.find((x) => x.name === name);
+      if (!t) throw new Error(`no tool ${name}`);
+      return t.run(t.schema.parse(input));
+    };
+    const talk = { system: o.system, say: o.history[0].content, tools: o.tools.map((t) => t.name), use };
+    s.talks.push(talk);
+    await s.designer.shift()?.(talk);
+    return { appended: [], text: "ok" };
+  }),
+  generateStructured: vi.fn(async (o: { feature: string; system: string; images?: unknown[] }) => {
+    s.asked.push(o);
+    if (o.feature === "site:eyes" && s.eyes) return s.eyes;
+    throw new Error("down");
+  }),
+}));
+vi.mock("./modules/atelier/browser", async (orig) => {
+  const jpg = async () => (await import("sharp")).default({ create: { width: 60, height: 40, channels: 3, background: "#888" } }).jpeg().toBuffer();
+  return {
+    ...((await orig()) as object),
+    tryPage: async () => (s.tried++, s.faults.shift() ?? []),
+    film: async () => ({ sheets: [await jpg()], notes: ["ok"] }),
+    cover: jpg,
+  };
+});
+
+const { openDb, setDb, db } = await import("./db");
+setDb(openDb(":memory:"));
+const { createApp } = await import("./index");
+const { createUserWithWorkspace } = await import("./auth");
+const { ENV } = await import("./env");
+const { UserError } = await import("./errors");
+const { getSiteSettings, saveSiteSettings } = await import("./modules/site");
+const { saveUpload } = await import("./modules/studio");
+const { interviewTools } = await import("./modules/interview");
+const { publishSite } = await import("./modules/siteInspect");
+const { deleteWorkspace } = await import("./modules/deleteAccount");
+const { ProfileSchema } = await import("../shared/profile");
+const { translate } = await import("../shared/i18n");
+const store = await import("./modules/atelier/store");
+const job = await import("./modules/atelier/job");
+const { drawFor, setMaker } = await import("./modules/atelier/draw");
+const { openAI, ProviderError, setProvider } = await import("./modules/visual/provider");
+const { requests } = await import("./modules/visual/spend");
+const { withBudgetScope } = await import("./modules/economy/budget");
+const { readPage } = await import("./modules/atelier/check");
+const { assemble, headOf, waHref } = await import("./modules/atelier/page");
+
+type L = "he" | "it";
+const TEXT = {
+  he: {
+    name: "האופניים של דפנה", phone: "052-555-0143", wa: "972525550143", line: "מתקנת אופניים ברחובות, ליד התחנה.", ask: "היי דפנה, האופניים שלי צריכים תיקון", press: "לכתוב לי בוואטסאפ",
+    services: [["פנצ'ר", "40 ₪"], ["טיפול מלא", "180 ₪"], ["בלמים", "90 ₪"]], fresh: ["צביעה", "250 ₪"],
+  },
+  it: {
+    name: "Ciclofficina Dora", phone: "351 555 0143", wa: "393515550143", line: "Riparo biciclette a Torino, dietro la stazione.", ask: "Ciao Dora, la mia bici ha bisogno di te", press: "Scrivimi su WhatsApp",
+    services: [["Foratura", "8 €"], ["Revisione", "45 €"], ["Freni", "20 €"]], fresh: ["Verniciatura", "90 €"],
+  },
+} as const;
+const service = ([name, price]: readonly [string, string] | readonly string[]) => ({ name, price, duration: "", notes: "" });
+let n = 0;
+function business(l: L, profile: object = {}) {
+  const x = TEXT[l], email = `atelier${++n}@example.com`;
+  const { workspaceId: ws, userId: user } = createUserWithWorkspace(email, "Dana", "Zx9!kwpq-Lomt", x.name, l, { verified: true });
+  profileOf(ws, l, profile);
+  return { ws, user, email, l, slug: getSiteSettings(ws).slug };
+}
+const profileOf = (ws: string, l: L, more: object = {}) =>
+  db().prepare("UPDATE workspaces SET business_description = ?, profile = ? WHERE id = ?").run(TEXT[l].line, JSON.stringify(ProfileSchema.parse({ phone: TEXT[l].phone, serviceArea: "x", services: TEXT[l].services.map(service), ...more })), ws);
+
+/** A page as the designer might write it: nothing for the check to say, whatever pictures it shows. */
+const page = (l: L, pictures: string[] = [], more = "") => `<main><h1>{{name}}</h1><p>${TEXT[l].line}</p><a href="{{wa:${TEXT[l].ask}}}">${TEXT[l].press}</a>
+${pictures.map((p) => `<img src="{{img:${p}}}" alt="">`).join("\n")}
+<ul><li>{{service.1.name}} {{service.1.price}}</li><li>{{service.2.name}} {{service.2.price}}</li><li>{{service.3.name}} {{service.3.price}}</li></ul>${more}</main>
+<footer>{{ai}}{{links}}</footer>`;
+const PLAN = { idea: "גלגל שהאצבע מסובבת", left: ["x"], screens: Array.from({ length: 4 }, () => ({ seen: "x", words: "x", moves: "x", carries: "x" })) };
+type Order = { name: string; from?: string[]; cut_out?: boolean };
+/** One conversation: pictures, the three files, and handing in. */
+const builds = (l: L, orders: Order[] = [], shown = orders.map((o) => o.name), more = "") => async (t: Talk) => {
+  await t.use("plan", PLAN);
+  for (const o of orders) await t.use("make_picture", { shape: "square", brief: `A photograph of ${o.name}, seen from the side, on an old wooden bench.`, ...(o.cut_out ? { backdrop: "#F2401F" } : {}), ...o });
+  await t.use("write_file", { file: "head", content: JSON.stringify({ title: "{{name}}", description: TEXT[l].line, color: "#ffffff" }) });
+  await t.use("write_file", { file: "css", content: "h1{font-size:60px}" });
+  await t.use("write_file", { file: "body", content: page(l, shown, more) });
+  await t.use("hand_in");
+};
+const body = (l: L, shown: string[], more = "") => async (t: Talk) => void (await t.use("write_file", { file: "body", content: page(l, shown, more) }));
+const rests = async () => {};
+
+/** The picture model: a dark shape on the colour that was asked for. */
+const drawn: Drawing[] = [];
+const draws = async (_ws: string, _page: string, d: Drawing): Promise<Drawn> => {
+  drawn.push(d);
+  const ground = /perfectly flat (#[0-9a-f]{6})/i.exec(d.prompt)?.[1] ?? "#c9a27a";
+  return { ok: true, png: await sharp({ create: { width: 640, height: 640, channels: 3, background: ground } }).composite([{ input: Buffer.from('<svg width="640" height="640"><ellipse cx="320" cy="320" rx="150" ry="200" fill="#1d2b64"/></svg>') }]).png().toBuffer() };
+};
+let shade = 0;
+const photo = async (w = 900, h = 1200) => sharp({ create: { width: w, height: h, channels: 3, background: { r: (shade += 9) % 250, g: 120, b: 90 } } }).withExif({ IFD0: { Make: "SECRETPHONE" } }).jpeg().toBuffer();
+const upload = async (ws: string, w?: number, h?: number) => saveUpload(ws, "x.jpg", (await photo(w, h)).toString("base64")).id;
+const gives = async (ws: string, ...kinds: Kind[]) => {
+  const ids: string[] = [];
+  for (const kind of kinds) {
+    const id = await upload(ws);
+    await store.addPhoto(ws, { id, kind, about: "" });
+    ids.push(id);
+  }
+  return ids;
+};
+const says = (ws: string, choice: "me" | "things" | "none") => store.chooseAi(ws, choice, { text: "the exact words", by: "u" });
+/** A page of this business, ready, made the normal way. */
+async function ready(b: { ws: string; l: L }, orders: Order[] = [], shown?: string[], more?: string) {
+  s.designer.push(builds(b.l, orders, shown, more), rests);
+  const p = job.buildPage(b.ws);
+  await job.pageDone(p.id);
+  return store.getPage(b.ws, p.id)!;
+}
+const fails = (fn: () => unknown) => {
+  try {
+    fn();
+  } catch (e) {
+    return e instanceof UserError ? e.key : String(e);
+  }
+  return "";
+};
+const files = (ws: string) => fs.readdirSync(path.join(ENV.dataDir, "pages", ws));
+
+let server: Server, base = "";
+const jar: Record<string, string> = {};
+const call = async (who: string, url: string, method = "GET", sent?: object) => {
+  const r = await fetch(base + url, { method, headers: { "content-type": "application/json", ...(jar[who] ? { cookie: jar[who] } : {}) }, body: sent && JSON.stringify(sent) });
+  const set = r.headers.get("set-cookie"), text = await r.text();
+  if (set) jar[who] = set.split(";")[0];
+  return { status: r.status, headers: r.headers, text, json: /json/.test(r.headers.get("content-type") ?? "") ? JSON.parse(text) : null };
+};
+const enter = (b: { email: string }) => call(b.email, "/api/auth/login", "POST", { email: b.email, password: "Zx9!kwpq-Lomt" });
+/** fetch() does not set Host. */
+const at = (host: string, url: string) =>
+  new Promise<{ status: number; text: string; headers: http.IncomingHttpHeaders }>((ok, no) => {
+    http.get(base + url, { headers: { host } }, (r) => {
+      let text = "";
+      r.on("data", (d) => (text += d)).on("end", () => ok({ status: r.statusCode ?? 0, text, headers: r.headers }));
+    }).on("error", no);
+  });
+
+beforeAll(async () => {
+  const app = createApp();
+  app.get(/.*/, (_q, r) => void r.type("html").send("THE STANDARD PAGE"));
+  server = app.listen(0);
+  await new Promise((r) => server.once("listening", r));
+  base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+});
+afterAll(() => {
+  server.close();
+  setMaker(null);
+});
+beforeEach(() => {
+  process.env.SITE_WORKSHOP = "1";
+  process.env.OPENAI_API_KEY = "test-key";
+  setMaker(draws);
+  for (const list of [s.talks, s.designer, s.asked, s.faults, drawn]) list.length = 0;
+  s.tried = 0;
+  s.eyes = { first: "אופניים", idea: "גלגל", moment: "", wow: 6, broken: [], machine: [], words: [], change: ["THE WHEEL SHOULD BE HUGE"] };
+});
+
+describe("where it is not switched on", () => {
+  it.each(["the switch is off", "the business is from before"])("%s: everything stays as it was", async (why) => {
+    const b = business("it");
+    const names = () => interviewTools(b.ws).map((t) => t.name);
+    const p = await (says(b.ws, "none"), ready(b));
+    job.publishPage(b.ws, p.id);
+    expect((await call("", `/p/${b.slug}`)).text).toContain(TEXT.it.line);
+    expect(names()).toContain("change_site_page");
+    await enter(b);
+    if (why === "the switch is off") delete process.env.SITE_WORKSHOP;
+    else db().prepare("UPDATE workspaces SET created_at = 1 WHERE id = ?").run(b.ws);
+    expect((await call("", `/p/${b.slug}`)).text).toBe("THE STANDARD PAGE");
+    expect((await call(b.email, "/api/site/page")).json).toEqual({ on: false });
+    for (const [url, method, sent] of [["/build", "POST"], ["/choice", "PUT", { choice: "me" }], ["/publish", "POST", { id: p.id }], [`/${p.id}/preview`, "GET"]] as const) expect((await call(b.email, `/api/site/page${url}`, method, sent)).status).toBe(404);
+    expect(names()).not.toContain("change_site_page");
+    expect(store.pageOnline(b.ws)).toBeNull();
+  });
+});
+
+describe.each(["he", "it"] as const)("from the owner's photos to a page online (%s)", (l) => {
+  it("photos, a consent, the building, a yes to every picture, and the page is there", async () => {
+    const b = business(l), me = b.email;
+    await enter(b);
+    const start = (await call(me, "/api/site/page")).json;
+    expect(start).toMatchObject({ on: true, canDraw: true, choice: "", photos: [], contact: true, left: { builds: 1, changes: 5 }, live: null, page: null, earlier: [] });
+
+    // The photos, the way the screen sends them.
+    const add = async (kind: string) => {
+      const m = (await call(me, "/api/studio/uploads", "POST", { filename: "x.jpg", base64: (await photo()).toString("base64") })).json;
+      return (await call(me, "/api/site/page/photos", "POST", { id: m.id, kind })).json;
+    };
+    await add("me");
+    await add("me");
+    expect((await add("place")).photos.map((p: { kind: string }) => p.kind)).toEqual(["me", "me", "place"]);
+
+    // Nobody builds before the owner said what they want about pictures made with AI.
+    expect((await call(me, "/api/site/page/build", "POST")).json.error).toBe(translate(l, "sitePage.err.choose"));
+    expect((await call(me, "/api/site/page/choice", "PUT", { choice: "me" })).json.choice).toBe("me");
+    const said = db().prepare("SELECT * FROM consents WHERE workspace_id = ?").all(b.ws) as { purpose: string; text: string; withdrawn_at: number | null }[];
+    expect(said).toEqual([expect.objectContaining({ purpose: "site_photos_ai", text: translate(l, "sitePage.consent"), withdrawn_at: null, granted: 1, locale: l })]);
+
+    // The building. The first conversation is held until the screen was looked at.
+    let go = () => {};
+    const held = new Promise<void>((ok) => (go = ok));
+    const make = builds(l, [{ name: "bench" }, { name: "dafna", from: ["me-1"] }, { name: "wheel", cut_out: true }], ["bench", "dafna", "me-2"]);
+    s.designer.push(async (t) => {
+      await t.use("plan", PLAN);
+      await held;
+      await make(t);
+    }, rests);
+    const made = (await call(me, "/api/site/page/build", "POST")).json;
+    expect(made).toMatchObject({ left: { builds: 0 }, page: { status: "making", pictures: [] } });
+    const id = made.page.id as string;
+    await vi.waitFor(async () => expect((await call(me, "/api/site/page")).json.page).toMatchObject({ stage: "idea", idea: PLAN.idea }));
+    const twice = await call(me, "/api/site/page/build", "POST");
+    expect([twice.status, twice.json.error]).toEqual([409, translate(l, "sitePage.err.busy")]);
+    go();
+    await job.pageDone(id);
+
+    const done = (await call(me, "/api/site/page")).json;
+    expect(done.page).toMatchObject({ id, status: "ready", stage: "", stale: false });
+    // What was made with AI and is on the page, each beside the owner's own photo when it was made out of one. The cut-out nobody used is gone.
+    expect(done.page.pictures.map((p: { name: string; face: boolean; beside: string[]; approved: null }) => [p.name, p.face, p.beside.length, p.approved])).toEqual([["bench", false, 0, null], ["dafna", true, 2, null]]);
+    expect(store.picturesOf(id).map((p) => p.name).sort()).toEqual(["bench", "dafna", "me-1", "me-2", "place-1"]);
+
+    // The preview: the owner's alone, and never found by a search.
+    const look = await call(me, `/api/site/page/${id}/preview`);
+    expect(look.text).toContain(TEXT[l].line);
+    expect([look.headers.get("x-robots-tag"), look.headers.get("cache-control")]).toEqual(["noindex", "private, no-store"]);
+    expect((await call("", `/api/site/page/${id}/preview`)).status).toBe(401);
+    expect((await call("", `/p/${b.slug}`)).text).toBe("THE STANDARD PAGE");
+
+    // Not before a yes to each of them.
+    const early = await call(me, "/api/site/page/publish", "POST", { id });
+    expect([early.status, early.json.error]).toEqual([409, translate(l, "sitePage.err.approve", { n: 2 })]);
+    for (const name of ["bench", "dafna"]) await call(me, "/api/site/page/pictures", "POST", { id, name, approved: true });
+    const on = (await call(me, "/api/site/page/publish", "POST", { id })).json;
+    expect(on).toMatchObject({ page: null, live: { id, status: "live" } });
+    expect(getSiteSettings(b.ws).enabled).toBe(true);
+
+    const seen = await call("", `/p/${b.slug}`);
+    expect(seen.text).toContain(`<h1>${TEXT[l].name}</h1>`);
+    expect(seen.text).toContain(`https://wa.me/${TEXT[l].wa}?text=${encodeURIComponent(TEXT[l].ask)}`);
+    expect(seen.text).toContain(`<html lang="${l}" dir="${l === "he" ? "rtl" : "ltr"}">`);
+    // Some of the pictures were made with AI, one of them out of the owner's photo: the page says just that.
+    expect(seen.text).toContain(`<span data-ai>${{ he: "חלק מהתמונות נוצרו או עובדו ב-AI", it: "Alcune immagini create o modificate con l&#39;AI" }[l]}</span>`);
+    expect(seen.text).not.toContain("noindex");
+    const log = db().prepare("SELECT summary FROM activity WHERE workspace_id = ? ORDER BY id").all(b.ws).map((r) => (r as { summary: string }).summary);
+    expect(log).toEqual(expect.arrayContaining([translate(l, "sitePage.activity.ready"), translate(l, "sitePage.activity.live")]));
+
+    // Back to the standard page, and here again.
+    expect((await call(me, "/api/site/page/live", "DELETE")).json).toMatchObject({ live: null, page: null, earlier: [{ id, version: 1 }] });
+    expect((await call("", `/p/${b.slug}`)).text).toBe("THE STANDARD PAGE");
+    expect((await call(me, "/api/site/page/publish", "POST", { id })).json.live.id).toBe(id);
+  });
+});
+
+describe("the owner's own face", () => {
+  it("every photo of the owner goes to the picture model, and the new one is held against them", async () => {
+    const b = business("he");
+    await gives(b.ws, "me", "place", "me", "me");
+    says(b.ws, "me");
+    let answer = "";
+    s.designer.push(async (t) => {
+      await t.use("plan", PLAN);
+      await t.use("make_picture", { name: "corner", shape: "square", from: ["place-1"], brief: "The same corner of the workshop, early in the morning, nobody there." });
+      answer = await t.use("make_picture", { name: "dafna", shape: "square", from: ["me-2"], brief: "She stands at her bench and trues a wheel, light from the left." });
+      await builds("he", [], ["corner", "dafna"])(t);
+    }, rests);
+    const p = job.buildPage(b.ws);
+    await job.pageDone(p.id);
+    const [corner, dafna] = drawn;
+    // A place is only a place: no face is sent for it.
+    expect(corner.from).toHaveLength(1);
+    expect(corner.prompt).toMatch(/^Image 1 \("place-1"\): their place\.\n\nThe same corner/);
+    expect(corner.prompt).not.toContain("likeness");
+    expect(dafna.from).toHaveLength(3);
+    // The one that was named comes first, each with what it is, then the wish, then what must not change.
+    expect(dafna.prompt).toMatch(/^Image 1 \("me-2"\): a real photograph of the owner of this business\.\nImage 2 \("me-1"\): a real [^\n]+\nImage 3 \("me-3"\): a real [^\n]+\n\nShe stands at her bench[\s\S]*Do not change their face[\s\S]*preserve their exact likeness/);
+    expect(answer).toMatch(/Would the owner's mother say it is them\?/);
+    expect(answer.match(/⟦see:once:/g)).toHaveLength(2);
+    expect(store.picturesOf(p.id).filter((x) => x.face).map((x) => x.name).sort()).toEqual(["dafna", "me-1", "me-2", "me-3"]);
+    expect(s.talks[0].say).toContain("The owner agreed to new pictures made out of these photos.");
+  });
+
+  it("without a yes no photo of theirs is ever sent, and with no photo of them nobody may pass for them", async () => {
+    const b = business("it");
+    await gives(b.ws, "me");
+    says(b.ws, "things");
+    let no = "";
+    s.designer.push(async (t) => {
+      no = await t.use("make_picture", { name: "dora", shape: "square", from: ["me-1"], brief: "She stands at her bench and trues a wheel, light from the left." });
+      await builds("it", [{ name: "bench" }])(t);
+    }, rests);
+    await job.pageDone(job.buildPage(b.ws).id);
+    expect(no).toContain("The owner did not agree");
+    expect(drawn.map((d) => d.from.length)).toEqual([0]);
+    expect(s.talks[0].say).toContain("the owner does not want new pictures made out of their photos");
+
+    const c = business("it");
+    await gives(c.ws, "work");
+    says(c.ws, "me");
+    await ready(c);
+    expect(s.talks[2].say).toContain("nobody in a new picture may be taken for the owner");
+
+    // No pictures at all: the designer does not even have the tool.
+    const d = business("it");
+    says(d.ws, "none");
+    await ready(d);
+    expect(s.talks[4].tools).not.toContain("make_picture");
+    expect(s.talks[4].system).toContain("There is no picture model for this business");
+  });
+
+  it("taking the yes back deletes what was made of their photos, also from the page that is online", async () => {
+    const b = business("he");
+    await enter(b);
+    await gives(b.ws, "me");
+    says(b.ws, "me");
+    const p = await ready(b, [{ name: "bench" }, { name: "dafna", from: ["me-1"] }]);
+    for (const x of ["bench", "dafna"]) store.judgePicture(p.id, x, true);
+    job.publishPage(b.ws, p.id);
+    const file = store.picturesOf(p.id).find((x) => x.name === "dafna")!.file;
+    expect((await call("", `/page-pictures/${file}`)).status).toBe(200);
+    const r = (await call(b.email, "/api/site/page/choice", "PUT", { choice: "things" })).json;
+    expect(r).toMatchObject({ tookDown: true, choice: "things", live: null });
+    expect((await call("", `/page-pictures/${file}`)).status).toBe(404);
+    expect(files(b.ws)).not.toContain(file);
+    expect((await call("", `/p/${b.slug}`)).text).toBe("THE STANDARD PAGE");
+    expect(store.picturesOf(p.id).map((x) => x.name)).toEqual(["me-1", "bench"]);
+    expect(db().prepare("SELECT withdrawn_at FROM consents WHERE workspace_id = ?").get(b.ws)).toEqual({ withdrawn_at: expect.any(Number) });
+    // The page that was taken down does not count: they may have a new one.
+    expect(job.leftOf(b.ws).builds).toBe(1);
+  });
+
+  it("a yes taken back while the page is being made holds from that moment", async () => {
+    const b = business("he");
+    await gives(b.ws, "me");
+    says(b.ws, "me");
+    let after = "";
+    s.designer.push(async (t) => {
+      await t.use("make_picture", { name: "dafna", shape: "square", from: ["me-1"], brief: "She stands at her bench and trues a wheel, light from the left." });
+      says(b.ws, "none");
+      after = await t.use("make_picture", { name: "again", shape: "square", brief: "The bench, early in the morning, nobody there at all." });
+      await builds("he", [], ["me-1"])(t);
+    }, rests);
+    const p = job.buildPage(b.ws);
+    await job.pageDone(p.id);
+    expect(after).toContain("does not want pictures made with AI any more");
+    expect(store.getPage(b.ws, p.id)!.status).toBe("ready");
+    expect(store.picturesOf(p.id).map((x) => x.name)).toEqual(["me-1"]);
+  });
+});
+
+describe("what the owner uploads", () => {
+  it("a small photo, a file that is no picture, someone else's and too many are refused, in words", async () => {
+    const b = business("he"), other = business("he");
+    const no = async (id: string, kind: Kind = "me") => store.addPhoto(b.ws, { id, kind, about: "" }).then(() => "", (e) => (e as InstanceType<typeof UserError>).key);
+    expect(await no(await upload(b.ws, 500, 900))).toBe("sitePage.err.small");
+    expect(await no(await upload(b.ws, 500, 900), "work")).toBe("");
+    expect(await no(await upload(other.ws))).toBe("err.imageType");
+    for (let i = 1; i < store.MOST_PHOTOS; i++) await gives(b.ws, "work");
+    expect(await no(await upload(b.ws))).toBe("sitePage.err.photos");
+  });
+
+  it("is on the page without what a phone writes into it, and goes when they take it back, with all that was made of it", async () => {
+    const b = business("it");
+    const [face, place] = await gives(b.ws, "me", "place");
+    says(b.ws, "me");
+    const p = await ready(b, [{ name: "dora", from: ["me-1"] }, { name: "dora-2", from: ["dora"] }, { name: "corner", from: ["place-1"] }], ["me-1", "dora", "dora-2", "corner"]);
+    const kept = store.pictureData(b.ws, store.picturesOf(p.id).find((x) => x.name === "me-1")!.file)!;
+    expect((await sharp(kept).metadata()).exif).toBeUndefined();
+    expect(kept.includes("SECRETPHONE")).toBe(false);
+
+    store.removePhoto(b.ws, face);
+    const fresh = (await gives(b.ws, "me"))[0];
+    // The page they have now stays as it is; the next version is without that photo and without what came of it.
+    expect(store.picturesOf(p.id)).toHaveLength(5);
+    s.designer.push(body("it", ["corner"]));
+    const next = job.buildPage(b.ws, { from: p.id, ask: "togli la mia foto" });
+    await job.pageDone(next.id);
+    expect(s.talks.at(-1)!.say).toContain("The owner took back a photo that is on the page");
+    expect(store.picturesOf(next.id).map((x) => [x.name, x.media]).sort()).toEqual([["corner", ""], ["me-1", fresh], ["place-1", place]]);
+    expect(store.getPage(b.ws, next.id)!.status).toBe("ready");
+  });
+});
+
+describe("the building", () => {
+  it.each(["he", "it"] as const)("%s: the owner reads the idea in their own language, and a page half written is not called broken", async (l) => {
+    const b = business(l), said: string[] = [], mine = { he: "קטר שנכנס לתחנה", it: "Una chiave che ripete sempre lo stesso prezzo" }[l];
+    let id = "";
+    says(b.ws, "none");
+    s.designer.push(async (t) => {
+      said.push(await t.use("plan", { ...PLAN, idea: "The page is a train that arrives on time" }), store.getPage(b.ws, id)!.plan);
+      said.push(await t.use("plan", { ...PLAN, idea: mine }));
+      said.push(await t.use("write_file", { file: "css", content: "h1{font-size:60px}" }));
+      await builds(l)(t);
+    });
+    ({ id } = job.buildPage(b.ws));
+    await job.pageDone(id);
+    expect(said[0]).toMatch(l === "he" ? /in Hebrew/ : /in Italian/);
+    expect(said[1]).toBe("");
+    expect(said[2]).toMatch(/^Written down/);
+    expect(said[3]).toBe("Written.");
+    expect(store.getPage(b.ws, id)!.status).toBe("ready");
+  });
+
+  it("someone who never saw the page looks at it, and the designer goes over it once more with their words", async () => {
+    const b = business("it");
+    says(b.ws, "none");
+    s.designer.push(builds("it"), body("it", [], "<p>Più grande.</p>"));
+    const p = job.buildPage(b.ws);
+    await job.pageDone(p.id);
+    expect(s.asked.map((a) => a.feature)).toEqual(["site:eyes"]);
+    expect(s.asked[0].images).toHaveLength(2);
+    expect(s.talks).toHaveLength(2);
+    expect(s.talks[1].say).toContain("THE WHEEL SHOULD BE HUGE");
+    expect(s.talks[1].say).toContain("<h1>{{name}}</h1>"); // the desk as it was left
+    expect(store.getPage(b.ws, p.id)!.files.body).toContain("Più grande.");
+  });
+
+  it("a second round that leaves the page broken is undone", async () => {
+    const b = business("it");
+    says(b.ws, "none");
+    s.designer.push(builds("it"), async (t) => void (await t.use("write_file", { file: "body", content: "<h1>x</h1>" })), rests, rests);
+    const p = job.buildPage(b.ws);
+    await job.pageDone(p.id);
+    expect(s.talks).toHaveLength(4); // and two repairs in between
+    expect(store.getPage(b.ws, p.id)).toMatchObject({ status: "ready", files: { body: page("it") } });
+  });
+
+  it("what the browser finds goes back to the designer; a page that still does not work is never shown, and is not counted", async () => {
+    const b = business("he"), bad: Fault[] = [{ level: "stop", what: "no way to write to the business" }];
+    says(b.ws, "none");
+    s.faults.push([], bad, []); // hand_in, the first look, after a repair
+    s.designer.push(builds("he"), rests, rests);
+    const p = job.buildPage(b.ws);
+    await job.pageDone(p.id);
+    expect(s.talks[1].say).toContain("no way to write to the business");
+    expect(store.getPage(b.ws, p.id)!.status).toBe("ready");
+
+    const c = business("he");
+    says(c.ws, "none");
+    s.designer.push(builds("he"));
+    s.faults.push([], ...Array.from({ length: 12 }, () => bad));
+    const q = job.buildPage(c.ws);
+    await job.pageDone(q.id);
+    s.faults.length = 0;
+    expect(store.getPage(c.ws, q.id)!.status).toBe("failed");
+    expect(job.leftOf(c.ws).builds).toBe(1);
+    expect(fails(() => job.publishPage(c.ws, q.id))).toBe("err.notFound");
+    await enter(c);
+    expect((await call(c.email, "/api/site/page")).json).toMatchObject({ page: { status: "failed" }, left: { builds: 1 } });
+  });
+
+  it("nobody to look at it (no budget, no model): the page stands on its own check", async () => {
+    const b = business("he");
+    says(b.ws, "none");
+    s.eyes = null;
+    expect((await ready(b)).status).toBe("ready");
+    expect(s.talks).toHaveLength(1);
+  });
+
+  it("after a restart it goes on from the desk as it was; three times, and it is given up", async () => {
+    const b = business("it");
+    says(b.ws, "none");
+    const p = store.newPage(b.ws);
+    store.savePage(p.id, { tries: 1, plan: JSON.stringify(PLAN), files: { ...p.files, body: page("it"), title: "x", description: TEXT.it.line } });
+    s.designer.push(rests, rests);
+    expect(job.resumePages()).toBe(1);
+    await job.pageDone(p.id);
+    expect(s.talks[0].say).toContain("You were interrupted in the middle of this page");
+    expect(s.talks[0].say).toContain(PLAN.idea);
+    expect(store.getPage(b.ws, p.id)).toMatchObject({ status: "ready", tries: 2 });
+
+    const c = business("it");
+    const q = store.newPage(c.ws);
+    store.savePage(q.id, { tries: 3 });
+    job.resumePages();
+    await vi.waitFor(() => expect(store.getPage(c.ws, q.id)!.status).toBe("failed"));
+  });
+
+  it("a page has so many pictures and no more", async () => {
+    const b = business("it");
+    says(b.ws, "things");
+    process.env.SITE_PAGE_PICTURES = "2";
+    let last = "";
+    s.designer.push(async (t) => {
+      for (const name of ["a", "b", "c"]) last = await t.use("make_picture", { name, shape: "square", brief: "The bench, early in the morning, nobody there at all." });
+      await builds("it", [], ["a"])(t);
+    }, rests);
+    await job.pageDone(job.buildPage(b.ws).id);
+    delete process.env.SITE_PAGE_PICTURES;
+    expect(last).toContain("this page has had its 2 pictures");
+    expect(drawn).toHaveLength(2);
+  });
+
+  it("hears which ideas other businesses in the same language have, so no two are alike, and nothing else about them", async () => {
+    const [a, b, c] = [business("he"), business("he"), business("it")], idea = "שרשרת שנמתחת מקצה לקצה";
+    for (const x of [a, b, c]) says(x.ws, "none");
+    s.designer.push(async (t) => {
+      await builds("he")(t);
+      await t.use("plan", { ...PLAN, idea });
+    }, rests);
+    await job.pageDone(job.buildPage(a.ws).id);
+    await ready(b);
+    await ready(c);
+    expect(s.talks[2].system).toContain("Already used for other businesses, so not for this one: ");
+    expect(s.talks[2].system).toContain(idea);
+    expect(s.talks[2].system).not.toContain(TEXT.he.name);
+    expect(s.talks[4].system).not.toContain(idea);
+  });
+});
+
+describe("paying for a picture", () => {
+  const png = () => sharp({ create: { width: 64, height: 64, channels: 3, background: "#888" } }).png().toBuffer();
+  const usage = { output_tokens: 1838, input_tokens: 1200, input_tokens_details: { image_tokens: 1000, text_tokens: 200 } };
+  type Asked = { model: string; size: string; quality: string; images?: unknown[] };
+  /** The real way to a picture, with OpenAI's answer in our hands. */
+  const openai = (answer: (r: Asked) => unknown) => {
+    const asked: Asked[] = [], one = async (r: Asked) => {
+      asked.push(r);
+      const bad = answer(r);
+      if (bad) throw bad;
+      return { png: await png(), usage };
+    };
+    setMaker(null);
+    setProvider({ name: "openai", generate: one, edit: one });
+    return asked;
+  };
+  const from = async () => [await photo(), await photo()];
+  afterAll(() => setProvider(openAI));
+
+  it("OpenAI's finer model makes it, sharp enough for a large screen; it is written down and counted like any other", async () => {
+    const b = business("it"), asked = openai(() => null);
+    expect(await drawFor(b.ws, "p", { prompt: "A bench.", shape: "wide", from: [] })).toMatchObject({ ok: true });
+    expect(await drawFor(b.ws, "p", { prompt: "Dora at her bench.", shape: "tall", from: await from() })).toMatchObject({ ok: true });
+    expect(asked).toEqual([expect.objectContaining({ model: "gpt-image-2.6-sunburst", size: "2048x1360", quality: "high" }), expect.objectContaining({ model: "gpt-image-2.6-sunburst", size: "1360x2048", images: [expect.anything(), expect.anything()] })]);
+    const paid = requests(b.ws);
+    expect(paid.map((r) => [r.action, r.status])).toEqual([["generate", "settled"], ["edit", "settled"]]);
+    // What it really cost: 1,838 tokens of picture, 1,000 of photographs and 200 of words.
+    expect(paid[0].costUsd).toBeCloseTo((1838 * 30 + 1000 * 8 + 200 * 5) / 1e6, 5);
+    expect(paid[0].by).toMatch(/^owner: asked for this page to be built with pictures/);
+  });
+
+  it("an account that does not have it gets the model everything else uses, and pays nothing for the first answer", async () => {
+    const b = business("it"), asked = openai((r) => (/sunburst/.test(r.model) ? new ProviderError("no_access", "no such model") : null));
+    expect(await drawFor(b.ws, "p", { prompt: "A bench.", shape: "wide", from: [] })).toMatchObject({ ok: true });
+    expect(asked.map((r) => r.model)).toEqual(["gpt-image-2.6-sunburst", "gpt-image-2.6-flare"]);
+    expect(requests(b.ws).map((r) => r.costUsd)).toEqual([0, expect.any(Number)]);
+    openai(() => new ProviderError("no_access", "none at all"));
+    expect(await drawFor(b.ws, "p", { prompt: "A bench.", shape: "wide", from: [] })).toEqual({ ok: false, why: expect.stringContaining("no picture model at the moment") });
+  });
+
+  it("a refusal, no answer and money that is used up are told to the designer in words, and the work goes on", async () => {
+    const b = business("it"), ask = (from: Buffer[] = []) => drawFor(b.ws, "p", { prompt: "A bench.", shape: "wide", from });
+    openai(() => new ProviderError("refused", "moderation_blocked"));
+    expect(await ask()).toEqual({ ok: false, why: expect.stringContaining("refuses this brief") });
+    const quiet = vi.spyOn(console, "error").mockImplementation(() => {});
+    openai(() => new ProviderError("failed", "HTTP 500", "rejected"));
+    expect(await ask()).toEqual({ ok: false, why: expect.stringContaining("did not answer") });
+    quiet.mockRestore();
+    // This page's own ceiling: once it is reached no request goes out at all.
+    const asked = openai(() => null);
+    process.env.BUDGET_TASK_USD = "0.1";
+    const last = await withBudgetScope({ task: `site:${b.ws}` }, async () => [await ask(), await ask(), await ask()]);
+    delete process.env.BUDGET_TASK_USD;
+    expect(last.map((r) => r.ok)).toEqual([true, false, false]);
+    expect(last[1]).toEqual({ ok: false, why: expect.stringContaining("no money left") });
+    expect(asked).toHaveLength(1);
+  });
+});
+
+describe("changes", () => {
+  it("one page and five changes in thirty days; what failed is not counted", async () => {
+    const b = business("he");
+    says(b.ws, "none");
+    let p = await ready(b);
+    expect(fails(() => job.buildPage(b.ws))).toBe("sitePage.err.builds");
+    expect(fails(() => job.buildPage(b.ws, { from: p.id }))).toBe("sitePage.err.ask");
+    for (let i = 0; i < 5; i++) {
+      s.designer.push(body("he", [], `<p>שינוי ${"אבגדה"[i]}</p>`));
+      const q = job.buildPage(b.ws, { from: p.id, ask: `שינוי ${i}` });
+      await job.pageDone(q.id);
+      p = store.getPage(b.ws, q.id)!;
+      expect(p.status).toBe("ready");
+    }
+    expect(fails(() => job.buildPage(b.ws, { from: p.id, ask: "עוד" }))).toBe("sitePage.err.changes");
+    // A month later there is room again.
+    db().prepare("UPDATE site_pages SET created_at = created_at - ? WHERE workspace_id = ?").run(31 * 86_400_000, b.ws);
+    expect(job.leftOf(b.ws)).toEqual({ builds: 1, changes: 5 });
+  });
+
+  it("the owner's words reach the designer, and the page online stays until they say so", async () => {
+    const b = business("he");
+    says(b.ws, "none");
+    const p = await ready(b);
+    job.publishPage(b.ws, p.id);
+    s.designer.push(body("he", [], "<p>גם בשישי.</p>"));
+    const q = job.buildPage(b.ws, { from: p.id, ask: "תכתבו שאני עובדת גם בשישי" });
+    await job.pageDone(q.id);
+    expect(s.talks.at(-1)!.say).toContain('"תכתבו שאני עובדת גם בשישי"');
+    expect(s.asked).toHaveLength(1); // nobody new has to see a small change
+    expect((await call("", `/p/${b.slug}`)).text).not.toContain("גם בשישי");
+    job.publishPage(b.ws, q.id);
+    expect((await call("", `/p/${b.slug}`)).text).toContain("גם בשישי");
+    expect(store.getPage(b.ws, p.id)!.status).toBe("old");
+  });
+
+  it("a picture they said no to does not stay: made again and asked about again, or gone", async () => {
+    const b = business("it");
+    says(b.ws, "things");
+    const p = await ready(b, [{ name: "bench" }, { name: "wheel" }]);
+    store.judgePicture(p.id, "bench", false, "il mio banco è verde");
+    store.judgePicture(p.id, "wheel", true);
+    // Nothing written: the refused picture is what there is to do.
+    s.designer.push(rests);
+    const stubborn = job.buildPage(b.ws, { from: p.id });
+    expect(stubborn.ask).toBe(translate("it", "sitePage.ask.pictures"));
+    await job.pageDone(stubborn.id);
+    expect(s.talks.at(-1)!.say).toContain("bench: il mio banco è verde");
+    expect(store.getPage(b.ws, stubborn.id)!.status).toBe("failed");
+    s.designer.push(async (t) => void (await t.use("make_picture", { name: "bench", shape: "square", brief: "The same old workbench, but painted green all over, from the side." })));
+    const q = job.buildPage(b.ws, { from: p.id });
+    await job.pageDone(q.id);
+    expect(store.getPage(b.ws, q.id)!.status).toBe("ready");
+    expect(job.toApprove(q).map((x) => [x.name, x.approved])).toEqual([["wheel", true], ["bench", null]]);
+  });
+
+  it("only the last versions are kept, and a picture goes with the last page that shows it", async () => {
+    const b = business("it");
+    says(b.ws, "things");
+    let p = await ready(b, [{ name: "bench" }]);
+    const file = store.picturesOf(p.id).find((x) => x.name === "bench")!.file;
+    process.env.SITE_PAGE_CHANGES = "20";
+    for (let i = 0; i < 7; i++) {
+      store.judgePicture(p.id, "bench", true);
+      job.publishPage(b.ws, p.id);
+      s.designer.push(rests);
+      p = job.buildPage(b.ws, { from: p.id, ask: "x" });
+      await job.pageDone(p.id);
+      p = store.getPage(b.ws, p.id)!;
+    }
+    delete process.env.SITE_PAGE_CHANGES;
+    expect(store.pagesOf(b.ws).map((x) => x.status)).toEqual(["ready", "live", "old", "old", "old", "old"]);
+    expect(files(b.ws)).toContain(file);
+    for (const x of store.pagesOf(b.ws)) store.deletePage(x);
+    expect(files(b.ws)).toEqual([]);
+  });
+});
+
+describe.each(["he", "it"] as const)("the facts on the page (%s)", (l) => {
+  const x = TEXT[l], lines = (html: string) => [...html.matchAll(/<li>([^<]*)<\/li>/g)].map((m) => m[1].replace(/\u00a0/g, " ").replace(/&#39;/g, "'"));
+  it("follow the profile; a price never slips under another service's name", async () => {
+    const b = business(l), html = async () => (await call("", `/p/${b.slug}`)).text;
+    says(b.ws, "none");
+    const p = await ready(b);
+    job.publishPage(b.ws, p.id);
+    const all = x.services.map((v) => v.join(" "));
+    expect(lines(await html())).toEqual(all);
+    const [one, two, three] = x.services;
+    // Another order, and another price.
+    profileOf(b.ws, l, { services: [three, [one[0], x.fresh[1]], two].map(service) });
+    expect(lines(await html())).toEqual([`${one[0]} ${x.fresh[1]}`, all[1], all[2]]);
+    expect(store.factsFor(store.livePage(b.ws)!).stale).toBe(false);
+    // Another name in the same place.
+    profileOf(b.ws, l, { services: [one, [x.fresh[0], two[1]], three].map(service) });
+    expect(lines(await html())).toEqual([all[0], `${x.fresh[0]} ${two[1]}`, all[2]]);
+    // One less: it stays as it was until the page is changed, and the owner is told that the page is behind.
+    profileOf(b.ws, l, { services: [two, three].map(service) });
+    expect(lines(await html())).toEqual(all);
+    await enter(b);
+    expect((await call(b.email, "/api/site/page")).json.live.stale).toBe(true);
+  });
+
+  it("a change begins with every mark at its own service in today's list, and the designer hears what moved", async () => {
+    const b = business(l), [one, two, three] = x.services;
+    says(b.ws, "none");
+    const p = await ready(b);
+    profileOf(b.ws, l, { services: [three, two, x.fresh].map(service) });
+    s.designer.push(async (t) => {
+      const now = await t.use("read_file", { file: "body" });
+      await t.use("write_file", { file: "body", content: now.replace(/<li>\{\{service\.gone\.name\}\} \{\{service\.gone\.price\}\}<\/li>/, "<li>{{service.3.name}} {{service.3.price}}</li>") });
+    });
+    const q = job.buildPage(b.ws, { from: p.id });
+    expect(q.ask).toBe(translate(l, "sitePage.ask.facts"));
+    await job.pageDone(q.id);
+    const said = s.talks.at(-1)!.say;
+    expect(said).toContain(`service 1 (${one[0]}) is not offered any more`);
+    expect(said).toContain(`service 3 (${three[0]}) is now number 1`);
+    expect(said).toContain(`new: service 3, ${x.fresh.join(" | ")}`);
+    job.publishPage(b.ws, q.id);
+    expect(lines((await call("", `/p/${b.slug}`)).text)).toEqual([x.fresh, two, three].map((v) => v.join(" ")));
+  });
+
+  it("a phone taken out of the profile takes the page down to the standard one, which says what is missing", async () => {
+    const b = business(l);
+    says(b.ws, "none");
+    job.publishPage(b.ws, (await ready(b)).id);
+    profileOf(b.ws, l, { phone: "" });
+    expect((await call("", `/p/${b.slug}`)).text).toBe("THE STANDARD PAGE");
+    const c = business(l, { phone: "" });
+    says(c.ws, "none");
+    expect(fails(() => job.buildPage(c.ws))).toBe("sitePage.err.contact");
+  });
+});
+
+describe("what a visitor is served", () => {
+  it("a locked page: no reach to us, to anybody's session or to the net, and pictures and letters anybody may read", async () => {
+    const b = business("it");
+    says(b.ws, "things");
+    const p = await ready(b, [{ name: "bench" }]);
+    store.judgePicture(p.id, "bench", true);
+    job.publishPage(b.ws, p.id);
+    const r = await call("", `/p/${b.slug}`), rules = r.headers.get("content-security-policy")!;
+    expect(rules).toMatch(/^sandbox allow-scripts /);
+    expect(rules).not.toMatch(/allow-same-origin|allow-forms/);
+    expect(rules).toContain("connect-src 'none'");
+    expect(rules).toContain(`img-src ${base} data: blob:`);
+    expect(r.headers.get("content-security-policy-report-only")).toBeNull();
+    const src = /<img src="(\/page-pictures\/[^"]+)"/.exec(r.text)![1], pic = await fetch(base + src);
+    expect([pic.status, pic.headers.get("content-type"), pic.headers.get("access-control-allow-origin")]).toEqual([200, "image/webp", "*"]);
+    // A machine reads in the file itself that it was made with AI.
+    const xmp = (await sharp(Buffer.from(await pic.arrayBuffer())).metadata()).xmp?.toString() ?? "";
+    expect(xmp).toContain("digitalsourcetype/trainedAlgorithmicMedia");
+    // A shared link shows the page itself.
+    const card = new RegExp(`property="og:image" content="[^"]*(/page-pictures/[a-f0-9]{32}\\.jpg)"`).exec(r.text)![1];
+    expect((await fetch(base + card)).headers.get("content-type")).toBe("image/jpeg");
+    for (const wrong of ["%2e%2e%2f%2e%2e%2fpackage.json", "x.webp", `${"0".repeat(32)}.webp`, `${"0".repeat(32)}.svg`]) expect((await fetch(`${base}/page-pictures/${wrong}`)).status).toBe(404);
+  });
+
+  it("a phone gets lighter pictures, still sharp and still marked as made with AI", async () => {
+    const b = business("it"), big = await sharp({ create: { width: 2048, height: 1360, channels: 3, background: "#c9a27a", noise: { type: "gaussian", mean: 128, sigma: 30 } } }).png().toBuffer();
+    says(b.ws, "things");
+    setMaker(async () => ({ ok: true, png: big }));
+    const p = await ready(b, [{ name: "bench" }]);
+    store.judgePicture(p.id, "bench", true);
+    job.publishPage(b.ws, p.id);
+    const get = async (ua: string) => {
+      const r = await fetch(`${base}/p/${b.slug}`, { headers: { "user-agent": ua } }), src = /<img src="([^"]+)"/.exec(await r.text())![1];
+      const data = Buffer.from(await (await fetch(base + src)).arrayBuffer());
+      return { vary: r.headers.get("vary"), src, bytes: data.length, ...(await sharp(data).metadata()) };
+    };
+    const phone = await get("Mozilla/5.0 (iPhone; CPU iPhone OS 26_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1"), computer = await get("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 Safari/605.1.15");
+    expect([computer.width, computer.height]).toEqual([2048, 1360]);
+    expect([phone.width, phone.height]).toEqual([1626, 1080]);
+    expect(phone.src).toBe(`${computer.src}?phone`);
+    expect(phone.vary).toMatch(/User-Agent/i);
+    expect(phone.bytes).toBeLessThan(computer.bytes * 0.7);
+    expect(phone.xmp?.toString()).toContain("trainedAlgorithmicMedia");
+    // It goes together with the picture.
+    expect(files(b.ws).filter((f) => f.endsWith("-phone.webp"))).toHaveLength(1);
+    for (const x of store.pagesOf(b.ws)) store.deletePage(x);
+    expect(files(b.ws)).toEqual([]);
+  });
+
+  it("another language is the standard page's; the business's own address shows this one", async () => {
+    const b = business("it");
+    says(b.ws, "none");
+    job.publishPage(b.ws, (await ready(b)).id);
+    expect((await call("", `/p/${b.slug}?lang=en`)).text).toBe("THE STANDARD PAGE");
+    expect((await call("", `/p/${b.slug}?lang=it`)).text).toContain(TEXT.it.line);
+    db().prepare("UPDATE workspaces SET custom_domain = 'dora.example' WHERE id = ?").run(b.ws);
+    const own = await at("dora.example", "/");
+    expect(own.text).toContain(TEXT.it.line);
+    expect(own.headers["content-security-policy"]).toContain("img-src http://dora.example ");
+    // Someone else's page is not shown at this address, and a strange address never gets into the rules.
+    const other = business("it");
+    says(other.ws, "none");
+    job.publishPage(other.ws, (await ready(other)).id);
+    expect((await at("dora.example", `/p/${other.slug}`)).text).toBe("THE STANDARD PAGE");
+    expect((await at("evil.example;script-src *", `/p/${b.slug}`)).headers["content-security-policy"]).not.toContain("evil.example");
+  });
+
+  it("nothing the owner or the designer wrote can break out of its place", () => {
+    const facts = { ...store.factsOf(business("it").ws), name: '</script><script>alert(1)</script>"', hours: "<b>9-13</b>" };
+    const html = assemble({ title: "{{name}}", description: "{{hours}}", color: "", css: 'h1::after{content:"{{name}}"}', body: "<h1>{{name}}</h1><p>{{hours}}</p>", js: 'const a = "</script>";' }, facts, [], { img: () => "" });
+    expect(html).not.toContain("<script>alert(1)");
+    expect(html).toContain("<p>&lt;b&gt;9-13&lt;/b&gt;</p>");
+    expect(html.match(/<\/script>/g)).toHaveLength(2);
+    expect(headOf({ title: "{{name}} | {{hours}}", description: "", color: "", css: "", body: "", js: "" }, { ...facts, name: "Dora", hours: "9-13" }, [])).toEqual({ title: "Dora | 9-13", description: "" });
+  });
+
+  it("a number without WhatsApp becomes a mail or a call, never a dead link", () => {
+    const f = { locale: "it" as const, email: "", phone: "351 555 0143" };
+    expect(waHref(f, "ciao")).toBe("https://wa.me/393515550143?text=ciao");
+    expect(waHref({ ...f, phone: "011 555 0143", email: "a@b.it" }, "ciao a te")).toBe("mailto:a%40b.it?body=ciao%20a%20te");
+    expect(waHref({ ...f, phone: "011 555 0143" }, "ciao")).toMatch(/^tel:\+?39?0115550143$/);
+    expect(waHref({ ...f, phone: "" }, "ciao")).toBe("");
+  });
+});
+
+describe("who may do what", () => {
+  it("only the owner speaks in the owner's name, and nobody reaches another business's page", async () => {
+    const b = business("it"), other = business("it");
+    says(b.ws, "none");
+    const p = await ready(b);
+    await enter(other);
+    expect((await call(other.email, `/api/site/page/${p.id}/preview`)).status).toBe(404);
+    expect((await call(other.email, "/api/site/page/publish", "POST", { id: p.id })).status).toBe(404);
+    expect((await call(other.email, "/api/site/page/change", "POST", { id: p.id, ask: "x" })).status).toBe(404);
+    await call(other.email, "/api/site/page/pictures", "POST", { id: p.id, name: "me-1", approved: true });
+    expect((await call("", "/api/site/page")).status).toBe(401);
+    await enter(b);
+    db().prepare("UPDATE members SET role = 'member' WHERE workspace_id = ?").run(b.ws);
+    // Someone of the staff sees it, and decides nothing.
+    expect((await call(b.email, "/api/site/page")).json.page.id).toBe(p.id);
+    for (const [url, method, sent] of [["/build", "POST"], ["/choice", "PUT", { choice: "me" }], ["/publish", "POST", { id: p.id }], ["/change", "POST", { id: p.id, ask: "x" }], ["/pictures", "POST", { id: p.id, name: "x", approved: true }], ["/live", "DELETE"]] as const) expect((await call(b.email, `/api/site/page${url}`, method, sent)).status).toBe(403);
+  });
+});
+
+describe("the rest of the house", () => {
+  it("the team knows which page is online: the standard one is not rewritten in its place, and a change goes to the designer", async () => {
+    const b = business("he");
+    says(b.ws, "none");
+    const p = await ready(b);
+    const tool = (name: string) => interviewTools(b.ws).find((t) => t.name === name) as unknown as Tool;
+    expect(tool("change_site_page")).toBeTruthy();
+    job.publishPage(b.ws, p.id);
+    expect(await tool("rewrite_site_page").run({})).toMatch(/^Nothing was changed/);
+    s.designer.push(body("he", [], "<p>גם בשישי.</p>"));
+    expect(await tool("change_site_page").run({ ask: "גם בשישי" })).toContain("Nothing online has changed yet");
+    const q = store.pagesOf(b.ws)[0];
+    expect(await tool("change_site_page").run({ ask: "ועוד" })).toContain(translate("he", "sitePage.err.busy"));
+    await job.pageDone(q.id);
+    expect(q.ask).toBe("גם בשישי");
+  });
+
+  it("switched off and on again, this page comes back at once: it had its own check", async () => {
+    const b = business("he");
+    says(b.ws, "none");
+    job.publishPage(b.ws, (await ready(b)).id);
+    saveSiteSettings(b.ws, { enabled: false });
+    expect((await call("", `/p/${b.slug}`)).text).toBe("THE STANDARD PAGE");
+    expect(publishSite(b.ws).live).toBe(true);
+    expect((await call("", `/p/${b.slug}`)).text).toContain(TEXT.he.line);
+    await enter(b);
+    expect((await call(b.email, "/api/site/check")).json.designed).toBe(false);
+  });
+
+  it("an account that is deleted leaves no picture behind", async () => {
+    const b = business("it");
+    await gives(b.ws, "me");
+    says(b.ws, "me");
+    await ready(b, [{ name: "dora", from: ["me-1"] }]);
+    expect(files(b.ws).length).toBeGreaterThan(1);
+    deleteWorkspace(b.ws, b.user);
+    for (const kept of ["pages", "media", "visual"]) expect(fs.existsSync(path.join(ENV.dataDir, kept, b.ws))).toBe(false);
+    for (const t of ["site_pages", "site_page_pictures", "site_photos"]) expect(db().prepare(`SELECT count(*) AS n FROM ${t} WHERE workspace_id = ?`).get(b.ws)).toEqual({ n: 0 });
+  });
+});
+
+describe.each(["he", "it"] as const)("reading the page before it is opened (%s)", (l) => {
+  const x = TEXT[l];
+  const read = (o: { body?: string; css?: string; js?: string } = {}, pictures: Parameters<typeof readPage>[2] = []) => {
+    const b = business(l);
+    return readPage({ title: "{{name}}", description: x.line, color: "", css: "", js: "", ...o, body: o.body ?? page(l) }, store.factsOf(b.ws), pictures, store.toldOf(b.ws)).faults.map((f) => `${f.level}: ${f.what}`);
+  };
+  const made = { name: "bench", w: 10, h: 10, mime: "image/webp", origin: "drawn" as const, about: "" };
+
+  it("a page that keeps to the facts has nothing to correct", () => expect(read()).toEqual([]));
+  it("what cannot work in a locked page", () => {
+    expect(read({ js: 'fetch("/x")' })[0]).toMatch(/^stop: a network request/);
+    expect(read({ js: 'localStorage.setItem("a", "b")' })[0]).toMatch(/^stop: storage or cookies/);
+    expect(read({ css: '@import url("https://fonts.example.com/x.css")' })).toEqual([expect.stringMatching(/^stop: a <link> or @import/), expect.stringMatching(/^stop: an outside address/)]);
+    expect(read({ body: page(l, [], '<button onclick="x()">x</button>') })[0]).toMatch(/^stop: an inline handler/);
+  });
+  it("a mark that leads nowhere, and a picture that is not there", () => {
+    expect(read({ body: page(l, [], "<p>{{service.9.price}}</p>") })).toEqual(["stop: {{service.9.price}} leads nowhere"]);
+    expect(read({ js: 'kit.photo("door")' })).toEqual(['stop: there is no picture called "door"']);
+  });
+  it("a fact typed by hand, and one nobody gave", () => {
+    expect(read({ body: page(l, [], `<p>${x.services[1][1]}</p>`) })).toEqual([expect.stringMatching(/^fix: a price is typed/)]);
+    expect(read({ body: page(l, [], `<p>${x.phone}</p>`) })).toEqual([expect.stringMatching(/^fix: the phone number is typed/)]);
+    expect(read({ body: page(l, [], `<p>${l === "he" ? "רק 999 ₪" : "Solo 999 €"}</p>`) }).some((f) => f.includes("999") && f.includes("never told us"))).toBe(true);
+  });
+  it("a picture made with AI is on the page only with the words that say so", () => {
+    expect(read({ body: page(l, ["bench"]) }, [made])).toEqual([]);
+    expect(read({ body: page(l, ["bench"]).replace("{{ai}}", "") }, [made])).toEqual([expect.stringMatching(/^stop: \{\{ai\}\} must stand once/)]);
+    // The owner's own photo needs none.
+    expect(read({ body: page(l, ["bench"]).replace("{{ai}}", "") }, [{ ...made, origin: "owner" }])).toEqual([]);
+  });
+  it("titles that stand on every site", () => {
+    expect(read({ body: page(l, [], `<h2>${l === "he" ? "השירותים שלנו" : "I nostri servizi"}</h2>`) })).toEqual([expect.stringMatching(/^fix: .* is on every site/)]);
+  });
+});
