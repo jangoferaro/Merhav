@@ -9,7 +9,7 @@
 import { z } from "zod";
 import { db, logActivity, now, tx } from "../../db";
 import { UserError } from "../../errors";
-import { generateStructured, isBudgetStop, runToolLoop, type ToolImpl } from "../../llm";
+import { generateStructured, isBudgetStop, pricesOf, runToolLoop, type ToolImpl } from "../../llm";
 import { thinking } from "./brain";
 import { wsText } from "../../locale";
 import { assertAi, workspacePlan } from "../../plans";
@@ -206,7 +206,7 @@ export async function freshEyes(page: Page, work: Work): Promise<Eyes> {
   // A page like ours is some ten screens long and moves: seen in ten moments, half of what happens in it falls between them, and the critic calls it broken.
   const [phone, computer] = [await film(work, { screen: "phone", many: 20 }), await film(work, { screen: "computer" })];
   const images = [...phone.sheets, ...computer.sheets].slice(0, 6).map((s) => ({ mime: "image/jpeg" as const, data: s.toString("base64") }));
-  return thinking((model) => generateStructured({ workspaceId: page.ws, feature: "site:eyes", model, schema: Eyes, system: FRESH_EYES(work.facts.locale), prompt: `The first ${phone.sheets.length === 1 ? "picture is" : `${phone.sheets.length} pictures are`} the phone, from top to bottom; the rest is the computer. The page moves as one scrolls: these are moments on the way, and some catch it in the middle of a movement.`, images, effort: "high", task: "long", maxTokens: EYES_ROOM }));
+  return thinking((model) => generateStructured({ workspaceId: page.ws, feature: "site:eyes", model, schema: Eyes, system: FRESH_EYES(work.facts.locale), prompt: `The first ${phone.sheets.length === 1 ? "picture is" : `${phone.sheets.length} pictures are`} the phone, from top to bottom; the rest is the computer. The page moves as one scrolls: these are moments on the way, and some catch it in the middle of a movement.`, images, effort: "high", task: "long", maxTokens: EYES_ROOM, minTokens: 10_000 }));
 }
 const saysEyes = (e: Eyes) => `Someone who had never seen the page, nor your plan, looked at photographs of it:
 What they understood in three seconds: ${e.first}
@@ -220,20 +220,22 @@ ${(["broken", "machine", "words", "change"] as const).filter((k) => e[k].length)
 /** Steps one conversation may take: a stop for a loop that goes nowhere. What a page takes is held by its money. */
 const STEPS = { build: 120, again: 70, change: 50, repair: 25 } as const;
 /**
- * What one page may cost us in dollars, its pictures included, and how much of that may be gone at the end of each
- * part, so a page is never cut off in its middle: the first version, what the browser found, the second round after
- * fresh eyes, and what was found then. A change to a page that stands takes a part of it. In rehearsal, with five times
- * the money, the first version stood after a quarter of the work, its maker then polished it for twice as long, and
- * what lifted it was the round after someone else had looked. So here it has three fifths, is handed over as soon as it
- * stands, and the second round has a good quarter.
+ * What one page may cost us in dollars, its pictures included. The budget itself stops there: "up to six" is never seven.
+ * And how much of it may be gone at the end of each part, so a page is never cut off in its middle: the first version,
+ * what the browser found, the second round after fresh eyes, and what was found then. A change to a page that stands
+ * takes a part of it. In rehearsal, with five times the money, the first version stood after a quarter of the work, its
+ * maker then polished it for twice as long, and what lifted it was the round after someone else had looked. So here it
+ * has three fifths, is handed over as soon as it stands, and the second round has a good quarter.
  */
 const PURSE = (p: Page) => Math.min(Number(process.env.SITE_PAGE_USD) || 6, Number(process.env.BUDGET_TASK_USD) || Infinity) * (p.wrong ? 0.25 : p.ask ? 0.4 : 1);
-/** The budget's own hard stop stands this far behind it: the work ends by its plan, not in the middle of a step. */
-const BEHIND = 1.5;
 const taskOf = (p: Page) => `site:${p.id}`;
 const UNTIL = { build: 0.6, repair: 0.66, again: 0.94, last: 1 } as const;
 /** What one answer of the designer costs on average, its thinking included. How many there is money for is said as a number: a share of a purse says nothing about how much there is to do. */
 const ANSWER = 0.09;
+/** What the first answer of a conversation is counted at: everything on the desk is read before a word is written. */
+const FIRST = 0.25;
+/** Kept for the last look at the page (glance.ts), when the last answer has been paid. */
+const LOOK = 0.05;
 const answersFor = (p: Page): [number, number?] => {
   const n = (share: number) => Math.max(5, Math.round((PURSE(p) * share) / ANSWER / 5) * 5);
   return p.ask ? [n(UNTIL.again)] : [n(UNTIL.build), n(UNTIL.again - UNTIL.repair)];
@@ -305,30 +307,43 @@ async function make(page: Page) {
   });
   const system = method({ locale, used: ideasElsewhere(ws, locale), aiPictures: !!desk.draw, ownerPhotos: photos, stranger: !!desk.stranger, answers: answersFor(page) });
   const all = tools.map((t) => t.name);
-  /** One conversation, until the designer is done (true) or this part's share is used up. `desk`: it starts from what is there already. */
+  /** One conversation, until the designer is done (true) or this part's money is (false); null when there was not enough to begin one. `desk`: it starts from what is there already. */
   const talk = async (part: keyof typeof STEPS, o: { say: string; until: number; desk: boolean }) => {
     [from, until] = [gone(), o.until];
-    if (from >= until) return false;
-    let sat = 0;
-    await thinking((model) =>
-      runToolLoop({
+    let sat = 0, answers = 0, at = from, anew = 0, over = false;
+    /**
+     * A part ends with the answer that comes nearest to its end. And no answer is begun that the purse is not likely to
+     * carry: one cut off by the budget in its middle is paid for, and what it was writing is lost. The budget holds back
+     * the price of reading the whole conversation anew, whether that will be needed or not, so that has to be there too.
+     */
+    const enough = (tokens = 0) => {
+      const g = gone();
+      if (g > at) [answers, at] = [answers + 1, g];
+      const next = answers ? (g - from) / answers : FIRST / purse, held = tokens * anew;
+      return (over = g + next / 2 >= until || (1 - g - next * 0.8) * purse < LOOK + held);
+    };
+    if (enough()) return null;
+    await thinking((model) => {
+      anew = pricesOf(model).cacheWrite / 1e6;
+      return runToolLoop({
         workspaceId: ws, feature: "site:build", model, system, keepSystem: true, history: [{ role: "user", content: `${brief(page, desk)}\n\n${o.say}` }], tools,
         maxIterations: STEPS[part], effort: part === "repair" ? "medium" : "high", outputTask: "page", onCut: CUT,
-        enough: () => gone() >= until,
+        enough,
         stages: {
           key: (tokens = 0) => String(tokens > HEAVY * (/^(write|edit)_file$/.test(last) ? 1 : 1.4) ? ++sat : sat),
           tools: (k) => (k === "0" && !o.desk ? null : all),
           card: async () => `${asLeft(page, desk)}\n\n${sat ? "All of this is your own work. You got up for a moment, and what you saw and thought before is no longer in front of you: look at the page, then go on with what is asked above." : "Now do what is asked above."}`,
         },
-      })
-    );
-    return gone() < until;
+      });
+    });
+    return !over && gone() < until;
   };
   /** Until nothing of these kinds is left, or two repairs did not help. */
   const settle = async (share: number, ...levels: Fault["level"][]): Promise<Fault[]> => {
     let faults = await goOver(page, desk);
     for (let i = 0; i < 2 && has(faults, ...levels) && gone() < share; i++) {
-      await talk("repair", { desk: true, until: share, say: `THE PAGE WAS TRIED BEFORE IT IS SHOWN TO THE OWNER, AND THIS WAS FOUND:\n${saysFaults(faults)}\n\nPut it right without losing what the page is. Look at what you changed, then hand_in.` });
+      const went = await talk("repair", { desk: true, until: share, say: `THE PAGE WAS TRIED BEFORE IT IS SHOWN TO THE OWNER, AND THIS WAS FOUND:\n${saysFaults(faults)}\n\nPut it right without losing what the page is. Look at what you changed, then hand_in.` });
+      if (went === null) break;
       faults = await goOver(page, desk);
     }
     return faults;
@@ -367,7 +382,7 @@ async function make(page: Page) {
       if (!isBudgetStop(e)) throw e;
       return false;
     });
-    return await finish(page, await standing(page, desk, { whole, found: await settle(UNTIL.last, "stop", "fix") }));
+    return await finish(page, await standing(page, desk, { whole: !!whole, found: await settle(UNTIL.last, "stop", "fix") }));
   }
   return await finish(page, await settle(UNTIL.last, "stop", "fix"));
 }
@@ -423,7 +438,7 @@ function start(page: Page) {
       if (!p || p.status !== "making") return;
       savePage(p.id, { tries: p.tries + 1 });
       // One page is one piece of work for the budget, however many conversations and restarts it takes.
-      if (!process.env.BUDGET_TASK_USD) setCap("task", taskOf(p), PURSE(p) + BEHIND, "atelier");
+      if (!process.env.BUDGET_TASK_USD) setCap("task", taskOf(p), PURSE(p), "atelier");
       await withBudgetScope({ task: taskOf(p) }, () => make({ ...p, tries: p.tries + 1 }));
     } catch (e) {
       if (e instanceof Stopped) return;

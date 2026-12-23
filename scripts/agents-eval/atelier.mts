@@ -153,7 +153,8 @@ async function main() {
   const app = createApp();
   await setupClient(app, true);
   await new Promise<void>((ok) => void app.listen(ENV.port, "127.0.0.1", () => ok()));
-  const spent = () => (db().prepare("SELECT COALESCE(SUM(cost_usd),0) AS u FROM usage").get() as { u: number }).u;
+  // The budget's own book, and not the table of usage, which knows the words but not the pictures.
+  const spent = () => (db().prepare("SELECT COALESCE(SUM(cost_usd),0) AS u FROM budget_ledger").get() as { u: number }).u;
 
   const one = async (who: keyof typeof BUSINESS) => {
     const b = BUSINESS[who], l = b.l, email = `${who}-${run}@example.com`, password = crypto.randomBytes(12).toString("base64url") + "aA1!", t0 = Date.now(), before = spent();
@@ -187,7 +188,7 @@ async function main() {
     const out = {
       who, l, id, status: p.status, minutes: (Date.now() - t0) / 60_000, usd: spent() - before, plan: p.plan, files: p.files, eyes: p.eyes, faults: p.faults,
       pictures: pictures.map((x) => ({ ...x, data: pictureData(ws, x.file)?.toString("base64") ?? "" })),
-      usage: db().prepare("SELECT feature, model, count(*) AS n, SUM(cost_usd) AS usd FROM usage WHERE workspace_id = ? GROUP BY feature, model").all(ws),
+      usage: db().prepare("SELECT what, model, state, count(*) AS n, SUM(cost_usd) AS usd FROM budget_ledger WHERE workspace_id = ? GROUP BY what, model, state").all(ws),
       online: "",
     };
     // The rest of the way: a yes to every picture, the page online on this machine, and a visitor who opens it.

@@ -509,7 +509,7 @@ async function runToolLoopInner(opts: {
   effort?: "low" | "medium" | "high" | "xhigh" | "max";
   onEvent?: (e: LoopEvent) => void;
   /** Read after every step: true ends the conversation there, with nothing to sum up (what was done is on record elsewhere). */
-  enough?: () => boolean;
+  enough?: (/** How long the conversation is by now, as it was billed last. */ tokens?: number) => boolean;
   /**
    * Work that must not end with one answer that grew too long: what it had asked for to the end is done, the piece it broke
    * off in is not kept, and the conversation goes on with these words (`done`: how much was done). Twice at most.
@@ -754,7 +754,7 @@ async function runToolLoopInner(opts: {
         break;
       }
       if (cut && !toolUses.length) {
-        if (opts.enough?.()) {
+        if (opts.enough?.(seen?.tokens)) {
           ended = "answer";
           break;
         }
@@ -821,7 +821,7 @@ async function runToolLoopInner(opts: {
       );
       if (cut) results.push({ type: "text", text: opts.onCut!(toolUses.length) });
       push({ role: "user", content: results });
-      if (opts.enough?.()) {
+      if (opts.enough?.(seen?.tokens)) {
         ended = "answer";
         break;
       }

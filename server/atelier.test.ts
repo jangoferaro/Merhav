@@ -14,8 +14,8 @@ import type { Kind, Page } from "./modules/atelier/store";
 import type { Drawing, Drawn } from "./modules/atelier/tools";
 
 type Tool = { name: string; schema: { parse: (x: unknown) => unknown }; run: (x: unknown) => Promise<string> };
-type Talk = { model?: string; effort?: string; enough: () => boolean; system: string; say: string; tools: string[]; use: (name: string, input?: object) => Promise<string> };
-type Loop = { model?: string; effort?: string; system: string; history: { content: string }[]; tools: Tool[]; enough?: () => boolean; stages?: { key: () => string; tools: (k: string) => string[] | null; card: () => Promise<string> } };
+type Talk = { model?: string; effort?: string; enough: (tokens?: number) => boolean; system: string; say: string; tools: string[]; use: (name: string, input?: object) => Promise<string> };
+type Loop = { model?: string; effort?: string; system: string; history: { content: string }[]; tools: Tool[]; enough?: (tokens?: number) => boolean; stages?: { key: () => string; tools: (k: string) => string[] | null; card: () => Promise<string> } };
 const s = vi.hoisted(() => ({
   talks: [] as Talk[],
   /** What the designer does in each conversation, in order. */
@@ -39,7 +39,7 @@ vi.mock("./llm", async (orig) => ({
     };
     // What stands on the desk comes with the request, as the loop itself puts it there.
     const desk = o.stages?.tools(o.stages.key()) ? `\n\n${await o.stages.card()}` : "";
-    const talk = { model: o.model, effort: o.effort, enough: () => !!o.enough?.(), system: o.system, say: o.history[0].content + desk, tools: o.tools.map((t) => t.name), use };
+    const talk = { model: o.model, effort: o.effort, enough: (tokens?: number) => !!o.enough?.(tokens), system: o.system, say: o.history[0].content + desk, tools: o.tools.map((t) => t.name), use };
     s.talks.push(talk);
     await s.designer.shift()?.(talk);
     return { appended: [], text: "ok" };
@@ -746,7 +746,7 @@ describe("the money of a page", () => {
     s.designer.push(part(3.6, async (t) => (seen.push(capFor("task", `site:${id}`)), await builds("it")(t))), part(2.04), part(0.2));
     ({ id } = job.buildPage(b.ws));
     await job.pageDone(id);
-    expect(seen).toEqual([7.5, ["high", false, "50", true], ["high", false, "50", true], ["medium", false, "70", false]]);
+    expect(seen).toEqual([6, ["high", false, "50", true], ["high", false, "50", true], ["medium", false, "70", true]]);
     // What did not keep the first version from standing got no conversation of its own: it is in the same round as what the fresh eyes saw.
     expect(s.talks.map((t) => /TRIED BEFORE|One more round|Build this/.exec(t.say)?.[0])).toEqual(["Build this", "One more round", "TRIED BEFORE"]);
     expect(s.talks[1].say).toMatch(/WHEN THE PAGE WAS TRIED, THIS WAS FOUND[^\n]*\nTO FIX\n- A WORD ON A WORD\n\nOne more round/);
@@ -764,7 +764,8 @@ describe("the money of a page", () => {
     s.designer.push(builds("he"), async (t) => {
       await t.use("write_file", { file: "body", content: later });
       pays(b.ws, 2.9);
-      pays(b.ws, 2.9);
+      pays(b.ws, 2.5);
+      expect(t.enough()).toBe(true);
     }, rests, async () => void kept.push(store.pagesOf(b.ws)[0].files.body));
     const { id } = job.buildPage(b.ws);
     await job.pageDone(id);
@@ -778,13 +779,34 @@ describe("the money of a page", () => {
     const p = await ready(b);
     s.designer.push(async (t) => {
       expect(t.system).toMatch(/There is room for about 25 answers\. The tools/);
-      pays(b.ws, 2);
-      seen.push(t.enough());
-      pays(b.ws, 0.3);
-      seen.push(t.enough());
+      while (!seen.at(-1) && seen.length < 20) {
+        pays(b.ws, 0.25);
+        seen.push(t.enough());
+      }
     });
     await job.pageDone(job.buildPage(b.ws, { from: p.id, ask: "יותר אדום" }).id);
-    expect(seen).toEqual([false, true]);
+    expect(seen).toEqual([...Array(8).fill(false), true]); // 2.25 of its 2.40
+  });
+
+  it("ends with the answer nearest to its end, and begins none that the purse is not likely to carry: the budget stops at six dollars, not after them", async () => {
+    const b = business("it"), build: boolean[] = [], again: boolean[] = [];
+    says(b.ws, "none");
+    s.designer.push(async (t) => {
+      await builds("it")(t);
+      while (!build.at(-1)) {
+        pays(b.ws, 0.85);
+        build.push(t.enough());
+      }
+    }, async (t) => {
+      pays(b.ws, 0.9);
+      // What is left would carry one more answer like the last, but not when the budget has to hold back a long conversation as well.
+      again.push(t.enough(20_000), t.enough(200_000));
+    });
+    const { id } = job.buildPage(b.ws);
+    await job.pageDone(id);
+    expect(build).toEqual([false, false, false, true]); // 3.40: one more would end further from 3.60 than this
+    expect(again).toEqual([false, true]);
+    expect(store.getPage(b.ws, id)!.status).toBe("ready");
   });
 
   it("three tries that failed are ours; then it is for us to look into, and the button does not go on spending", async () => {
