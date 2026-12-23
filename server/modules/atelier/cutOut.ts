@@ -199,9 +199,15 @@ function lift({ data, W, H }: { data: Uint8Array; W: number; H: number }): Lifte
   if (share < 0.01) return { ok: false, why: "nothing stands out from the backdrop" };
   if (share > 0.94) return { ok: false, why: "the backdrop could not be told from the subject" };
   const notes: string[] = [];
-  if (y1 >= H - 3) notes.push("the subject is cut by the bottom of the picture: stand it on an edge of the page (the bottom of the screen, the top of a block of colour), never in the open");
-  if (x0 <= 2 || x1 >= W - 3) notes.push("the subject is cut by a side of the picture");
-  if (y0 <= 2) notes.push("the subject is cut by the top of the picture");
+  /** The subject itself reaches this edge, not only the last of its shadow. */
+  const cut = (at: (k: number) => number, long: number) => {
+    let n = 0;
+    for (let k = 0; k < long; k++) if (rgba[at(k) * 4 + 3] > 140) n++;
+    return n > long * 0.012;
+  };
+  if (y1 >= H - 3 && cut((x) => (H - 2) * W + x, W)) notes.push("the subject is cut by the bottom of the picture: stand it on an edge of the page (the bottom of the screen, the top of a block of colour), never in the open");
+  if ((x0 <= 2 && cut((y) => y * W + 1, H)) || (x1 >= W - 3 && cut((y) => y * W + W - 2, H))) notes.push("the subject is cut by a side of the picture");
+  if (y0 <= 2 && cut((x) => W + x, W)) notes.push("the subject is cut by the top of the picture");
   const m = Math.round(Math.max(W, H) * 0.008), [left, top] = [Math.max(0, x0 - m), Math.max(0, y0 - m)];
   const box = { left, top, width: Math.min(W, x1 + m) - left, height: Math.min(H, y1 + (y1 >= H - 3 ? 1 : m)) - top };
   return { ok: true, rgba, box, backdrop: hex(colour), share: Math.round(share * 100) / 100, notes };

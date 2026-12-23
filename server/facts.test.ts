@@ -88,6 +88,10 @@ describe("what a text says beyond what the owner told us", () => {
     expect(he("חייגו 054-999-8877")).toEqual(["otherPhone:054-999-8877"]);
     const studio = beyondTold({ ...OWNER.it, name: "Studio 54", content: SiteContentSchema.parse({}), locale: "it", joined: JOINED });
     expect(studio("Studio 54, a Bologna")).toEqual([]);
+    // What costs nothing may stand as a nought; where everything has a price, a nought is an invention.
+    const it = OWNER.it.profile, free = beyondTold({ ...OWNER.it, profile: { ...it, services: [...it.services, { name: "Preventivo", price: "gratuito", duration: "", notes: "" }] }, content: SiteContentSchema.parse({}), locale: "it", joined: JOINED });
+    expect(free("Preventivo: 0 €")).toEqual([]);
+    expect(reads("it")("Preventivo: 0 €")).toEqual(["price:0 €"]);
   });
 });
 

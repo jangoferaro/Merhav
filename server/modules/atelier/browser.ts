@@ -1,7 +1,7 @@
 /**
  * The designer's eyes, and the hands that try the page before anyone else does. The page is opened in a real browser
  * exactly as it will be served (the same locked document, the same headers), from memory: nothing goes out, nobody is
- * contacted. `film` photographs it the way a visitor scrolls it; `tryPage` goes over it on seven screens and says what a
+ * contacted. `film` photographs it the way a visitor scrolls it; `tryPage` goes over it on eight screens and says what a
  * visitor would stumble on: words that are never seen whole, words that cannot be read on what is behind them, a
  * button nothing happens under, WhatsApp out of reach.
  */
@@ -16,6 +16,7 @@ const HOME = "https://page.local";
 export const SCREENS: Record<string, { width: number; height: number }> = {
   phone: { width: 390, height: 844 },
   "small phone": { width: 360, height: 640 },
+  "phone on its side": { width: 844, height: 390 },
   tablet: { width: 820, height: 1180 },
   "tablet on its side": { width: 1024, height: 768 },
   laptop: { width: 1366, height: 650 },
@@ -119,8 +120,10 @@ async function goTo(page: Page, to: number | string, steps = 10) {
 }
 
 export type Act = { press?: string; hover?: string; drag?: [number, number][]; type?: string; on?: string; wait?: number };
+/** Something is done, not only waited for: then `wait` is how long after it the photograph is taken. */
+const doing = (a: Act) => !!(a.press || a.hover || a.drag || a.type !== undefined);
 async function act(page: Page, a: Act, touch: boolean) {
-  if (a.wait) return void (await page.waitForTimeout(Math.min(6000, a.wait)));
+  if (a.wait && !doing(a)) return void (await page.waitForTimeout(Math.min(6000, a.wait)));
   if (a.hover) return void (await page.hover(a.hover));
   if (a.press) return void (touch ? await page.tap(a.press) : await page.click(a.press));
   if (a.type !== undefined && a.on) return void (await page.fill(a.on, a.type));
@@ -194,13 +197,13 @@ export function film(w: Work, q: LookAt): Promise<Looked> {
       await snap(typeof p === "number" ? `${Math.round(p * 100)}% of the way down` : p);
     }
     for (const [i, a] of (q.act ?? []).slice(0, 10).entries()) {
-      const name = a.press ? `press ${a.press}` : a.hover ? `hover ${a.hover}` : a.drag ? `drag on ${a.on ?? "the screen"}` : a.type !== undefined ? `type in ${a.on}` : `wait ${a.wait} ms`;
+      const name = a.press ? `press ${a.press}` : a.hover ? `hover ${a.hover}` : a.drag ? `drag on ${a.on ?? "the screen"}` : a.type !== undefined ? `type in ${a.on}` : `wait ${a.wait} ms`, after = doing(a) ? (a.wait === undefined ? 450 : Math.min(6000, Math.max(0, a.wait))) : 0;
       await act(page, a, view.width < 1000).catch((e) => notes.push(`"${name}" did not work: ${(e as Error).message.split("\n")[0]}`));
-      await page.waitForTimeout(a.wait ? 0 : 450);
-      await snap(`${i + 1}. after ${name}`);
+      await page.waitForTimeout(after);
+      await snap(`${i + 1}. ${a.wait !== undefined && doing(a) ? `${after} ms after` : "after"} ${name}`);
     }
     const wide = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
-    if (wide > 1) notes.push(`the page is ${wide}px wider than the screen`);
+    if (wide > 1) notes.push(`the page is ${wide}px wider than the screen${await blamed(page)}`);
     if (heard.errors.length) notes.push(`errors in your code: ${[...new Set(heard.errors)].slice(0, 6).join(" | ")}`);
     if (heard.missing.length) notes.push(`not found: ${[...new Set(heard.missing)].join(", ")}`);
     if (heard.outside.length) notes.push(`outside addresses are blocked: ${[...new Set(heard.outside)].slice(0, 4).join(", ")}`);
@@ -228,7 +231,7 @@ export function cover(w: Work): Promise<Buffer> {
 
 /** stop: a visitor is lost or misled; fix: something a visitor sees is broken; note: worth a look. */
 export type Fault = { level: "stop" | "fix" | "note"; what: string };
-type Line = { id: number; text: string; x: number; y: number; w: number; h: number; whole: number; clear: number; size: number; bold: boolean; decor: boolean; hidden: boolean; under: boolean; /** A mark left alone on a line of its own. */ alone: boolean; /** A phone number or a price broken over two lines. */ torn: string };
+type Line = { id: number; text: string; x: number; y: number; w: number; h: number; whole: number; clear: number; size: number; bold: boolean; decor: boolean; hidden: boolean; under: boolean; /** On a ground of its own that stays where it is while the page passes under it: the WhatsApp button. */ plate: boolean; /** A mark left alone on a line of its own. */ alone: boolean; /** A phone number or a price broken over two lines. */ torn: string };
 type Control = { id: number; name: string; tag: string; href: string; w: number; h: number; reach: boolean; by: string; inText: boolean; decor: boolean };
 
 /** Everything written and everything that can be pressed on the screen right now. Runs inside the page. */
@@ -306,12 +309,21 @@ function survey() {
     const all = range.getBoundingClientRect();
     if (all.bottom < 0 || all.top > H || !all.width || !all.height) continue;
     const seen = clear(el);
+    let ground = false, plate = false;
+    for (let e: Element | null = el; e && e !== document.body; e = e.parentElement) {
+      const q = getComputedStyle(e);
+      ground ||= q.backgroundImage !== "none" || !/transparent|, 0(?:\.\d+)?\)$/.test(q.backgroundColor);
+      if (q.position === "fixed") {
+        plate = ground;
+        break;
+      }
+    }
     if (seen < 0.02 || s.clipPath === "inset(50%)") continue;
     const before = mark ? wordsBefore(n, el) : null, alone = !!before && all.top >= before.bottom - before.height * 0.35;
     if (mark && !alone) continue;
     // Only the letters count, not the empty part of their line: a tight line-height is not a cut.
     const one = range.getClientRects()[0]?.height || all.height, [up, down] = air(text, s).map((x) => x * one), v = clip(el, { left: all.left + 1, right: all.right - 1, top: all.top + up, bottom: all.bottom - down });
-    const whole = strip(el) ? 1 : Math.min(v.w / Math.max(1, all.width - 2), v.h / Math.max(1, all.height - up - down));
+    const whole = strip(el) ? 1 : Math.min(1, v.w / Math.max(1, all.width - 2), v.h / Math.max(1, Math.min(all.height - up - down, H * 0.7)));
     const [cx, cy] = [all.left + all.width / 2, all.top + all.height / 2];
     // Covered only by something one cannot see through: an empty box over words, or other words, hide nothing.
     let cover = false;
@@ -334,7 +346,7 @@ function survey() {
       const chosen = parseFloat(s.fontSize) >= 60 && !/[₪€-]/.test(fact[0]);
       if (!chosen && at.some((x) => x.top > at[0].top + at[0].height * 0.6)) torn = clean(fact[0]);
     }
-    lines.push({ alone, torn, id: idOf(n), text: text.slice(0, 70), x: all.left, y: all.top, w: all.width, h: all.height, whole: all.height > H ? 1 : whole, clear: seen, size: parseFloat(s.fontSize) * (all.height && el.offsetHeight ? Math.min(4, el.getBoundingClientRect().height / el.offsetHeight || 1) : 1), bold: Number(s.fontWeight) >= 700, decor: !!el.closest("[aria-hidden=true]"), hidden: /transparent|rgba\(0, 0, 0, 0\)/.test(s.webkitTextFillColor), under: cover });
+    lines.push({ alone, torn, id: idOf(n), text: text.slice(0, 70), x: all.left, y: all.top, w: all.width, h: all.height, whole: all.height > H ? 1 : whole, clear: seen, size: parseFloat(s.fontSize) * (all.height && el.offsetHeight ? Math.min(4, el.getBoundingClientRect().height / el.offsetHeight || 1) : 1), bold: Number(s.fontWeight) >= 700, decor: !!el.closest("[aria-hidden=true]"), hidden: /transparent|rgba\(0, 0, 0, 0\)/.test(s.webkitTextFillColor), under: cover, plate });
   }
   solid.remove();
   const controls: Control[] = [];
@@ -425,6 +437,27 @@ function unseen(seen: number[]) {
   return out;
 }
 
+/** What makes the page wider than the screen, by the name it has in the designer's own code. */
+const blamed = async (page: Page) => {
+  const names = await page.evaluate(() => {
+    const W = innerWidth, back = getComputedStyle(document.documentElement).direction === "rtl";
+    const past = (e: Element) => {
+      const r = e.getBoundingClientRect();
+      return r.width && r.height ? (back ? -r.left : r.right - W) : 0;
+    };
+    const kept = (el: Element) => {
+      for (let e = el.parentElement; e && e !== document.body; e = e.parentElement) if (getComputedStyle(e).overflowX !== "visible") return true;
+      return false;
+    };
+    return [...document.querySelectorAll("body *")]
+      .filter((e) => past(e) > 1 && !(e.parentElement !== document.body && past(e.parentElement!) >= past(e) - 1) && getComputedStyle(e).position !== "fixed" && !kept(e))
+      .sort((a, b) => past(b) - past(a))
+      .slice(0, 2)
+      .map((e) => e.tagName.toLowerCase() + (e.id ? `#${e.id}` : "") + [...e.classList].slice(0, 2).map((c) => `.${c}`).join(""));
+  });
+  return names.length ? `: ${names.join(" and ")} ${names.length > 1 ? "stick" : "sticks"} out` : "";
+};
+
 type Told = { best: number; line: Line; read: number; size: number };
 /** One screen size, from top to bottom. */
 async function pass(b: Opens, w: Work, label: string, view: { width: number; height: number }, o: { read?: boolean; calm?: boolean; press?: boolean }) {
@@ -448,7 +481,7 @@ async function pass(b: Opens, w: Work, label: string, view: { width: number; hei
     });
   }, w.facts.name);
   if (!named) add("fix", "the business's name is not on the first screen");
-  if (first.wide > 1) add("fix", `the page is ${first.wide}px wider than the screen`);
+  if (first.wide > 1) add("fix", `the page is ${first.wide}px wider than the screen${await blamed(page)}`);
   // In the European Union a visitor is told at first sight that a realistic picture was made with AI (AI Act, art. 50).
   const made = w.facts.locale === "it" ? onPage(w.files, w.pictures).filter(byModel) : [], urls = made.map((p) => `/img/${p.name}`);
   let untold = made.length > 0;
@@ -487,7 +520,9 @@ async function pass(b: Opens, w: Work, label: string, view: { width: number; hei
     const strong = s.lines.filter((l) => !l.decor && !l.under && l.clear > 0.9 && l.whole > 0.6);
     for (let p = 0; p < strong.length; p++)
       for (let q = p + 1; q < strong.length; q++) {
-        const [A, B] = [strong[p], strong[q]], cut = (l: Line) => ({ t: l.y + l.h * 0.22, b: l.y + l.h * 0.78 }), [a, c] = [cut(A), cut(B)];
+        const [A, B] = [strong[p], strong[q]];
+        if (A.plate !== B.plate) continue;
+        const cut = (l: Line) => ({ t: l.y + l.h * 0.22, b: l.y + l.h * 0.78 }), [a, c] = [cut(A), cut(B)];
         const over = Math.max(0, Math.min(A.x + A.w, B.x + B.w) - Math.max(A.x, B.x)) * Math.max(0, Math.min(a.b, c.b) - Math.max(a.t, c.t));
         if (over > 0.12 * Math.min(A.w * (a.b - a.t), B.w * (c.b - c.t))) clash.set(`${quote(A.text)} and ${quote(B.text)}`, (clash.get(`${quote(A.text)} and ${quote(B.text)}`) ?? 0) + 1);
       }
@@ -554,6 +589,9 @@ async function pressAll(page: Page, add: (level: Fault["level"], what: string) =
   }
 }
 
+/** A phone turned on its side: what breaks there has to be put right, what is only less good there does not. */
+const ASIDE = "phone on its side 844x390", BREAKS = /wider than the screen|never seen whole|words lie on words|can never be pressed|an error in your code|not found:/;
+const aside = (f: Fault): Fault => ({ ...f, level: BREAKS.test(f.what) ? f.level : /made with AI/.test(f.what) ? "fix" : "note" });
 /** The whole page, on the screens people have. Slow (about a minute): run when the designer thinks it is ready. */
 export async function tryPage(w: Work): Promise<Fault[]> {
   const jobs: [string, { width: number; height: number }, { read?: boolean; calm?: boolean; press?: boolean }][] = [
@@ -565,6 +603,7 @@ export async function tryPage(w: Work): Promise<Fault[]> {
     ["laptop 1366x650", SCREENS.laptop, {}],
     ["computer 1440x900", SCREENS.computer, { read: true, press: true }],
     ["big screen 1920x1080", SCREENS["big screen"], {}],
+    [ASIDE, SCREENS["phone on its side"], {}],
   ];
   const all: Fault[] = [];
   let bytes = 0;
@@ -576,7 +615,7 @@ export async function tryPage(w: Work): Promise<Fault[]> {
       all.push({ level: "stop", what: `${r} (${label})` });
       break;
     }
-    all.push(...r.faults);
+    all.push(...(label === ASIDE ? r.faults.map(aside) : r.faults));
     if (view.width < 500) bytes = Math.max(bytes, r.bytes);
   }
   if (bytes > 4e6) all.push({ level: "fix", what: `on a phone the page weighs ${(bytes / 1e6).toFixed(1)} MB: too much on the street (up to 3)` });

@@ -13,7 +13,7 @@ import { hasBrowser, work } from "./tests/atelierPage";
 const said = (f: Awaited<ReturnType<typeof tryPage>>) => f.map((x) => `${x.level}: ${x.what}`);
 
 describe.skipIf(!hasBrowser)("trying a page in a browser", () => {
-  it("a page that works has nothing to settle, on seven screens and with less movement; in Hebrew the line about AI may stand at the bottom", { timeout: 90_000 }, async () => {
+  it("a page that works has nothing to settle, on eight screens and with less movement; in Hebrew the line about AI may stand at the bottom", { timeout: 90_000 }, async () => {
     expect(said(await tryPage(await work("he", { first: '<img src="{{img:bench}}" alt="">', foot: "<small>{{ai}}</small>" })))).toEqual([]);
   });
 
@@ -22,8 +22,8 @@ describe.skipIf(!hasBrowser)("trying a page in a browser", () => {
       second: `<div class="stage"><p class="floor">Quando esco è asciutto.</p><div class="cloth"><img src="{{img:bench}}" alt=""><p>Prima metto il telo.</p></div></div>
 <p class="grows">Subito, dal primo giorno.</p><p class="year">1961</p>
 <div class="steps"><div class="step on"><button type="button">Di mattina</button></div><div class="step"><button type="button">Sabato</button><a href="{{tel}}">Chiama Dora</a></div></div>
-<p class="wide">Biciclette</p><p class="tel">351 555 0199</p><button type="button" class="drag">Tira</button><div class="dot" aria-hidden="true"><button type="button" tabindex="-1"></button></div><p class="said"></p>`,
-      css: `.stage{position:relative;height:60svh;overflow:hidden}.floor{font-size:24px;padding-top:60px}.cloth{position:absolute;inset:0;pointer-events:none}.cloth img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.cloth p{position:relative;font-size:24px;padding-top:60px;color:#fff}
+<p class="wide">Biciclette</p><div class="tilt"><p class="slant"><span>Biciclette</span></p></div><p class="tel">351 555 0199</p><button type="button" class="drag">Tira</button><div class="dot" aria-hidden="true"><button type="button" tabindex="-1"></button></div><p class="said"></p>`,
+      css: `.tilt{transform:rotate(-7deg) scale(.8);overflow:hidden}.stage{position:relative;height:60svh;overflow:hidden}.floor{font-size:24px;padding-top:60px}.cloth{position:absolute;inset:0;pointer-events:none}.cloth img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.cloth p{position:relative;font-size:24px;padding-top:60px;color:#fff}
 .grows{font-size:20px;transform-origin:0 50%}.year{font-family:"Anton";font-size:min(48vw,56svh);line-height:.9;margin:20px 0;overflow:hidden}.tel{font-size:min(17vw,30svh);line-height:1;width:min-content}.steps{display:grid}.step{grid-area:1/1;visibility:hidden}.step.on{visibility:visible}.dot button{width:20px;height:20px}.said{margin-bottom:60svh}`,
       js: `const cloth = $(".cloth"), grows = $(".grows"), sentence = $(".said");
 const say = () => { sentence.innerHTML = "Ciao Dora, ti porto la bici sabato mattina.".split(" ").map((w) => "<span>" + w + "</span>").join(" "); };
@@ -36,6 +36,7 @@ const go = () => {
   if (sentence.getBoundingClientRect().bottom < 0 && !again) { again = true; say(); }
 };
 say(); addEventListener("scroll", go); go();
+kit.fit(".slant"); kit.letters.then(() => { const share = $(".slant span").offsetWidth / $(".slant").clientWidth; if (Math.abs(share - 1) > .02) throw new Error("kit.fit, turned: " + share.toFixed(2)); });
 kit.fit(".wide", { wide: .9 }); let pulled = 0; kit.hand(".drag", { down: () => pulled++, up: () => ($(".drag").textContent = "Tirato " + pulled) }); $(".drag").onclick = () => $(".drag").classList.toggle("on");
 kit.letters.then(() => { const w = $(".wide"), r = document.createRange(); r.selectNodeContents(w); const share = r.getBoundingClientRect().width / w.clientWidth; if (Math.abs(share - .9) > .03) throw new Error("kit.fit: " + share.toFixed(2)); });
 $(".dot button").onclick = () => $(".dot").classList.toggle("lit");
@@ -50,9 +51,9 @@ $$(".step button").forEach((b) => (b.onclick = () => $$(".step").forEach((x) => 
         await work("it", {
           // Pictures made with AI, and the words that say so only at the very bottom.
           first: '<img src="{{img:bench}}" alt=""><p class="long">Unaparolalunghissimachenonstadentroloschermo</p>',
-          foot: "<small>{{ai}}</small>",
+          foot: '<small>{{ai}}</small><div class="row"><i class="tail"></i></div>',
           second: `<button type="button">Fermo</button><p class="pale">Quasi invisibile</p><p class="tiny">Piccolissimo</p><div class="on"><p>Una riga sopra</p><p>Un'altra riga sotto</p></div><div class="under"><a href="{{tel}}">Chiama Dora</a><b></b></div><p class="mark">Una frase intera<span>.</span></p><p class="torn">da 180 €</p><p class="late">Arrivo dopo, con tutto quello che serve sapere dei prezzi e degli orari.</p>`,
-          css: `.long{font-size:60px;white-space:nowrap;overflow:hidden}.pale{color:#d8d8d8}.tiny{font-size:9px}.late{opacity:0}.mark span{display:block}.torn{font-size:40px;width:70px}.on{position:relative;height:30px}.on p{position:absolute;top:0;inset-inline-start:0}.under{position:relative;height:50px}.under a{display:block;padding:12px 0}.under b{position:absolute;inset:0;background:#eee}`,
+          css: `.tail{display:block;width:130vw;height:6px;background:#111}.long{font-size:60px;white-space:nowrap;overflow:hidden}.pale{color:#d8d8d8}.tiny{font-size:9px}.late{opacity:0}.mark span{display:block}.torn{font-size:40px;width:70px}.on{position:relative;height:30px}.on p{position:absolute;top:0;inset-inline-start:0}.under{position:relative;height:50px}.under a{display:block;padding:12px 0}.under b{position:absolute;inset:0;background:#eee}`,
           js: `setTimeout(() => { throw new Error("rotto"); }, 50);`,
           wa: '<p style="padding:20px"><a href="{{wa:Ciao Dora}}">WhatsApp</a></p>',
         })
@@ -66,6 +67,7 @@ $$(".step button").forEach((b) => (b.onclick = () => $$(".step").forEach((x) => 
     has("stop", /"Quasi invisibile" is hard to read/);
     has("fix", /"Unaparolalunghissima[^"]*" is never seen whole/);
     has("fix", /"Piccolissimo" is too small/);
+    has("fix", /wider than the screen: i\.tail sticks out/);
     has("fix", /"." stands alone on a line of its own/);
     has("fix", /"180 €" is broken over two lines/);
     has("fix", /never seen on the way down: "Arrivo dopo,/);
@@ -103,5 +105,8 @@ describe("taking a subject off its backdrop", () => {
     expect(await cutOut(await drawn("#F2401F", ""))).toEqual({ ok: false, why: expect.stringContaining("nothing stands out") });
     const low = await cutOut(await drawn("#F2401F", '<rect x="300" y="250" width="300" height="350" fill="#1d2b64"/>'));
     expect(low).toMatchObject({ ok: true, notes: [expect.stringContaining("cut by the bottom")] });
+    // Only the end of its shadow reaches the edge: the subject itself is whole.
+    const whole = await cutOut(await drawn("#F2401F", '<rect x="300" y="380" width="300" height="220" fill="#000" fill-opacity=".22"/><rect x="300" y="150" width="300" height="260" fill="#1d2b64"/>'));
+    expect(whole).toMatchObject({ ok: true, notes: [] });
   });
 });

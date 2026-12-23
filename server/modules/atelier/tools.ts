@@ -220,7 +220,7 @@ export function workshopTools(d: Desk): ToolImpl[] {
         screen: z.string(),
         at: z.array(z.union([z.number(), z.string()])).max(12).optional(),
         act: z
-          .array(z.object({ press: z.string().optional().describe("A selector"), hover: z.string().optional(), drag: z.array(z.tuple([z.number(), z.number()])).optional().describe("Points from 0 to 1 inside `on`, or inside the screen"), on: z.string().optional(), type: z.string().optional(), wait: z.number().optional() }))
+          .array(z.object({ press: z.string().optional().describe("A selector"), hover: z.string().optional(), drag: z.array(z.tuple([z.number(), z.number()])).optional().describe("Points from 0 to 1 inside `on`, or inside the screen"), on: z.string().optional(), type: z.string().optional(), wait: z.number().optional().describe("Alone: how long to wait, in ms. With a press, a drag or a hover: how long after it the photograph is taken (80 catches a quick movement in its middle; without it, 450)") }))
           .max(10)
           .optional()
           .describe("They start from the first place in `at`, or from the top"),
@@ -241,7 +241,7 @@ export function workshopTools(d: Desk): ToolImpl[] {
           ),
         ]
       : []),
-    tool("hand_in", "When you think it is ready: reads every line, then opens the page on seven screens, scrolls it, presses every button, follows every link, shows a stranger the phone's first screen for a moment, and lists what is wrong. Takes about a minute.", z.object({}), async () => {
+    tool("hand_in", "When you think it is ready: reads every line, then opens the page on eight screens, scrolls it, presses every button, follows every link, shows a stranger the phone's first screen for a moment, and lists what is wrong. Takes about a minute.", z.object({}), async () => {
       const mine = d.pictures(), used = new Set(onPage(d.files(), mine)), unused = mine.filter((p) => p.origin !== "owner" && !used.has(p));
       const f = [...readPage(d.files(), d.facts, d.pictures(), d.told).faults];
       if (!f.some((x) => x.level === "stop")) f.push(...(await tryPage(work())), ...((await d.glance?.()) ?? []));

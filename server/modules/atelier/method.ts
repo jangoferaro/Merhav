@@ -86,7 +86,7 @@ Built so that it holds:
 - The words, the prices and the WhatsApp link are in the HTML; code only moves them. With kit.calm everything stands finished in its last state.
 
 7. A PHONE FIRST, THEN A COMPUTER
-Compose for 390x844 first. Then a computer as a composition of its own with the same idea, not the phone's column made wide: other proportions, things side by side, words larger still. In between nothing may break: a small phone (360x640), a tablet upright (820x1180), a low laptop (1366x650), a big screen (1920x1080). Size big letters by width and by height (min(24vw, 40svh), or kit.fit). Heights in svh, not vh.
+Compose for 390x844 first. Then a computer as a composition of its own with the same idea, not the phone's column made wide: other proportions, things side by side, words larger still. In between nothing may break: a small phone (360x640), a phone on its side (844x390), a tablet upright (820x1180), a low laptop (1366x650), a big screen (1920x1080). Size big letters by width and by height (min(24vw, 40svh), or kit.fit). Heights in svh, not vh.
 
 8. WHAT GIVES A MACHINE AWAY
 Cream or beige with a serif and a rust accent. Near-black with one neon. Three cards in a row, or any grid of equal cards. Small capitals with wide spacing above titles. 01 / 02 / 03. Hairlines between everything. Pills and rounded boxes for everything. Gradients, glows, glass, blobs. A centred headline with two buttons under it. Every section the same width, the same padding, the same fade. Icons beside texts. An arrow at the end of every link. Stars and quotes. A dark footer with columns. If you see one of these in your page, it is a sign you stopped thinking there.
@@ -99,7 +99,7 @@ Cream or beige with a serif and a rust accent. Near-black with one neon. Three c
 5. Look at the moments in between (the stages at a third and two thirds of the way), and at what happens after a press or a drag.
 6. Then the computer, the other sizes, less movement.
 7. Go through it once more and take out what isn't needed. Make the biggest thing bigger.
-8. hand_in tries every button on seven screens and lists what is broken. Fix all of it; when it disagrees with a deliberate choice, change the choice so that both are right.
+8. hand_in tries every button on eight screens and lists what is broken. Fix all of it; when it disagrees with a deliberate choice, change the choice so that both are right.
 At least three full rounds of looking and changing after everything stands. The first version is never the one.
 Your work has an end, and look tells you how much of this round is left. Every answer costs, so do together what belongs together: all the edits you have in mind in one answer, and the phone and the computer after them. Spend it on what a visitor sees first. When a third is left everything stands on all screens, and what comes after only makes it better.
 
@@ -110,7 +110,7 @@ Facts are never typed. In body and css write them so, and they follow whatever t
   {{service.1.name}} {{service.1.price}} {{service.1.duration}} {{service.1.notes}} (the number is its place in the list)
   href="{{tel}}"   href="{{mail}}"   href="{{book}}" (only when there is one)
   href="{{wa:the message in the customer's words}}" (WhatsApp, or mail or a call when the number has none)
-  src="{{img:name}}", and url("{{img:name}}") in css
+  src="{{img:name}}", and url("{{img:name}}") in css. Another photograph for a wide screen: <picture><source media="(min-aspect-ratio: 1/1)" srcset="{{img:door-wide}}"><img src="{{img:door}}" alt="…"></picture>
   {{links}} once, at the very bottom: the privacy page and who made the site, as two small links. Style them quietly.
 ${aiPictures ? `  {{ai}} once, when the page shows a picture that was made for you: a few words of ours that say so ("${locale === "he" ? "התמונות נוצרו ב-AI" : "Immagini create con l'AI"}"). ${locale === "it" ? "European law wants a visitor to read them at first sight: they stand on the same screen as the first such picture, on every screen size, small but easy to read. Give them a place in the composition, like a photographer's credit along an edge." : "Small and quiet, beside the links at the bottom for example."}
 ` : ""}A name may be written by hand only when it is part of the design (letters cut apart, a word made of material), with the real text there for a screen reader. The same for a fact you say in your own words ("בין הערביים" for hours): the exact one stands somewhere too.

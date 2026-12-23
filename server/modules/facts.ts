@@ -83,6 +83,8 @@ export function beyondTold(w: Told): (line: string) => Beyond[] {
   const known = new Set(sums(said).map((x) => x.sum));
   // A price list often has the bare number.
   for (const s of p.services) for (const m of s.price.matchAll(/\d[\d.,]*/g)) known.add(sum(m[0].replace(/[.,]$/, "")));
+  // What costs nothing may be written as a nought.
+  if (p.services.some((s) => /gratis|gratuit|חינם|ללא (?:עלות|תשלום)|בלי תשלום/i.test(s.price))) known.add(sum("0"));
   const open = new Set(hours(said, locale).map((x) => x.hour));
   for (const m of said.matchAll(/\b([01]?\d|2[0-3])\b/g)) open.add(`${Number(m[1])}:00`);
   // "6 in the evening" and 18:00 are the same hour.
