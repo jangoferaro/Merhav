@@ -264,7 +264,6 @@ export function workshopTools(d: Desk): ToolImpl[] {
           .optional()
           .describe("They start from the first place in `at`, or from the top"),
         close: z.boolean().optional(),
-        calm: z.boolean().optional().describe("As someone who asked for less movement"),
       }),
       async (q) => {
         if (!screenOf(q.screen)) return `There is no screen "${q.screen}".`;

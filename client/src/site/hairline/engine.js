@@ -1,5 +1,6 @@
 /*! @lucasmarkes/hairline 0.5.1 | MIT License | Copyright (c) 2026 Lucas Marques | https://github.com/lucasmarkes/hairline
- * Vendored unchanged (dist/index.js, the source-map comment removed) for the design toolkit (DESIGN_TOOLKIT): a page
+ * Vendored (dist/index.js, the source-map comment removed) with one change of ours, marked below: the figure moves for
+ * every visitor, also where the device asks for less movement. For the design toolkit (DESIGN_TOOLKIT): a page
  * mounts only the ready figures in shared/hairline.ts. The full licence text is in ./LICENSE and must stay with it. */
 // src/core/styles.ts
 var LIGHT = { plate: "#ffffff", hi: "#232327", edge: "#a4a4ac", mid: "#c3c3c9", lo: "#e0e0e4" };
@@ -346,7 +347,7 @@ function start() {
       }
     }
   }, { rootMargin: "80px" });
-  rm = matchMedia("(prefers-reduced-motion: reduce)");
+  rm = matchMedia("(min-width:999999px)"); // ours: was (prefers-reduced-motion: reduce)
   setReducedMotion(rm.matches);
   rm.addEventListener("change", onMotion);
 }

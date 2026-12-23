@@ -4,6 +4,7 @@ import sharp from "sharp";
 import { describe, expect, it } from "vitest";
 import { cover, film, tryPage } from "./modules/atelier/browser";
 import { KIT_JS } from "./modules/atelier/kit";
+import { assemble } from "./modules/atelier/page";
 import { hasBrowser, work } from "./tests/atelierPage";
 
 describe.skipIf(!hasBrowser)("looking at a page", () => {
@@ -34,7 +35,7 @@ describe.skipIf(!hasBrowser)("looking at a page", () => {
     expect((await tryPage(w)).map((x) => `${x.level}: ${x.what}`)).toEqual([]);
   });
 
-  it("inside a frame a picture parked off the screen still comes; with less movement a scene passes softly, and one that is out of sight is at its end at once", { timeout: 60_000 }, async () => {
+  it("inside a frame a picture parked off the screen still comes; a scene glides after the thumb, and one that is out of sight is at its end at once", { timeout: 60_000 }, async () => {
     const b = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined });
     try {
       const p = await b.newPage({ viewport: { width: 390, height: 800 }, reducedMotion: "reduce" });
@@ -47,9 +48,33 @@ describe.skipIf(!hasBrowser)("looking at a page", () => {
       const soft = (await f!.evaluate(`new Promise((ok) => { const v = [], to = kit.soften((x) => { v.push(x); if (x === 1) ok(v); }, 200); to(0); to(1); })`)) as number[];
       expect([soft[0], soft.at(-1), soft.some((x) => x > 0.05 && x < 0.95)]).toEqual([0, 1, true]);
       expect(await f!.evaluate("new Promise((ok) => { const v = [], to = kit.soften((x) => v.push(x), 200); to(0); to(1, true); requestAnimationFrame(() => requestAnimationFrame(() => ok(v))); })")).toEqual([0, 1]);
-      const calmless = await b.newPage({ viewport: { width: 390, height: 800 } }); await calmless.route("https://frame.test/", (r) => r.fulfill({ contentType: "text/html", body: page })); await calmless.goto("https://frame.test/");
-      const glide = (await calmless.evaluate(`new Promise((ok) => { const v = []; kit.pin("#s", (x) => v.push(x)); setTimeout(() => { scrollTo(0, 800); setTimeout(() => { const near = v.slice(); v.length = 0; scrollTo(0, 3200); setTimeout(() => ok([near, v]), 300); }, 900); }, 100); })`)) as number[][];
+      const still = await b.newPage({ viewport: { width: 390, height: 800 }, reducedMotion: "reduce" });
+      await still.route("https://frame.test/", (r) => r.fulfill({ contentType: "text/html", body: page }));
+      await still.goto("https://frame.test/");
+      const glide = (await still.evaluate(`new Promise((ok) => { const v = []; kit.pin("#s", (x) => v.push(x)); setTimeout(() => { scrollTo(0, 800); setTimeout(() => { const near = v.slice(); v.length = 0; scrollTo(0, 3200); setTimeout(() => ok([near, v]), 300); }, 900); }, 100); })`)) as number[][];
       expect(glide[0].length).toBeGreaterThan(4); expect(glide[0].at(-1)).toBeCloseTo(0.5, 2); expect(glide[1]).toEqual([1]);
+    } finally { await b.close(); }
+  });
+
+  it("a phone that asks for less movement gets all of it, whatever the page itself asks about that", { timeout: 60_000 }, async () => {
+    const w = await work("it", {
+      second: '<p class="box">Subito</p>',
+      css: ".box{width:100px;transition:width .5s linear}.box.on{width:200px}@media (prefers-reduced-motion: reduce){.box{transition:none}}@media (prefers-reduced-motion:no-preference){.box{color:#010203}}",
+      js: `window.asked = [matchMedia("(prefers-reduced-motion: reduce)").matches, matchMedia('(prefers-reduced-motion)').matches, matchMedia("(prefers-reduced-motion: no-preference)").matches];`,
+    });
+    const html = assemble(w.files, w.facts, w.pictures, { img: () => "data:," }, { letters: "" });
+    expect(html).not.toContain("prefers-reduced-motion");
+    const b = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined });
+    try {
+      const p = await b.newPage({ viewport: { width: 390, height: 800 }, reducedMotion: "reduce" });
+      expect(await p.evaluate('matchMedia("(prefers-reduced-motion: reduce)").matches')).toBe(true); // the phone does ask
+      await p.setContent(html);
+      expect(await p.evaluate("window.asked")).toEqual([false, false, true]);
+      const seen = (await p.evaluate(`new Promise((ok) => { const e = $(".box"), v = []; e.classList.add("on"); const go = () => { v.push(e.offsetWidth); v.length < 60 && v.at(-1) < 200 ? requestAnimationFrame(go) : ok([getComputedStyle(e).color, ...v]); }; requestAnimationFrame(go); })`)) as (string | number)[];
+      expect(seen[0]).toBe("rgb(1, 2, 3)");
+      expect(seen.slice(1).some((x) => Number(x) > 110 && Number(x) < 190)).toBe(true);
+      const ran = (await p.evaluate("new Promise((ok) => { const v = []; kit.run(300, (k) => v.push(k)).then(() => ok(v)); })")) as number[];
+      expect([ran.length > 3, ran.at(-1)]).toEqual([true, 1]);
     } finally { await b.close(); }
   });
 });

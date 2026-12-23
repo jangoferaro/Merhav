@@ -193,6 +193,12 @@ const measured = (body: string, pictures: Picture[]) => {
   });
 };
 
+/**
+ * Every visitor gets the page with all its movement, also on a phone that asks for less (the owner's decision). Whatever
+ * a page asks about it is answered with no.
+ */
+const moves = (page: string) => page.replace(/\(\s*prefers-reduced-motion\b[^)]*\)/gi, (q) => (/no-preference/i.test(q) ? "(min-width:0px)" : "(min-width:999999px)"));
+
 /** The whole document. `head`: more for the head (what search and link previews read). `letters`: their CSS when it is not ours to serve (a page in one file). */
 export function assemble(files: Files, f: Facts, pictures: Picture[], at: Where, o: { head?: string; letters?: string } = {}) {
   const small = f.links.map((l) => `<a data-small href="${esc(l.href)}">${esc(l.label)}</a>`).join(" ");
@@ -202,7 +208,7 @@ export function assemble(files: Files, f: Facts, pictures: Picture[], at: Where,
   const css = fill(files.css, f, pictures, at, (s) => s.replace(/["\\\n<]/g, ""));
   const json = JSON.stringify(site(f, pictures, at)).replace(/</g, "\\u003c");
   const js = files.js.replace(/<\/(script)/gi, "<\\/$1"), says0 = headOf(files, f, pictures);
-  return `<!doctype html>
+  return moves(`<!doctype html>
 <html lang="${f.locale}" dir="${f.locale === "he" ? "rtl" : "ltr"}">
 <head>
 <meta charset="utf-8">
@@ -224,5 +230,5 @@ ${js}
 })();</script>
 </body>
 </html>
-`;
+`);
 }

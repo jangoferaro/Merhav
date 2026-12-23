@@ -52,10 +52,10 @@ async function inBrowser<T>(ms: number, work: (b: Opens) => Promise<T>): Promise
 }
 
 export type Heard = { errors: string[]; outside: string[]; missing: string[]; bytes: number };
-async function open(b: Opens, w: Work, view: { width: number; height: number }, o: { calm?: boolean } = {}) {
+async function open(b: Opens, w: Work, view: { width: number; height: number }) {
   const heard: Heard = { errors: [], outside: [], missing: [], bytes: 0 };
   const touch = view.width < 1000, phone = view.width < 500;
-  const ctx = await b.newContext({ viewport: view, hasTouch: touch, locale: w.facts.locale === "he" ? "he-IL" : "it-IT", reducedMotion: o.calm ? "reduce" : "no-preference" });
+  const ctx = await b.newContext({ viewport: view, hasTouch: touch, locale: w.facts.locale === "he" ? "he-IL" : "it-IT" });
   ctx.setDefaultTimeout(5000);
   // Our bundler names inner functions with a helper the page does not have.
   await ctx.addInitScript("window.__name ??= (f) => f");
@@ -171,13 +171,13 @@ export async function sheetOf(shots: { label: string; png: Buffer }[], per: numb
     .toBuffer();
 }
 
-export type LookAt = { screen: string; /** how many moments from top to bottom, when more than usual */ many?: number; at?: (number | string)[]; act?: Act[]; close?: boolean; calm?: boolean };
+export type LookAt = { screen: string; /** how many moments from top to bottom, when more than usual */ many?: number; at?: (number | string)[]; act?: Act[]; close?: boolean };
 export type Looked = { sheets: Buffer[]; notes: string[] };
 /** What a visitor sees: the page from top to bottom, or the places asked for, or what happens after each action. */
 export function film(w: Work, q: LookAt): Promise<Looked> {
   const view = screenOf(q.screen) ?? SCREENS.phone;
   return inBrowser(120_000, async (b) => {
-    const { page, heard } = await open(b, w, view, { calm: q.calm });
+    const { page, heard } = await open(b, w, view);
     await page.waitForTimeout(1400);
     const shots: { label: string; png: Buffer }[] = [];
     const snap = async (label: string) => shots.push({ label, png: await page.screenshot({ type: "png", timeout: PATIENCE.ms }) });
@@ -522,57 +522,6 @@ const scrollAt = (page: Page, y: number) =>
     scrollTo({ top: y, behavior: "instant" });
     for (let k = 0; k < 3; k++) await new Promise((ok) => requestAnimationFrame(ok));
   }, y);
-/** With less movement one standing state passes softly into the next. A visitor reads what is there when it has passed, so that is what is looked at. */
-async function settled(page: Page) {
-  let s = (await page.evaluate(survey)) as Survey;
-  for (let i = 0; i < 12; i++) {
-    await page.waitForTimeout(80);
-    const was = new Map(s.lines.map((l) => [l.id, l]));
-    s = (await page.evaluate(survey)) as Survey;
-    if (s.lines.length === was.size && s.lines.every((l) => Math.abs((was.get(l.id)?.clear ?? -1) - l.clear) < 0.01)) break;
-  }
-  return s;
-}
-/**
- * With less movement a scene is a few standing states, and it still has the whole way that its movement needed: a visitor
- * scrolls and scrolls, and nothing happens. Where a stage stands still for longer than anyone waits, it is looked at every
- * fifth of a screen, after what passes softly has passed.
- */
-async function stuck(page: Page, H: number) {
-  const sharp = (await import("sharp")).default, out: { n: number; from: number }[] = [];
-  const ways = await page.evaluate(
-    (least) =>
-      [...document.querySelectorAll<HTMLElement>("body *")]
-        .filter((e) => e.offsetHeight > innerHeight * 0.6 && getComputedStyle(e).position === "sticky")
-        .map((e) => {
-          const r = e.parentElement!.getBoundingClientRect();
-          return [r.top + scrollY, r.bottom + scrollY - innerHeight];
-        })
-        .filter(([from, to]) => to - from > least * innerHeight),
-    STUCK,
-  );
-  const look = async () => sharp(await page.screenshot({ type: "png", timeout: PATIENCE.ms })).removeAlpha().resize({ width: 48 }).raw().toBuffer();
-  for (const [from, to] of ways.slice(0, 5)) {
-    let first: Buffer | null = null, at = from, last = from;
-    const over = () => (last - at) / H > STUCK && out.push({ n: (last - at) / H, from: at / H });
-    for (let y = from; y <= to + 1; y += H * 0.2) {
-      await scrollAt(page, y);
-      await page.waitForTimeout(110);
-      let now = await look();
-      if (!first || !alike(first, now)) {
-        await page.waitForTimeout(900);
-        now = await look();
-      }
-      if (!first || !alike(first, now)) {
-        over();
-        [first, at] = [now, y];
-      }
-      last = y;
-    }
-    over();
-  }
-  return out;
-}
 /** The lines that were free at one single step, measured closely: how many screens each really stays. */
 async function stays(page: Page, H: number, lines: { at: number; text: string }[]) {
   const out = new Map<string, number>(), fine = STEP / 5;
@@ -591,10 +540,10 @@ async function stays(page: Page, H: number, lines: { at: number; text: string }[
   return out;
 }
 /** One screen size, from top to bottom. */
-async function pass(b: Opens, w: Work, label: string, view: { width: number; height: number }, o: { read?: boolean; calm?: boolean; press?: boolean }) {
+async function pass(b: Opens, w: Work, label: string, view: { width: number; height: number }, o: { read?: boolean; press?: boolean }) {
   const faults: Fault[] = [];
   const add = (level: Fault["level"], what: string) => faults.push({ level, what: `${what} (${label})` });
-  const { page, heard } = await open(b, w, view, { calm: o.calm });
+  const { page, heard } = await open(b, w, view);
   const lines = new Map<number, Told>(), controls = new Map<number, Control>(), away: number[] = [], clash = new Map<string, number>();
   const stay = new Map<number, Stay>(), frames: { y: number; small: Buffer }[] = [];
   // Words that code writes anew in the same place (a sentence put together from choices) are the same words.
@@ -624,7 +573,7 @@ async function pass(b: Opens, w: Work, label: string, view: { width: number; hei
   for (let y = 0, i = 0; i < 90; y += step, i++) {
     await scrollAt(page, y);
     await page.waitForTimeout(o.read ? 230 : 130);
-    const s = o.calm ? await settled(page) : ((await page.evaluate(survey)) as Survey);
+    const s = (await page.evaluate(survey)) as Survey;
     if (untold) {
       const now = await page.evaluate(labelled, urls);
       if (now.says) untold = false;
@@ -688,7 +637,6 @@ async function pass(b: Opens, w: Work, label: string, view: { width: number; hei
     if (line.glued) add("fix", `${quote(line.glued)} is two words without a space: the line break between them is switched off here. Write a space beside the <br>`);
     if (size < 11.8 && best >= 0.97) add("fix", `${quote(line.text)} is too small (${size.toFixed(0)}px)`);
   }
-  for (const s of o.calm ? await stuck(page, view.height) : []) add("fix", `nothing on the screen changes for about ${s.n.toFixed(1)} screens of scrolling, from ${s.from.toFixed(1)} screens down: a visitor thinks the page is stuck. A scene that only stands needs less way: give its section less height in @media (prefers-reduced-motion: reduce)`);
   if (o.read) {
     // A tall passage is read while it moves; what says something in a line or two has to stand still long enough.
     const short = [...stay].filter(([id, k]) => !k.rest && k.long === 1 && lines.get(id)!.line.h < view.height * 0.35 && !lines.get(id)!.line.decor && lines.get(id)!.line.text.split(" ").length > 2).map(([id, k]) => ({ at: k.at, text: lines.get(id)!.line.text }));
@@ -755,10 +703,9 @@ const ASIDE = "phone on its side 844x390", BREAKS = /wider than the screen|witho
 const aside = (f: Fault): Fault => ({ ...f, level: BREAKS.test(f.what) ? f.level : /made with AI/.test(f.what) ? "fix" : "note" });
 /** The whole page, on the screens people have (or on some of them). Slow (about a minute): run when the designer thinks it is ready. */
 export async function tryPage(w: Work, only?: RegExp): Promise<Fault[]> {
-  const jobs: [string, { width: number; height: number }, { read?: boolean; calm?: boolean; press?: boolean }][] = [
+  const jobs: [string, { width: number; height: number }, { read?: boolean; press?: boolean }][] = [
     ["phone 390x844", SCREENS.phone, { read: true, press: true }],
     ["small phone 360x640", SCREENS["small phone"], {}],
-    ["phone, less movement", SCREENS.phone, { calm: true }],
     ["tablet 820x1180", SCREENS.tablet, {}],
     ["tablet on its side 1024x768", SCREENS["tablet on its side"], {}],
     ["laptop 1366x650", SCREENS.laptop, {}],
@@ -785,7 +732,7 @@ export async function tryPage(w: Work, only?: RegExp): Promise<Fault[]> {
   // The same fault on several screens is one line that names them.
   const same = new Map<string, { level: Fault["level"]; at: string[] }>();
   for (const f of all) {
-    const m = /^([\s\S]*) \(([^()]*\d+x\d+|phone, less movement)\)$/.exec(f.what), key = (m ? m[1] : f.what).replace(/contrast [\d.]+/, "contrast");
+    const m = /^([\s\S]*) \(([^()]*\d+x\d+)\)$/.exec(f.what), key = (m ? m[1] : f.what).replace(/contrast [\d.]+/, "contrast");
     const was = same.get(key) ?? { level: f.level, at: [] };
     if (m) was.at.push(m[2]);
     if (f.level === "stop") was.level = "stop";

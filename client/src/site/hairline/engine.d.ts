@@ -20,7 +20,7 @@ type HairlineOptions = {
     /**
      * Walks the figure through its answer on its own, in a loop, until the
      * pointer or focus arrives; it resumes after they leave. Only `true` plays.
-     * Under prefers-reduced-motion the figure rests. Default false.
+     * Default false.
      */
     play?: boolean;
 };

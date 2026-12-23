@@ -20,8 +20,7 @@ button{cursor:pointer}
 :where(a[data-small]){display:inline-block;margin-inline-end:1.4em}
 :where([data-ai]){display:inline-block}
 [hidden]{display:none!important}
-.sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition:none!important;scroll-behavior:auto!important}}`;
+.sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}`;
 
 /**
  * Runs before the page's own code. Its description for the designer is KIT_GUIDE below: change both together.
@@ -29,7 +28,6 @@ button{cursor:pointer}
  * out of sight is at its end at once, because what it moved over the whole page would lie over the next one.
  */
 export const KIT_JS = `const kit = (() => {
-  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
   const mix = (a, b, t) => a + (b - a) * t;
@@ -46,7 +44,7 @@ export const KIT_JS = `const kit = (() => {
     asked = false; const h = tall(), late = then ? Math.min(100, now - then) / 16.7 : 1; let more = false; then = now;
     for (const r of rows) { const b = r.el.getBoundingClientRect(); r.to = r.pin ? clamp(-b.top / Math.max(1, b.height - h)) : clamp((h - b.top) / (h + b.height)); r.away = b.bottom <= 0 || b.top >= innerHeight; }
     for (const r of rows) {
-      const first = r.at === null; r.at = first || calm || !r.soft || r.away || Math.abs(r.to - r.at) < .0004 ? r.to : mix(r.at, r.to, 1 - (1 - r.soft) ** late);
+      const first = r.at === null; r.at = first || !r.soft || r.away || Math.abs(r.to - r.at) < .0004 ? r.to : mix(r.at, r.to, 1 - (1 - r.soft) ** late);
       if (first || r.at !== r.was) { r.was = r.at; r.fn(r.at, r.el); }
       if (r.at !== r.to) more = true;
     }
@@ -78,7 +76,7 @@ export const KIT_JS = `const kit = (() => {
     new IntersectionObserver((e) => { on = e.at(-1).isIntersecting; start(); }).observe(el);
     return { wake: () => { live = true; start(); }, stop: () => { live = false; } };
   };
-  const run = (ms, fn, curve = out) => new Promise((ok) => { if (calm || ms <= 0) { fn(1); return ok(); } const a = performance.now(); const go = (t) => { const k = clamp((t - a) / ms); fn(curve(k)); k < 1 ? requestAnimationFrame(go) : ok(); }; requestAnimationFrame(go); });
+  const run = (ms, fn, curve = out) => new Promise((ok) => { if (ms <= 0) { fn(1); return ok(); } const a = performance.now(); const go = (t) => { const k = clamp((t - a) / ms); fn(curve(k)); k < 1 ? requestAnimationFrame(go) : ok(); }; requestAnimationFrame(go); });
   const photos = {}; const photo = (name) => (photos[name] ??= new Promise((ok, no) => { const i = new Image(); i.crossOrigin = "anonymous"; i.onload = () => ok(i); i.onerror = () => no(new Error("no picture: " + name)); i.src = SITE.img[name]; }));
   const letters = document.fonts.ready;
   const split = (el, by = "letter") => {
@@ -98,7 +96,7 @@ export const KIT_JS = `const kit = (() => {
     const a = at, t0 = performance.now(), go = (t) => { const k = clamp((t - t0) / ms); set(at = k < 1 ? mix(a, v, ease(k)) : v); if (k < 1) id = requestAnimationFrame(go); };
     id = requestAnimationFrame(go);
   }; };
-  return { calm, soften, $, $$, clamp, mix, part, ease, out, tall, pin: follow(true), pass: follow(false), seen, hand, canvas, loop, run, photo, letters, split, fit, wa };
+  return { soften, $, $$, clamp, mix, part, ease, out, tall, pin: follow(true), pass: follow(false), seen, hand, canvas, loop, run, photo, letters, split, fit, wa };
 })();
 const { $, $$, clamp, mix, part } = kit;
 `;
@@ -119,7 +117,7 @@ export const KIT_GUIDE = `Your code runs after these are ready (no libraries, no
 - kit.split(el) or kit.split(el, "word"): wraps every letter or word so it can move by itself; a screen reader still reads the line whole. Returns the spans.
 - kit.fit(el, { wide: 1, tall: .4 }): sets the font size so that the line is exactly as wide as its column (the parent without its padding), and no taller than that share of the screen.
 - kit.wa("the message"): the WhatsApp link with that message, for a message the visitor puts together: link.href = kit.wa(text).
-- kit.calm: true when the visitor asked their device for less movement: show the end state, and nothing moves by itself or flies towards them. Css transitions do not run then, so nothing may wait for one to end. Many phones ask for this, so it is a page people really see: where a scene has several states, it passes from one to the next softly, never in a single frame, which looks broken. A scene that only stands needs less way than one that moves: in @media (prefers-reduced-motion: reduce) give its section some 60svh for each state and 100svh more, or a visitor scrolls and nothing happens.
-- const to = kit.soften((v) => draw(v), 600); to(1): passes from the last value to this one in a short, soft passage, also with kit.calm. to(1, true): at once (the scene is out of sight). With kit.calm give it a few standing states as the scroll goes on, and let a fade take the place of a zoom or a flight.
+- Everyone sees the same movement: a phone that asks for less of it gets the page as you made it, so write nothing for that. And so nothing flashes, spins fast or goes on moving by itself.
+- const to = kit.soften((v) => draw(v), 600); to(1): passes from the last value to this one in a short, soft passage, for a state that would otherwise change in a single frame. to(1, true): at once (the scene is out of sight).
 - kit.letters: a promise that the typefaces are here (measure text only after it).
 The page starts with: box-sizing border-box everywhere, no margins on body, headings, paragraphs and lists, pictures as blocks that never pass their column, links and buttons in the text's colour, and a class "sr" for words only a screen reader reads.`;

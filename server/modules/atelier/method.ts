@@ -96,7 +96,7 @@ Built so that it holds:
 - Letters filled with a photograph (background-clip: text) are painted only inside their own box: make that box as wide and as high as the letters (width: max-content), or the first digit of a price loses its half.
 - Wear, grain and cracks made in code are as fine as the screen itself: drawn small and stretched, they show their squares. And a worn letter is still read at once.
 - What is drawn by hand in the visitor's way (rubbing, brushing, pulling, turning) is a canvas over or under the letters, with kit.hand and kit.canvas. Draw only what changed.
-- The words, the prices and the WhatsApp link are in the HTML; code only moves them. No lookbehind in a regular expression ((?<=…), (?<!…)): on an iPhone a few years old the whole page stops at it. With kit.calm everything stands finished in its last state, or passes softly between a few standing states (kit.soften); look at that too.
+- The words, the prices and the WhatsApp link are in the HTML; code only moves them. No lookbehind in a regular expression ((?<=…), (?<!…)): on an iPhone a few years old the whole page stops at it.
 
 7. A PHONE FIRST, THEN A COMPUTER
 Compose for 390x844 first. Then a computer as a composition of its own with the same idea, not the phone's column made wide: other proportions, things side by side, words larger still. In between nothing may break: a small phone (360x640), a phone on its side (844x390), a tablet upright (820x1180), a low laptop (1366x650), a big screen (1920x1080). Size big letters by width and by height (min(24vw, 40svh), or kit.fit). Heights in svh, not vh.
@@ -111,7 +111,7 @@ Your work has an end. ${room[1] ? `There is room for about ${n(room[0])} tokens 
 3. Build the first screen completely, on a phone. Look. Is it a wow already, before scrolling? If not, nothing further down will save it. A quarter of this round may go into it.${stranger ? ` Then show_a_stranger, before anything stands under it: you know what your letters say and what your idea is, and they don't. What they cannot read or do not see costs one edit now, and a whole round at the end.` : ""}
 4. Then all the rest in one answer: every other screen, for the phone and for the computer.
 5. Look at the phone and at the computer together. Look at what your eyes see, not at what you meant: what does the eye land on first? What is dull? What is only nice? Where is it empty by accident, crowded, cut badly, too small? Would someone believe the picture? Write down all of it, change all of it in one answer, look again. Two or three times.
-6. Look at the moments in between (the stages at a third and two thirds of the way), at what happens after a press or a drag, at a small phone, a low laptop, and less movement.
+6. Look at the moments in between (the stages at a third and two thirds of the way), at what happens after a press or a drag, at a small phone and at a low laptop.
 7. Take out what isn't needed. Make the biggest thing bigger.
 8. hand_in, as soon as everything stands: not when it is perfect${stranger ? ", because what other eyes see is worth more than your own tenth look" : ""}. It tries every button on eight screens and lists what is broken. Fix all of it together; when it disagrees with a deliberate choice, change the choice so that both are right.
 When a third of a round is left everything stands on all screens, and what comes after only makes it better.
