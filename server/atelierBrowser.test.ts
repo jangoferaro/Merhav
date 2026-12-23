@@ -91,6 +91,21 @@ $$(".step button").forEach((b) => (b.onclick = () => $$(".step").forEach((x) => 
     expect(said(await tryPage(await page("max-content", '<p class="paint turned">Perdita</p>'), /^phone 390/))).toEqual([]);
   });
 
+  it("one word of a sentence that has the colour of what is behind it, and a headline cut by the bottom of the window", { timeout: 60_000 }, async () => {
+    const page = (ink: string, high: string) =>
+      work("it", {
+        first: `<p class="huge" style="top:${high}">Subito</p>`,
+        second: '<p class="half">Sempre buio pesto qui sotto</p>',
+        css: `.huge{font:900 60px/1 Rubik;position:absolute;right:20px;margin:0}.half{font:700 20px/1.6 Rubik;white-space:nowrap;display:inline-block;color:${ink};background:linear-gradient(90deg,#111 0 24%,#f4d35e 24%)}`,
+      });
+    const f = said(await tryPage(await page("#111", "calc(100svh - 34px)"), /^phone 390/));
+    expect(f).toEqual([
+      expect.stringMatching(/^fix: "Subito" is cut by the bottom of the window before anyone scrolls/),
+      expect.stringMatching(/^fix: "Sempre" is hard to read where it stands in "Sempre buio pesto qui sotto"/),
+    ]);
+    expect(said(await tryPage(await page("#c23b22", "40svh"), /^phone 390/))).toEqual([]);
+  });
+
   it("words that stand free only for a moment, and scrolling under which nothing happens; what stands for half a screen is left alone", { timeout: 60_000 }, async () => {
     const scene = (moments: string) =>
       work("it", {

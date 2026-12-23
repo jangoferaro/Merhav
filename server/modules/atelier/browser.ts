@@ -232,7 +232,8 @@ export function cover(w: Work): Promise<Buffer> {
 
 /** stop: a visitor is lost or misled; fix: something a visitor sees is broken; note: worth a look. */
 export type Fault = { level: "stop" | "fix" | "note"; what: string };
-type Line = { id: number; text: string; x: number; y: number; w: number; h: number; whole: number; clear: number; size: number; bold: boolean; decor: boolean; hidden: boolean; under: boolean; /** On a ground of its own that stays where it is while the page passes under it: the WhatsApp button. */ plate: boolean; /** A mark left alone on a line of its own. */ alone: boolean; /** A phone number or a price broken over two lines. */ torn: string; /** Its letters are filled by a background that ends before they do. */ short: boolean };
+type Line = { id: number; text: string; x: number; y: number; w: number; h: number; whole: number; clear: number; size: number; bold: boolean; decor: boolean; hidden: boolean; under: boolean; /** On a ground of its own that stays where it is while the page passes under it: the WhatsApp button. */ plate: boolean; /** A mark left alone on a line of its own. */ alone: boolean; /** A phone number or a price broken over two lines. */ torn: string; /** Its letters are filled by a background that ends before they do. */ short: boolean; words: Word[] };
+type Word = { t: string; x: number; y: number; w: number; h: number };
 type Control = { id: number; name: string; tag: string; href: string; w: number; h: number; reach: boolean; by: string; inText: boolean; decor: boolean };
 
 /** Everything written and everything that can be pressed on the screen right now. Runs inside the page. */
@@ -360,7 +361,16 @@ function survey() {
       const chosen = parseFloat(s.fontSize) >= 60 && !/[₪€-]/.test(fact[0]);
       if (!chosen && at.some((x) => x.top > at[0].top + at[0].height * 0.6)) torn = clean(fact[0]);
     }
-    lines.push({ alone, torn, id: idOf(n), text: text.slice(0, 70), x: all.left, y: all.top, w: all.width, h: all.height, whole: all.height > H ? 1 : whole, clear: seen, size: parseFloat(s.fontSize) * (all.height && el.offsetHeight ? Math.min(4, el.getBoundingClientRect().height / el.offsetHeight || 1) : 1), bold: Number(s.fontWeight) >= 700, decor: !!el.closest("[aria-hidden=true]"), hidden: hollow(s), under: cover, plate, short: v.short });
+    const words: Word[] = [];
+    for (const m of (n.textContent ?? "").matchAll(/[\p{L}\d][^\s]*/gu)) {
+      if (words.length > 40) break;
+      const f = document.createRange();
+      f.setStart(n, m.index);
+      f.setEnd(n, m.index + m[0].length);
+      const b = f.getBoundingClientRect();
+      words.push({ t: m[0], x: b.left, y: b.top, w: b.width, h: b.height });
+    }
+    lines.push({ words, alone, torn, id: idOf(n), text: text.slice(0, 70), x: all.left, y: all.top, w: all.width, h: all.height, whole: all.height > H ? 1 : whole, clear: seen, size: parseFloat(s.fontSize) * (all.height && el.offsetHeight ? Math.min(4, el.getBoundingClientRect().height / el.offsetHeight || 1) : 1), bold: Number(s.fontWeight) >= 700, decor: !!el.closest("[aria-hidden=true]"), hidden: hollow(s), under: cover, plate, short: v.short });
   }
   solid.remove();
   const controls: Control[] = [];
@@ -385,12 +395,18 @@ const lum = (d: Buffer | Uint8Array, i: number) => {
 /** Nothing of a line was to be seen because something lay over it just then: it is looked at again where it is free. */
 const COVERED = 0.01;
 /** How well each line reads on what is really behind it: the same screen photographed with its words and without them. And the screen in small, to hold against the next one. */
-async function readability(page: Page, lines: Line[]): Promise<{ read: Map<number, number>; small: Buffer }> {
-  const sharp = (await import("sharp")).default, out = new Map<number, number>();
+type Ink = { x: number; y: number; diff: number; ratio: number };
+/** The contrast of the middle of the strokes, not of their soft edges; and of the weaker part, not on average. */
+function strokes(found: Ink[]) {
+  const ink = [...found].sort((p, q) => q.diff - p.diff).slice(0, Math.max(8, Math.round(found.length * 0.45))).map((f) => f.ratio).sort((p, q) => p - q);
+  return ink[Math.floor(ink.length * 0.25)];
+}
+async function readability(page: Page, lines: Line[]): Promise<{ read: Map<number, number>; /** The same for each word of a line; 0 where it was not looked at. */ words: Map<number, number[]>; small: Buffer }> {
+  const sharp = (await import("sharp")).default, out = new Map<number, number>(), each = new Map<number, number[]>();
   const raw = async () => sharp(await page.screenshot({ type: "png", timeout: PATIENCE.ms })).removeAlpha().raw().toBuffer({ resolveWithObject: true });
   const a = await raw(), small = await sharp(a.data, { raw: a.info }).resize({ width: 48 }).raw().toBuffer();
   const tag = await page.addStyleTag({ content: "*{color:transparent!important;-webkit-text-fill-color:transparent!important;text-shadow:none!important;transition:none!important}" }).catch(() => null);
-  if (!tag) return { read: out, small };
+  if (!tag) return { read: out, words: each, small };
   const b = await raw();
   await tag.evaluate((el) => (el as Element).remove());
   const W = a.info.width, H = a.info.height;
@@ -399,24 +415,25 @@ async function readability(page: Page, lines: Line[]): Promise<{ read: Map<numbe
     if (l.hidden || l.whole < 0.98 || l.clear < 0.6 || l.size < 11.8) continue;
     const [x0, x1, y0, y1] = [Math.max(0, Math.floor(l.x)), Math.min(W, Math.ceil(l.x + l.w)), Math.max(0, Math.floor(l.y)), Math.min(H, Math.ceil(l.y + l.h))];
     const step = Math.max(1, Math.round(Math.sqrt(((x1 - x0) * (y1 - y0)) / 24000)));
-    const found: { diff: number; ratio: number }[] = [];
+    const found: Ink[] = [];
     for (let y = y0; y < y1; y += step)
       for (let x = x0; x < x1; x += step) {
         const i = (y * W + x) * 3, diff = Math.abs(a.data[i] - b.data[i]) + Math.abs(a.data[i + 1] - b.data[i + 1]) + Math.abs(a.data[i + 2] - b.data[i + 2]);
         if (diff < 18) continue;
         const [p, q] = [lum(a.data, i), lum(b.data, i)];
-        found.push({ diff, ratio: (Math.max(p, q) + 0.05) / (Math.min(p, q) + 0.05) });
+        found.push({ x, y, diff, ratio: (Math.max(p, q) + 0.05) / (Math.min(p, q) + 0.05) });
       }
     if (found.length < 12) {
       out.set(l.id, l.under ? COVERED : 1);
       continue;
     }
-    // The middle of the strokes, not their soft edges; and the weaker part of the line, not its average.
-    found.sort((p, q) => q.diff - p.diff);
-    const ink = found.slice(0, Math.max(8, Math.round(found.length * 0.45))).map((f) => f.ratio).sort((p, q) => p - q);
-    out.set(l.id, ink[Math.floor(ink.length * 0.25)]);
+    out.set(l.id, strokes(found));
+    // A word that has the colour of what is behind it leaves no ink to measure: it is found by how much of it there should be.
+    const own = l.words.map((w) => found.filter((f) => f.x >= w.x && f.x < w.x + w.w && f.y >= w.y && f.y < w.y + w.h)), room = l.words.map((w) => (w.w * w.h) / step ** 2);
+    const much = own.map((o, i) => o.length / Math.max(1, room[i])).sort((p, q) => p - q), usual = much[Math.floor(much.length * 0.6)] ?? 0;
+    each.set(l.id, l.words.map((w, i) => (room[i] < 60 || w.x < 0 || w.y < 0 || w.x + w.w > W || w.y + w.h > H ? 0 : own[i].length < Math.max(8, usual * room[i] * 0.3) ? 1 : strokes(own[i]))));
   }
-  return { read: out, small };
+  return { read: out, words: each, small };
 }
 /** The same picture, but for what an eye would not notice. */
 const alike = (a: Buffer, b: Buffer) => a.length === b.length && a.every((v, i) => Math.abs(v - b[i]) <= 12);
@@ -476,7 +493,7 @@ const blamed = async (page: Page) => {
   return names.length ? `: ${names.join(" and ")} ${names.length > 1 ? "stick" : "sticks"} out` : "";
 };
 
-type Told = { best: number; line: Line; read: number; size: number };
+type Told = { best: number; line: Line; read: number; words: number[]; size: number };
 /** To be read, there and then: whole, and with nothing over it. */
 const free = (l: Line) => !l.under && l.whole >= 0.97 && l.clear >= 0.6;
 /** How long a line stays free while one scrolls: the longest run of steps, and where it began. `rest`: it is free where one stands still anyway, at the top or at the end. */
@@ -528,6 +545,8 @@ async function pass(b: Opens, w: Work, label: string, view: { width: number; hei
     });
   }, w.facts.name);
   if (!named) add("fix", "the business's name is not on the first screen");
+  for (const l of first.lines)
+    if (!l.decor && l.clear > 0.6 && l.size > view.height * 0.05 && l.y + l.h > view.height && l.whole > 0.12 && l.whole < 0.9) add("fix", `${quote(l.text)} is cut by the bottom of the window before anyone scrolls. On the first screen big words stand whole: measure them by the height of the window as well as by its width`);
   if (first.wide > 1) add("fix", `the page is ${first.wide}px wider than the screen${await blamed(page)}`);
   // In the European Union a visitor is told at first sight that a realistic picture was made with AI (AI Act, art. 50).
   const made = w.facts.locale === "it" ? onPage(w.files, w.pictures).filter(byModel) : [], urls = made.map((p) => `/img/${p.name}`);
@@ -566,7 +585,7 @@ async function pass(b: Opens, w: Work, label: string, view: { width: number; hei
         if (i - k.from + 1 > k.long) [k.long, k.at] = [i - k.from + 1, k.from];
         stay.set(id, k);
       }
-      lines.set(id, { best: Math.max(was?.best ?? 0, got), line: !was || got > was.best ? l : was.line, read: Math.max(was?.read ?? 0, read?.get(l.id) ?? 0), size: Math.max(was?.size ?? 0, got >= 0.97 ? l.size : 0) });
+      lines.set(id, { best: Math.max(was?.best ?? 0, got), line: !was || got > was.best ? l : was.line, read: Math.max(was?.read ?? 0, read?.get(l.id) ?? 0), words: l.words.map((_, i) => Math.max(was?.words[i] ?? 0, seen?.words.get(l.id)?.[i] ?? 0)), size: Math.max(was?.size ?? 0, got >= 0.97 ? l.size : 0) });
     }
     before = { y, lines: s.lines };
     for (const c of s.controls) {
@@ -588,11 +607,17 @@ async function pass(b: Opens, w: Work, label: string, view: { width: number; hei
   const never = await page.evaluate(unseen, [...lines.keys(), ...anew.keys()]);
   // A word or two may wait for a press (a small surprise). A whole passage that never came in is a hole in the page.
   if (never.length) add(never.join(" ").length > 60 ? "fix" : "note", `never seen on the way down: ${never.slice(0, 4).map(quote).join(", ")}${never.length > 4 ? ` and ${never.length - 4} more` : ""}. What only a press brings belongs under visibility:hidden until then`);
-  for (const { best, line, read, size } of lines.values()) {
+  for (const { best, line, read, size, words } of lines.values()) {
     if (line.decor) continue;
+    const least = size >= 24 || (size >= 18.6 && line.bold) ? 2.5 : 3.7;
     if (best < 0.97) add("fix", `${quote(line.text)} is never seen whole${line.short ? ": its letters are filled by a background (background-clip: text), and that ends where their box ends. Make the box as wide and as high as the letters, or the letters smaller" : ""}`);
     else if (read === COVERED) add("fix", `${quote(line.text)} always has something lying over it`);
-    else if (o.read && read && !line.hidden && read < (size >= 24 || (size >= 18.6 && line.bold) ? 2.5 : 3.7)) add(read < 1.6 ? "stop" : "fix", `${quote(line.text)} is hard to read on what is behind it (contrast ${read.toFixed(1)})`);
+    else if (o.read && read && !line.hidden && read < least) add(read < 1.6 ? "stop" : "fix", `${quote(line.text)} is hard to read on what is behind it (contrast ${read.toFixed(1)})`);
+    else if (o.read && !line.hidden) {
+      // The line as a whole can be read, and one word of it is lost.
+      const lost = line.words.filter((_, i) => words[i] && words[i] < Math.min(least, 3.2)).map((w) => w.t);
+      if (lost.length) add("fix", `${quote(lost.join(" "))} is hard to read where it stands in ${quote(line.text)}: what is behind it, or over it, has its colour`);
+    }
     if (line.alone && best >= 0.97) add("fix", `${quote(line.text)} stands alone on a line of its own`);
     if (line.torn && best >= 0.97) add("fix", `${quote(line.torn)} is broken over two lines`);
     if (size < 11.8 && best >= 0.97) add("fix", `${quote(line.text)} is too small (${size.toFixed(0)}px)`);
