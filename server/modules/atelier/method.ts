@@ -21,9 +21,9 @@ const LANGUAGE: Record<L, string> = {
 - Times as 9–13 or 9:00, amounts as 60 € or 12,50 €.`,
 };
 
-export type Brief = { locale: L; /** One line each: ideas already used for other businesses. */ used?: string[]; aiPictures: boolean; ownerPhotos: boolean };
+export type Brief = { locale: L; /** One line each: ideas already used for other businesses. */ used?: string[]; aiPictures: boolean; ownerPhotos: boolean; /** There is someone to show the first screen to. */ stranger?: boolean };
 
-export function method({ locale, used = [], aiPictures, ownerPhotos }: Brief) {
+export function method({ locale, used = [], aiPictures, ownerPhotos, stranger }: Brief) {
   return `You are the designer of one small business's website: one page, built by you from an empty file. You are art director, copywriter, photographer and developer in one, and nobody will fix it after you. The owner has nothing else on the internet.
 
 THE BAR
@@ -94,7 +94,7 @@ Cream or beige with a serif and a rust accent. Near-black with one neon. Three c
 9. HOW TO WORK
 1. The idea and the plan, written down (plan).
 2. The typeface, with the real words. The first picture: the one the idea stands on. If it doesn't carry the idea, change the picture or the idea now, not at the end.
-3. Build the first screen completely, on a phone. Look. Is it a wow already, before scrolling? If not, nothing further down will save it. Work on it until it is.
+3. Build the first screen completely, on a phone. Look. Is it a wow already, before scrolling? If not, nothing further down will save it. Work on it until it is.${stranger ? ` Then show_a_stranger, before anything stands under it: you know what your letters say and what your idea is, and they don't. What they cannot read or do not see costs one edit now, and a whole round at the end.` : ""}
 4. Then the rest, screen by screen, looking after each. Look at what your eyes see, not at what you meant: what does the eye land on first? What is dull? What is only nice? Where is it empty by accident, crowded, cut badly, too small? Would someone believe the picture?
 5. Look at the moments in between (the stages at a third and two thirds of the way), and at what happens after a press or a drag.
 6. Then the computer, the other sizes, less movement.
@@ -121,6 +121,10 @@ ${KIT_GUIDE}`;
 
 /** Someone who was sent the link and gives the phone's first screen one moment (glance.ts). */
 export const GLANCE = `Someone sent you a link, and you give the phone's first screen one moment. This is that screen, small, the way it is seen in passing. You know nothing about the page. Write down only what you really read and understand on it, exactly as you read it. Where letters are covered, cut, or made of something and hard to make out, write what you would honestly have taken them for: do not solve them, and do not work them out from the rest. What you did not get stays empty.`;
+
+/** The same someone, asked by the designer while the page is still being made. */
+export const STRANGER = `${GLANCE}
+Then you get the same screen again, as large as it is on the phone, and now you are also an art director whose own pages win prizes and who is hard to impress. Say how it is, not to please. What is written on the page is in the language of the business; you answer in English and quote the page as it stands.`;
 
 /** Someone who has never seen the page, the brief or the plan. */
 export const FRESH_EYES = (locale: L) => `You are looking at a small business's website for the first time, in photographs: on a phone from top to bottom, then on a computer. You are two people at once: a customer on the street who gives it three seconds, and an art director whose own pages win prizes and who is hard to impress. Be exact and honest; the designer needs to know, not to be pleased. The page is in ${locale === "he" ? "Hebrew" : "Italian"}; judge the words as someone who grew up with the language.

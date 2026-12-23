@@ -556,6 +556,34 @@ describe("the building", () => {
     expect(s.glances).toHaveLength(2);
   });
 
+  it("the designer can show the first screen to a stranger while the page is being made, a few times", async () => {
+    const b = business("it"), heard: string[] = [];
+    says(b.ws, "none");
+    s.eyes = null;
+    s.glance = { name: "Ciclofficina", does: "", where: "Torino", write: "WhatsApp", hard: ["Dora"], idea: "", on: 4, stops: ["the wheel floats"], braver: "one wheel, as wide as the phone" };
+    s.designer.push(async (t) => {
+      expect(t.tools).toContain("show_a_stranger");
+      expect(t.system).toContain("Then show_a_stranger");
+      heard.push(await t.use("show_a_stranger"));
+      await builds("it")(t);
+      for (let i = 0; i < 5; i++) heard.push(await t.use("show_a_stranger"));
+    }, rests, rests);
+    await job.pageDone(job.buildPage(b.ws).id);
+    expect(heard[0]).toBe("There is no page yet.");
+    expect(heard[1]).toContain('whose page it is: "Ciclofficina" (it is "Ciclofficina Dora")');
+    expect(heard[1]).toMatch(/what they do: they could not say[\s\S]*hard to read: "Dora"[\s\S]*as they see it: none[\s\S]*4 of 10[\s\S]*- the wheel floats[\s\S]*as wide as the phone/);
+    expect(heard[1]).toMatch(/of this round's work is left/);
+    expect(heard[4]).toContain("as wide as the phone");
+    expect(heard[5]).toMatch(/^Nobody is left to ask/);
+    // The small picture and the large one.
+    expect(s.glances.filter((g) => g.images?.length === 2)).toHaveLength(4);
+    // An owner's change is not up for discussion.
+    s.designer.push(async (t) => void expect(t.tools).not.toContain("show_a_stranger"));
+    const p = store.pagesOf(b.ws)[0];
+    await job.pageDone(job.buildPage(b.ws, { ask: "il titolo più grande", from: p.id }).id);
+    expect(s.talks.at(-1)!.system).not.toContain("show_a_stranger");
+  });
+
   it("a name counts as read when most of its words were, wherever the stranger put them", async () => {
     const { nameRead } = await import("./modules/atelier/glance");
     const m = (name: string, does = "") => ({ name, does, where: "", write: "", hard: [] });
@@ -713,11 +741,11 @@ describe("the money of a page", () => {
       pays(b.ws, usd / 2);
       seen.push([t.effort, before, told, t.enough()]);
     };
-    // Six dollars: the first version may take 3.6 of them, what the browser found up to 4.2, the second round up to 5.4.
-    s.designer.push(part(3.6, async (t) => (seen.push(capFor("task", `site:${id}`)), await builds("it")(t))), part(0.6), part(1.2), part(0.2));
+    // Six dollars: the first version may take 3 of them, what the browser found up to 3.48, the second round up to 5.52.
+    s.designer.push(part(3, async (t) => (seen.push(capFor("task", `site:${id}`)), await builds("it")(t))), part(0.49), part(2.04), part(0.2));
     ({ id } = job.buildPage(b.ws));
     await job.pageDone(id);
-    expect(seen).toEqual([7.5, ["high", false, "50", true], ["medium", false, "50", true], ["high", false, "50", true], ["medium", false, "85", false]]);
+    expect(seen).toEqual([7.5, ["high", false, "50", true], ["medium", false, "50", true], ["high", false, "50", true], ["medium", false, "80", false]]);
     // The repair of the first version was not done twice, though something was left: its share was gone, and the second round came.
     expect(s.talks.map((t) => /TRIED BEFORE|ONE|One more round|Build this/.exec(t.say)?.[0])).toEqual(["Build this", "TRIED BEFORE", "One more round", "TRIED BEFORE"]);
     expect(store.getPage(b.ws, id)!.status).toBe("ready");
@@ -731,8 +759,8 @@ describe("the money of a page", () => {
     const later = page("he").replace("<main>", "<main><i></i>");
     s.designer.push(builds("he"), async (t) => {
       await t.use("write_file", { file: "body", content: later });
-      pays(b.ws, 2.7);
-      pays(b.ws, 2.7);
+      pays(b.ws, 2.8);
+      pays(b.ws, 2.8);
     }, rests, async () => void kept.push(store.pagesOf(b.ws)[0].files.body));
     const { id } = job.buildPage(b.ws);
     await job.pageDone(id);
@@ -747,7 +775,7 @@ describe("the money of a page", () => {
     s.designer.push(async (t) => {
       pays(b.ws, 2);
       seen.push(t.enough());
-      pays(b.ws, 0.2);
+      pays(b.ws, 0.25);
       seen.push(t.enough());
     });
     await job.pageDone(job.buildPage(b.ws, { from: p.id, ask: "יותר אדום" }).id);

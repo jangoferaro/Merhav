@@ -19,7 +19,7 @@ import { seeOnce } from "../visual/see";
 import { readPage } from "./check";
 import { cover, film, tryPage, type Fault, type Work } from "./browser";
 import { canDraw, drawFor, MOST } from "./draw";
-import { glance } from "./glance";
+import { ASKS, askStranger, glance } from "./glance";
 import { FRESH_EYES, method } from "./method";
 import { saveSiteSettings } from "../site";
 import { byModel, onPage, type Files } from "./page";
@@ -46,11 +46,11 @@ export function leftOf(ws: string) {
 
 // ---- The desk ------------------------------------------------------------------------------------------------------
 
-const STAGE: Record<string, Stage> = { plan: "idea", see_letters: "idea", make_picture: "pictures", cut_out: "pictures", see_picture: "pictures", drop_picture: "pictures", write_file: "building", edit_file: "building", read_file: "building", look: "looking", hand_in: "trying" };
+const STAGE: Record<string, Stage> = { plan: "idea", see_letters: "idea", make_picture: "pictures", cut_out: "pictures", see_picture: "pictures", drop_picture: "pictures", write_file: "building", edit_file: "building", read_file: "building", look: "looking", show_a_stranger: "looking", hand_in: "trying" };
 
 export function deskOf(page: Page): Desk {
   const { ws, id } = page, at = () => getPage(ws, id)!;
-  let made = 0;
+  let made = 0, asked = 0;
   return {
     facts: factsOf(ws),
     told: toldOf(ws),
@@ -79,6 +79,16 @@ export function deskOf(page: Page): Desk {
     show: (image) => seeOnce(ws, image),
     // An owner who asks for a change knows their page: only what they asked for is touched.
     glance: page.ask ? undefined : () => glance(ws, id, workOf(page)),
+    stranger: page.ask
+      ? undefined
+      : async () => {
+          if (asked++ >= ASKS) return `Nobody is left to ask: ${ASKS} people have seen it. Trust your eyes.`;
+          return await askStranger(ws, workOf(page)).catch((e) => {
+            if (isBudgetStop(e)) throw e;
+            console.warn("[atelier] stranger:", ws, (e as Error).message);
+            return "Nobody was there to look. Go on, and trust your eyes.";
+          });
+        },
   };
 }
 export const workOf = (page: Page, desk = deskOf(page)): Work => ({ files: getPage(page.ws, page.id)!.files, facts: desk.facts, pictures: desk.pictures(), data: desk.data });
@@ -182,13 +192,15 @@ const STEPS = { build: 120, again: 70, change: 50, repair: 25 } as const;
 /**
  * What one page may cost us in dollars, its pictures included, and how much of that may be gone at the end of each
  * part, so a page is never cut off in its middle: the first version, what the browser found, the second round after
- * fresh eyes, and what was found then. A change to a page that stands takes a part of it.
+ * fresh eyes, and what was found then. A change to a page that stands takes a part of it. The second round has a good
+ * third: in rehearsal the first version stood after a quarter of the work, its maker then polished it for twice as
+ * long, and what lifted it was the round after someone else had looked.
  */
 const PURSE = (p: Page) => Math.min(Number(process.env.SITE_PAGE_USD) || 6, Number(process.env.BUDGET_TASK_USD) || Infinity) * (p.ask ? 0.4 : 1);
 /** The budget's own hard stop stands this far behind it: the work ends by its plan, not in the middle of a step. */
 const BEHIND = 1.5;
 const taskOf = (p: Page) => `site:${p.id}`;
-const UNTIL = { build: 0.6, repair: 0.7, again: 0.9, last: 1 } as const;
+const UNTIL = { build: 0.5, repair: 0.58, again: 0.92, last: 1 } as const;
 /**
  * A conversation is read again, whole, at every step: a long one costs more for its past than for its work. Past this
  * size the designer gets up and comes back to the desk as it stands, best just after writing something down.
@@ -247,7 +259,7 @@ async function make(page: Page) {
     const s = STAGE[name];
     if (s) savePage(id, { stage: round ?? s });
   });
-  const system = method({ locale, used: ideasElsewhere(ws, locale), aiPictures: !!desk.draw, ownerPhotos: photos });
+  const system = method({ locale, used: ideasElsewhere(ws, locale), aiPictures: !!desk.draw, ownerPhotos: photos, stranger: !!desk.stranger });
   const all = tools.map((t) => t.name);
   /** One conversation, until the designer is done (true) or this part's share is used up. `desk`: it starts from what is there already. */
   const talk = async (part: keyof typeof STEPS, o: { say: string; until: number; desk: boolean }) => {

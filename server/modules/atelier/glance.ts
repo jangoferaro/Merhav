@@ -9,7 +9,7 @@ import { z } from "zod";
 import { generateStructured } from "../../llm";
 import { thinking } from "./brain";
 import { film, type Fault, type Work } from "./browser";
-import { GLANCE } from "./method";
+import { GLANCE, STRANGER } from "./method";
 
 const Moment = z.object({
   name: z.string().describe("whose page it is: the name exactly as you read it, or empty"),
@@ -38,6 +38,38 @@ export function saysMoment(m: Moment, f: { name: string; area: string; address: 
   return out;
 }
 
+const photograph = async (work: Work) => {
+  const [first] = (await film(work, { screen: "phone", at: [0], close: true })).sheets;
+  const small = await (await import("sharp")).default(first).resize({ width: 260 }).jpeg({ quality: 82 }).toBuffer();
+  return { first, small };
+};
+const shown = (b: Buffer) => ({ mime: "image/jpeg" as const, data: b.toString("base64") });
+
+const Talk = Moment.extend({
+  idea: z.string().describe("what this screen is made of, in one sentence, as you see it; empty when you see no idea, or it could stand on another business's page"),
+  on: z.number().describe("1 to 10: how much you want to see what comes next (5 is a decent professional site, 8 is one you send to people)"),
+  stops: z.array(z.string()).describe("what looks like an accident, is hard to believe, or feels made by a machine: at most three, the worst first"),
+  braver: z.string().describe("the one change that would make this screen one you remember, concrete enough to do"),
+});
+/** How often one page may be shown while it is being made. */
+export const ASKS = 4;
+/** The designer asks: what does someone who knows nothing see on the first screen as it is now? */
+export async function askStranger(ws: string, work: Work): Promise<string> {
+  const { first, small } = await photograph(work);
+  const t = await thinking((model) =>
+    generateStructured({ workspaceId: ws, feature: "site:glance", model, schema: Talk, system: STRANGER, prompt: "Small, in passing, and then as large as it is.", images: [shown(small), shown(first)], effort: "medium", maxTokens: 3000 })
+  );
+  const or = (s: string) => (s.trim() ? `"${s.trim()}"` : "they could not say");
+  return `In passing they read:
+- whose page it is: ${or(t.name)}${nameRead(work.facts.name, t) ? "" : ` (it is "${work.facts.name}")`}
+- what they do: ${or(t.does)}
+- where: ${or(t.where)}
+- how to write: ${or(t.write)}${t.hard.length ? `\n- hard to read: ${t.hard.slice(0, 6).map((x) => `"${x}"`).join(", ")}` : ""}
+The idea, as they see it: ${t.idea.trim() || "none"}
+How much they want to see what comes next: ${t.on} of 10${t.stops.length ? `\nWhat stops them:\n${t.stops.slice(0, 3).map((x) => `- ${x}`).join("\n")}` : ""}
+What would make it one they remember: ${t.braver}`;
+}
+
 /** What the stranger said last about each page: a screen that did not change is not paid for again. */
 const before = new Map<string, { of: string; said: Fault[] }>();
 export async function glance(ws: string, page: string, work: Work): Promise<Fault[]> {
@@ -45,10 +77,9 @@ export async function glance(ws: string, page: string, work: Work): Promise<Faul
   const last = before.get(page);
   if (last?.of === of) return last.said;
   try {
-    const [first] = (await film(work, { screen: "phone", at: [0], close: true })).sheets;
-    const small = await (await import("sharp")).default(first).resize({ width: 260 }).jpeg({ quality: 82 }).toBuffer();
+    const { small } = await photograph(work);
     const m = await thinking((model) =>
-      generateStructured({ workspaceId: ws, feature: "site:glance", model, schema: Moment, system: GLANCE, prompt: "Here it is.", images: [{ mime: "image/jpeg", data: small.toString("base64") }], effort: "low", maxTokens: 1500 })
+      generateStructured({ workspaceId: ws, feature: "site:glance", model, schema: Moment, system: GLANCE, prompt: "Here it is.", images: [shown(small)], effort: "low", maxTokens: 1500 })
     );
     const said = saysMoment(m, work.facts);
     before.set(page, { of, said });

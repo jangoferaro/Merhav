@@ -38,6 +38,8 @@ export type Desk = {
   show: (image: Buffer, name: string) => string;
   /** What someone who never saw the page reads on a phone's first screen in one moment. Not there: nobody to ask. */
   glance?: () => Promise<Fault[]>;
+  /** The same someone, asked by the designer while the page is being made. */
+  stranger?: () => Promise<string>;
   /** How much of this round's work is still to be had, from 0 to 1. */
   left?: () => number;
 };
@@ -232,6 +234,13 @@ export function workshopTools(d: Desk): ToolImpl[] {
         return `${r.notes.join("\n")}${saysLeft(d)}\n${r.sheets.map((s, i) => d.show(s, `look-${q.screen.replace(/\W+/g, "-")}-${i + 1}`)).join("\n")}`;
       }
     ),
+    ...(d.stranger
+      ? [
+          tool("show_a_stranger", "Shows the phone's first screen, as it is now, to someone who knows nothing about this business, and tells you what they could read, what they took it for, and whether they want to see more. As soon as the first screen stands, and again when it changed a lot; a few times in all.", z.object({}), async () =>
+            d.files().body.trim() ? `${await d.stranger!()}${saysLeft(d)}` : "There is no page yet."
+          ),
+        ]
+      : []),
     tool("hand_in", "When you think it is ready: reads every line, then opens the page on seven screens, scrolls it, presses every button, follows every link, shows a stranger the phone's first screen for a moment, and lists what is wrong. Takes about a minute.", z.object({}), async () => {
       const mine = d.pictures(), used = new Set(onPage(d.files(), mine)), unused = mine.filter((p) => p.origin !== "owner" && !used.has(p));
       const f = [...readPage(d.files(), d.facts, d.pictures(), d.told).faults];
