@@ -17,6 +17,31 @@ describe.skipIf(!hasBrowser)("trying a page in a browser", () => {
     expect(said(await tryPage(await work("he", { first: '<img src="{{img:bench}}" alt="">', foot: "<small>{{ai}}</small>" })))).toEqual([]);
   });
 
+  it("nor has one that does clever things right", { timeout: 90_000 }, async () => {
+    const clever = await work("it", {
+      second: `<div class="stage"><p class="floor">Quando esco è asciutto.</p><div class="cloth"><img src="{{img:bench}}" alt=""><p>Prima metto il telo.</p></div></div>
+<p class="grows">Subito, dal primo giorno.</p><p class="year">1961</p>
+<div class="steps"><div class="step on"><button type="button">Di mattina</button></div><div class="step"><button type="button">Sabato</button><a href="{{tel}}">Chiama Dora</a></div></div>
+<div class="dot" aria-hidden="true"><button type="button" tabindex="-1"></button></div><p class="said"></p>`,
+      css: `.stage{position:relative;height:60svh;overflow:hidden}.floor{font-size:24px;padding-top:60px}.cloth{position:absolute;inset:0;pointer-events:none}.cloth img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.cloth p{position:relative;font-size:24px;padding-top:60px;color:#fff}
+.grows{font-size:20px;transform-origin:0 50%}.year{font-family:"Anton";font-size:min(48vw,56svh);line-height:.9;margin:20px 0;overflow:hidden}.steps{display:grid}.step{grid-area:1/1;visibility:hidden}.step.on{visibility:visible}.dot button{width:20px;height:20px}.said{margin-bottom:60svh}`,
+      js: `const cloth = $(".cloth"), grows = $(".grows"), sentence = $(".said");
+const say = () => { sentence.innerHTML = "Ciao Dora, ti porto la bici sabato mattina.".split(" ").map((w) => "<span>" + w + "</span>").join(" "); };
+let again = false;
+const go = () => {
+  const h = innerHeight, top = $(".stage").getBoundingClientRect().top;
+  // The cloth leaves the floor on the way down; the words grow out of nothing; the sentence is put together anew once it is out of sight.
+  cloth.style.transform = "translateX(" + (top < h * 0.35 ? 110 : 0) + "%)";
+  grows.style.transform = "scale(" + Math.min(1, Math.max(0.1, (h * 0.95 - grows.getBoundingClientRect().top) / (h * 0.3))) + ")";
+  if (sentence.getBoundingClientRect().bottom < 0 && !again) { again = true; say(); }
+};
+say(); addEventListener("scroll", go); go();
+$(".dot button").onclick = () => $(".dot").classList.toggle("lit");
+$$(".step button").forEach((b) => (b.onclick = () => $$(".step").forEach((x) => x.classList.toggle("on"))));`,
+    });
+    expect(said(await tryPage(clever))).toEqual([]);
+  });
+
   it("whatever a visitor would stumble on is found", { timeout: 90_000 }, async () => {
     const f = said(
       await tryPage(
@@ -24,8 +49,8 @@ describe.skipIf(!hasBrowser)("trying a page in a browser", () => {
           // Pictures made with AI, and the words that say so only at the very bottom.
           first: '<img src="{{img:bench}}" alt=""><p class="long">Unaparolalunghissimachenonstadentroloschermo</p>',
           foot: "<small>{{ai}}</small>",
-          second: `<button type="button">Fermo</button><p class="pale">Quasi invisibile</p><p class="tiny">Piccolissimo</p><div class="on"><p>Una riga sopra</p><p>Un'altra riga sotto</p></div><div class="under"><a href="{{tel}}">Chiama Dora</a><b></b></div>`,
-          css: `.long{font-size:60px;white-space:nowrap;overflow:hidden}.pale{color:#d8d8d8}.tiny{font-size:9px}.on{position:relative;height:30px}.on p{position:absolute;top:0;inset-inline-start:0}.under{position:relative;height:50px}.under a{display:block;padding:12px 0}.under b{position:absolute;inset:0;background:#eee}`,
+          second: `<button type="button">Fermo</button><p class="pale">Quasi invisibile</p><p class="tiny">Piccolissimo</p><div class="on"><p>Una riga sopra</p><p>Un'altra riga sotto</p></div><div class="under"><a href="{{tel}}">Chiama Dora</a><b></b></div><p class="late">Arrivo dopo, con tutto quello che serve sapere dei prezzi e degli orari.</p>`,
+          css: `.long{font-size:60px;white-space:nowrap;overflow:hidden}.pale{color:#d8d8d8}.tiny{font-size:9px}.late{opacity:0}.on{position:relative;height:30px}.on p{position:absolute;top:0;inset-inline-start:0}.under{position:relative;height:50px}.under a{display:block;padding:12px 0}.under b{position:absolute;inset:0;background:#eee}`,
           js: `setTimeout(() => { throw new Error("rotto"); }, 50);`,
           wa: '<p style="padding:20px"><a href="{{wa:Ciao Dora}}">WhatsApp</a></p>',
         })
@@ -39,6 +64,7 @@ describe.skipIf(!hasBrowser)("trying a page in a browser", () => {
     has("stop", /"Quasi invisibile" is hard to read/);
     has("fix", /"Unaparolalunghissima[^"]*" is never seen whole/);
     has("fix", /"Piccolissimo" is too small/);
+    has("fix", /never seen on the way down: "Arrivo dopo,/);
     has("fix", /words lie on words: "Una riga sopra" and "Un'altra riga sotto"/);
     has("fix", /nothing happens when "Fermo" is pressed/);
     // Each once, with the screens it was seen on, not once for every screen.

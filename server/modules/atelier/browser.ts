@@ -218,7 +218,7 @@ export function cover(w: Work): Promise<Buffer> {
 /** stop: a visitor is lost or misled; fix: something a visitor sees is broken; note: worth a look. */
 export type Fault = { level: "stop" | "fix" | "note"; what: string };
 type Line = { id: number; text: string; x: number; y: number; w: number; h: number; whole: number; clear: number; size: number; bold: boolean; decor: boolean; hidden: boolean; under: boolean };
-type Control = { id: number; name: string; tag: string; href: string; w: number; h: number; reach: boolean; by: string; inText: boolean };
+type Control = { id: number; name: string; tag: string; href: string; w: number; h: number; reach: boolean; by: string; inText: boolean; decor: boolean };
 
 /** Everything written and everything that can be pressed on the screen right now. Runs inside the page. */
 function survey() {
@@ -252,10 +252,28 @@ function survey() {
     }
     return { w: Math.max(0, r - l), h: Math.max(0, d - t) };
   };
+  const pen = document.createElement("canvas").getContext("2d"), measured = new Map<string, number[]>();
+  /** How much of a line is empty above and below these letters, in this typeface. */
+  const air = (text: string, s: CSSStyleDeclaration) => {
+    const t = s.textTransform === "uppercase" ? text.toUpperCase() : text, key = `${s.font}|${t}`;
+    if (!measured.has(key)) {
+      let part = [0.12, 0.12];
+      if (pen && s.font) {
+        pen.font = s.font;
+        const m = pen.measureText(t), up = m.fontBoundingBoxAscent, down = m.fontBoundingBoxDescent;
+        if (up + down > 0) part = [(up - m.actualBoundingBoxAscent) / (up + down), (down - m.actualBoundingBoxDescent) / (up + down)].map((x) => Math.min(0.45, Math.max(0, x)) + 0.03);
+      }
+      measured.set(key, part);
+    }
+    return measured.get(key)!;
+  };
   const strip = (el: Element) => {
     for (let e = el.parentElement; e && e !== document.body; e = e.parentElement) if (/auto|scroll/.test(getComputedStyle(e).overflowX) && e.scrollWidth > e.clientWidth + 4) return true;
     return false;
   };
+  // Asked what lies over the words, the browser leaves out whatever lets the finger through: for a moment nothing does.
+  const solid = document.head.appendChild(document.createElement("style"));
+  solid.textContent = "*{pointer-events:auto!important}";
   const lines: Line[] = [];
   const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   for (let n = walk.nextNode(); n; n = walk.nextNode()) {
@@ -267,27 +285,32 @@ function survey() {
     if (all.bottom < 0 || all.top > H || !all.width || !all.height) continue;
     const seen = clear(el);
     if (seen < 0.02 || s.clipPath === "inset(50%)") continue;
-    // Letters stand well inside their line: a tight line-height is not a cut.
-    const pad = Math.max(0, all.height * 0.12), v = clip(el, { left: all.left + 1, right: all.right - 1, top: all.top + pad, bottom: all.bottom - pad });
-    const whole = strip(el) ? 1 : Math.min(v.w / Math.max(1, all.width - 2), v.h / Math.max(1, all.height - 2 * pad));
+    // Only the letters count, not the empty part of their line: a tight line-height is not a cut.
+    const one = range.getClientRects()[0]?.height || all.height, [up, down] = air(text, s).map((x) => x * one), v = clip(el, { left: all.left + 1, right: all.right - 1, top: all.top + up, bottom: all.bottom - down });
+    const whole = strip(el) ? 1 : Math.min(v.w / Math.max(1, all.width - 2), v.h / Math.max(1, all.height - up - down));
     const [cx, cy] = [all.left + all.width / 2, all.top + all.height / 2];
-    const top = cx > 0 && cy > 0 && cx < W && cy < H ? document.elementFromPoint(cx, cy) : null;
     // Covered only by something one cannot see through: an empty box over words, or other words, hide nothing.
     let cover = false;
-    for (let e: Element | null = top; e && !e.contains(el) && !el.contains(e); e = e.parentElement) {
+    for (const e of cx > 0 && cy > 0 && cx < W && cy < H ? document.elementsFromPoint(cx, cy) : []) {
+      if (e.contains(el) || el.contains(e)) break;
       const q = getComputedStyle(e);
-      if (/^(IMG|CANVAS|VIDEO|svg)$/.test(e.tagName) || q.backgroundImage !== "none" || !/transparent|, 0(?:\.\d+)?\)$/.test(q.backgroundColor)) cover = true;
+      if ((/^(IMG|CANVAS|VIDEO)$/.test(e.tagName) || e instanceof SVGElement || q.backgroundImage !== "none" || !/transparent|, 0(?:\.\d+)?\)$/.test(q.backgroundColor)) && clear(e) > 0.5) {
+        cover = true;
+        break;
+      }
     }
     lines.push({ id: idOf(n), text: text.slice(0, 70), x: all.left, y: all.top, w: all.width, h: all.height, whole: all.height > H ? 1 : whole, clear: seen, size: parseFloat(s.fontSize) * (all.height && el.offsetHeight ? Math.min(4, el.getBoundingClientRect().height / el.offsetHeight || 1) : 1), bold: Number(s.fontWeight) >= 700, decor: !!el.closest("[aria-hidden=true]"), hidden: /transparent|rgba\(0, 0, 0, 0\)/.test(s.webkitTextFillColor), under: cover });
   }
+  solid.remove();
   const controls: Control[] = [];
   for (const el of document.querySelectorAll<HTMLElement>("a[href],button,summary,input,textarea,select,[role=button]")) {
     if ((el as HTMLButtonElement).disabled || (el as HTMLInputElement).type === "hidden") continue;
     const labels = (el as HTMLInputElement).labels, face = labels?.[0] && el.getBoundingClientRect().width < 24 ? labels[0] : el, b = face.getBoundingClientRect();
-    if (b.bottom < 0 || b.top > H || b.right < 0 || b.left > W || !b.width || !b.height) continue;
+    // What is put away for now (the next step of a form) is nobody's to press yet.
+    if (b.bottom < 0 || b.top > H || b.right < 0 || b.left > W || !b.width || !b.height || clear(el) < 0.05) continue;
     const [cx, cy] = [Math.min(W - 1, Math.max(1, b.left + b.width / 2)), Math.min(H - 1, Math.max(1, b.top + b.height / 2))];
     const top = document.elementFromPoint(cx, cy), mine = (t: Element | null) => !!t && (el.contains(t) || face.contains(t) || t.contains(face) && t.tagName !== "BODY" && t.tagName !== "HTML" && t.children.length < 3 || !!labels && [...labels].some((l) => l.contains(t)));
-    controls.push({ id: idOf(el), name: clean(el.getAttribute("aria-label")) || clean(el.innerText) || clean(labels?.[0]?.innerText) || clean(el.querySelector("img")?.alt) || clean(el.getAttribute("title")) || clean(el.getAttribute("placeholder")), tag: el.tagName.toLowerCase(), href: el.getAttribute("href") ?? "", w: b.width, h: b.height, reach: clear(face) > 0.5 && mine(top) && b.top > -b.height / 2 && b.bottom < H + b.height / 2, by: top ? clean((top as HTMLElement).innerText).slice(0, 30) || top.tagName.toLowerCase() : "nothing", inText: el.tagName === "A" && getComputedStyle(el).display === "inline" });
+    controls.push({ id: idOf(el), name: clean(el.getAttribute("aria-label")) || clean(el.innerText) || clean(labels?.[0]?.innerText) || clean(el.querySelector("img")?.alt) || clean(el.getAttribute("title")) || clean(el.getAttribute("placeholder")), tag: el.tagName.toLowerCase(), href: el.getAttribute("href") ?? "", w: b.width, h: b.height, reach: clear(face) > 0.5 && mine(top) && b.top > -b.height / 2 && b.bottom < H + b.height / 2, by: top ? clean((top as HTMLElement).innerText).slice(0, 30) || top.tagName.toLowerCase() : "nothing", inText: el.tagName === "A" && getComputedStyle(el).display === "inline", decor: !!el.closest("[aria-hidden=true]") });
   }
   return { lines, controls, y: scrollY, end: document.documentElement.scrollHeight - H, wide: document.documentElement.scrollWidth - W };
 }
@@ -309,7 +332,8 @@ async function readability(page: Page, lines: Line[]): Promise<Map<number, numbe
   await tag.evaluate((el) => (el as Element).remove());
   const W = a.info.width, H = a.info.height;
   for (const l of lines) {
-    if (l.hidden || l.whole < 0.98 || l.clear < 0.6) continue;
+    // Words on their way in, still tiny, are not there to be read yet.
+    if (l.hidden || l.whole < 0.98 || l.clear < 0.6 || l.size < 11.8) continue;
     const [x0, x1, y0, y1] = [Math.max(0, Math.floor(l.x)), Math.min(W, Math.ceil(l.x + l.w)), Math.max(0, Math.floor(l.y)), Math.min(H, Math.ceil(l.y + l.h))];
     const step = Math.max(1, Math.round(Math.sqrt(((x1 - x0) * (y1 - y0)) / 24000)));
     const found: { diff: number; ratio: number }[] = [];
@@ -352,13 +376,30 @@ function labelled(urls: string[]) {
   return { picture, says: [...document.querySelectorAll("[data-ai]")].some((e) => seen(e, 8, 0.6)) };
 }
 
-type Told = { best: number; line: Line; read: number };
+/** Words that wait to be brought in and never were: on the way down nobody saw them. Runs inside the page. */
+function unseen(seen: number[]) {
+  const ids = (window as unknown as { __ids?: WeakMap<Node, number> }).__ids, known = new Set(seen), out: string[] = [];
+  const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+    const el = n.parentElement!, text = (n.textContent ?? "").replace(/\s+/g, " ").trim(), id = ids?.get(n);
+    if (text.length < 2 || /^(SCRIPT|STYLE|NOSCRIPT|TITLE)$/.test(el.tagName) || (id !== undefined && known.has(id)) || el.closest("[aria-hidden=true]") || !el.checkVisibility({ checkVisibilityCSS: true })) continue;
+    let o = 1;
+    for (let e: Element | null = el; e; e = e.parentElement) o *= Number(getComputedStyle(e).opacity);
+    if (o < 0.02) out.push(text.slice(0, 70));
+  }
+  return out;
+}
+
+type Told = { best: number; line: Line; read: number; size: number };
 /** One screen size, from top to bottom. */
 async function pass(b: Opens, w: Work, label: string, view: { width: number; height: number }, o: { read?: boolean; calm?: boolean; press?: boolean }) {
   const faults: Fault[] = [];
   const add = (level: Fault["level"], what: string) => faults.push({ level, what: `${what} (${label})` });
   const { page, heard } = await open(b, w, view, { calm: o.calm });
   const lines = new Map<number, Told>(), controls = new Map<number, Control>(), away: number[] = [], clash = new Map<string, number>();
+  // Words that code writes anew in the same place (a sentence put together from choices) are the same words.
+  const anew = new Map<number, number>();
+  let before: { y: number; lines: Line[] } = { y: 0, lines: [] };
   const ours = (c: Control) => /^(https:\/\/wa\.me\/|mailto:|tel:)/.test(c.href);
   await page.waitForTimeout(2200);
   const first = (await page.evaluate(survey)) as Survey;
@@ -393,11 +434,16 @@ async function pass(b: Opens, w: Work, label: string, view: { width: number; hei
         add("stop", "a picture made with AI is seen before the words that say so: {{ai}} must be on the same screen as the first of them, easy to read");
       }
     }
-    const read = o.read && i % 2 === 0 ? await readability(page, s.lines) : null;
+    const read = o.read && i % 2 === 0 ? await readability(page, s.lines) : null, here = new Set(s.lines.map((l) => l.id));
     for (const l of s.lines) {
-      const was = lines.get(l.id), got = l.clear < 0.6 ? Math.min(l.whole, 0.5) : l.whole;
-      lines.set(l.id, { best: Math.max(was?.best ?? 0, got), line: !was || got > was.best ? l : was.line, read: Math.max(was?.read ?? 0, read?.get(l.id) ?? 0) });
+      if (!lines.has(l.id) && !anew.has(l.id)) {
+        const old = before.lines.find((b) => b.text === l.text && !here.has(b.id) && Math.abs(b.x - l.x) < 8 && (Math.abs(b.y - l.y) < 8 || Math.abs(b.y + before.y - l.y - y) < 8));
+        if (old) anew.set(l.id, anew.get(old.id) ?? old.id);
+      }
+      const id = anew.get(l.id) ?? l.id, was = lines.get(id), got = l.clear < 0.6 ? Math.min(l.whole, 0.5) : l.whole;
+      lines.set(id, { best: Math.max(was?.best ?? 0, got), line: !was || got > was.best ? l : was.line, read: Math.max(was?.read ?? 0, read?.get(l.id) ?? 0), size: Math.max(was?.size ?? 0, got >= 0.97 ? l.size : 0) });
     }
+    before = { y, lines: s.lines };
     for (const c of s.controls) {
       const was = controls.get(c.id);
       controls.set(c.id, !was || (c.reach && !was.reach) ? c : { ...was, href: c.href });
@@ -412,14 +458,18 @@ async function pass(b: Opens, w: Work, label: string, view: { width: number; hei
       }
     if (y >= s.end) break;
   }
-  for (const { best, line, read } of lines.values()) {
+  const never = await page.evaluate(unseen, [...lines.keys(), ...anew.keys()]);
+  // A word or two may wait for a press (a small surprise). A whole passage that never came in is a hole in the page.
+  if (never.length) add(never.join(" ").length > 60 ? "fix" : "note", `never seen on the way down: ${never.slice(0, 4).map(quote).join(", ")}${never.length > 4 ? ` and ${never.length - 4} more` : ""}. What only a press brings belongs under visibility:hidden until then`);
+  for (const { best, line, read, size } of lines.values()) {
     if (line.decor) continue;
     if (best < 0.97) add("fix", `${quote(line.text)} is never seen whole`);
-    else if (o.read && read && !line.hidden && read < (line.size >= 24 || (line.size >= 18.6 && line.bold) ? 2.5 : 3.7)) add(read < 1.6 ? "stop" : "fix", `${quote(line.text)} is hard to read on what is behind it (contrast ${read.toFixed(1)})`);
-    if (line.size < 11.8 && best >= 0.97) add("fix", `${quote(line.text)} is too small (${line.size.toFixed(0)}px)`);
+    else if (o.read && read && !line.hidden && read < (size >= 24 || (size >= 18.6 && line.bold) ? 2.5 : 3.7)) add(read < 1.6 ? "stop" : "fix", `${quote(line.text)} is hard to read on what is behind it (contrast ${read.toFixed(1)})`);
+    if (size < 11.8 && best >= 0.97) add("fix", `${quote(line.text)} is too small (${size.toFixed(0)}px)`);
   }
   for (const [pair, times] of clash) if (times > 1) add("fix", `words lie on words: ${pair}`);
   for (const c of controls.values()) {
+    if (c.decor) continue;
     if (!c.name) add("fix", `a ${c.tag} has no name a screen reader can say${c.href ? ` (${c.href.slice(0, 40)})` : ""}`);
     if (!c.reach) add(ours(c) ? "stop" : "fix", `${quote(c.name || c.href)} can never be pressed: ${quote(c.by)} is over it, or it is outside the screen`);
     if (!c.inText && (c.w < 24 || c.h < 24)) add("fix", `${quote(c.name)} is too small to press (${Math.round(c.w)}x${Math.round(c.h)})`);
