@@ -48,11 +48,50 @@ export function SiteCard() {
         </div>
         {s.enabled && <a href={`/p/${s.slug}`} target="_blank" rel="noreferrer" className="mt-1 inline-block text-sm text-brand-600 underline">{t("site.open")}</a>}
       </div>
+      <VatNumber />
       <DomainSection />
       <SiteLanguages />
       <ErrorText error={error} />
       {msg && <p className="text-sm text-emerald-700">{msg}</p>}
     </Card>
+  );
+}
+
+/** In Italy only, and only while it is missing: the number the law wants on the site's first page. */
+function VatNumber() {
+  const { t } = useI18n();
+  const { me, refresh } = useAuth();
+  const w = me?.workspace;
+  const [value, setValue] = useState(w?.vat_id ?? "");
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  if (!w || w.locale !== "it" || /\d{11}/.test((w.vat_id ?? "").replace(/[\s.]/g, ""))) return null;
+  return (
+    <div>
+      <Label hint={t("site.vatWhy")}>{t("site.vatAsk")}</Label>
+      <div className="flex items-center gap-2">
+        <Input dir="ltr" inputMode="numeric" maxLength={40} value={value} onChange={(e) => setValue(e.target.value)} />
+        <Button
+          loading={busy}
+          disabled={!value.trim()}
+          onClick={async () => {
+            setBusy(true);
+            setError(null);
+            try {
+              await api("/api/workspace", { method: "PATCH", body: { name: w.name, business_description: w.business_description, vat_id: value } });
+              await refresh();
+            } catch (e) {
+              setError((e as Error).message);
+            } finally {
+              setBusy(false);
+            }
+          }}
+        >
+          {t("common.save")}
+        </Button>
+      </div>
+      <ErrorText error={error} />
+    </div>
   );
 }
 

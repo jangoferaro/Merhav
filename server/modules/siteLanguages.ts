@@ -17,7 +17,11 @@ import { getSiteContent } from "./site";
  * scheduler translates again. The team already answers customers in the language they write in.
  */
 
-/** The page's own labels (buttons, section names) that are translated with it. */
+/**
+ * The page's own labels (buttons, section names) that are translated with it. The list is part of what a translation is
+ * made from: one word in or out, and every page there is gets translated, and paid for, again. So "site.findUs" stays,
+ * though the map it stood over is gone.
+ */
 export const CHROME_KEYS = [
   "site.notFound", "site.book", "site.chat", "site.contact", "site.services", "site.minutes", "site.faq", "site.reviews", "site.menu", "site.aboutLabel",
   "site.words", "site.visit", "site.addressLabel", "site.phoneLabel", "site.emailLabel", "site.why", "site.how", "site.gallery", "site.contactUs", "site.call",

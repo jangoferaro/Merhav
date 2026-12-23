@@ -40,6 +40,8 @@ type Site = {
   contactFormPath: string | null;
   widgetToken: string | null;
   privacy: { controller: string; url: string };
+  /** An Italian business's VAT number, which the law wants on its home page. */
+  vat?: string;
   branding?: boolean;
   callback?: boolean;
   video?: boolean;
@@ -597,12 +599,12 @@ export default function SitePage({ slug }: { slug: string }) {
         </Block>
       )}
 
-      {/* ---------- Visit: an information table and the map ---------- */}
+      {/* ---------- Visit: an information table. The map opens in the visitor's own app: one shown here would bring Google's cookies with it ---------- */}
       <Block id="visit" label={t("site.visit")}>
-        <div className={cn("grid gap-12", site.address && "lg:grid-cols-9")}>
-          <dl className={cn("border-t", site.address && "lg:col-span-4")} style={{ borderColor: `${ink}26` }}>
+        <div className="grid gap-12">
+          <dl className="border-t" style={{ borderColor: `${ink}26` }}>
             {[
-              place && { k: t("site.addressLabel"), v: <a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(site.address || site.serviceArea)}`} target="_blank" rel="noopener" className="hover:opacity-70">{site.address || site.serviceArea}</a> },
+              place && { k: t("site.addressLabel"), v: <a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(site.address || site.serviceArea)}`} target="_blank" rel="noopener" className="hover:opacity-70">{site.address || site.serviceArea} <Arrow className="inline size-4" /></a> },
               site.hours && { k: t("site.hours"), v: <span className="whitespace-pre-line">{site.hours}</span> },
               site.phone && { k: t("site.phoneLabel"), v: <a href={`tel:${site.phone}`} dir="ltr" className="hover:opacity-70">{site.phone}</a> },
               wa && { k: t("site.whatsapp"), v: <a href={wa} target="_blank" rel="noopener" className="hover:opacity-70">{t("site.whatsapp")} <Arrow className="inline size-4" /></a> },
@@ -619,17 +621,6 @@ export default function SitePage({ slug }: { slug: string }) {
                 );
               })}
           </dl>
-          {site.address && (
-            <div className="sx-unveil min-h-[22rem] overflow-hidden lg:col-span-5">
-              <iframe
-                title={t("site.findUs")}
-                loading="lazy"
-                referrerPolicy="no-referrer-when-downgrade"
-                src={`https://maps.google.com/maps?q=${encodeURIComponent(site.address)}&z=15&output=embed`}
-                className={cn("size-full min-h-[22rem] border-0 grayscale", dark && "invert-[.9] hue-rotate-180")}
-              />
-            </div>
-          )}
         </div>
         {site.video && <VideoCall slug={slug} t={t} ink={ink} accent={accent} />}
         {site.callback && <CallbackForm slug={slug} t={t} ink={ink} accent={accent} privacyUrl={site.privacy.url} />}
@@ -642,6 +633,7 @@ export default function SitePage({ slug }: { slug: string }) {
           <div className="mt-10 flex flex-wrap items-center gap-x-6 gap-y-2 text-[13px] opacity-55">
             <span>© {new Date().getFullYear()} {site.business}</span>
             <a href={site.privacy.url} className="underline-offset-4 hover:underline">{t("privacy.link")}</a>
+            {site.vat && <span>{t("site.vat", { vat: site.vat })}</span>}
             {site.branding !== false && <span>{t("common.poweredBy", { brand: brand.name })}</span>}
           </div>
         </div>

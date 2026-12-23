@@ -70,7 +70,8 @@ export function I18nProvider({ children }: { children: ReactNode }) {
       locale,
       locked,
       setLocale: (l: Locale) => {
-        safeStorage()?.setItem(STORAGE_KEY, l);
+        // On a server of one market there is nothing to choose, so nothing of ours is left in a visitor's browser.
+        if (!locked) safeStorage()?.setItem(STORAGE_KEY, l);
         setChosen(l);
       },
     }),

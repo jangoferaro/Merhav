@@ -698,7 +698,7 @@ export const it: Record<MessageKey, string> = {
   "privacy.controller.title": "Titolare del trattamento",
   "privacy.controller.body": "{controller}{details}. Per qualsiasi domanda o richiesta sulla privacy: {email}.",
   "privacy.data.title": "Quali dati trattiamo",
-  "privacy.data.body": "I dati che inserisci nei moduli (ad esempio nome, email, telefono, date e dettagli della richiesta) e i messaggi che scrivi in chat, via email o su WhatsApp.",
+  "privacy.data.body": "I dati che inserisci nei moduli (ad esempio nome, email, telefono, date e dettagli della richiesta) e i messaggi che scrivi in chat, via email o su WhatsApp. Le pagine dell'attività su {platform} non usano cookie pubblicitari o di tracciamento. Se apri la chat, il tuo browser conserva un codice che serve solo a continuare la conversazione.",
   "privacy.purpose.title": "Perché e su quale base giuridica",
   "privacy.purpose.body": "Per rispondere alle tue richieste e gestire prenotazioni e servizi che hai chiesto (misure precontrattuali e contratto, art. 6.1.b GDPR). Solo se hai dato il consenso, anche per inviarti offerte e novità (consenso, art. 6.1.a GDPR), revocabile in qualsiasi momento.",
   "privacy.ai.title": "Assistente AI e fornitori",
@@ -1899,6 +1899,9 @@ export const it: Record<MessageKey, string> = {
   "site.whatsapp": "WhatsApp",
   "site.hours": "Orari",
   "site.findUs": "Come arrivare",
+  "site.vat": "P.IVA {vat}",
+  "site.vatAsk": "Partita IVA per il sito",
+  "site.vatWhy": "La legge italiana la vuole sulla prima pagina del sito, anche se online non vendi nulla. La mettiamo in piccolo, in fondo. Se non hai una partita IVA, lascia vuoto.",
   "site.step": "Passo {n}",
   // Content studio
   "tool.studio.label": "Studio contenuti",

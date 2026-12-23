@@ -8,7 +8,7 @@ import { parseProfile, safeLink } from "../../shared/profile";
 import { workspaceLocale } from "../locale";
 import { getBookingSettings } from "./booking";
 import { parseDuration } from "../../shared/booking";
-import { publicPrivacy } from "../privacy";
+import { publicPrivacy, publicVat } from "../privacy";
 import { z } from "zod";
 import { writeContent } from "../writing";
 import { generateStructured } from "../llm";
@@ -145,6 +145,7 @@ export function publicSite(workspaceId: string, lang = "") {
     widgetToken: widget?.public_token ?? null,
     branding: !workspacePlan(workspaceId).limits.removeBranding,
     privacy: publicPrivacy(workspaceId, widget ? `/privacy/w/${widget.public_token}` : forms ? `/privacy/a/${forms.slug}` : `/privacy/b/${booking.publicToken}`),
+    vat: publicVat(workspaceId),
     // The languages the page can be read in (the "languages" add-on), and the one shown now.
     languages: offered.length ? [{ code: base as string, label: SITE_LANGS[base as SiteLang]?.label ?? base }, ...offered.map((l) => ({ code: l as string, label: SITE_LANGS[l].label }))] : [],
     // The visitor can ask to be called back now (the "leadCallback" add-on).
