@@ -132,6 +132,20 @@ $$(".step button").forEach((b) => (b.onclick = () => $$(".step").forEach((x) => 
     ]);
     expect(said(await tryPage(await scene("{ a: [0.3, 1.1], b: [1.1, 2], c: [2, 9] }"), /^phone 390/))).toEqual([]);
   });
+
+  it("with less movement a scene keeps the whole way of a movement it does not have; a shorter one there, and one that has more to show, are left alone", { timeout: 60_000 }, async () => {
+    // Standing states that pass softly into one another.
+    const scene = (css: string, states = [0, 0.33]) =>
+      work("it", {
+        second: `<div class="tall"><div class="pin">${states.map((_, i) => `<p>${["Prima piove", "Poi arriva il sole", "E si esce"][i]}</p>`).join("")}</div></div>`,
+        css: `.tall{height:320svh}.pin{position:sticky;top:0;height:100svh;overflow:clip}.pin p{position:absolute;top:30svh;font-size:40px;opacity:0}${css}`,
+        js: `const at = ${JSON.stringify(states)}, rows = $$(".pin p"); const pass = rows.map((r) => kit.soften((v) => { r.style.opacity = v; }, 700)); kit.pin($(".tall"), (p) => { const now = at.filter((a) => p >= a).length - 1; rows.forEach((r, i) => pass[i](i === now ? 1 : 0)); });`,
+      });
+    const calm = async (css: string, states?: number[]) => said(await tryPage(await scene(css, states), /less movement/));
+    expect(await calm("")).toEqual([expect.stringMatching(/^fix: nothing on the screen changes for about 1\.[2-6] screens of scrolling, from [\d.]+ screens down: .*prefers-reduced-motion/)]);
+    expect(await calm("@media (prefers-reduced-motion: reduce){.tall{height:220svh}}")).toEqual([]);
+    expect(await calm("", [0, 0.33, 0.66])).toEqual([]);
+  });
 });
 
 describe("taking a subject off its backdrop", () => {

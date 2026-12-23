@@ -517,16 +517,69 @@ type Stay = { long: number; at: number; from: number; last: number; rest: boolea
 const STEP = 0.3;
 /** Less than this much of a screen, and a thumb passes the words before they are read; more than this without anything happening, and the page seems stuck. */
 const BLINK = 0.36, STUCK = 1.1;
+const scrollAt = (page: Page, y: number) =>
+  page.evaluate(async (y) => {
+    scrollTo({ top: y, behavior: "instant" });
+    for (let k = 0; k < 3; k++) await new Promise((ok) => requestAnimationFrame(ok));
+  }, y);
+/** With less movement one standing state passes softly into the next. A visitor reads what is there when it has passed, so that is what is looked at. */
+async function settled(page: Page) {
+  let s = (await page.evaluate(survey)) as Survey;
+  for (let i = 0; i < 12; i++) {
+    await page.waitForTimeout(80);
+    const was = new Map(s.lines.map((l) => [l.id, l]));
+    s = (await page.evaluate(survey)) as Survey;
+    if (s.lines.length === was.size && s.lines.every((l) => Math.abs((was.get(l.id)?.clear ?? -1) - l.clear) < 0.01)) break;
+  }
+  return s;
+}
+/**
+ * With less movement a scene is a few standing states, and it still has the whole way that its movement needed: a visitor
+ * scrolls and scrolls, and nothing happens. Where a stage stands still for longer than anyone waits, it is looked at every
+ * fifth of a screen, after what passes softly has passed.
+ */
+async function stuck(page: Page, H: number) {
+  const sharp = (await import("sharp")).default, out: { n: number; from: number }[] = [];
+  const ways = await page.evaluate(
+    (least) =>
+      [...document.querySelectorAll<HTMLElement>("body *")]
+        .filter((e) => e.offsetHeight > innerHeight * 0.6 && getComputedStyle(e).position === "sticky")
+        .map((e) => {
+          const r = e.parentElement!.getBoundingClientRect();
+          return [r.top + scrollY, r.bottom + scrollY - innerHeight];
+        })
+        .filter(([from, to]) => to - from > least * innerHeight),
+    STUCK,
+  );
+  const look = async () => sharp(await page.screenshot({ type: "png", timeout: PATIENCE.ms })).removeAlpha().resize({ width: 48 }).raw().toBuffer();
+  for (const [from, to] of ways.slice(0, 5)) {
+    let first: Buffer | null = null, at = from, last = from;
+    const over = () => (last - at) / H > STUCK && out.push({ n: (last - at) / H, from: at / H });
+    for (let y = from; y <= to + 1; y += H * 0.2) {
+      await scrollAt(page, y);
+      await page.waitForTimeout(110);
+      let now = await look();
+      if (!first || !alike(first, now)) {
+        await page.waitForTimeout(900);
+        now = await look();
+      }
+      if (!first || !alike(first, now)) {
+        over();
+        [first, at] = [now, y];
+      }
+      last = y;
+    }
+    over();
+  }
+  return out;
+}
 /** The lines that were free at one single step, measured closely: how many screens each really stays. */
 async function stays(page: Page, H: number, lines: { at: number; text: string }[]) {
   const out = new Map<string, number>(), fine = STEP / 5;
   for (const at of [...new Set(lines.map((l) => l.at))].slice(0, 12)) {
     const here = new Set(lines.filter((l) => l.at === at).map((l) => l.text)), run = new Map<string, number>();
     for (let k = -5; k <= 5; k++) {
-      await page.evaluate(async (y) => {
-        scrollTo({ top: y, behavior: "instant" });
-        for (let k = 0; k < 3; k++) await new Promise((ok) => requestAnimationFrame(ok));
-      }, (at * STEP + k * fine) * H);
+      await scrollAt(page, (at * STEP + k * fine) * H);
       await page.waitForTimeout(110);
       const now = new Set(((await page.evaluate(survey)) as Survey).lines.filter(free).map((l) => l.text));
       for (const t of here) {
@@ -569,12 +622,9 @@ async function pass(b: Opens, w: Work, label: string, view: { width: number; hei
   const inCode = made.some((p) => new RegExp(`(?<![A-Za-z0-9-])${p.name}(?![A-Za-z0-9-])`).test(w.files.js));
   const step = view.height * STEP;
   for (let y = 0, i = 0; i < 90; y += step, i++) {
-    await page.evaluate(async (y) => {
-      scrollTo({ top: y, behavior: "instant" });
-      for (let k = 0; k < 3; k++) await new Promise((ok) => requestAnimationFrame(ok));
-    }, y);
+    await scrollAt(page, y);
     await page.waitForTimeout(o.read ? 230 : 130);
-    const s = (await page.evaluate(survey)) as Survey;
+    const s = o.calm ? await settled(page) : ((await page.evaluate(survey)) as Survey);
     if (untold) {
       const now = await page.evaluate(labelled, urls);
       if (now.says) untold = false;
@@ -638,6 +688,7 @@ async function pass(b: Opens, w: Work, label: string, view: { width: number; hei
     if (line.glued) add("fix", `${quote(line.glued)} is two words without a space: the line break between them is switched off here. Write a space beside the <br>`);
     if (size < 11.8 && best >= 0.97) add("fix", `${quote(line.text)} is too small (${size.toFixed(0)}px)`);
   }
+  for (const s of o.calm ? await stuck(page, view.height) : []) add("fix", `nothing on the screen changes for about ${s.n.toFixed(1)} screens of scrolling, from ${s.from.toFixed(1)} screens down: a visitor thinks the page is stuck. A scene that only stands needs less way: give its section less height in @media (prefers-reduced-motion: reduce)`);
   if (o.read) {
     // A tall passage is read while it moves; what says something in a line or two has to stand still long enough.
     const short = [...stay].filter(([id, k]) => !k.rest && k.long === 1 && lines.get(id)!.line.h < view.height * 0.35 && !lines.get(id)!.line.decor && lines.get(id)!.line.text.split(" ").length > 2).map(([id, k]) => ({ at: k.at, text: lines.get(id)!.line.text }));

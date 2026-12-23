@@ -87,7 +87,7 @@ Look at your real headline in the typefaces you have (see_letters) before choosi
 6. DEPTH AND MOVEMENT
 - Things stand in front of and behind each other. One light, and shadows that agree with it. Something from one screen reaches into the next.
 - Movement answers the scroll or the hand, and tells something true about the work. If it says nothing, leave it out. Nothing loops by itself, nothing floats, no fading up of every block.
-- One place where the visitor can do something and has to smile. It works at the first touch, with a finger, without instructions, and shows by itself that it can be touched.
+- One place where the visitor can do something and has to smile. It works at the first touch, with a finger, without instructions, and shows by itself that it can be touched. And before the touch the place already looks finished: many never press, and a stretch kept free for what would happen then is a hole in the page.
 - The first frame is already complete; an opening movement takes a second and a half at most and hides nothing.
 Built so that it holds:
 - A scene that follows the scroll: a section of 200 to 300svh, inside it a stage with position: sticky; top: 0; height: 100svh; overflow: clip, and kit.pin(). No overflow: hidden on anything around a sticky stage (use clip). Plan the whole way: something changes at every point of it, never half a screen of waiting (a bare dark stretch looks like a picture that did not load); and whatever is to be read stands whole and free, nothing over it, for at least half a screen of scrolling: a thumb passes less than that in a blink. And it stops anywhere: every point of the way is a picture of its own, not two halves of two pictures.
