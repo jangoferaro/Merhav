@@ -688,7 +688,16 @@ async function pass(b: Opens, w: Work, label: string, view: { width: number; hei
   if (o.press) await pressAll(page, add);
   // Whatever was pressed, every way in must lead to the owner, with a message a person would send.
   const wa = waNumber(w.facts);
-  for (const { href, name, bare } of await page.evaluate(() => [...document.querySelectorAll<HTMLElement>("a[href^='https://wa.me/'],a[href^='tel:'],a[href^='mailto:']")].map((a) => ({ href: a.getAttribute("href")!, name: (a.innerText || a.getAttribute("aria-label") || "").replace(/\s+/g, " ").trim(), bare: !a.matches("[data-wa]") && !a.querySelector("[data-wa]") })))) {
+  let outsized = false;
+  for (const { href, name, bare, mark, letters } of await page.evaluate(() => [...document.querySelectorAll<HTMLElement>("a[href^='https://wa.me/'],a[href^='tel:'],a[href^='mailto:']")].map((a) => {
+    const sign = a.matches("[data-wa]") ? null : a.querySelector("[data-wa]"), said = [a, ...a.querySelectorAll<HTMLElement>("*")].filter((e) => e.offsetParent && [...e.childNodes].some((n) => n.nodeType === 3 && n.nodeValue!.trim()));
+    return { href: a.getAttribute("href")!, name: (a.innerText || a.getAttribute("aria-label") || "").replace(/\s+/g, " ").trim(), bare: !a.matches("[data-wa]") && !sign, mark: sign ? Math.round(sign.getBoundingClientRect().width) : 0, letters: Math.round(Math.max(0, ...said.map((e) => parseFloat(getComputedStyle(e).fontSize)))) };
+  }))) {
+    // A rule for the page's own drawings (svg{width:100%}) reaches the mark as well, and it grows to the width of the column.
+    if (!outsized && letters && mark > Math.max(48, letters * 2.5)) {
+      outsized = true;
+      add("fix", `the WhatsApp mark in ${quote(name)} is ${mark}px wide beside letters of ${letters}px: a rule for your other drawings (svg{…}) reaches it too. Give [data-wa] a size of its own, about as high as its words`);
+    }
     if (href.startsWith("https://wa.me/")) {
       if (bare) add("fix", `${quote(name)} opens WhatsApp and does not carry its mark: {{whatsapp}} stands right beside its words. Where your code writes the words anew, keep them in a span of their own, or the mark goes with the old ones`);
       const u = new URL(href), text = u.searchParams.get("text") ?? "";

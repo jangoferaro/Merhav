@@ -8,6 +8,7 @@ import { ENV } from "../../env";
 import { workspaceLocale } from "../../locale";
 import { linkTags, pageMeta } from "../seo";
 import { siteForHost, workspaceBySite } from "../site";
+import { exampleDocument, exampleFile } from "./examples";
 import { assemble, headOf, locked } from "./page";
 import { factsFor, pageOnline, pictureAt, pictureForPhone, picturesOf, type Page } from "./store";
 
@@ -66,6 +67,23 @@ pages.get("/page-pictures/:file", async (req, res) => {
   res.setHeader("Cache-Control", "public, max-age=31536000, immutable");
   const small = "phone" in req.query && (await pictureForPhone(p).catch((e: Error) => void console.warn("[atelier] for a phone:", e.message)));
   res.type(small ? "image/webp" : p.mime).sendFile(small || p.path);
+});
+/** One page of each kind, for an owner who is choosing (examples.ts). Not on a business's own address, and not for search engines: these businesses do not exist. */
+pages.get("/site-examples/:locale/:look", (req, res, next) => {
+  const html = siteForHost(req.get("host") ?? "") ? null : exampleDocument(req.params.locale, req.params.look);
+  if (!html) return next();
+  res.setHeader("Content-Security-Policy", locked(originOf(req)));
+  res.removeHeader("Content-Security-Policy-Report-Only");
+  res.setHeader("X-Robots-Tag", "noindex");
+  res.setHeader("Cache-Control", "no-cache");
+  res.type("html").send(html);
+});
+pages.get("/site-examples/:locale/:look/:file", (req, res) => {
+  const file = exampleFile(req.params.locale, req.params.look, req.params.file);
+  if (!file) return res.status(404).end();
+  res.setHeader("Access-Control-Allow-Origin", "*");
+  res.setHeader("Cache-Control", "public, max-age=86400");
+  res.type("image/webp").sendFile(file);
 });
 const show = (slug: string, req: Request, res: Response, next: NextFunction) => {
   let page: Page | null = null;

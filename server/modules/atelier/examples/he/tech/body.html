@@ -1,0 +1,67 @@
+<canvas id="swarm" aria-hidden="true"></canvas>
+<main>
+<section class="one" data-f="live">
+  <p class="brand"><b>{{name}}</b><span>חיישן שמקשיב לכוורת</span></p>
+  <div class="now"><div class="digits" aria-hidden="true"></div>
+  <div class="under"><button type="button" class="play" data-mood="calm" aria-pressed="false"><svg class="pl" viewBox="0 0 24 24" aria-hidden="true"><path class="a" fill="currentColor" d="M7 4.6v14.8c0 .8.9 1.3 1.6.8l11-7.4c.6-.4.6-1.2 0-1.6l-11-7.4C7.9 3.3 7 3.8 7 4.6Z"/><path class="b" fill="currentColor" d="M6 4h4.4v16H6zM13.6 4H18v16h-4.4z"/></svg><span>להקשיב</span></button><p class="unit"><span class="sr">250</span>הרץ</p></div></div>
+  <h1>ככה נשמעת כוורת שיש לה מלכה.</h1>
+</section>
+
+<section class="two" data-f="court">
+  <div class="say in"><h2>הנה המלכה.</h2><p>גררו אותה החוצה.</p></div>
+  <div class="say out"><h2>הן כבר יודעות.</h2><p>תוך רבע שעה כל הכוורת מרגישה. אתם הייתם מגלים בביקורת הבאה.</p></div>
+  <div class="court" aria-hidden="true"></div>
+  <button type="button" class="queen" aria-label="להוציא את המלכה מהכוורת" style="touch-action:none"><svg viewBox="0 0 120 210" aria-hidden="true">
+    <g class="legs"><path d="M46 50L27 41L18 20M74 50L93 41L102 20M42 64L15 68L3 94M78 64L105 68L117 94M46 80L18 104L12 144M74 80L102 104L108 144"/></g>
+    <path class="feel" d="M54 25L46 11L35 3M66 25L74 11L85 3"/>
+    <path class="ab" d="M60 82C77 83 86 98 86 121C86 156 71 188 60 206C49 188 34 156 34 121C34 98 43 83 60 82Z"/>
+    <path class="bd" d="M35.6 108Q60 121 84.4 108M34.4 130Q60 143 85.6 130M38.6 151Q60 163 81.4 151M45.6 171Q60 181 74.4 171M52.8 189Q60 195 67.2 189"/>
+    <path class="gl" d="M45 98C41 116 43 142 52 170C46 148 45 118 50 97Z"/>
+    <path class="wi" d="M50 72C33 82 17 112 19 148C33 149 51 122 56 90ZM70 72C87 82 103 112 101 148C87 149 69 122 64 90Z"/>
+    <path class="ve" d="M50 76C38 92 28 116 23 144M53 82C46 100 38 120 28 143M70 76C82 92 92 116 97 144M67 82C74 100 82 120 92 143"/>
+    <ellipse class="hd" cx="60" cy="33" rx="15.5" ry="12.5"/><path class="ey" d="M46 28C43 32 44 39 49 42C51 37 50 31 46 28ZM74 28C77 32 76 39 71 42C69 37 70 31 74 28Z"/>
+    <circle class="fz" cx="60" cy="63" r="22"/><circle class="th" cx="60" cy="63" r="21"/>
+    <circle cx="60" cy="63" r="14.5" fill="#fff"/><text x="60" y="69.4" text-anchor="middle">14</text>
+  </svg></button>
+  <div class="note" role="status">{{whatsapp}}<p><b>{{name}}</b><time>עכשיו</time><span>כוורת 14 נשמעת בלי מלכה. כדאי לפתוח אותה היום.</span></p></div>
+</section>
+
+<section class="three" data-f="waves">
+  <h2>לכל מצב יש צליל.</h2>
+  <div class="rows"><div class="waves" aria-hidden="true"></div>
+  <ul>
+    <li><button type="button" class="play" data-mood="calm" aria-pressed="false"><svg class="pl" viewBox="0 0 24 24" aria-hidden="true"><path class="a" fill="currentColor" d="M7 4.6v14.8c0 .8.9 1.3 1.6.8l11-7.4c.6-.4.6-1.2 0-1.6l-11-7.4C7.9 3.3 7 3.8 7 4.6Z"/><path class="b" fill="currentColor" d="M6 4h4.4v16H6zM13.6 4H18v16h-4.4z"/></svg><span>הכול בסדר</span></button></li>
+    <li><button type="button" class="play" data-mood="leave" aria-pressed="false"><svg class="pl" viewBox="0 0 24 24" aria-hidden="true"><path class="a" fill="currentColor" d="M7 4.6v14.8c0 .8.9 1.3 1.6.8l11-7.4c.6-.4.6-1.2 0-1.6l-11-7.4C7.9 3.3 7 3.8 7 4.6Z"/><path class="b" fill="currentColor" d="M6 4h4.4v16H6zM13.6 4H18v16h-4.4z"/></svg><span>עומדות לעזוב</span></button></li>
+    <li><button type="button" class="play" data-mood="lost" aria-pressed="false"><svg class="pl" viewBox="0 0 24 24" aria-hidden="true"><path class="a" fill="currentColor" d="M7 4.6v14.8c0 .8.9 1.3 1.6.8l11-7.4c.6-.4.6-1.2 0-1.6l-11-7.4C7.9 3.3 7 3.8 7 4.6Z"/><path class="b" fill="currentColor" d="M6 4h4.4v16H6zM13.6 4H18v16h-4.4z"/></svg><span>אין מלכה</span></button></li>
+  </ul></div>
+</section>
+
+<section class="four" data-f="hive">
+  <div class="hive"><svg viewBox="0 0 400 372" aria-hidden="true">
+    <path class="roof" d="M2 24H398V44H2Z"/><path class="box" d="M20 44V302H380V44M4 302H396M56 302V322M344 302V322"/>
+    <path class="tops" d="M38 58H76V67H38ZM80 58H118V67H80ZM122 58H160V67H122ZM164 58H202V67H164ZM220 58H258V67H220ZM262 58H300V67H262ZM304 58H342V67H304Z"/>
+    <path class="comb" d="M57 70V288M99 70V288M141 70V288M183 70V288M239 70V288M281 70V288M323 70V288"/>
+    <path class="wire" d="M211 60V4"/><circle class="tip" cx="211" cy="6" r="6"/>
+    <rect class="sensor" x="205" y="58" width="12" height="216" rx="4"/><path class="holes" d="M211 72v.01M211 80v.01M211 88v.01M211 96v.01M211 104v.01"/>
+    <path class="dim" d="M205 280V366M217 280V366"/><path class="dim" d="M160 350H203M196 343L203 350L196 357M262 350H219M226 343L219 350L226 357"/>
+  </svg></div>
+  <div class="txt"><h2>9 מילימטר.</h2>
+  <p>נכנס בין שתי מסגרות ונשאר שם. סוללה לשלוש שנים, ועובד גם במכוורת בלי קליטה.</p></div>
+</section>
+
+<section class="five" data-f="price">
+  <h2>כמה כוורות יש לכם?</h2>
+  <div class="pick"><button type="button" class="more" aria-label="עוד כוורת">+</button><output>1</output><button type="button" class="less" aria-label="כוורת אחת פחות">−</button></div>
+  <div class="total" aria-hidden="true"></div>
+  <p class="for"><b class="sum">{{service.1.price}}</b> לחיישנים, פעם אחת.<br>ועוד <b class="month">{{service.2.price}}</b> בחודש להאזנה.</p>
+  <a class="send" href="{{wa:היי דנה, יש לי כוורת אחת ורציתי לשמוע על מלכה}}">{{whatsapp}}<span>לספר לדנה</span></a>
+</section>
+
+<section class="six" data-f="home">
+  <p class="who">אני דנה, מהנדסת סאונד. אבא שלי דבוראי. בחורף אחד איבדנו 40 כוורות, ואף אחד לא שמע כלום.</p>
+  <p class="call"><a href="{{tel}}" dir="ltr">{{phone}}</a></p>
+  <p class="when">{{hours}}<br>{{area}}</p>
+  <p class="small">{{links}}</p>
+</section>
+</main>
+<a class="bar" href="{{wa:היי דנה, אנחנו מגדלים דבורים ורצינו לשמוע על מלכה}}">{{whatsapp}}<span>לדבר עם דנה בוואטסאפ</span></a>

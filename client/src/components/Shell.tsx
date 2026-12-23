@@ -95,7 +95,8 @@ export function Shell({ children }: { children: ReactNode }) {
           <div role="status" className="border-b border-emerald-200 bg-emerald-50 px-4 py-2 text-center text-sm text-emerald-900">{t("banner.verified")}</div>
         )}
         {me?.workspace && <PauseBanner />}
-        <main className="min-h-0 flex-1 overflow-y-auto">{children}</main>
+        {/* relative: what is hidden for the eye but not for a screen reader (sr-only) stays inside the page it belongs to, and does not stretch the window under it. */}
+        <main className="relative min-h-0 flex-1 overflow-y-auto">{children}</main>
       </div>
     </div>
   );

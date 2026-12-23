@@ -64,6 +64,19 @@ afterEach(() => {
   delete process.env.SAM_IDLE_MS;
 });
 
+describe("the model's files", () => {
+  const read = (file: string) => fs.readFileSync(path.join(import.meta.dirname, "..", file), "utf8");
+  it("the image fetches exactly the files this code accepts, and goes on without them when it cannot", () => {
+    const fetches = read("scripts/fetch-sam.mjs").replace(/(\d)_(?=\d)/g, "$1");
+    expect(fetches).toContain(`const REVISION = "${SAM.SAM_MODEL.revision}"`);
+    for (const [file, { bytes, sha256 }] of Object.entries(SAM.SAM_MODEL.files)) expect(fetches).toContain(`"${file}": { bytes: ${bytes}, sha256: "${sha256}" }`);
+    const image = read("Dockerfile"), [, folder] = /node scripts\/fetch-sam\.mjs (\S+)\)/.exec(image)!;
+    expect(image).toContain(`SAM_MODEL_DIR=${folder}\n`);
+    expect(image).toMatch(/fetch-sam\.mjs \S+\) \\\n \|\| echo/);
+    expect(read(".dockerignore")).toContain("\n!scripts/fetch-sam.mjs\n");
+  });
+});
+
 describe("SAM cut-out (fake runtime)", () => {
   it("loads only when asked, reuses the photo's embedding for corrections, and can be released", async () => {
     const { rt, calls } = fakeRuntime({ mask: inBox });

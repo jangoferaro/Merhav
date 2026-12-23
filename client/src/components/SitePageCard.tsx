@@ -3,10 +3,12 @@ import { Check, ExternalLink, Loader2, MapPin, Monitor, Plus, Smartphone, Wand2,
 import { confirmDialog } from "../lib/dialogs";
 import { api } from "../lib/api";
 import { useI18n } from "../lib/i18n";
+import type { Wish } from "@shared/siteLook";
 import { shrink } from "./SiteEditor";
-import { Button, Card, ErrorText, Textarea, cn } from "./ui";
+import { SiteLook, type SiteExample } from "./SiteLook";
+import { Button, Card, ErrorText, Input, Textarea, cn } from "./ui";
 
-type Kind = "me" | "place" | "work";
+type Kind = "me" | "place" | "work" | "product";
 type Choice = "me" | "things" | "none";
 type Picture = { name: string; url: string; w: number; h: number; mine: boolean; /** The owner is in it. */ face: boolean; /** Their own photos, to hold it against. */ beside: string[]; approved: boolean | null; note: string };
 type Stage = "waiting" | "idea" | "pictures" | "building" | "looking" | "trying" | "eyes" | "again";
@@ -19,6 +21,11 @@ type State = {
   canDraw: boolean;
   choice: Choice | "";
   consent: string;
+  /** The kind of site they asked for, and how far its idea may go; the examples to choose from. */
+  wish: Wish;
+  examples: SiteExample[];
+  /** What they sell, by name: a product is called the same on the page and in the list of prices. */
+  services: string[];
   photos: { id: string; kind: Kind; about: string; url: string }[];
   contact: boolean;
   left: { builds: number; changes: number; fixes: number };
@@ -35,7 +42,8 @@ type State = {
   tookDown?: boolean;
 };
 
-const KINDS: Kind[] = ["me", "place", "work"];
+const KINDS: Kind[] = ["me", "place", "work", "product"];
+const MOST_AT_ONCE = 20;
 const CHOICES: Choice[] = ["me", "things", "none"];
 
 /**
@@ -58,8 +66,30 @@ export function SitePageCard({ onLive }: { onLive?: (live: boolean) => void }) {
     if (note || error) said.current?.scrollIntoView({ block: "nearest" });
   }, [note, error]);
   const told = useRef(false);
+  // What is kept in passing, one after the other: what was typed when the field is left, what was chosen. No button waits for it, or the press that left the field would be lost; whatever is pressed next is sent after it.
+  const passing = useRef<Promise<unknown>>(Promise.resolve());
+  const quietly = (what: () => Promise<unknown>) => (passing.current = passing.current.then(what).catch((e) => setError((e as Error).message)));
+  // The kind and the step that were chosen and are not kept yet. A slider that is played with is one choice, not twenty: it is sent a moment after the last move, and until it is kept no other answer puts the old one back.
+  const wished = useRef<{ now?: Wish; sending?: Wish; wait?: ReturnType<typeof setTimeout> }>({});
+  const keepWish = () => {
+    const w = wished.current, wish = w.now;
+    clearTimeout(w.wait);
+    if (wish && w.sending !== wish) {
+      w.sending = wish;
+      quietly(() => api("/api/site/page/look", { method: "PUT", body: wish }).finally(() => void (w.now === wish && (w.now = undefined))));
+    }
+    return passing.current;
+  };
+  useEffect(() => () => void keepWish(), []);
+  const wishFor = (wish: Wish) => {
+    setError(null);
+    setS((x) => x && { ...x, wish });
+    clearTimeout(wished.current.wait);
+    wished.current.now = wish;
+    wished.current.wait = setTimeout(keepWish, 400);
+  };
   const show = (r: State | { on: false }) => {
-    setS(r.on ? r : null);
+    setS(r.on ? { ...r, wish: wished.current.now ?? r.wish } : null);
     const live = r.on && !!r.live;
     if (live !== told.current) onLive?.((told.current = live));
   };
@@ -80,7 +110,7 @@ export function SitePageCard({ onLive }: { onLive?: (live: boolean) => void }) {
     setError(null);
     setNote(null);
     try {
-      const r = await fn();
+      const r = await keepWish().then(fn);
       show(r);
       if (r.tookDown) setNote(t("sitePage.tookDown"));
       return r;
@@ -91,16 +121,20 @@ export function SitePageCard({ onLive }: { onLive?: (live: boolean) => void }) {
       setBusy("");
     }
   };
-  const upload = (kind: Kind, files: FileList | null) =>
-    files?.length &&
-    act(`up-${kind}`, async () => {
+  const upload = (kind: Kind, list: FileList | null) => {
+    // Taken out at once: the list is emptied with the field it came from.
+    const files = [...(list ?? [])].slice(0, MOST_AT_ONCE);
+    if (!files.length) return;
+    void act(`up-${kind}`, async () => {
       let r = s;
-      for (const f of [...files].slice(0, 12)) {
+      for (const f of files) {
         const m = await api<{ id: string }>("/api/studio/uploads", { method: "POST", body: { filename: `${f.name.replace(/\.[^.]+$/, "")}.jpg`, base64: await shrink(f) } });
         r = await api<State>("/api/site/page/photos", { method: "POST", body: { id: m.id, kind } });
       }
       return r;
     });
+  };
+  const call = (p: State["photos"][number], about: string) => about.trim() !== p.about && quietly(() => api<State>("/api/site/page/photos", { method: "POST", body: { id: p.id, kind: p.kind, about: about.trim() } }).then(show));
   const drop = async (id: string) => {
     const r = await act("drop", () => api<State>(`/api/site/page/photos/${id}`, { method: "DELETE" }));
     if (r && (r.live || r.page?.status === "ready")) setNote(t("sitePage.removeUsed"));
@@ -125,22 +159,27 @@ export function SitePageCard({ onLive }: { onLive?: (live: boolean) => void }) {
   const chosen: Choice | "" = asking ? "me" : s.choice;
   /** What the owner gives: shown until there is a page, and again before a new one. */
   const material = (
-    <div className="space-y-5">
+    <div className="space-y-8">
+      <SiteLook wish={s.wish} examples={s.examples} later={!!(s.live || s.page)} onChoose={wishFor} />
       <section className="space-y-2">
         <h3 className="font-medium">{t("sitePage.photos")}</h3>
         <p className="text-sm text-slate-600">{t("sitePage.photosHint")}</p>
-        <div className="grid gap-3 sm:grid-cols-3">
+        <div className="grid gap-3 sm:grid-cols-2">
           {KINDS.map((k) => (
             <div key={k} className="rounded-xl border border-slate-200 p-3">
               <p className="text-sm font-medium">{t(`sitePage.kind.${k}`)}</p>
               <p className="text-xs text-slate-500">{t(`sitePage.kindHint.${k}`)}</p>
               <div className="mt-2 flex flex-wrap gap-2">
                 {s.photos.filter((p) => p.kind === k).map((p) => (
-                  <span key={p.id} className="relative">
-                    <img src={p.url} alt={t(`sitePage.kind.${k}`)} className="size-16 rounded-lg object-cover" />
-                    <button type="button" aria-label={t("sitePage.removePhoto")} disabled={!!busy} onClick={() => drop(p.id)} className="absolute -end-2 -top-2 grid size-6 place-items-center rounded-full bg-slate-900 text-white">
-                      <X className="size-3.5" aria-hidden />
-                    </button>
+                  <span key={p.id} className={cn(k === "product" && "flex w-full items-center gap-4")}>
+                    <span className="relative block shrink-0">
+                      <img src={p.url} alt={p.about || t(`sitePage.kind.${k}`)} className="size-16 rounded-lg object-cover" />
+                      <button type="button" aria-label={t("sitePage.removePhoto")} disabled={!!busy} onClick={() => drop(p.id)} className="absolute -end-2 -top-2 grid size-6 place-items-center rounded-full bg-slate-900 text-white">
+                        <X className="size-3.5" aria-hidden />
+                      </button>
+                    </span>
+                    {/* What it is, in their words: kept when they leave the field. */}
+                    {k === "product" && <Input list="site-services" aria-label={t("sitePage.productHint")} placeholder={t("sitePage.productName")} defaultValue={p.about} maxLength={120} onBlur={(e) => call(p, e.target.value)} onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()} />}
                   </span>
                 ))}
                 <label className={cn("grid size-16 cursor-pointer place-items-center rounded-lg border border-dashed border-slate-300 text-slate-500 focus-within:ring-2 focus-within:ring-brand-500 hover:bg-slate-50", busy && "pointer-events-none opacity-60")}>
@@ -152,6 +191,7 @@ export function SitePageCard({ onLive }: { onLive?: (live: boolean) => void }) {
             </div>
           ))}
         </div>
+        <datalist id="site-services">{s.services.map((x) => <option key={x} value={x} />)}</datalist>
         <p className="text-xs text-slate-500">{t("sitePage.people")}</p>
       </section>
       {s.canDraw && (
@@ -211,7 +251,10 @@ export function SitePageCard({ onLive }: { onLive?: (live: boolean) => void }) {
             {p.idea && <p className="mt-2 text-sm"><span className="text-slate-500">{t("sitePage.idea")}: </span>{p.idea}</p>}
           </div>
           <Preview key={`${p.id}-preview`} page={p} left={still ? 0 : s.left.fixes} busy={busy} onWrong={(what, spot) => wrong(p.id, what, spot)} />
-          <Pictures key={`${p.id}-pictures`} page={p} busy={busy} onSay={(name, approved, why) => act(Array.isArray(name) ? "pic-rest" : `pic-${name}`, () => api<State>("/api/site/page/pictures", { method: "POST", body: { id: p.id, name, approved, note: why } }))} />
+          <Pictures key={`${p.id}-pictures`} page={p} busy={busy} onSay={(name, approved, why, passing) => {
+            const say = () => api<State>("/api/site/page/pictures", { method: "POST", body: { id: p.id, name, approved, note: why } });
+            void (passing ? quietly(() => say().then(show)) : act(Array.isArray(name) ? "pic-rest" : `pic-${name}`, say));
+          }} />
           {!still && <Change key={p.id} page={p} left={s.left.changes} busy={busy} onAsk={(ask) => change(p.id, ask)} />}
           {p.pictures.some((x) => x.approved !== true) && <p className="text-sm text-slate-600">{t("sitePage.waiting", { n: p.pictures.filter((x) => x.approved !== true).length })}</p>}
           <Button loading={busy === "publish"} disabled={!!busy || p.pictures.some((x) => x.approved !== true)} onClick={() => publish(p.id)}>{t("sitePage.publish")}</Button>
@@ -243,7 +286,7 @@ export function SitePageCard({ onLive }: { onLive?: (live: boolean) => void }) {
       )}
       {(live || (p && p.status !== "making")) && (
         <details className="rounded-xl border border-slate-200 p-4">
-          <summary className="cursor-pointer text-sm font-medium">{t("sitePage.photos")}</summary>
+          <summary className="cursor-pointer text-sm font-medium">{t("sitePage.material")}</summary>
           <div className="mt-4 space-y-4">
             {material}
             {s.left.builds > 0 && !still && <Button variant="secondary" loading={busy === "build"} disabled={!!busy || !ready} onClick={build}>{t("sitePage.rebuild")}</Button>}
@@ -358,7 +401,7 @@ function Preview({ page, left, busy, onWrong }: { page: Page; left: number; busy
  * out of their own photos are asked about one by one, large, beside the photo; the rest are seen together, small, and
  * one yes is enough for all that are right.
  */
-function Pictures({ page, busy, onSay }: { page: Page; busy: string; onSay: (name: string | string[], approved: boolean | null, note: string) => void }) {
+function Pictures({ page, busy, onSay }: { page: Page; busy: string; onSay: (name: string | string[], approved: boolean | null, note: string, /** Said when the field is left, on the way to another button. */ passing?: boolean) => void }) {
   const { t } = useI18n();
   const [why, setWhy] = useState<Record<string, string>>({});
   // A yes from before holds (an earlier version, an earlier visit): those wait folded, and only what is new is asked about.
@@ -390,7 +433,7 @@ function Pictures({ page, busy, onSay }: { page: Page; busy: string; onSay: (nam
   const said = (x: Picture) => (
     <div>
       <label htmlFor={`why-${x.name}`} className="mb-1 block text-sm">{t("sitePage.noWhy")}</label>
-      <Textarea id={`why-${x.name}`} rows={2} maxLength={400} value={why[x.name] ?? x.note} onChange={(e) => setWhy({ ...why, [x.name]: e.target.value })} onBlur={() => (why[x.name] ?? x.note) !== x.note && onSay(x.name, false, why[x.name])} />
+      <Textarea id={`why-${x.name}`} rows={2} maxLength={400} value={why[x.name] ?? x.note} onChange={(e) => setWhy({ ...why, [x.name]: e.target.value })} onBlur={() => (why[x.name] ?? x.note) !== x.note && onSay(x.name, false, why[x.name], true)} />
     </div>
   );
   const small = (some: Picture[]) => {

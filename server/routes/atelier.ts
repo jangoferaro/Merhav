@@ -4,10 +4,11 @@ import { FARS, isFar, isLook, LOOKS } from "../../shared/siteLook";
 import { rateLimit, requireAuth } from "../auth";
 import { tr, wsText } from "../locale";
 import { canDraw } from "../modules/atelier/draw";
+import { examplesFor } from "../modules/atelier/examples";
 import { buildPage, gaveUp, ideaOf, leftOf, LIMITS, locked, publishPage, takeDown, toApprove } from "../modules/atelier/job";
 import { waHref } from "../modules/atelier/page";
 import { send } from "../modules/atelier/serve";
-import { addPhoto, aiChoice, chooseAi, chooseLook, factsFor, factsOf, getPage, judgePicture, KINDS, livePage, pagesOf, photosOf, picturesOf, removePhoto, wishOf, workshopOn, type Kept, type Page } from "../modules/atelier/store";
+import { addPhoto, aiChoice, chooseAi, chooseLook, factsFor, factsOf, getPage, judgePicture, KINDS, livePage, localeOf, pagesOf, photosOf, picturesOf, removePhoto, wishOf, workshopOn, type Kept, type Page } from "../modules/atelier/store";
 import { getSiteSettings } from "../modules/site";
 import { h, ownerOnly, ws } from "./util";
 
@@ -44,9 +45,11 @@ const answer = (w: string) => {
   return {
     on: true as const, url: `/p/${getSiteSettings(w).slug}`,
     // The kind of site they want, and how far its idea may go.
-    wish: wishOf(w),
+    wish: wishOf(w), examples: examplesFor(localeOf(w)),
     canDraw: canDraw(), choice: aiChoice(w), consent: wsText(w, "sitePage.consent"),
     photos: photosOf(w).map((p) => ({ ...p, url: `/api/studio/media/${p.id}/file` })),
+    // To name a product by: its price is then the one that stands on the page.
+    services: factsOf(w).services.map((s) => s.name),
     contact: !!waHref(factsOf(w), ""),
     left: leftOf(w), limits: LIMITS(), gaveUp: gaveUp(w), locked: locked(w),
     live: live && view(live),
@@ -69,7 +72,7 @@ atelier.get(
 );
 
 /** Everything below is the owner's to say; the answer is always the whole picture. */
-const own = (path: string, method: "post" | "put" | "delete", run: (w: string, req: import("express").Request) => unknown) =>
+const own = (path: string, method: "post" | "put" | "delete", run: (w: string, req: import("express").Request) => unknown, [bucket, most]: [string, number] = ["site-page", 120]) =>
   atelier[method](
     path,
     requireAuth,
@@ -77,14 +80,15 @@ const own = (path: string, method: "post" | "put" | "delete", run: (w: string, r
     h(async (req, res) => {
       const w = ws(req);
       if (!workshopOn(w)) return res.status(404).json({ error: tr(req, "err.notFound") });
-      if (!rateLimit(`site-page:${w}`, 120, 3600e3)) return res.status(429).json({ error: tr(req, "err.tooManyAttempts") });
+      if (!rateLimit(`${bucket}:${w}`, most, 3600e3)) return res.status(429).json({ error: tr(req, "err.tooManyAttempts") });
       const more = await run(w, req);
       res.json({ ...answer(w), ...(more && typeof more === "object" ? more : {}) });
     })
   );
 own("/site/page/photos", "post", (w, req) => addPhoto(w, z.object({ id: z.string().max(80), kind: z.enum(KINDS), about: z.string().max(200).default("") }).parse(req.body)));
 own("/site/page/photos/:id", "delete", (w, req) => void removePhoto(w, req.params.id));
-own("/site/page/look", "put", (w, req) => chooseLook(w, z.object({ look: z.custom<"" | (typeof LOOKS)[number]>((x) => x === "" || isLook(x)), far: z.custom<(typeof FARS)[number]>(isFar) }).parse(req.body)));
+/** Counted on its own: whoever plays with the slider for a while can still build. */
+own("/site/page/look", "put", (w, req) => chooseLook(w, z.object({ look: z.custom<"" | (typeof LOOKS)[number]>((x) => x === "" || isLook(x)), far: z.custom<(typeof FARS)[number]>(isFar) }).parse(req.body)), ["site-look", 600]);
 own("/site/page/choice", "put", (w, req) => {
   const { choice } = z.object({ choice: z.enum(["me", "things", "none"]) }).parse(req.body);
   return chooseAi(w, choice, { text: wsText(w, "sitePage.consent"), by: req.auth!.user!.id });

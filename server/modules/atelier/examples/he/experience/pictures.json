@@ -1,0 +1,47 @@
+[
+ {
+  "name": "paint",
+  "w": 1280,
+  "h": 1280,
+  "mime": "image/webp",
+  "origin": "drawn"
+ },
+ {
+  "name": "car",
+  "w": 902,
+  "h": 1769,
+  "mime": "image/webp",
+  "origin": "from-owner",
+  "cut": true
+ },
+ {
+  "name": "asphalt",
+  "w": 1280,
+  "h": 1280,
+  "mime": "image/webp",
+  "origin": "drawn"
+ },
+ {
+  "name": "sigal-cut",
+  "w": 1360,
+  "h": 2048,
+  "mime": "image/webp",
+  "origin": "from-owner",
+  "face": true
+ },
+ {
+  "name": "car-dusty",
+  "w": 871,
+  "h": 1738,
+  "mime": "image/webp",
+  "origin": "from-owner",
+  "cut": true
+ },
+ {
+  "name": "inside-car",
+  "w": 1360,
+  "h": 2048,
+  "mime": "image/webp",
+  "origin": "drawn"
+ }
+]

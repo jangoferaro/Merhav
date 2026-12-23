@@ -60,9 +60,9 @@ $$(".step button").forEach((b) => (b.onclick = () => $$(".step").forEach((x) => 
           first: '<img src="{{img:bench}}" alt=""><p class="long">Unaparolalunghissimachenonstadentroloschermo</p>',
           foot: '<small>{{ai}}</small><div class="row"><i class="tail"></i></div>',
           second: `<button type="button">Fermo</button><p class="pale">Quasi invisibile</p><p class="tiny">Piccolissimo</p><div class="on"><p>Una riga sopra</p><p>Un'altra riga sotto</p></div><div class="under"><a href="{{tel}}">Chiama Dora</a><b></b></div><div class="under"><p>Sempre coperta</p><b></b></div><p class="mark">Una frase intera<span>.</span></p><p class="torn">da 180 €</p><p class="late">Arrivo dopo, con tutto quello che serve sapere dei prezzi e degli orari.</p>`,
-          css: `.tail{display:block;width:130vw;height:6px;background:#111}.long{font-size:60px;white-space:nowrap;overflow:hidden}.pale{color:#d8d8d8}.tiny{font-size:9px}.late{opacity:0}.mark span{display:block}.torn{font-size:40px;width:70px}.on{position:relative;height:30px}.on p{position:absolute;top:0;inset-inline-start:0}.under{position:relative;height:50px}.under a{display:block;padding:12px 0}.under b{position:absolute;inset:0;background:#eee}`,
+          css: `.tail{display:block;width:130vw;height:6px;background:#111}.long{font-size:60px;white-space:nowrap;overflow:hidden}.pale{color:#d8d8d8}.tiny{font-size:9px}.late{opacity:0}.mark span{display:block}.torn{font-size:40px;width:70px}.on{position:relative;height:30px}.on p{position:absolute;top:0;inset-inline-start:0}.under{position:relative;height:50px}.under a{display:block;padding:12px 0}.under b{position:absolute;inset:0;background:#eee}.plan svg{width:100%;height:auto}`,
           js: `setTimeout(() => { throw new Error("rotto"); }, 50);`,
-          wa: '<p style="padding:20px"><a href="{{wa:Ciao Dora}}">WhatsApp</a></p>',
+          wa: '<p style="padding:20px"><a href="{{wa:Ciao Dora}}">WhatsApp</a></p><p class="plan"><a href="{{wa:Ciao Dora, quando?}}">Scrivi per sabato {{whatsapp}}</a></p>',
         })
       )
     );
@@ -81,6 +81,8 @@ $$(".step button").forEach((b) => (b.onclick = () => $$(".step").forEach((x) => 
     has("fix", /never seen on the way down: "Arrivo dopo,/);
     has("fix", /words lie on words: "Una riga sopra" and "Un'altra riga sotto"/);
     has("fix", /nothing happens when "Fermo" is pressed/);
+    has("fix", /"WhatsApp" opens WhatsApp and does not carry its mark/);
+    has("fix", /the WhatsApp mark in "Scrivi per sabato" is \d{3,4}px wide beside letters of 18px/);
     // Each once, with the screens it was seen on, not once for every screen.
     expect(f.filter((x) => /Piccolissimo/.test(x))).toHaveLength(1);
   });

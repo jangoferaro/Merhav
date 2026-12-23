@@ -17,6 +17,7 @@ import { api } from "../lib/api";
 import { useReveal } from "../lib/reveal";
 import { useI18n } from "../lib/i18n";
 import { Spinner, cn } from "../components/ui";
+import { WhatsAppMark } from "../site/WhatsAppMark";
 
 // Design toolkit: the optional Hairline signature, in its own lazy chunk (never loaded by a page without a figure).
 const HairlineSignature = lazy(() => import("../site/HairlineSignature"));
@@ -293,6 +294,7 @@ export default function SitePage({ slug }: { slug: string }) {
       </button>
     ) : wa ? (
       <a href={wa} target="_blank" rel="noopener" className={cn("inline-flex items-center gap-2 border-b pb-1 text-base transition-opacity hover:opacity-70", onDark ? "border-white/50" : "border-current")}>
+        <WhatsAppMark className="size-5" />
         {t("site.whatsapp")}
       </a>
     ) : null;
@@ -672,7 +674,7 @@ export default function SitePage({ slug }: { slug: string }) {
               place && { k: t("site.addressLabel"), v: <a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(site.address || site.serviceArea)}`} target="_blank" rel="noopener" className="hover:opacity-70">{site.address || site.serviceArea} <Arrow className="inline size-4" /></a> },
               site.hours && { k: t("site.hours"), v: <span className="whitespace-pre-line">{site.hours}</span> },
               site.phone && { k: t("site.phoneLabel"), v: <a href={`tel:${site.phone}`} dir="ltr" className="hover:opacity-70">{site.phone}</a> },
-              wa && { k: t("site.whatsapp"), v: <a href={wa} target="_blank" rel="noopener" className="hover:opacity-70">{t("site.whatsapp")} <Arrow className="inline size-4" /></a> },
+              wa && { k: t("site.whatsapp"), v: <a href={wa} target="_blank" rel="noopener" className="inline-flex items-center gap-2 hover:opacity-70"><WhatsAppMark className="size-5" />{t("site.whatsapp")} <Arrow className="size-4" /></a> },
               site.email && { k: t("site.emailLabel"), v: <a href={`mailto:${site.email}`} dir="ltr" className="break-all hover:opacity-70">{site.email}</a> },
             ]
               .filter(Boolean)
@@ -713,7 +715,7 @@ export default function SitePage({ slug }: { slug: string }) {
         )}
         {wa && (
           <a href={wa} target="_blank" rel="noopener" className="flex flex-1 items-center justify-center gap-2 border-s py-4 text-sm" style={{ borderColor: `${paper}33` }}>
-            <MessageCircle className="size-4" /> {t("site.whatsapp")}
+            <WhatsAppMark className="size-4" /> {t("site.whatsapp")}
           </a>
         )}
         {book && (

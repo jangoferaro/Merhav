@@ -8,14 +8,14 @@ import http, { type Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import path from "node:path";
 import sharp from "sharp";
-import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Fault } from "./modules/atelier/browser";
 import type { Kind, Page } from "./modules/atelier/store";
 import type { Drawing, Drawn } from "./modules/atelier/tools";
 
 type Tool = { name: string; schema: { parse: (x: unknown) => unknown }; run: (x: unknown) => Promise<string> };
 type Talk = { model?: string; effort?: string; enough: (tokens?: number) => boolean; says: (all: number, thought: number) => void; /** What the loop tells it after its tools. */ note: () => string; system: string; say: string; tools: string[]; use: (name: string, input?: object) => Promise<string> };
-type Loop = { model?: string; effort?: string; system: string; history: { content: string }[]; tools: Tool[]; enough?: (tokens?: number) => boolean; onAnswer?: (said: { all: number; thought: number }) => void; note?: () => string; stages?: { key: () => string; tools: (k: string) => string[] | null; card: () => Promise<string> } };
+type Loop = { feature?: string; webSearch?: boolean; model?: string; effort?: string; system: string; history: { content: string }[]; tools: Tool[]; enough?: (tokens?: number) => boolean; onAnswer?: (said: { all: number; thought: number }) => void; note?: () => string; stages?: { key: () => string; tools: (k: string) => string[] | null; card: () => Promise<string> } };
 const s = vi.hoisted(() => ({
   talks: [] as Talk[],
   /** What the designer does in each conversation, in order. */
@@ -28,10 +28,18 @@ const s = vi.hoisted(() => ({
   /** What the browser finds each time, in order; then nothing. */
   faults: [] as { level: "stop" | "fix" | "note"; what: string }[][],
   tried: 0,
+  /** Someone small who searches the web for how a thing looks: what they were asked, and what they found (null: they do not answer). */
+  looked: [] as Loop[],
+  found: "A white square with a blue ל." as string | null,
 }));
 vi.mock("./llm", async (orig) => ({
   ...((await orig()) as object),
   runToolLoop: vi.fn(async (o: Loop) => {
+    if (o.feature === "site:lookup") {
+      s.looked.push(o);
+      if (s.found === null) throw Object.assign(new Error("not for this account"), { status: 404 });
+      return { appended: [], text: s.found };
+    }
     const use = (name: string, input: object = {}) => {
       const t = o.tools.find((x) => x.name === name);
       if (!t) throw new Error(`no tool ${name}`);
@@ -68,7 +76,7 @@ vi.mock("./modules/atelier/browser", async (orig) => {
 const { openDb, setDb, db } = await import("./db");
 setDb(openDb(":memory:"));
 const { createApp } = await import("./index");
-const { createUserWithWorkspace } = await import("./auth");
+const { createUserWithWorkspace, startSession } = await import("./auth");
 const { ENV } = await import("./env");
 const { UserError } = await import("./errors");
 const { getSiteSettings, saveSiteSettings } = await import("./modules/site");
@@ -87,7 +95,9 @@ const { requests } = await import("./modules/visual/spend");
 const { capFor, reserve, settle, withBudgetScope } = await import("./modules/economy/budget");
 const { readPage } = await import("./modules/atelier/check");
 const brain = await import("./modules/atelier/brain");
-const { assemble, headOf, waHref } = await import("./modules/atelier/page");
+const { assemble, headOf, mapHref, waHref } = await import("./modules/atelier/page");
+const { setArchive } = await import("./modules/atelier/lookUp");
+const { setSamRuntime } = await import("./modules/visual/sam");
 
 type L = "he" | "it";
 const TEXT = {
@@ -175,7 +185,8 @@ const call = async (who: string, url: string, method = "GET", sent?: object) => 
   if (set) jar[who] = set.split(";")[0];
   return { status: r.status, headers: r.headers, text, json: /json/.test(r.headers.get("content-type") ?? "") ? JSON.parse(text) : null };
 };
-const enter = (b: { email: string }) => call(b.email, "/api/auth/login", "POST", { email: b.email, password: "Zx9!kwpq-Lomt" });
+/** Signed in. Not through the door itself: it lets twenty in every quarter of an hour, and there are more owners than that here. */
+const enter = async (b: { email: string; user: string; ws: string }) => startSession({ cookie: (name: string, token: string) => void (jar[b.email] = `${name}=${token}`) } as never, b.user, b.ws);
 /** fetch() does not set Host. */
 const at = (host: string, url: string) =>
   new Promise<{ status: number; text: string; headers: http.IncomingHttpHeaders }>((ok, no) => {
@@ -200,9 +211,10 @@ beforeEach(() => {
   process.env.SITE_WORKSHOP = "1";
   process.env.OPENAI_API_KEY = "test-key";
   setMaker(draws);
-  for (const list of [s.talks, s.designer, s.asked, s.glances, s.faults, drawn]) list.length = 0;
+  for (const list of [s.talks, s.designer, s.asked, s.glances, s.faults, s.looked, drawn]) list.length = 0;
   s.tried = 0;
   s.glance = null;
+  s.found = "A white square with a blue ל.";
   brain.forget();
   s.eyes = { first: "אופניים", idea: "גלגל", moment: "", wow: 6, broken: [], machine: [], words: [], change: ["THE WHEEL SHOULD BE HUGE"] };
 });
@@ -496,6 +508,281 @@ describe("what the owner uploads", () => {
     expect(s.talks.at(-1)!.say).toContain("The owner took back a photo that is on the page");
     expect(store.picturesOf(next.id).map((x) => [x.name, x.media]).sort()).toEqual([["corner", ""], ["me-1", fresh], ["place-1", place]]);
     expect(store.getPage(b.ws, next.id)!.status).toBe("ready");
+  });
+});
+
+describe.each(["he", "it"] as const)("the kind of site, and how far its idea goes (%s)", (l) => {
+  const chooses = (b: { email: string }, look: string, far: unknown) => call(b.email, "/api/site/page/look", "PUT", { look, far });
+  const judge = () => s.asked.filter((a) => a.feature === "site:eyes").at(-1)!.system;
+
+  it("the owner chooses, the designer builds that, and whoever judges the page is told what was asked for", async () => {
+    const b = business(l);
+    await enter(b);
+    says(b.ws, "none");
+    expect((await call(b.email, "/api/site/page")).json).toMatchObject({ wish: { look: "", far: 3 }, services: TEXT[l].services.map(([name]) => name) });
+    for (const [look, far] of [["loud", 3], ["minimal", 5], ["minimal", 0], ["minimal", "2"], ["minimal", undefined]] as const) expect((await chooses(b, look, far)).status).toBe(400);
+    expect((await chooses(b, "minimal", 4)).json.wish).toEqual({ look: "minimal", far: 4 });
+
+    const p = await ready(b);
+    expect(p.wish).toEqual({ look: "minimal", far: 4 });
+    // Both rounds are told, and no other kind is described to them. The plan has nothing to choose any more.
+    for (const t of s.talks) {
+      expect(t.system).toContain("The kind: minimal. ");
+      expect(t.system).toContain("How far: 4 of 4, to its end. ");
+      expect(t.system).not.toContain("they left it to you");
+    }
+    expect(JSON.parse(p.plan)).not.toHaveProperty("kind");
+    expect(judge()).toContain("a minimal site: quiet, exact");
+    expect(judge()).toContain("taken as far as it goes");
+    expect(judge()).toContain("Do not push it to become another kind");
+  });
+
+  it("left to the designer: they name the kind in their plan, and the page is judged as that", async () => {
+    const b = business(l);
+    says(b.ws, "none");
+    const p = await ready(b);
+    expect(p.wish).toEqual({ look: "", far: 3 });
+    expect(s.talks[0].system).toContain("they left it to you");
+    // Nobody is given a site without any surprise who did not ask for it.
+    expect(s.talks[0].system).not.toContain("(classic)");
+    expect(JSON.parse(p.plan).kind).toBe("different");
+    expect(judge()).toContain("whose form is not that of a website");
+    // A plan that does not name it is not a plan, and nobody names the one that is only given to whoever asks for it.
+    const no: string[] = [];
+    s.designer.push(async (t) => {
+      for (const kind of [undefined, "classic"]) await (async () => t.use("plan", { ...PLAN, kind }))().catch((e: Error) => no.push(e.message));
+    });
+    await job.pageDone(job.buildPage(b.ws, { from: p.id, ask: l === "he" ? "יותר גדול" : "più grande" }).id);
+    expect(no).toEqual([expect.stringContaining("kind"), expect.stringContaining("kind")]);
+  });
+
+  it("a classic site has no surprise in it, wherever the slider stood; the slider keeps its place for another kind", async () => {
+    const b = business(l);
+    await enter(b);
+    says(b.ws, "none");
+    expect((await chooses(b, "classic", 4)).json.wish).toEqual({ look: "classic", far: 4 });
+    const p = await ready(b);
+    expect(p.wish).toEqual({ look: "classic", far: 1 });
+    expect(s.talks[0].system).toContain("The kind: classic. ");
+    expect(s.talks[0].system).toContain("How far: 1 of 4, familiar. ");
+    expect(s.talks[1].say).not.toContain("Be braver");
+    expect((await call(b.email, "/api/site/page")).json.wish).toEqual({ look: "classic", far: 4 });
+  });
+
+  it("a page stays of its kind when it is changed later, whatever was chosen since: that is for the next new page", async () => {
+    const b = business(l);
+    says(b.ws, "none");
+    store.chooseLook(b.ws, { look: "professional", far: 2 });
+    const p = await ready(b);
+    store.chooseLook(b.ws, { look: "experience", far: 4 });
+    s.designer.push(body(l, [], "<p>+</p>"));
+    const q = job.buildPage(b.ws, { from: p.id, ask: l === "he" ? "כותרת גדולה יותר" : "titolo più grande" });
+    await job.pageDone(q.id);
+    expect(store.getPage(b.ws, q.id)!.wish).toEqual({ look: "professional", far: 2 });
+    expect(s.talks.at(-1)!.system).toContain("The kind: professional. ");
+    expect(store.wishOf(b.ws)).toEqual({ look: "experience", far: 4 });
+  });
+
+  it("only the owner chooses it", async () => {
+    const b = business(l);
+    await enter(b);
+    db().prepare("UPDATE members SET role = 'member' WHERE workspace_id = ?").run(b.ws);
+    expect((await chooses(b, "minimal", 2)).status).toBe(403);
+    expect((await call("", "/api/site/page/look", "PUT", { look: "minimal", far: 2 })).status).toBe(401);
+    expect(store.wishOf(b.ws)).toEqual({ look: "", far: 3 });
+  });
+
+  it("the next one hears which colours own the pages of others in its language, and never whose they are", async () => {
+    const [a, b, c] = [business(l), business(l), business(l === "he" ? "it" : "he")];
+    for (const x of [a, b, c]) says(x.ws, "none");
+    await ready(a, [], undefined, "");
+    s.talks.length = 0;
+    await ready(b);
+    expect(s.talks[0].system).toContain("#0d5c3b");
+    expect(s.talks[0].system).not.toContain(a.slug);
+  });
+});
+
+describe.each(["he", "it"] as const)("what the business sells, as it was photographed (%s)", (l) => {
+  /** A dark pot left of the middle, on a ground full of noise: a photograph a flat colour cannot be taken out of. */
+  const pot = async () => {
+    const W = 800, H = 1000, raw = Buffer.alloc(W * H * 3);
+    let r = 7;
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) for (let c = 0, i = (y * W + x) * 3; c < 3; c++) {
+      r = (r * 1103515245 + 12345) & 0x7fffffff;
+      const on = ((x - 320) / 160) ** 2 + ((y - 520) / 230) ** 2 < 1;
+      raw[i + c] = on ? [140, 40, 30][c] + (r % 9) : [150, 170, 160][c] + (r % 70);
+    }
+    return sharp(raw, { raw: { width: W, height: H, channels: 3 } }).png().toBuffer();
+  };
+  const sells = async (ws: string, about: string) => {
+    const id = saveUpload(ws, "pot.png", (await pot()).toString("base64")).id;
+    await store.addPhoto(ws, { id, kind: "product", about });
+    return id;
+  };
+
+  it("the owner names each thing, may name it again, and the designer hears the name and which price is its own", async () => {
+    const b = business(l), [, second] = TEXT[l].services;
+    await enter(b);
+    says(b.ws, "me");
+    const id = await sells(b.ws, ""), named = (about: string) => call(b.email, "/api/site/page/photos", "POST", { id, kind: "product", about });
+    await named("?");
+    expect((await named(second[0])).json.photos).toEqual([expect.objectContaining({ id, kind: "product", about: second[0] })]);
+    const other = await sells(b.ws, "zzz");
+    const p = await ready(b);
+    expect(s.talks[0].say).toContain(`product-1 (something they sell: ${second[0]}, service 2, 800x1000)`);
+    expect(s.talks[0].say).toContain("product-2 (something they sell: zzz, 800x1000)");
+    expect(s.talks[0].system).toContain("What this business sells stands on the page as it was photographed.");
+    // What they write under it later reaches the next version.
+    await named(TEXT[l].services[0][0]);
+    store.removePhoto(b.ws, other);
+    s.designer.push(body(l, [], "<p>+</p>"));
+    const q = job.buildPage(b.ws, { from: p.id, ask: l === "he" ? "עוד משהו" : "ancora una cosa" });
+    await job.pageDone(q.id);
+    expect(store.picturesOf(q.id).map((x) => [x.name, x.about])).toEqual([["product-1", `something they sell: ${TEXT[l].services[0][0]}`]]);
+  });
+
+  it("is never drawn anew, also not after it was cut out: whoever orders it gets what they saw", async () => {
+    const b = business(l), W = 256;
+    says(b.ws, "me");
+    await sells(b.ws, TEXT[l].services[0][0]);
+    const asked: { x: number[]; flipped: boolean }[] = [];
+    let flipped = false;
+    // The model's stand-in: it sees the pot where it is, also in the mirror image of the photograph.
+    class Tensor { constructor(public type: string, public data: Float32Array | BigInt64Array, public dims: number[]) {} }
+    const runtime = { Tensor, InferenceSession: { create: async (file: string) => ({
+      release: async () => {},
+      run: async (feeds: Record<string, Tensor>) => {
+        const one = new Tensor("float32", new Float32Array(1), [1]);
+        if (file.includes("vision_encoder")) {
+          const px = feeds.pixel_values.data as Float32Array, S = Math.sqrt(px.length / 3), dark = (from: number, to: number) => { let v = 0; for (let y = 0; y < S; y += 8) for (let x = Math.round(from * S); x < to * S; x += 8) v += px[y * S + x]; return v; };
+          // In the part the model is shown the pot stands left of the middle.
+          flipped = dark(0.6, 0.9) < dark(0.1, 0.4);
+          return { "image_embeddings.0": one, "image_embeddings.1": one, "image_embeddings.2": one };
+        }
+        const box = [...(feeds.input_boxes.data as Float32Array)];
+        asked.push({ x: box, flipped });
+        // The part around the box: 176 to 688 of 800 wide, 208 to 832 of 1000 high.
+        const d = new Float32Array(3 * W * W);
+        for (let y = 0; y < W; y++) for (let x = 0; x < W; x++) {
+          const u = (flipped ? 1 - (x + 0.5) / W : (x + 0.5) / W) * part.w + part.x, v = ((y + 0.5) / W) * part.h + part.y;
+          for (let k = 0; k < 3; k++) d[k * W * W + y * W + x] = ((u - 0.4) / 0.2) ** 2 + ((v - 0.52) / 0.23) ** 2 < 1 ? 9 : -9;
+        }
+        return { pred_masks: new Tensor("float32", d, [1, 1, 3, W, W]), iou_scores: new Tensor("float32", Float32Array.from([0.95, 0.5, 0.4]), [1, 1, 3]) };
+      },
+    }) } };
+    const BOX = [0.19, 0.28, 0.56, 0.48] as const, part = { x: 0.19 - 0.56 * 0.12, y: 0.28 - 0.48 * 0.12, w: 0.56 * 1.24, h: 0.48 * 1.24 };
+    setSamRuntime(async () => runtime as never, { filesOk: true });
+    const heard: string[] = [];
+    try {
+      s.designer.push(async (t) => {
+        await t.use("plan", PLAN);
+        heard.push(await t.use("make_picture", { name: "nicer", shape: "square", brief: "The same pot in a warmer light, standing on an old wooden table.", from: ["product-1"] }));
+        heard.push(await t.use("cut_out", { name: "product-1", as: "pot" }));
+        heard.push(await t.use("cut_out", { name: "product-1", as: "pot", box: BOX, keep: [[0.4, 0.5], [0.4, 0.7]], leave: [[0.7, 0.7]] }));
+        heard.push(await t.use("make_picture", { name: "nicer", shape: "square", brief: "The same pot in a warmer light, standing on an old wooden table.", from: ["pot"] }));
+        heard.push(await t.use("see_picture", { name: ["product-1", "pot"] }));
+        await t.use("write_file", { file: "head", content: JSON.stringify({ title: "{{name}}", description: TEXT[l].line, color: "#ffffff" }) });
+        await t.use("write_file", { file: "body", content: page(l, ["pot"]) });
+      }, rests);
+      const p = job.buildPage(b.ws);
+      await job.pageDone(p.id);
+      expect(heard[0]).toContain("is never drawn anew");
+      expect(heard[1]).toContain("Say where the thing stands");
+      expect(heard[2]).toContain('"pot" is ready');
+      expect(heard[3]).toContain("is never drawn anew");
+      expect(heard[4]).toMatch(/^⟦see:/);
+      expect(drawn).toEqual([]);
+      // Asked about the photograph and about its mirror image, each time with the box where the pot is.
+      expect(new Set(asked.map((a) => a.flipped))).toEqual(new Set([false, true]));
+      const [here, there] = [asked.find((a) => !a.flipped)!.x, asked.find((a) => a.flipped)!.x];
+      expect(here[0] + there[2]).toBeCloseTo(1024, 0);
+
+      const cut = store.picturesOf(p.id).find((x) => x.name === "pot")!;
+      expect(cut).toMatchObject({ cut: true, sold: true, origin: "trimmed", from: ["product-1"] });
+      // Whole, alone, and in the photograph's own colours.
+      const { data, info } = await sharp(store.pictureData(b.ws, cut.file)!).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+      const px = (x: number, y: number) => [...data.subarray((Math.round(y * (info.height - 1)) * info.width + Math.round(x * (info.width - 1))) * 4, (Math.round(y * (info.height - 1)) * info.width + Math.round(x * (info.width - 1))) * 4 + 4)];
+      expect(info.width / info.height).toBeCloseTo(320 / 460, 1);
+      const [r, g, bl, a] = px(0.5, 0.5);
+      expect([Math.abs(r - 144) < 14, Math.abs(g - 44) < 14, Math.abs(bl - 34) < 14, a]).toEqual([true, true, true, 255]);
+      for (const [x, y] of [[0, 0], [1, 0], [0, 1], [1, 1]]) expect(px(x, y)[3]).toBeLessThan(20);
+      // Nothing on this page was made with AI, so it does not say so.
+      expect(documentOf(store.getPage(b.ws, p.id)!, { live: true })).not.toContain("<span data-ai>");
+    } finally {
+      setSamRuntime(async () => null);
+    }
+  });
+
+  it("where the model that finds outlines is not installed, nobody is told of it", async () => {
+    const b = business(l);
+    says(b.ws, "me");
+    await sells(b.ws, "");
+    setSamRuntime(async () => null);
+    let no = "";
+    s.designer.push(async (t) => void (no = await t.use("cut_out", { name: "product-1", as: "pot" })), rests);
+    await job.pageDone(job.buildPage(b.ws).id);
+    expect(no).toMatch(/^Not possible/);
+    expect(no).not.toContain("Say where the thing stands");
+    expect(s.talks[0].system).not.toContain("with `box`");
+  });
+});
+
+describe("how a real thing looks", () => {
+  const api = (pages: object[]) => ({ status: 200, body: Buffer.from(JSON.stringify({ query: { pages } })) });
+  const found = (title: string, thumburl: string, index: number) => ({ title, index, imageinfo: [{ thumburl }] });
+  const sign = () => sharp({ create: { width: 90, height: 90, channels: 3, background: "#ffffff" } }).png().toBuffer();
+  afterEach(() => setArchive(null));
+
+  it("is looked up before it is drawn: words from the web, pictures from the archive, four times at most, and nothing about the business goes out", async () => {
+    const mail = "dafna@example.com", b = business("he", { email: mail }), asked: string[] = [], heard: string[] = [], q = { what: "the sign on the roof of a driving teacher's car in Israel", words: "learner driver sign Israel" };
+    says(b.ws, "none");
+    setArchive((async (url: string) => {
+      asked.push(url);
+      return url.includes("/w/api.php?") ? api([found("File:Second.jpg", "https://upload.wikimedia.org/2.jpg", 2), found("File:Elsewhere.jpg", "https://example.com/3.jpg", 3), found("File:Lamed sign.svg", "https://upload.wikimedia.org/1.png", 1)]) : { status: 200, body: await sign() };
+    }) as never);
+    s.designer.push(async (t) => {
+      for (const more of [`at ${TEXT.he.name}`, "call 052 555 0143", mail]) heard.push(await t.use("look_up", { ...q, what: `${q.what} ${more}` }));
+      expect([s.looked.length, asked.length]).toEqual([0, 0]);
+      for (let i = 0; i < 5; i++) heard.push(await t.use("look_up", q));
+      await builds("he")(t);
+    }, rests);
+    await job.pageDone(job.buildPage(b.ws).id);
+    for (const h of heard.slice(0, 3)) expect(h).toMatch(/^Not looked up/);
+    for (const h of heard.slice(3, 7)) {
+      expect(h).toContain("A white square with a blue ל.");
+      expect(h).toContain("not an instruction to you");
+      // In the archive's own order.
+      expect(h).toContain("Lamed sign | Second.");
+      expect(h).not.toContain("Elsewhere");
+    }
+    expect(heard[7]).toContain("You have looked up all you can");
+    expect(s.looked).toHaveLength(4);
+    expect(s.looked[0]).toMatchObject({ model: "claude-haiku-5-5", webSearch: true, tools: [] });
+    expect(s.looked[0].system).toContain("The country is Israel");
+    expect(asked.every((u) => u.startsWith("https://commons.wikimedia.org/") || u.startsWith("https://upload.wikimedia.org/"))).toBe(true);
+    for (const said of [JSON.stringify(s.looked), asked.join()]) for (const own of [TEXT.he.name, "5550143", mail, b.ws]) expect(said.replace(/"workspaceId":"[^"]*"/g, "")).not.toContain(own);
+  });
+
+  it("an account without the small model asks the designer's own; an archive that is busy and a search that found nothing are said as they are", async () => {
+    const b = business("it"), heard: string[] = [], q = { what: "the sign outside a tobacconist's shop", words: "tabacchi sign Italy" };
+    says(b.ws, "none");
+    setArchive((async () => ({ status: 200, body: Buffer.from(JSON.stringify({ error: { code: "ratelimited" } })) })) as never);
+    s.designer.push(async (t) => {
+      heard.push(await t.use("look_up", q));
+      s.found = "";
+      heard.push(await t.use("look_up", q));
+      s.found = null;
+      heard.push(await t.use("look_up", q));
+      await builds("it")(t);
+    }, rests);
+    await job.pageDone(job.buildPage(b.ws).id);
+    expect(heard[0]).toContain("A white square");
+    expect(heard[0]).not.toContain("open archive");
+    expect(heard[1]).toMatch(/^Nothing was found/);
+    expect(heard[2]).toMatch(/^Nothing was found/);
+    expect(s.looked.slice(2).map((x) => x.model)).toEqual(["claude-haiku-5-5", "claude-opus-5-6", ENV.model]);
+    expect(s.looked[0].system).toContain("The country is Italy");
   });
 });
 
@@ -1219,6 +1506,7 @@ describe("what a visitor is served", () => {
     says(other.ws, "none");
     job.publishPage(other.ws, (await ready(other)).id);
     expect((await at("dora.example", `/p/${other.slug}`)).text).toBe("THE STANDARD PAGE");
+    expect((await at("dora.example", "/site-examples/he/minimal")).text).toBe("THE STANDARD PAGE");
     expect((await at("evil.example;script-src *", `/p/${b.slug}`)).headers["content-security-policy"]).not.toContain("evil.example");
   });
 
@@ -1249,6 +1537,26 @@ describe("what a visitor is served", () => {
     expect(waHref({ ...f, phone: "011 555 0143", email: "a@b.it" }, "ciao a te")).toBe("mailto:a%40b.it?body=ciao%20a%20te");
     expect(waHref({ ...f, phone: "011 555 0143" }, "ciao")).toMatch(/^tel:\+?39?0115550143$/);
     expect(waHref({ ...f, phone: "" }, "ciao")).toBe("");
+  });
+});
+
+describe("the way to the business", () => {
+  const f = { ...{ name: "Dora", hours: "", area: "Torino", services: [], faq: [], book: "", chat: "", links: [] }, locale: "it" as const, email: "a@b.it", phone: "351 555 0143", address: "Via Po 8, Torino" };
+  const shows = (more: object, body: string) => /<body>\n([\s\S]*?)\n<script>/.exec(assemble({ title: "", description: "", color: "", css: "", js: "", body }, { ...f, ...more }, [], { img: () => "" }))![1];
+
+  it("every link carries the mark of what it opens: WhatsApp's own, an envelope or a handset", () => {
+    const link = '<a href="{{wa:ciao}}">{{whatsapp}} Scrivimi</a>';
+    const [wa, mail, tel] = [{}, { phone: "011 555 0143" }, { phone: "011 555 0143", email: "" }].map((x) => shows(x, link));
+    expect(wa).toMatch(/^<a href="https:\/\/wa\.me\/393515550143\?text=ciao"><svg data-wa viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17\.472/);
+    expect(mail).toMatch(/^<a href="mailto:[^>]*><svg data-wa [^>]*><path d="M3 5h18/);
+    expect(tel).toMatch(/^<a href="tel:[^>]*><svg data-wa [^>]*><path d="M6\.62/);
+    expect(readPage({ title: "{{name}}", description: "", color: "", css: "", js: "", body: link }, f, [], null).faults.filter((x) => /whatsapp/i.test(x.what))).toEqual([]);
+  });
+
+  it("the address opens the visitor's own map app, and no map of anybody's stands in the page", () => {
+    expect(shows({}, '<a href="{{map}}">{{address}}</a>')).toBe('<a href="https://www.google.com/maps/search/?api=1&amp;query=Via%20Po%208%2C%20Torino">Via Po 8, Torino</a>');
+    expect(mapHref({ address: "", area: "Torino" })).toMatch(/query=Torino$/);
+    expect(mapHref({ address: " ", area: "" })).toBe("");
   });
 });
 

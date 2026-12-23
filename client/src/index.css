@@ -56,6 +56,15 @@
 html, body, #root { height: 100%; }
 body { @apply bg-slate-50 text-slate-900 antialiased; }
 
+/* A slider with a few stops (SiteLook.tsx): its line and stops are drawn under it, and the thumb is large enough for a finger. Its first and last stop stand at the middle of the first and the last of four columns. */
+.steps { appearance: none; display: block; width: calc(75% + 1.75rem); height: 2.75rem; margin-inline: calc(12.5% - .875rem); background: none; cursor: pointer; touch-action: pan-y; outline: none; }
+.steps::-webkit-slider-runnable-track { height: 1.75rem; background: none; }
+.steps::-webkit-slider-thumb { appearance: none; width: 1.75rem; height: 1.75rem; border: 5px solid #fff; border-radius: 50%; background: var(--color-brand-600); box-shadow: 0 0 0 1px rgb(15 23 42 / .16), 0 1px 4px rgb(15 23 42 / .28); }
+.steps::-moz-range-track { height: 1.75rem; background: none; }
+.steps::-moz-range-thumb { box-sizing: border-box; width: 1.75rem; height: 1.75rem; border: 5px solid #fff; border-radius: 50%; background: var(--color-brand-600); box-shadow: 0 0 0 1px rgb(15 23 42 / .16), 0 1px 4px rgb(15 23 42 / .28); }
+.steps:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 3px var(--color-brand-500); }
+.steps:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 3px var(--color-brand-500); }
+
 .prose-chat p { margin: 0.35em 0; }
 .prose-chat ul { list-style: disc; padding-inline-start: 1.25em; margin: 0.35em 0; }
 .prose-chat ol { list-style: decimal; padding-inline-start: 1.25em; margin: 0.35em 0; }
