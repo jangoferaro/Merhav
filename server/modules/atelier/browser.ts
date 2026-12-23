@@ -171,7 +171,7 @@ export async function sheetOf(shots: { label: string; png: Buffer }[], per: numb
     .toBuffer();
 }
 
-export type LookAt = { screen: string; at?: (number | string)[]; act?: Act[]; close?: boolean; calm?: boolean };
+export type LookAt = { screen: string; /** how many moments from top to bottom, when more than usual */ many?: number; at?: (number | string)[]; act?: Act[]; close?: boolean; calm?: boolean };
 export type Looked = { sheets: Buffer[]; notes: string[] };
 /** What a visitor sees: the page from top to bottom, or the places asked for, or what happens after each action. */
 export function film(w: Work, q: LookAt): Promise<Looked> {
@@ -183,7 +183,7 @@ export function film(w: Work, q: LookAt): Promise<Looked> {
     const snap = async (label: string) => shots.push({ label, png: await page.screenshot({ type: "png", timeout: PATIENCE.ms }) });
     const screens = await page.evaluate(() => document.documentElement.scrollHeight / innerHeight);
     const narrow = view.width < 700, most = narrow ? 10 : 8;
-    const places = q.at?.length ? q.at.slice(0, 12) : q.act?.length ? [0] : Array.from({ length: most }, (_, i) => i / (most - 1));
+    const places = q.at?.length ? q.at.slice(0, 12) : q.act?.length ? [0] : Array.from({ length: q.many ?? most }, (_, i) => i / ((q.many ?? most) - 1));
     const notes: string[] = [];
     for (const p of places) {
       try {

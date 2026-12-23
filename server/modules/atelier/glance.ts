@@ -57,7 +57,7 @@ export const ASKS = 4;
 export async function askStranger(ws: string, work: Work): Promise<string> {
   const { first, small } = await photograph(work);
   const t = await thinking((model) =>
-    generateStructured({ workspaceId: ws, feature: "site:glance", model, schema: Talk, system: STRANGER, prompt: "Small, in passing, and then as large as it is.", images: [shown(small), shown(first)], effort: "medium", maxTokens: 3000 })
+    generateStructured({ workspaceId: ws, feature: "site:glance", model, schema: Talk, system: STRANGER, prompt: "Small, in passing, and then as large as it is.", images: [shown(small), shown(first)], effort: "medium", maxTokens: 8000 })
   );
   const or = (s: string) => (s.trim() ? `"${s.trim()}"` : "they could not say");
   return `In passing they read:
@@ -79,7 +79,7 @@ export async function glance(ws: string, page: string, work: Work): Promise<Faul
   try {
     const { small } = await photograph(work);
     const m = await thinking((model) =>
-      generateStructured({ workspaceId: ws, feature: "site:glance", model, schema: Moment, system: GLANCE, prompt: "Here it is.", images: [shown(small)], effort: "low", maxTokens: 1500 })
+      generateStructured({ workspaceId: ws, feature: "site:glance", model, schema: Moment, system: GLANCE, prompt: "Here it is.", images: [shown(small)], effort: "low", maxTokens: 4000 })
     );
     const said = saysMoment(m, work.facts);
     before.set(page, { of, said });

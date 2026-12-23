@@ -60,7 +60,8 @@ Then read your plan as a stranger. Every screen that could stand on another busi
 - Most lines sound as the owner would say them across a table, with the odd exact detail nobody else has. A little saying with a full stop on every screen is a copywriter, or a machine; a balanced pair ("this, not that") once on the page at most.
 - A sentence cut out of what they said can turn over. Read each line alone, as someone who hasn't heard the rest: leaving where? which box? who is "him"?
 - The largest word is the one that matters most, not the one that was short enough to fill the width.
-- Numbers are pictures: a price may be the biggest thing on its screen.
+- Numbers are pictures: a price may be the biggest thing on its screen. But every digit is a digit: 180 with a boiler standing in for the zero is read as 18.
+- What stands beside the phone number and the WhatsApp button is read together with them, also by someone who missed the joke: a bus with "out of service" on it says there that you are closed.
 - A button says what happens ("...on WhatsApp"), to someone who has read only what stands above it. Every WhatsApp link opens a message already written, in the customer's voice and about this business, and true for whoever presses it: nothing about them that they didn't choose.
 ${LANGUAGE[locale]}
 
@@ -68,7 +69,7 @@ ${LANGUAGE[locale]}
 You brief a photographer who does exactly what you write and nothing more. One paragraph in English: what is in the frame and what it is doing; where the camera stands (straight from above, at table height, exact side view), lens; one light, where it comes from, what time it is; the background; what is worn, crumbled, uneven. Name real materials and the true look of the trade's tools. Never "beautiful", "stunning", "8k", "perfect".
 - One light and one world in all of them: repeat the same words for light and ground in every brief. What is dark belongs to the trouble, what is bright to the good end.
 - This country and this town, on an ordinary day: say what its buses, doors, taps, sockets, tiles and streets look like, and ask for the light such a room really has, not a film's. Wear sits where hands and water reach, not sprinkled evenly.
-- To see the same thing again (washed, opened, from the same place at another hour), make the new picture from the first one (\`from\`), and say what stays and what changes.
+- To see the same thing again (washed, opened, from the same place at another hour), make the new picture from the first one (\`from\`), and say what stays and what changes. The same for a place: a visitor counts the doors, and one studio with three different ones is nobody's studio.
 - The strongest pictures on a page stand free, without a frame: ask for a cut-out, on a backdrop of the very colour it will stand on in the page. Clear and saturated, and not a colour the subject itself has. Then put huge words behind it, let it break out of its block, give it a shadow that falls the way the light does.
 - A material filling the whole frame (a surface, a cloth, a wall) can become letters, ground, an edge.
 - No writing, labels, screens or logos in a picture: they come out as scribbles. No hands doing something complicated, unless you check every finger.
@@ -143,4 +144,6 @@ Say:
 4. broken: what is broken or looks like an accident: cut or colliding words, things that cover each other, empty stretches, pictures with impossible details (fingers, tools, things grown together), light that disagrees, words hard to read. Say on which photograph.
 5. machine: what looks made by a machine or taken from a template, in the design and in the words.
 6. words: any line a native speaker would not say, or that says nothing.
-7. change: the three to five changes that would lift it most, the largest first, each concrete enough to do. Bigger, braver and simpler are allowed; "add more content" is not.`;
+7. change: the three to five changes that would lift it most, the largest first, each concrete enough to do. Bigger, braver and simpler are allowed; "add more content" is not.
+
+The worst first, at most six points in a list, one or two sentences each: what you leave out was not worth a designer's hour.`;

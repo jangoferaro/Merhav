@@ -200,10 +200,13 @@ const Eyes = z.object({
   change: z.array(z.string()),
 });
 export type Eyes = z.infer<typeof Eyes>;
+/** All they may write, thinking included. Two critics asked in rehearsal wrote 4,500 tokens each before counting a thought; an answer cut in its middle is lost, and with it the whole second round. (More than 21,000 needs streaming.) */
+const EYES_ROOM = 20_000;
 export async function freshEyes(page: Page, work: Work): Promise<Eyes> {
-  const [phone, computer] = [await film(work, { screen: "phone" }), await film(work, { screen: "computer" })];
+  // A page like ours is some ten screens long and moves: seen in ten moments, half of what happens in it falls between them, and the critic calls it broken.
+  const [phone, computer] = [await film(work, { screen: "phone", many: 20 }), await film(work, { screen: "computer" })];
   const images = [...phone.sheets, ...computer.sheets].slice(0, 6).map((s) => ({ mime: "image/jpeg" as const, data: s.toString("base64") }));
-  return thinking((model) => generateStructured({ workspaceId: page.ws, feature: "site:eyes", model, schema: Eyes, system: FRESH_EYES(work.facts.locale), prompt: `The first ${phone.sheets.length === 1 ? "picture is" : `${phone.sheets.length} pictures are`} the phone, from top to bottom; the rest is the computer.`, images, effort: "high", maxTokens: 8000 }));
+  return thinking((model) => generateStructured({ workspaceId: page.ws, feature: "site:eyes", model, schema: Eyes, system: FRESH_EYES(work.facts.locale), prompt: `The first ${phone.sheets.length === 1 ? "picture is" : `${phone.sheets.length} pictures are`} the phone, from top to bottom; the rest is the computer. The page moves as one scrolls: these are moments on the way, and some catch it in the middle of a movement.`, images, effort: "high", task: "long", maxTokens: EYES_ROOM }));
 }
 const saysEyes = (e: Eyes) => `Someone who had never seen the page, nor your plan, looked at photographs of it:
 What they understood in three seconds: ${e.first}
