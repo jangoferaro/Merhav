@@ -115,11 +115,8 @@ export type SearchHit = { chunkId: number; docId: string; title: string; text: s
 const INTERNAL_SOURCES = ["recording"];
 
 // Entry codes (key box, door, gate, alarm, Wi-Fi password) never reach a customer through search: the owner sends them
-// personally to a confirmed guest. Only the value after the keyword is hidden; the rest of the text stays.
-const ACCESS_CODE = /((?:קוד|סיסמ[הא]|\b(?:code|codice|pin|password|passcode)\b)[^\d\n]{0,24}?)(\d[\d\s#*-]{2,11}\d|\d{3,})/giu;
-export function hideAccessCodes(text: string): string {
-  return text.replace(ACCESS_CODE, (_m, lead: string) => `${lead}[***]`);
-}
+// personally to a confirmed guest (accessSecrets.ts).
+export { hideAccessCodes } from "./accessSecrets";
 
 export function searchKnowledge(workspaceId: string, query: string, limit = 6, opts: { customer?: boolean } = {}): SearchHit[] {
   const q = buildFtsQuery(query);
