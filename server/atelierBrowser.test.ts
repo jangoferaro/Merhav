@@ -112,6 +112,28 @@ $$(".step button").forEach((b) => (b.onclick = () => $$(".step").forEach((x) => 
     expect(said(await tryPage(await page("#c23b22", "40svh"), /^phone 390/))).toEqual([]);
   });
 
+  it("the first screen ends where the bar at the bottom begins: a word behind the bar is the next screen, one the bar cuts in two is a fault", { timeout: 60_000 }, async () => {
+    const page = (high: string) =>
+      work("he", {
+        first: `<p class="huge" style="top:${high}">מיד</p>`,
+        css: `.huge{font:900 60px/1 Rubik;position:absolute;right:20px;margin:0}main{padding-bottom:84px}.bar{position:fixed;inset:auto 0 0;height:84px;background:#141414;color:#fff;display:flex;align-items:center}.bar .wa{position:static;background:none}`,
+        wa: '<nav class="bar"><a class="wa" href="{{wa:היי דפנה, האופניים צריכים טיפול}}">WhatsApp</a></nav>',
+      });
+    expect(said(await tryPage(await page("calc(100svh - 76px)"), /^phone 390/))).toEqual([]);
+    expect(said(await tryPage(await page("calc(100svh - 116px)"), /^phone 390/))).toEqual([expect.stringMatching(/^fix: "מיד" is cut by the bottom of the window before anyone scrolls/)]);
+  });
+
+  it("words that stand free between two photographs are looked at there: under a panel that stays on top they are not covered, and pale ones are found", { timeout: 60_000 }, async () => {
+    const page = (ink: string) =>
+      work("he", {
+        second: `<div class="tour"><div class="panel"></div>${["אחת", "שתיים", "שלוש", "ארבע", "חמש", "שש"].map((n) => `<p class="row">שורה ${n} מתוך שש</p>`).join("")}</div>`,
+        css: `.panel{position:sticky;top:0;z-index:2;height:54svh;background:#1b3be0}.row{min-height:46svh;display:flex;align-items:center;font-size:24px;color:${ink}}`,
+      });
+    expect(said(await tryPage(await page("#141414"), /^phone 390/))).toEqual([]);
+    const pale = said(await tryPage(await page("#d8d8d8"), /^phone 390/));
+    expect(pale.filter((x) => /is hard to read/.test(x)), pale.join("\n")).toHaveLength(6);
+  });
+
   it("two words that a line break held apart, where it is switched off; a space beside it, a break that works and letters set one by one are left alone", { timeout: 60_000 }, async () => {
     const page = (words: string) => work("it", { second: `<p class="way">${words}</p>`, css: ".way{font-size:18px}.way .off{display:none}.way i{font-style:normal}" });
     expect(said(await tryPage(await page('La prima lezione<br class="off">si fa nel piazzale.'), /^phone 390/))).toEqual([expect.stringMatching(/^fix: "lezionesi" is two words without a space/)]);

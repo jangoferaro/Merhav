@@ -562,8 +562,18 @@ async function pass(b: Opens, w: Work, label: string, view: { width: number; hei
     });
   }, w.facts.name);
   if (!named) add("fix", "the business's name is not on the first screen");
+  // The first screen ends where the bar at the bottom begins: words that lie wholly behind it are not cut, they are the next screen.
+  const fold = await page.evaluate(() => {
+    for (const e of document.elementsFromPoint(innerWidth / 2, innerHeight - 6))
+      for (let x: Element | null = e; x && x !== document.body; x = x.parentElement) {
+        const q = getComputedStyle(x), r = x.getBoundingClientRect();
+        if (q.position === "fixed" && r.width > innerWidth * 0.8 && r.height < innerHeight * 0.25 && !/transparent|, 0(?:\.\d+)?\)$/.test(q.backgroundColor)) return r.top;
+      }
+    return innerHeight;
+  });
+  const shown = (l: Line) => (fold - l.y - l.h * 0.12) / (l.h * 0.76);
   for (const l of first.lines)
-    if (!l.decor && l.clear > 0.6 && l.size > view.height * 0.05 && l.y + l.h > view.height && l.whole > 0.12 && l.whole < 0.9) add("fix", `${quote(l.text)} is cut by the bottom of the window before anyone scrolls. On the first screen big words stand whole: measure them by the height of the window as well as by its width`);
+    if (!l.decor && !l.plate && l.clear > 0.6 && l.size > view.height * 0.05 && shown(l) > 0.12 && shown(l) < 0.9 && l.y > 0) add("fix", `${quote(l.text)} is cut by the bottom of the window before anyone scrolls. On the first screen big words stand whole: measure them by the height of the window as well as by its width`);
   if (first.wide > 1) add("fix", `the page is ${first.wide}px wider than the screen${await blamed(page)}`);
   // In the European Union a visitor is told at first sight that a realistic picture was made with AI (AI Act, art. 50).
   const made = w.facts.locale === "it" ? onPage(w.files, w.pictures).filter(byModel) : [], urls = made.map((p) => `/img/${p.name}`);
@@ -617,6 +627,22 @@ async function pass(b: Opens, w: Work, label: string, view: { width: number; hei
         if (over > 0.12 * Math.min(A.w * (a.b - a.t), B.w * (c.b - c.t))) clash.set(`${quote(A.text)} and ${quote(B.text)}`, (clash.get(`${quote(A.text)} and ${quote(B.text)}`) ?? 0) + 1);
       }
     if (y >= s.end) break;
+  }
+  if (o.read) {
+    // Words that stood free only at a step where no photograph was taken: somebody goes back to where they were and looks.
+    const missed = new Map<number, number[]>();
+    for (const [id, t] of lines) if (stay.has(id) && (!t.read || t.read === COVERED) && !t.line.hidden && !t.line.decor && t.size >= 11.8) missed.set(stay.get(id)!.at, [...(missed.get(stay.get(id)!.at) ?? []), id]);
+    for (const [at, ids] of [...missed].slice(0, 12)) {
+      await scrollAt(page, at * step);
+      await page.waitForTimeout(230);
+      const now = ((await page.evaluate(survey)) as Survey).lines.filter(free), { read, words } = await readability(page, now);
+      for (const l of now) {
+        const id = anew.get(l.id) ?? l.id, t = lines.get(id);
+        if (!t || !ids.includes(id)) continue;
+        t.read = Math.max(t.read, read.get(l.id) ?? 0);
+        t.words = l.words.map((_, i) => Math.max(t.words[i] ?? 0, words.get(l.id)?.[i] ?? 0));
+      }
+    }
   }
   const never = await page.evaluate(unseen, [...lines.keys(), ...anew.keys()]);
   // A word or two may wait for a press (a small surprise). A whole passage that never came in is a hole in the page.
