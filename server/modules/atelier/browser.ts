@@ -232,7 +232,7 @@ export function cover(w: Work): Promise<Buffer> {
 
 /** stop: a visitor is lost or misled; fix: something a visitor sees is broken; note: worth a look. */
 export type Fault = { level: "stop" | "fix" | "note"; what: string };
-type Line = { id: number; text: string; x: number; y: number; w: number; h: number; whole: number; clear: number; size: number; bold: boolean; decor: boolean; hidden: boolean; under: boolean; /** On a ground of its own that stays where it is while the page passes under it: the WhatsApp button. */ plate: boolean; /** A mark left alone on a line of its own. */ alone: boolean; /** A phone number or a price broken over two lines. */ torn: string };
+type Line = { id: number; text: string; x: number; y: number; w: number; h: number; whole: number; clear: number; size: number; bold: boolean; decor: boolean; hidden: boolean; under: boolean; /** On a ground of its own that stays where it is while the page passes under it: the WhatsApp button. */ plate: boolean; /** A mark left alone on a line of its own. */ alone: boolean; /** A phone number or a price broken over two lines. */ torn: string; /** Its letters are filled by a background that ends before they do. */ short: boolean };
 type Control = { id: number; name: string; tag: string; href: string; w: number; h: number; reach: boolean; by: string; inText: boolean; decor: boolean };
 
 /** Everything written and everything that can be pressed on the screen right now. Runs inside the page. */
@@ -255,17 +255,30 @@ function survey() {
     }
     return o;
   };
+  const hollow = (s: CSSStyleDeclaration) => /transparent|rgba\(0, 0, 0, 0\)/.test(s.webkitTextFillColor);
+  /** At an angle: the boxes one can measure are then larger than what stands in them. */
+  const turned = (el: Element) => {
+    for (let e: Element | null = el; e; e = e.parentElement) {
+      const s = getComputedStyle(e);
+      if ((s.rotate && s.rotate !== "none") || (s.transform !== "none" && Math.abs(new DOMMatrixReadOnly(s.transform).b) > 0.02)) return true;
+    }
+    return false;
+  };
   /** What of a box is not cut away by the boxes around it, or by the window. */
   const clip = (el: Element, b: { left: number; right: number; top: number; bottom: number }) => {
-    let [l, r, t, d] = [Math.max(0, b.left), Math.min(W, b.right), Math.max(0, b.top), Math.min(H, b.bottom)];
+    let [l, r, t, d] = [Math.max(0, b.left), Math.min(W, b.right), Math.max(0, b.top), Math.min(H, b.bottom)], short = false;
+    const empty = hollow(getComputedStyle(el));
     for (let e: Element | null = el; e && e !== document.body; e = e.parentElement) {
       const s = getComputedStyle(e);
-      if (s.overflowX === "visible" && s.overflowY === "visible") continue;
+      // Letters filled by a background are painted only inside the box that has it: what stands out of that box is not there.
+      const fills = empty && s.backgroundImage !== "none" && /text/.test(s.backgroundClip) && (!turned(el) || e.scrollWidth > e.clientWidth * 1.03);
+      if (!fills && s.overflowX === "visible" && s.overflowY === "visible") continue;
       const q = e.getBoundingClientRect();
-      if (s.overflowX !== "visible") [l, r] = [Math.max(l, q.left), Math.min(r, q.right)];
-      if (s.overflowY !== "visible") [t, d] = [Math.max(t, q.top), Math.min(d, q.bottom)];
+      if (fills) short ||= Math.min(b.right, q.right) - Math.max(b.left, q.left) < 0.97 * (b.right - b.left) || Math.min(b.bottom, q.bottom) - Math.max(b.top, q.top) < 0.97 * (b.bottom - b.top);
+      if (fills || s.overflowX !== "visible") [l, r] = [Math.max(l, q.left), Math.min(r, q.right)];
+      if (fills || s.overflowY !== "visible") [t, d] = [Math.max(t, q.top), Math.min(d, q.bottom)];
     }
-    return { w: Math.max(0, r - l), h: Math.max(0, d - t) };
+    return { w: Math.max(0, r - l), h: Math.max(0, d - t), short };
   };
   const pen = document.createElement("canvas").getContext("2d"), measured = new Map<string, number[]>();
   /** How much of a line is empty above and below these letters, in this typeface. */
@@ -347,7 +360,7 @@ function survey() {
       const chosen = parseFloat(s.fontSize) >= 60 && !/[₪€-]/.test(fact[0]);
       if (!chosen && at.some((x) => x.top > at[0].top + at[0].height * 0.6)) torn = clean(fact[0]);
     }
-    lines.push({ alone, torn, id: idOf(n), text: text.slice(0, 70), x: all.left, y: all.top, w: all.width, h: all.height, whole: all.height > H ? 1 : whole, clear: seen, size: parseFloat(s.fontSize) * (all.height && el.offsetHeight ? Math.min(4, el.getBoundingClientRect().height / el.offsetHeight || 1) : 1), bold: Number(s.fontWeight) >= 700, decor: !!el.closest("[aria-hidden=true]"), hidden: /transparent|rgba\(0, 0, 0, 0\)/.test(s.webkitTextFillColor), under: cover, plate });
+    lines.push({ alone, torn, id: idOf(n), text: text.slice(0, 70), x: all.left, y: all.top, w: all.width, h: all.height, whole: all.height > H ? 1 : whole, clear: seen, size: parseFloat(s.fontSize) * (all.height && el.offsetHeight ? Math.min(4, el.getBoundingClientRect().height / el.offsetHeight || 1) : 1), bold: Number(s.fontWeight) >= 700, decor: !!el.closest("[aria-hidden=true]"), hidden: hollow(s), under: cover, plate, short: v.short });
   }
   solid.remove();
   const controls: Control[] = [];
@@ -577,7 +590,7 @@ async function pass(b: Opens, w: Work, label: string, view: { width: number; hei
   if (never.length) add(never.join(" ").length > 60 ? "fix" : "note", `never seen on the way down: ${never.slice(0, 4).map(quote).join(", ")}${never.length > 4 ? ` and ${never.length - 4} more` : ""}. What only a press brings belongs under visibility:hidden until then`);
   for (const { best, line, read, size } of lines.values()) {
     if (line.decor) continue;
-    if (best < 0.97) add("fix", `${quote(line.text)} is never seen whole`);
+    if (best < 0.97) add("fix", `${quote(line.text)} is never seen whole${line.short ? ": its letters are filled by a background (background-clip: text), and that ends where their box ends. Make the box as wide and as high as the letters, or the letters smaller" : ""}`);
     else if (read === COVERED) add("fix", `${quote(line.text)} always has something lying over it`);
     else if (o.read && read && !line.hidden && read < (size >= 24 || (size >= 18.6 && line.bold) ? 2.5 : 3.7)) add(read < 1.6 ? "stop" : "fix", `${quote(line.text)} is hard to read on what is behind it (contrast ${read.toFixed(1)})`);
     if (line.alone && best >= 0.97) add("fix", `${quote(line.text)} stands alone on a line of its own`);

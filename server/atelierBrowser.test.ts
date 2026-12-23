@@ -84,6 +84,13 @@ $$(".step button").forEach((b) => (b.onclick = () => $$(".step").forEach((x) => 
     expect(f.filter((x) => /Piccolissimo/.test(x))).toHaveLength(1);
   });
 
+  it("letters filled by a picture end where their box ends: a price without half of its first digit is found, one that fits is not", { timeout: 60_000 }, async () => {
+    const page = (wide: string, more = "") => work("it", { second: `<p class="paint">Sostituzione</p>${more}`, css: `.paint{width:${wide};font:900 40px/0.8 Rubik;white-space:nowrap;background:linear-gradient(#123,#234);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}.turned{transform:rotate(-6deg) scaleY(1.3)}` });
+    const cut = said(await tryPage(await page("220px"), /^phone 390/));
+    expect(cut).toEqual([expect.stringMatching(/^fix: "Sostituzione" is never seen whole: its letters are filled by a background/)]);
+    expect(said(await tryPage(await page("max-content", '<p class="paint turned">Perdita</p>'), /^phone 390/))).toEqual([]);
+  });
+
   it("words that stand free only for a moment, and scrolling under which nothing happens; what stands for half a screen is left alone", { timeout: 60_000 }, async () => {
     const scene = (moments: string) =>
       work("it", {

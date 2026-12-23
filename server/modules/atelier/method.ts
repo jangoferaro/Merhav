@@ -90,6 +90,7 @@ Look at your real headline in the typefaces you have (see_letters) before choosi
 Built so that it holds:
 - A scene that follows the scroll: a section of 200 to 300svh, inside it a stage with position: sticky; top: 0; height: 100svh; overflow: clip, and kit.pin(). No overflow: hidden on anything around a sticky stage (use clip). Plan the whole way: something changes at every point of it, never half a screen of waiting; and whatever is to be read stands whole and free, nothing over it, for at least half a screen of scrolling: a thumb passes less than that in a blink.
 - Move with transform, opacity and clip-path. No blur or blend modes over large moving areas.
+- Letters filled with a photograph (background-clip: text) are painted only inside their own box: make that box as wide and as high as the letters (width: max-content), or the first digit of a price loses its half.
 - What is drawn by hand in the visitor's way (rubbing, brushing, pulling, turning) is a canvas over or under the letters, with kit.hand and kit.canvas. Draw only what changed.
 - The words, the prices and the WhatsApp link are in the HTML; code only moves them. No lookbehind in a regular expression ((?<=…), (?<!…)): on an iPhone a few years old the whole page stops at it. With kit.calm everything stands finished in its last state, or passes softly between a few standing states (kit.soften); look at that too.
 
