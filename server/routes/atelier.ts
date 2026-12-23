@@ -3,7 +3,7 @@ import { z } from "zod";
 import { rateLimit, requireAuth } from "../auth";
 import { tr, wsText } from "../locale";
 import { canDraw } from "../modules/atelier/draw";
-import { buildPage, ideaOf, leftOf, LIMITS, publishPage, takeDown, toApprove } from "../modules/atelier/job";
+import { buildPage, gaveUp, ideaOf, leftOf, LIMITS, publishPage, takeDown, toApprove } from "../modules/atelier/job";
 import { waHref } from "../modules/atelier/page";
 import { send } from "../modules/atelier/serve";
 import { addPhoto, aiChoice, chooseAi, factsFor, factsOf, getPage, judgePicture, KINDS, livePage, pagesOf, photosOf, picturesOf, removePhoto, workshopOn, type Kept, type Page } from "../modules/atelier/store";
@@ -45,7 +45,7 @@ const answer = (w: string) => {
     canDraw: canDraw(), choice: aiChoice(w), consent: wsText(w, "sitePage.consent"),
     photos: photosOf(w).map((p) => ({ ...p, url: `/api/studio/media/${p.id}/file` })),
     contact: !!waHref(factsOf(w), ""),
-    left: leftOf(w), limits: LIMITS(),
+    left: leftOf(w), limits: LIMITS(), gaveUp: gaveUp(w),
     live: live && view(live),
     page: next ? view(next) : null,
     // The last try did not come out well enough to be shown. What stood before it still stands.
@@ -91,9 +91,9 @@ own("/site/page/change", "post", (w, req) => {
   buildPage(w, { from: b.id, ask: b.ask });
 });
 own("/site/page/pictures", "post", (w, req) => {
-  const b = z.object({ id: z.string().max(80), name: z.string().max(40), approved: z.boolean().nullable(), note: z.string().max(400).default("") }).parse(req.body);
+  const b = z.object({ id: z.string().max(80), name: z.string().max(40).or(z.array(z.string().max(40)).max(60)), approved: z.boolean().nullable(), note: z.string().max(400).default("") }).parse(req.body);
   const p = getPage(w, b.id);
-  if (p && p.status !== "making") judgePicture(p.id, b.name, b.approved, b.note);
+  if (p && p.status !== "making") for (const name of [b.name].flat()) judgePicture(p.id, name, b.approved, b.note);
 });
 own("/site/page/publish", "post", (w, req) => void publishPage(w, z.object({ id: z.string().max(80) }).parse(req.body).id));
 own("/site/page/live", "delete", (w) => takeDown(w));

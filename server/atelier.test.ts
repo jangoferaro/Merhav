@@ -272,7 +272,7 @@ describe.each(["he", "it"] as const)("from the owner's photos to a page online (
     // Not before a yes to each of them.
     const early = await call(me, "/api/site/page/publish", "POST", { id });
     expect([early.status, early.json.error]).toEqual([409, translate(l, "sitePage.err.approve", { n: 2 })]);
-    for (const name of ["bench", "dafna"]) await call(me, "/api/site/page/pictures", "POST", { id, name, approved: true });
+    await call(me, "/api/site/page/pictures", "POST", { id, name: ["bench", "dafna"], approved: true });
     const on = (await call(me, "/api/site/page/publish", "POST", { id })).json;
     expect(on).toMatchObject({ page: null, live: { id, status: "live" } });
     expect(getSiteSettings(b.ws).enabled).toBe(true);
@@ -690,7 +690,7 @@ describe("the money of a page", () => {
   });
 
   it("three tries that failed are ours; then it is for us to look into, and the button does not go on spending", async () => {
-    const b = business("it");
+    const b = business("it"), start = Date.now();
     says(b.ws, "none");
     for (let i = 0; i < 3; i++) {
       s.designer.push(async () => Promise.reject(new Error("the line fell")));
@@ -699,7 +699,11 @@ describe("the money of a page", () => {
       expect(store.getPage(b.ws, id)!.status).toBe("failed");
       expect(job.leftOf(b.ws)).toEqual({ builds: 1, changes: 5 });
     }
+    expect(job.gaveUp(b.ws)).toBe(true);
     expect(fails(() => job.buildPage(b.ws))).toBe("sitePage.err.fell");
+    // Someone on our side hears of it: the owner is told that we are looking into it.
+    const { adminStats } = await import("./modules/adminStats");
+    expect(adminStats().recent.filter((r) => r.kind === "page" && Number(r.at) >= start)).toHaveLength(3);
   });
 });
 

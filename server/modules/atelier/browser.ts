@@ -1,7 +1,7 @@
 /**
  * The designer's eyes, and the hands that try the page before anyone else does. The page is opened in a real browser
  * exactly as it will be served (the same locked document, the same headers), from memory: nothing goes out, nobody is
- * contacted. `film` photographs it the way a visitor scrolls it; `tryPage` goes over it on six screens and says what a
+ * contacted. `film` photographs it the way a visitor scrolls it; `tryPage` goes over it on seven screens and says what a
  * visitor would stumble on: words that are never seen whole, words that cannot be read on what is behind them, a
  * button nothing happens under, WhatsApp out of reach.
  */
@@ -17,6 +17,7 @@ export const SCREENS: Record<string, { width: number; height: number }> = {
   phone: { width: 390, height: 844 },
   "small phone": { width: 360, height: 640 },
   tablet: { width: 820, height: 1180 },
+  "tablet on its side": { width: 1024, height: 768 },
   laptop: { width: 1366, height: 650 },
   computer: { width: 1440, height: 900 },
   "big screen": { width: 1920, height: 1080 },
@@ -85,6 +86,15 @@ async function open(b: Opens, w: Work, view: { width: number; height: number }, 
   await page.evaluate(() => document.fonts.ready.then(() => null));
   return { ctx, page, heard, html };
 }
+
+/** Pictures load when they are reached: a photograph waits for those on the screen, a little while. */
+const pictured = (page: Page) =>
+  page.evaluate(() =>
+    Promise.race([
+      Promise.all([...document.images].filter((i) => !i.complete && i.getBoundingClientRect().top < innerHeight * 1.2 && i.getBoundingClientRect().bottom > -innerHeight * 0.2).map((i) => new Promise((ok) => (i.addEventListener("load", ok), i.addEventListener("error", ok))))),
+      new Promise((ok) => setTimeout(ok, 2500)),
+    ]).then(() => null)
+  );
 
 /** Goes to a place in the page the way a hand does, in small steps, so whatever follows the scroll has followed. */
 async function goTo(page: Page, to: number | string, steps = 10) {
@@ -179,6 +189,7 @@ export function film(w: Work, q: LookAt): Promise<Looked> {
         notes.push((e as Error).message.split("\n")[0].replace(/^.*Error: /, ""));
         continue;
       }
+      await pictured(page);
       await page.waitForTimeout(450);
       await snap(typeof p === "number" ? `${Math.round(p * 100)}% of the way down` : p);
     }
@@ -217,7 +228,7 @@ export function cover(w: Work): Promise<Buffer> {
 
 /** stop: a visitor is lost or misled; fix: something a visitor sees is broken; note: worth a look. */
 export type Fault = { level: "stop" | "fix" | "note"; what: string };
-type Line = { id: number; text: string; x: number; y: number; w: number; h: number; whole: number; clear: number; size: number; bold: boolean; decor: boolean; hidden: boolean; under: boolean };
+type Line = { id: number; text: string; x: number; y: number; w: number; h: number; whole: number; clear: number; size: number; bold: boolean; decor: boolean; hidden: boolean; under: boolean; /** A mark left alone on a line of its own. */ alone: boolean; /** A phone number or a price broken over two lines. */ torn: string };
 type Control = { id: number; name: string; tag: string; href: string; w: number; h: number; reach: boolean; by: string; inText: boolean; decor: boolean };
 
 /** Everything written and everything that can be pressed on the screen right now. Runs inside the page. */
@@ -275,16 +286,29 @@ function survey() {
   const solid = document.head.appendChild(document.createElement("style"));
   solid.textContent = "*{pointer-events:auto!important}";
   const lines: Line[] = [];
+  const block = "p,h1,h2,h3,h4,h5,h6,li,a,button,div,section,blockquote,figure,footer,header";
+  /** Where the words before this one end, in the same block. */
+  const wordsBefore = (n: Node, el: Element) => {
+    const home = el.closest(block), w = document.createTreeWalker(home ?? document.body, NodeFilter.SHOW_TEXT);
+    let last: Node | null = null;
+    for (let t = w.nextNode(); t && t !== n; t = w.nextNode()) if (clean(t.textContent)) last = t;
+    if (!last) return null;
+    const r = document.createRange();
+    r.selectNodeContents(last);
+    return [...r.getClientRects()].at(-1) ?? null;
+  };
   const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   for (let n = walk.nextNode(); n; n = walk.nextNode()) {
-    const el = n.parentElement, text = clean(n.textContent);
-    if (!el || !/[\p{L}\d]/u.test(text) || /^(SCRIPT|STYLE|NOSCRIPT|OPTION|TITLE)$/.test(el.tagName) || el.closest(".sr")) continue;
+    const el = n.parentElement, text = clean(n.textContent), mark = /^[.,:;!?…]+$/.test(text);
+    if (!el || (!mark && !/[\p{L}\d]/u.test(text)) || /^(SCRIPT|STYLE|NOSCRIPT|OPTION|TITLE)$/.test(el.tagName) || el.closest(".sr")) continue;
     const s = getComputedStyle(el), range = document.createRange();
     range.selectNodeContents(n);
     const all = range.getBoundingClientRect();
     if (all.bottom < 0 || all.top > H || !all.width || !all.height) continue;
     const seen = clear(el);
     if (seen < 0.02 || s.clipPath === "inset(50%)") continue;
+    const before = mark ? wordsBefore(n, el) : null, alone = !!before && all.top >= before.bottom - before.height * 0.35;
+    if (mark && !alone) continue;
     // Only the letters count, not the empty part of their line: a tight line-height is not a cut.
     const one = range.getClientRects()[0]?.height || all.height, [up, down] = air(text, s).map((x) => x * one), v = clip(el, { left: all.left + 1, right: all.right - 1, top: all.top + up, bottom: all.bottom - down });
     const whole = strip(el) ? 1 : Math.min(v.w / Math.max(1, all.width - 2), v.h / Math.max(1, all.height - up - down));
@@ -299,7 +323,18 @@ function survey() {
         break;
       }
     }
-    lines.push({ id: idOf(n), text: text.slice(0, 70), x: all.left, y: all.top, w: all.width, h: all.height, whole: all.height > H ? 1 : whole, clear: seen, size: parseFloat(s.fontSize) * (all.height && el.offsetHeight ? Math.min(4, el.getBoundingClientRect().height / el.offsetHeight || 1) : 1), bold: Number(s.fontWeight) >= 700, decor: !!el.closest("[aria-hidden=true]"), hidden: /transparent|rgba\(0, 0, 0, 0\)/.test(s.webkitTextFillColor), under: cover });
+    const fact = /(?:\+|0|3)\d[\d\s-]{7,14}\d|[₪€]\s?\d[\d.,]*|\d[\d.,]*\s?[₪€]/.exec(n.textContent ?? "");
+    let torn = "";
+    if (fact) {
+      const f = document.createRange();
+      f.setStart(n, fact.index);
+      f.setEnd(n, fact.index + fact[0].length);
+      const at = [...f.getClientRects()].filter((x) => x.width > 1);
+      // A huge phone number set on two lines at its spaces is a choice; anything else came apart by itself.
+      const chosen = parseFloat(s.fontSize) >= 60 && !/[₪€-]/.test(fact[0]);
+      if (!chosen && at.some((x) => x.top > at[0].top + at[0].height * 0.6)) torn = clean(fact[0]);
+    }
+    lines.push({ alone, torn, id: idOf(n), text: text.slice(0, 70), x: all.left, y: all.top, w: all.width, h: all.height, whole: all.height > H ? 1 : whole, clear: seen, size: parseFloat(s.fontSize) * (all.height && el.offsetHeight ? Math.min(4, el.getBoundingClientRect().height / el.offsetHeight || 1) : 1), bold: Number(s.fontWeight) >= 700, decor: !!el.closest("[aria-hidden=true]"), hidden: /transparent|rgba\(0, 0, 0, 0\)/.test(s.webkitTextFillColor), under: cover });
   }
   solid.remove();
   const controls: Control[] = [];
@@ -465,6 +500,8 @@ async function pass(b: Opens, w: Work, label: string, view: { width: number; hei
     if (line.decor) continue;
     if (best < 0.97) add("fix", `${quote(line.text)} is never seen whole`);
     else if (o.read && read && !line.hidden && read < (size >= 24 || (size >= 18.6 && line.bold) ? 2.5 : 3.7)) add(read < 1.6 ? "stop" : "fix", `${quote(line.text)} is hard to read on what is behind it (contrast ${read.toFixed(1)})`);
+    if (line.alone && best >= 0.97) add("fix", `${quote(line.text)} stands alone on a line of its own`);
+    if (line.torn && best >= 0.97) add("fix", `${quote(line.torn)} is broken over two lines`);
     if (size < 11.8 && best >= 0.97) add("fix", `${quote(line.text)} is too small (${size.toFixed(0)}px)`);
   }
   for (const [pair, times] of clash) if (times > 1) add("fix", `words lie on words: ${pair}`);
@@ -524,6 +561,7 @@ export async function tryPage(w: Work): Promise<Fault[]> {
     ["small phone 360x640", SCREENS["small phone"], {}],
     ["phone, less movement", SCREENS.phone, { calm: true }],
     ["tablet 820x1180", SCREENS.tablet, {}],
+    ["tablet on its side 1024x768", SCREENS["tablet on its side"], {}],
     ["laptop 1366x650", SCREENS.laptop, {}],
     ["computer 1440x900", SCREENS.computer, { read: true, press: true }],
     ["big screen 1920x1080", SCREENS["big screen"], {}],

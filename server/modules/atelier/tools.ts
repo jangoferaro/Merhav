@@ -76,7 +76,7 @@ export function workshopTools(d: Desk): ToolImpl[] {
     tool(
       "see_letters",
       "Shows your own words in the typefaces this page can use. Without faces: all of them, each once.",
-      z.object({ text: z.string().min(1).max(60).describe("The real headline"), faces: z.array(z.string()).max(8).optional().describe("Only these, larger, in all their weights") }),
+      z.object({ text: z.string().min(1).max(60).describe("The real headline"), faces: z.array(z.string()).max(8).optional().describe("Only these (up to 8), larger, in all their weights") }),
       async ({ text, faces: only }) => {
         const by = new Map<string, FontId>(faces.map((id) => [FONTS[id].name.toLowerCase(), id]));
         const wanted = only?.map((n) => by.get(n.trim().toLowerCase())).filter((x): x is FontId => !!x);
@@ -230,7 +230,7 @@ export function workshopTools(d: Desk): ToolImpl[] {
         return `${r.notes.join("\n")}${saysLeft(d)}\n${r.sheets.map((s, i) => d.show(s, `look-${q.screen.replace(/\W+/g, "-")}-${i + 1}`)).join("\n")}`;
       }
     ),
-    tool("hand_in", "When you think it is ready: reads every line, then opens the page on six screens, scrolls it, presses every button, follows every link, and lists what is wrong. Takes about a minute.", z.object({}), async () => {
+    tool("hand_in", "When you think it is ready: reads every line, then opens the page on seven screens, scrolls it, presses every button, follows every link, and lists what is wrong. Takes about a minute.", z.object({}), async () => {
       const mine = d.pictures(), used = new Set(onPage(d.files(), mine)), unused = mine.filter((p) => p.origin !== "owner" && !used.has(p));
       const f = [...readPage(d.files(), d.facts, d.pictures(), d.told).faults];
       if (!f.some((x) => x.level === "stop")) f.push(...(await tryPage(work())));

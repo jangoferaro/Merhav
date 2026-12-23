@@ -220,7 +220,7 @@ type Stats = {
   revenue: { plans: number; addons: number; total: number };
   activity: { conversationsWeek: number; messagesWeek: number; bookingsWeek: number; activeBusinessesWeek: number; tokensMonth: number };
   days: { day: number; count: number }[];
-  recent: { kind: "signup" | "plan" | "addon"; business: string; what: string; amount: number; at: number }[];
+  recent: { kind: "signup" | "plan" | "addon" | "page"; business: string; what: string; amount: number; at: number }[];
 };
 
 /** Both markets on one page: this server's numbers, and the other server's when they are linked. */
@@ -291,7 +291,7 @@ function StatsCard({ s }: { s: Stats }) {
               <li key={i} className="flex flex-wrap justify-between gap-2 py-1.5">
                 <span>
                   <span className="font-medium">{r.business}</span> {t(`admin.stats.kind.${r.kind}` as MessageKey)}
-                  {r.kind !== "signup" && ` · ${r.what}${r.amount ? ` · ${cur(r.amount)}` : ""}`}
+                  {r.what && r.kind !== "signup" && ` · ${r.what}${r.amount ? ` · ${cur(r.amount)}` : ""}`}
                 </span>
                 <span className="text-slate-500">{fmtDate(r.at)}</span>
               </li>

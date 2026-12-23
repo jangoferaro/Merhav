@@ -1,6 +1,7 @@
 /**
  * The platform owner's numbers, for this server (one market): businesses and people, trials and paying
- * customers, monthly revenue (plans at list price plus add-ons in force), activity, and what happened lately.
+ * customers, monthly revenue (plans at list price plus add-ons in force), activity, and what happened lately
+ * (also a page our designer could not finish for a business: why is in the server's log, under [atelier]).
  */
 import { db, now } from "../db";
 import { ENV } from "../env";
@@ -27,6 +28,7 @@ export function adminStats(at = now()) {
          SELECT 'signup' AS kind, w.name AS business, w.plan AS what, 0 AS amount, w.created_at AS at FROM workspaces w
          UNION ALL SELECT 'plan', w.name, c.plan, c.amount, c.created_at FROM billing_checkouts c JOIN workspaces w ON w.id = c.workspace_id WHERE c.status = 'paid'
          UNION ALL SELECT 'addon', w.name, a.product, a.amount, a.created_at FROM addon_subscriptions a JOIN workspaces w ON w.id = a.workspace_id
+         UNION ALL SELECT 'page', w.name, '', 0, p.updated_at FROM site_pages p JOIN workspaces w ON w.id = p.workspace_id WHERE p.status = 'failed'
        ) ORDER BY at DESC LIMIT 20`
     )
     .all();

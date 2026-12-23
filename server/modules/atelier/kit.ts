@@ -19,7 +19,7 @@ button,input,textarea,select{font:inherit;color:inherit;letter-spacing:inherit}
 button{cursor:pointer}
 [hidden]{display:none!important}
 .sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}`;
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition:none!important;scroll-behavior:auto!important}}`;
 
 /** Runs before the page's own code. Its description for the designer is KIT_GUIDE below: change both together. */
 export const KIT_JS = `const kit = (() => {
@@ -50,7 +50,7 @@ export const KIT_JS = `const kit = (() => {
   const seen = (el, fn, share = .35) => { for (const e of typeof el === "string" ? $$(el) : [el]) { const w = new IntersectionObserver((x) => { if (x.some((i) => i.isIntersecting)) { w.disconnect(); fn(e); } }, { threshold: share, rootMargin: "0px 0px -4% 0px" }); w.observe(e); } };
   const hand = (el, on) => {
     el = typeof el === "string" ? $(el) : el; if (!el) return; if (!el.style.touchAction) el.style.touchAction = "pan-y"; el.style.userSelect = el.style.webkitUserSelect = "none";
-    let held = false, last = null; const own = (e) => e.target.closest?.("a,button,input,textarea,select,label");
+    let held = false, last = null; const own = (e) => { const c = e.target.closest?.("a,button,input,textarea,select,label"); return !!c && c !== el && el.contains(c); };
     const at = (e) => { const b = el.getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top, p = { x, y, u: x / b.width, v: y / b.height, w: b.width, h: b.height, dx: last ? x - last.x : 0, dy: last ? y - last.y : 0, held, mouse: e.pointerType === "mouse", event: e }; last = p; return p; };
     const end = (e) => { if (!held) return; held = false; on.up?.(at(e)); last = null; };
     el.addEventListener("pointerdown", (e) => { if (own(e) || e.button) return; held = true; last = null; on.down?.(at(e)); });
@@ -79,7 +79,7 @@ export const KIT_JS = `const kit = (() => {
     return all;
   };
   const fit = (el, o = {}) => {
-    el = typeof el === "string" ? $(el) : el; const go = () => { const room = el.parentElement.clientWidth * (o.wide ?? 1); if (!room) return; const was = el.style.cssText; el.style.cssText = was + ";font-size:100px;width:max-content;max-width:none;white-space:" + (o.lines ? "normal" : "nowrap"); const w = el.getBoundingClientRect().width, h = el.getBoundingClientRect().height; el.style.cssText = was; const size = Math.min(100 * room / w, o.tall ? 100 * o.tall * tall() / h : 1e9, o.max ?? 1e9); el.style.fontSize = size.toFixed(2) + "px"; o.done?.(size); };
+    el = typeof el === "string" ? $(el) : el; const go = () => { const p = getComputedStyle(el.parentElement), room = (el.parentElement.clientWidth - parseFloat(p.paddingLeft) - parseFloat(p.paddingRight)) * (o.wide ?? 1); if (!(room > 0)) return; const was = el.style.cssText; el.style.cssText = was + ";transition:none!important;font-size:100px;width:max-content;max-width:none;white-space:" + (o.lines ? "normal" : "nowrap"); const w = el.getBoundingClientRect().width, h = el.getBoundingClientRect().height; el.style.cssText = was; const size = Math.min(100 * room / w, o.tall ? 100 * o.tall * tall() / h : 1e9, o.max ?? 1e9); el.style.fontSize = size.toFixed(2) + "px"; o.done?.(size); };
     letters.then(go); go(); let w = innerWidth; addEventListener("resize", () => { if (innerWidth !== w || !matchMedia("(pointer:coarse)").matches) { w = innerWidth; go(); } }); return go;
   };
   const wa = (text) => SITE.wa.replace("%01", encodeURIComponent(text));
@@ -103,8 +103,8 @@ export const KIT_GUIDE = `Your code runs after these are ready (no libraries, no
 - kit.run(600, (k) => …): one movement of 600 ms, k from 0 to 1; returns a promise.
 - kit.photo("door"): a promise of the picture, for drawing on a canvas (its pixels can be read).
 - kit.split(el) or kit.split(el, "word"): wraps every letter or word so it can move by itself; a screen reader still reads the line whole. Returns the spans.
-- kit.fit(el, { wide: 1, tall: .4 }): sets the font size so that the line is exactly as wide as its parent, and no taller than that share of the screen.
+- kit.fit(el, { wide: 1, tall: .4 }): sets the font size so that the line is exactly as wide as its column (the parent without its padding), and no taller than that share of the screen.
 - kit.wa("the message"): the WhatsApp link with that message, for a message the visitor puts together: link.href = kit.wa(text).
-- kit.calm: true when the visitor asked their device for less movement: show the end state, and nothing moves by itself.
+- kit.calm: true when the visitor asked their device for less movement: show the end state, and nothing moves by itself. Css transitions do not run then, so nothing may wait for one to end.
 - kit.letters: a promise that the typefaces are here (measure text only after it).
 The page starts with: box-sizing border-box everywhere, no margins on body, headings, paragraphs and lists, pictures as blocks that never pass their column, links and buttons in the text's colour, and a class "sr" for words only a screen reader reads.`;

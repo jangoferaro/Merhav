@@ -25,6 +25,8 @@ type State = {
   page: Page | null;
   /** The last try did not come out well: a whole page, or a change to one that stands as it was. */
   failed: "" | "page" | "change";
+  /** Tried as often as we do: now it is for us to look into, and there is nothing to press. */
+  gaveUp: boolean;
   earlier: { id: string; version: number; updated: number }[];
   tookDown?: boolean;
 };
@@ -185,7 +187,7 @@ export function SitePageCard({ onLive }: { onLive?: (live: boolean) => void }) {
         <h2 className="flex items-center gap-2 font-semibold"><Wand2 className="size-4 text-brand-600" aria-hidden /> {t("sitePage.title")}</h2>
         {!live && !p && <p className="mt-1 text-sm text-slate-600">{t("sitePage.intro")}</p>}
       </div>
-      {s.failed && <p className="rounded-xl bg-amber-50 p-4 text-sm text-amber-900">{t(s.failed === "change" && (live || p) ? "sitePage.failedChange" : "sitePage.failed")}</p>}
+      {(s.failed || s.gaveUp) && <p className="rounded-xl bg-amber-50 p-4 text-sm text-amber-900">{t(s.gaveUp ? "sitePage.err.fell" : s.failed === "change" && (live || p) ? "sitePage.failedChange" : "sitePage.failed")}</p>}
 
       {p?.status === "making" && (
         <section className="space-y-3 rounded-xl bg-slate-50 p-4" aria-live="polite">
@@ -203,8 +205,8 @@ export function SitePageCard({ onLive }: { onLive?: (live: boolean) => void }) {
             {p.idea && <p className="mt-2 text-sm"><span className="text-slate-500">{t("sitePage.idea")}: </span>{p.idea}</p>}
           </div>
           <Preview page={p} />
-          <Pictures key={`${p.id}-pictures`} page={p} busy={busy} onSay={(name, approved, why) => act(`pic-${name}`, () => api<State>("/api/site/page/pictures", { method: "POST", body: { id: p.id, name, approved, note: why } }))} />
-          <Change key={p.id} page={p} left={s.left.changes} busy={busy} onAsk={(ask) => change(p.id, ask)} />
+          <Pictures key={`${p.id}-pictures`} page={p} busy={busy} onSay={(name, approved, why) => act(Array.isArray(name) ? "pic-rest" : `pic-${name}`, () => api<State>("/api/site/page/pictures", { method: "POST", body: { id: p.id, name, approved, note: why } }))} />
+          {!s.gaveUp && <Change key={p.id} page={p} left={s.left.changes} busy={busy} onAsk={(ask) => change(p.id, ask)} />}
           {p.pictures.some((x) => x.approved !== true) && <p className="text-sm text-slate-600">{t("sitePage.waiting", { n: p.pictures.filter((x) => x.approved !== true).length })}</p>}
           <Button loading={busy === "publish"} disabled={!!busy || p.pictures.some((x) => x.approved !== true)} onClick={() => publish(p.id)}>{t("sitePage.publish")}</Button>
         </section>
@@ -218,11 +220,11 @@ export function SitePageCard({ onLive }: { onLive?: (live: boolean) => void }) {
           </div>
           {live.stale && !p && (
             <div className="flex flex-wrap items-center gap-3 rounded-lg bg-amber-50 p-3 text-sm text-amber-900">
-              {t("sitePage.stale")} <Button variant="secondary" disabled={!!busy || !s.left.changes} loading={busy === "change"} onClick={() => change(live.id, "")}>{t("sitePage.staleGo")}</Button>
+              {t("sitePage.stale")} <Button variant="secondary" disabled={!!busy || !s.left.changes || s.gaveUp} loading={busy === "change"} onClick={() => change(live.id, "")}>{t("sitePage.staleGo")}</Button>
             </div>
           )}
           {!p && <Preview page={live} />}
-          {!p && <Change key={live.id} page={live} left={s.left.changes} busy={busy} onAsk={(ask) => change(live.id, ask)} />}
+          {!p && !s.gaveUp && <Change key={live.id} page={live} left={s.left.changes} busy={busy} onAsk={(ask) => change(live.id, ask)} />}
           <Button variant="ghost" className="px-2 py-1 text-sm" disabled={!!busy} onClick={async () => { if (await confirmDialog(t("sitePage.standardConfirm"))) await act("standard", () => api<State>("/api/site/page/live", { method: "DELETE" })); }}>{t("sitePage.standard")}</Button>
         </section>
       )}
@@ -230,7 +232,7 @@ export function SitePageCard({ onLive }: { onLive?: (live: boolean) => void }) {
       {!live && !p && (
         <>
           {material}
-          <Button loading={busy === "build"} disabled={!!busy || !ready || !s.left.builds} onClick={build}><Wand2 className="size-4" aria-hidden /> {t(s.failed ? "sitePage.again" : "sitePage.build")}</Button>
+          {!s.gaveUp && <Button loading={busy === "build"} disabled={!!busy || !ready || !s.left.builds} onClick={build}><Wand2 className="size-4" aria-hidden /> {t(s.failed ? "sitePage.again" : "sitePage.build")}</Button>}
         </>
       )}
       {(live || (p && p.status !== "making")) && (
@@ -238,7 +240,7 @@ export function SitePageCard({ onLive }: { onLive?: (live: boolean) => void }) {
           <summary className="cursor-pointer text-sm font-medium">{t("sitePage.photos")}</summary>
           <div className="mt-4 space-y-4">
             {material}
-            {s.left.builds > 0 && <Button variant="secondary" loading={busy === "build"} disabled={!!busy || !ready} onClick={build}>{t("sitePage.rebuild")}</Button>}
+            {s.left.builds > 0 && !s.gaveUp && <Button variant="secondary" loading={busy === "build"} disabled={!!busy || !ready} onClick={build}>{t("sitePage.rebuild")}</Button>}
           </div>
         </details>
       )}
@@ -298,8 +300,12 @@ function Preview({ page }: { page: Page }) {
   );
 }
 
-/** Every picture made with AI, and the owner's yes or no to each: only they know what the place really looks like. */
-function Pictures({ page, busy, onSay }: { page: Page; busy: string; onSay: (name: string, approved: boolean | null, note: string) => void }) {
+/**
+ * Every picture made with AI, and the owner's yes or no: only they know what the place really looks like. Those made
+ * out of their own photos are asked about one by one, large, beside the photo; the rest are seen together, small, and
+ * one yes is enough for all that are right.
+ */
+function Pictures({ page, busy, onSay }: { page: Page; busy: string; onSay: (name: string | string[], approved: boolean | null, note: string) => void }) {
   const { t } = useI18n();
   const [why, setWhy] = useState<Record<string, string>>({});
   // A yes from before holds (an earlier version, an earlier visit): those wait folded, and only what is new is asked about.
@@ -310,7 +316,7 @@ function Pictures({ page, busy, onSay }: { page: Page; busy: string; onSay: (nam
         {some.map((x) => (
           <li key={x.name} className={cn("space-y-2 rounded-xl border p-3", x.approved === true ? "border-emerald-300" : x.approved === false ? "border-red-300" : "border-slate-200")}>
             <a href={x.url} target="_blank" rel="noreferrer" className="block rounded-lg bg-slate-200">
-              <img src={x.url} alt={x.name} width={x.w} height={x.h} loading="lazy" className="mx-auto h-56 w-auto max-w-full object-contain" />
+              <img src={x.url} alt={t("sitePage.picture", { n: page.pictures.indexOf(x) + 1 })} width={x.w} height={x.h} loading="lazy" className="mx-auto h-56 w-auto max-w-full object-contain" />
             </a>
             {x.beside.length > 0 && (
               <div className="flex flex-wrap items-center gap-2">
@@ -323,17 +329,45 @@ function Pictures({ page, busy, onSay }: { page: Page; busy: string; onSay: (nam
               <Button variant={x.approved === true ? "primary" : "secondary"} className="flex-1" aria-pressed={x.approved === true} disabled={!!busy} loading={busy === `pic-${x.name}`} onClick={() => onSay(x.name, x.approved === true ? null : true, "")}>{t(x.face ? "sitePage.yesFace" : "sitePage.yes")}</Button>
               <Button variant={x.approved === false ? "danger" : "secondary"} aria-pressed={x.approved === false} disabled={!!busy} onClick={() => onSay(x.name, x.approved === false ? null : false, why[x.name] ?? x.note)}>{t("sitePage.no")}</Button>
             </div>
-            {x.approved === false && (
-              <div>
-                <label htmlFor={`why-${x.name}`} className="mb-1 block text-sm">{t("sitePage.noWhy")}</label>
-                <Textarea id={`why-${x.name}`} rows={2} maxLength={400} value={why[x.name] ?? x.note} onChange={(e) => setWhy({ ...why, [x.name]: e.target.value })} onBlur={() => (why[x.name] ?? x.note) !== x.note && onSay(x.name, false, why[x.name])} />
-              </div>
-            )}
+            {x.approved === false && said(x)}
           </li>
         ))}
       </ul>
   );
+  const said = (x: Picture) => (
+    <div>
+      <label htmlFor={`why-${x.name}`} className="mb-1 block text-sm">{t("sitePage.noWhy")}</label>
+      <Textarea id={`why-${x.name}`} rows={2} maxLength={400} value={why[x.name] ?? x.note} onChange={(e) => setWhy({ ...why, [x.name]: e.target.value })} onBlur={() => (why[x.name] ?? x.note) !== x.note && onSay(x.name, false, why[x.name])} />
+    </div>
+  );
+  const small = (some: Picture[]) => {
+    const rest = some.filter((x) => x.approved === null).map((x) => x.name);
+    return (
+      <div className="space-y-3">
+        <p className="text-sm font-medium">{t("sitePage.askThing")}</p>
+        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+          {some.map((x, n) => (
+            <li key={x.name} className={cn("space-y-2 rounded-xl border p-2", x.approved === true ? "border-emerald-300" : x.approved === false ? "col-span-2 border-red-300" : "border-slate-200")}>
+              <a href={x.url} target="_blank" rel="noreferrer" className="block rounded-lg bg-slate-200">
+                <img src={x.url} alt={t("sitePage.picture", { n: n + 1 })} width={x.w} height={x.h} loading="lazy" className="mx-auto h-36 w-auto max-w-full object-contain" />
+              </a>
+              <div className="flex gap-2">
+                <Button variant={x.approved === true ? "primary" : "secondary"} className="flex-1 px-0" aria-pressed={x.approved === true} aria-label={`${t("sitePage.yes")}: ${t("sitePage.picture", { n: n + 1 })}`} disabled={!!busy} loading={busy === `pic-${x.name}`} onClick={() => onSay(x.name, x.approved === true ? null : true, "")}><Check className="size-4" aria-hidden /></Button>
+                <Button variant={x.approved === false ? "danger" : "secondary"} className="flex-1 px-0" aria-pressed={x.approved === false} aria-label={`${t("sitePage.no")}: ${t("sitePage.picture", { n: n + 1 })}`} disabled={!!busy} onClick={() => onSay(x.name, x.approved === false ? null : false, why[x.name] ?? x.note)}><X className="size-4" aria-hidden /></Button>
+              </div>
+              {x.approved === false && said(x)}
+            </li>
+          ))}
+        </ul>
+        {rest.length > 1 && <Button variant="secondary" loading={busy === "pic-rest"} disabled={!!busy} onClick={() => onSay(rest, true, "")}>{t(rest.length === some.length ? "sitePage.yesAll" : "sitePage.yesRest")}</Button>}
+      </div>
+    );
+  };
   const asked = page.pictures.filter((x) => !before.has(x.name)), held = page.pictures.filter((x) => before.has(x.name));
+  const both = (some: Picture[]) => {
+    const own = some.filter((x) => x.mine || x.face), things = some.filter((x) => !x.mine && !x.face);
+    return <div className="space-y-5">{own.length > 0 && list(own)}{things.length > 0 && small(things)}</div>;
+  };
   return (
     <section className="space-y-3">
       {asked.length > 0 && (
@@ -342,11 +376,11 @@ function Pictures({ page, busy, onSay }: { page: Page; busy: string; onSay: (nam
           <p className="text-sm text-slate-600">{t("sitePage.checkHint")}</p>
         </div>
       )}
-      {asked.length > 0 && list(asked)}
+      {asked.length > 0 && both(asked)}
       {held.length > 0 && (
         <details className="rounded-xl border border-slate-200 p-4">
           <summary className="cursor-pointer text-sm font-medium">{t("sitePage.held", { n: held.length })}</summary>
-          <div className="mt-4">{list(held)}</div>
+          <div className="mt-4">{both(held)}</div>
         </details>
       )}
     </section>

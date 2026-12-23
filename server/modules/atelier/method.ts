@@ -99,7 +99,7 @@ Cream or beige with a serif and a rust accent. Near-black with one neon. Three c
 5. Look at the moments in between (the stages at a third and two thirds of the way), and at what happens after a press or a drag.
 6. Then the computer, the other sizes, less movement.
 7. Go through it once more and take out what isn't needed. Make the biggest thing bigger.
-8. hand_in tries every button on six screens and lists what is broken. Fix all of it; when it disagrees with a deliberate choice, change the choice so that both are right.
+8. hand_in tries every button on seven screens and lists what is broken. Fix all of it; when it disagrees with a deliberate choice, change the choice so that both are right.
 At least three full rounds of looking and changing after everything stands. The first version is never the one.
 Your work has an end, and look tells you how much of this round is left. Every answer costs, so do together what belongs together: all the edits you have in mind in one answer, and the phone and the computer after them. Spend it on what a visitor sees first. When a third is left everything stands on all screens, and what comes after only makes it better.
 
