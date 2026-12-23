@@ -41,16 +41,53 @@ export async function needVerified(req: Request, res: Response) {
   return false;
 }
 
+type LinkRow = { user_id: string; expires_at: number; used_at: number | null };
+const linkRow = (token: string) => db().prepare("SELECT user_id, expires_at, used_at FROM email_verify WHERE token_hash = ?").get(sha256(token)) as LinkRow | undefined;
+/** A password nobody knows any more: only a reset link opens the account. */
+const LOCKED = "!taken:";
+const lockPassword = (userId: string) => db().prepare("UPDATE users SET password_hash = ? WHERE id = ?").run(`${LOCKED}${crypto.randomBytes(16).toString("hex")}`, userId);
+
 /**
- * The link from the mail: the address is theirs. Pressed in the account's own session, that's all.
- * Pressed anywhere else, whoever holds the mailbox may not be whoever chose the password (someone can
- * register another person's address), so the mailbox wins: everyone else is signed out, what they set
- * up stops (takeBack), and the person who pressed chooses a new password. Returns where to send them.
+ * Where a link from the mail stands, so its page can say it in plain words: "open" can still be pressed, "done" the
+ * address is proven, "disowned" its owner said it wasn't them, "old" three days have passed, "bad" no such link.
+ */
+export function verificationState(token: string) {
+  const row = linkRow(token);
+  if (!row) return { state: "bad" as const };
+  const u = db()
+    .prepare(
+      `SELECT u.email, u.name, u.email_verified AS proven, u.password_hash LIKE '${LOCKED}%' AS locked,
+         (SELECT w.name FROM members m JOIN workspaces w ON w.id = m.workspace_id WHERE m.user_id = u.id AND w.kind <> 'personal' ORDER BY w.primary_owner = u.id DESC LIMIT 1) AS business
+       FROM users u WHERE u.id = ?`
+    )
+    .get(row.user_id) as { email: string; name: string; proven: number; locked: number; business: string | null };
+  const state = u.proven ? ("done" as const) : row.used_at && u.locked ? ("disowned" as const) : row.used_at || row.expires_at < now() ? ("old" as const) : ("open" as const);
+  return { state, userId: row.user_id, email: u.email, name: noLinks(u.name, 60), business: noLinks(u.business ?? "", 80) };
+}
+
+/**
+ * "It wasn't me": whoever registered this address loses every way in and nothing they set up acts any more (takeBack).
+ * The address stays unproven, and the person who pressed is asked for nothing: they never wanted an account here
+ * (should they want this one after all, "forgot password" gives it to them).
+ */
+export function disown(token: string) {
+  const row = linkRow(token);
+  if (!row || row.used_at || row.expires_at < now() || emailVerified(row.user_id)) return false;
+  db().prepare("UPDATE email_verify SET used_at = ? WHERE token_hash = ?").run(now(), sha256(token));
+  takeBack(row.user_id);
+  lockPassword(row.user_id);
+  return true;
+}
+
+/**
+ * The link from the mail: the address is theirs. Pressed in the account's own session, or by someone who read whose
+ * registration it is and said it is theirs (`sameUser`; the usual case: registered on the computer, the mail opened on
+ * the phone), that's all. Pressed anywhere else without a word, whoever holds the mailbox may not be whoever chose the
+ * password (someone can register another person's address), so the mailbox wins: everyone else is signed out, what they
+ * set up stops (takeBack), and the person who pressed chooses a new password. Returns where to send them.
  */
 export function useVerification(token: string, sameUser = false): false | { userId: string; resetToken?: string } {
-  const row = db().prepare("SELECT user_id, expires_at, used_at FROM email_verify WHERE token_hash = ?").get(sha256(token)) as
-    | { user_id: string; expires_at: number; used_at: number | null }
-    | undefined;
+  const row = linkRow(token);
   if (!row || row.used_at || row.expires_at < now()) return false;
   db().prepare("UPDATE email_verify SET used_at = ? WHERE token_hash = ?").run(now(), sha256(token));
   const was = (db().prepare("SELECT email_verified FROM users WHERE id = ?").get(row.user_id) as { email_verified: number } | undefined)?.email_verified;
@@ -59,7 +96,7 @@ export function useVerification(token: string, sameUser = false): false | { user
   if (sameUser || was) return { userId: row.user_id };
   takeBack(row.user_id);
   // The old password is someone else's guess at best: it stops working; a reset link picks a new one.
-  db().prepare("UPDATE users SET password_hash = ? WHERE id = ?").run(`!taken:${crypto.randomBytes(16).toString("hex")}`, row.user_id);
+  lockPassword(row.user_id);
   const resetToken = crypto.randomBytes(32).toString("base64url");
   db().prepare("INSERT INTO password_resets (token_hash, user_id, expires_at) VALUES (?,?,?)").run(sha256(resetToken), row.user_id, now() + 3600e3);
   return { userId: row.user_id, resetToken };

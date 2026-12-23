@@ -19,6 +19,15 @@ export function failureText(status: number, serverError?: string) {
   return t("common.error", { status });
 }
 
+/**
+ * The server says nobody is signed in on this device any more (signed out elsewhere, a new password, a month without a
+ * visit). lib/auth.tsx is told, makes sure, and shows the sign-in page; it used to look like a screen that never ends.
+ */
+let signedOut = () => {};
+export const whenSignedOut = (f: () => void) => void (signedOut = f);
+/** A wrong password at the door is a 401 too, and says nothing about who is signed in. */
+const noticeSignedOut = (status: number, path: string) => status === 401 && !path.startsWith("/api/auth/login") && signedOut();
+
 export async function api<T = any>(path: string, opts: { method?: string; body?: unknown } = {}): Promise<T> {
   let res: Response;
   try {
@@ -32,6 +41,7 @@ export async function api<T = any>(path: string, opts: { method?: string; body?:
     throw new ApiError(failureText(0), 0);
   }
   const data = await res.json().catch(() => ({}));
+  noticeSignedOut(res.status, path);
   if (!res.ok) throw new ApiError(failureText(res.status, typeof data.error === "string" ? data.error : undefined), res.status, data.errors, data);
   return data as T;
 }
@@ -57,6 +67,7 @@ export async function stream(path: string, body: unknown, onEvent: (e: StreamEve
   });
   if (!res.ok || !res.body) {
     const data = await res.json().catch(() => ({}));
+    noticeSignedOut(res.status, path);
     throw new ApiError(failureText(res.status, typeof data.error === "string" ? data.error : undefined), res.status);
   }
   const reader = res.body.getReader();

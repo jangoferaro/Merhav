@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { NewPasswordField } from "../components/PasswordField";
+import { NewPasswordField, PasswordInput } from "../components/PasswordField";
 import { Link } from "wouter";
 import { api } from "../lib/api";
 import { useAuth } from "../lib/auth";
@@ -49,6 +49,9 @@ export default function AuthPage({ mode }: { mode: "login" | "register" }) {
         )}
         <Card className="p-6">
           <h1 className="mb-5 text-xl font-bold">{mode === "login" ? t("auth.login") : t("auth.register")}</h1>
+          {mode === "login" && new URLSearchParams(location.search).get("ended") === "1" && (
+            <p role="status" className="mb-5 rounded-lg bg-amber-50 px-4 py-3 text-sm text-amber-900">{t("auth.ended")}</p>
+          )}
           {google && (
             <>
               <a
@@ -86,7 +89,7 @@ export default function AuthPage({ mode }: { mode: "login" | "register" }) {
             {mode === "register" ? (
               <NewPasswordField value={form.password} onChange={(password) => setForm((f) => ({ ...f, password }))} context={{ email: form.email, name: form.name, business: form.workspaceName }} />
             ) : (
-              <div><Label>{t("auth.password")}</Label><Input type="password" dir="ltr" autoComplete="current-password" value={form.password} onChange={set("password")} required /></div>
+              <div><Label>{t("auth.password")}</Label><PasswordInput autoComplete="current-password" value={form.password} onChange={set("password")} required /></div>
             )}
             <ErrorText error={error} />
             <Button type="submit" loading={busy} className="w-full">{mode === "login" ? t("auth.submitLogin") : t("auth.submitRegister")}</Button>

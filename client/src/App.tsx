@@ -52,10 +52,18 @@ const afterLogin = () => {
   return next.startsWith("/") && !next.startsWith("//") && !next.includes("\\") ? next : "/dashboard";
 };
 
+/** To the sign-in page, and from it back to the very place the person was in. */
+function SignIn() {
+  const { ended } = useAuth();
+  const at = window.location.pathname + window.location.search + window.location.hash;
+  const q = new URLSearchParams({ ...(at !== "/dashboard" && { next: at }), ...(ended && { ended: "1" }) }).toString();
+  return <Redirect to={q ? `/login?${q}` : "/login"} />;
+}
+
 function Private({ children }: { children: React.ReactNode }) {
   const { me } = useAuth();
   if (!me) return <Spinner />;
-  if (!me.user) return <Redirect to="/login" />;
+  if (!me.user) return <SignIn />;
   return <Shell><HashScroll />{children}</Shell>;
 }
 
@@ -105,7 +113,7 @@ function Routes() {
       <Route path="/blog/:post">{(p) => (me?.site ? <BlogPostPage slug={me.site} post={p.post} /> : <Redirect to="/" />)}</Route>
       <Route path="/p/:slug">{(p) => <SitePage slug={p.slug} />}</Route>
       <Route path="/personal">{me === null ? <Spinner /> : me.user ? <Redirect to="/assistant" /> : <PersonalLanding />}</Route>
-      <Route path="/welcome">{me === null ? <Spinner /> : !me.user ? <Redirect to="/login" /> : me.workspace?.kind === "personal" ? <Redirect to="/assistant" /> : <Welcome />}</Route>
+      <Route path="/welcome">{me === null ? <Spinner /> : !me.user ? <SignIn /> : me.workspace?.kind === "personal" ? <Redirect to="/assistant" /> : <Welcome />}</Route>
       <Route path="/dashboard">{me?.workspace?.kind === "personal" ? <Redirect to="/assistant" /> : <Private><Dashboard /></Private>}</Route>
       <Route path="/assistant"><Private><PersonalHome /></Private></Route>
       <Route path="/brain"><Private><Brain /></Private></Route>
