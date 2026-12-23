@@ -1,8 +1,8 @@
 /**
  * Lab only, and only after the owner's yes to CAP: our designer (server/modules/atelier) builds a page with the real
  * models, the whole way an owner goes: sign in, the profile, the photos, the answer about pictures made with AI, the
- * press, a yes to every picture, and the page online on this machine alone. The two made-up businesses of the
- * rehearsals, so that what the product makes can be held beside what the rehearsals made. Nobody is contacted. The cap
+ * press, a yes to every picture, and the page online on this machine alone. The made-up businesses of the rehearsals,
+ * so that what the product makes can be held beside what the rehearsals made. Nobody is contacted. The cap
  * is held by the product's own budget; every answer of the designer is kept, to read where the money went. The result
  * is sealed. EVAL_RUN=at-<n>. Without real keys (ANTHROPIC_BASE_URL on this machine) it is a free dry run.
  */
@@ -13,7 +13,7 @@ import path from "node:path";
 
 /** Dollars for the whole run, and for one page, its pictures included. Zero until the owner has said how much. */
 const CAP = 0, PAGE = 0;
-const WHO = ["he"] as const;
+const WHO = ["drive"] as const;
 
 const dry = /^http:\/\/127\.0\.0\.1:/.test(process.env.ANTHROPIC_BASE_URL ?? "");
 const run = process.env.EVAL_RUN ?? "";
@@ -78,10 +78,29 @@ globalThis.fetch = async (url, init) => {
   return res;
 };
 
-type Who = { name: string; about: string; phone: string; hours: string; area: string; services: { name: string; price: string; duration: string; notes: string }[]; brief: Record<string, string>; choice: "me" | "things"; photos: { file: string; kind: "me" | "place" | "work" }[] };
-const BUSINESS: Record<"he" | "it", Who> = {
-  he: {
-    name: "קיר כפול", phone: "052-555-0199", hours: "ימים א'-ה' 12:00-22:00, יום ו' 9:00-13:00", area: "חולון, קריית שרת",
+type Who = { l: "he" | "it"; name: string; about: string; phone: string; hours: string; area: string; services: { name: string; price: string; duration: string; notes: string }[]; brief: Record<string, string>; choice: "me" | "things"; photos: { file: string; kind: "me" | "place" | "work"; about?: string }[]; faq?: { q: string; a: string }[] };
+const BUSINESS: Record<"drive" | "studio" | "plumber", Who> = {
+  drive: {
+    l: "he", name: "נהיגה עם סיגל", phone: "052-555-0148", hours: "ימים א'-ה' 7:00-20:00, יום ו' 7:00-13:00", area: "באר שבע, עומר, להבים ומיתר",
+    about: "מורה נהיגה בבאר שבע, על רכב אוטומטי. תלמידים חדשים, וגם אנשים שיש להם רישיון ולא נוהגים כבר שנים.",
+    services: [
+      { name: "שיעור נהיגה", price: "170 ₪", duration: "40 דקות", notes: "אוספת מהבית או מבית הספר" },
+      { name: "שיעור כפול", price: "320 ₪", duration: "80 דקות", notes: "" },
+      { name: "שיעור למי שיש רישיון ולא נוהג", price: "200 ₪", duration: "שעה", notes: "אפשר גם באוטו שלכם" },
+      { name: "יום הטסט", price: "380 ₪", duration: "", notes: "שיעור לפני הטסט והאוטו לטסט" },
+    ],
+    faq: [{ q: "אפשר לשלם בביט?", a: "כן, אחרי כל שיעור." }],
+    brief: {
+      story: "אני סיגל. 12 שנה נהגתי באוטובוס עירוני, ולפני 19 שנה עברתי לשבת בכיסא שליד. אני מלמדת על האוטו האדום הזה, כל באר שבע כבר מכירה אותו.",
+      praise: "אומרים שאצלי לא צועקים. הרבה באים אליי אחרי שנכשלו בטסט אצל מישהו אחר, והם כבר מפחדים מהאוטו.",
+      different: "את השיעור הראשון עושים במגרש ריק. בלי מכוניות, בלי צפירות. לכביש יוצאים רק כשהתלמיד אומר לי שהוא מוכן, לא כשאני אומרת.",
+      detail: "יש לי דוושת בלם גם בצד שלי. אני אומרת לכולם: כל עוד אני פה, אתם לא לבד. ובתא הכפפות יש תמיד סוכריות לימון.",
+    },
+    choice: "me",
+    photos: [{ file: "sigal-car.jpg", kind: "me", about: "אני והאוטו, בחניה ליד הבית" }, { file: "lot.jpg", kind: "place", about: "המגרש שבו מתחילים" }],
+  },
+  studio: {
+    l: "he", name: "קיר כפול", phone: "052-555-0199", hours: "ימים א'-ה' 12:00-22:00, יום ו' 9:00-13:00", area: "חולון, קריית שרת",
     about: "אולפן הקלטות קטן בחולון, בתוך מקלט ישן של בניין. בעיקר לאנשים שאף פעם לא הקליטו: שיר ליום הולדת או לחתונה, פודקאסט ראשון, סיפור החיים של סבא וסבתא. את הכתובת המדויקת אני שולחת כשקובעים. האולפן של אדם אחד: רק אני שם, ומי שבא.",
     services: [
       { name: "שיר אחד, מההקלטה ועד קובץ מוכן", price: "950 ₪", duration: "כ-3 שעות", notes: "" },
@@ -97,8 +116,8 @@ const BUSINESS: Record<"he" | "it", Who> = {
     choice: "me",
     photos: [{ file: "ronit-desk.jpg", kind: "me" }, { file: "ronit-door.jpg", kind: "me" }, { file: "room.jpg", kind: "place" }, { file: "door.jpg", kind: "place" }],
   },
-  it: {
-    name: "Marta Idraulica", phone: "351 555 0199", hours: "lun-ven 8:00-19:00, sab 9:00-13:00", area: "Torino: San Salvario, Vanchiglia, Borgo Po, Crocetta",
+  plumber: {
+    l: "it", name: "Marta Idraulica", phone: "351 555 0199", hours: "lun-ven 8:00-19:00, sab 9:00-13:00", area: "Torino: San Salvario, Vanchiglia, Borgo Po, Crocetta",
     about: "Idraulica a Torino. Piccole riparazioni, scaldabagni, bagni rifatti. Lavoro da sola. Rispondo io ai messaggi, di solito tra un lavoro e l'altro. Non ho foto, non mi piace farmi fotografare.",
     services: [
       { name: "Perdita (rubinetto, sifone, cassetta del WC)", price: "60 €", duration: "", notes: "uscita e prima mezz'ora incluse" },
@@ -136,10 +155,10 @@ async function main() {
   await new Promise<void>((ok) => void app.listen(ENV.port, "127.0.0.1", () => ok()));
   const spent = () => (db().prepare("SELECT COALESCE(SUM(cost_usd),0) AS u FROM usage").get() as { u: number }).u;
 
-  const one = async (l: "he" | "it") => {
-    const b = BUSINESS[l], email = `${l}-${run}@example.com`, password = crypto.randomBytes(12).toString("base64url") + "aA1!", t0 = Date.now(), before = spent();
+  const one = async (who: keyof typeof BUSINESS) => {
+    const b = BUSINESS[who], l = b.l, email = `${who}-${run}@example.com`, password = crypto.randomBytes(12).toString("base64url") + "aA1!", t0 = Date.now(), before = spent();
     const { workspaceId: ws } = createUserWithWorkspace(email, "Lab", password, b.name, l, { verified: true });
-    db().prepare("UPDATE workspaces SET plan = 'business', business_description = ?, profile = ? WHERE id = ?").run(b.about, JSON.stringify(ProfileSchema.parse({ phone: b.phone, hours: b.hours, serviceArea: b.area, services: b.services })), ws);
+    db().prepare("UPDATE workspaces SET plan = 'business', business_description = ?, profile = ? WHERE id = ?").run(b.about, JSON.stringify(ProfileSchema.parse({ phone: b.phone, hours: b.hours, serviceArea: b.area, services: b.services, faq: b.faq ?? [] })), ws);
     let cookie = "";
     const go = async (method: string, url: string, body?: object) => {
       const r = await real(HERE + url, { method, headers: { cookie, "content-type": "application/json" }, body: body && JSON.stringify(body) });
@@ -153,7 +172,7 @@ async function main() {
     await go("PUT", "/api/site/content", { ...content, brief: { ...content.brief, ...b.brief } });
     for (const p of b.photos) {
       const m = await go("POST", "/api/studio/uploads", { filename: p.file, base64: fs.readFileSync(new URL(`./atelier-photos/${p.file}`, import.meta.url)).toString("base64") });
-      await go("POST", "/api/site/page/photos", { id: m.id, kind: p.kind });
+      await go("POST", "/api/site/page/photos", { id: m.id, kind: p.kind, about: p.about });
     }
     await go("PUT", "/api/site/page/choice", { choice: b.choice });
     const { page: started } = await go("POST", "/api/site/page/build"), id = started.id as string;
@@ -161,12 +180,12 @@ async function main() {
     void pageDone(id).finally(() => (over = true));
     while (!over) {
       const now = getPage(ws, id)?.stage ?? "";
-      if (now !== stage) log(`${l} ${(stage = now) || "done"} $${(spent() - before).toFixed(2)} ${Math.round((Date.now() - t0) / 60_000)} min`);
+      if (now !== stage) log(`${who} ${(stage = now) || "done"} $${(spent() - before).toFixed(2)} ${Math.round((Date.now() - t0) / 60_000)} min`);
       await new Promise((ok) => setTimeout(ok, dry ? 300 : 3000));
     }
     const p = getPage(ws, id)!, pictures = picturesOf(id);
     const out = {
-      l, id, status: p.status, minutes: (Date.now() - t0) / 60_000, usd: spent() - before, plan: p.plan, files: p.files, eyes: p.eyes, faults: p.faults,
+      who, l, id, status: p.status, minutes: (Date.now() - t0) / 60_000, usd: spent() - before, plan: p.plan, files: p.files, eyes: p.eyes, faults: p.faults,
       pictures: pictures.map((x) => ({ ...x, data: pictureData(ws, x.file)?.toString("base64") ?? "" })),
       usage: db().prepare("SELECT feature, model, count(*) AS n, SUM(cost_usd) AS usd FROM usage WHERE workspace_id = ? GROUP BY feature, model").all(ws),
       online: "",
@@ -181,11 +200,11 @@ async function main() {
     return out;
   };
   const results: unknown[] = [];
-  for (const l of WHO) {
-    const r = await one(l).catch((e) => ({ l, error: (e as Error).message.slice(0, 400) }));
+  for (const who of WHO) {
+    const r = await one(who).catch((e) => ({ who, error: (e as Error).message.slice(0, 400) }));
     results.push(r);
     fs.writeFileSync(RESULT, JSON.stringify({ usd: spent(), results, steps }));
-    log(`${l}: ${"error" in r ? r.error : `${r.status}, $${r.usd.toFixed(2)}, ${r.minutes.toFixed(0)} min, ${r.pictures.length} pictures, ${r.online}`}`);
+    log(`${who}: ${"error" in r ? r.error : `${r.status}, $${r.usd.toFixed(2)}, ${r.minutes.toFixed(0)} min, ${r.pictures.length} pictures, ${r.online}`}`);
   }
   log(`done: $${spent().toFixed(3)}`);
 }
