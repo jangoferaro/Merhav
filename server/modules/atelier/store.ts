@@ -40,12 +40,14 @@ export type Status = "making" | "ready" | "live" | "old" | "failed" | "taken" | 
 export const MONTH = 30 * 86_400_000;
 /** What the designer is doing now, as the owner sees it. */
 export type Stage = "waiting" | "idea" | "pictures" | "building" | "looking" | "trying" | "eyes" | "again" | "";
-export type Page = { id: string; ws: string; version: number; status: Status; stage: Stage; ask: string; plan: string; files: Files; /** The version that worked before the round now going on, to go back to. */ stood: Files | null; /** The services as they were when the page was built. */ facts: { services: Service[]; /** What moved in the profile since the version this one is made from, in words. */ moved?: string }; eyes: string; faults: Fault[]; /** The picture a shared link shows. */ card: string; tries: number; created: number; updated: number };
+/** Where on the page the owner pointed: which screen, how far down (0 to 1), where on the screen (0 to 1), and what lies there, from the front to the back. */
+export type Spot = { screen: "phone" | "computer"; way: number; x: number; y: number; things: string[] };
+export type Page = { id: string; ws: string; version: number; status: Status; stage: Stage; ask: string; /** `ask` is no wish but something that does not work: ours to put right, and not counted as a change. */ wrong: { spot?: Spot } | null; plan: string; files: Files; /** The version that worked before the round now going on, to go back to. */ stood: Files | null; /** The services as they were when the page was built. */ facts: { services: Service[]; /** What moved in the profile since the version this one is made from, in words. */ moved?: string }; eyes: string; faults: Fault[]; /** The picture a shared link shows. */ card: string; tries: number; created: number; updated: number };
 export type Kept = Picture & { file: string; /** The owner's upload it is. */ media: string; approved: boolean | null; note: string };
 
-type PageRow = { id: string; workspace_id: string; version: number; status: Status; stage: Stage; ask: string; plan: string; files: string; facts: string; eyes: string; faults: string; stood: string; card: string; tries: number; created_at: number; updated_at: number };
+type PageRow = { id: string; workspace_id: string; version: number; status: Status; stage: Stage; ask: string; wrong: string; plan: string; files: string; facts: string; eyes: string; faults: string; stood: string; card: string; tries: number; created_at: number; updated_at: number };
 const pageOf = (r: PageRow): Page => ({
-  id: r.id, ws: r.workspace_id, version: r.version, status: r.status, stage: r.stage, ask: r.ask, plan: r.plan, eyes: r.eyes, card: r.card, tries: r.tries, created: r.created_at, updated: r.updated_at,
+  id: r.id, ws: r.workspace_id, version: r.version, status: r.status, stage: r.stage, ask: r.ask, wrong: r.wrong ? (JSON.parse(r.wrong) as NonNullable<Page["wrong"]>) : null, plan: r.plan, eyes: r.eyes, card: r.card, tries: r.tries, created: r.created_at, updated: r.updated_at,
   files: { ...NO_FILES, ...(JSON.parse(r.files) as Partial<Files>) },
   facts: { services: [], ...(JSON.parse(r.facts) as Partial<Page["facts"]>) },
   faults: JSON.parse(r.faults) as Fault[],
@@ -71,13 +73,13 @@ export const livePage = (ws: string) => {
 export const pagesBeingMade = () => (db().prepare("SELECT * FROM site_pages WHERE status = 'making' ORDER BY created_at").all() as PageRow[]).map(pageOf);
 
 /** A new version: empty, or everything of an earlier one with what the owner asks to change. */
-export function newPage(ws: string, o: { from?: Page; ask?: string } = {}): Page {
+export function newPage(ws: string, o: { from?: Page; ask?: string; wrong?: Page["wrong"] } = {}): Page {
   const id = newId(), at = now(), start = o.from ? inPlace(o.from) : { files: NO_FILES, moved: "" };
   tx(db(), () => {
     const v = (db().prepare("SELECT max(version) AS v FROM site_pages WHERE workspace_id = ?").get(ws) as { v: number | null }).v ?? 0;
     db()
-      .prepare("INSERT INTO site_pages (id, workspace_id, version, status, stage, ask, plan, files, facts, created_at, updated_at) VALUES (?,?,?,'making','waiting',?,?,?,?,?,?)")
-      .run(id, ws, v + 1, o.ask ?? "", o.from?.plan ?? "", JSON.stringify(start.files), JSON.stringify({ services: [], moved: start.moved }), at, at);
+      .prepare("INSERT INTO site_pages (id, workspace_id, version, status, stage, ask, wrong, plan, files, facts, created_at, updated_at) VALUES (?,?,?,'making','waiting',?,?,?,?,?,?,?)")
+      .run(id, ws, v + 1, o.ask ?? "", o.wrong ? JSON.stringify(o.wrong) : "", o.from?.plan ?? "", JSON.stringify(start.files), JSON.stringify({ services: [], moved: start.moved }), at, at);
     if (o.from) db().prepare("INSERT INTO site_page_pictures SELECT ?, workspace_id, name, file, w, h, mime, origin, cut, face, about, made_from, media_id, approved, note FROM site_page_pictures WHERE page_id = ?").run(id, o.from.id);
   });
   return getPage(ws, id)!;

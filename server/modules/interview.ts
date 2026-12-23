@@ -73,14 +73,14 @@ export function interviewTools(workspaceId: string): ToolImpl[] {
       ? [
           {
             name: "change_site_page",
-            description: "Has the designer change something on the business's own page (its words, pictures, sizes, a part of it). Only what the owner asked for, in their words. The designer works in the background; the new version waits for the owner in the dashboard (My Site), and nothing online changes until they put it there.",
-            schema: z.object({ ask: z.string().min(3).max(2000) }),
-            inputSchema: { type: "object", properties: { ask: { type: "string", description: "what the owner wants changed, as they said it" } }, required: ["ask"] },
-            run: async ({ ask }: { ask: string }) => {
+            description: "Has the designer change something on the business's own page (its words, pictures, sizes, a part of it). Only what the owner asked for, in their words. The designer works in the background; the new version waits for the owner in the dashboard (My Site), and nothing online changes until they put it there. broken: true when something on the page does not work or cannot be seen: putting that right is not counted among their changes.",
+            schema: z.object({ ask: z.string().min(3).max(2000), broken: z.boolean().optional() }),
+            inputSchema: { type: "object", properties: { ask: { type: "string", description: "what the owner wants changed, as they said it" }, broken: { type: "boolean", description: "something on the page does not work, is hidden or is cut off (not a wish)" } }, required: ["ask"] },
+            run: async ({ ask, broken }: { ask: string; broken?: boolean }) => {
               const pages = pagesOf(workspaceId), from = pages.find((p) => p.status === "ready" || p.status === "live");
               if (!from) return "There is no page to change yet.";
               try {
-                (await import("./atelier/job")).buildPage(workspaceId, { from: from.id, ask });
+                (await import("./atelier/job")).buildPage(workspaceId, { from: from.id, ask, wrong: broken ? {} : undefined });
               } catch (e) {
                 if (e instanceof UserError) return `Not started: ${wsText(workspaceId, e.key, e.vars)}`;
                 throw e;

@@ -119,11 +119,12 @@ async function goTo(page: Page, to: number | string, steps = 10) {
   );
 }
 
-export type Act = { press?: string; hover?: string; drag?: [number, number][]; type?: string; on?: string; wait?: number };
+export type Act = { press?: string; hover?: string; drag?: [number, number][]; type?: string; on?: string; wait?: number; /** Goes there; whatever was pressed stays pressed. */ go?: number | string };
 /** Something is done, not only waited for: then `wait` is how long after it the photograph is taken. */
-const doing = (a: Act) => !!(a.press || a.hover || a.drag || a.type !== undefined);
+const doing = (a: Act) => !!(a.press || a.hover || a.drag || a.type !== undefined || a.go !== undefined);
 async function act(page: Page, a: Act, touch: boolean) {
   if (a.wait && !doing(a)) return void (await page.waitForTimeout(Math.min(6000, a.wait)));
+  if (a.go !== undefined) return goTo(page, a.go);
   if (a.hover) return void (await page.hover(a.hover));
   if (a.press) return void (touch ? await page.tap(a.press) : await page.click(a.press));
   if (a.type !== undefined && a.on) return void (await page.fill(a.on, a.type));
@@ -197,7 +198,7 @@ export function film(w: Work, q: LookAt): Promise<Looked> {
       await snap(typeof p === "number" ? `${Math.round(p * 100)}% of the way down` : p);
     }
     for (const [i, a] of (q.act ?? []).slice(0, 10).entries()) {
-      const name = a.press ? `press ${a.press}` : a.hover ? `hover ${a.hover}` : a.drag ? `drag on ${a.on ?? "the screen"}` : a.type !== undefined ? `type in ${a.on}` : `wait ${a.wait} ms`, after = doing(a) ? (a.wait === undefined ? 450 : Math.min(6000, Math.max(0, a.wait))) : 0;
+      const name = a.go !== undefined ? `going ${typeof a.go === "number" ? `to ${Math.round(a.go * 100)}%` : `to ${a.go}`}` : a.press ? `press ${a.press}` : a.hover ? `hover ${a.hover}` : a.drag ? `drag on ${a.on ?? "the screen"}` : a.type !== undefined ? `type in ${a.on}` : `wait ${a.wait} ms`, after = doing(a) ? (a.wait === undefined ? 450 : Math.min(6000, Math.max(0, a.wait))) : 0;
       await act(page, a, view.width < 1000).catch((e) => notes.push(`"${name}" did not work: ${(e as Error).message.split("\n")[0]}`));
       await page.waitForTimeout(after);
       await snap(`${i + 1}. ${a.wait !== undefined && doing(a) ? `${after} ms after` : "after"} ${name}`);

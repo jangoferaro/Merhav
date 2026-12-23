@@ -18,11 +18,29 @@ const originOf = (req: Request) => {
 };
 const address = (file: string) => `/page-pictures/${file}`;
 
+/**
+ * In a preview only. The page is locked away from the app around it, so the app asks it: what lies at this place of the
+ * screen, from the front to the back, and how far down are we? (SitePageCard, where the owner points at what is wrong.)
+ */
+const POINTING = `<script>addEventListener("message", (e) => {
+  const q = e.data && e.data.whatIsAt; if (e.source !== parent || parent === self || !q) return;
+  const x = q.x * innerWidth, y = q.y * innerHeight, all = document.documentElement, end = all.scrollHeight - innerHeight, seen = new Set(), things = [];
+  const hit = (o) => { const r = o.getBoundingClientRect(); return r.left <= x && r.right >= x && r.top <= y && r.bottom >= y; };
+  // What only shows and cannot be pressed counts too, and so do words that something else hides.
+  const words = [...document.querySelectorAll("body *")].filter((o) => [...o.childNodes].some((n) => n.nodeType === 3 && n.data.trim()) && !/^(SCRIPT|STYLE)$/.test(o.tagName) && hit(o));
+  for (const o of [...document.elementsFromPoint(x, y), ...words]) {
+    if (o === all || o === document.body || seen.has(o) || things.length > 5) continue; seen.add(o);
+    const says = (o.innerText || o.getAttribute("alt") || "").replace(/\\s+/g, " ").trim().slice(0, 80);
+    things.push((o.tagName.toLowerCase() + (o.id ? "#" + o.id : "") + [...o.classList].slice(0, 2).map((c) => "." + c).join("") + (says ? ' "' + says + '"' : "") + (o.checkVisibility && !o.checkVisibility({ opacityProperty: true, visibilityProperty: true }) ? " (cannot be seen now)" : "")).slice(0, 200));
+  }
+  e.source.postMessage({ thisIsAt: { n: q.n, way: end > 0 ? Math.min(1, Math.max(0, scrollY / end)) : 0, things } }, "*");
+});</script>\n`;
+
 const onPhone = (req: Request) => /\bMobi/i.test(req.get("user-agent") ?? "");
 /** The whole document. `live`: as the public sees it; otherwise a preview, whose links open beside it. `phone`: with the pictures a phone needs. */
 export function documentOf(page: Page, o: { live: boolean; phone?: boolean }) {
   const { facts } = factsFor(page), pictures = picturesOf(page.id), files = new Map(pictures.map((p) => [p.name, p.file]));
-  let head = '<meta name="robots" content="noindex">\n<base target="_blank">\n';
+  let head = '<meta name="robots" content="noindex">\n<base target="_blank">\n' + POINTING;
   if (o.live) {
     const m = pageMeta(page.ws), image = page.card ? `${ENV.publicUrl}${address(page.card)}` : m.image, says = headOf(page.files, facts, pictures);
     head = `${linkTags({ ...m, title: says.title || m.title, description: says.description || m.description, image, jsonLd: m.jsonLd.map((j) => ({ ...j, image: image || undefined })) })}\n`;

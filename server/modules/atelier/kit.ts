@@ -21,7 +21,11 @@ button{cursor:pointer}
 .sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition:none!important;scroll-behavior:auto!important}}`;
 
-/** Runs before the page's own code. Its description for the designer is KIT_GUIDE below: change both together. */
+/**
+ * Runs before the page's own code. Its description for the designer is KIT_GUIDE below: change both together.
+ * Scenes glide after the scroll by the clock, not by the frame, so a slow phone is not late for longer; and one that is
+ * out of sight is at its end at once, because what it moved over the whole page would lie over the next one.
+ */
 export const KIT_JS = `const kit = (() => {
   const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -33,16 +37,18 @@ export const KIT_JS = `const kit = (() => {
   // The height of the screen that does not change while a phone's address bar comes and goes.
   const gauge = document.createElement("div"); gauge.style.cssText = "position:fixed;top:0;height:100svh;width:0;visibility:hidden;pointer-events:none"; document.documentElement.append(gauge);
   const tall = () => gauge.offsetHeight || innerHeight;
-  const rows = []; let asked = false;
-  const step = () => {
-    asked = false; const h = tall(); let more = false;
-    for (const r of rows) { const b = r.el.getBoundingClientRect(); r.to = r.pin ? clamp(-b.top / Math.max(1, b.height - h)) : clamp((h - b.top) / (h + b.height)); }
+  // Pictures further down may wait until the page itself has loaded, but not longer: one that is parked off the screen would never come, least of all inside a frame, and whatever waits for it would never start.
+  addEventListener("load", () => { for (const i of $$("img[loading=lazy]")) i.loading = "eager"; });
+  const rows = []; let asked = false, then = 0;
+  const step = (now) => {
+    asked = false; const h = tall(), late = then ? Math.min(100, now - then) / 16.7 : 1; let more = false; then = now;
+    for (const r of rows) { const b = r.el.getBoundingClientRect(); r.to = r.pin ? clamp(-b.top / Math.max(1, b.height - h)) : clamp((h - b.top) / (h + b.height)); r.away = b.bottom <= 0 || b.top >= innerHeight; }
     for (const r of rows) {
-      const first = r.at === null; r.at = first || calm || !r.soft || Math.abs(r.to - r.at) < .0004 ? r.to : mix(r.at, r.to, r.soft);
+      const first = r.at === null; r.at = first || calm || !r.soft || r.away || Math.abs(r.to - r.at) < .0004 ? r.to : mix(r.at, r.to, 1 - (1 - r.soft) ** late);
       if (first || r.at !== r.was) { r.was = r.at; r.fn(r.at, r.el); }
       if (r.at !== r.to) more = true;
     }
-    if (more) ask();
+    if (more) ask(); else then = 0;
   };
   const ask = () => { if (!asked) { asked = true; requestAnimationFrame(step); } };
   addEventListener("scroll", ask, { passive: true }); addEventListener("resize", ask);
@@ -65,7 +71,7 @@ export const KIT_JS = `const kit = (() => {
   };
   const loop = (el, fn) => {
     el = typeof el === "string" ? $(el) : el; let on = false, live = true, was = 0, id = 0;
-    const go = (t) => { id = 0; if (!on || !live) return; const dt = Math.min(48, was ? t - was : 16); was = t; if (fn(dt / 1000, t / 1000) === false) { live = false; return; } id = requestAnimationFrame(go); };
+    const go = (t) => { id = 0; if (!on || !live) return; const dt = clamp(was ? t - was : 16, 1, 48); was = t; if (fn(dt / 1000, t / 1000) === false) { live = false; return; } id = requestAnimationFrame(go); };
     const start = () => { if (!id && on && live) { was = 0; id = requestAnimationFrame(go); } };
     new IntersectionObserver((e) => { on = e.at(-1).isIntersecting; start(); }).observe(el);
     return { wake: () => { live = true; start(); }, stop: () => { live = false; } };
@@ -84,7 +90,13 @@ export const KIT_JS = `const kit = (() => {
   };
   const wa = (text) => SITE.wa.replace("%01", encodeURIComponent(text));
   addEventListener("click", (e) => { const a = e.target.closest?.('a[href^="https://wa.me/"]'); if (a) { a.target = "_blank"; a.rel = "noopener"; } }, true);
-  return { calm, $, $$, clamp, mix, part, ease, out, tall, pin: follow(true), pass: follow(false), seen, hand, canvas, loop, run, photo, letters, split, fit, wa };
+  const soften = (set, ms = 600) => { let at = null, to = null, id = 0; return (v, now) => {
+    if (v === to && !(now && at !== to)) return; to = v; cancelAnimationFrame(id);
+    if (at === null || now) return void set(at = v);
+    const a = at, t0 = performance.now(), go = (t) => { const k = clamp((t - t0) / ms); set(at = k < 1 ? mix(a, v, ease(k)) : v); if (k < 1) id = requestAnimationFrame(go); };
+    id = requestAnimationFrame(go);
+  }; };
+  return { calm, soften, $, $$, clamp, mix, part, ease, out, tall, pin: follow(true), pass: follow(false), seen, hand, canvas, loop, run, photo, letters, split, fit, wa };
 })();
 const { $, $$, clamp, mix, part } = kit;
 `;
@@ -105,6 +117,7 @@ export const KIT_GUIDE = `Your code runs after these are ready (no libraries, no
 - kit.split(el) or kit.split(el, "word"): wraps every letter or word so it can move by itself; a screen reader still reads the line whole. Returns the spans.
 - kit.fit(el, { wide: 1, tall: .4 }): sets the font size so that the line is exactly as wide as its column (the parent without its padding), and no taller than that share of the screen.
 - kit.wa("the message"): the WhatsApp link with that message, for a message the visitor puts together: link.href = kit.wa(text).
-- kit.calm: true when the visitor asked their device for less movement: show the end state, and nothing moves by itself. Css transitions do not run then, so nothing may wait for one to end.
+- kit.calm: true when the visitor asked their device for less movement: show the end state, and nothing moves by itself or flies towards them. Css transitions do not run then, so nothing may wait for one to end. Many phones ask for this, so it is a page people really see: where a scene has several states, it passes from one to the next softly, never in a single frame, which looks broken.
+- const to = kit.soften((v) => draw(v), 600); to(1): passes from the last value to this one in a short, soft passage, also with kit.calm. to(1, true): at once (the scene is out of sight). With kit.calm give it a few standing states as the scroll goes on, and let a fade take the place of a zoom or a flight.
 - kit.letters: a promise that the typefaces are here (measure text only after it).
 The page starts with: box-sizing border-box everywhere, no margins on body, headings, paragraphs and lists, pictures as blocks that never pass their column, links and buttons in the text's colour, and a class "sr" for words only a screen reader reads.`;

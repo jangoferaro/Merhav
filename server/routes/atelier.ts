@@ -30,7 +30,7 @@ const besides = (p: Page, x: Kept) => {
   return (used.length ? used : own).slice(0, 3).map((q) => `/page-pictures/${q.file}`);
 };
 const view = (p: Page) => ({
-  id: p.id, version: p.version, status: p.status, stage: p.stage, idea: ideaOf(p.plan), ask: p.ask, created: p.created, updated: p.updated,
+  id: p.id, version: p.version, status: p.status, stage: p.stage, idea: ideaOf(p.plan), ask: p.ask, wrong: !!p.wrong, created: p.created, updated: p.updated,
   // While it is being made pictures come and go: they are shown for a yes only when the page is ready.
   pictures: p.status === "making" ? [] : toApprove(p).map((x) => ({ name: x.name, url: `/page-pictures/${x.file}`, w: x.w, h: x.h, mine: x.origin === "from-owner", face: !!x.face, beside: besides(p, x), approved: x.approved, note: x.note })),
   stale: p.status !== "making" && factsFor(p).stale,
@@ -89,6 +89,12 @@ own("/site/page/build", "post", (w) => void buildPage(w));
 own("/site/page/change", "post", (w, req) => {
   const b = z.object({ id: z.string().max(80), ask: z.string().max(2000).default("") }).parse(req.body);
   buildPage(w, { from: b.id, ask: b.ask });
+});
+const share = z.number().min(0).max(1);
+/** Something on the page does not work: what, in their words, and the place they pointed at. */
+own("/site/page/wrong", "post", (w, req) => {
+  const b = z.object({ id: z.string().max(80), what: z.string().trim().min(3).max(1500), spot: z.object({ screen: z.enum(["phone", "computer"]), way: share, x: share, y: share, things: z.array(z.string().max(200)).max(6) }).optional() }).parse(req.body);
+  buildPage(w, { from: b.id, ask: b.what, wrong: { spot: b.spot } });
 });
 own("/site/page/pictures", "post", (w, req) => {
   const b = z.object({ id: z.string().max(80), name: z.string().max(40).or(z.array(z.string().max(40)).max(60)), approved: z.boolean().nullable(), note: z.string().max(400).default("") }).parse(req.body);

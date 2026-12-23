@@ -902,6 +902,7 @@ export function upgradeTables(d: DB) {
   // and the agent on each budget reservation. Additive; old rows keep their defaults.
   for (const [col, ddl] of USAGE_METER_COLUMNS) addColumnIfMissing(d, "usage", col, ddl);
   addColumnIfMissing(d, "budget_ledger", "agent_id", "TEXT NOT NULL DEFAULT ''");
+  addColumnIfMissing(d, "site_pages", "wrong", "TEXT NOT NULL DEFAULT ''");
   // 7D.16 M1: what is known about each call's money, apart (budget.ts header). Additive; old rows keep send_state ''.
   for (const [col, ddl] of [
     ["send_state", "TEXT NOT NULL DEFAULT ''"],

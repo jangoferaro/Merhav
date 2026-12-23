@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Check, ExternalLink, Loader2, Monitor, Plus, Smartphone, Wand2, X } from "lucide-react";
+import { Check, ExternalLink, Loader2, MapPin, Monitor, Plus, Smartphone, Wand2, X } from "lucide-react";
 import { confirmDialog } from "../lib/dialogs";
 import { api } from "../lib/api";
 import { useI18n } from "../lib/i18n";
@@ -10,7 +10,9 @@ type Kind = "me" | "place" | "work";
 type Choice = "me" | "things" | "none";
 type Picture = { name: string; url: string; w: number; h: number; mine: boolean; /** The owner is in it. */ face: boolean; /** Their own photos, to hold it against. */ beside: string[]; approved: boolean | null; note: string };
 type Stage = "waiting" | "idea" | "pictures" | "building" | "looking" | "trying" | "eyes" | "again";
-type Page = { id: string; version: number; status: "making" | "ready" | "live"; stage: Stage | ""; idea: string; ask: string; pictures: Picture[]; stale: boolean };
+type Page = { id: string; version: number; status: "making" | "ready" | "live"; stage: Stage | ""; idea: string; ask: string; wrong: boolean; pictures: Picture[]; stale: boolean };
+/** Where the owner pointed: how far down, where on the screen (0 to 1), and what lies there. */
+type Spot = { screen: "phone" | "computer"; way: number; x: number; y: number; things: string[] };
 type State = {
   on: true;
   url: string;
@@ -19,7 +21,7 @@ type State = {
   consent: string;
   photos: { id: string; kind: Kind; about: string; url: string }[];
   contact: boolean;
-  left: { builds: number; changes: number };
+  left: { builds: number; changes: number; fixes: number };
   live: Page | null;
   /** Being made, or made and not yet online. */
   page: Page | null;
@@ -117,6 +119,7 @@ export function SitePageCard({ onLive }: { onLive?: (live: boolean) => void }) {
   };
   const build = () => act("build", () => api<State>("/api/site/page/build", { method: "POST" })).then(up);
   const change = (id: string, ask: string) => act("change", () => api<State>("/api/site/page/change", { method: "POST", body: { id, ask } })).then(up);
+  const wrong = (id: string, what: string, spot?: Spot) => act("wrong", () => api<State>("/api/site/page/wrong", { method: "POST", body: { id, what, spot } })).then(up);
   const publish = (id: string) => act("publish", () => api<State>("/api/site/page/publish", { method: "POST", body: { id } })).then(up);
 
   const chosen: Choice | "" = asking ? "me" : s.choice;
@@ -194,7 +197,7 @@ export function SitePageCard({ onLive }: { onLive?: (live: boolean) => void }) {
 
       {p?.status === "making" && (
         <section className="space-y-3 rounded-xl bg-slate-50 p-4" aria-live="polite">
-          <p className="font-medium">{t(p.ask ? "sitePage.makingChange" : "sitePage.making")}</p>
+          <p className="font-medium">{t(p.wrong ? "sitePage.makingFix" : p.ask ? "sitePage.makingChange" : "sitePage.making")}</p>
           <p className="flex items-center gap-2 text-sm text-slate-700"><Loader2 className="size-4 shrink-0 animate-spin" aria-hidden /> {t(`sitePage.stage.${p.stage || "waiting"}`)}</p>
           {p.idea && <p className="text-sm"><span className="text-slate-500">{t("sitePage.idea")}: </span>{p.idea}</p>}
           <p className="text-sm text-slate-500">{t("sitePage.canLeave")}</p>
@@ -207,7 +210,7 @@ export function SitePageCard({ onLive }: { onLive?: (live: boolean) => void }) {
             <p className="text-sm text-slate-600">{t(live ? "sitePage.readyNew" : "sitePage.readyHint")}</p>
             {p.idea && <p className="mt-2 text-sm"><span className="text-slate-500">{t("sitePage.idea")}: </span>{p.idea}</p>}
           </div>
-          <Preview page={p} />
+          <Preview key={`${p.id}-preview`} page={p} left={still ? 0 : s.left.fixes} busy={busy} onWrong={(what, spot) => wrong(p.id, what, spot)} />
           <Pictures key={`${p.id}-pictures`} page={p} busy={busy} onSay={(name, approved, why) => act(Array.isArray(name) ? "pic-rest" : `pic-${name}`, () => api<State>("/api/site/page/pictures", { method: "POST", body: { id: p.id, name, approved, note: why } }))} />
           {!still && <Change key={p.id} page={p} left={s.left.changes} busy={busy} onAsk={(ask) => change(p.id, ask)} />}
           {p.pictures.some((x) => x.approved !== true) && <p className="text-sm text-slate-600">{t("sitePage.waiting", { n: p.pictures.filter((x) => x.approved !== true).length })}</p>}
@@ -226,7 +229,7 @@ export function SitePageCard({ onLive }: { onLive?: (live: boolean) => void }) {
               {t("sitePage.stale")} <Button variant="secondary" disabled={!!busy || !s.left.changes || still} loading={busy === "change"} onClick={() => change(live.id, "")}>{t("sitePage.staleGo")}</Button>
             </div>
           )}
-          {!p && <Preview page={live} />}
+          {!p && <Preview key={`${live.id}-preview`} page={live} left={still ? 0 : s.left.fixes} busy={busy} onWrong={(what, spot) => wrong(live.id, what, spot)} />}
           {!p && !still && <Change key={live.id} page={live} left={s.left.changes} busy={busy} onAsk={(ask) => change(live.id, ask)} />}
           <Button variant="ghost" className="px-2 py-1 text-sm" disabled={!!busy} onClick={async () => { if (await confirmDialog(t("sitePage.standardConfirm"))) await act("standard", () => api<State>("/api/site/page/live", { method: "DELETE" })); }}>{t("sitePage.standard")}</Button>
         </section>
@@ -268,8 +271,8 @@ export function SitePageCard({ onLive }: { onLive?: (live: boolean) => void }) {
   );
 }
 
-/** The page as a visitor sees it, small: a real phone's and a real computer's width, scrolled and pressed like the real one. */
-function Preview({ page }: { page: Page }) {
+/** The page as a visitor sees it, small: a real phone's and a real computer's width, scrolled and pressed like the real one. Under it, "something does not work": what, and the place, pointed at on the page itself. */
+function Preview({ page, left, busy, onWrong }: { page: Page; left: number; busy: string; onWrong: (what: string, spot?: Spot) => void }) {
   const { t } = useI18n();
   const [on, setOn] = useState<"phone" | "computer">("phone");
   const box = useRef<HTMLDivElement>(null);
@@ -280,13 +283,33 @@ function Preview({ page }: { page: Page }) {
     o.observe(box.current);
     return () => o.disconnect();
   }, []);
+  const frame = useRef<HTMLIFrameElement>(null);
+  const [open, setOpen] = useState(false);
+  const [what, setWhat] = useState("");
+  const [marking, setMarking] = useState(false);
+  const [spot, setSpot] = useState<Spot | null>(null);
+  const clear = () => { setMarking(false); setSpot(null); };
+  // The page is locked away from the app: it is asked what lies there.
+  const point = (x: number, y: number) => {
+    const page = frame.current?.contentWindow, n = Math.random(), at: Spot = { screen: on, way: 0, x, y, things: [] };
+    setMarking(false);
+    const end = (s: Spot) => { removeEventListener("message", heard); clearTimeout(late); setSpot(s); };
+    const heard = (e: MessageEvent) => {
+      const a = e.source === page && e.data?.thisIsAt;
+      if (a && a.n === n && typeof a.way === "number") end({ ...at, way: Math.min(1, Math.max(0, a.way)), things: (Array.isArray(a.things) ? a.things : []).slice(0, 6).map((x: unknown) => String(x).slice(0, 200)) });
+    };
+    // Without an answer nobody knows how far down it is, so nothing is marked.
+    const late = setTimeout(() => { removeEventListener("message", heard); setMarking(true); }, 1500);
+    addEventListener("message", heard);
+    page?.postMessage({ whatIsAt: { n, x, y } }, "*");
+  };
   const [w, h] = on === "phone" ? [390, 844] : [1440, 900];
   const k = Math.min(on === "phone" ? 0.8 : 1, (wide || w) / w), src = `/api/site/page/${page.id}/preview`;
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-center gap-2">
         {(["phone", "computer"] as const).map((x) => (
-          <button key={x} type="button" aria-pressed={on === x} onClick={() => setOn(x)} className={cn("inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-sm", on === x ? "border-brand-500 bg-brand-50 font-medium text-brand-800" : "border-slate-200 text-slate-600 hover:bg-slate-50")}>
+          <button key={x} type="button" aria-pressed={on === x} onClick={() => { if (x !== on) clear(); setOn(x); }} className={cn("inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-sm", on === x ? "border-brand-500 bg-brand-50 font-medium text-brand-800" : "border-slate-200 text-slate-600 hover:bg-slate-50")}>
             {x === "phone" ? <Smartphone className="size-4" aria-hidden /> : <Monitor className="size-4" aria-hidden />} {t(`sitePage.${x}`)}
           </button>
         ))}
@@ -294,11 +317,38 @@ function Preview({ page }: { page: Page }) {
       </div>
       <div ref={box} dir="ltr">
         {wide > 0 && (
-          <div className="mx-auto overflow-hidden rounded-xl border border-slate-300 bg-white" style={{ width: Math.floor(w * k), height: Math.floor(h * k) }}>
-            <iframe key={`${page.id}-${on}`} src={src} title={t("sitePage.preview")} sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox" style={{ width: w, height: h, border: 0, transform: `scale(${k})`, transformOrigin: "0 0" }} />
+          <div className={cn("relative mx-auto overflow-hidden rounded-xl border bg-white", marking ? "border-brand-500 ring-2 ring-brand-500" : "border-slate-300")} style={{ width: Math.floor(w * k), height: Math.floor(h * k) }}>
+            <iframe ref={frame} key={`${page.id}-${on}`} src={src} title={t("sitePage.preview")} sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox" style={{ width: w, height: h, border: 0, transform: `scale(${k})`, transformOrigin: "0 0" }} />
+            {marking && (
+              <button type="button" aria-label={t("sitePage.wrongTap")} className="absolute inset-0 cursor-crosshair bg-brand-500/10" onClick={(e) => {
+                const r = e.currentTarget.getBoundingClientRect(), keys = e.detail === 0;
+                point(keys ? 0.5 : Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)), keys ? 0.5 : Math.min(1, Math.max(0, (e.clientY - r.top) / r.height)));
+              }} />
+            )}
+            {/* Marked: the page stands still under the pin, so that the pin stays where it was put. */}
+            {spot && <div className="absolute inset-0"><MapPin className="absolute size-9 -translate-x-1/2 -translate-y-full fill-red-600 text-white drop-shadow" style={{ left: `${spot.x * 100}%`, top: `${spot.y * 100}%` }} aria-hidden /></div>}
           </div>
         )}
       </div>
+      {!open ? (
+        left > 0 && <Button variant="secondary" disabled={!!busy} aria-expanded={false} onClick={() => setOpen(true)}>{t("sitePage.wrong")}</Button>
+      ) : (
+        <form className="space-y-3 rounded-xl border border-slate-200 p-4" onSubmit={(e) => { e.preventDefault(); onWrong(what.trim(), spot ?? undefined); }}>
+          <p className="text-sm text-slate-600">{t("sitePage.wrongHint")}</p>
+          <div>
+            <label htmlFor={`wrong-${page.id}`} className="mb-1 block font-medium">{t("sitePage.wrongWhat")}</label>
+            <Textarea id={`wrong-${page.id}`} rows={2} maxLength={1500} value={what} placeholder={t("sitePage.wrongPh")} onChange={(e) => setWhat(e.target.value)} />
+          </div>
+          <div className="space-y-2" aria-live="polite">
+            <p className="text-sm text-slate-600">{t(spot ? "sitePage.wrongMarked" : marking ? "sitePage.wrongTap" : "sitePage.wrongWhere")}</p>
+            {!marking && <Button type="button" variant="secondary" disabled={!!busy} onClick={() => { setSpot(null); setMarking(!spot); box.current?.scrollIntoView({ block: "nearest" }); }}><MapPin className="size-4" aria-hidden /> {t(spot ? "sitePage.wrongAgain" : "sitePage.wrongMark")}</Button>}
+          </div>
+          <div className="flex flex-wrap gap-3">
+            <Button type="submit" loading={busy === "wrong"} disabled={!!busy || what.trim().length < 3}>{t("sitePage.wrongGo")}</Button>
+            <Button type="button" variant="ghost" disabled={!!busy} onClick={() => { setOpen(false); clear(); }}>{t("sitePage.wrongClose")}</Button>
+          </div>
+        </form>
+      )}
     </div>
   );
 }

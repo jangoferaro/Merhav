@@ -80,6 +80,7 @@ const { ProfileSchema } = await import("../shared/profile");
 const { translate } = await import("../shared/i18n");
 const store = await import("./modules/atelier/store");
 const job = await import("./modules/atelier/job");
+const { documentOf } = await import("./modules/atelier/serve");
 const { drawFor, setMaker } = await import("./modules/atelier/draw");
 const { openAI, ProviderError, setProvider } = await import("./modules/visual/provider");
 const { requests } = await import("./modules/visual/spend");
@@ -252,7 +253,7 @@ describe.each(["he", "it"] as const)("from the owner's photos to a page online (
     const b = business(l), me = b.email;
     await enter(b);
     const start = (await call(me, "/api/site/page")).json;
-    expect(start).toMatchObject({ on: true, canDraw: true, choice: "", photos: [], contact: true, left: { builds: 1, changes: 5 }, live: null, page: null, earlier: [] });
+    expect(start).toMatchObject({ on: true, canDraw: true, choice: "", photos: [], contact: true, left: { builds: 1, changes: 5, fixes: 3 }, live: null, page: null, earlier: [] });
 
     // The photos, the way the screen sends them.
     const add = async (kind: string) => {
@@ -442,7 +443,7 @@ describe("the owner's own face", () => {
     }
     says(b.ws, "none");
     expect(store.pagesOf(b.ws).map((x) => x.status)).toEqual(["taken", "taken", "taken", "taken"]);
-    expect(job.leftOf(b.ws)).toEqual({ builds: 1, changes: 2 });
+    expect(job.leftOf(b.ws)).toEqual({ builds: 1, changes: 2, fixes: 3 });
     expect((await ready(b)).status).toBe("ready");
   });
 
@@ -790,7 +791,7 @@ describe("the money of a page", () => {
       const { id } = job.buildPage(b.ws);
       await job.pageDone(id);
       expect(store.getPage(b.ws, id)!.status).toBe("failed");
-      expect(job.leftOf(b.ws)).toEqual({ builds: 1, changes: 5 });
+      expect(job.leftOf(b.ws)).toEqual({ builds: 1, changes: 5, fixes: 3 });
     }
     expect(job.gaveUp(b.ws)).toBe(true);
     expect(fails(() => job.buildPage(b.ws))).toBe("sitePage.err.fell");
@@ -913,7 +914,50 @@ describe("changes", () => {
     expect(fails(() => job.buildPage(b.ws, { from: p.id, ask: "עוד" }))).toBe("sitePage.err.changes");
     // A month later there is room again.
     db().prepare("UPDATE site_pages SET created_at = created_at - ? WHERE workspace_id = ?").run(31 * 86_400_000, b.ws);
-    expect(job.leftOf(b.ws)).toEqual({ builds: 1, changes: 5 });
+    expect(job.leftOf(b.ws)).toEqual({ builds: 1, changes: 5, fixes: 3 });
+  });
+
+  it("what does not work is ours to put right: never counted among their changes, with a limit and a purse of its own", async () => {
+    const b = business("he");
+    says(b.ws, "none");
+    let p = await ready(b);
+    job.publishPage(b.ws, p.id);
+    await enter(b);
+    const spot = { screen: "phone", way: 0.374, x: 0.5, y: 0.25, things: ['p.alone "בניתי אותו לבד."'] };
+    s.designer.push(body("he", [], "<p>תוקן א</p>"));
+    const sent = await call(b.email, "/api/site/page/wrong", "POST", { id: p.id, what: "יש משפט שלא רואים", spot });
+    expect(sent.json).toMatchObject({ left: { changes: 5, fixes: 2 }, page: { wrong: true, status: "making" } });
+    await job.pageDone(sent.json.page.id);
+    const say = s.talks.at(-1)!.say;
+    for (const x of ['"יש משפט שלא רואים"', "on the phone, 37% of the way down (at: 0.37), 50% from the left of the screen and 25% from its top", '- p.alone "בניתי אותו לבד."']) expect(say).toContain(x);
+    expect(say).not.toContain("ASKS, IN THEIR WORDS");
+    // What is online stays until they put the mended one there.
+    expect((await call("", `/p/${b.slug}`)).text).not.toContain("תוקן");
+    p = store.getPage(b.ws, sent.json.page.id)!;
+    expect(p.status).toBe("ready");
+    // One that did not come out well costs them nothing here either.
+    for (const x of ["ב", "ג"]) {
+      s.designer.push(body("he", [], `<p>תוקן ${x}</p>`));
+      p = job.buildPage(b.ws, { from: p.id, ask: "עדיין לא רואים", wrong: {} });
+      await job.pageDone(p.id);
+    }
+    expect(s.talks.at(-1)!.say).not.toContain("They pointed");
+    expect(job.leftOf(b.ws)).toMatchObject({ changes: 5, fixes: 0 });
+    expect(fails(() => job.buildPage(b.ws, { from: p.id, ask: "שוב", wrong: {} }))).toBe("sitePage.err.fixes");
+    expect((await call(b.email, "/api/site/page/wrong", "POST", { id: p.id, what: "x" })).status).toBe(400);
+    expect((await call(b.email, "/api/site/page/wrong", "POST", { id: p.id, what: "משהו", spot: { ...spot, way: 7 } })).status).toBe(400);
+    // A wish is still possible.
+    s.designer.push(body("he", [], "<p>גדול יותר</p>"));
+    await job.pageDone(job.buildPage(b.ws, { from: p.id, ask: "גדול יותר" }).id);
+    expect(job.leftOf(b.ws).changes).toBe(4);
+  });
+
+  it("only a preview answers what lies at a place; the page the public sees does not", async () => {
+    const b = business("he");
+    says(b.ws, "none");
+    const p = await ready(b);
+    expect(documentOf(p, { live: false })).toContain("whatIsAt");
+    expect(documentOf(p, { live: true })).not.toContain("whatIsAt");
   });
 
   it("the owner's words reach the designer, and the page online stays until they say so", async () => {
@@ -991,7 +1035,7 @@ describe("changes", () => {
     // Of the two first ones only the line is left, so what was asked for this month is still counted.
     expect(store.pagesOf(b.ws).map((x) => x.status)).toEqual(["ready", "live", "old", "old", "old", "old", "gone", "gone"]);
     expect(store.pagesOf(b.ws).map((x) => !!x.files.body)).toEqual([true, true, true, true, true, true, false, false]);
-    expect(job.leftOf(b.ws)).toEqual({ builds: 0, changes: 0 });
+    expect(job.leftOf(b.ws)).toEqual({ builds: 0, changes: 0, fixes: 3 });
     expect(files(b.ws)).toContain(file);
     db().prepare("UPDATE site_pages SET created_at = created_at - ? WHERE workspace_id = ? AND status = 'gone'").run(31 * 86_400_000, b.ws);
     store.forgetOldPages(b.ws);

@@ -23,11 +23,11 @@ import { ASKS, askStranger, glance } from "./glance";
 import { FRESH_EYES, method } from "./method";
 import { saveSiteSettings } from "../site";
 import { byModel, onPage, type Files } from "./page";
-import { aiChoice, dropPicture, factsFor, factsOf, forgetOldPages, getPage, keepCard, keepPicture, lostOn, MONTH, newPage, pagesBeingMade, pagesOf, passOver, photosOf, pictureData, picturesOf, savePage, toldOf, workshopOn, type Kept, type Page, type Stage } from "./store";
+import { aiChoice, dropPicture, factsFor, factsOf, forgetOldPages, getPage, keepCard, keepPicture, lostOn, MONTH, newPage, pagesBeingMade, pagesOf, passOver, photosOf, pictureData, picturesOf, savePage, toldOf, workshopOn, type Kept, type Page, type Spot, type Stage } from "./store";
 import { saysFaults, workshopTools, type Desk } from "./tools";
 
-/** What a business may ask for in 30 days: whole pages from nothing, and changes to one. Tries that failed are ours, up to FALLS of them: after that it is for us to look into, not for them to press again. */
-export const LIMITS = () => ({ builds: Number(process.env.SITE_PAGE_BUILDS) || 1, changes: Number(process.env.SITE_PAGE_CHANGES) || 5 });
+/** What a business may ask for in 30 days: whole pages from nothing, changes to one, and things that do not work put right (those cost them nothing, but they cost us). Tries that failed are ours, up to FALLS of them: after that it is for us to look into, not for them to press again. */
+export const LIMITS = () => ({ builds: Number(process.env.SITE_PAGE_BUILDS) || 1, changes: Number(process.env.SITE_PAGE_CHANGES) || 5, fixes: Number(process.env.SITE_PAGE_FIXES) || 3 });
 const FALLS = 3;
 /** We tried as often as we do, and could not: the owner is told so, and the platform's owner sees it among the latest news (adminStats). */
 export const gaveUp = (ws: string) => pagesOf(ws).filter((p) => p.status === "failed" && p.created > now() - MONTH).length >= FALLS;
@@ -41,7 +41,7 @@ export function leftOf(ws: string) {
   const mine = pagesOf(ws).filter((p) => p.status !== "failed" && p.created > now() - MONTH), l = LIMITS(), whole = mine.filter((p) => !p.ask);
   // Whoever took their pictures back has no page any more: once a month it is built again without them.
   const again = mine.some((p) => p.status === "taken") && !mine.some((p) => ["ready", "live", "old"].includes(p.status)) ? 1 : 0;
-  return { builds: Math.max(0, l.builds + again - whole.length), changes: Math.max(0, l.changes - mine.filter((p) => p.ask).length) };
+  return { builds: Math.max(0, l.builds + again - whole.length), changes: Math.max(0, l.changes - mine.filter((p) => p.ask && !p.wrong).length), fixes: Math.max(0, l.fixes - mine.filter((p) => p.wrong).length) };
 }
 
 // ---- The desk ------------------------------------------------------------------------------------------------------
@@ -160,6 +160,14 @@ The files:
 ${p.files.body ? all(p.files) : "(nothing written yet)"}`;
 }
 
+const percent = (n: number) => `${Math.round(n * 100)}%`;
+/** What the owner found that does not work, and where they pointed. */
+const saysWrong = (ask: string, spot?: Spot) => `THE OWNER FOUND SOMETHING ON THE PAGE THAT DOES NOT WORK, IN THEIR WORDS:
+"${ask}"
+${spot ? `They pointed at the place: on the ${spot.screen}, ${percent(spot.way)} of the way down (at: ${spot.way.toFixed(2)}), ${percent(spot.x)} from the left of the screen and ${percent(spot.y)} from its top.${spot.things.length ? ` What lies there, from the front to the back:\n${spot.things.map((x) => `- ${x}`).join("\n")}` : ""}
+` : ""}
+First see it yourself: look there, a little before it and a little after it, and once after a long jump. Find out why it happens, and put it right on every screen where it can happen, not only on theirs. If nothing is broken there, they still could not see, read or press something: make that plain. Everything else stays exactly as it is.`;
+
 // ---- Someone who has never seen it ---------------------------------------------------------------------------------
 
 const Eyes = z.object({
@@ -196,7 +204,7 @@ const STEPS = { build: 120, again: 70, change: 50, repair: 25 } as const;
  * third: in rehearsal the first version stood after a quarter of the work, its maker then polished it for twice as
  * long, and what lifted it was the round after someone else had looked.
  */
-const PURSE = (p: Page) => Math.min(Number(process.env.SITE_PAGE_USD) || 6, Number(process.env.BUDGET_TASK_USD) || Infinity) * (p.ask ? 0.4 : 1);
+const PURSE = (p: Page) => Math.min(Number(process.env.SITE_PAGE_USD) || 6, Number(process.env.BUDGET_TASK_USD) || Infinity) * (p.wrong ? 0.25 : p.ask ? 0.4 : 1);
 /** The budget's own hard stop stands this far behind it: the work ends by its plan, not in the middle of a step. */
 const BEHIND = 1.5;
 const taskOf = (p: Page) => `site:${p.id}`;
@@ -293,7 +301,7 @@ async function make(page: Page) {
   const now0 = getPage(ws, id)!;
   if (now0.ask && !now0.eyes) {
     // A change the owner asked for: the page stays what it is.
-    await talk("change", { desk: true, until: UNTIL.again, say: `THE OWNER HAS SEEN THE PAGE AND ASKS, IN THEIR WORDS:\n"${now0.ask}"\n\nDo exactly this, and do it well; everything they did not mention stays as it is. If it can be understood in two ways, take the one that serves the page.${saysRefused(refused(now0))}${now0.facts.moved ? `\n\nTHE OWNER'S SERVICES HAVE CHANGED SINCE THE PAGE WAS BUILT: ${now0.facts.moved}.` : ""}${lostOn(now0, desk.facts, desk.pictures()).some((k) => k.startsWith("img")) ? "\n\nThe owner took back a photo that is on the page, so it is gone: fill its place with something else." : ""}\n\nLook at the result on a phone and on a computer, then hand_in.` });
+    await talk("change", { desk: true, until: UNTIL.again, say: `${now0.wrong ? saysWrong(now0.ask, now0.wrong.spot) : `THE OWNER HAS SEEN THE PAGE AND ASKS, IN THEIR WORDS:\n"${now0.ask}"\n\nDo exactly this, and do it well; everything they did not mention stays as it is. If it can be understood in two ways, take the one that serves the page.`}${saysRefused(refused(now0))}${now0.facts.moved ? `\n\nTHE OWNER'S SERVICES HAVE CHANGED SINCE THE PAGE WAS BUILT: ${now0.facts.moved}.` : ""}${lostOn(now0, desk.facts, desk.pictures()).some((k) => k.startsWith("img")) ? "\n\nThe owner took back a photo that is on the page, so it is gone: fill its place with something else." : ""}\n\nLook at the result on a phone and on a computer, then hand_in.` });
     return await finish(page, await settle(UNTIL.last));
   }
   if (!now0.eyes) {
@@ -347,7 +355,7 @@ async function finish(page: Page, faults: Fault[]) {
   if (!getPage(ws, id)) return;
   savePage(id, { status: "ready", stage: "", faults, facts: { services: workOf(p).facts.services } });
   passOver(p);
-  logActivity(ws, "site", wsText(ws, p.ask ? "sitePage.activity.changed" : "sitePage.activity.ready"), { page: id });
+  logActivity(ws, "site", wsText(ws, p.wrong ? "sitePage.activity.fixed" : p.ask ? "sitePage.activity.changed" : "sitePage.activity.ready"), { page: id });
 }
 
 // ---- In the background ---------------------------------------------------------------------------------------------
@@ -397,7 +405,7 @@ function start(page: Page) {
 }
 
 /** The owner's press: a page from nothing, or a change to the one they are looking at. */
-export function buildPage(ws: string, o: { ask?: string; from?: string } = {}): Page {
+export function buildPage(ws: string, o: { ask?: string; from?: string; /** `ask` is something that does not work. */ wrong?: Page["wrong"] } = {}): Page {
   if (!workshopOn(ws)) throw new UserError("err.notFound", undefined, 404);
   if (locked(ws)) throw new UserError(o.from ? "sitePage.lockedLive" : "sitePage.locked", undefined, 402);
   assertAi(ws);
@@ -410,8 +418,8 @@ export function buildPage(ws: string, o: { ask?: string; from?: string } = {}): 
     // Nothing written, but a picture refused, or services that changed: that is what there is to do.
     const ask = o.ask?.trim() || (refused(from).length ? wsText(ws, "sitePage.ask.pictures") : factsFor(from).stale ? wsText(ws, "sitePage.ask.facts") : "");
     if (!ask) throw new UserError("sitePage.err.ask");
-    if (!left.changes) throw new UserError("sitePage.err.changes", { n: LIMITS().changes }, 402);
-    const p = newPage(ws, { from, ask: ask.slice(0, 2000) });
+    if (o.wrong ? !left.fixes : !left.changes) throw new UserError(o.wrong ? "sitePage.err.fixes" : "sitePage.err.changes", { n: LIMITS()[o.wrong ? "fixes" : "changes"] }, 402);
+    const p = newPage(ws, { from, ask: ask.slice(0, 2000), wrong: o.wrong });
     start(p);
     return p;
   }

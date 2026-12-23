@@ -261,7 +261,7 @@ export function workshopTools(d: Desk): ToolImpl[] {
         screen: z.string(),
         at: z.array(z.union([z.number(), z.string()])).max(12).optional(),
         act: z
-          .array(z.object({ press: z.string().optional().describe("A selector"), hover: z.string().optional(), drag: z.array(z.tuple([z.number(), z.number()])).optional().describe("Points from 0 to 1 inside `on`, or inside the screen"), on: z.string().optional(), type: z.string().optional(), wait: z.number().optional().describe("Alone: how long to wait, in ms. With a press, a drag or a hover: how long after it the photograph is taken (80 catches a quick movement in its middle; without it, 450)") }))
+          .array(z.object({ press: z.string().optional().describe("A selector"), hover: z.string().optional(), drag: z.array(z.tuple([z.number(), z.number()])).optional().describe("Points from 0 to 1 inside `on`, or inside the screen"), on: z.string().optional(), type: z.string().optional(), go: z.union([z.number(), z.string()]).optional().describe("Scrolls there (0 to 1 of the way down, or a selector); whatever was pressed stays pressed"), wait: z.number().optional().describe("Alone: how long to wait, in ms. With a press, a drag or a hover: how long after it the photograph is taken (80 catches a quick movement in its middle; without it, 450)") }))
           .max(10)
           .optional()
           .describe("They start from the first place in `at`, or from the top"),
