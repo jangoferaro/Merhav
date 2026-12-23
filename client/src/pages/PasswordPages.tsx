@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { NewPasswordField } from "../components/PasswordField";
 import { Link, useLocation } from "wouter";
-import { api } from "../lib/api";
+import { api, type ApiError } from "../lib/api";
 import { useAuth } from "../lib/auth";
 import { useI18n } from "../lib/i18n";
 import { Logo } from "../components/Logo";
@@ -65,11 +65,29 @@ export function ResetPage({ token }: { token: string }) {
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // Whose new password it is. An old link says so before anything is typed, not after.
+  const [who, setWho] = useState<{ email: string; dead?: string } | null>(null);
+  useEffect(() => {
+    api<{ email: string }>(`/api/auth/reset/${encodeURIComponent(token)}`)
+      .then(setWho)
+      .catch((e: ApiError) => setWho({ email: "", dead: e.status === 400 ? e.message : undefined }));
+  }, [token]);
+  if (!who) return <Frame><Spinner /></Frame>;
+  if (who.dead)
+    return (
+      <Frame>
+        <h1 className="mb-3 text-xl font-bold">{t("auth.resetTitle")}</h1>
+        <p className="mb-5 text-slate-600">{who.dead}</p>
+        <Link href="/forgot" className="block rounded-lg bg-brand-600 px-4 py-2 text-center text-sm font-medium text-white">{t("auth.newLink")}</Link>
+        <p className="mt-4 text-center text-sm"><Link href="/login" className="text-brand-600">{t("auth.backToLogin")}</Link></p>
+      </Frame>
+    );
   return (
     <Frame>
-      <h1 className="mb-4 text-xl font-bold">{t("auth.resetTitle")}</h1>
+      <h1 className="mb-1 text-xl font-bold">{t("auth.resetTitle")}</h1>
+      {who.email && <p className="mb-4 text-sm text-slate-500"><bdi dir="ltr">{who.email}</bdi></p>}
       <form
-        className="space-y-4"
+        className="relative space-y-4"
         onSubmit={async (e) => {
           e.preventDefault();
           setBusy(true);
@@ -84,11 +102,12 @@ export function ResetPage({ token }: { token: string }) {
           }
         }}
       >
-        <NewPasswordField value={password} onChange={setPassword} label={t("auth.newPassword")} />
+        {/* For the browser's keychain: without a name beside it, the new password was kept as a stranger's and the old one offered at the next sign-in. */}
+        <input type="email" name="email" autoComplete="username" value={who.email} readOnly tabIndex={-1} aria-hidden className="sr-only" />
+        <NewPasswordField value={password} onChange={setPassword} label={t("auth.newPassword")} context={{ email: who.email }} />
         <ErrorText error={error} />
         <Button type="submit" loading={busy} className="w-full">{t("auth.resetSubmit")}</Button>
       </form>
-      <p className="mt-4 text-center text-sm"><Link href="/forgot" className="text-brand-600">{t("auth.forgot")}</Link></p>
     </Frame>
   );
 }

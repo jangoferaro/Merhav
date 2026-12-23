@@ -13,7 +13,7 @@ import { translate } from "../../shared/i18n";
 import {reqLocale, tr, workspaceLocale } from "../locale";
 import { h, ws } from "./util";
 import { passwordProblem } from "../../shared/password";
-import { needVerified, takeBack, useVerification } from "../modules/emailVerify";
+import { disown, needVerified, takeBack, useVerification, verificationState } from "../modules/emailVerify";
 import { onEmailVerified } from "../modules/trial";
 
 export const team = Router();
@@ -30,36 +30,69 @@ function createResetLink(req: Request, userId: string) {
 }
 
 // ---- E-mail verification (modules/emailVerify.ts) -------------------------
-// Opening the link shows one button; the press verifies. Mail scanners that open every link (Safe
+// Opening the link shows a page; only a press on it does anything. Mail scanners that open every link (Safe
 // Links and the like) don't press buttons, so they can't verify an address for someone else.
+const LOOK = {
+  he: { logo: "/brand/beesness/logo-horizontal.svg", paper: "#f7f4ee", ink: "#0f261f", main: "#193d33" },
+  it: { logo: "/brand/aiuto/aigenti/AIGENTI-logo-dark.svg", paper: "#fefaf3", ink: "#213e32", main: "#c93f12" },
+};
+const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
+/** A small page in the brand's look for someone who comes from their mail, perhaps on another device than the one they work on. */
+const mailPage = (loc: "he" | "it", title: string, text: string, actions: string) => {
+  const l = LOOK[loc];
+  return (
+    `<!doctype html><html lang="${loc}" dir="${loc === "he" ? "rtl" : "ltr"}"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="referrer" content="same-origin"><title>${title}</title>` +
+    `<style>body{margin:0;background:${l.paper};color:${l.ink};font:1.06rem/1.55 system-ui,sans-serif}main{max-width:26rem;margin:0 auto;padding:clamp(2.5rem,12vh,7rem) 1.4rem 3rem;text-align:center}img{height:2rem;width:auto}h1{font-size:1.6rem;line-height:1.25;margin:2.2rem 0 .8rem}p{margin:0 0 1.8rem;overflow-wrap:anywhere}form{margin:0 0 .8rem}button,.b{display:block;box-sizing:border-box;width:100%;padding:.95rem 1.2rem;border:2px solid ${l.main};border-radius:14px;background:${l.main};color:#fff;font:700 1.1rem/1.3 system-ui,sans-serif;text-decoration:none;cursor:pointer}.q{background:none;color:${l.ink};border-color:${l.ink}33;font-weight:500}:focus-visible{outline:3px solid ${l.ink};outline-offset:3px}</style>` +
+    `<main><img src="${l.logo}" alt="${brandFor(loc).name}"><h1>${title}</h1><p>${text}</p>${actions}</main></html>`
+  );
+};
+const signedInAs = (req: Request, userId?: string) => {
+  const auth = resolveAuth(req);
+  return Boolean(userId && auth?.via === "session" && auth.user?.id === userId);
+};
 team.get("/auth/verify/:token", (req, res) => {
   const loc = reqLocale(req);
-  const he = loc === "he";
-  res
-    .type("html")
-    .set("Cache-Control", "no-store")
-    .send(
-      `<!doctype html><html lang="${loc}" dir="${he ? "rtl" : "ltr"}"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${translate(loc, "verify.title")}</title>` +
-        `<body style="font-family:system-ui,sans-serif;max-width:420px;margin:4rem auto;padding:0 1rem;text-align:center;color:#1d201c"><h1 style="font-size:1.4rem">${translate(loc, "verify.title")}</h1>` +
-        `<form method="post"><button style="font-size:1.05rem;padding:.8rem 1.6rem;border:0;border-radius:10px;background:#1d201c;color:#fff;cursor:pointer">${translate(loc, "verify.button")}</button></form></body></html>`
-    );
+  const say = (key: Parameters<typeof translate>[1], vars?: Record<string, string>) => translate(loc, key, vars);
+  const v = verificationState(req.params.token);
+  const here = signedInAs(req, v.userId);
+  const press = (label: string, who = "", cls = "") => `<form method="post"${who && ` action="?who=${who}"`}><button${cls && ` class="${cls}"`}>${label}</button></form>`;
+  const go = (href: string, label: string) => `<a class="b" href="${href}">${label}</a>`;
+  const enter = here ? go("/dashboard", say("verify.go")) : go("/login", say("verify.enter"));
+  const page = () => {
+    if (v.state === "done") return mailPage(loc, say("verify.doneTitle"), say(here ? "verify.doneHere" : "verify.doneText"), enter);
+    if (v.state === "disowned") return mailPage(loc, say("verify.notTitle"), say("verify.notText"), `<a class="b q" href="/forgot">${say("verify.notUse")}</a>`);
+    if (v.state === "old") return mailPage(loc, say("verify.oldTitle"), say("verify.oldText"), enter);
+    if (v.state === "bad") return mailPage(loc, say("verify.badTitle"), say("verify.badText"), enter);
+    const email = `<bdi dir="ltr">${esc(v.email)}</bdi>`;
+    if (here) return mailPage(loc, say("verify.title"), email, press(say("verify.button")));
+    // Another device than the one they registered on, or somebody else's registration: they are told whose it is, and say.
+    const who = `<b>${esc([v.name, v.business].filter(Boolean).join(", "))}</b>`;
+    return mailPage(loc, say("verify.askTitle"), say("verify.askText", { email, who }), press(say("verify.mine"), "mine") + press(say("verify.notMine"), "not", "q"));
+  };
+  res.type("html").set("Cache-Control", "no-store").send(page());
 });
 team.post("/auth/verify/:token", (req, res) => {
-  // Only the button on our own page: a form on another site can't press it for a visitor (and so sign
+  // Only the buttons on our own page: a form on another site can't press them for a visitor (and so sign
   // them out and into an account it controls).
   const site = req.get("sec-fetch-site");
   const origin = req.get("origin");
   if ((site && site !== "same-origin" && site !== "none") || (origin && origin !== "null" && new URL(origin).host !== req.get("host"))) return res.status(403).type("text").send("Forbidden");
-  const auth = resolveAuth(req);
   const token = req.params.token;
-  const row = db().prepare("SELECT user_id FROM email_verify WHERE token_hash = ?").get(sha256(token)) as { user_id: string } | undefined;
-  const r = useVerification(token, Boolean(row && auth?.via === "session" && auth.user?.id === row.user_id));
-  if (!r) return res.redirect(303, "/settings?verified=0");
-  // Pressed outside the account's own session: the mailbox's owner picks the password from here.
+  const here = signedInAs(req, verificationState(token).userId);
+  // The page again, which now says how things stand.
+  const told = () => res.redirect(303, `/api/auth/verify/${encodeURIComponent(token)}`);
+  if (req.query.who === "not" && !here) {
+    disown(token);
+    return told();
+  }
+  const r = useVerification(token, here || req.query.who === "mine");
+  if (!r) return told();
+  // Pressed outside the account's own session, without a word on whose it is: the mailbox's owner picks the password from here.
   if (r.resetToken) {
     endSession(req, res);
     return res.redirect(303, `/reset/${r.resetToken}`);
   }
+  if (!here) return told();
   res.redirect(303, "/dashboard?verified=1");
 });
 team.post(
@@ -97,6 +130,16 @@ team.post(
   })
 );
 
+/** Whose new password this is, before anything is typed: the browser then keeps it under the right name, and an old link says so at once. */
+team.get(
+  "/auth/reset/:token",
+  h((req, res) => {
+    res.set("Cache-Control", "no-store");
+    const u = db().prepare("SELECT u.email FROM password_resets r JOIN users u ON u.id = r.user_id WHERE r.token_hash = ? AND r.used_at IS NULL AND r.expires_at >= ?").get(sha256(req.params.token), now()) as { email: string } | undefined;
+    if (!u) return res.status(400).json({ error: tr(req, "err.resetInvalid") });
+    res.json(u);
+  })
+);
 team.post(
   "/auth/reset",
   h((req, res) => {

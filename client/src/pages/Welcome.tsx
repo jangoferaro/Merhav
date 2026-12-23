@@ -123,13 +123,20 @@ export default function Welcome() {
     };
   }, [verify]);
   const watching = useRef(false);
+  // The screen is gone (also when this device was signed out: the sign-in page takes over): nobody is asking any more.
+  const here = useRef(true);
+  useEffect(() => {
+    here.current = true;
+    return () => void (here.current = false);
+  }, []);
   const watch = async () => {
     if (watching.current) return;
     watching.current = true;
     try {
       // A dropped request while away is not a failure: the building goes on, so the screen asks again.
-      for (let misses = 0; misses < 90; ) {
+      for (let misses = 0; misses < 90 && here.current; ) {
         await new Promise((r) => setTimeout(r, 2000));
+        if (!here.current) return;
         if (document.visibilityState === "hidden") continue;
         try {
           if (show(await api<Status>("/api/onboarding/finish"))) return;

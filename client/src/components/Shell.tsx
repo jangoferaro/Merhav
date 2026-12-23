@@ -12,7 +12,7 @@ import { visibleNav } from "./navItems";
 
 export function Shell({ children }: { children: ReactNode }) {
   const [loc, navigate] = useLocation();
-  const { me, refresh } = useAuth();
+  const { me } = useAuth();
   const { t } = useI18n();
   const [open, setOpen] = useState(false);
   const nav = visibleNav(me);
@@ -47,7 +47,8 @@ export function Shell({ children }: { children: ReactNode }) {
         <button
           onClick={async () => {
             await api("/api/auth/logout", { method: "POST", body: {} });
-            await refresh();
+            // A fresh start: nothing of this account stays on the screen, and the next person isn't led to its last page.
+            window.location.assign("/login");
           }}
           className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-[15px] text-slate-600 hover:bg-slate-50"
         >

@@ -1,12 +1,27 @@
-import { useState } from "react";
+import { useState, type InputHTMLAttributes } from "react";
 import { Link } from "wouter";
-import { Check, LockKeyhole } from "lucide-react";
+import { Check, Eye, EyeOff, LockKeyhole } from "lucide-react";
 import type { MessageKey } from "@shared/i18n";
 import { passwordProblem, PASSWORD_MIN, type PasswordContext } from "@shared/password";
 import { api } from "../lib/api";
 import { useAuth } from "../lib/auth";
 import { useI18n } from "../lib/i18n";
 import { Button, Card, ErrorText, Input, Label } from "./ui";
+
+/** A password, with a way to look at what was typed: a slip of the finger was found out only by "wrong password". */
+export function PasswordInput(p: Omit<InputHTMLAttributes<HTMLInputElement>, "type" | "className" | "dir">) {
+  const { t } = useI18n();
+  const [shown, setShown] = useState(false);
+  const Icon = shown ? EyeOff : Eye;
+  return (
+    <div className="relative" dir="ltr">
+      <Input {...p} type={shown ? "text" : "password"} autoCapitalize="none" autoCorrect="off" spellCheck={false} className="pe-11" />
+      <button type="button" onClick={() => setShown(!shown)} aria-label={t(shown ? "auth.hidePassword" : "auth.showPassword")} className="absolute inset-y-0 end-0 grid w-11 place-items-center rounded-e-lg text-slate-500 hover:text-slate-800">
+        <Icon className="size-5" />
+      </button>
+    </div>
+  );
+}
 
 /**
  * A new password with the same check the server makes, said while typing: the hint first, then
@@ -20,7 +35,7 @@ export function NewPasswordField({ value, onChange, context, label }: { value: s
   return (
     <div>
       <Label>{label ?? t("auth.password")}</Label>
-      <Input type="password" dir="ltr" autoComplete="new-password" minLength={PASSWORD_MIN} value={value} onChange={(e) => onChange(e.target.value)} required aria-describedby="pw-hint" />
+      <PasswordInput autoComplete="new-password" minLength={PASSWORD_MIN} value={value} onChange={(e) => onChange(e.target.value)} required aria-describedby="pw-hint" />
       <p id="pw-hint" aria-live="polite" className={say ? "mt-1 text-sm text-red-600" : value && !problem ? "mt-1 flex items-center gap-1 text-sm text-emerald-700" : "mt-1 text-sm text-slate-500"}>
         {say ? t(say as MessageKey) : value && !problem ? (<><Check className="size-4" /> {t("auth.passwordGood")}</>) : t("auth.passwordHint")}
       </p>
@@ -62,7 +77,7 @@ export function ChangePasswordCard() {
           }
         }}
       >
-        <div><Label>{t("account.passwordCurrent")}</Label><Input type="password" dir="ltr" autoComplete="current-password" value={current} onChange={(e) => { setCurrent(e.target.value); setDone(false); }} required /></div>
+        <div><Label>{t("account.passwordCurrent")}</Label><PasswordInput autoComplete="current-password" value={current} onChange={(e) => { setCurrent(e.target.value); setDone(false); }} required /></div>
         <NewPasswordField value={next} onChange={(v) => { setNext(v); setDone(false); }} context={context} label={t("auth.newPassword")} />
         <ErrorText error={error} />
         <div className="flex items-center gap-3">
