@@ -10,7 +10,7 @@ import path from "node:path";
 import sharp from "sharp";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Fault } from "./modules/atelier/browser";
-import type { Kind } from "./modules/atelier/store";
+import type { Kind, Page } from "./modules/atelier/store";
 import type { Drawing, Drawn } from "./modules/atelier/tools";
 
 type Tool = { name: string; schema: { parse: (x: unknown) => unknown }; run: (x: unknown) => Promise<string> };
@@ -282,7 +282,7 @@ describe.each(["he", "it"] as const)("from the owner's photos to a page online (
     expect(seen.text).toContain(`https://wa.me/${TEXT[l].wa}?text=${encodeURIComponent(TEXT[l].ask)}`);
     expect(seen.text).toContain(`<html lang="${l}" dir="${l === "he" ? "rtl" : "ltr"}">`);
     // Some of the pictures were made with AI, one of them out of the owner's photo: the page says just that.
-    expect(seen.text).toContain(`<span data-ai>${{ he: "חלק מהתמונות נוצרו או עובדו ב-AI", it: "Alcune immagini create o modificate con l&#39;AI" }[l]}</span>`);
+    expect(seen.text).toContain(`<span data-ai>${{ he: 'חלק מהתמונות נוצרו או עובדו <span style="white-space:nowrap">ב-AI</span>', it: 'Alcune immagini create o modificate con <span style="white-space:nowrap">l&#39;AI</span>' }[l]}</span>`);
     expect(seen.text).not.toContain("noindex");
     const log = db().prepare("SELECT summary FROM activity WHERE workspace_id = ? ORDER BY id").all(b.ws).map((r) => (r as { summary: string }).summary);
     expect(log).toEqual(expect.arrayContaining([translate(l, "sitePage.activity.ready"), translate(l, "sitePage.activity.live")]));
@@ -320,6 +320,25 @@ describe("the owner's own face", () => {
     expect(answer.match(/⟦see:once:/g)).toHaveLength(2);
     expect(store.picturesOf(p.id).filter((x) => x.face).map((x) => x.name).sort()).toEqual(["dafna", "me-1", "me-2", "me-3"]);
     expect(s.talks[0].say).toContain("The owner agreed to new pictures made out of these photos.");
+  });
+
+  it("a wall taken from behind the owner is a wall: nobody asks whether it looks like them", async () => {
+    const b = business("he");
+    await gives(b.ws, "me", "me");
+    says(b.ws, "me");
+    let answer = "";
+    s.designer.push(async (t) => {
+      answer = await t.use("make_picture", { name: "boards", shape: "square", from: ["me-1"], nobody: true, brief: "Only the wall behind her: old wooden boards, seen straight on, filling the frame." });
+      await builds("he", [], ["boards"])(t);
+    }, rests);
+    const p = job.buildPage(b.ws);
+    await job.pageDone(p.id);
+    expect(drawn[0].from).toHaveLength(1);
+    expect(drawn[0].prompt).toContain("There are no people in the new picture");
+    expect(drawn[0].prompt).not.toMatch(/likeness|owner of this business/);
+    expect(answer).not.toContain("the owner's mother");
+    // It is still made from a photo of theirs: their consent stands behind it, and it goes when they take it back.
+    expect(store.picturesOf(p.id).find((x) => x.name === "boards")).toMatchObject({ face: false, origin: "from-owner" });
   });
 
   it("without a yes no photo of theirs is ever sent, and with no photo of them nobody may pass for them", async () => {
@@ -518,6 +537,39 @@ describe("the building", () => {
     await vi.waitFor(() => expect(store.getPage(c.ws, q.id)!.status).toBe("failed"));
   });
 
+  it("interrupted in the middle of the second round: the page that worked before it is not lost", async () => {
+    const b = business("it"), good = (p: Page) => ({ ...p.files, body: page("it"), title: "x", description: TEXT.it.line }), broken = (p: Page) => ({ ...p.files, body: "<h1>x</h1>" });
+    says(b.ws, "none");
+    const p = store.newPage(b.ws);
+    store.savePage(p.id, { tries: 1, plan: JSON.stringify(PLAN), files: broken(p), stood: good(p), eyes: JSON.stringify(s.eyes) });
+    s.designer.push(rests, rests, rests);
+    job.resumePages();
+    await job.pageDone(p.id);
+    expect(s.talks[0].say).toContain("One more round");
+    expect(store.getPage(b.ws, p.id)).toMatchObject({ status: "ready", files: { body: page("it") } });
+
+    // Fell three times there: nobody works on it any more, and what worked is shown.
+    const c = business("it"), q = store.newPage(c.ws);
+    says(c.ws, "none");
+    store.savePage(q.id, { tries: 3, files: broken(q), stood: good(q), eyes: JSON.stringify(s.eyes) });
+    s.talks.length = 0;
+    job.resumePages();
+    await vi.waitFor(() => expect(store.getPage(c.ws, q.id)).toMatchObject({ status: "ready", files: { body: page("it") } }));
+    expect(s.talks).toHaveLength(0);
+  });
+
+  it("hand_in names the pictures that are not on the page, and only those", async () => {
+    const b = business("it");
+    says(b.ws, "things");
+    let said = "";
+    s.designer.push(async (t) => {
+      await builds("it", [{ name: "bench" }, { name: "wheel" }], ["bench"])(t);
+      said = await t.use("hand_in");
+    }, rests);
+    await job.pageDone(job.buildPage(b.ws).id);
+    expect(said).toContain("did not use: wheel (");
+  });
+
   it("a page has so many pictures and no more", async () => {
     const b = business("it");
     says(b.ws, "things");
@@ -580,6 +632,22 @@ describe("the money of a page", () => {
     expect(s.talks.map((t) => /TRIED BEFORE|ONE|One more round|Build this/.exec(t.say)?.[0])).toEqual(["Build this", "TRIED BEFORE", "One more round", "TRIED BEFORE"]);
     expect(store.getPage(b.ws, id)!.status).toBe("ready");
     expect(capFor("task", `site:${id}`)).toBe(6); // the page's own cap goes with the work
+  });
+
+  it("a second round cut off in its middle, with more to settle than there was, gives way to what stood before it", async () => {
+    const b = business("he"), kept: string[] = [];
+    says(b.ws, "none");
+    s.faults.push([], [], ...wrong(3), []); // the designer's hand_in, the first version, and three times after the round
+    const later = page("he").replace("<main>", "<main><i></i>");
+    s.designer.push(builds("he"), async (t) => {
+      await t.use("write_file", { file: "body", content: later });
+      pays(b.ws, 2.7);
+      pays(b.ws, 2.7);
+    }, rests, async () => void kept.push(store.pagesOf(b.ws)[0].files.body));
+    const { id } = job.buildPage(b.ws);
+    await job.pageDone(id);
+    expect(kept).toEqual([later]);
+    expect(store.getPage(b.ws, id)).toMatchObject({ status: "ready", files: { body: page("he") }, faults: [] });
   });
 
   it("a change takes a smaller part", async () => {

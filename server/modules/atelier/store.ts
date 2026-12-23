@@ -34,15 +34,16 @@ export const workshopOn = (ws: string) => process.env.SITE_WORKSHOP === "1" && j
 export type Status = "making" | "ready" | "live" | "old" | "failed";
 /** What the designer is doing now, as the owner sees it. */
 export type Stage = "waiting" | "idea" | "pictures" | "building" | "looking" | "trying" | "eyes" | "again" | "";
-export type Page = { id: string; ws: string; version: number; status: Status; stage: Stage; ask: string; plan: string; files: Files; /** The services as they were when the page was built. */ facts: { services: Service[]; /** What moved in the profile since the version this one is made from, in words. */ moved?: string }; eyes: string; faults: Fault[]; /** The picture a shared link shows. */ card: string; tries: number; created: number; updated: number };
+export type Page = { id: string; ws: string; version: number; status: Status; stage: Stage; ask: string; plan: string; files: Files; /** The version that worked before the round now going on, to go back to. */ stood: Files | null; /** The services as they were when the page was built. */ facts: { services: Service[]; /** What moved in the profile since the version this one is made from, in words. */ moved?: string }; eyes: string; faults: Fault[]; /** The picture a shared link shows. */ card: string; tries: number; created: number; updated: number };
 export type Kept = Picture & { file: string; /** The owner's upload it is. */ media: string; approved: boolean | null; note: string };
 
-type PageRow = { id: string; workspace_id: string; version: number; status: Status; stage: Stage; ask: string; plan: string; files: string; facts: string; eyes: string; faults: string; card: string; tries: number; created_at: number; updated_at: number };
+type PageRow = { id: string; workspace_id: string; version: number; status: Status; stage: Stage; ask: string; plan: string; files: string; facts: string; eyes: string; faults: string; stood: string; card: string; tries: number; created_at: number; updated_at: number };
 const pageOf = (r: PageRow): Page => ({
   id: r.id, ws: r.workspace_id, version: r.version, status: r.status, stage: r.stage, ask: r.ask, plan: r.plan, eyes: r.eyes, card: r.card, tries: r.tries, created: r.created_at, updated: r.updated_at,
   files: { ...NO_FILES, ...(JSON.parse(r.files) as Partial<Files>) },
   facts: { services: [], ...(JSON.parse(r.facts) as Partial<Page["facts"]>) },
   faults: JSON.parse(r.faults) as Fault[],
+  stood: r.stood ? (JSON.parse(r.stood) as Files) : null,
 });
 
 export const getPage = (ws: string, id: string) => {
@@ -75,7 +76,7 @@ export function newPage(ws: string, o: { from?: Page; ask?: string } = {}): Page
   });
   return getPage(ws, id)!;
 }
-const COLUMNS = { status: (v: Status) => v, stage: (v: Stage) => v, plan: (v: string) => v, eyes: (v: string) => v, tries: (v: number) => v, files: (v: Files) => JSON.stringify(v), facts: (v: Page["facts"]) => JSON.stringify(v), faults: (v: Fault[]) => JSON.stringify(v.slice(0, 60)) } as const;
+const COLUMNS = { status: (v: Status) => v, stage: (v: Stage) => v, plan: (v: string) => v, eyes: (v: string) => v, tries: (v: number) => v, files: (v: Files) => JSON.stringify(v), stood: (v: Files | null) => (v ? JSON.stringify(v) : ""), facts: (v: Page["facts"]) => JSON.stringify(v), faults: (v: Fault[]) => JSON.stringify(v.slice(0, 60)) } as const;
 export function savePage(id: string, set: Partial<Pick<Page, keyof typeof COLUMNS>>) {
   const keys = Object.keys(set) as (keyof typeof COLUMNS)[];
   if (keys.length) db().prepare(`UPDATE site_pages SET ${keys.map((k) => `${k} = ?`).join(", ")}, updated_at = ? WHERE id = ?`).run(...keys.map((k) => (COLUMNS[k] as (v: unknown) => string | number)(set[k])), now(), id);

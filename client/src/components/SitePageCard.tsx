@@ -42,6 +42,7 @@ export function SitePageCard({ onLive }: { onLive?: (live: boolean) => void }) {
   const [note, setNote] = useState<string | null>(null);
   const [asking, setAsking] = useState(false);
 
+  const top = useRef<HTMLDivElement>(null);
   const told = useRef(false);
   const show = (r: State | { on: false }) => {
     setS(r.on ? r : null);
@@ -98,8 +99,13 @@ export function SitePageCard({ onLive }: { onLive?: (live: boolean) => void }) {
     if (s.choice === "me" && (s.live || s.page) && !(await confirmDialog(t("sitePage.withdrawConfirm")))) return;
     await act("choice", () => api<State>("/api/site/page/choice", { method: "PUT", body: { choice } }));
   };
-  const build = () => act("build", () => api<State>("/api/site/page/build", { method: "POST" }));
-  const change = (id: string, ask: string) => act("change", () => api<State>("/api/site/page/change", { method: "POST", body: { id, ask } }));
+  // What comes next stands at the top of the card, and the button that was pressed is gone: on a phone the owner would be left looking at something else.
+  const up = (r: State | null) => {
+    if (r) setTimeout(() => top.current?.scrollIntoView({ block: "start" }), 60);
+  };
+  const build = () => act("build", () => api<State>("/api/site/page/build", { method: "POST" })).then(up);
+  const change = (id: string, ask: string) => act("change", () => api<State>("/api/site/page/change", { method: "POST", body: { id, ask } })).then(up);
+  const publish = (id: string) => act("publish", () => api<State>("/api/site/page/publish", { method: "POST", body: { id } })).then(up);
 
   const chosen: Choice | "" = asking ? "me" : s.choice;
   /** What the owner gives: shown until there is a page, and again before a new one. */
@@ -167,7 +173,7 @@ export function SitePageCard({ onLive }: { onLive?: (live: boolean) => void }) {
   const p = s.page, live = s.live;
   return (
     <Card className="space-y-5 p-5">
-      <div>
+      <div ref={top} className="scroll-mt-44">
         <h2 className="flex items-center gap-2 font-semibold"><Wand2 className="size-4 text-brand-600" aria-hidden /> {t("sitePage.title")}</h2>
         {!live && !p && <p className="mt-1 text-sm text-slate-600">{t("sitePage.intro")}</p>}
       </div>
@@ -197,7 +203,7 @@ export function SitePageCard({ onLive }: { onLive?: (live: boolean) => void }) {
           <Pictures page={p} busy={busy} onSay={(name, approved, why) => act(`pic-${name}`, () => api<State>("/api/site/page/pictures", { method: "POST", body: { id: p.id, name, approved, note: why } }))} />
           <Change key={p.id} page={p} left={s.left.changes} busy={busy} onAsk={(ask) => change(p.id, ask)} />
           {p.pictures.some((x) => x.approved !== true) && <p className="text-sm text-slate-600">{t("sitePage.waiting", { n: p.pictures.filter((x) => x.approved !== true).length })}</p>}
-          <Button loading={busy === "publish"} disabled={!!busy || p.pictures.some((x) => x.approved !== true)} onClick={() => act("publish", () => api<State>("/api/site/page/publish", { method: "POST", body: { id: p.id } }))}>{t("sitePage.publish")}</Button>
+          <Button loading={busy === "publish"} disabled={!!busy || p.pictures.some((x) => x.approved !== true)} onClick={() => publish(p.id)}>{t("sitePage.publish")}</Button>
         </section>
       )}
 
@@ -240,7 +246,7 @@ export function SitePageCard({ onLive }: { onLive?: (live: boolean) => void }) {
             {s.earlier.map((e) => (
               <li key={e.id} className="flex flex-wrap items-center gap-3">
                 <a href={`/api/site/page/${e.id}/preview`} target="_blank" rel="noreferrer" className="text-brand-700 underline">{t("sitePage.version", { n: e.version, date: new Date(e.updated).toLocaleDateString(locale === "it" ? "it-IT" : "he-IL") })}</a>
-                <Button variant="ghost" className="px-2 py-1 text-xs" disabled={!!busy} onClick={() => act("publish", () => api<State>("/api/site/page/publish", { method: "POST", body: { id: e.id } }))}>{t("sitePage.bring")}</Button>
+                <Button variant="ghost" className="px-2 py-1 text-xs" disabled={!!busy} onClick={() => publish(e.id)}>{t("sitePage.bring")}</Button>
               </li>
             ))}
           </ul>

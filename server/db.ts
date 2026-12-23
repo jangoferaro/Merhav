@@ -454,6 +454,7 @@ function migrate(d: DB) {
     facts TEXT NOT NULL DEFAULT '{}',
     eyes TEXT NOT NULL DEFAULT '',
     faults TEXT NOT NULL DEFAULT '[]',
+    stood TEXT NOT NULL DEFAULT '',
     card TEXT NOT NULL DEFAULT '',
     tries INTEGER NOT NULL DEFAULT 0,
     created_at INTEGER NOT NULL,

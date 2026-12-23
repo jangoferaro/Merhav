@@ -196,7 +196,7 @@ const measured = (body: string, pictures: Picture[]) => {
 /** The whole document. `head`: more for the head (what search and link previews read). `letters`: their CSS when it is not ours to serve (a page in one file). */
 export function assemble(files: Files, f: Facts, pictures: Picture[], at: Where, o: { head?: string; letters?: string } = {}) {
   const small = f.links.map((l) => `<a href="${esc(l.href)}">${esc(l.label)}</a>`).join(" ");
-  const made = aiLine(files, pictures, f.locale), says = made && `<span data-ai>${esc(made)}</span>`;
+  const made = aiLine(files, pictures, f.locale), says = made && `<span data-ai>${esc(made).replace(/\S+AI$/, (x) => `<span style="white-space:nowrap">${x}</span>`)}</span>`;
   const body = measured(files.body, pictures).replace(/\{\{\s*links\s*\}\}/g, () => "\u0002").replace(/\{\{\s*ai\s*\}\}/g, () => "\u0003");
   const html = fill(body, f, pictures, at, esc).replace(/\u0002/g, () => small).replace(/\u0003/g, () => says);
   const css = fill(files.css, f, pictures, at, (s) => s.replace(/["\\\n<]/g, ""));

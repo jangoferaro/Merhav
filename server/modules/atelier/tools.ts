@@ -94,6 +94,7 @@ export function workshopTools(d: Desk): ToolImpl[] {
               brief: z.string().min(40).max(1800).describe("In English, one paragraph, as to a photographer"),
               shape: z.enum(["wide", "tall", "square", "panorama"]),
               from: z.array(z.string()).max(3).optional().describe("Names of pictures to work from"),
+              nobody: z.boolean().optional().describe("true when `from` has a photo of the owner, and the new picture shows only something else in it: the wall, the table, the tool"),
               cut_out: z.boolean().optional(),
               backdrop: z.string().regex(/^#[0-9a-fA-F]{6}$/).optional().describe("For a cut-out: the colour it will stand on in the page, clear and saturated, and not in the subject itself"),
             }),
@@ -107,13 +108,13 @@ export function workshopTools(d: Desk): ToolImpl[] {
               if (p.cut_out && !p.backdrop) return "A cut-out needs `backdrop`: the colour it will stand on in the page.";
               if (d.pictures().find((q) => q.name === p.name)?.origin === "owner") return "That is the owner's own photo. Give the new picture another name.";
               // The owner in a new picture is this very person: every photo of theirs goes along, whichever was named.
-              const names = new Set(from), face = d.pictures().some((q) => names.has(q.name) && q.face);
+              const names = new Set(from), face = !p.nobody && d.pictures().some((q) => names.has(q.name) && q.face);
               if (face) for (const q of d.pictures()) if (q.face && q.origin === "owner" && names.size < 4) names.add(q.name);
               // Each picture by its number and what it is there for, then the wish, then what must stay as it is: the order OpenAI's own guide gives.
               const real = (q: Picture) => q.origin === "owner" || q.origin === "trimmed";
               const given = [...names].map((n) => d.pictures().find((q) => q.name === n)!).filter((q) => d.data(q.name));
-              const who = given.map((q, i) => `Image ${i + 1} ("${q.name}"): ${!q.face ? q.about.replace(/\s+/g, " ").slice(0, 200) || "a photograph to work from" : real(q) ? "a real photograph of the owner of this business" : "the same person in a picture made earlier; their true face is in the real photographs"}.`).join("\n");
-              const same = face ? `\n\nThe person is the real person in the photographs, and people who know them will see this picture. Do not change their face, facial features, skin, wrinkles, age, hair, hairline, glasses or build in any way: preserve their exact likeness and proportions. Nothing about them is made younger, slimmer, smoother or prettier. Change only what is asked for above.` : "";
+              const who = given.map((q, i) => `Image ${i + 1} ("${q.name}"): ${!q.face || p.nobody ? q.about.replace(/\s+/g, " ").slice(0, 200) || "a photograph to work from" : real(q) ? "a real photograph of the owner of this business" : "the same person in a picture made earlier; their true face is in the real photographs"}.`).join("\n");
+              const same = face ? `\n\nThe person is the real person in the photographs, and people who know them will see this picture. Do not change their face, facial features, skin, wrinkles, age, hair, hairline, glasses or build in any way: preserve their exact likeness and proportions. Nothing about them is made younger, slimmer, smoother or prettier. Change only what is asked for above.` : p.nobody ? "\n\nThere are no people in the new picture, nor any part of a person." : "";
               const wish = `${who ? `${who}\n\n` : ""}${p.brief.trim()}${same}`;
               const brief = p.cut_out ? `${wish}${same ? "\n\n" : " "}The subject stands alone and whole in the middle of the frame with empty space on the left and on the right, on a seamless, perfectly flat ${p.backdrop} coloured studio backdrop that fills the entire frame in one even colour, no floor line, no props, no writing, no logos.` : `${wish}${same ? "\n\n" : " "}No writing, no labels, no logos.`;
               const got = await d.draw!({ prompt: brief, shape: p.shape, from: given.map((q) => d.data(q.name)!) });
@@ -230,7 +231,7 @@ export function workshopTools(d: Desk): ToolImpl[] {
       }
     ),
     tool("hand_in", "When you think it is ready: reads every line, then opens the page on six screens, scrolls it, presses every button, follows every link, and lists what is wrong. Takes about a minute.", z.object({}), async () => {
-      const used = new Set(onPage(d.files(), d.pictures())), unused = d.pictures().filter((p) => p.origin !== "owner" && !used.has(p));
+      const mine = d.pictures(), used = new Set(onPage(d.files(), mine)), unused = mine.filter((p) => p.origin !== "owner" && !used.has(p));
       const f = [...readPage(d.files(), d.facts, d.pictures(), d.told).faults];
       if (!f.some((x) => x.level === "stop")) f.push(...(await tryPage(work())));
       if (unused.length) f.push({ level: "note", what: `pictures you made and did not use: ${unused.map((p) => p.name).join(", ")} (drop_picture)` });

@@ -211,6 +211,17 @@ async function goOver(page: Page, desk: Desk): Promise<Fault[]> {
   return read.some((f) => f.level === "stop") ? read : [...read, ...(await tryPage(w))];
 }
 const has = (f: Fault[], ...levels: Fault["level"][]) => f.some((x) => levels.includes(x.level));
+const flaws = (f: Fault[]) => f.filter((x) => x.level === "fix").length;
+/**
+ * What there is to show when the work has ended. Broken, or left in the middle with more flaws than the version that
+ * stood before it: then that version it is, looked over again (a picture of it may be gone since).
+ */
+async function standing(page: Page, desk: Desk, o: { whole: boolean; found?: Fault[] }): Promise<Fault[]> {
+  const faults = o.found ?? (await goOver(page, desk)), p = getPage(page.ws, page.id);
+  if (!p?.stood || !(has(faults, "stop") || (!o.whole && flaws(faults) > flaws(p.faults)))) return faults;
+  savePage(p.id, { files: p.stood });
+  return goOver(page, desk);
+}
 
 async function make(page: Page) {
   const { ws, id } = page;
@@ -227,10 +238,10 @@ async function make(page: Page) {
   });
   const system = method({ locale, used: ideasElsewhere(ws, locale), aiPictures: !!desk.draw, ownerPhotos: photos });
   const all = tools.map((t) => t.name);
-  /** One conversation, until the designer is done or this part's share is used up. `desk`: it starts from what is there already. */
+  /** One conversation, until the designer is done (true) or this part's share is used up. `desk`: it starts from what is there already. */
   const talk = async (part: keyof typeof STEPS, o: { say: string; until: number; desk: boolean }) => {
     [from, until] = [gone(), o.until];
-    if (from >= until) return;
+    if (from >= until) return false;
     let sat = 0;
     await thinking((model) =>
       runToolLoop({
@@ -244,6 +255,7 @@ async function make(page: Page) {
         },
       })
     );
+    return gone() < until;
   };
   /** Until nothing is broken, or two repairs did not help. */
   const settle = async (share: number): Promise<Fault[]> => {
@@ -265,7 +277,8 @@ async function make(page: Page) {
     const going = now0.tries > 1 && (now0.plan || now0.files.body);
     await talk("build", { desk: !!going, until: UNTIL.build, say: going ? `You were interrupted in the middle of this page. Go on from here until hand_in says everything works and you would sign it.` : `Build this business's page. You are finished when hand_in says everything works and you would sign it.` });
     if (!getPage(ws, id)!.files.body.trim()) throw new Error("the designer ended without a page");
-    await settle(UNTIL.repair);
+    const faults = await settle(UNTIL.repair);
+    if (!has(faults, "stop")) savePage(id, { faults, stood: getPage(ws, id)!.files });
   }
   // Someone else's eyes, and one more round.
   const before = getPage(ws, id)!;
@@ -282,17 +295,11 @@ async function make(page: Page) {
   }
   if (eyes) {
     round = "again";
-    const kept = getPage(ws, id)!.files;
-    await talk("again", { desk: true, until: UNTIL.again, say: `${saysEyes(eyes)}\n\nOne more round. They saw what a visitor sees, so where they did not understand, the page did not say it. Take what is right in this, beginning with what would lift the page most; where you disagree, make the page so clear that nobody would say it again. Be braver, not fuller. Look at everything again on a phone and on a computer, then hand_in.` }).catch((e) => {
+    const whole = await talk("again", { desk: true, until: UNTIL.again, say: `${saysEyes(eyes)}\n\nOne more round. They saw what a visitor sees, so where they did not understand, the page did not say it. Take what is right in this, beginning with what would lift the page most; where you disagree, make the page so clear that nobody would say it again. Be braver, not fuller. Look at everything again on a phone and on a computer, then hand_in.` }).catch((e) => {
       if (!isBudgetStop(e)) throw e;
+      return false;
     });
-    const after = await settle(UNTIL.last);
-    // A round that left the page broken is undone: what stood before it worked.
-    if (has(after, "stop")) {
-      savePage(id, { files: kept });
-      return await finish(page, await goOver(page, desk));
-    }
-    return await finish(page, after);
+    return await finish(page, await standing(page, desk, { whole, found: await settle(UNTIL.last) }));
   }
   return await finish(page, await goOver(page, desk));
 }
@@ -355,7 +362,7 @@ function start(page: Page) {
       // Stopped by its budget, or by a fault of ours: if what stands works it is shown, otherwise it is not.
       const p = getPage(page.ws, page.id);
       if (!p) return;
-      const faults = p.files.body.trim() ? await goOver(p, deskOf(p)).catch((): Fault[] => [{ level: "stop", what: (e as Error).message }]) : [{ level: "stop" as const, what: (e as Error).message }];
+      const faults = p.files.body.trim() ? await standing(p, deskOf(p), { whole: false }).catch((): Fault[] => [{ level: "stop", what: (e as Error).message }]) : [{ level: "stop" as const, what: (e as Error).message }];
       await finish(p, faults);
     } finally {
       setCap("task", taskOf(page), null);
@@ -392,12 +399,16 @@ export function buildPage(ws: string, o: { ask?: string; from?: string } = {}): 
   return p;
 }
 
-/** After a restart: a page that was being made goes on; one that fell three times is given up, and says so. */
+/** After a restart: a page that was being made goes on. One that fell three times is what it was before its last round, or it is given up, and says so. */
 export function resumePages() {
   const cut = pagesBeingMade();
   for (const p of cut) {
     if (p.tries < TRIES) start(p);
-    else void finish(p, [{ level: "stop", what: "started three times and never finished" }]);
+    else if (p.stood) {
+      savePage(p.id, { files: p.stood });
+      const w = workOf(getPage(p.ws, p.id)!);
+      void finish(p, [...readPage(w.files, w.facts, w.pictures, toldOf(p.ws)).faults.filter((f) => f.level === "stop"), ...p.faults]);
+    } else void finish(p, [{ level: "stop", what: "started three times and never finished" }]);
   }
   return cut.length;
 }
