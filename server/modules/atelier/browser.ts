@@ -232,7 +232,7 @@ export function cover(w: Work): Promise<Buffer> {
 
 /** stop: a visitor is lost or misled; fix: something a visitor sees is broken; note: worth a look. */
 export type Fault = { level: "stop" | "fix" | "note"; what: string };
-type Line = { id: number; text: string; x: number; y: number; w: number; h: number; whole: number; clear: number; size: number; bold: boolean; decor: boolean; hidden: boolean; under: boolean; /** On a ground of its own that stays where it is while the page passes under it: the WhatsApp button. */ plate: boolean; /** A mark left alone on a line of its own. */ alone: boolean; /** A phone number or a price broken over two lines. */ torn: string; /** Its letters are filled by a background that ends before they do. */ short: boolean; words: Word[] };
+type Line = { id: number; text: string; x: number; y: number; w: number; h: number; whole: number; clear: number; size: number; bold: boolean; decor: boolean; hidden: boolean; under: boolean; /** On a ground of its own that stays where it is while the page passes under it: the WhatsApp button. */ plate: boolean; /** A mark left alone on a line of its own. */ alone: boolean; /** Two words with nothing between them, where a line break is switched off. */ glued: string; /** A phone number or a price broken over two lines. */ torn: string; /** Its letters are filled by a background that ends before they do. */ short: boolean; words: Word[] };
 type Word = { t: string; x: number; y: number; w: number; h: number };
 type Control = { id: number; name: string; tag: string; href: string; w: number; h: number; reach: boolean; by: string; inText: boolean; decor: boolean };
 
@@ -305,16 +305,18 @@ function survey() {
   solid.textContent = "*{pointer-events:auto!important}";
   const lines: Line[] = [];
   const block = "p,h1,h2,h3,h4,h5,h6,li,a,button,div,section,blockquote,figure,footer,header";
-  /** Where the words before this one end, in the same block. */
-  const wordsBefore = (n: Node, el: Element) => {
-    const home = el.closest(block), w = document.createTreeWalker(home ?? document.body, NodeFilter.SHOW_TEXT);
+  /** The words before this one in the same block, and where they end. */
+  const wordsBefore = (n: Node, home: Element) => {
+    const w = document.createTreeWalker(home, NodeFilter.SHOW_TEXT);
     let last: Node | null = null;
     for (let t = w.nextNode(); t && t !== n; t = w.nextNode()) if (clean(t.textContent)) last = t;
     if (!last) return null;
     const r = document.createRange();
     r.selectNodeContents(last);
-    return [...r.getClientRects()].at(-1) ?? null;
+    const at = [...r.getClientRects()].at(-1);
+    return at ? { n: last, at } : null;
   };
+  const between = (a: Node, x: Node, b: Node) => !!(a.compareDocumentPosition(x) & Node.DOCUMENT_POSITION_FOLLOWING && b.compareDocumentPosition(x) & Node.DOCUMENT_POSITION_PRECEDING);
   const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   for (let n = walk.nextNode(); n; n = walk.nextNode()) {
     const el = n.parentElement, text = clean(n.textContent), mark = /^[.,:;!?…]+$/.test(text);
@@ -334,8 +336,14 @@ function survey() {
       }
     }
     if (seen < 0.02 || s.clipPath === "inset(50%)") continue;
-    const before = mark ? wordsBefore(n, el) : null, alone = !!before && all.top >= before.bottom - before.height * 0.35;
+    const home = el.closest(block) ?? document.body, breaks = [...home.querySelectorAll("br")], before = mark || breaks.length ? wordsBefore(n, home) : null;
+    const alone = mark && !!before && all.top >= before.at.bottom - before.at.height * 0.35;
     if (mark && !alone) continue;
+    let glued = "";
+    if (before && !/^\s/.test(n.textContent!) && !/\s$/.test(before.n.textContent!) && breaks.some((x) => between(before.n, x, n))) {
+      const a = before.at, b = range.getClientRects()[0], near = Math.min(Math.abs(b.left - a.right), Math.abs(b.right - a.left)) < parseFloat(s.fontSize) * 0.08;
+      if (near && Math.abs(b.top + b.height / 2 - a.top - a.height / 2) < b.height * 0.4) glued = `${clean(before.n.textContent).split(" ").at(-1)}${text.split(" ")[0]}`;
+    }
     // Only the letters count, not the empty part of their line: a tight line-height is not a cut.
     const one = range.getClientRects()[0]?.height || all.height, [up, down] = air(text, s).map((x) => x * one), v = clip(el, { left: all.left + 1, right: all.right - 1, top: all.top + up, bottom: all.bottom - down });
     const whole = strip(el) ? 1 : Math.min(1, v.w / Math.max(1, all.width - 2), v.h / Math.max(1, Math.min(all.height - up - down, H * 0.7)));
@@ -370,7 +378,7 @@ function survey() {
       const b = f.getBoundingClientRect();
       words.push({ t: m[0], x: b.left, y: b.top, w: b.width, h: b.height });
     }
-    lines.push({ words, alone, torn, id: idOf(n), text: text.slice(0, 70), x: all.left, y: all.top, w: all.width, h: all.height, whole: all.height > H ? 1 : whole, clear: seen, size: parseFloat(s.fontSize) * (all.height && el.offsetHeight ? Math.min(4, el.getBoundingClientRect().height / el.offsetHeight || 1) : 1), bold: Number(s.fontWeight) >= 700, decor: !!el.closest("[aria-hidden=true]"), hidden: hollow(s), under: cover, plate, short: v.short });
+    lines.push({ words, alone, torn, glued, id: idOf(n), text: text.slice(0, 70), x: all.left, y: all.top, w: all.width, h: all.height, whole: all.height > H ? 1 : whole, clear: seen, size: parseFloat(s.fontSize) * (all.height && el.offsetHeight ? Math.min(4, el.getBoundingClientRect().height / el.offsetHeight || 1) : 1), bold: Number(s.fontWeight) >= 700, decor: !!el.closest("[aria-hidden=true]"), hidden: hollow(s), under: cover, plate, short: v.short });
   }
   solid.remove();
   const controls: Control[] = [];
@@ -620,6 +628,7 @@ async function pass(b: Opens, w: Work, label: string, view: { width: number; hei
     }
     if (line.alone && best >= 0.97) add("fix", `${quote(line.text)} stands alone on a line of its own`);
     if (line.torn && best >= 0.97) add("fix", `${quote(line.torn)} is broken over two lines`);
+    if (line.glued) add("fix", `${quote(line.glued)} is two words without a space: the line break between them is switched off here. Write a space beside the <br>`);
     if (size < 11.8 && best >= 0.97) add("fix", `${quote(line.text)} is too small (${size.toFixed(0)}px)`);
   }
   if (o.read) {
@@ -684,7 +693,7 @@ async function pressAll(page: Page, add: (level: Fault["level"], what: string) =
 }
 
 /** A phone turned on its side: what breaks there has to be put right, what is only less good there does not. */
-const ASIDE = "phone on its side 844x390", BREAKS = /wider than the screen|never seen whole|words lie on words|can never be pressed|an error in your code|not found:/;
+const ASIDE = "phone on its side 844x390", BREAKS = /wider than the screen|without a space|never seen whole|words lie on words|can never be pressed|an error in your code|not found:/;
 const aside = (f: Fault): Fault => ({ ...f, level: BREAKS.test(f.what) ? f.level : /made with AI/.test(f.what) ? "fix" : "note" });
 /** The whole page, on the screens people have (or on some of them). Slow (about a minute): run when the designer thinks it is ready. */
 export async function tryPage(w: Work, only?: RegExp): Promise<Fault[]> {

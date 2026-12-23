@@ -106,6 +106,12 @@ $$(".step button").forEach((b) => (b.onclick = () => $$(".step").forEach((x) => 
     expect(said(await tryPage(await page("#c23b22", "40svh"), /^phone 390/))).toEqual([]);
   });
 
+  it("two words that a line break held apart, where it is switched off; a space beside it, a break that works and letters set one by one are left alone", { timeout: 60_000 }, async () => {
+    const page = (words: string) => work("it", { second: `<p class="way">${words}</p>`, css: ".way{font-size:18px}.way .off{display:none}.way i{font-style:normal}" });
+    expect(said(await tryPage(await page('La prima lezione<br class="off">si fa nel piazzale.'), /^phone 390/))).toEqual([expect.stringMatching(/^fix: "lezionesi" is two words without a space/)]);
+    expect(said(await tryPage(await page('La prima lezione <br class="off">si fa<br class="off"> nel<br>piazzale. <i>V</i><i>i</i><i>a</i><br><b>libera</b>'), /^phone 390/))).toEqual([]);
+  });
+
   it("words that stand free only for a moment, and scrolling under which nothing happens; what stands for half a screen is left alone", { timeout: 60_000 }, async () => {
     const scene = (moments: string) =>
       work("it", {
