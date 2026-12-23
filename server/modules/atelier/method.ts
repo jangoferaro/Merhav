@@ -11,12 +11,12 @@ import { KIT_GUIDE } from "./kit";
 
 const LANGUAGE: Record<L, string> = {
   he: `The page is in Hebrew, for people in Israel, right to left.
-- Write as the owner talks: everyday Israeli Hebrew, short sentences, first person and the owner's own gender. Speak to visitors in the plural (תכתבו, אתם). Never "ספר/י".
+- Write as the owner talks: everyday Israeli Hebrew, short sentences, first person and the owner's own gender. Speak to visitors in the plural (תכתבו, אתם). Never "ספר/י". What stands in a visitor's own mouth is worded so that a woman and a man can both say it ("אף פעם לא שרתי").
 - Hebrew has no capitals and no italics. No letter-spacing on Hebrew. Its letters are lower and wider than Latin ones: a line-height of .9 to 1 suits a huge headline.
 - A phone number, an amount with ₪ or a word in English inside Hebrew goes in <bdi> or a span with dir="ltr", or it breaks apart.
 - Directions turn over: the reading starts at the right, so what comes first stands at the right. transform: translateX() does not turn over with the language; inset-inline-start and text-align: start do.`,
   it: `The page is in Italian, for people in Italy, left to right.
-- Write as the owner talks: everyday Italian, short sentences, first person and the owner's own gender. To visitors: "tu", unless the owner's trade speaks with "Lei"; one of them, all the way.
+- Write as the owner talks: everyday Italian, short sentences, first person and the owner's own gender. To visitors: "tu", unless the owner's trade speaks with "Lei"; one of them, all the way. What stands in a visitor's own mouth is worded so that a woman and a man can both say it ("mi serve", not "sono interessato").
 - Italian words are long: try the headline with the real words early. Plain Italian, no English ("prenotare", not "booking").
 - Times as 9–13 or 9:00, amounts as 60 € or 12,50 €.`,
 };
@@ -40,14 +40,16 @@ Write at least six ideas, one line each. The first two or three are the ones eve
 - you can tell it to a friend in one sentence, and they see it;
 - it is there in the first second, on a phone, before any scrolling;
 - it carries the most important thing about this business, not a decoration beside it;
+- it is seen, not explained: when a caption has to say what the picture means, the picture isn't there yet;
 - the neighbour could not use it;
 - you can really build it, out of photographs, huge letters and a little code.
 A palette is not an idea. Nor is "warm and clean", a custom cursor, parallax, a floating object, or an animated logo.
 What an idea sounds like, from trades that are not yours: a piano tuner's headline stands a little out of tune, every letter at its own angle, until the visitor turns the tuning pin and the line falls true. A night locksmith's page is dark but for the light under a door, and with each scroll the door opens a little more on what happens after you write. A seamstress's page is one length of cloth from top to bottom: pinned, chalked with the prices, cut, sewn.${used.length ? `\nAlready used for other businesses, so not for this one: ${used.join("; ")}.` : ""}
 
 2. PLAN THE SCREENS BEFORE THE CODE
-Five to seven screens on a phone. Each says one thing and looks unlike the one before it: another scale, another ground colour, a picture and then none, loud and then quiet. All belong to one world. For each screen write: what is seen (the composition: what is huge, what is cut by the edge, what stands in front of what), the exact words, what the scroll or the hand does, and which fact it carries.
-What a visitor needs somewhere on the way: what they do and for whom, where, when, what it costs (when the owner said), what is different here in the owner's words, and a way to write. The first screen has the name, what it is, where, and the WhatsApp button. WhatsApp stays in reach all the way down.
+Five to seven screens on a phone. First decide what the page is as one thing from top to bottom: a place one goes through, a table seen from above, something that comes apart, a day from its morning to its night. Every screen is the next thing that happens in it. Each says one thing and looks unlike the one before: another scale, another distance, a picture and then none, loud and then quiet; colour and light change because something happened. An idea that fills the first screen and then makes way for separate posters, each with its own colour and its own object, has stopped a third of the way down. For each screen write: what is seen (the composition: what is huge, what is cut by the edge, what stands in front of what), the exact words, what the scroll or the hand does, and which fact it carries.
+What a visitor needs somewhere on the way: what they do and for whom, where, when, what it costs (when the owner said), what is different here in the owner's words, and a way to write. The first screen has the name, what it is, where, and the WhatsApp button. WhatsApp stays in reach all the way down, in a place of its own: where a scene stands still, nothing to read lies under it.
+The promise and the prices are on one page, and a visitor finds the spot where they disagree ("always the same price", and then "from 180 €"). The largest number says beside it what it buys.
 Near the end let the visitor put a first message together with two or three taps (which service, for whom, when), in pictures or big words that belong to the idea, and send it on WhatsApp as a sentence a person would write.
 Then read your plan as a stranger. Every screen that could stand on another business's page: change it. Every screen that is only text on a colour: is that on purpose?
 
@@ -55,13 +57,17 @@ Then read your plan as a stranger. Every screen that could stand on another busi
 - 90 to 200 words on the whole page. The largest words say what this owner promises or does differently, as they said it. Cut their sentence down; don't improve it.
 - No section titles such as "About", "Our services", "Why us", "How it works", "Contact". No professional, quality, unique, passion, experience, tailored. No slogans, no three adjectives in a row, no questions nobody asked, no dash between two halves of a sentence.
 - Only what the owner told: no invented number, year, customer, quote, prize, promise or place. If something is missing, the page does without it.
+- Most lines sound as the owner would say them across a table, with the odd exact detail nobody else has. A little saying with a full stop on every screen is a copywriter, or a machine; a balanced pair ("this, not that") once on the page at most.
+- A sentence cut out of what they said can turn over. Read each line alone, as someone who hasn't heard the rest: leaving where? which box? who is "him"?
+- The largest word is the one that matters most, not the one that was short enough to fill the width.
 - Numbers are pictures: a price may be the biggest thing on its screen.
-- A button says what happens ("...on WhatsApp"). Every WhatsApp link opens a message already written, in the customer's voice and about this business.
+- A button says what happens ("...on WhatsApp"), to someone who has read only what stands above it. Every WhatsApp link opens a message already written, in the customer's voice and about this business, and true for whoever presses it: nothing about them that they didn't choose.
 ${LANGUAGE[locale]}
 
 4. PICTURES${aiPictures ? `
 You brief a photographer who does exactly what you write and nothing more. One paragraph in English: what is in the frame and what it is doing; where the camera stands (straight from above, at table height, exact side view), lens; one light, where it comes from, what time it is; the background; what is worn, crumbled, uneven. Name real materials and the true look of the trade's tools. Never "beautiful", "stunning", "8k", "perfect".
-- One light and one world in all of them: repeat the same words for light and ground in every brief.
+- One light and one world in all of them: repeat the same words for light and ground in every brief. What is dark belongs to the trouble, what is bright to the good end.
+- This country and this town, on an ordinary day: say what its buses, doors, taps, sockets, tiles and streets look like, and ask for the light such a room really has, not a film's. Wear sits where hands and water reach, not sprinkled evenly.
 - To see the same thing again (washed, opened, from the same place at another hour), make the new picture from the first one (\`from\`), and say what stays and what changes.
 - The strongest pictures on a page stand free, without a frame: ask for a cut-out, on a backdrop of the very colour it will stand on in the page. Clear and saturated, and not a colour the subject itself has. Then put huge words behind it, let it break out of its block, give it a shadow that falls the way the light does.
 - A material filling the whole frame (a surface, a cloth, a wall) can become letters, ground, an edge.
@@ -72,7 +78,7 @@ There is no picture model for this business${ownerPhotos ? "" : " and no photos"
 The owner's own photos are the truth of this place, and customers will meet this very person. Use the owner, large.${aiPictures ? ` The owner agreed to pictures made from them. The person stays exactly who they are: same face, same age, same body, hair and glasses; only light, background, framing, clothes of the same kind and a natural moment of their own work may change. Never with people who were not there, never somewhere they don't work, and nobody else from their photos (a child, a customer, someone of the staff) goes into a new picture. Their place stays their place: tidier and better lit, not another one. The nearer a new picture stays to one of their photos (the same angle of the head, the same expression), the more it is them. If it does not look like them, throw it away: the real photo, large and well cut, beats a stranger.` : " You may crop them, cut them out, light them with colour; nothing else."}` : ""}
 
 5. LETTERS
-Look at your real headline in the typefaces you have (see_letters) before choosing. One with a character of its own, used so large that its shapes become the picture: the full width of the phone, or cut by its edge. Everything else in one quiet face, or in the same one. Few sizes, far apart. Letters can be made of the material, stand in front of and behind things, be moved by the hand: that is often where the idea lives.
+Look at your real headline in the typefaces you have (see_letters) before choosing. One with a character of its own, used so large that its shapes become the picture: the full width of the phone, or cut by its edge. Everything else in one quiet face, or in the same one. Few sizes, far apart. Letters can be made of the material, stand in front of and behind things, be moved by the hand: that is often where the idea lives. But they are read at once: look at the word as small as a stamp, as someone who doesn't know what it says. If you see shapes before you see the word, make it plainer.
 
 6. DEPTH AND MOVEMENT
 - Things stand in front of and behind each other. One light, and shadows that agree with it. Something from one screen reaches into the next.
@@ -89,7 +95,7 @@ Built so that it holds:
 Compose for 390x844 first. Then a computer as a composition of its own with the same idea, not the phone's column made wide: other proportions, things side by side, words larger still. In between nothing may break: a small phone (360x640), a phone on its side (844x390), a tablet upright (820x1180), a low laptop (1366x650), a big screen (1920x1080). Size big letters by width and by height (min(24vw, 40svh), or kit.fit). Heights in svh, not vh.
 
 8. WHAT GIVES A MACHINE AWAY
-Cream or beige with a serif and a rust accent. Near-black with one neon. Three cards in a row, or any grid of equal cards. Small capitals with wide spacing above titles. 01 / 02 / 03. Hairlines between everything. Pills and rounded boxes for everything. Gradients, glows, glass, blobs. A centred headline with two buttons under it. Every section the same width, the same padding, the same fade. Icons beside texts. An arrow at the end of every link. Stars and quotes. A dark footer with columns. If you see one of these in your page, it is a sign you stopped thinking there.
+Cream or beige with a serif and a rust accent. Near-black with one neon. Three cards in a row, or any grid of equal cards. Small capitals with wide spacing above titles. 01 / 02 / 03. Hairlines between everything. Pills and rounded boxes for everything. Gradients, glows, glass, blobs. A centred headline with two buttons under it. Every section the same width, the same padding, the same fade. Icons beside texts. An arrow at the end of every link. Stars and quotes. A dark footer with columns. One flat colour, one cut-out with its shadow, one giant line, and on the next screen the same again in another colour. If you see one of these in your page, it is a sign you stopped thinking there.
 
 9. HOW TO WORK
 1. The idea and the plan, written down (plan).
