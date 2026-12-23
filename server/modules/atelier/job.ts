@@ -230,14 +230,25 @@ const STEPS = { build: 120, again: 70, change: 50, repair: 25 } as const;
 const PURSE = (p: Page) => Math.min(Number(process.env.SITE_PAGE_USD) || 6, Number(process.env.BUDGET_TASK_USD) || Infinity) * (p.wrong ? 0.25 : p.ask ? 0.4 : 1);
 const taskOf = (p: Page) => `site:${p.id}`;
 const UNTIL = { build: 0.6, repair: 0.66, again: 0.94, last: 1 } as const;
-/** What one answer of the designer costs on average, its thinking included. How many there is money for is said as a number: a share of a purse says nothing about how much there is to do. */
-const ANSWER = 0.09;
+/**
+ * How much the designer may think and write for one dollar, in tokens, beside what it reads and the pictures it buys: in
+ * rehearsal 119,000 went with $3.67 and nine pictures. It is told this number, not a share of a purse and not how many
+ * answers: one single answer there was 71,000 long, 66,000 of it thought, and took the whole second round with it.
+ */
+const ROOM = 33_000;
+/** Pictures that are made and not yet on the page would be money thrown away: with so much more of the purse they may still be put in their place. */
+const PLACING = 0.08;
 /** What the first answer of a conversation is counted at: everything on the desk is read before a word is written. */
 const FIRST = 0.25;
 /** Kept for the last look at the page (glance.ts), when the last answer has been paid. */
 const LOOK = 0.05;
-const answersFor = (p: Page): [number, number?] => {
-  const n = (share: number) => Math.max(5, Math.round((PURSE(p) * share) / ANSWER / 5) * 5);
+/** What the designer hears when a conversation begins and after every answer: what there is still room for in this round, its thinking counted in. */
+const tally = (left: number, said = { all: 0, thought: 0 }) => {
+  const n = (x: number) => (x < 500 ? "0" : `${Math.round(x / 1000)},000`), long = said.all > 8000;
+  return `(${long ? `Your last answer took ${n(said.all)} tokens, ${n(said.thought)} of them in thought. ` : ""}About ${n(left)}${long ? "" : " tokens"} are left of this round${left < Math.max(12_000, long ? said.all * 0.7 : 0) ? ": write down now what is decided, without thinking it over again" : ""}.)`;
+};
+const roomFor = (p: Page): [number, number?] => {
+  const n = (share: number) => Math.round((PURSE(p) * share * ROOM) / 5000) * 5000;
   return p.ask ? [n(UNTIL.again)] : [n(UNTIL.build), n(UNTIL.again - UNTIL.repair)];
 };
 /**
@@ -296,21 +307,20 @@ async function make(page: Page) {
   const { ws, id } = page;
   await layOut(page);
   const desk = deskOf(page), locale = desk.facts.locale, photos = desk.pictures().some((p) => p.origin === "owner");
-  let round: Stage | null = null, last = "", from = 0, until = 1;
+  let round: Stage | null = null, last = "";
   const purse = PURSE(page), gone = () => used("task", ws, { task: taskOf(page) }) / purse;
-  desk.left = () => Math.min(1, Math.max(0, (until - gone()) / Math.max(0.01, until - from)));
   const tools = inTurn(workshopTools(desk), (name) => {
     if (!getPage(ws, id)) throw new Stopped("the page was deleted");
     last = name;
     const s = STAGE[name];
     if (s) savePage(id, { stage: round ?? s });
   });
-  const system = method({ locale, used: ideasElsewhere(ws, locale), aiPictures: !!desk.draw, ownerPhotos: photos, stranger: !!desk.stranger, answers: answersFor(page) });
+  const system = method({ locale, used: ideasElsewhere(ws, locale), aiPictures: !!desk.draw, ownerPhotos: photos, stranger: !!desk.stranger, room: roomFor(page) });
   const all = tools.map((t) => t.name);
   /** One conversation, until the designer is done (true) or this part's money is (false); null when there was not enough to begin one. `desk`: it starts from what is there already. */
   const talk = async (part: keyof typeof STEPS, o: { say: string; until: number; desk: boolean }) => {
-    [from, until] = [gone(), o.until];
-    let sat = 0, answers = 0, at = from, anew = 0, over = false;
+    const from = gone(), until = o.until, left = () => (until - gone()) * purse * ROOM;
+    let said: { all: number; thought: number } | undefined, sat = 0, answers = 0, at = from, anew = 0, over = false;
     /**
      * A part ends with the answer that comes nearest to its end. And no answer is begun that the purse is not likely to
      * carry: one cut off by the budget in its middle is paid for, and what it was writing is lost. The budget holds back
@@ -320,15 +330,18 @@ async function make(page: Page) {
       const g = gone();
       if (g > at) [answers, at] = [answers + 1, g];
       const next = answers ? (g - from) / answers : FIRST / purse, held = tokens * anew;
-      return (over = g + next / 2 >= until || (1 - g - next * 0.8) * purse < LOOK + held);
+      const bought = /^(make_picture|cut_out|touch_up)$/.test(last);
+      return (over = (bought ? g >= Math.min(1, until + PLACING) : g + next / 2 >= until) || (1 - g - next * 0.8) * purse < LOOK + held);
     };
     if (enough()) return null;
-    await thinking((model) => {
+    const went = await thinking((model) => {
       anew = pricesOf(model).cacheWrite / 1e6;
       return runToolLoop({
-        workspaceId: ws, feature: "site:build", model, system, keepSystem: true, history: [{ role: "user", content: `${brief(page, desk)}\n\n${o.say}` }], tools,
+        workspaceId: ws, feature: "site:build", model, system, keepSystem: true, history: [{ role: "user", content: `${brief(page, desk)}\n\n${o.say}\n\n${tally(left())}` }], tools,
         maxIterations: STEPS[part], effort: part === "repair" ? "medium" : "high", outputTask: "page", onCut: CUT,
         enough,
+        onAnswer: (s) => void (said = s),
+        note: () => tally(left(), said),
         stages: {
           key: (tokens = 0) => String(tokens > HEAVY * (/^(write|edit)_file$/.test(last) ? 1 : 1.4) ? ++sat : sat),
           tools: (k) => (k === "0" && !o.desk ? null : all),
@@ -336,7 +349,7 @@ async function make(page: Page) {
         },
       });
     });
-    return !over && gone() < until;
+    return !over && !went.stopped;
   };
   /** Until nothing of these kinds is left, or two repairs did not help. */
   const settle = async (share: number, ...levels: Fault["level"][]): Promise<Fault[]> => {
@@ -378,7 +391,7 @@ async function make(page: Page) {
   }
   if (eyes) {
     round = "again";
-    const whole = await talk("again", { desk: true, until: UNTIL.again, say: `${saysEyes(eyes)}${flawed(before)}\n\nOne more round. They saw what a visitor sees, so where they did not understand, the page did not say it. Take what is right in this, beginning with what would lift the page most; where you disagree, make the page so clear that nobody would say it again. Be braver, not fuller. Look at everything again on a phone and on a computer, then hand_in.` }).catch((e) => {
+    const whole = await talk("again", { desk: true, until: UNTIL.again, say: `${saysEyes(eyes)}${flawed(before)}\n\nOne more round. They saw what a visitor sees, so where they did not understand, the page did not say it. Put right first, all in one answer, what an edit puts right: that stands, whatever comes after. Then take what would lift the page most. Where you disagree, make the page so clear that nobody would say it again. Be braver, not fuller. Look at everything again on a phone and on a computer, then hand_in.` }).catch((e) => {
       if (!isBudgetStop(e)) throw e;
       return false;
     });

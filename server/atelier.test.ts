@@ -14,8 +14,8 @@ import type { Kind, Page } from "./modules/atelier/store";
 import type { Drawing, Drawn } from "./modules/atelier/tools";
 
 type Tool = { name: string; schema: { parse: (x: unknown) => unknown }; run: (x: unknown) => Promise<string> };
-type Talk = { model?: string; effort?: string; enough: (tokens?: number) => boolean; system: string; say: string; tools: string[]; use: (name: string, input?: object) => Promise<string> };
-type Loop = { model?: string; effort?: string; system: string; history: { content: string }[]; tools: Tool[]; enough?: (tokens?: number) => boolean; stages?: { key: () => string; tools: (k: string) => string[] | null; card: () => Promise<string> } };
+type Talk = { model?: string; effort?: string; enough: (tokens?: number) => boolean; says: (all: number, thought: number) => void; /** What the loop tells it after its tools. */ note: () => string; system: string; say: string; tools: string[]; use: (name: string, input?: object) => Promise<string> };
+type Loop = { model?: string; effort?: string; system: string; history: { content: string }[]; tools: Tool[]; enough?: (tokens?: number) => boolean; onAnswer?: (said: { all: number; thought: number }) => void; note?: () => string; stages?: { key: () => string; tools: (k: string) => string[] | null; card: () => Promise<string> } };
 const s = vi.hoisted(() => ({
   talks: [] as Talk[],
   /** What the designer does in each conversation, in order. */
@@ -39,7 +39,7 @@ vi.mock("./llm", async (orig) => ({
     };
     // What stands on the desk comes with the request, as the loop itself puts it there.
     const desk = o.stages?.tools(o.stages.key()) ? `\n\n${await o.stages.card()}` : "";
-    const talk = { model: o.model, effort: o.effort, enough: (tokens?: number) => !!o.enough?.(tokens), system: o.system, say: o.history[0].content + desk, tools: o.tools.map((t) => t.name), use };
+    const talk = { model: o.model, effort: o.effort, enough: (tokens?: number) => !!o.enough?.(tokens), says: (all: number, thought: number) => o.onAnswer?.({ all, thought }), note: () => o.note?.() ?? "", system: o.system, say: o.history[0].content + desk, tools: o.tools.map((t) => t.name), use };
     s.talks.push(talk);
     await s.designer.shift()?.(talk);
     return { appended: [], text: "ok" };
@@ -573,7 +573,6 @@ describe("the building", () => {
     expect(heard[0]).toBe("There is no page yet.");
     expect(heard[1]).toContain('whose page it is: "Ciclofficina" (it is "Ciclofficina Dora")');
     expect(heard[1]).toMatch(/what they do: they could not say[\s\S]*hard to read: "Dora"[\s\S]*as they see it: none[\s\S]*4 of 10[\s\S]*- the wheel floats[\s\S]*as wide as the phone/);
-    expect(heard[1]).toMatch(/of this round's work is left/);
     expect(heard[4]).toContain("as wide as the phone");
     expect(heard[5]).toMatch(/^Nobody is left to ask/);
     // The small picture and the large one.
@@ -738,7 +737,7 @@ describe("the money of a page", () => {
       await first?.(t);
       const before = t.enough();
       pays(b.ws, usd / 2);
-      const told = /About (\d+)% of this round/.exec(await t.use("look", { screen: "phone" }))?.[1];
+      const told = /About ([\d,]+) tokens are left of this round(: write)?/.exec(t.note())?.slice(1).filter(Boolean).join("");
       pays(b.ws, usd / 2);
       seen.push([t.effort, before, told, t.enough()]);
     };
@@ -746,12 +745,12 @@ describe("the money of a page", () => {
     s.designer.push(part(3.6, async (t) => (seen.push(capFor("task", `site:${id}`)), await builds("it")(t))), part(2.04), part(0.2));
     ({ id } = job.buildPage(b.ws));
     await job.pageDone(id);
-    expect(seen).toEqual([6, ["high", false, "50", true], ["high", false, "50", true], ["medium", false, "70", true]]);
+    expect(seen).toEqual([6, ["high", false, "59,000", true], ["high", false, "34,000", true], ["medium", false, "9,000: write", true]]);
     // What did not keep the first version from standing got no conversation of its own: it is in the same round as what the fresh eyes saw.
     expect(s.talks.map((t) => /TRIED BEFORE|One more round|Build this/.exec(t.say)?.[0])).toEqual(["Build this", "One more round", "TRIED BEFORE"]);
     expect(s.talks[1].say).toMatch(/WHEN THE PAGE WAS TRIED, THIS WAS FOUND[^\n]*\nTO FIX\n- A WORD ON A WORD\n\nOne more round/);
-    // The money, as a number of answers: a share of a purse says nothing about how much there is to do.
-    expect(s.talks[0].system).toContain("room for about 40 answers until someone who has never seen the page looks at it, and for about 20 after that");
+    // The money, as what the designer may think and write: a share of a purse says nothing about how much there is to do.
+    expect(s.talks[0].system).toContain("room for about 120,000 tokens of yours until someone who has never seen the page looks at it, and for about 55,000 after that");
     expect(store.getPage(b.ws, id)!.status).toBe("ready");
     expect(capFor("task", `site:${id}`)).toBe(6); // the page's own cap goes with the work
   });
@@ -778,7 +777,7 @@ describe("the money of a page", () => {
     says(b.ws, "none");
     const p = await ready(b);
     s.designer.push(async (t) => {
-      expect(t.system).toMatch(/There is room for about 25 answers\. The tools/);
+      expect(t.system).toMatch(/There is room for about 75,000 tokens of yours\. The tools/);
       while (!seen.at(-1) && seen.length < 20) {
         pays(b.ws, 0.25);
         seen.push(t.enough());
@@ -807,6 +806,35 @@ describe("the money of a page", () => {
     expect(build).toEqual([false, false, false, true]); // 3.40: one more would end further from 3.60 than this
     expect(again).toEqual([false, true]);
     expect(store.getPage(b.ws, id)!.status).toBe("ready");
+  });
+
+  it("the designer hears how long its answers are and how much of them was thought; pictures it bought may still be put in their place", async () => {
+    const b = business("it"), heard: string[] = [], over: boolean[] = [];
+    says(b.ws, "things");
+    s.designer.push(async (t) => {
+      await builds("it")(t);
+      heard.push(t.say.split("\n").at(-1)!);
+      t.says(71_000, 66_000);
+      heard.push(t.note());
+      pays(b.ws, 0.3);
+      over.push(t.enough());
+      pays(b.ws, 1.6);
+      pays(b.ws, 1.5);
+      t.says(31_000, 9000);
+      heard.push(t.note());
+      over.push(t.enough());
+      await t.use("make_picture", { name: "rim", shape: "square", brief: "A photograph of a wheel in the sun, seen from the side, on an old wooden bench." });
+      over.push(t.enough());
+      t.says(900, 0);
+      heard.push(t.note());
+    }, async (t) => void heard.push(t.say));
+    await job.pageDone(job.buildPage(b.ws).id);
+    expect(heard.slice(0, 2)).toEqual(["(About 119,000 tokens are left of this round.)", "(Your last answer took 71,000 tokens, 66,000 of them in thought. About 119,000 are left of this round.)"]);
+    expect(heard[2]).toMatch(/^\(Your last answer took 31,000 tokens, 9,000 of them in thought\. About \d,000 are left of this round: write down now what is decided, without thinking it over again\.\)$/);
+    expect(heard[3]).toMatch(/^\(About \d,000 tokens are left of this round: write/);
+    expect(over).toEqual([false, true, false]);
+    // The second round begins with what stands whatever comes after.
+    expect(heard[4]).toMatch(/One more round\. [\s\S]*Put right first, all in one answer, what an edit puts right/);
   });
 
   it("three tries that failed are ours; then it is for us to look into, and the button does not go on spending", async () => {

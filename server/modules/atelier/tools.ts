@@ -41,8 +41,6 @@ export type Desk = {
   glance?: () => Promise<Fault[]>;
   /** The same someone, asked by the designer while the page is being made. */
   stranger?: () => Promise<string>;
-  /** How much of this round's work is still to be had, from 0 to 1. */
-  left?: () => number;
 };
 
 const tool = <S extends z.ZodType>(name: string, description: string, schema: S, run: (i: z.infer<S>) => Promise<string>): ToolImpl =>
@@ -76,7 +74,7 @@ export function workshopTools(d: Desk): ToolImpl[] {
         if (!inTheirLanguage(p.idea, d.facts.locale)) return `Not written down: the owner reads the idea on their screen while you work. Write \`idea\` in ${d.facts.locale === "he" ? "Hebrew" : "Italian"}; the rest may stay as it is.`;
         d.setPlan(JSON.stringify(p, null, 1));
         const n = p.screens.reduce((s, x) => s + x.words.split(/\s+/).filter(Boolean).length, 0);
-        return `Written down: ${p.screens.length} screens, ${n} words${n > 220 ? " (too many: cut)" : ""}. Now read it as a stranger who has seen a hundred websites. Is the idea there in the first second, on a phone, before scrolling? Which screen could stand on another business's page? Which two screens look alike? Change those before you go on.${saysLeft(d)}`;
+        return `Written down: ${p.screens.length} screens, ${n} words${n > 220 ? " (too many: cut)" : ""}. Now read it as a stranger who has seen a hundred websites. Is the idea there in the first second, on a phone, before scrolling? Which screen could stand on another business's page? Which two screens look alike? Change those before you go on.`;
       }
     ),
     tool(
@@ -272,13 +270,13 @@ export function workshopTools(d: Desk): ToolImpl[] {
         if (!screenOf(q.screen)) return `There is no screen "${q.screen}".`;
         if (!d.files().body.trim()) return "There is no page yet.";
         const r = await film(work(), q);
-        return `${r.notes.join("\n")}${saysLeft(d)}\n${r.sheets.map((s, i) => d.show(s, `look-${q.screen.replace(/\W+/g, "-")}-${i + 1}`)).join("\n")}`;
+        return `${r.notes.join("\n")}\n${r.sheets.map((s, i) => d.show(s, `look-${q.screen.replace(/\W+/g, "-")}-${i + 1}`)).join("\n")}`;
       }
     ),
     ...(d.stranger
       ? [
           tool("show_a_stranger", "Shows the phone's first screen, as it is now, to someone who knows nothing about this business, and tells you what they could read, what they took it for, and whether they want to see more. As soon as the first screen stands, and again when it changed a lot; a few times in all.", z.object({}), async () =>
-            d.files().body.trim() ? `${await d.stranger!()}${saysLeft(d)}` : "There is no page yet."
+            d.files().body.trim() ? d.stranger!() : "There is no page yet."
           ),
         ]
       : []),
@@ -288,15 +286,11 @@ export function workshopTools(d: Desk): ToolImpl[] {
       if (!f.some((x) => x.level === "stop")) f.push(...(await tryPage(work())), ...((await d.glance?.()) ?? []));
       if (unused.length) f.push({ level: "note", what: `pictures you made and did not use: ${unused.map((p) => p.name).join(", ")} (drop_picture)` });
       const bad = f.filter((x) => x.level !== "note").length;
-      return `${bad ? `Not yet: ${bad} thing${bad > 1 ? "s" : ""} to settle.` : "Everything works. The page is handed in."}${saysLeft(d)}${f.length ? `\n\n${saysFaults(f)}` : ""}`;
+      return `${bad ? `Not yet: ${bad} thing${bad > 1 ? "s" : ""} to settle.` : "Everything works. The page is handed in."}${f.length ? `\n\n${saysFaults(f)}` : ""}`;
     }),
   ];
   return tools;
 }
-const saysLeft = (d: Desk) => {
-  const left = d.left?.();
-  return left === undefined ? "" : `\n(About ${Math.max(0, Math.round(left * 20) * 5)}% of this round's work is left.)`;
-};
 /** After a change: only what is certainly wrong, so the designer is not nagged about a page half made. */
 const says = (f: Fault[]) => {
   // While the page is still being written, what is not there yet is no news.

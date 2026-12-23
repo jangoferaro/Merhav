@@ -33,7 +33,7 @@ export const he = {
   "common.disable": "כיבוי",
   "common.noPermission": "אין הרשאה",
   "common.thinking": "חושב...",
-  "common.poweredBy": "מופעל על ידי {brand}",
+  "common.poweredBy": "נבנה עם {brand}",
   "common.builtWith": "נבנה עם {brand}",
 
   // Navigation

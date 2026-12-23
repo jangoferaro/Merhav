@@ -510,6 +510,10 @@ async function runToolLoopInner(opts: {
   onEvent?: (e: LoopEvent) => void;
   /** Read after every step: true ends the conversation there, with nothing to sum up (what was done is on record elsewhere). */
   enough?: (/** How long the conversation is by now, as it was billed last. */ tokens?: number) => boolean;
+  /** After every answer, before what it asks for is done: how long it was, and how much of that was thought (tokens). */
+  onAnswer?: (said: { all: number; thought: number }) => void;
+  /** Said to the model after what its tools answered, at every step: when everything it asked for is done and paid. */
+  note?: () => string;
   /**
    * Work that must not end with one answer that grew too long: what it had asked for to the end is done, the piece it broke
    * off in is not kept, and the conversation goes on with these words (`done`: how much was done). Twice at most.
@@ -533,7 +537,7 @@ async function runToolLoopInner(opts: {
     /** Close-out: when the turn stops before the model summed up (step cap, cut, money), the owner's summary written by code from the records ("" when there is nothing to say). */
     summary?: (stopped: "cap" | "cut" | "budget") => string | Promise<string>;
   };
-}): Promise<{ appended: MessageParam[]; text: string; restarts?: { stage: string; atStep: number; cardChars: number; tools: number }[]; /** the stop note is a summary from the records (the caller adds no second status line) */ summarized?: boolean }> {
+}): Promise<{ appended: MessageParam[]; text: string; restarts?: { stage: string; atStep: number; cardChars: number; tools: number }[]; /** what stopped it, when it was not the end of an answer: its money, its number of steps, or an answer cut off before it did anything */ stopped?: "cut" | "cap" | "budget"; /** the stop note is a summary from the records (the caller adds no second status line) */ summarized?: boolean }> {
   const messages = [...opts.history];
   const appended: MessageParam[] = [];
   const push = (m: MessageParam) => {
@@ -705,6 +709,7 @@ async function runToolLoopInner(opts: {
         continue;
       }
       recordUsage(opts.workspaceId, opts.feature, message.usage, model);
+      opts.onAnswer?.({ all: message.usage.output_tokens ?? 0, thought: message.usage.output_tokens_details?.thinking_tokens ?? 0 });
       // RC check E01: an answer cut off at the chat cap (16,000 tokens, thinking included; production allowed 32,000) is
       // not kept: a long document written in the owner's chat ended mid-text with no note. The same step is made once
       // more with the larger allowance (still lowered to what the money left pays). Once a turn; the cut try is paid.
@@ -820,6 +825,8 @@ async function runToolLoopInner(opts: {
         })
       );
       if (cut) results.push({ type: "text", text: opts.onCut!(toolUses.length) });
+      const note = opts.note?.();
+      if (note) results.push({ type: "text", text: note });
       push({ role: "user", content: results });
       if (opts.enough?.(seen?.tokens)) {
         ended = "answer";
@@ -878,7 +885,7 @@ async function runToolLoopInner(opts: {
     }
   } else if (ended === "budget") await endNote("ai.budgetNote", "PARTIAL_SUCCESS", "the money left for the turn could not pay another step; it closed with what was done");
   else if (ended === "cap") await endNote("ai.capNote", "PARTIAL_SUCCESS", "the turn stopped at its step limit after actions ran, before they were summed up");
-  return { appended, text: finalText, ...(restarts.length ? { restarts } : {}), ...(summarized ? { summarized } : {}) };
+  return { appended, text: finalText, ...(restarts.length ? { restarts } : {}), ...(closing ? { stopped: "budget" as const } : ended === "answer" ? {} : { stopped: ended }), ...(summarized ? { summarized } : {}) };
 }
 
 /**

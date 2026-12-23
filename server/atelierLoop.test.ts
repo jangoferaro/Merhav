@@ -19,7 +19,7 @@ const store = await import("./modules/atelier/store");
 
 type Sent = { model: string; system: unknown; messages: { role: string; content: unknown }[]; tools: { name: string }[]; output_config: { effort: string } };
 const sent: Sent[] = [];
-type Step = { use?: [string, object][]; tokens?: number; output?: number; /** It grew too long, and was cut off. */ cut?: boolean };
+type Step = { use?: [string, object][]; tokens?: number; output?: number; thought?: number; /** It grew too long, and was cut off. */ cut?: boolean };
 /** The model says these steps, one after the other, and then that it is done. */
 function plays(steps: Step[]) {
   let k = 0;
@@ -27,7 +27,7 @@ function plays(steps: Step[]) {
   api.beta.messages.stream = (p: Sent) => {
     sent.push(JSON.parse(JSON.stringify(p)));
     const st = steps[k++] ?? {}, content = st.use?.map(([name, input], i) => ({ type: "tool_use", id: `t${k}-${i}`, name, input })) ?? [{ type: "text", text: "done" }];
-    return { on: () => undefined, finalMessage: async () => ({ id: `m${k}`, type: "message", role: "assistant", model: p.model, content, stop_reason: st.cut ? "max_tokens" : st.use ? "tool_use" : "end_turn", usage: { input_tokens: st.tokens ?? 3000, output_tokens: st.output ?? 200, cache_read_input_tokens: 0, cache_creation_input_tokens: 0 } }) };
+    return { on: () => undefined, finalMessage: async () => ({ id: `m${k}`, type: "message", role: "assistant", model: p.model, content, stop_reason: st.cut ? "max_tokens" : st.use ? "tool_use" : "end_turn", usage: { input_tokens: st.tokens ?? 3000, output_tokens: st.output ?? 200, cache_read_input_tokens: 0, cache_creation_input_tokens: 0, output_tokens_details: { thinking_tokens: st.thought ?? 0 } } }) };
   };
   api.messages.parse = async () => Promise.reject(new Error("nobody to look at it"));
 }
@@ -106,6 +106,14 @@ describe("a conversation with the designer", () => {
     sent.length = 0;
     expect((await build()).status).toBe("failed");
     expect(sent).toHaveLength(3);
+  });
+
+  it("the designer hears after an answer how long it was, how much of that was thought, and what is left", async () => {
+    plays([{ use: [["plan", PLAN]], output: 41_000, thought: 36_000 }, { use: WRITES }]);
+    await build();
+    // After what the tools answered, in words of its own; and once more after the next answer.
+    expect((sent[1].messages.at(-1)!.content as { type: string; text?: string }[]).map((c) => c.text ?? c.type)).toEqual(["tool_result", expect.stringMatching(/^\(Your last answer took 41,000 tokens, 36,000 of them in thought\. About 9\d,000 are left of this round\.\)$/)]);
+    expect(said(sent[2])).toMatch(/\(About 9\d,000 tokens are left of this round\.\)/);
   });
 
   it("pictures asked for together are made together, three at a time; whatever leans on something else waits for it", async () => {
