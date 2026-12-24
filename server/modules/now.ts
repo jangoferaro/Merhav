@@ -6,7 +6,7 @@ import type { LastTalk, Now, NowDone, NowKind, NowLine, NowNext, NowRun, NowWait
 import { hideAccessSecrets } from "./accessSecrets";
 import { bizPaymentsOn } from "./bizPaymentsSwitch";
 import { pdb } from "./payments";
-import { alone, firstThings, moved, onSite, stepOf, type Hand } from "./steps";
+import { alone, firstThings, moved, onFilm, onSite, stepOf, type Hand } from "./steps";
 
 /**
  * What is happening for a business, in one place: the team at work, whoever asked for it (on the screen, on WhatsApp, on
@@ -257,6 +257,11 @@ export function whatsNow(ws: string, who: Who): Now {
   const site = rows<Page>("site", "SELECT id, status, stage, ask, created_at, updated_at FROM site_pages WHERE workspace_id = ? AND status IN ('making','ready','live','failed') ORDER BY version DESC LIMIT 6");
   for (const p of site) if (p.status === "making") running.push(going(p.ask ? "siteChange" : "site", p.id, p.created_at, onSite(p.stage), { title: line(p.ask) }));
 
+  // The film our director makes, the same way.
+  type FilmRow = { id: string; status: string; stage: string; ask: string; media_id: string; created_at: number; updated_at: number };
+  const films = rows<FilmRow>("films", "SELECT id, status, stage, ask, media_id, created_at, updated_at FROM films WHERE workspace_id = ? AND updated_at > ? ORDER BY created_at DESC LIMIT 6", day);
+  for (const f of films) if (f.status === "making") running.push(going("clips", f.id, f.created_at, onFilm(f.stage), { title: line(f.ask), href: "/studio#reel" }));
+
   // What the system goes on with by itself once it was started; after a restart too.
   type Job = { id: string; title: string; at: number };
   const live = (kind: NowKind) => along.get(`${ws}:${kind}`)?.workers ?? [];
@@ -318,6 +323,7 @@ export function whatsNow(ws: string, who: Who): Now {
   const other = { who: "", mine: false, path: "" };
   for (const p of posts) if (p.status === "published" || p.status === "failed") done.push({ ...other, id: p.id, kind: "publish", title: titled(p), at: p.publish_at, ok: p.status === "published", href: p.status === "published" ? shown(p) : "/social" });
   for (const p of site) if (p.status !== "making" && p.updated_at > day) done.push({ ...other, id: `${p.id}:${p.status}`, kind: p.ask ? "siteChange" : "site", title: line(p.ask), at: p.updated_at, ok: p.status !== "failed", href: "/site" });
+  for (const f of films) if (f.status !== "making") done.push({ ...other, id: `${f.id}:${f.status}`, kind: "clips", title: line(f.ask), at: f.updated_at, ok: f.status === "ready", href: f.media_id ? `/gallery?see=media:${f.media_id}` : "/studio#reel" });
   // What this person asked for is all there, however much went on since; of the rest the newest.
   done.sort((a, b) => b.at - a.at);
   const rest = done.filter((d) => !d.mine).slice(0, 8);

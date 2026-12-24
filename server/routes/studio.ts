@@ -4,6 +4,8 @@ import { rateLimit, requireAuth } from "../auth";
 import { UserError } from "../errors";
 import { changeMusic, createImageFromScratch, deleteMedia, getMedia, listMedia, mediaPath, saveUpload, writeCopy, type MediaRow } from "../modules/studio";
 import { composed, correctPiece, makePiece } from "../modules/studio/make";
+import { filmRoom, makeFilm } from "../modules/reel/job";
+import { FILM_PHOTOS } from "../../shared/studio";
 import { hasBrandKit } from "../modules/brandkit";
 import { FORMATS } from "../../shared/studio";
 import { assertMedia, mediaThisMonth, workspacePlan } from "../plans";
@@ -16,7 +18,7 @@ studio.use("/studio", requireAuth);
 
 studio.get(
   "/studio",
-  h((req, res) => res.json({ media: listMedia(ws(req)), used: mediaThisMonth(ws(req)), limit: workspacePlan(ws(req)).limits.media, imageGen: imageGenReady(), branded: hasBrandKit(ws(req)) }))
+  h((req, res) => res.json({ media: listMedia(ws(req)), used: mediaThisMonth(ws(req)), limit: workspacePlan(ws(req)).limits.media, imageGen: imageGenReady(), branded: hasBrandKit(ws(req)), film: filmRoom(ws(req)) }))
 );
 
 /** A piece as the screens get it: without where its file is kept. */
@@ -47,6 +49,16 @@ studio.post(
     const { piece, without } = await makePiece(ws(req), AskSchema.parse(req.body));
     res.json({ piece: shown(piece), without });
   }, (sent) => ({ kind: sent.format === "reel" ? "clips" : "post", title: sent.topic }), (made: { piece: { id: string } }) => made.piece.id)
+);
+
+/** A short film by our director (modules/reel/job.ts): it goes on by itself, and the bar tells how far it is. */
+studio.post(
+  "/studio/film",
+  h((req, res) => {
+    const a = AskSchema.omit({ format: true }).extend({ photoIds: z.array(z.string().max(64)).max(FILM_PHOTOS).default([]) }).parse(req.body), wish = a.wish?.trim();
+    makeFilm(ws(req), { ask: wish && a.picture === "new" ? `${a.topic}\n${wish}` : a.topic, photos: a.picture === "mine" ? a.photoIds : [], draw: a.picture === "new" });
+    res.json(filmRoom(ws(req)));
+  })
 );
 
 /** One piece with what it was made of, to correct its words, its picture or its look. */

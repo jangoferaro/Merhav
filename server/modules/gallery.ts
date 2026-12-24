@@ -19,7 +19,7 @@ import { deleteMedia, getMedia, mediaPath, type MediaRow } from "./studio";
 /** As many as anybody looks through; what is older is still in the studio and on the pages that use it. */
 const MOST = 600;
 
-type Meta = { brand?: string; source?: string; generated?: boolean; prompt?: string; format?: string; fromVideo?: string; carousel?: string; index?: number; design?: boolean; subject?: string; parts?: object; replaces?: string };
+type Meta = { aiPictures?: boolean; film?: string; brand?: string; source?: string; generated?: boolean; prompt?: string; format?: string; fromVideo?: string; carousel?: string; index?: number; design?: boolean; subject?: string; parts?: object; replaces?: string };
 type Row = MediaRow & { m: Meta };
 type PostRow = { media_id: string; targets: string; status: string; publish_at: number; results: string };
 
@@ -131,9 +131,9 @@ async function fromLibrary(ws: string, uses: Map<string, Use[]>): Promise<Piece[
       const [r] = now, [shelf, what] = kindOf(r), ids = new Set(now.map((x) => x.id));
       const said = r.m.design ? r.m.subject ?? "" : r.m.carousel ? r.title.replace(/\s*\(\d+\/\d+\)$/, "") : r.m.generated ? "" : r.title;
       return {
-        ...EMPTY, id: `media:${r.id}`, shelf, what, title: named(said), text: r.caption, asked: r.m.generated ? r.m.prompt ?? r.title : "", at: Math.max(...now.map((x) => x.created_at)), ai: !!r.m.generated,
+        ...EMPTY, id: `media:${r.id}`, shelf, what, title: named(said), text: r.caption, asked: r.m.generated ? r.m.prompt ?? r.title : "", at: Math.max(...now.map((x) => x.created_at)), ai: !!(r.m.generated || r.m.aiPictures),
         shots: await Promise.all(now.map(shotOf)), before: await Promise.all(before.map((b) => shotOf(b[0]))), uses: [...ids].flatMap((id) => uses.get(id) ?? []),
-        edit: shelf === "brand" ? "/brand" : r.m.parts || r.m.format === "reel" ? `/studio?piece=${r.id}` : "",
+        edit: shelf === "brand" ? "/brand" : r.m.parts || (r.m.format === "reel" && !r.m.film) ? `/studio?piece=${r.id}` : "",
       };
     })
   );

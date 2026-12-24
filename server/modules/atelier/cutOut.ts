@@ -21,7 +21,7 @@ export function aside<I, O>(fn: (input: I) => O, input: I): Promise<O> {
   });
 }
 
-export type Cut = { ok: true; webp: Buffer; w: number; h: number; backdrop: string; share: number; /** Out of an ordinary photograph (lift.ts): how much of it is only half there. */ doubt?: number; notes: string[] } | { ok: false; why: string };
+export type Cut = { ok: true; webp: Buffer; w: number; h: number; backdrop: string; share: number; /** Out of an ordinary photograph (lift.ts): how much of it is only half there. */ doubt?: number; /** And where it stood in it: [left, top, width, height], from 0 to 1. */ at?: [number, number, number, number]; notes: string[] } | { ok: false; why: string };
 
 type Lifted = { ok: true; rgba: Uint8Array; box: { left: number; top: number; width: number; height: number }; backdrop: string; share: number; notes: string[] } | { ok: false; why: string };
 

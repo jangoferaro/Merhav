@@ -66,6 +66,7 @@ export async function liftOut(picture: Buffer, key: string, { box: [x, y, w, h],
   const ends = { left: l === 0, top: t === 0, right: r === 1, bottom: b === 1 }, cutBy = out.cutBy.filter((s) => ends[s as keyof typeof ends]);
   return {
     ok: true, webp: done.data, w: done.info.width, h: done.info.height, backdrop: "", share: out.share, doubt: out.rough,
+    at: [(part.left + (out.box.left * part.width) / info.width) / up.info.width, (part.top + (out.box.top * part.height) / info.height) / up.info.height, (out.box.width * part.width) / info.width / up.info.width, (out.box.height * part.height) / info.height / up.info.height],
     notes: [
       ...(out.rough > DOUBT ? ["A part of its outline was guessed. Look at it on the light ground and on the dark one: where a piece is missing or only half there put a `keep` point on it, where something else came along a `leave` point, and cut it out again under the same name, with the box and the points of before."] : []),
       ...(cutBy.length ? [`The photograph itself cuts it at the ${cutBy.join(" and the ")}: there it has to stand on an edge of the page, or be covered.`] : []),

@@ -14,3 +14,8 @@ export type Parts = Words & { photoIds: string[]; color?: string; accent?: strin
 
 /** A correction of the same piece is no new piece in the month's count, up to this many versions. */
 export const VERSIONS = 10;
+
+/** What the studio knows of our director's films: whether he makes this business's short videos, how many are left this month, the one he is at, and the last one. */
+export type FilmRoom = { on: boolean; left: number; now: { id: string; idea: string } | null; last: { id: string; ok: boolean; media: string } | null };
+/** Photos the owner may pick for one film. */
+export const FILM_PHOTOS = 9;

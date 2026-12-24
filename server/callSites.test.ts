@@ -21,6 +21,7 @@ const NOT_A_CALL_SITE: Record<string, string> = {
   "server/routes/voice.ts": "a link to the ElevenLabs agent page",
   "server/modules/meeting.ts": "names the TTS engine for the meeting replica",
   "server/modules/studio/director/sound.ts": "lab copy of the sfx call (route sfx)",
+  "server/modules/atelier/talk.ts": "the conversation the page's designer and the film's director share; who asks names the route (site:build, film:make)",
 };
 
 describe("7D.13 every model call site has a named route", () => {

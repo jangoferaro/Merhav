@@ -10,8 +10,9 @@ import { z } from "zod";
 import { apart } from "../../atWork";
 import { db, logActivity, now, tx } from "../../db";
 import { UserError } from "../../errors";
-import { generateStructured, isBudgetStop, pricesOf, runToolLoop, type ToolImpl } from "../../llm";
+import { generateStructured, isBudgetStop, type ToolImpl } from "../../llm";
 import { thinking } from "./brain";
+import { conversation, ROOM } from "./talk";
 import { wsText } from "../../locale";
 import { assertAi, workspacePlan } from "../../plans";
 import { fmtDay } from "../../../shared/i18n";
@@ -357,33 +358,10 @@ const STEPS = { build: 120, again: 70, change: 50, repair: 25 } as const;
 const PURSE = (p: Page) => (p.wrong?.ours ? WHOLE() * PART.fixes : Math.max(0.01, Math.min(WHOLE() * PART[kindOfWork(p)], roomOf(p.ws, taskOf(p)))));
 const taskOf = (p: Page) => `${p.wrong?.ours ? "site-ours" : "site"}:${p.id}`;
 const UNTIL = { build: 0.6, repair: 0.66, again: 0.94, last: 1 } as const;
-/**
- * How much the designer may think and write for one dollar, in tokens, beside what it reads and the pictures it buys: in
- * rehearsal 119,000 went with $3.67 and nine pictures. It is told this number, not a share of a purse and not how many
- * answers: one single answer there was 71,000 long, 66,000 of it thought, and took the whole second round with it.
- */
-const ROOM = 33_000;
-/** Pictures that are made and not yet on the page would be money thrown away: with so much more of the purse they may still be put in their place. */
-const PLACING = 0.08;
-/** What the first answer of a conversation is counted at: everything on the desk is read before a word is written. */
-const FIRST = 0.25;
-/** Kept for the last look at the page (glance.ts), when the last answer has been paid. */
-const LOOK = 0.05;
-/** What the designer hears when a conversation begins and after every answer: what there is still room for in this round, its thinking counted in. */
-const tally = (left: number, said = { all: 0, thought: 0 }) => {
-  const n = (x: number) => (x < 500 ? "0" : `${Math.round(x / 1000)},000`), long = said.all > 8000;
-  return `(${long ? `Your last answer took ${n(said.all)} tokens, ${n(said.thought)} of them in thought. ` : ""}About ${n(left)}${long ? "" : " tokens"} are left of this round${left < Math.max(12_000, long ? said.all * 0.7 : 0) ? ": write down now what is decided, without thinking it over again" : ""}.)`;
-};
 const roomFor = (p: Page): [number, number?] => {
   const n = (share: number) => Math.round((PURSE(p) * share * ROOM) / 5000) * 5000;
   return p.ask ? [n(UNTIL.again)] : [n(UNTIL.build), n(UNTIL.again - UNTIL.repair)];
 };
-/**
- * A conversation is read again, whole, at every step: a long one costs more for its past than for its work. Past this
- * size the designer gets up and comes back to the desk as it stands, best just after writing something down.
- */
-const HEAVY = 110_000;
-const CUT = (done: number) => `(Your last answer grew longer than one answer may be, its thinking included, and was cut off. ${done ? "What is answered here was done; what came after it was not kept. Go on from there, in shorter pieces." : "Nothing of it was kept. Decide now, and write it down."})`;
 const USED = 12;
 /** One line each: what other businesses' pages were made of, so this one is not the same. */
 const ideasElsewhere = (ws: string, locale: string) =>
@@ -456,41 +434,13 @@ async function make(page: Page) {
     if (s) savePage(id, { stage: round ?? s });
   });
   const system = method({ locale, wish: page.wish, used: ideasElsewhere(ws, locale), colours: coloursElsewhere(ws, locale), aiPictures: !!desk.draw, ownerPhotos: photos, products: desk.pictures().some((p) => p.sold), lift: desk.lift, stranger: !!desk.stranger, lookUp: !!desk.lookUp, room: roomFor(page) });
-  const all = tools.map((t) => t.name);
-  /** One conversation, until the designer is done (true) or this part's money is (false); null when there was not enough to begin one. `desk`: it starts from what is there already. */
-  const talk = async (part: keyof typeof STEPS, o: { say: string; until: number; desk: boolean }) => {
-    const from = gone(), until = o.until, left = () => (until - gone()) * purse * ROOM;
-    let said: { all: number; thought: number } | undefined, sat = 0, answers = 0, at = from, anew = 0, over = false;
-    /**
-     * A part ends with the answer that comes nearest to its end. And no answer is begun that the purse is not likely to
-     * carry: one cut off by the budget in its middle is paid for, and what it was writing is lost. The budget holds back
-     * the price of reading the whole conversation anew, whether that will be needed or not, so that has to be there too.
-     */
-    const enough = (tokens = 0) => {
-      const g = gone();
-      if (g > at) [answers, at] = [answers + 1, g];
-      const next = answers ? (g - from) / answers : FIRST / purse, held = tokens * anew;
-      const bought = /^(make_picture|cut_out|touch_up)$/.test(last);
-      return (over = (bought ? g >= Math.min(1, until + PLACING) : g + next / 2 >= until) || (1 - g - next * 0.8) * purse < LOOK + held);
-    };
-    if (enough()) return null;
-    const went = await thinking((model) => {
-      anew = pricesOf(model).cacheWrite / 1e6;
-      return runToolLoop({
-        workspaceId: ws, feature: "site:build", model, system, keepSystem: true, history: [{ role: "user", content: `${brief(page, desk)}\n\n${o.say}\n\n${tally(left())}` }], tools,
-        maxIterations: STEPS[part], effort: part === "repair" ? "medium" : "high", outputTask: "page", onCut: CUT,
-        enough,
-        onAnswer: (s) => void (said = s),
-        note: () => tally(left(), said),
-        stages: {
-          key: (tokens = 0) => String(tokens > HEAVY * (/^(write|edit)_file$/.test(last) ? 1 : 1.4) ? ++sat : sat),
-          tools: (k) => (k === "0" && !o.desk ? null : all),
-          card: async () => `${asLeft(page, desk)}\n\n${sat ? "All of this is your own work. You got up for a moment, and what you saw and thought before is no longer in front of you: look at the page, then go on with what is asked above." : "Now do what is asked above."}`,
-        },
-      });
+  /** One conversation (talk.ts); every one after the first starts from what is there already (`desk`). */
+  const talk = (part: keyof typeof STEPS, o: { say: string; until: number; desk: boolean }) =>
+    conversation({
+      ws, feature: "site:build", system, tools, purse, gone, until: o.until, last: () => last, steps: STEPS[part], effort: part === "repair" ? "medium" : "high",
+      open: `${brief(page, desk)}\n\n${o.say}`, first: !o.desk,
+      desk: (sat) => `${asLeft(page, desk)}\n\n${sat ? "All of this is your own work. You got up for a moment, and what you saw and thought before is no longer in front of you: look at the page, then go on with what is asked above." : "Now do what is asked above."}`,
     });
-    return !over && !went.stopped;
-  };
   /** Until nothing of these kinds is left, or two repairs did not help. */
   const settle = async (share: number, ...levels: Fault["level"][]): Promise<Fault[]> => {
     let faults = await goOver(page, desk);

@@ -71,7 +71,7 @@ describe("the model's files", () => {
     expect(fetches).toContain(`const REVISION = "${SAM.SAM_MODEL.revision}"`);
     for (const [file, { bytes, sha256 }] of Object.entries(SAM.SAM_MODEL.files)) expect(fetches).toContain(`"${file}": { bytes: ${bytes}, sha256: "${sha256}" }`);
     const image = read("Dockerfile"), [, folder] = /node scripts\/fetch-sam\.mjs (\S+)\)/.exec(image)!;
-    expect(image).toContain(`SAM_MODEL_DIR=${folder}\n`);
+    expect(image).toMatch(new RegExp(`SAM_MODEL_DIR=${folder}(?: \\\\)?\n`));
     expect(image).toMatch(/fetch-sam\.mjs \S+\) \\\n \|\| echo/);
     expect(read(".dockerignore")).toContain("\n!scripts/fetch-sam.mjs\n");
   });

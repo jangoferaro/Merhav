@@ -184,6 +184,12 @@ async function main() {
     } catch (e) {
       console.error("designer pages resume:", (e as Error).message);
     }
+    try {
+      const n = (await import("./modules/reel/job")).resumeFilms();
+      if (n) console.log(`Films our director was making, resumed: ${n}`);
+    } catch (e) {
+      console.error("films resume:", (e as Error).message);
+    }
   });
 }
 

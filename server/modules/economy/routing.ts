@@ -91,6 +91,8 @@ export const ROUTES: Record<string, RouteDef> = {
   "site:design": { tier: "advanced", why: "creative: how a new business page is laid out" },
   "site:look": { tier: "advanced", why: "sees the finished page before it is handed over" },
   "site:build": { tier: "advanced", why: "creative: builds a business's page from an empty file" },
+  "film:make": { tier: "advanced", why: "creative: directs a business's short film from an empty file" },
+  "film:eyes": { tier: "advanced", why: "judges a film that was just made, from its frames alone" },
   "site:eyes": { tier: "advanced", why: "judges a page that was just built, from photographs alone" },
   "site:lookup": { tier: "economy", model: "claude-haiku-5-5", effort: "medium", why: "finds on the web how a real thing looks (a road sign, a tool), for the page's designer, who holds it against pictures (SITE_LOOKUP_MODEL picks the model)", prove: "12 things with a published standard, he/it: shape, colours and writing right, nothing guessed" },
   "site:glance": { tier: "advanced", why: "reads a new page's first screen as a stranger, small, for a moment" },

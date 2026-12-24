@@ -18,10 +18,13 @@ RUN (ONNXRUNTIME_NODE_INSTALL=skip npm install --no-save --omit=dev onnxruntime-
  && npm cache clean --force \
  && node scripts/fetch-sam.mjs /models/sam2.1-tiny-int8) \
  || echo "WITHOUT the model that takes a product out of its photograph"
+# How far everything in a photograph is, so a film can move into it (server/modules/reel/depth.ts). An extra too.
+RUN node scripts/fetch-depth.mjs /models/depth || echo "WITHOUT the model that finds the depth of a photograph"
 ENV NODE_ENV=production \
     DATA_DIR=/data \
     PORT=3000 \
-    SAM_MODEL_DIR=/models/sam2.1-tiny-int8
+    SAM_MODEL_DIR=/models/sam2.1-tiny-int8 \
+    DEPTH_MODEL_DIR=/models/depth
 # Mount a persistent volume at /data (on Railway: a Railway Volume): it holds the SQLite database and the studio's media files.
 EXPOSE 3000
 # Starts as root only to hand the volume to the "node" user, then runs the server as node (scripts/start.sh).

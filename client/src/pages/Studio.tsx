@@ -3,7 +3,7 @@ import { Link, useLocation, useSearch } from "wouter";
 import { Ban, Check, Clapperboard, Copy, Download, Images, Music, Pencil, Send, Share2, Smartphone, Square, Video, VolumeX, Wand2, type LucideIcon } from "lucide-react";
 import type { Gallery } from "@shared/gallery";
 import type { MessageKey } from "@shared/i18n";
-import type { Format, Parts, Picture } from "@shared/studio";
+import { FILM_PHOTOS, type FilmRoom, type Format, type Parts, type Picture } from "@shared/studio";
 import { AtWork, Meanwhile } from "../components/AtWork";
 import { PhotoPick, photosIn } from "../components/PhotoPick";
 import { EMPTY, PieceEditor, type Edited, type Layout } from "../components/PieceEditor";
@@ -17,6 +17,7 @@ import { useCopy } from "../lib/copy";
 import { notify } from "../lib/dialogs";
 import { canShare, share, smallOf, whatName } from "../lib/gallery";
 import { useI18n } from "../lib/i18n";
+import { poke, useNow } from "../lib/now";
 import { useHash } from "../lib/place";
 import { useWork } from "../lib/work";
 
@@ -35,8 +36,8 @@ const PICTURES: { key: Picture; icon: LucideIcon }[] = [
 /** For whoever does not know what to write about. */
 const STARTS = ["tip", "service", "question", "us"] as const;
 
-type Made = { id: string; kind: "image" | "video"; title: string; caption: string; meta: { format?: Format; layout?: Layout; parts?: Parts; music?: string }; created_at: number };
-type Room = { used: number; limit: number; imageGen: boolean; branded: boolean };
+type Made = { id: string; kind: "image" | "video"; title: string; caption: string; meta: { format?: Format; layout?: Layout; parts?: Parts; music?: string; film?: string }; created_at: number };
+type Room = { used: number; limit: number; imageGen: boolean; branded: boolean; film: FilmRoom };
 /** What is being asked for: it stays when another format is chosen. */
 type Draft = { topic: string; picture?: Picture; photoIds: string[]; wish: string };
 const BLANK: Draft = { topic: "", photoIds: [], wish: "" };
@@ -76,6 +77,20 @@ export default function Studio() {
     void load();
   }, { shown });
 
+  /** Our director's film: it is made in the background, and stands on the board under its own name. */
+  const filming = room?.film.now ?? null, board = useNow().now, onIt = filming ? board?.running.find((r) => r.id === filming.id) : undefined;
+  const [asking, setAsking] = useState(false), [refused, setRefused] = useState<string | null>(null);
+  // The idea shows as soon as there is one; and when the board says it is over, the film itself.
+  useEffect(() => {
+    if (!filming) return;
+    api<Room>("/api/studio").then((r) => {
+      setRoom(r);
+      if (r.film.now || r.film.last?.id !== filming.id) return;
+      void load();
+      if (r.film.last.ok && kind === "reel" && !piece) api<Made>(`/api/studio/piece/${r.film.last.media}`).then((m) => (setPiece(m), setWithout(false), setDraft(BLANK)), (e: Error) => notify(e.message));
+    }, () => {});
+  }, [filming?.id, onIt?.workers[0]?.does, !!onIt]);
+
   if (!room || !g) return <Spinner />;
   const photos = photosIn(g.pieces), last = g.pieces.filter((p) => (p.shelf === "posts" || p.shelf === "videos") && p.shots[0]).slice(0, 6);
   const fresh = () => {
@@ -86,6 +101,13 @@ export default function Studio() {
   const left = room.limit - room.used, full = left <= 0;
 
   const make = (ask: { format: Format; topic: string; picture: Picture; photoIds: string[]; wish: string }) => {
+    if (directs(room, ask.format)) {
+      setAsking(true);
+      setRefused(null);
+      return void api<FilmRoom>("/api/studio/film", { body: { topic: ask.topic, picture: ask.picture, photoIds: ask.photoIds, wish: ask.wish } })
+        .then((film) => (setRoom({ ...room, film }), poke(0)), (e: Error) => setRefused(e.message))
+        .finally(() => setAsking(false));
+    }
     latest = { format: ask.format, picture: ask.picture };
     void work.start(ask);
   };
@@ -119,10 +141,12 @@ export default function Studio() {
           <VideoClips onClipDone={load} />
           <TwinCard />
         </div>
+      ) : kind === "reel" && filming ? (
+        <AtWork run={onIt} first={["film.stage.waiting"]}>{filming.idea && <p dir="auto" className="mx-auto mt-6 max-w-sm font-medium text-slate-900">{t("film.idea", { idea: filming.idea })}</p>}</AtWork>
       ) : working ? (
         <AtWork run={work.run} first={["now.step.words", ...(working.picture === "new" ? ["now.step.picture" as const] : []), working.format === "reel" ? "now.step.film" : "now.step.page"]} />
       ) : (
-        <Ask key={kind} format={kind} draft={draft} onDraft={(x) => setDraft((d) => ({ ...d, ...x }))} photos={photos} room={room} full={full} left={left} error={work.error} onMake={make} onSelf={(e) => compose(kind, e)} onAdded={load} />
+        <Ask key={kind} format={kind} draft={draft} onDraft={(x) => setDraft((d) => ({ ...d, ...x }))} photos={photos} room={room} full={full} left={left} busy={asking} error={refused ?? work.error ?? (kind === "reel" && room.film.on && room.film.last && !room.film.last.ok ? t("film.failed") : null)} onMake={make} onSelf={(e) => compose(kind, e)} onAdded={load} />
       )}
 
       {last.length > 0 && (
@@ -145,8 +169,11 @@ export default function Studio() {
   );
 }
 
+/** Whether this piece is our director's to make. */
+const directs = (room: Room, format: Format) => format === "reel" && room.film.on && room.film.left > 0;
+
 /** What it is about and which picture: that is all the team needs. */
-function Ask({ format, draft, onDraft, photos, room, full, left, error, onMake, onSelf, onAdded }: {
+function Ask({ format, draft, onDraft, photos, room, full, left, busy: asking, error, onMake, onSelf, onAdded }: {
   format: Format;
   draft: Draft;
   onDraft: (x: Partial<Draft>) => void;
@@ -154,6 +181,7 @@ function Ask({ format, draft, onDraft, photos, room, full, left, error, onMake, 
   room: Room;
   full: boolean;
   left: number;
+  busy: boolean;
   error: string | null;
   onMake: (ask: { format: Format; topic: string; picture: Picture; photoIds: string[]; wish: string }) => void;
   onSelf: (e: Edited) => Promise<void>;
@@ -184,7 +212,7 @@ function Ask({ format, draft, onDraft, photos, room, full, left, error, onMake, 
         />
       </Card>
     );
-  const most = format === "reel" ? 5 : 1;
+  const film = directs(room, format), most = film ? FILM_PHOTOS : format === "reel" ? 5 : 1;
   /** Pressed with something still missing: the page says what, instead of a button that does not answer. */
   const go = () => {
     const lacks = topic.trim().length < 2 ? "studio.needTopic" : picture === "mine" && !photoIds.length ? "studio.needPhoto" : null;
@@ -194,6 +222,7 @@ function Ask({ format, draft, onDraft, photos, room, full, left, error, onMake, 
   };
   return (
     <Card className="space-y-5 p-5 md:p-6">
+      {format === "reel" && room.film.on && <p className="text-[15px] leading-relaxed text-slate-700">{t(film ? "film.text" : "film.used")}</p>}
       <div>
         <Label>{t("studio.topic")}</Label>
         <textarea ref={box} rows={3} value={topic} onChange={(e) => (setMissing(null), onDraft({ topic: e.target.value }))} placeholder={t("studio.topicPh")} maxLength={2000} className={inputCls} />
@@ -228,7 +257,7 @@ function Ask({ format, draft, onDraft, photos, room, full, left, error, onMake, 
       </div>
       <ErrorText error={missing ? t(missing) : error} />
       <div>
-        <Button className="w-full py-3 text-base" disabled={full} onClick={go}>{t(`studio.go.${format}` as MessageKey)}</Button>
+        <Button className="w-full py-3 text-base" disabled={full} loading={asking} onClick={go}>{t(`studio.go.${format}` as MessageKey)}</Button>
         <div className="mt-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-sm">
           <button type="button" onClick={() => setSelf(true)} className="flex items-center gap-1.5 font-medium text-brand-600 underline underline-offset-2"><Pencil className="size-3.5" aria-hidden /> {t("studio.self")}</button>
           {full ? (
@@ -295,7 +324,7 @@ function Result({ piece: p, without, photos, branded, onChange, onMusic, onAdded
               {p.meta.parts && <Button variant="secondary" className="col-span-2" onClick={() => setEditing(true)}><Pencil className="size-4" aria-hidden /> {t("studio.change")}</Button>}
               {sharing && <a href={`${file}?download=1`} className={buttonCls("secondary", "col-span-2")}><Download className="size-4" aria-hidden /> {t("studio.download")}</a>}
             </div>
-            {p.kind === "video" && format === "reel" && (
+            {p.kind === "video" && format === "reel" && !p.meta.film && (
               <div className="flex flex-wrap items-center gap-2">
                 <Button variant="ghost" onClick={() => change(false)} loading={music.busy && !none} disabled={music.busy}><Music className="size-4" aria-hidden /> {t(p.meta.music ? "studio.musicOther" : "studio.musicAdd")}</Button>
                 {p.meta.music && <Button variant="ghost" onClick={() => change(true)} loading={music.busy && none} disabled={music.busy}><VolumeX className="size-4" aria-hidden /> {t("studio.musicNone")}</Button>}

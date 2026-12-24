@@ -58,5 +58,7 @@ export const firstThings = (parts: Record<string, string>, live: Hand[]): Hand[]
     ...(live.find((x) => x.lane === lane) ?? hand(step)), state: parts[lane] === "running" ? "working" : parts[lane] === "done" ? "done" : "failed",
   }));
 
+/** A film is our director's from its idea to its last frame; the designer is at the pictures, and others go over it with fresh eyes (reel/job.ts). */
+export const onFilm = (stage: string): Hand[] => [hand([stage === "trying" || stage === "eyes" ? "quality" : stage === "pictures" ? "designer" : "creative", `film.stage.${stage || "waiting"}` as MessageKey])];
 /** A whole site is our designer's from its idea to its last correction; others try every button and look at it with fresh eyes (atelier/job.ts). */
 export const onSite = (stage: string): Hand[] => [hand([stage === "trying" || stage === "eyes" ? "quality" : "designer", `sitePage.stage.${stage || "waiting"}` as MessageKey])];

@@ -243,7 +243,7 @@ describe("a video on its way to a Reel, on the board", () => {
     db().prepare("UPDATE videos SET status = 'transcribing', error = 'again' WHERE id = ?").run(v.id);
     clearBoard(true);
     expect(resumeVideos()).toBe(0);
-    expect((await look("he")).done[0]).toMatchObject({ id: `video:${v.id}`, ok: false, error: expect.stringContaining("התעדכנה") });
+    expect((await look("he")).done.find((d) => d.id === `video:${v.id}`)).toMatchObject({ id: `video:${v.id}`, ok: false, error: expect.stringContaining("התעדכנה") });
     expect(db().prepare("SELECT status FROM videos WHERE id = ?").get(v.id)).toEqual({ status: "failed" });
     // Left hanging days ago, by an older version: put right without a word.
     db().prepare("UPDATE videos SET status = 'transcribing', error = '', created_at = ? WHERE id = ?").run(now() - 3 * 864e5, v.id);

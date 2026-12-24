@@ -409,6 +409,14 @@ export function buildTools(
         },
         run: async ({ topic, format, photo_required }) => {
           if (++made > 3) return "Not created: three pieces were already made in this task. Report what was created instead of making more.";
+          if (format === "reel") {
+            const films = await import("./reel/job"), room = films.filmRoom(workspaceId);
+            if (room.now) return `Our director is making a short film for this business right now${room.now.idea ? ` (its idea: ${room.now.idea})` : ""}. Do not ask for another. The owner hears when it is ready, and it will be in the gallery.`;
+            if (room.on && room.left) {
+              films.makeFilm(workspaceId, { ask: topic, photos: [], draw: true });
+              return "Started, not finished: our director is making this film now, and it takes a while. The owner hears when it is ready; it will be in the gallery, and nothing is posted by itself. This piece is under way: do not create it again, and do not say it is ready.";
+            }
+          }
           // 7D.1-D: the same piece is made once, even when two agents of one chain ask for it.
           const prod = await import("./studio/production");
           const claimed = prod.claim(workspaceId, actor, await prod.buildBrief(workspaceId, { request: topic, format }));

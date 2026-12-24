@@ -493,6 +493,29 @@ function migrate(d: DB) {
     created_at INTEGER NOT NULL,
     PRIMARY KEY (workspace_id, media_id)
   );`);
+  // The films our director makes (reel/): kept while they are made, so a restart goes on from there; what comes out is a
+  // piece like any other (media). Their pictures lie in site_page_pictures under the film's id.
+  d.exec(`CREATE TABLE IF NOT EXISTS films (
+    id TEXT PRIMARY KEY,
+    workspace_id TEXT NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE,
+    status TEXT NOT NULL,
+    stage TEXT NOT NULL DEFAULT '',
+    ask TEXT NOT NULL DEFAULT '',
+    photos TEXT NOT NULL DEFAULT '[]',
+    draw INTEGER NOT NULL DEFAULT 0,
+    plan TEXT NOT NULL DEFAULT '',
+    film TEXT NOT NULL DEFAULT '',
+    score TEXT NOT NULL DEFAULT '',
+    caption TEXT NOT NULL DEFAULT '',
+    stood TEXT NOT NULL DEFAULT '',
+    eyes TEXT NOT NULL DEFAULT '',
+    faults TEXT NOT NULL DEFAULT '[]',
+    media_id TEXT NOT NULL DEFAULT '',
+    tries INTEGER NOT NULL DEFAULT 0,
+    created_at INTEGER NOT NULL,
+    updated_at INTEGER NOT NULL
+  );
+  CREATE INDEX IF NOT EXISTS films_ws ON films(workspace_id, created_at);`);
   // What the owner answered about pictures made with AI: also from my photos (me), only things and places (things), none.
   addColumnIfMissing(d, "workspaces", "site_ai", "TEXT NOT NULL DEFAULT ''");
   // The kind of site they asked for ('': the designer chooses) and how far its idea may go, 1 to 4 (shared/siteLook.ts).
