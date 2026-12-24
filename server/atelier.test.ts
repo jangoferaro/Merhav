@@ -85,7 +85,7 @@ const { interviewPrompt, interviewTools } = await import("./modules/interview");
 const { installTeam } = await import("./modules/team");
 const { getAgent, keepOwnerPhotoIds, OUTSIDE_NOTICE, runAgentTurn } = await import("./modules/agents");
 const { dueNudges, markNudge, nextNudge, nudgeTools, setOwnerNeeds } = await import("./modules/nudges");
-const { noneYet, sitePrompt } = await import("./modules/atelier/team");
+const { dueTrialPages, noneYet, sitePrompt } = await import("./modules/atelier/team");
 const { publishSite } = await import("./modules/siteInspect");
 const { deleteWorkspace } = await import("./modules/deleteAccount");
 const { ProfileSchema } = await import("../shared/profile");
@@ -1242,7 +1242,7 @@ describe("what pages may cost in a month", () => {
     expect(fails(() => job.buildPage(a.ws, { from: store.pagesOf(a.ws)[0].id, ask: "x" }))).toBe("sitePage.err.trial");
     // What the team says of it: part of the free month, and what comes after it belongs to the plans.
     const says1 = async (ws: string) => sitePrompt(ws, { id: "m", catalog_key: "ceo" }, { starts: true });
-    expect(await says1(b.ws)).toMatch(/It is part of their free month, at no extra price, the pictures made for it too: one new site\. Changes to it, and further sites, come with a paid plan: .*₪169/);
+    expect(await says1(b.ws)).toMatch(/It is part of their free month, at no extra price, the pictures made for it too: one new site\. That month ends on [\d.]+: after it the site stays online only with a paid plan; .*Say that together with the offer, in the same message\. Changes to it, and further sites, come with a plan too: .*₪169/);
     store.savePage(store.pagesOf(a.ws)[0].id, { status: "ready" });
     expect(job.waits(a.ws)).toEqual({ why: "trial", until: 0 });
     for (const x of ["For now no change can begin", translate("he", "sitePage.err.trial"), "₪169", "none can begin for now"]) expect(await says1(a.ws)).toContain(x);
@@ -2154,6 +2154,64 @@ describe.each(["he", "it"] as const)("the team knows the site our designer build
     process.env.SITE_WORKSHOP = "paying";
     await enter(b);
     expect((await call(b.email, "/api/site/page")).json).toMatchObject({ locked: true, tell: "mail" });
+  });
+
+  it("a site of the free month is online for that month, and after it with a plan; its owner knows it all along, and nothing is lost", async () => {
+    process.env.SITE_WORKSHOP = "paying";
+    process.env.SITE_TRIAL_USD = "6";
+    const b = team(l), day = 864e5, noon = Date.parse("2026-12-24T10:00:00Z"), until = noon + 20 * day, month = { date: fmtDay(l, until) };
+    const card = async () => (await call(b.email, "/api/site/page")).json, seen = async () => ((await call("", `/p/${b.slug}`)).text.includes(TEXT[l].line) ? "theirs" : "standard");
+    const set = (plan: string) => db().prepare("UPDATE workspaces SET plan = ?, trial_ends_at = ?, trial_full = 1 WHERE id = ?").run(plan, until, b.ws);
+    const clock = (t: number) => void vi.setSystemTime(t);
+    phone(b.ws);
+    line({ wa: true });
+    setOwnerNeeds(b.ws, ["customers"]);
+    for (const k of ["needs", "profile", "customers"]) markNudge(b.ws, k);
+    says(b.ws, "none");
+    vi.useFakeTimers({ now: new Date(noon), toFake: ["Date"] });
+    try {
+      set("free");
+      await enter(b);
+      // Before anything is built: on the screen, in the offer and in the talk.
+      expect((await card()).month).toEqual({ until, over: false });
+      expect(await nextNudge(b.ws)).toMatchObject({ key: "siteNew", says: "siteMonth" });
+      expect(await b.lead()).toContain(`That month ends on ${month.date}`);
+      const p = await ready(b);
+      job.publishPage(b.ws, p.id);
+      expect([await seen(), (await card()).month, store.getPage(b.ws, p.id)!.trial]).toEqual(["theirs", { until, over: false }, 1]);
+      expect(await b.lead()).toMatch(new RegExp(`It is online: .*which ends on ${month.date.replace(/\./g, "\\.")}\\. After that day it stays online only when they are on a plan`, "s"));
+      // Some days before it ends they hear it, once, and not in the night.
+      const told = () => sent.map((x) => x.text), heard = (key: "monthEnds" | "monthOver") => told().filter((x) => x.includes(T(`sitePage.tell.${key}`, { business: TEXT[l].name, link: `${ENV.publicUrl ?? ""}/plan`, ...month })));
+      sent.length = 0;
+      await dueTrialPages();
+      expect(told()).toEqual([]);
+      clock(until - 4 * day + 12 * 36e5);
+      await dueTrialPages();
+      expect(told()).toEqual([]);
+      clock(until - 4 * day);
+      await dueTrialPages();
+      await dueTrialPages();
+      expect([told().length, heard("monthEnds").length]).toEqual([1, 1]);
+      // The month is over: the standard page takes its place, this one is kept, and they hear that too.
+      clock(until + 60e3);
+      expect([await seen(), (await card()).month, (await card()).live.id]).toEqual(["standard", { until, over: true }, p.id]);
+      await dueTrialPages();
+      await dueTrialPages();
+      expect([told().length, heard("monthOver").length]).toEqual([2, 1]);
+      expect(await b.lead()).toMatch(/visitors see the standard page now, and the site is kept as it is.*It is back online by itself the moment they are on a plan: .*\/plan/s);
+      expect(fails(() => job.publishPage(b.ws, p.id))).toBe("sitePage.monthOver");
+      // On a plan it is back, untouched, and from then on it is theirs like every customer's.
+      set("starter");
+      expect([await seen(), (await card()).month]).toEqual(["theirs", null]);
+      await dueTrialPages();
+      set("free");
+      expect([await seen(), (await card()).month, store.getPage(b.ws, p.id)!.trial]).toEqual(["theirs", null, 0]);
+      await dueTrialPages();
+      expect(told()).toHaveLength(2);
+    } finally {
+      vi.useRealTimers();
+      delete process.env.SITE_TRIAL_USD;
+    }
   });
 
   it("Maya offers it once, only when it could begin today; their yes is answered, not held back", async () => {

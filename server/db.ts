@@ -914,6 +914,9 @@ export function upgradeTables(d: DB) {
   addColumnIfMissing(d, "site_pages", "wrong", "TEXT NOT NULL DEFAULT ''");
   addColumnIfMissing(d, "site_pages", "look", "TEXT NOT NULL DEFAULT ''");
   addColumnIfMissing(d, "site_pages", "far", "INTEGER NOT NULL DEFAULT 3");
+  // Made in the free month (1), and what its owner was told of it since: that the month ends (2), that it is over (3).
+  addColumnIfMissing(d, "site_pages", "trial", "INTEGER NOT NULL DEFAULT 0");
+  d.exec("CREATE INDEX IF NOT EXISTS site_pages_trial ON site_pages(trial) WHERE trial > 0");
   // 7D.16 M1: what is known about each call's money, apart (budget.ts header). Additive; old rows keep send_state ''.
   for (const [col, ddl] of [
     ["send_state", "TEXT NOT NULL DEFAULT ''"],

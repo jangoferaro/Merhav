@@ -127,7 +127,7 @@ export function nudgeTools(ws: string): ToolImpl[] {
   ] as unknown as ToolImpl[];
 }
 
-function localHour(ws: string) {
+export function localHour(ws: string) {
   const tz = localeInfo(workspaceLocale(ws)).timeZone;
   return Number(new Intl.DateTimeFormat("en-GB", { timeZone: tz, hour: "2-digit", hour12: false }).format(new Date(now()))) % 24;
 }
@@ -151,13 +151,13 @@ export function markNudge(ws: string, key: string) {
 }
 
 /** The next step worth offering, by what the owner needs; null when there is nothing left. */
-export async function nextNudge(ws: string): Promise<{ key: string; vars: Record<string, string> } | null> {
+export async function nextNudge(ws: string): Promise<{ key: string; vars: Record<string, string>; /** In other words than those of its key. */ says?: string } | null> {
   const done = new Set(sentNudges(ws).map((n) => n.key));
   const { needs, note } = ownerNeeds(ws);
   const known = needs.length > 0 || note !== "";
   if (!known) return done.has("needs2") ? null : { key: done.has("needs") ? "needs2" : "needs", vars: { options: needsOptions(ws) } };
   const want = (n: Need) => needs.includes(n) || !needs.length;
-  const steps: { key: string; when: () => Promise<boolean> | boolean; vars?: () => Promise<Record<string, string>> | Record<string, string> }[] = [
+  const steps: { key: string; says?: string; when: () => Promise<boolean> | boolean; vars?: () => Promise<Record<string, string>> | Record<string, string> }[] = [
     {
       key: "profile",
       when: async () => !!(await import("./profileTalk")).nextQuestion(ws, needs.includes("booking") ? [] : ["booking", "cancel"]),
@@ -178,6 +178,8 @@ export async function nextNudge(ws: string): Promise<{ key: string; vars: Record
     {
       // The site our designer can build for this business alone, once, and only when it could begin today.
       key: "siteNew",
+      // In a free month it costs nothing and stays online with a plan: both in the same breath.
+      says: (await import("./atelier/store")).freeUntil(ws) ? "siteMonth" : undefined,
       when: async () => (want("customers") || want("content")) && (await import("./atelier/team")).mayBegin(ws),
       vars: () => ({ link: `${ENV.publicUrl ?? ""}/site` }),
     },
@@ -188,7 +190,7 @@ export async function nextNudge(ws: string): Promise<{ key: string; vars: Record
       vars: () => ({ link: `${ENV.publicUrl ?? ""}/site` }),
     },
   ];
-  for (const s of steps) if (!done.has(s.key) && (await s.when())) return { key: s.key, vars: s.vars ? await s.vars() : {} };
+  for (const s of steps) if (!done.has(s.key) && (await s.when())) return { key: s.key, says: s.says, vars: s.vars ? await s.vars() : {} };
   return null;
 }
 
@@ -220,7 +222,7 @@ export async function dueNudges() {
     const owner = db()
       .prepare("SELECT u.name FROM members m JOIN users u ON u.id = m.user_id WHERE m.workspace_id = ? AND m.role = 'owner' ORDER BY u.created_at LIMIT 1")
       .get(id) as { name: string } | undefined;
-    const text = wsText(id, `nudge.${next.key}` as never, { name: (owner?.name ?? "").split(" ")[0], ...next.vars }).replace("  ", " ");
+    const text = wsText(id, `nudge.${next.says ?? next.key}` as never, { name: (owner?.name ?? "").split(" ")[0], ...next.vars }).replace("  ", " ");
     markNudge(id, next.key);
     // Our own words, kept in the owner's conversation: their short "yes" is an answer to them, and is acted on.
     if (await writeToOwner(id, next.key, text)) {

@@ -8,7 +8,7 @@ import { examplesFor } from "../modules/atelier/examples";
 import { buildPage, gaveUp, ideaOf, leftOf, LIMITS, publishPage, putRight, takeDown, toApprove, waits } from "../modules/atelier/job";
 import { waHref } from "../modules/atelier/page";
 import { send } from "../modules/atelier/serve";
-import { addPhoto, aiChoice, chooseAi, chooseLook, factsFor, factsOf, getPage, judgePicture, keepWords, KINDS, livePage, localeOf, locked, nextPage, pagesOf, photosOf, picturesOf, removePhoto, wishOf, WORDS, wordsOf, workshopOn, type Kept, type Page } from "../modules/atelier/store";
+import { addPhoto, aiChoice, chooseAi, chooseLook, factsFor, factsOf, freeUntil, getPage, judgePicture, keepWords, KINDS, livePage, localeOf, locked, nextPage, pagesOf, photosOf, picturesOf, removePhoto, wishOf, WORDS, wordsOf, workshopOn, type Kept, type Page } from "../modules/atelier/store";
 import { ownerChannel } from "../modules/ownerline";
 import { getSiteSettings } from "../modules/site";
 import { h, ownerOnly, ws } from "./util";
@@ -53,6 +53,8 @@ const answer = (w: string) => {
     left: leftOf(w), limits: LIMITS(), gaveUp: gaveUp(w), locked: locked(w),
     // There would be something left to ask for, but not the money for it: why, and from when there is.
     waits: waits(w),
+    // In a free month: until when it is online without a plan, and whether that day has passed.
+    month: freeUntil(w),
     live: live && view(live),
     page: next ? view(next) : null,
     // How they hear that it is ready, once they left the screen.

@@ -41,12 +41,19 @@ export const workshopOn = (ws: string) => {
 };
 /** What a business in its free month may have of this work, in dollars. Nought, as long as nobody decided otherwise. */
 export const trialUsd = () => Number(process.env.SITE_TRIAL_USD) || 0;
+/** In its free month, where that month has some of this work too. */
+export const freeMonth = (ws: string) => !!trialUsd() && !ourOwn(ws) && workspacePlan(ws).trial;
+/** On a plan of its own: not in the free month, and not after it. Where nobody asks who pays, everybody is. */
+function onPlan(ws: string) {
+  if (process.env.SITE_WORKSHOP !== "paying" || ourOwn(ws)) return true;
+  const { plan, trial } = workspacePlan(ws);
+  return plan !== "free" && plan !== "personal" && !trial;
+}
 /** A page like this costs us dollars: with SITE_WORKSHOP=paying a trial sees what it would get, and has the standard page. Where trials are open too, a trial is one that has confirmed its mail. */
 export function locked(ws: string) {
-  if (process.env.SITE_WORKSHOP !== "paying" || ourOwn(ws)) return false;
+  if (onPlan(ws)) return false;
   const { plan, trial } = workspacePlan(ws);
-  if (plan === "free" || plan === "personal") return true;
-  return trial && !(trialUsd() && (db().prepare("SELECT trial_full FROM workspaces WHERE id = ?").get(ws) as { trial_full: number }).trial_full);
+  return plan === "personal" || !trial || !trialUsd() || !(db().prepare("SELECT trial_full FROM workspaces WHERE id = ?").get(ws) as { trial_full: number }).trial_full;
 }
 
 /**
@@ -59,13 +66,13 @@ export const MONTH = 30 * 86_400_000;
 export type Stage = "waiting" | "idea" | "pictures" | "building" | "looking" | "trying" | "eyes" | "again" | "";
 /** Where on the page the owner pointed: which screen, how far down (0 to 1), where on the screen (0 to 1), and what lies there, from the front to the back. */
 export type Spot = { screen: "phone" | "computer"; way: number; x: number; y: number; things: string[] };
-export type Page = { id: string; ws: string; version: number; status: Status; stage: Stage; ask: string; /** `ask` is no wish but something that does not work: ours to put right, and not counted as a change. */ wrong: { spot?: Spot; /** The platform's people sent the designer: it is on us, and takes nothing from what the business has. */ ours?: true } | null; /** The kind of site and how far its idea goes, as the owner chose before it was built; a change keeps them. */ wish: Wish; plan: string; files: Files; /** The version that worked before the round now going on, to go back to. */ stood: Files | null; /** The services as they were when the page was built. */ facts: { services: Service[]; /** What moved in the profile since the version this one is made from, in words. */ moved?: string }; eyes: string; faults: Fault[]; /** The picture a shared link shows. */ card: string; tries: number; created: number; updated: number };
+export type Page = { id: string; ws: string; version: number; status: Status; stage: Stage; ask: string; /** `ask` is no wish but something that does not work: ours to put right, and not counted as a change. */ wrong: { spot?: Spot; /** The platform's people sent the designer: it is on us, and takes nothing from what the business has. */ ours?: true } | null; /** The kind of site and how far its idea goes, as the owner chose before it was built; a change keeps them. */ wish: Wish; /** Made in the free month (`asleep`): 0 when it was not, or when they are on a plan by now. */ trial: number; plan: string; files: Files; /** The version that worked before the round now going on, to go back to. */ stood: Files | null; /** The services as they were when the page was built. */ facts: { services: Service[]; /** What moved in the profile since the version this one is made from, in words. */ moved?: string }; eyes: string; faults: Fault[]; /** The picture a shared link shows. */ card: string; tries: number; created: number; updated: number };
 export type Kept = Picture & { file: string; /** The owner's upload it is. */ media: string; approved: boolean | null; note: string };
 
 const wishFrom = (look: unknown, far: unknown): Wish => ({ look: isLook(look) ? look : "", far: isFar(far) ? far : NO_WISH.far });
-type PageRow = { id: string; workspace_id: string; version: number; status: Status; stage: Stage; ask: string; wrong: string; look: string; far: number; plan: string; files: string; facts: string; eyes: string; faults: string; stood: string; card: string; tries: number; created_at: number; updated_at: number };
+type PageRow = { id: string; workspace_id: string; version: number; status: Status; stage: Stage; ask: string; wrong: string; look: string; far: number; trial: number; plan: string; files: string; facts: string; eyes: string; faults: string; stood: string; card: string; tries: number; created_at: number; updated_at: number };
 const pageOf = (r: PageRow): Page => ({
-  id: r.id, ws: r.workspace_id, version: r.version, status: r.status, stage: r.stage, ask: r.ask, wrong: r.wrong ? (JSON.parse(r.wrong) as NonNullable<Page["wrong"]>) : null, wish: wishFrom(r.look, r.far), plan: r.plan, eyes: r.eyes, card: r.card, tries: r.tries, created: r.created_at, updated: r.updated_at,
+  id: r.id, ws: r.workspace_id, version: r.version, status: r.status, stage: r.stage, ask: r.ask, wrong: r.wrong ? (JSON.parse(r.wrong) as NonNullable<Page["wrong"]>) : null, wish: wishFrom(r.look, r.far), trial: r.trial, plan: r.plan, eyes: r.eyes, card: r.card, tries: r.tries, created: r.created_at, updated: r.updated_at,
   files: { ...NO_FILES, ...(JSON.parse(r.files) as Partial<Files>) },
   facts: { services: [], ...(JSON.parse(r.facts) as Partial<Page["facts"]>) },
   faults: JSON.parse(r.faults) as Fault[],
@@ -78,9 +85,21 @@ export const getPage = (ws: string, id: string) => {
 };
 /** Newest first. */
 export const pagesOf = (ws: string) => (db().prepare("SELECT * FROM site_pages WHERE workspace_id = ? ORDER BY version DESC").all(ws) as PageRow[]).map(pageOf);
+/**
+ * A page made in the free month is online for that month, and after it with a plan. Until there is one, visitors see the
+ * standard page and this one is kept as it is; the day they are on a plan it is back, without anybody doing anything.
+ */
+export const asleep = (p: Page) => p.trial > 0 && !onPlan(p.ws) && !workspacePlan(p.ws).trial;
+/** The same for whoever tells the owner: the day the free month ends for their site, made or not made yet, and whether it is over. Null: nothing of the kind. */
+export function freeUntil(ws: string): { until: number; over: boolean } | null {
+  const { trial, trialEndsAt } = workspacePlan(ws), p = livePage(ws) ?? nextPage(ws);
+  if (p ? !p.trial || onPlan(ws) : !freeMonth(ws) || locked(ws)) return null;
+  return { until: trialEndsAt ?? 0, over: !trial };
+}
 /** The page the public sees now, when it is one of ours; null when it is the standard one. */
 export const pageOnline = (ws: string): Page | null => {
   const p = workshopOn(ws) ? livePage(ws) : null;
+  if (p && asleep(p)) return null;
   // A page nobody can write from is worse than the standard one, which says what is missing.
   return p && waHref(factsOf(ws), "") ? p : null;
 };
@@ -93,6 +112,14 @@ export const nextPage = (ws: string) => {
   const online = livePage(ws)?.version ?? 0;
   return pagesOf(ws).find((p) => (p.status === "making" || p.status === "ready") && p.version > online) ?? null;
 };
+/** Pages of free months, by the clock (team.ts): whoever is on a plan by now has theirs like every customer, whatever comes after. */
+export function trialPages() {
+  const all = db().prepare("SELECT id, workspace_id AS ws, status, trial FROM site_pages WHERE trial > 0").all() as Pick<Page, "id" | "ws" | "status" | "trial">[];
+  for (const p of all) if (onPlan(p.ws)) markTrial(p.id, 0);
+  return all.filter((p) => !onPlan(p.ws));
+}
+/** 0: theirs for good. 2: they heard that the month ends. 3: that it is over. */
+export const markTrial = (id: string, now: 0 | 2 | 3) => void db().prepare("UPDATE site_pages SET trial = ? WHERE id = ?").run(now, id);
 export const pagesBeingMade = () => (db().prepare("SELECT * FROM site_pages WHERE status = 'making' ORDER BY created_at").all() as PageRow[]).map(pageOf);
 
 /** A new version: empty, or everything of an earlier one with what the owner asks to change. */
@@ -101,8 +128,8 @@ export function newPage(ws: string, o: { from?: Page; ask?: string; wrong?: Page
   tx(db(), () => {
     const v = (db().prepare("SELECT max(version) AS v FROM site_pages WHERE workspace_id = ?").get(ws) as { v: number | null }).v ?? 0;
     db()
-      .prepare("INSERT INTO site_pages (id, workspace_id, version, status, stage, ask, wrong, look, far, plan, files, facts, created_at, updated_at) VALUES (?,?,?,'making','waiting',?,?,?,?,?,?,?,?,?)")
-      .run(id, ws, v + 1, o.ask ?? "", o.wrong ? JSON.stringify(o.wrong) : "", wish.look, wish.far, o.from?.plan ?? "", JSON.stringify(start.files), JSON.stringify({ services: [], moved: start.moved }), at, at);
+      .prepare("INSERT INTO site_pages (id, workspace_id, version, status, stage, ask, wrong, look, far, trial, plan, files, facts, created_at, updated_at) VALUES (?,?,?,'making','waiting',?,?,?,?,?,?,?,?,?,?)")
+      .run(id, ws, v + 1, o.ask ?? "", o.wrong ? JSON.stringify(o.wrong) : "", wish.look, wish.far, onPlan(ws) ? 0 : o.from?.trial ?? 1, o.from?.plan ?? "", JSON.stringify(start.files), JSON.stringify({ services: [], moved: start.moved }), at, at);
     if (o.from) db().prepare("INSERT INTO site_page_pictures (page_id, workspace_id, name, file, w, h, mime, origin, cut, face, sold, about, made_from, media_id, approved, note) SELECT ?, workspace_id, name, file, w, h, mime, origin, cut, face, sold, about, made_from, media_id, approved, note FROM site_page_pictures WHERE page_id = ?").run(id, o.from.id);
   });
   return getPage(ws, id)!;

@@ -30,7 +30,7 @@ import { lookUp, LOOK_UPS } from "./lookUp";
 import { FRESH_EYES, method } from "./method";
 import { saveSiteSettings } from "../site";
 import { byModel, onPage, waNumber, type Files, type Picture } from "./page";
-import { aiChoice, dropPicture, factsFor, factsOf, forgetOldPages, getPage, keepCard, keepPicture, localeOf, locked, lostOn, MONTH, newPage, ourOwn, pagesBeingMade, pagesOf, passOver, photosOf, pictureData, picturesOf, sayAbout, savePage, toldOf, trialUsd, wordsOf, workshopOn, type Kept, type Page, type Spot, type Stage } from "./store";
+import { aiChoice, asleep, dropPicture, factsFor, factsOf, forgetOldPages, freeMonth, getPage, keepCard, keepPicture, localeOf, locked, lostOn, MONTH, newPage, ourOwn, pagesBeingMade, pagesOf, passOver, photosOf, pictureData, picturesOf, sayAbout, savePage, toldOf, trialUsd, wordsOf, workshopOn, type Kept, type Page, type Spot, type Stage } from "./store";
 import { tellOwner } from "./team";
 import { saysFaults, workshopTools, type Desk } from "./tools";
 
@@ -87,8 +87,6 @@ const monthly = (ws: string) => {
 const EVERYBODY = () => Number(process.env.SITE_ALL_USD ?? 60) || 0;
 /** A business in its free month takes only from the first half of it: whoever pays always finds room. */
 const openTo = (ws: string) => (freeMonth(ws) ? EVERYBODY() / 2 : EVERYBODY());
-/** A business in its free month, where that month has some of this work too. */
-export const freeMonth = (ws: string) => !!trialUsd() && !ourOwn(ws) && workspacePlan(ws).trial;
 const COST = "sum(CASE state WHEN 'settled' THEN cost_usd WHEN 'reserved' THEN est_usd ELSE 0 END)";
 /** What each page of a business cost, the oldest first, as long as it counts: as a whole, for a month from its last cent. */
 const spentOn = (ws: string, but: string) =>
@@ -665,6 +663,7 @@ export const toApprove = (p: Page) => onPage(p.files, picturesOf(p.id)).filter(b
 export function publishPage(ws: string, id: string): Page {
   const p = getPage(ws, id);
   if (!workshopOn(ws) || !p || !["ready", "live", "old"].includes(p.status)) throw new UserError("err.notFound", undefined, 404);
+  if (asleep(p)) throw new UserError("sitePage.monthOver", undefined, 402);
   const waiting = toApprove(p).filter((x) => x.approved !== true).length;
   if (waiting) throw new UserError("sitePage.err.approve", { n: waiting }, 409);
   if (has(p.faults, "stop")) throw new UserError("sitePage.err.broken", undefined, 409);

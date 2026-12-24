@@ -11,16 +11,17 @@ import { UserError } from "../../errors";
 import type { ToolImpl } from "../../llm";
 import { wsText } from "../../locale";
 import { mailConfigured, sendMail } from "../../mailer";
-import { now } from "../../db";
+import { logActivity, now } from "../../db";
 import { ownerPhoto } from "../../profession/design/carry";
 import { PRICES } from "../../../shared/plans";
 import { FARS, LOOKS, type Far, type Look } from "../../../shared/siteLook";
+import { localHour } from "../nudges";
 import { ownerChannel, ownerEmail, teamLead, writeToOwner } from "../ownerline";
 import { getSiteContent, getSiteSettings } from "../site";
 import { canDraw } from "./draw";
 import { examplesFor } from "./examples";
 import { waHref } from "./page";
-import { addPhoto, aiChoice, chooseAi, chooseLook, factsFor, factsOf, keepWords, KINDS, livePage, localeOf, locked, nextPage, pageOnline, pagesOf, photosOf, wishOf, wordsOf, workshopOn, type Kind } from "./store";
+import { addPhoto, aiChoice, asleep, chooseAi, chooseLook, factsFor, factsOf, freeMonth, freeUntil, keepWords, KINDS, livePage, localeOf, locked, markTrial, nextPage, pageOnline, pagesOf, photosOf, trialPages, wishOf, wordsOf, workshopOn, type Kind } from "./store";
 
 /** The job is heavy (the browser, the picture model) and tells the owner through here: it is asked for only when it is needed. */
 const job = () => import("./job");
@@ -59,7 +60,10 @@ const AI = { me: "new pictures of the owner out of their own photos too", things
 async function stands(ws: string): Promise<{ is: string; todo: string }> {
   const j = await job(), live = livePage(ws), next = nextPage(ws), wait = j.waits(ws), n = j.leftOf(ws).changes;
   // What it costs them, and what is left: an owner asks for the price before anything else.
-  const free = j.freeMonth(ws), mine = `part of their ${free ? "free month" : "plan"}`;
+  const free = freeMonth(ws), mine = `part of their ${free ? "free month" : "plan"}`;
+  // A site made in the free month: online in that month, and after it with a plan. Nobody may find that out only when it is gone.
+  const month = freeUntil(ws), kept = "without one the standard page takes its place, and this site is kept as it is until they are";
+  const stays = month && !month.over ? ` It is ${mine}, which ends on ${j.dayOf(ws, month.until)}. After that day it stays online only when they are on a plan (${plans(ws)}); ${kept}. Say so when they ask what it costs or how long it stays, plainly and never as a threat.` : "";
   const why = (key: "builds" | "changes" | NonNullable<typeof wait>["why"], date?: number) => `say why as it is: "${wsText(ws, `sitePage.err.${key}`, { n: j.LIMITS().changes, date: date ? j.dayOf(ws, date) : "" })}"`;
   const change = `What they want different goes to change_site_page, in their words. ${n ? `Changes are ${mine}, at no extra price; ${n} can still be asked for within these 30 days.` : `For now no change can begin; ${wait ? why(wait.why, wait.until) : why("changes")}${wait?.why === "trial" ? ` The plans: ${plans(ws)}.` : ""}`} What does not work or cannot be seen goes there too, with broken: true: putting that right is on us.`;
   const again = j.nextSite(ws), anew = ` A whole new site in its place: only when they ask for exactly that${j.leftOf(ws).builds ? "" : again ? `; the next one can begin from ${j.dayOf(ws, again)}, at no extra price, and none can be bought before that` : "; none can begin for now"}.`;
@@ -71,18 +75,24 @@ async function stands(ws: string): Promise<{ is: string; todo: string }> {
     };
   if (next) {
     const waiting = j.toApprove(next).filter((x) => x.approved !== true).length;
+    if (asleep(next)) return { is: `A site was built for them in their free month, and never put online. That month is over.${idea(next.plan)}`, todo: `It is kept as it is, and goes online once they are on a plan: ${plans(ws)}. Until then visitors see the standard page.` };
     return {
       is: `A ${live ? "new version" : "site"} is ready and waits for the owner to look at it; it is not online yet.${idea(next.plan)}`,
-      todo: `On that screen they scroll through it,${waiting ? ` say yes or no to each picture made with AI (${waiting} still wait for that),` : ""} and put it online with one press. You cannot do that for them (publish_business_page is only for the standard page). ${locked(ws) ? "Changes are for businesses on a paid plan, and this one is not on one now." : `${change} What they sent or asked for while it was being built is not on it yet: it goes into their next change.${anew}`}`,
+      todo: `On that screen they scroll through it,${waiting ? ` say yes or no to each picture made with AI (${waiting} still wait for that),` : ""} and put it online with one press. You cannot do that for them (publish_business_page is only for the standard page). ${locked(ws) ? "Changes are for businesses on a paid plan, and this one is not on one now." : `${change} What they sent or asked for while it was being built is not on it yet: it goes into their next change.${anew}`}${stays}`,
     };
   }
   if (live) {
     const s = getSiteSettings(ws);
+    if (asleep(live))
+      return {
+        is: `It was built in their free month, which is over, and they are on no plan: visitors see the standard page now, and the site is kept as it is.${idea(live.plan)}`,
+        todo: `It is back online by itself the moment they are on a plan: ${plans(ws)}. Changes come with a plan too. Say it plainly when the site comes up; never say that it is lost.`,
+      };
     return {
       is: `${!s.enabled ? "It is finished, and switched off now: publish_business_page puts it back online after a yes." : pageOnline(ws) ? `It is online: ${at(`/p/${s.slug}`)}.` : "It is finished, but visitors see the standard page, because there is no phone or e-mail for them to write to: ask for one, and save it with update_business_info."}${idea(live.plan)}`,
       todo: locked(ws)
         ? `It stays online. Changes and new sites are for businesses on a paid plan, and this one is not on one now: ${at("/plan")}`
-        : `${change}${factsFor(live).stale ? " Their list of services has changed since it was built: offer to bring the site up to date." : ""}${anew}`,
+        : `${change}${factsFor(live).stale ? " Their list of services has changed since it was built: offer to bring the site up to date." : ""}${anew}${stays}`,
     };
   }
   if (locked(ws))
@@ -99,7 +109,7 @@ async function stands(ws: string): Promise<{ is: string; todo: string }> {
   ].filter(Boolean).join(" ");
   return {
     is: "None has been built for them yet, and it can begin now.",
-    todo: `It is ${mine}, at no extra price, the pictures made for it too: ${sites === 1 ? "one new site" : `${sites} new sites`}${free ? "" : " in any 30 days"}${later ? `, and after it ${later < j.LIMITS().changes ? "at least " : ""}${later === 1 ? "one change" : `${later} changes`} to it in that time` : ""}.${free && !later ? ` Changes to it, and further sites, come with a paid plan: ${plans(ws)}.` : ""} It is one page, for phone and computer, with their services, prices, hours and contact details straight from the business profile (a price changed there changes on it too), and, when their number has WhatsApp, a button that opens a ready message there. Offer it in one line when they want a website or more customers, or find their page ordinary: once, never pushing. ${first} What makes it good is theirs: photos from their phone, of themselves, the place, the work and what they sell (${photos || "none"} so far; best added on that screen, many at once and in their full size; one they send here can go in too), and their own words (${words.length ? `still missing: ${words.join(", ")}` : "all there"}). Ask for one thing at a time, and begin without it when they would rather not wait. They may choose the kind of site and how far its idea goes${examplesFor(localeOf(ws)).length ? " (finished examples of the kinds can be opened on that screen: tell them so once)" : ""}, or leave both to the designer; what else they ask for on it goes along in their own words (wants)${wordsOf(ws) ? `, and this they have asked for already: "${wordsOf(ws)}"` : ""}. After a clear yes to exactly this, start it with build_site_page.`.replace(/ {2,}/g, " "),
+    todo: `It is ${mine}, at no extra price, the pictures made for it too: ${sites === 1 ? "one new site" : `${sites} new sites`}${free ? "" : " in any 30 days"}${later ? `, and after it ${later < j.LIMITS().changes ? "at least " : ""}${later === 1 ? "one change" : `${later} changes`} to it in that time` : ""}.${month ? ` That month ends on ${j.dayOf(ws, month.until)}: after it the site stays online only with a paid plan; ${kept}. Say that together with the offer, in the same message. Changes to it, and further sites, come with a plan too: ${plans(ws)}.` : ""} It is one page, for phone and computer, with their services, prices, hours and contact details straight from the business profile (a price changed there changes on it too), and, when their number has WhatsApp, a button that opens a ready message there. Offer it in one line when they want a website or more customers, or find their page ordinary: once, never pushing. ${first} What makes it good is theirs: photos from their phone, of themselves, the place, the work and what they sell (${photos || "none"} so far; best added on that screen, many at once and in their full size; one they send here can go in too), and their own words (${words.length ? `still missing: ${words.join(", ")}` : "all there"}). Ask for one thing at a time, and begin without it when they would rather not wait. They may choose the kind of site and how far its idea goes${examplesFor(localeOf(ws)).length ? " (finished examples of the kinds can be opened on that screen: tell them so once)" : ""}, or leave both to the designer; what else they ask for on it goes along in their own words (wants)${wordsOf(ws) ? `, and this they have asked for already: "${wordsOf(ws)}"` : ""}. After a clear yes to exactly this, start it with build_site_page.`.replace(/ {2,}/g, " "),
   };
 }
 
@@ -228,11 +238,11 @@ export function siteTools(ws: string): ToolImpl[] {
 
 // ---- What the owner hears ------------------------------------------------------------------------------------------
 
-export type News = "ready" | "changed" | "fixed" | "failed" | "failedChange" | "fell";
+export type News = "ready" | "changed" | "fixed" | "failed" | "failedChange" | "fell" | "monthEnds" | "monthOver";
 /** What became of it reaches them where they are: in their WhatsApp conversation with the team, where an answer finds its way, or else by mail. Never throws: the work itself is done. */
 export async function tellOwner(ws: string, news: News) {
   try {
-    const vars = { business: factsOf(ws).name, link: at("/site") }, text = wsText(ws, `sitePage.tell.${news}`, vars);
+    const vars = { business: factsOf(ws).name, link: at(/^month/.test(news) ? "/plan" : "/site"), date: (await job()).dayOf(ws, freeUntil(ws)?.until ?? 0) }, text = wsText(ws, `sitePage.tell.${news}`, vars);
     // They may simply answer it, as long as the designer can do something about what they say.
     const open = /^(ready|changed|fixed)$/.test(news) && !locked(ws) && (await job()).leftOf(ws).changes > 0;
     if (await writeToOwner(ws, "site", open ? `${text}\n${wsText(ws, "sitePage.tell.reply")}` : text, { recorded: true })) return;
@@ -240,5 +250,22 @@ export async function tellOwner(ws: string, news: News) {
     if (to && mailConfigured()) await sendMail({ to, subject: wsText(ws, "sitePage.tell.subject", vars), text });
   } catch (e) {
     console.error("[atelier] telling the owner:", ws, (e as Error).message);
+  }
+}
+
+const SOON = 5 * 86_400_000;
+/**
+ * By the clock (scheduler.ts), in daytime: a site made in the free month goes back to the standard page when that month
+ * ends without a plan (`asleep`). Its owner hears of it some days before, and again on the day: each once.
+ */
+export async function dueTrialPages() {
+  for (const p of trialPages()) {
+    const month = p.status === "live" ? freeUntil(p.ws) : null, h = localHour(p.ws);
+    if (!month || h < 10 || h >= 19) continue;
+    if (month.over ? p.trial < 3 : p.trial < 2 && month.until - now() < SOON) {
+      markTrial(p.id, month.over ? 3 : 2);
+      if (month.over) logActivity(p.ws, "site", wsText(p.ws, "sitePage.monthOver"), { page: p.id });
+      await tellOwner(p.ws, month.over ? "monthOver" : "monthEnds");
+    }
   }
 }

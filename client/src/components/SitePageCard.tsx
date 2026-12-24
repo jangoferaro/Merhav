@@ -34,6 +34,8 @@ type State = {
   limits: { builds: number; changes: number; fixes: number };
   /** The designer's work for this month is used up: theirs, or everybody's; and the day there is some again. */
   waits: { why: "month" | "all" | "closed" | "trial"; until: number } | null;
+  /** In a free month: until when it is online without a plan, and whether that day has passed. */
+  month: { until: number; over: boolean } | null;
   live: Page | null;
   /** Being made, or made and not yet online. */
   page: Page | null;
@@ -243,7 +245,7 @@ export function SitePageCard({ onLive }: { onLive?: (live: boolean) => void }) {
   );
   const ready = s.contact && (!s.canDraw || (!!s.choice && !asking));
 
-  const p = s.page, live = s.live, still = s.gaveUp || s.locked;
+  const p = s.page, live = s.live, still = s.gaveUp || s.locked, over = !!s.month?.over;
   // Not theirs yet: what they would get, to look at. The kind they choose is kept for the day it is.
   const dream = s.locked && !live && !p && !s.photos.length && !s.choice && s.examples.length > 0;
   // What does not work can always be said: when the designer has nothing left for it this month, it comes to us.
@@ -255,7 +257,8 @@ export function SitePageCard({ onLive }: { onLive?: (live: boolean) => void }) {
         <h2 className="flex items-center gap-2 font-semibold"><Wand2 className="size-4 text-brand-600" aria-hidden /> {t("sitePage.title")}</h2>
         {!live && !p && <p className="mt-1 text-sm text-slate-600">{t("sitePage.intro")}</p>}
       </div>
-      {s.locked && <p className="text-sm text-slate-600">{t(live || p ? "sitePage.lockedLive" : "sitePage.locked")} {!dream && <a href="/plan" className="text-brand-600 underline">{t("sitePage.plans")}</a>}</p>}
+      {s.month && <p className={cn("rounded-xl p-4 text-sm", over ? "bg-amber-50 text-amber-900" : "bg-slate-50 text-slate-700")}>{t(over ? "sitePage.monthOver" : "sitePage.month", { date: day(s.month.until) })} <a href="/plan" className="font-medium underline">{t("sitePage.plans")}</a></p>}
+      {s.locked && !over && <p className="text-sm text-slate-600">{t(live || p ? "sitePage.lockedLive" : "sitePage.locked")} {!dream && <a href="/plan" className="text-brand-600 underline">{t("sitePage.plans")}</a>}</p>}
       {(s.failed || s.gaveUp) && <p className="rounded-xl bg-amber-50 p-4 text-sm text-amber-900">{t(s.gaveUp ? "sitePage.err.fell" : s.failed === "change" && (live || p) ? "sitePage.failedChange" : "sitePage.failed")}</p>}
 
       {p?.status === "making" && (
@@ -280,13 +283,13 @@ export function SitePageCard({ onLive }: { onLive?: (live: boolean) => void }) {
           }} />
           {wait || (!still && <Change key={p.id} page={p} left={s.left.changes} most={s.limits.changes} busy={busy} onAsk={(ask) => change(p.id, ask)} />)}
           {p.pictures.some((x) => x.approved !== true) && <p className="text-sm text-slate-600">{t("sitePage.waiting", { n: p.pictures.filter((x) => x.approved !== true).length })}</p>}
-          <Button loading={busy === "publish"} disabled={!!busy || p.pictures.some((x) => x.approved !== true)} onClick={() => publish(p.id)}>{t("sitePage.publish")}</Button>
+          {!over && <Button loading={busy === "publish"} disabled={!!busy || p.pictures.some((x) => x.approved !== true)} onClick={() => publish(p.id)}>{t("sitePage.publish")}</Button>}
         </section>
       )}
 
       {live && (
         <section className={cn("space-y-4", p && "border-t border-slate-200 pt-5")}>
-          <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className={cn("flex flex-wrap items-center justify-between gap-3", over && "hidden")}>
             <p className="flex items-center gap-2 font-medium text-emerald-700"><Check className="size-4" aria-hidden /> {t("sitePage.live")}</p>
             <a href={s.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-sm text-brand-700 underline">{t("sitePage.open")} <ExternalLink className="size-3.5" aria-hidden /></a>
           </div>
@@ -297,7 +300,7 @@ export function SitePageCard({ onLive }: { onLive?: (live: boolean) => void }) {
           )}
           {!p && <Preview key={`${live.id}-preview`} page={live} left={fixes} busy={busy} onWrong={(what, spot) => wrong(live.id, what, spot)} />}
           {!p && (wait || (!still && <Change key={live.id} page={live} left={s.left.changes} most={s.limits.changes} busy={busy} onAsk={(ask) => change(live.id, ask)} />))}
-          <Button variant="ghost" className="px-2 py-1 text-sm" disabled={!!busy} onClick={async () => { if (await confirmDialog(t("sitePage.standardConfirm"))) await act("standard", () => api<State>("/api/site/page/live", { method: "DELETE" })); }}>{t("sitePage.standard")}</Button>
+          {!over && <Button variant="ghost" className="px-2 py-1 text-sm" disabled={!!busy} onClick={async () => { if (await confirmDialog(t("sitePage.standardConfirm"))) await act("standard", () => api<State>("/api/site/page/live", { method: "DELETE" })); }}>{t("sitePage.standard")}</Button>}
         </section>
       )}
 
