@@ -1,6 +1,8 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import type { Readable } from "node:stream";
+import { pipeline } from "node:stream/promises";
 import { spawn } from "node:child_process";
 import { createRequire } from "node:module";
 import { z } from "zod";
@@ -11,6 +13,7 @@ import { UserError } from "../../errors";
 import { resolveModel, tryResolveModel } from "../continuity/retirements";
 import { workspaceLocale, wsText } from "../../locale";
 import { languageName } from "../../../shared/locale";
+import { WORDS_A_SECOND } from "../../../shared/prompter";
 import { assertMedia } from "../../plans";
 import { errorForPerson, generateStructured } from "../../llm";
 import { begin, type OnBoard } from "../now";
@@ -21,8 +24,10 @@ import { renderPng, fontCss } from "./render";
  * From a phone video to ready Reels, the "small CapCut" of the studio:
  *  1. the owner uploads a video (up to 500 MB, 30 minutes);
  *  2. it is transcribed with a time for every word (ElevenLabs Scribe, or OpenAI Whisper);
- *  3. the AI picks the 1-3 moments that stand on their own as short videos, each with a hook title;
- *  4. one click renders a clip: silences and filler words cut, vertical 9:16 (or square), Hebrew or
+ *  3. the owner reads the transcript, corrects it and approves it: nothing is made before that;
+ *  4. of a take from the teleprompter the whole becomes a Reel; of any other video the AI picks the 1-3 moments
+ *     that stand on their own as short videos, each with a hook title;
+ *  5. one click renders a clip: silences and filler words cut, vertical 9:16 (or square), Hebrew or
  *     Italian captions with the spoken word highlighted, the hook title over the first seconds.
  * The finished clip is a studio video like any other: download it or publish it from the studio.
  */
@@ -65,7 +70,8 @@ export async function probe(file: string) {
 
 // ---- Storage ---------------------------------------------------------------------------------
 
-export type Word = { text: string; start: number; end: number };
+/** `off`: the owner took it out of the transcript, so it is not in the captions, and what was said there is not in the video. */
+export type Word = { text: string; start: number; end: number; off?: true };
 export type Highlight = { start: number; end: number; title: string; why: string };
 type VideoRow = {
   id: string;
@@ -76,7 +82,14 @@ type VideoRow = {
   duration: number;
   width: number;
   height: number;
-  status: "uploaded" | "transcribing" | "ready" | "failed";
+  /** `check`: transcribed, and waiting for the owner to approve the words. */
+  status: "uploaded" | "transcribing" | "check" | "ready" | "failed";
+  /** A take from the teleprompter becomes a Reel as a whole, under this title. */
+  auto: string | null;
+  /** The camera gave a mirror picture: turned round in everything made from it. */
+  flip: number;
+  /** The owner has approved the words. */
+  checked: number;
   words: string;
   highlights: string;
   error: string;
@@ -95,20 +108,20 @@ export function getVideo(ws: string, id: string) {
 /** Where the video lies, as the owner sent it. */
 export const videoPath = (v: VideoRow) => path.join(dir(v.workspace_id), v.file);
 
-export function videoView(v: VideoRow) {
+export function videoView(v: VideoRow, whole = v.status === "check") {
   const clips = db().prepare("SELECT id, title, status, media_id, error, created_at FROM video_clips WHERE video_id = ? ORDER BY created_at DESC").all(v.id);
-  return { id: v.id, name: v.name, duration: v.duration, width: v.width, height: v.height, status: v.status, error: v.error, highlights: JSON.parse(v.highlights || "[]") as Highlight[], created_at: v.created_at, clips };
+  return { id: v.id, name: v.name, duration: v.duration, width: v.width, height: v.height, status: v.status, error: v.error, highlights: JSON.parse(v.highlights || "[]") as Highlight[], created_at: v.created_at, clips, auto: v.auto, flip: !!v.flip, checked: !!v.checked, ...(whole && { lines: transcript(JSON.parse(v.words || "[]") as Word[]) }) };
 }
 
 export function listVideos(ws: string) {
-  return (db().prepare("SELECT * FROM videos WHERE workspace_id = ? ORDER BY created_at DESC LIMIT 20").all(ws) as VideoRow[]).map(videoView);
+  return (db().prepare("SELECT * FROM videos WHERE workspace_id = ? ORDER BY created_at DESC LIMIT 20").all(ws) as VideoRow[]).map((v) => videoView(v));
 }
 
-/** Saves an uploaded video stream to disk; probes it; starts the analysis in the background. */
-export async function saveVideo(ws: string, name: string, stream: NodeJS.ReadableStream, opts: { autoClip?: string; /** Who sent it. */ by?: string } = {}) {
+type Sent = { autoClip?: string; flip?: boolean; /** Who sent it. */ by?: string };
+/** Saves an uploaded video stream to disk; probes it; starts the transcription in the background. */
+export async function saveVideo(ws: string, name: string, stream: NodeJS.ReadableStream, opts: Sent = {}) {
   const id = newId();
-  const file = `src-${id}.mp4`;
-  const full = path.join(dir(ws), file);
+  const full = path.join(dir(ws), `src-${id}.mp4`);
   let size = 0;
   await new Promise<void>((resolve, reject) => {
     const out = fs.createWriteStream(full);
@@ -128,6 +141,12 @@ export async function saveVideo(ws: string, name: string, stream: NodeJS.Readabl
     fs.rmSync(full, { force: true });
     throw e;
   });
+  return arrived(ws, id, name, size, opts);
+}
+
+/** The whole file is there: is it a video, and then on to its words. */
+async function arrived(ws: string, id: string, name: string, size: number, opts: Sent) {
+  const file = `src-${id}.mp4`, full = path.join(dir(ws), file);
   const info = await probe(full).catch((e) => {
     fs.rmSync(full, { force: true });
     throw e;
@@ -137,13 +156,98 @@ export async function saveVideo(ws: string, name: string, stream: NodeJS.Readabl
     throw new UserError("video.tooLong", undefined, 413);
   }
   db()
-    .prepare("INSERT INTO videos (id, workspace_id, name, file, size, duration, width, height, status, words, highlights, error, created_at) VALUES (?,?,?,?,?,?,?,?,'uploaded','[]','[]','',?)")
-    .run(id, ws, name.slice(0, 120), file, size, info.duration, info.width, info.height, now());
-  // On the board from now on: others may be before it in the queue. A take that becomes a Reel by itself is one piece of work.
-  const seen = begin(ws, { ...BOARD, path: "/api/studio/videos", id: `video:${id}`, kind: opts.autoClip === undefined ? "video" : "clips", title: opts.autoClip || name, by: opts.by });
-  void queue(() => heard(seen.hear, () => analyze(ws, id, seen, opts.autoClip)));
+    .prepare("INSERT INTO videos (id, workspace_id, name, file, size, duration, width, height, status, words, highlights, error, created_at, auto, flip) VALUES (?,?,?,?,?,?,?,?,'uploaded','[]','[]','',?,?,?)")
+    .run(id, ws, name.slice(0, 120), file, size, info.duration, info.width, info.height, now(), opts.autoClip ?? null, opts.flip ? 1 : 0);
+  // On the board from now on: others may be before it in the queue.
+  const seen = begin(ws, { ...BOARD, path: "/api/studio/videos", id: `video:${id}`, kind: "video", title: opts.autoClip || name, by: opts.by });
+  void queue(() => heard(seen.hear, () => transcribe(ws, id, seen)));
   return videoView(getVideo(ws, id)!);
 }
+
+// ---- A video that comes in parts -------------------------------------------------------------
+// A phone sends it a few megabytes at a time. Whatever cuts it off (another app, a locked screen, a lost connection, a
+// new version of ours, a closed window), it goes on from the last byte that is here (client/src/lib/takes.ts).
+
+type UploadRow = { id: string; workspace_id: string; user_id: string; name: string; size: number; auto: string | null; flip: number; created_at: number };
+const UPLOAD_KEPT = 3 * 864e5;
+const partFile = (ws: string, id: string) => path.join(dir(ws), `up-${id}.part`);
+const here = (file: string) => (fs.existsSync(file) ? fs.statSync(file).size : 0);
+const getUpload = (ws: string, id: string) => db().prepare("SELECT * FROM video_uploads WHERE id = ? AND workspace_id = ?").get(id, ws) as UploadRow | undefined;
+function dropUpload(u: { id: string; workspace_id: string }) {
+  fs.rmSync(partFile(u.workspace_id, u.id), { force: true });
+  db().prepare("DELETE FROM video_uploads WHERE id = ?").run(u.id);
+}
+
+/** What the business's videos take on our disk, with those on their way. */
+export const videoBytes = (ws: string) =>
+  (db().prepare("SELECT (SELECT coalesce(sum(size),0) FROM videos WHERE workspace_id = ?) + (SELECT coalesce(sum(size),0) FROM video_uploads WHERE workspace_id = ?) AS b").get(ws, ws) as { b: number }).b;
+
+export function beginUpload(ws: string, name: string, size: number, opts: Sent = {}) {
+  if (size > MAX_BYTES) throw new UserError("video.tooBig", undefined, 413);
+  // Begun and never gone on with.
+  for (const u of db().prepare("SELECT id, workspace_id FROM video_uploads WHERE created_at < ?").all(now() - UPLOAD_KEPT) as UploadRow[]) dropUpload(u);
+  const id = newId();
+  db().prepare("INSERT INTO video_uploads (id, workspace_id, user_id, name, size, auto, flip, created_at) VALUES (?,?,?,?,?,?,?,?)").run(id, ws, opts.by ?? "", name.slice(0, 120), size, opts.autoClip ?? null, opts.flip ? 1 : 0, now());
+  return { id };
+}
+
+/** How much of it is here. It keeps its name as a video, so whoever missed the last answer still learns that all of it has come. */
+export function uploadState(ws: string, id: string): { at: number; done?: true } {
+  const u = getUpload(ws, id);
+  if (u) return { at: here(partFile(ws, id)) };
+  const v = getVideo(ws, id);
+  if (!v) throw new UserError("err.notFound", undefined, 404);
+  return { at: v.size, done: true };
+}
+
+const taking = new Map<string, Promise<unknown>>();
+/** The next part, from byte `at` on. Not where we are: nothing is taken, and the answer says where to go on. */
+export function addPart(ws: string, id: string, at: number, stream: Readable, length = 0): Promise<{ at: number; done?: true }> {
+  const work = async () => {
+    const u = getUpload(ws, id), file = partFile(ws, id);
+    if (!u || at !== here(file)) {
+      stream.resume();
+      return uploadState(ws, id);
+    }
+    if (at + length > u.size) {
+      stream.resume();
+      dropUpload(u);
+      throw new UserError("video.unreadable");
+    }
+    const out = fs.createWriteStream(file, { flags: "a" }), shut = new Promise<void>((r) => void out.once("close", () => r()));
+    let broken: Error | undefined;
+    out.once("error", (e: NodeJS.ErrnoException) => void (e.syscall && (broken = e)));
+    let size = at;
+    stream.on("data", (c: Buffer) => (size += c.length) > u.size && stream.destroy(new Error("more than was said")));
+    // Cut off in the middle: what came stays, and the next part begins there.
+    await pipeline(stream, out).catch(() => {});
+    await shut;
+    // Our own disk refused it: that is said, not passed off as a part cut off on the way.
+    if (broken) throw broken;
+    size = here(file);
+    if (size > u.size) {
+      dropUpload(u);
+      throw new UserError("video.unreadable");
+    }
+    if (size < u.size) return { at: size };
+    fs.renameSync(file, path.join(dir(ws), `src-${id}.mp4`));
+    try {
+      await arrived(ws, id, u.name, size, { autoClip: u.auto ?? undefined, flip: !!u.flip, by: u.user_id });
+    } finally {
+      dropUpload(u);
+    }
+    return { at: size, done: true as const };
+  };
+  const next = (taking.get(id) ?? Promise.resolve()).then(work, work);
+  taking.set(id, next);
+  const over = () => taking.get(id) === next && taking.delete(id);
+  next.then(over, over);
+  return next;
+}
+export const cancelUpload = (ws: string, id: string) => {
+  const u = getUpload(ws, id);
+  if (u) dropUpload(u);
+};
 
 export function deleteVideo(ws: string, id: string) {
   const v = getVideo(ws, id);
@@ -218,12 +322,12 @@ export async function transcribeWords(file: string, locale: string): Promise<Wor
 
 // ---- Highlights ------------------------------------------------------------------------------
 
-/** The transcript in sentences with their times, as the model reads it. */
-export function sentences(words: Word[]) {
-  const out: { start: number; end: number; text: string }[] = [];
+/** Sentence by sentence, or up to a pause. */
+function rows(words: Word[]) {
+  const out: Word[][] = [];
   let cur: Word[] = [];
   const flush = () => {
-    if (cur.length) out.push({ start: cur[0].start, end: cur[cur.length - 1].end, text: cur.map((w) => w.text).join(" ") });
+    if (cur.length) out.push(cur);
     cur = [];
   };
   words.forEach((w, i) => {
@@ -234,6 +338,57 @@ export function sentences(words: Word[]) {
   });
   flush();
   return out;
+}
+type Said = { start: number; end: number; text: string };
+/** For the owner to read and correct. A line they emptied stays, empty. */
+const transcript = (words: Word[]): Said[] => rows(words).map((r) => ({ start: r[0].start, end: r[r.length - 1].end, text: r.filter((w) => !w.off).map((w) => w.text).join(" ") }));
+/** The same as the model reads it: only what stays. */
+export const sentences = (words: Word[]): Said[] => transcript(words.filter((w) => !w.off));
+
+/** `tokens` in the time from `start` to `end`, each by its length. */
+function spread(tokens: string[], start: number, end: number): Word[] {
+  const all = tokens.reduce((n, x) => n + x.length + 1, 0);
+  let t = start;
+  return tokens.map((text) => ({ text, start: t, end: (t += ((end - start) * (text.length + 1)) / all) }));
+}
+/**
+ * One line as the owner wrote it, on the times of what was said: a word they left keeps its time, what they wrote in
+ * place of others takes the time of those, and a word they took out is off.
+ */
+function rewrite(was: Word[], text: string): Word[] {
+  const to = text.split(/\s+/).filter(Boolean), a = was.map((w) => bareWord(w.text) || w.text), b = to.map((x) => bareWord(x) || x);
+  // The longest run of words both have, in order.
+  const long = Array.from({ length: a.length + 1 }, () => new Array<number>(b.length + 1).fill(0));
+  for (let i = a.length - 1; i >= 0; i--) for (let j = b.length - 1; j >= 0; j--) long[i][j] = a[i] === b[j] ? long[i + 1][j + 1] + 1 : Math.max(long[i + 1][j], long[i][j + 1]);
+  const out: Word[] = [];
+  const between = (old: Word[], fresh: string[], next?: Word) => {
+    if (!fresh.length) return void out.push(...old.map((w) => ({ ...w, off: true as const })));
+    if (old.length) return void out.push(...(old.length === fresh.length ? fresh.map((x, i) => ({ text: x, start: old[i].start, end: old[i].end })) : spread(fresh, old[0].start, old[old.length - 1].end)));
+    // Written in where nothing was heard: in the pause there, or together with the word before it (or after).
+    const prev = out[out.length - 1], from = prev?.end ?? next?.start ?? 0, till = next?.start ?? from;
+    if (till - from > 0.12 * fresh.length) out.push(...spread(fresh, from, till));
+    else if (prev && !prev.off) out.splice(-1, 1, ...spread([prev.text, ...fresh], prev.start, prev.end));
+    else if (next) Object.assign(next, { text: `${fresh.join(" ")} ${next.text}` });
+  };
+  let i = 0, j = 0, i0 = 0, j0 = 0;
+  while (i < a.length && j < b.length) {
+    if (a[i] === b[j]) {
+      const kept: Word = { text: to[j], start: was[i].start, end: was[i].end };
+      between(was.slice(i0, i), to.slice(j0, j), kept);
+      out.push(kept);
+      i0 = ++i;
+      j0 = ++j;
+    } else if (long[i + 1][j] >= long[i][j + 1]) i++;
+    else j++;
+  }
+  between(was.slice(i0), to.slice(j0));
+  return out;
+}
+/** The transcript after the owner went over it, line by line as they were shown (`transcript`). */
+export function corrected(words: Word[], lines: string[]): Word[] {
+  const was = rows(words);
+  if (was.length !== lines.length) throw new UserError("video.changed", undefined, 409);
+  return was.flatMap((r, i) => rewrite(r, lines[i]));
 }
 
 const Picks = z.object({
@@ -273,24 +428,53 @@ async function pickHighlights(ws: string, words: Word[], duration: number): Prom
   return out;
 }
 
-/** `autoClip`: a take recorded from a script becomes a Reel right away (the whole take, the script's title). */
-async function analyze(ws: string, id: string, seen: OnBoard, autoClip?: string) {
+/** The words first. Then it waits for the owner: nothing is made of a video before they have approved what is said in it. */
+const transcribe = (ws: string, id: string, seen: OnBoard) =>
+  onVideo(ws, id, seen, async (v) => {
+    at("spoken");
+    const words = (await probe(videoPath(v))).audio ? await transcribeWords(videoPath(v), workspaceLocale(ws)) : [];
+    db().prepare("UPDATE videos SET words = ?, status = 'check', error = '' WHERE id = ?").run(JSON.stringify(words), id);
+  });
+/** Of approved words: the moments that stand on their own. */
+const pick = (ws: string, id: string, seen: OnBoard) =>
+  onVideo(ws, id, seen, async (v) => {
+    at("studio:highlights");
+    const highlights = await pickHighlights(ws, JSON.parse(v.words) as Word[], v.duration);
+    db().prepare("UPDATE videos SET status = 'ready', highlights = ?, error = '' WHERE id = ?").run(JSON.stringify(highlights), id);
+  });
+
+/** The longest a clip may be, and so the longest take that becomes one as a whole. */
+const CLIP_SECONDS = 180;
+/**
+ * The owner has read the transcript: their corrections go into the captions, what they took out is cut out of the video,
+ * and only now something is made of it: a take from the teleprompter becomes a Reel, and of any other video the moments
+ * are picked. Also later, to correct it again.
+ */
+export function approveWords(ws: string, id: string, { lines, title }: { lines: string[]; title?: string }, by?: string) {
+  const v = getVideo(ws, id);
+  if (!v) throw new UserError("err.notFound", undefined, 404);
+  if (v.status !== "check" && v.status !== "ready") throw new UserError("video.notReady", undefined, 409);
+  const words = corrected(JSON.parse(v.words || "[]") as Word[], lines);
+  if (words.length && words.every((w) => w.off)) throw new UserError("video.allCut");
+  const whole = v.auto !== null && v.duration <= CLIP_SECONDS, name = (title ?? v.auto ?? "").trim();
+  if (whole) assertMedia(ws); // said before anything is taken as approved
+  const pickNow = !whole && words.length > 0;
+  db().prepare("UPDATE videos SET words = ?, checked = 1, status = ?, auto = ?, error = '' WHERE id = ?").run(JSON.stringify(words), pickNow ? "transcribing" : "ready", v.auto === null ? null : name, id);
+  if (whole) startClip(ws, id, { start: 0, end: v.duration, title: name, captions: true, cleanup: true, format: "vertical" }, { by });
+  else if (pickNow) {
+    const seen = begin(ws, { ...BOARD, path: `/api/studio/videos/${id}/words`, id: `moments:${id}`, kind: "moments", title: v.name, by });
+    void queue(() => heard(seen.hear, () => pick(ws, id, seen)));
+  }
+  return videoView(getVideo(ws, id)!);
+}
+
+async function onVideo(ws: string, id: string, seen: OnBoard, work: (v: VideoRow) => Promise<void>) {
   const v = getVideo(ws, id);
   if (!v) return seen.gone(); // deleted meanwhile
   db().prepare("UPDATE videos SET status = 'transcribing' WHERE id = ?").run(id);
-  at("spoken", "studio:highlights", ...(autoClip === undefined ? [] : ["cut"]));
   try {
-    const words = await transcribeWords(path.join(dir(ws), v.file), workspaceLocale(ws));
-    db().prepare("UPDATE videos SET words = ? WHERE id = ?").run(JSON.stringify(words), id);
-    const highlights = words.length ? await pickHighlights(ws, words, v.duration) : [];
-    db().prepare("UPDATE videos SET status = 'ready', highlights = ?, error = '' WHERE id = ?").run(JSON.stringify(highlights), id);
-    if (autoClip === undefined) return seen.end(true);
-    try {
-      startClip(ws, id, { start: 0, end: v.duration, title: autoClip, captions: true, cleanup: true, format: "vertical" }, { seen });
-    } catch (e) {
-      console.error("auto clip:", (e as Error).message);
-      seen.end(false, { error: errorForPerson(e, workspaceLocale(ws)) });
-    }
+    await work(v);
+    seen.end(true);
   } catch (e) {
     console.error("video analysis:", (e as Error).message);
     seen.end(false, { error: errorForPerson(e, workspaceLocale(ws)) });
@@ -309,19 +493,34 @@ const bareWord = (t: string) => t.toLowerCase().replace(/[.,!?…:;"'״׳-]/g, "
 
 /**
  * The parts of [start, end] to keep: every spoken word (minus fillers), with silences longer than
- * a natural pause cut out. Returns segments in source time.
+ * a natural pause cut out. Without `cleanup` everything, but for the words the owner took out.
+ * Returns segments in source time.
  */
 export function keepSegments(words: Word[], start: number, end: number, locale: string, cleanup: boolean) {
   const inRange = words.filter((w) => w.start >= start - 0.05 && w.end <= end + 0.05);
-  if (!cleanup || !inRange.length) return [{ start, end }];
-  const fill = FILLERS[locale] ?? FILLERS.he;
-  const spoken = inRange.filter((w) => !fill.has(bareWord(w.text)));
+  const off = inRange.filter((w) => w.off);
+  if (!inRange.length || (!cleanup && !off.length)) return [{ start, end }];
   const segs: { start: number; end: number }[] = [];
-  for (const w of spoken) {
-    const a = Math.max(start, w.start - 0.06);
-    const b = Math.min(end, w.end + 0.12);
+  if (!cleanup) {
+    let from = start;
+    inRange.forEach((w, i) => {
+      if (!w.off) return;
+      // Words taken out one after the other are one cut, with the moments between them.
+      if (!inRange[i - 1]?.off && w.start - from > 0.05) segs.push({ start: from, end: w.start });
+      from = Math.max(from, w.end);
+    });
+    if (end - from > 0.05) segs.push({ start: from, end });
+    return segs.length ? segs : [{ start, end }];
+  }
+  const fill = FILLERS[locale] ?? FILLERS.he;
+  for (const w of inRange) {
+    if (w.off || fill.has(bareWord(w.text))) continue;
+    // Never into a word that was taken out, on either side.
+    const before = off.filter((o) => o.end <= w.start + 0.001).pop(), after = off.find((o) => o.start >= w.end - 0.001);
+    const a = Math.max(start, w.start - 0.06, before?.end ?? 0);
+    const b = Math.min(end, w.end + 0.12, after?.start ?? end);
     const last = segs[segs.length - 1];
-    if (last && a - last.end <= 0.35) last.end = Math.max(last.end, b);
+    if (last && a - last.end <= 0.35 && !(before && before.start >= last.end - 0.001)) last.end = Math.max(last.end, b);
     else segs.push({ start: a, end: b });
   }
   return segs.length ? segs : [{ start, end }];
@@ -396,7 +595,7 @@ async function renderClip(ws: string, clipId: string, seen: OnBoard) {
   const market = workspaceLocale(ws) === "it" ? "it" : "he";
   const words = JSON.parse(v.words || "[]") as Word[];
   const segs = keepSegments(words, opts.start, opts.end, market, opts.cleanup);
-  const mapped = remapWords(words.filter((w) => !(FILLERS[market] ?? FILLERS.he).has(bareWord(w.text)) || !opts.cleanup), segs);
+  const mapped = remapWords(words.filter((w) => !w.off && (!opts.cleanup || !(FILLERS[market] ?? FILLERS.he).has(bareWord(w.text)))), segs);
   // Output size: even numbers; "original" keeps the source shape at up to 1920 on the long side.
   let [W, H] = SIZES[opts.format];
   if (!W) {
@@ -418,7 +617,7 @@ async function renderClip(ws: string, clipId: string, seen: OnBoard) {
       parts.push(`[${aIn}]atrim=start=${s.start.toFixed(3)}:end=${s.end.toFixed(3)},asetpts=PTS-STARTPTS[a${i}]`);
     });
     parts.push(`${segs.map((_, i) => `[v${i}][a${i}]`).join("")}concat=n=${segs.length}:v=1:a=1[cv][ca]`);
-    parts.push(`[cv]scale=${W}:${H}:force_original_aspect_ratio=increase,crop=${W}:${H},setsar=1,fps=30[base]`);
+    parts.push(`[cv]scale=${W}:${H}:force_original_aspect_ratio=increase,crop=${W}:${H},setsar=1,fps=30${v.flip ? ",hflip" : ""}[base]`);
     let last = "base";
     let n = audio ? 1 : 2;
     // Captions: one image per moment (the line, with the spoken word highlighted), played in time.
@@ -493,19 +692,19 @@ export const ClipInput = z.object({
 });
 
 /** Queues a clip; it counts as one studio video of the month. */
-export function startClip(ws: string, videoId: string, input: z.infer<typeof ClipInput>, { by, seen }: { by?: string; /** Part of work that is on the board already. */ seen?: OnBoard } = {}) {
+export function startClip(ws: string, videoId: string, input: z.infer<typeof ClipInput>, { by }: { by?: string } = {}) {
   const v = getVideo(ws, videoId);
   if (!v) throw new UserError("err.notFound", undefined, 404);
   if (v.status !== "ready") throw new UserError("video.notReady", undefined, 409);
   assertMedia(ws);
   const start = Math.max(0, Math.min(input.start, v.duration));
   const end = Math.min(v.duration, Math.max(input.end, start + 1));
-  if (end - start > 180) throw new UserError("video.clipTooLong", undefined, 400);
+  if (end - start > CLIP_SECONDS) throw new UserError("video.clipTooLong", undefined, 400);
   const id = newId();
   db()
     .prepare("INSERT INTO video_clips (id, video_id, workspace_id, title, status, media_id, error, opts, created_at) VALUES (?,?,?,?,'working','','',?,?)")
     .run(id, videoId, ws, input.title.trim(), JSON.stringify({ ...input, start, end }), now());
-  const on = seen ?? begin(ws, { ...BOARD, id: `clip:${id}`, kind: "clips", title: input.title || v.name, by });
+  const on = begin(ws, { ...BOARD, id: `clip:${id}`, kind: "clips", title: input.title || v.name, by });
   void queue(() => heard(on.hear, () => renderClip(ws, id, on)));
   return id;
 }
@@ -520,8 +719,9 @@ const AGAIN = "again";
  */
 export function resumeVideos() {
   type Cut = { id: string; ws: string; title: string; error: string; created_at: number };
+  const cut = (checked: 0 | 1) => db().prepare("SELECT id, workspace_id AS ws, coalesce(nullif(auto, ''), name) AS title, error, created_at FROM videos WHERE status IN ('uploaded','transcribing') AND checked = ?").all(checked) as Cut[];
   let n = 0;
-  const goOn = (table: "videos" | "video_clips", rows: Cut[], name: (id: string) => string, kind: "video" | "clips", work: (c: Cut, seen: OnBoard) => Promise<void>) => {
+  const goOn = (table: "videos" | "video_clips", rows: Cut[], name: (id: string) => string, kind: "video" | "moments" | "clips", work: (c: Cut, seen: OnBoard) => Promise<void>) => {
     for (const c of rows) {
       const old = now() - c.created_at > 864e5;
       if (old || c.error === AGAIN) db().prepare(`UPDATE ${table} SET status = 'failed', error = 'interrupted' WHERE id = ?`).run(c.id);
@@ -536,7 +736,8 @@ export function resumeVideos() {
       n++;
     }
   };
-  goOn("videos", db().prepare("SELECT id, workspace_id AS ws, name AS title, error, created_at FROM videos WHERE status IN ('uploaded','transcribing')").all() as Cut[], (id) => `video:${id}`, "video", (c, seen) => analyze(c.ws, c.id, seen));
+  goOn("videos", cut(0), (id) => `video:${id}`, "video", (c, seen) => transcribe(c.ws, c.id, seen));
+  goOn("videos", cut(1), (id) => `moments:${id}`, "moments", (c, seen) => pick(c.ws, c.id, seen));
   goOn("video_clips", db().prepare("SELECT id, workspace_id AS ws, title, error, created_at FROM video_clips WHERE status = 'working'").all() as Cut[], (id) => `clip:${id}`, "clips", (c, seen) => renderClip(c.ws, c.id, seen));
   return n;
 }
@@ -564,7 +765,7 @@ export async function writeScript(ws: string, topic: string, seconds: 30 | 45 | 
   } catch {
     brief = "";
   }
-  const words = Math.round(seconds * 2.3);
+  const words = Math.round(seconds * WORDS_A_SECOND);
   return generateStructured({
     workspaceId: ws,
     feature: "studio:script",

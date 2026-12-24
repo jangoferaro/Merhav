@@ -38,7 +38,8 @@ export const h =
     } finally {
       // Whoever waits this long is to find it on the board of what is happening: such a route belongs in `long`, below.
       const s = (Date.now() - began) / 1e3;
-      if (s * 1e3 > SLOW && req.method !== "GET" && !res.getHeader("X-Work") && !/event-stream/.test(String(res.getHeader("Content-Type")))) console.warn(`[slow] ${req.method} ${req.baseUrl}${(req.route as { path?: string } | undefined)?.path ?? ""} took ${s.toFixed(1)} s and was not on the board`);
+      // A video on its way from a phone has a line of its own at the top.
+      if (s * 1e3 > SLOW && req.method !== "GET" && !/^video\//.test(String(req.headers["content-type"])) && !res.getHeader("X-Work") && !/event-stream/.test(String(res.getHeader("Content-Type")))) console.warn(`[slow] ${req.method} ${req.baseUrl}${(req.route as { path?: string } | undefined)?.path ?? ""} took ${s.toFixed(1)} s and was not on the board`);
     }
   };
 

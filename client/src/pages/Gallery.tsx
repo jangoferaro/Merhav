@@ -18,7 +18,7 @@ import { Button, ErrorText, Input, Spinner, buttonCls, cn } from "../components/
 /** Where each kind is made. Pictures are chosen from the phone or the computer right here. */
 const MADE: Record<Shelf, string> = { brand: "/brand", site: "/site", posts: "/studio#post", videos: "/studio#video", pictures: "", articles: "/blog", apps: "/apps", docs: "/brain" };
 /** What is being made this moment stands with its kind already (the site is there by itself). */
-const MAKING: Partial<Record<NowKind, Shelf>> = { image: "pictures", post: "posts", posts: "posts", video: "videos", clips: "videos", music: "videos", twin: "videos", logo: "brand", brand: "brand", article: "articles", app: "apps" };
+const MAKING: Partial<Record<NowKind, Shelf>> = { image: "pictures", post: "posts", posts: "posts", video: "videos", moments: "videos", clips: "videos", music: "videos", twin: "videos", logo: "brand", brand: "brand", article: "articles", app: "apps" };
 /** Read more than looked at. */
 const READ: Shelf[] = ["articles", "apps", "docs"];
 const UPLOADS = "/api/studio/uploads";

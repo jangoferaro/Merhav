@@ -180,12 +180,12 @@ const name = (ws: string, id: string) => (db().prepare("SELECT name FROM agents 
 
 /** Whose desk a piece of work is on, when no talk with an agent started it and nobody has begun yet. */
 const DESK: Partial<Record<NowKind, string>> = {
-  site: "designer", siteChange: "designer", logo: "designer", brand: "designer", image: "designer", post: "designer", posts: "designer", video: "creative", clips: "creative", training: "creative", twin: "creative", music: "creative",
+  site: "designer", siteChange: "designer", logo: "designer", brand: "designer", image: "designer", post: "designer", posts: "designer", video: "creative", moments: "creative", clips: "creative", training: "creative", twin: "creative", music: "creative",
   copy: "copywriter", article: "seo", google: "seo", launch: "cso", check: "quality", publish: "social", broadcast: "email", starter: "ceo", setup: "ceo", brief: "ceo", team: "hr", app: "coo", import: "research", languages: "copywriter", profile: "ceo", doc: "kb", callback: "frontdesk",
 };
 /** Where it can be seen. */
 const PLACE: Record<NowKind, string> = {
-  talk: "/office", brain: "/brain", customer: "/inbox", routine: "/agents", site: "/site", siteChange: "/site", logo: "/brand", brand: "/brand", image: "/gallery", post: "/gallery", posts: "/gallery?kind=posts", video: "/gallery", clips: "/gallery",
+  talk: "/office", brain: "/brain", customer: "/inbox", routine: "/agents", site: "/site", siteChange: "/site", logo: "/brand", brand: "/brand", image: "/gallery", post: "/gallery", posts: "/gallery?kind=posts", video: "/studio#video", moments: "/studio#video", clips: "/gallery",
   training: "/studio#video", twin: "/studio#video", music: "/gallery", copy: "/studio", article: "/blog", app: "/apps", team: "/agents", launch: "/launch", import: "/site", setup: "/welcome", starter: "/dashboard", google: "/google-kit", check: "/site",
   languages: "/site", profile: "/business", doc: "/brain", voice: "/settings#voice", brief: "/dashboard", publish: "/social", broadcast: "/social#message", call: "/settings#assistant", callback: "/inbox",
 };
@@ -289,6 +289,7 @@ export function whatsNow(ws: string, who: Who): Now {
   const waiting = ([
     { kind: "question", n: calls.filter((c) => c.status === "calling" && c.question && c.answer === null).length, href: place("call") },
     { kind: "site", n: site.some((p) => p.status === "ready") ? 1 : 0, href: "/site" },
+    { kind: "transcript", n: count("transcripts", "SELECT count(*) AS n FROM videos WHERE workspace_id = ? AND status = 'check'"), href: "/studio#video" },
     { kind: "people", n: count("people", "SELECT count(*) AS n FROM conversations WHERE workspace_id = ? AND mode = 'human'"), href: "/inbox" },
     { kind: "bookings", n: count("bookings", "SELECT count(*) AS n FROM bookings WHERE workspace_id = ? AND status = 'pending' AND starts_at > ?", t), href: "/calendar" },
     { kind: "payments", n: who.owner && bizPaymentsOn() && pdb() ? count("payments", "SELECT count(*) AS n FROM biz_pay_requests WHERE workspace_id = ? AND claim <> '' AND cancelled = 0") : 0, href: "/payments" },

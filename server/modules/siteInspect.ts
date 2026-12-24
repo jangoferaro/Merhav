@@ -21,7 +21,7 @@ import { workspaceLocale, wsText } from "../locale";
 import { isStandInName } from "../../shared/businessName";
 import { languageName } from "../../shared/locale";
 import { normalizePhone } from "../../shared/phone";
-import { parseProfile, type Profile } from "../../shared/profile";
+import { notHere, parseProfile, type Profile } from "../../shared/profile";
 import type { SiteContent } from "../../shared/site";
 import { pageOnline } from "./atelier/store";
 import { beyondTold, type Beyond } from "./facts";
@@ -84,7 +84,7 @@ export function checkWords(w: { name: string; about: string; profile: Profile; c
     if (old) add("stale", "fix", old[0]);
   }
   if (!inOwn(lines.join(" "), locale)) add("language", "fix");
-  if (!p.hours.trim()) add("noHours", "note");
+  if (!p.hours.trim() && !notHere(p, "hours")) add("noHours", "note");
   if (!p.address.trim() && !p.serviceArea.trim()) add("noPlace", "note");
   return out.filter((f, i) => out.findIndex((g) => g.key === f.key && g.what === f.what) === i);
 }

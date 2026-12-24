@@ -13,6 +13,7 @@ import { ensureActionTable, recordAction } from "../actionResults";
 import { usageCycle, workspacePlan } from "../plans";
 import { generateStructured } from "../llm";
 import { marketingOptedOut, whatsappSender } from "../channels";
+import { givenLine } from "./given";
 
 /**
  * WhatsApp broadcasts (the "broadcast" add-on): a promotion, a holiday greeting or a reminder to the
@@ -212,7 +213,7 @@ export async function suggestBroadcast(ws: string, occasion: string) {
       "2 to 4 short lines, one concrete reason to reply or come in, no hashtags, no ALL CAPS, at most one emoji, no invented discounts, prices or dates: only what the owner said. " +
       "Don't add the business name, an advertisement label or opt-out words: they are added automatically. Language: " +
       (workspaceLocale(ws) === "it" ? "Italian." : "Hebrew."),
-    prompt: `Business: ${w.name}\nAbout: ${w.business_description.slice(0, 1500)}\n\nWhat the owner wants to send: ${occasion || "(no details: a short friendly hello with something useful from the business)"}`,
+    prompt: `Business: ${w.name}\nAbout: ${w.business_description.slice(0, 1500)}${givenLine(ws)}\n\nWhat the owner wants to send: ${occasion || "(no details: a short friendly hello with something useful from the business)"}`,
   });
   return out.text.trim();
 }

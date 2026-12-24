@@ -6,7 +6,7 @@
 /** Work of the team, a piece being made, or something the system does by itself. */
 export const NOW_KINDS = [
   "talk", "brain", "customer", "routine",
-  "site", "siteChange", "logo", "brand", "image", "post", "posts", "video", "clips", "training", "twin", "music", "copy", "article",
+  "site", "siteChange", "logo", "brand", "image", "post", "posts", "video", "moments", "clips", "training", "twin", "music", "copy", "article",
   "app", "team", "launch", "import", "setup", "starter", "google", "check", "languages", "profile", "doc", "voice", "brief", "publish", "broadcast", "call", "callback",
 ] as const;
 export type NowKind = (typeof NOW_KINDS)[number];
@@ -53,7 +53,7 @@ export type NowRun = {
   log?: NowLine[];
 };
 
-export type NowWait = { kind: "site" | "logo" | "people" | "outbox" | "bookings" | "payments" | "decisions" | "reviews" | "question"; n: number; href: string };
+export type NowWait = { kind: "site" | "logo" | "transcript" | "people" | "outbox" | "bookings" | "payments" | "decisions" | "reviews" | "question"; n: number; href: string };
 export type NowNext = { kind: "post" | "video" | "call" | "callback" | "routine"; title: string; at: number; href: string; where: string[] };
 export type NowDone = { id: string; kind: NowKind; who: string; mine: boolean; path: string; title: string; at: number; ok: boolean; href: string; /** Why not, for whoever asked; and whether a restart cut it off in the middle. */ error?: string; cut?: boolean };
 

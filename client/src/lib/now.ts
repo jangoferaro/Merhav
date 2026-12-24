@@ -21,7 +21,7 @@ export type Ask = {
   visit: number;
   since: number;
   /** What is going up, and how much of it is there (0 to 1). `of`: several files, `n` of them are there. */
-  file?: { name: string; part: number; n: number; of: number };
+  file?: { name: string; part: number; n: number; of: number; /** Kept on this device until it is there (lib/takes.ts): it goes on also after the window was closed. */ kept?: boolean; /** No connection for now. */ waits?: boolean };
   /** Over, while the person is on another page: told there. */
   ended: number;
   ok: boolean;
@@ -118,19 +118,24 @@ export function asked(path = "", minds = false) {
   };
 }
 
-const up = () => board.asks.some((a) => a.file && !a.ended);
+const up = () => board.asks.some((a) => a.file && !a.ended && !a.file.kept);
 /** Closing the window would lose what is on its way: the browser asks first. */
 const stay = (e: BeforeUnloadEvent) => e.preventDefault();
 /** Files on their way from this device: they go on when the person moves to another page, and the bar says how far they are. */
-export function sending(name: string, path: string, of = 1) {
-  let a: Ask = { ...begun(path), file: { name, part: 0, n: 0, of } };
+export function sending(name: string, path: string, of = 1, kept = false) {
+  let a: Ask = { ...begun(path), file: { name, part: 0, n: 0, of, kept } };
   put(a);
-  window.addEventListener("beforeunload", stay);
+  if (!kept) window.addEventListener("beforeunload", stay);
   return {
     /** How much is there (0 to 1), and how many of them. */
-    at(part: number, n = 0) {
-      if (Math.floor(part * 100) === Math.floor(a.file!.part * 100) && n === a.file!.n) return;
-      put((a = { ...a, file: { ...a.file!, part, n } }));
+    at(part: number, n = 0, waits = false) {
+      if (Math.floor(part * 100) === Math.floor(a.file!.part * 100) && n === a.file!.n && waits === !!a.file!.waits) return;
+      put((a = { ...a, file: { ...a.file!, part, n, waits } }));
+    },
+    /** Given up by the person: nothing to tell. */
+    gone() {
+      drop(a.id);
+      if (!up()) window.removeEventListener("beforeunload", stay);
     },
     end(how: Over) {
       over(a, true, how);

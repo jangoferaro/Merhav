@@ -37,6 +37,7 @@ import { callbackReady } from "./leadCallback";
 import { videoAgentReady } from "./videoAgent";
 import { SITE_LANGS, type SiteLang } from "../../shared/siteLangs";
 import { frontDeskOf } from "../upgrades/frontDesk";
+import { givenLine } from "./given";
 
 export function getSiteSettings(workspaceId: string) {
   let w = db().prepare("SELECT id, name, site_slug, site_enabled, custom_domain FROM workspaces WHERE id = ?").get(workspaceId) as SiteRow;
@@ -296,7 +297,7 @@ export async function generateSiteContent(workspaceId: string, opts: { images: b
   const COPY_RULES = (l: string) => (kit ? `${PAGE_RULES(l)}${lasting}\n\n${kit}` : `${PAGE_RULES(l)}${lasting}`);
   const facts = [
     `Business: ${w.name}`,
-    w.business_description,
+    `${w.business_description}${givenLine(workspaceId)}`,
     `Services and prices: ${p.services.map((s) => `${s.name} ${s.price} ${s.duration} ${s.notes}`.trim()).join("; ")}`,
     p.hours ? `Hours: ${p.hours}` : "",
     `Where: ${p.address || p.serviceArea}`,

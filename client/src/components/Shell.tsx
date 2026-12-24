@@ -6,6 +6,7 @@ import { useAuth } from "../lib/auth";
 import { useI18n } from "../lib/i18n";
 import { useNow } from "../lib/now";
 import { api } from "../lib/api";
+import { goOnWith } from "../lib/takes";
 import { CreateMenu } from "./CreateMenu";
 import { ErrorBoundary } from "./ErrorBoundary";
 import { Logo } from "./Logo";
@@ -23,6 +24,9 @@ export function Shell({ children }: { children: ReactNode }) {
   const [creating, setCreating] = useState(false);
   const bar = barItems(me);
   const menu = <SideNav onGo={() => setOpen(false)} onCreate={() => (setOpen(false), setCreating(true))} />;
+  // Videos of this person that did not get through before the window was closed.
+  const owner = me?.user && me.workspace ? `${me.user.id}:${me.workspace.id}` : "";
+  useEffect(() => goOnWith(owner), [owner]);
   // A page can open the same window ("create something new"), wherever on it the button stands.
   useEffect(() => {
     const create = () => setCreating(true);

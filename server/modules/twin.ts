@@ -11,6 +11,7 @@ import { ended } from "./now";
 import { notifyOwner } from "./ownerline";
 import { usageCycle, workspacePlan } from "../plans";
 import { generateStructured } from "../llm";
+import { givenLine } from "./given";
 
 /**
  * The digital twin (the "twin" add-on, Tavus): the owner records about two minutes of themselves once,
@@ -126,7 +127,7 @@ export async function suggestTwinScript(ws: string, topic: string) {
       "You write what a small-business owner says to camera in a 20 to 40 second vertical video (reel/story): first person, spoken, warm and specific, one idea, " +
       "a hook in the first sentence, a simple ask at the end. No hashtags, no emojis, no stage directions, no invented prices, discounts or dates. 50 to 90 words. Language: " +
       (workspaceLocale(ws) === "it" ? "Italian." : "Hebrew."),
-    prompt: `Business: ${w.name}\nAbout: ${w.business_description.slice(0, 1500)}\n\nTopic: ${topic || "(choose something useful for this business's customers)"}`,
+    prompt: `Business: ${w.name}\nAbout: ${w.business_description.slice(0, 1500)}${givenLine(ws)}\n\nTopic: ${topic || "(choose something useful for this business's customers)"}`,
   });
   return out.script.trim();
 }

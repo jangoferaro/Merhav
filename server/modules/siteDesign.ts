@@ -19,6 +19,7 @@ import { getBrandKit, hasBrandKit, suggestBrand } from "./brandkit";
 import { joinedSince } from "./brandStart";
 import { generateSiteContent, getSiteContent, saveSiteContent } from "./site";
 import { imageGenReady } from "./studio/imagegen";
+import { givenLine } from "./given";
 
 const Choice = z.object({
   why: z.string().describe("one sentence: what is true of this business alone that the page is built around"),
@@ -134,7 +135,7 @@ export async function designSite(ws: string, seen = ""): Promise<SiteContent> {
         system: SYSTEM(languageName(workspaceLocale(ws))),
         prompt: [
           `Business: ${w.name}`,
-          w.business_description,
+          `${w.business_description}${givenLine(ws)}`,
           `Services: ${services.map((s) => [s.name, s.price].filter(Boolean).join(" ")).join("; ") || "(none listed)"}`,
           p.hours && `Hours: ${p.hours}`,
           `Where: ${p.address ? `${p.address} (customers come here)` : `${p.serviceArea} (no address customers come to)`}`,

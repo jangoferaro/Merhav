@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { confirmDialog } from "../lib/dialogs";
 import { Plus, Sparkles, Trash2, Wand2 } from "lucide-react";
 import type { MessageKey } from "@shared/i18n";
-import { TONES, type Profile } from "@shared/profile";
+import { GIVEN, QUICK_FOR, TONES, type Given, type Profile, type Quick } from "@shared/profile";
 import { api } from "../lib/api";
 import { useI18n } from "../lib/i18n";
 import { localPhone } from "../lib/phone";
@@ -95,6 +95,12 @@ export default function Business() {
 
       <Card className="space-y-3 p-5">
         <h2 className="font-semibold">{t("profile.section.services")}</h2>
+        <div className="max-w-sm">
+          <Label>{t("profile.given")}</Label>
+          <Select value={p.given} onChange={(e) => set("given", e.target.value as Given)}>
+            {GIVEN.map((g) => <option key={g} value={g}>{t(`profile.given.${g || "unsaid"}` as MessageKey)}</option>)}
+          </Select>
+        </div>
         {p.services.map((s, i) => (
           <div key={i} className="grid grid-cols-12 gap-2">
             <Input className="col-span-4" placeholder={t("profile.service.name")} value={s.name} onChange={(e) => set("services", p.services.map((x, j) => (j === i ? { ...x, name: e.target.value } : x)))} />
@@ -251,7 +257,7 @@ function Placeholders({ items, onDone }: { items: Placeholder[]; onDone: (d: Dat
 }
 
 type Simple = {
-  summary: { name: string; about: string; services: { name: string; price: string; duration: string }[]; hours: string; where: string; contact: string };
+  summary: { name: string; about: string; services: { name: string; price: string; duration: string }[]; given: Given; hours: string; where: string; contact: string };
   question: { key: string; token: string } | null;
 };
 
@@ -293,6 +299,12 @@ function SimpleProfile({ onAdvanced, onChanged }: { onAdvanced: () => void; onCh
     setDone(null);
     void start({ text, key, skip });
   };
+  /** One press is an answer: "nobody pays", "no fixed hours", "that has no place with us". */
+  const quick = (key: string, says: Quick) => {
+    setSent("answer");
+    setDone(null);
+    void start({ quick: says, key, skip });
+  };
   const q = d.question;
   const s = d.summary;
   const about = s.about.length > 220 && !more ? s.about.slice(0, 220).trimEnd() + "…" : s.about;
@@ -306,6 +318,15 @@ function SimpleProfile({ onAdvanced, onChanged }: { onAdvanced: () => void; onCh
             {q.token ? t("profile.ask.blank", { what: q.token }) : t(`profile.ask.${q.key}` as MessageKey)}
           </h2>
           <Textarea rows={2} value={answer} onChange={(e) => setAnswer(e.target.value)} placeholder={q.token ? "" : t(`profile.ask.${q.key}.eg` as MessageKey)} />
+          {!q.token && QUICK_FOR[q.key] && (
+            <div className="flex flex-wrap gap-2">
+              {QUICK_FOR[q.key].map((k) => (
+                <button key={k} type="button" disabled={busy} onClick={() => quick(q.key, k)} className="rounded-full border border-slate-300 bg-white px-4 py-2 text-sm font-semibold hover:border-slate-500 disabled:opacity-50">
+                  {t(`profile.quick.${k}`)}
+                </button>
+              ))}
+            </div>
+          )}
           <div className="flex flex-wrap items-center gap-3">
             <Button loading={busy && sent !== "news"} disabled={!answer.trim() || busy} onClick={() => send(answer, q.key, "answer")}>{t("profile.simple.save")}</Button>
             <button type="button" className="text-sm text-slate-500 underline" onClick={() => { setAnswer(""); setSkip([...skip, q.key]); }}>
@@ -329,11 +350,12 @@ function SimpleProfile({ onAdvanced, onChanged }: { onAdvanced: () => void; onCh
             {s.services.map((x) => (
               <li key={x.name} className="flex justify-between gap-3 border-b border-slate-100 py-1.5 last:border-0">
                 <span>{x.name}{x.duration ? <span className="text-slate-400"> · {x.duration}</span> : null}</span>
-                <span className="shrink-0 font-medium">{x.price || <span className="text-slate-400">{t("profile.simple.noPrice")}</span>}</span>
+                <span className="shrink-0 font-medium">{x.price || (s.given === "free" || s.given === "donation" ? null : <span className="text-slate-400">{t("profile.simple.noPrice")}</span>)}</span>
               </li>
             ))}
           </ul>
         )}
+        {(s.given === "free" || s.given === "donation") && <p><span className="text-slate-500">{t("profile.given")}:</span> {t(`profile.quick.${s.given}`)}</p>}
         {s.hours && <p><span className="text-slate-500">{t("profile.simple.hours")}</span> {s.hours}</p>}
         {s.where && <p><span className="text-slate-500">{t("profile.simple.where")}</span> {s.where}</p>}
         {s.contact && <p><span className="text-slate-500">{t("profile.simple.contact")}</span> <bdi dir="ltr">{s.contact.split(" · ").map(localPhone).join(" · ")}</bdi></p>}

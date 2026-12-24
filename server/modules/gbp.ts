@@ -4,6 +4,7 @@ import { gapi, hasGoogleScope } from "./google";
 import { writeContent } from "../writing";
 import { workspaceLocale } from "../locale";
 import { languageName } from "../../shared/locale";
+import { givenLine } from "./given";
 
 /**
  * Google Business Profile (the business's listing on Google Search and Maps), through the Google
@@ -101,7 +102,7 @@ export async function draftReviewReply(ws: string, review: { author: string; sta
     maxEmoji: 1,
     textOf: (d) => d.reply,
     system: `You write public replies to Google reviews for a small business, in ${languageName(workspaceLocale(ws))}, in the owner's own voice: warm, short (2-4 sentences), personal, mentioning one concrete detail from the review. For a negative review: calm, no arguing, no excuses, invite them to talk privately; promise nothing that is not in the business information. Never reveal private details about the customer.`,
-    prompt: `Business: ${w.name}\n${w.business_description}\n\nReview by ${review.author || "a customer"} (${review.stars}/5):\n${review.comment || "(no text)"}`,
+    prompt: `Business: ${w.name}\n${w.business_description}${givenLine(ws)}\n\nReview by ${review.author || "a customer"} (${review.stars}/5):\n${review.comment || "(no text)"}`,
   });
   return r.reply;
 }

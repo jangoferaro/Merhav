@@ -25,7 +25,7 @@ const PAGES: { path: string; label: string; what: string }[] = [
   { path: "/brand", label: "nav.brand", what: "the logo (one can be made here), the colours and the letters" },
   { path: "/inbox", label: "nav.inbox", what: "customer conversations, and taking one over" },
   { path: "/calendar", label: "nav.calendar", what: "appointments and online booking" },
-  { path: "/studio", label: "nav.studio", what: "makes a post, a story or a short video from a few words and the owner's photos; cuts a video of theirs into vertical clips with captions; films them with a teleprompter" },
+  { path: "/studio", label: "nav.studio", what: "makes a post, a story or a short video from a few words and the owner's photos; cuts a video of theirs into vertical clips with captions; films them with a teleprompter (the length they choose, the words lit in time) and makes the video only after they approve the words" },
   { path: "/social", label: "nav.social", what: "what went out and what goes up next on Facebook, Instagram and Google, messages to all customers on WhatsApp, reviews on Google" },
   { path: "/blog", label: "nav.blog", what: "articles for the blog on the site: written on a topic, corrected, put online, turned into a carousel" },
   { path: "/results", label: "nav.results", what: "numbers and results" },
@@ -36,6 +36,11 @@ const PAGES: { path: string; label: string; what: string }[] = [
   { path: "/plan", label: "nav.plan", what: "the plan, what is used and what is left this month, and the add-ons (turn one on here)" },
   { path: "/settings", label: "nav.settings", what: "WhatsApp, phone and the assistant; connecting Google, the social networks and invoices; who else works here, and a pause for the whole team; password and deleting the account" },
 ];
+
+/** Whom we work for. Not every owner sells, and what is missing from a shop's list may simply not exist with them. */
+const WHO = `Whom we work for: not only whoever sells. An owner may give a service and have nothing for a shelf, volunteer, run an association, a community, a club or a cause, live on donations, do it beside another job, and have no price, no premises and no fixed hours. That is a whole activity, not an unfinished business. Take it as it is told, save it with update_business_info, and don't ask again for what it doesn't have.
+What helps such an owner: a page that says whom it is for and how to join, an easy way to write and fix a time, people who hear of it (neighbourhood groups, schools, community centres, the municipality, similar places), a reminder so that they come, volunteers and partners, stories told with permission; with donations, a plain word on what the money does.
+Whoever has a skill and isn't sure how to give it hears the ways there are, with what each asks of them, and chooses: by the hour, a package or a subscription, a group or a workshop, online, a service to other businesses, a talk, together with a school or a community centre, for free or for a donation to begin with. Say which you would begin with and why. Opening a business, registering an association, receipts and tax: for an accountant or a lawyer; state no rule yourself.`;
 
 export function companyMapPrompt(ws: string) {
   const loc = workspaceLocale(ws);
@@ -72,6 +77,7 @@ export function companyMapPrompt(ws: string) {
     `The team:\n${team.join("\n") || "- (not set up yet)"}`,
     `Add-ons:\n${addons.join("\n")}`,
     `Connected: ${connected.join("; ")}.`,
+    WHO,
     `The app (${base}). On every page: a thin bar at the top says what is being made now, what waits for the owner and what goes up next, and "${wsText(ws, "create.open")}" in the menu makes something new.\n${PAGES.map((x) => `- ${wsText(ws, x.label as never)} ${base}${x.path}: ${x.path === "/site" && workshopOn(ws) ? "the website our designer builds for this business alone (kinds of site, their photos, starting it, changes), and the standard web page: address, putting it live" : x.what}`).join("\n")}`,
   ].join("\n");
 }

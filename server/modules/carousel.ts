@@ -10,6 +10,7 @@ import { brandFontCss, getBrandKit, logoImg } from "./brandkit";
 import { getMedia, saveUpload } from "./studio";
 import { renderPng } from "./studio/render";
 import { rich } from "./studio/templates";
+import { givenLine } from "./given";
 
 /**
  * An Instagram carousel, designed in the business's brand: a cover, the points one per slide, and an
@@ -123,7 +124,7 @@ export async function carouselText(ws: string, source: { title?: string; body: s
       `You turn a small business's content into an Instagram carousel in ${languageName(locale)}: a cover that makes people stop and swipe, ` +
       "one clear, useful point per slide, and an ending with one next step. Short, concrete, warm, no hype. " +
       "Never invent facts about the business, prices, results or testimonials.",
-    prompt: `Business: ${w.name}\n${w.business_description}\n\n${source.title ? `Title: ${source.title}\n` : ""}${source.body.slice(0, 8000)}`,
+    prompt: `Business: ${w.name}\n${w.business_description}${givenLine(ws)}\n\n${source.title ? `Title: ${source.title}\n` : ""}${source.body.slice(0, 8000)}`,
   });
 }
 

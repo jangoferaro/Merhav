@@ -9,6 +9,7 @@ import { parseProfile } from "../../shared/profile";
 import { getSiteContent, getSiteSettings } from "./site";
 import { gbpChosen } from "./gbp";
 import { keepToTold, slots } from "./facts";
+import { givenLine } from "./given";
 
 /**
  * The Google kit: for a business with no Google Business Profile, the team prepares every field the
@@ -59,7 +60,7 @@ export async function makeGoogleKit(ws: string): Promise<GoogleKit> {
       "Use only what is in the business's details below: never invent services, prices, awards or years in business. The profile stays up for years: no \"two weeks ago\" or \"just opened\" in the description.",
     prompt: [
       `Business: ${w.name}`,
-      `About: ${w.business_description.slice(0, 2000)}`,
+      `About: ${w.business_description.slice(0, 2000)}${givenLine(ws)}`,
       ...(story ? [`How it started, in the owner's words: ${story}`] : []),
       `Services: ${p.services.map((s) => s.name).join(", ") || "-"}`,
       `Address: ${p.address || "-"} | Serves: ${p.serviceArea || "-"}`,

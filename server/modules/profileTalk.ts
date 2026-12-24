@@ -1,9 +1,9 @@
 import { z } from "zod";
 import { db } from "../db";
 import { generateStructured } from "../llm";
-import { workspaceLocale } from "../locale";
+import { workspaceLocale, wsText } from "../locale";
 import { languageName } from "../../shared/locale";
-import { parseProfile, type Profile } from "../../shared/profile";
+import { notHere, parseProfile, unpaid, type Profile, type Quick } from "../../shared/profile";
 import { autoFillPlaceholders, fillPlaceholders, getProfile, listPlaceholders, saveProfile } from "./profile";
 
 /**
@@ -15,7 +15,7 @@ import { autoFillPlaceholders, fillPlaceholders, getProfile, listPlaceholders, s
 const ASK: { key: string; missing: (p: Profile, about: string) => boolean }[] = [
   { key: "about", missing: (_p, about) => about.trim().length <= 30 },
   { key: "services", missing: (p) => !p.services.some((s) => s.name.trim()) },
-  { key: "prices", missing: (p) => p.services.some((s) => s.name.trim()) && !p.services.some((s) => s.price.trim()) },
+  { key: "prices", missing: (p) => p.services.some((s) => s.name.trim()) && !unpaid(p) && !p.services.some((s) => s.price.trim()) },
   { key: "hours", missing: (p) => !p.hours.trim() },
   { key: "where", missing: (p) => !(p.address.trim() || p.serviceArea.trim()) },
   { key: "contact", missing: (p) => !(p.phone.trim() || p.email.trim()) },
@@ -24,17 +24,40 @@ const ASK: { key: string; missing: (p: Profile, about: string) => boolean }[] = 
   { key: "cancel", missing: (p) => !p.cancellationPolicy.trim() },
 ];
 
+/** A template's blank about money, in either language: nothing to ask where nobody pays. */
+const MONEY = /מחיר|תשלום|מקדמה|מע"מ|prezz|pagament|costo|caparra|acconto|tariff|listino|\bIVA\b|\bIBAN\b/i;
+
 /** The next question, skipping what the owner chose to leave for now. Template blanks come after the basics. */
 export function nextQuestion(ws: string, skip: string[] = []) {
   const { about, profile } = getProfile(ws);
   // A business that told us it has no appointments isn't asked how customers book or cancel.
   const needs = (db().prepare("SELECT owner_needs FROM workspaces WHERE id = ?").get(ws) as { owner_needs: string } | undefined)?.owner_needs ?? "";
   if (needs && !needs.split(",").includes("booking")) skip = [...skip, "booking", "cancel"];
-  const basic = ASK.find((a) => !skip.includes(a.key) && a.missing(profile, about));
+  const basic = ASK.find((a) => !skip.includes(a.key) && !notHere(profile, a.key) && a.missing(profile, about));
   if (basic) return { key: basic.key, token: "" };
-  const blank = listPlaceholders(ws).find((p) => !skip.includes(`blank:${p.token}`));
+  const blank = listPlaceholders(ws).find((p) => !skip.includes(`blank:${p.token}`) && !(unpaid(profile) && MONEY.test(p.token)));
   if (blank) return { key: `blank:${blank.token}`, token: blank.token.replace(/_/g, " ") };
   return null;
+}
+
+/** An answer of one press ("nobody pays", "no fixed hours"): it goes in as it is, without asking the model. */
+export function quickAnswer(ws: string, key: string, quick: Quick): { changed: string[]; now: string[] } {
+  const was = getProfile(ws), p = parseProfile(JSON.stringify(was.profile));
+  if (quick === "free" || quick === "donation") give(p, quick);
+  else if (quick === "arrange") p.hours = wsText(ws, "profile.quick.arrange");
+  else if (quick === "online") p.serviceArea = wsText(ws, "profile.quick.online");
+  else p.notHere = [...new Set([...p.notHere, key])].slice(0, 20);
+  const now = differences(was, saveProfile(ws, was.about, p));
+  return { changed: now.length && quick !== "none" ? [wsText(ws, `profile.quick.${quick}`)] : [], now };
+}
+
+/** Where nobody has to pay, what stood there about paying goes (it stays with the record of the change). */
+function give(p: Profile, given: Profile["given"]) {
+  p.given = given;
+  if (!unpaid(p)) return;
+  p.services = p.services.map((s) => ({ ...s, price: "" }));
+  p.depositPolicy = "";
+  if (given === "free") (p.paymentMethods = ""), (p.paymentLink = "");
 }
 
 /** What the model writes in a field takes the place of what stands there. Where an owner may add to a text, or change a part of it, all of it is asked for. */
@@ -43,7 +66,8 @@ const Patch = z.object({
   about: z.string().describe("only when the text adds to the description or asks to change it: the whole description again, merged with the current one and written well; else empty"),
   services: z.array(z.object({ name: z.string(), price: z.string(), duration: z.string(), notes: z.string() })).describe("services named or changed in the text, else empty"),
   removeServices: z.array(z.string()).describe("names of services the owner says they no longer offer"),
-  hours: whole("when the business works, on every day it works"),
+  given: z.enum(["unsaid", "paid", "free", "donation"]).describe("only when they say how it is given: free = nobody pays for anything (volunteering, a free service, a community); donation = it lives on donations and nobody has to give; paid = it costs money, also when only a part of it is free (then that service's price says so in words). Else unsaid"),
+  hours: whole("when the business works, on every day it works; no fixed hours, or only by arrangement: say so in a few words"),
   address: z.string(),
   serviceArea: whole("where it comes to its customers"),
   phone: z.string(),
@@ -100,6 +124,8 @@ export async function tellBusiness(ws: string, text: string, key = ""): Promise<
   const set = (k: keyof Profile, v: string, max: number) => {
     if (v.trim()) (p as Record<string, unknown>)[k] = v.trim().slice(0, max);
   };
+  // First how it is given: a price told in the same breath then stands.
+  if (patch.given && patch.given !== "unsaid") give(p, patch.given);
   set("hours", patch.hours, 500);
   set("address", patch.address, 300);
   set("serviceArea", patch.serviceArea, 300);
@@ -144,6 +170,7 @@ export function profileSummary(ws: string) {
     name: w.name,
     about,
     services: profile.services.filter((s) => s.name.trim()).map((s) => ({ name: s.name, price: s.price, duration: s.duration })),
+    given: profile.given,
     hours: profile.hours,
     where: profile.address || profile.serviceArea,
     contact: [profile.phone, profile.email].filter(Boolean).join(" · "),

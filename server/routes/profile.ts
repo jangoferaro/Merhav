@@ -1,14 +1,14 @@
 import { Router } from "express";
 import { z } from "zod";
 import { requireAuth } from "../auth";
-import { ProfileSchema } from "../../shared/profile";
+import { ProfileSchema, QUICK } from "../../shared/profile";
 import { autoFillPlaceholders, compileAgentBriefs, fillPlaceholders, getProfile, listPlaceholders, saveProfile } from "../modules/profile";
 import { buildSystemPrompt, getAgent, specialistsOf } from "../modules/agents";
 import { h, long, ws } from "./util";
 import { tr } from "../locale";
 import { db } from "../db";
 import { ApplyInput, applyImport, dismissImport, importStatus, startImport } from "../modules/siteImport";
-import { nextQuestion, profileSummary, tellBusiness } from "../modules/profileTalk";
+import { nextQuestion, profileSummary, quickAnswer, tellBusiness } from "../modules/profileTalk";
 import { ownerCode, ownerOf, ownerPhones, setOwnerPhones } from "../modules/ownerline";
 import { whatsappConfigured, whatsappSender } from "../channels";
 import { checkAnswer, finishStatus, guessFirstName, retryFinish, saveOwnerName, skipOnboarding, startFinish } from "../modules/onboarding";
@@ -140,8 +140,8 @@ profile.post(
   "/profile/tell",
   long("profile", async (req, res) => {
     if (!ownerOnly(req)) return res.status(403).json({ error: tr(req, "err.forbidden") });
-    const b = z.object({ text: z.string().min(1).max(3000), key: z.string().max(120).default(""), skip: z.array(z.string().max(120)).max(40).default([]) }).parse(req.body);
-    const { changed, now } = await tellBusiness(ws(req), b.text, b.key);
+    const b = z.object({ text: z.string().max(3000).default(""), quick: z.enum(QUICK).optional(), key: z.string().max(120).default(""), skip: z.array(z.string().max(120)).max(40).default([]) }).refine((x) => x.quick || x.text.trim()).parse(req.body);
+    const { changed, now } = b.quick ? quickAnswer(ws(req), b.key, b.quick) : await tellBusiness(ws(req), b.text, b.key);
     res.json({ changed, same: !now.length, summary: profileSummary(ws(req)), question: nextQuestion(ws(req), b.skip) });
   }, (sent) => ({ title: sent.text, private: true }))
 );

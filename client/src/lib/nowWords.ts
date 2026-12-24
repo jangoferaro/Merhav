@@ -35,7 +35,7 @@ export function useNowWords() {
       const how = !a.ended ? "run" : a.ok ? "done" : "fail";
       return a.file ? `${t(`now.${how}.file`)}: ${apart(a.file.name)}` : t(`now.${how}.other`);
     },
-    far: ({ file }: Ask) => (!file ? "" : file.part >= 1 ? t("now.file.arrived") : [file.of > 1 ? t("now.file.of", { n: file.n, all: file.of }) : "", `${Math.floor(file.part * 100)}%`].filter(Boolean).join(" · ")),
+    far: ({ file }: Ask) => (!file ? "" : file.part >= 1 ? t("now.file.arrived") : [file.of > 1 ? t("now.file.of", { n: file.n, all: file.of }) : "", `${Math.floor(file.part * 100)}%`, file.waits ? t("now.file.waits") : ""].filter(Boolean).join(" · ")),
     /** What exactly happens in it this moment. */
     step: (r: NowRun) => {
       const busy = r.workers.filter((w) => w.state === "working");

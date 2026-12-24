@@ -16,7 +16,7 @@ import { isAt, isPersonal, visibleNav } from "./navItems";
 import { cn } from "./ui";
 
 const ICON: Record<NowKind, LucideIcon> = {
-  talk: MessageCircle, brain: Brain, customer: MessageCircle, routine: Repeat, site: Globe, siteChange: Globe, logo: Palette, brand: Palette, image: Image, post: Image, posts: Image, video: Clapperboard, clips: Clapperboard,
+  talk: MessageCircle, brain: Brain, customer: MessageCircle, routine: Repeat, site: Globe, siteChange: Globe, logo: Palette, brand: Palette, image: Image, post: Image, posts: Image, video: Clapperboard, moments: Clapperboard, clips: Clapperboard,
   training: Clapperboard, twin: Clapperboard, music: Music, copy: FileText, article: BookOpen, app: AppWindow, team: Users, launch: Rocket, import: Globe, setup: Sparkles, starter: Sparkles, google: Store, check: Globe, languages: Languages,
   profile: Store, doc: FileText, voice: Mic, brief: FileText, publish: Megaphone, broadcast: Send, call: Phone, callback: Phone,
 };
@@ -167,7 +167,7 @@ export function NowBar() {
             <div className="mx-auto grid max-w-6xl gap-x-8 gap-y-6 p-4 md:grid-cols-2 md:p-6 lg:grid-cols-[5fr_4fr_4fr]">
               <Part title={t("now.section.running")}>
                 {work + talks.length === 0 && <Nothing text={t("now.none.running")} action={now.team && !isPersonal(me) ? { href: "/office", text: t("now.ask") } : undefined} />}
-                {files.map((a) => <Row key={a.id} href={a.href} icon={<Pic of={Upload} live />} title={w.ask(a)} side={w.far(a)} lines={[t("now.file.stay")]} />)}
+                {files.map((a) => <Row key={a.id} href={a.href} icon={<Pic of={Upload} live />} title={w.ask(a)} side={w.far(a)} lines={[t(a.file!.kept ? "now.file.kept" : "now.file.stay")]} />)}
                 {[...team, ...talks].map((r) => (
                   <Row key={r.id} href={r.href} icon={w.people(r).length ? <Pic of={ICON[r.kind]} live /> : face(r)} title={line(w.run(r), w.part(r))} side={w.for(clock - r.since)} lines={[r.title && `"${r.title}"`, line(w.people(r).length ? "" : w.step(r), w.channel(r)), r.kind === "site" ? t("now.long.site") : ""]}>
                     <Crew people={w.people(r)} />

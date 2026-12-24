@@ -7,6 +7,7 @@ import { localeInfo } from "../../shared/locale";
 import { soldIn } from "../../shared/addons";
 import { sellable } from "./addons";
 import { getSiteContent } from "./site";
+import { givenLine } from "./given";
 
 /**
  * The CEO moves a new business forward without nagging. First she asks what the owner needs (more
@@ -90,7 +91,7 @@ export function nudgeTools(ws: string): ToolImpl[] {
     },
     {
       name: "update_business_info",
-      description: "Put what the owner tells you about the business (services, prices, hours, area, contact, how to pay, policies) into the business profile the team answers customers from.",
+      description: "Put what the owner tells you about the business (services, prices, that nobody pays or that it lives on donations, hours or that there are none fixed, area, contact, how to pay, policies) into the business profile the team answers customers from.",
       schema: z.object({ text: z.string().min(2).max(2000) }),
       inputSchema: { type: "object", properties: { text: { type: "string", description: "what the owner said, as they said it" } }, required: ["text"] },
       run: async ({ text }: { text: string }) => {
@@ -156,10 +157,12 @@ export async function nextNudge(ws: string): Promise<{ key: string; vars: Record
   const { needs, note } = ownerNeeds(ws);
   const known = needs.length > 0 || note !== "";
   if (!known) return done.has("needs2") ? null : { key: done.has("needs") ? "needs2" : "needs", vars: { options: needsOptions(ws) } };
+  const unpaid = givenLine(ws) !== "";
   const want = (n: Need) => needs.includes(n) || !needs.length;
   const steps: { key: string; says?: string; when: () => Promise<boolean> | boolean; vars?: () => Promise<Record<string, string>> | Record<string, string> }[] = [
     {
       key: "profile",
+      says: unpaid ? "profileFree" : undefined,
       when: async () => !!(await import("./profileTalk")).nextQuestion(ws, needs.includes("booking") ? [] : ["booking", "cancel"]),
       vars: async () => {
         const q = (await import("./profileTalk")).nextQuestion(ws, needs.includes("booking") ? [] : ["booking", "cancel"])!;
@@ -168,6 +171,8 @@ export async function nextNudge(ws: string): Promise<{ key: string; vars: Record
     },
     {
       key: "customers",
+      // Where nobody pays, the next step is not money: it is that people hear of it.
+      says: unpaid ? "reach" : undefined,
       when: async () => want("customers") && !(await import("./launch")).getLaunch(ws),
     },
     {

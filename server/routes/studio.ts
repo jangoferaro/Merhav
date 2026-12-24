@@ -1,7 +1,7 @@
-import express, { Router } from "express";
+import express, { Router, type Request } from "express";
 import { z } from "zod";
 import { rateLimit, requireAuth } from "../auth";
-import { db } from "../db";
+import { UserError } from "../errors";
 import { changeMusic, createImageFromScratch, deleteMedia, getMedia, listMedia, mediaPath, saveUpload, writeCopy, type MediaRow } from "../modules/studio";
 import { composed, correctPiece, makePiece } from "../modules/studio/make";
 import { hasBrandKit } from "../modules/brandkit";
@@ -152,7 +152,43 @@ studio.get(
   })
 );
 
-/** The raw video file as the request body (Content-Type video/*), the name in X-File-Name. */
+/** Each video is transcribed (paid) and kept on disk: only within the plan, a few a day, and a bounded library per business. */
+const mayUpload = (req: Request, stored: number) => {
+  assertMedia(ws(req));
+  if (!rateLimit(`video-upload:${ws(req)}`, Number(process.env.VIDEO_UPLOADS_PER_DAY) || 15, 864e5)) throw new UserError("err.tooManyAttempts", undefined, 429);
+  if (stored > (Number(process.env.VIDEO_STORAGE_GB) || 5) * 1024 ** 3) throw new UserError("video.storageFull", undefined, 413);
+};
+
+/** A video in parts, so that nothing that cuts it off sends it back to its beginning (modules/studio/clips.ts). `for`: the business it was filmed for, also when another one is open by now. */
+studio.post(
+  "/studio/videos/uploads",
+  h(async (req, res) => {
+    const c = await import("../modules/studio/clips");
+    const x = z.object({ for: z.string().max(64), name: z.string().trim().min(1).max(300), size: z.number().int().positive(), auto: z.string().max(80).optional(), flip: z.boolean().default(false) }).parse(req.body);
+    if (x.for !== ws(req)) return res.status(409).json({ error: tr(req, "err.notFound"), other: true });
+    if (!c.clipsReady()) return res.status(503).json({ error: tr(req, "video.failed") });
+    if (x.size > c.MAX_BYTES) throw new UserError("video.tooBig", undefined, 413);
+    mayUpload(req, c.videoBytes(ws(req)));
+    res.json(c.beginUpload(ws(req), x.name, x.size, { autoClip: x.auto, flip: x.flip, by: req.auth!.user?.id }));
+  })
+);
+studio.get("/studio/videos/uploads/:id", h(async (req, res) => res.json((await import("../modules/studio/clips")).uploadState(ws(req), req.params.id))));
+studio.put(
+  "/studio/videos/uploads/:id",
+  h(async (req, res) => {
+    const at = z.coerce.number().int().min(0).parse(req.query.at);
+    res.json(await (await import("../modules/studio/clips")).addPart(ws(req), req.params.id, at, req, Number(req.headers["content-length"] ?? 0)));
+  })
+);
+studio.delete(
+  "/studio/videos/uploads/:id",
+  h(async (req, res) => {
+    (await import("../modules/studio/clips")).cancelUpload(ws(req), req.params.id);
+    res.json({ ok: true });
+  })
+);
+
+/** The whole raw video file as the request body (Content-Type video/*), the name in X-File-Name. */
 studio.post(
   "/studio/videos",
   h(async (req, res) => {
@@ -160,14 +196,9 @@ studio.post(
     if (!c.clipsReady()) return res.status(503).json({ error: tr(req, "video.failed") });
     if (!/^video\//.test(String(req.headers["content-type"] ?? ""))) return res.status(400).json({ error: tr(req, "video.unreadable") });
     if (Number(req.headers["content-length"] ?? 0) > c.MAX_BYTES) return res.status(413).json({ error: tr(req, "video.tooBig") });
-    // Each upload is transcribed (paid) and kept on disk: only within the plan, a few a day, and a
-    // bounded library per business.
-    assertMedia(ws(req));
-    if (!rateLimit(`video-upload:${ws(req)}`, Number(process.env.VIDEO_UPLOADS_PER_DAY) || 15, 864e5)) return res.status(429).json({ error: tr(req, "err.tooManyAttempts") });
-    const stored = db().prepare("SELECT coalesce(sum(size),0) AS b FROM videos WHERE workspace_id = ?").get(ws(req)) as { b: number };
-    if (stored.b > (Number(process.env.VIDEO_STORAGE_GB) || 5) * 1024 ** 3) return res.status(413).json({ error: tr(req, "video.storageFull") });
+    mayUpload(req, c.videoBytes(ws(req)));
     const name = decodeURIComponent(String(req.headers["x-file-name"] ?? "video")).slice(0, 120);
-    // A take from the teleprompter becomes a Reel by itself, titled from the script.
+    // A take from the teleprompter becomes a Reel as a whole, titled from the script, once its words are approved.
     const auto = req.headers["x-auto-clip"] !== undefined ? decodeURIComponent(String(req.headers["x-auto-clip"])).slice(0, 80) : undefined;
     res.json(await c.saveVideo(ws(req), name, req, { autoClip: auto, by: req.auth!.user?.id }));
   })
@@ -179,7 +210,28 @@ studio.get(
     const c = await import("../modules/studio/clips");
     const v = c.getVideo(ws(req), req.params.id);
     if (!v) return res.status(404).json({ error: tr(req, "err.notFound") });
-    res.json(c.videoView(v));
+    res.json(c.videoView(v, true));
+  })
+);
+/** The video as it was sent, to hear it while its words are read. */
+studio.get(
+  "/studio/videos/:id/file",
+  h(async (req, res) => {
+    const c = await import("../modules/studio/clips");
+    const v = c.getVideo(ws(req), req.params.id);
+    if (!v) return res.status(404).json({ error: tr(req, "err.notFound") });
+    res.setHeader("Content-Type", "video/mp4");
+    res.setHeader("Cache-Control", "private, max-age=3600");
+    res.sendFile(c.videoPath(v));
+  })
+);
+/** The owner has read the transcript and approves it, as it is or corrected: only now something is made of the video. */
+studio.post(
+  "/studio/videos/:id/words",
+  h(async (req, res) => {
+    const c = await import("../modules/studio/clips");
+    const x = z.object({ lines: z.array(z.string().max(2000)).max(3000), title: z.string().max(80).optional() }).parse(req.body);
+    res.json(c.approveWords(ws(req), req.params.id, x, req.auth!.user?.id));
   })
 );
 

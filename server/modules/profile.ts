@@ -135,7 +135,7 @@ export async function autoFillPlaceholders(workspaceId: string) {
     system:
       `You fill blanks in a business's texts from facts the owner gave. Write each value in ${languageName(workspaceLocale(workspaceId))}, short, ` +
       "as it would read in a sentence. Use only the facts below. Never invent prices, terms, policies, names or numbers: " +
-      "when the facts don't say it, return an empty value.",
+      "when the facts don't say it, return an empty value. When \"given\" in the profile is free, nobody pays here: a blank about prices or payment says so, in a word or two.",
     prompt: `Facts:\n${facts.slice(0, 16000)}\n\nBlanks to fill: ${tokens.join(", ")}`,
   });
   const values = Object.fromEntries(out.values.filter((v) => tokens.includes(v.token) && v.value.trim()).map((v) => [v.token, v.value.trim().slice(0, 600)]));

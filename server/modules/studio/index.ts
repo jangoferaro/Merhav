@@ -20,6 +20,7 @@ import { imageHtml, type Copy, type KeepOpts, type Look } from "./templates";
 import { renderReel } from "./video";
 import { generateImage, type Aspect } from "./imagegen";
 import { addMusic, getTrack, trackFor, trackPath } from "./music";
+import { givenLine } from "../given";
 
 export type MediaRow = { id: string; workspace_id: string; kind: "upload" | "image" | "video"; file: string; mime: string; size: number; title: string; caption: string; meta: string; created_at: number };
 
@@ -186,7 +187,7 @@ export async function writeCopy(workspaceId: string, topic: string, format: "pos
     maxEmoji: 1,
     textOf: (c) => [c.setup, c.headline, c.sub, c.cta, c.caption, ...c.scenes.flatMap((x) => [x.headline, x.sub])].join("\n"),
     system: `You write social media content for a small business: Instagram / Facebook / TikTok posts, stories and short videos. Write in ${languageName(locale)}, in the business's tone, concrete and local, no clichés, no false claims, no prices or offers that are not in the business information. Text on images must be very short.`,
-    prompt: `Business: ${w.name}\n${w.business_description}\nServices: ${p.services.map((s) => `${s.name} ${s.price}`).join("; ")}\nTone: ${p.tone} ${p.toneNotes}\nFormat: ${format}\nWhat to promote: ${topic}`,
+    prompt: `Business: ${w.name}\n${w.business_description}${givenLine(workspaceId)}\nServices: ${p.services.map((s) => `${s.name} ${s.price}`).join("; ")}\nTone: ${p.tone} ${p.toneNotes}\nFormat: ${format}\nWhat to promote: ${topic}`,
   });
 }
 

@@ -4,6 +4,7 @@ import { ArrowLeft, Check, ChevronLeft, Loader2 } from "lucide-react";
 import type { MessageKey } from "@shared/i18n";
 import { isStandInName } from "@shared/businessName";
 import { normalizePhone } from "@shared/phone";
+import type { Quick } from "@shared/profile";
 import { api } from "../lib/api";
 import { useAuth } from "../lib/auth";
 import { useI18n } from "../lib/i18n";
@@ -15,12 +16,12 @@ import { cn } from "../components/ui";
  * questions, one per screen. Each answer is read; a vague one gets one simple follow-up. At the end the system
  * builds the profile, the team and the right template by itself: the owner never picks from a list.
  */
-type Question = { q: MessageKey; hint: MessageKey; optional?: boolean; phone?: boolean; public?: boolean; site?: boolean; story?: boolean; plain?: boolean };
+type Question = { q: MessageKey; hint: MessageKey; optional?: boolean; phone?: boolean; public?: boolean; site?: boolean; story?: boolean; plain?: boolean; /** Answers of one press, for whoever doesn't work like a shop. */ quick?: Quick[] };
 const BASE: Question[] = [
   { q: "welcome.q.what", hint: "welcome.hint.what" },
   { q: "welcome.q.who", hint: "welcome.hint.who" },
-  { q: "welcome.q.where", hint: "welcome.hint.where", optional: true },
-  { q: "welcome.q.price", hint: "welcome.hint.price", optional: true },
+  { q: "welcome.q.where", hint: "welcome.hint.where", optional: true, quick: ["arrange", "online"] },
+  { q: "welcome.q.price", hint: "welcome.hint.price", optional: true, quick: ["free", "donation"] },
   { q: "welcome.q.site", hint: "welcome.hint.site", optional: true, site: true },
   { q: "welcome.q.phone", hint: "welcome.hint.phone", optional: true, phone: true },
 ];
@@ -547,6 +548,20 @@ export default function Welcome() {
         <textarea ref={input} rows={3} value={text} onChange={(e) => setText(e.target.value)}
           onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); next(); } }}
           className="w-full resize-none rounded-2xl border-2 border-[#213E32]/20 bg-white px-5 py-4 text-lg outline-none focus:border-[#213E32]" />
+      )}
+      {!followup && cur.quick && (
+        <div className="flex flex-wrap gap-2">
+          {cur.quick.map((k) => t(`profile.quick.${k}`)).map((says) => {
+            const on = text.includes(says);
+            return (
+              <button key={says} type="button" aria-pressed={on} disabled={busy}
+                onClick={() => setText(on ? text.replace(says, "").replace(/^[\s,.]+|[\s,.]+$/g, "") : [text.trim().replace(/[,.]$/, ""), says].filter(Boolean).join(". "))}
+                className={cn("rounded-full border-2 px-4 py-2 text-base font-semibold text-[#213E32]", on ? "border-[#213E32] bg-[#213E32]/10" : "border-[#213E32]/20 bg-white")}>
+                {says}
+              </button>
+            );
+          })}
+        </div>
       )}
       {/* 7D.14-T5: a refused answer (e.g. a phone number the server can't read) says why; it used to do nothing. */}
       {error && <p role="alert" className="text-center text-base text-red-700">{error}</p>}

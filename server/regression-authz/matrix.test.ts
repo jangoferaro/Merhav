@@ -84,6 +84,7 @@ const inviteB = sha256("invite-b-token").slice(0, 12);
 const mediaB = saveUpload("B", "photo-b.png", PNG).id;
 d().prepare("INSERT INTO media (id, workspace_id, kind, file, mime, size, meta, created_at) VALUES ('reelB','B','video','reelB.mp4','video/mp4',1,'{\"format\":\"reel\"}',?)").run(t0);
 d().prepare("INSERT INTO videos (id, workspace_id, name, file, size, duration, width, height, status, words, highlights, created_at) VALUES ('vidB','B',?, 'src-vidB.mp4', 1, 60, 1080, 1920, 'ready', '[]', '[]', ?)").run(SECRET, t0);
+d().prepare("INSERT INTO video_uploads (id, workspace_id, user_id, name, size, created_at) VALUES ('upB','B','ownerB',?,5,?)").run(SECRET, t0);
 d().prepare("INSERT INTO posts (id, workspace_id, slug, title, body, status, created_at) VALUES ('postB','B','post-b',?,?,'draft',?)").run(SECRET, SECRET, t0);
 d().prepare("INSERT INTO broadcasts (id, workspace_id, body, status, created_at) VALUES ('bcB','B',?,'pending',?)").run(SECRET, t0);
 d().prepare("INSERT INTO broadcast_contacts (workspace_id, phone, name, source, consent_at) VALUES ('B','+972520000009',?,'manual',?)").run(SECRET, t0);
@@ -109,7 +110,8 @@ function snapB() {
     invites: all("SELECT token_hash FROM invites WHERE workspace_id = 'B'"),
     media: all("SELECT id FROM media WHERE workspace_id = 'B'"),
     mediaFile: fs.existsSync(mediaPath(getMedia("B", mediaB)!)),
-    videos: all("SELECT id FROM videos WHERE workspace_id = 'B'"),
+    videos: all("SELECT id, checked, words FROM videos WHERE workspace_id = 'B'"),
+    uploads: all("SELECT id FROM video_uploads WHERE workspace_id = 'B'"),
     clips: all("SELECT id FROM video_clips WHERE workspace_id = 'B'"),
     posts: all("SELECT id, title, status, cover_id FROM posts WHERE workspace_id = 'B'"),
     broadcasts: all("SELECT id, status FROM broadcasts WHERE workspace_id = 'B'"),
@@ -228,6 +230,11 @@ const crossTenant: Probe[] = [
   ["POST", "/api/studio/create", { format: "post", layout: "photo", photoIds: [mediaB], copy: { headline: "x" } }],
   ["GET", "/api/studio/videos/vidB"],
   ["POST", "/api/studio/videos/vidB/clips", { start: 0, end: 10, title: "x" }],
+  ["GET", "/api/studio/videos/vidB/file"],
+  ["POST", "/api/studio/videos/vidB/words", { lines: [] }],
+  ["GET", "/api/studio/videos/uploads/upB"],
+  ["PUT", "/api/studio/videos/uploads/upB?at=0", { x: 1 }],
+  ["DELETE", "/api/studio/videos/uploads/upB"],
   ["DELETE", "/api/studio/videos/vidB"],
   // blog, brand, site
   ["PUT", "/api/blog/postB", { title: "pwned", excerpt: "", body: "x", status: "published" }],

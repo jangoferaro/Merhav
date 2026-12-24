@@ -29,7 +29,14 @@ export const FaqSchema = z.object({ q: z.string().max(300), a: z.string().max(20
 
 export const TONES = ["warm", "professional", "casual", "luxury"] as const;
 
+/** How what they do is given: "" until they say. Not everyone sells: some volunteer, some live on donations. */
+export const GIVEN = ["", "paid", "free", "donation"] as const;
+export type Given = (typeof GIVEN)[number];
+
 export const ProfileSchema = z.object({
+  given: z.enum(GIVEN).default(""),
+  /** What the owner said has no place with them ("nobody cancels here"): never asked again, never counted as missing. */
+  notHere: z.array(z.string().max(40)).max(20).default([]),
   services: z.array(ServiceSchema).max(60).default([]),
   hours: z.string().max(500).default(""),
   address: z.string().max(300).default(""),
@@ -69,22 +76,42 @@ export function parseProfile(raw: unknown): Profile {
 }
 
 /** The fields that make the biggest difference to answers, for the completeness meter. */
-const KEY_FIELDS: ((p: Profile, about: string) => boolean)[] = [
-  (_p, about) => about.trim().length > 30,
-  (p) => p.services.some((s) => s.name && s.price),
-  (p) => !!p.hours.trim(),
-  (p) => !!(p.address.trim() || p.serviceArea.trim()),
-  (p) => !!(p.phone.trim() || p.email.trim()),
-  (p) => !!(p.bookingInfo.trim() || p.bookingLink.trim()),
-  (p) => !!p.cancellationPolicy.trim(),
-  (p) => !!p.paymentMethods.trim(),
-  (p) => p.faq.length >= 3,
-  (p) => !!p.escalation.trim(),
+const KEY_FIELDS: { key: string; has: (p: Profile, about: string) => boolean }[] = [
+  { key: "about", has: (_p, about) => about.trim().length > 30 },
+  { key: "prices", has: (p) => p.services.some((s) => s.name && (s.price || unpaid(p))) },
+  { key: "hours", has: (p) => !!p.hours.trim() },
+  { key: "where", has: (p) => !!(p.address.trim() || p.serviceArea.trim()) },
+  { key: "contact", has: (p) => !!(p.phone.trim() || p.email.trim()) },
+  { key: "booking", has: (p) => !!(p.bookingInfo.trim() || p.bookingLink.trim()) },
+  { key: "cancel", has: (p) => !!p.cancellationPolicy.trim() },
+  { key: "payment", has: (p) => !!p.paymentMethods.trim() },
+  { key: "faq", has: (p) => p.faq.length >= 3 },
+  { key: "escalation", has: (p) => !!p.escalation.trim() },
 ];
 
+/** Nobody has to pay here: volunteering, a free service, a community, an association that lives on donations. */
+export const unpaid = (p: Pick<Profile, "given">) => p.given === "free" || p.given === "donation";
+/** A detail that has no place with them: they said so, or nobody pays here. */
+export const notHere = (p: Profile, key: string) => p.notHere.includes(key) || (unpaid(p) && (key === "payment" || key === "cancel"));
+
 export function completeness(p: Profile, about: string) {
-  const done = KEY_FIELDS.filter((f) => f(p, about)).length;
-  return { done, total: KEY_FIELDS.length, percent: Math.round((done / KEY_FIELDS.length) * 100) };
+  const asked = KEY_FIELDS.filter((f) => f.has(p, about) || !notHere(p, f.key));
+  const done = asked.filter((f) => f.has(p, about)).length;
+  return { done, total: asked.length, percent: Math.round((done / asked.length) * 100) };
+}
+
+/** Answers of one press to a question about the business, for whoever doesn't work like a shop. */
+export const QUICK = ["free", "donation", "arrange", "online", "none"] as const;
+export type Quick = (typeof QUICK)[number];
+export const QUICK_FOR: Record<string, Quick[]> = { prices: ["free", "donation"], payment: ["free", "donation"], hours: ["arrange"], where: ["online"], booking: ["none"], cancel: ["none"] };
+
+/** For whoever writes, designs or talks for a business that doesn't sell: what that means. "" for all the others. */
+export function givenNote(p: Pick<Profile, "given">): string {
+  if (!unpaid(p)) return "";
+  const people = "Speak of the people the way the owner does (students, participants, members, neighbours, families), not as customers or deals; what counts is who is reached, who comes and who comes back.";
+  return p.given === "free"
+    ? `How it is given: free of charge, nobody pays (volunteering, a free service, a community). It is not a special offer and not a trial. Never quote, ask for or hint at a price, a deposit, a payment or an invoice, and never push a sale: invite. ${people}`
+    : `How it is given: it lives on donations, and taking part does not depend on giving. Never make a donation a condition, never press for one, never name a sum or a way to give that the owner did not name, and say nothing about tax or receipts unless it is written here. ${people}`;
 }
 
 const TONE_TEXT: Record<(typeof TONES)[number], string> = {
@@ -103,9 +130,10 @@ export function profilePrompt(p: Profile, opts?: { adVoice?: boolean }): string 
   const add = (label: string, value: string) => {
     if (value.trim()) lines.push(`${label}: ${value.trim()}`);
   };
+  if (unpaid(p)) lines.push(givenNote(p));
   if (p.services.length) {
     lines.push(
-      "Services and prices (quote these exactly; never invent a price or a service that is not listed):\n" +
+      (unpaid(p) ? "What is given (never invent one that is not listed):\n" : "Services and prices (quote these exactly; never invent a price or a service that is not listed):\n") +
         p.services
           .filter((s) => s.name.trim())
           .map((s) => `- ${s.name}${s.price ? ` — ${s.price}` : ""}${s.duration ? ` (${s.duration})` : ""}${s.notes ? `. ${s.notes}` : ""}`)

@@ -68,7 +68,7 @@ export async function checkAnswer(ws: string, question: string, answer: string, 
     system:
       `You help a small-business owner set up their AI team. The owner may be not technical at all; talk like to a friend, ` +
       `short and simple, no jargon. Write in ${lang(ws)}. Judge only whether the answer lets us understand what is asked. ` +
-      `Be generous: a short but concrete answer is clear. Ask a follow-up only if the answer is vague (e.g. "a business", "stuff"), ` +
+      `Be generous: a short but concrete answer is clear. Not everyone sells: they may give a service, volunteer, run an association or a community, with no price, no premises and no fixed hours; an answer that says so is clear. Ask a follow-up only if the answer is vague (e.g. "a business", "stuff"), ` +
       `and then ask one easy question with a tiny example in parentheses.`,
     prompt: `${before.map((b) => `Q: ${b.q}\nA: ${b.a}`).join("\n\n")}\n\nQ: ${question}\nA: ${answer}`,
   });
@@ -78,10 +78,11 @@ export async function checkAnswer(ws: string, question: string, answer: string, 
 const Plan = z.object({
   businessName: z.string().describe("the business's name if given (in the answers, else the registered name), else a short natural name from the answers"),
   about: z.string().describe("3-6 sentences about the business, in its own voice (we), rewritten well: only facts from the answers, never copied word for word"),
-  services: z.array(z.object({ name: z.string(), price: z.string(), notes: z.string() })).describe("what it sells, prices only if given"),
+  services: z.array(z.object({ name: z.string(), price: z.string(), notes: z.string() })).describe("what it sells or gives, prices only if given"),
   address: z.string(),
   serviceArea: z.string(),
-  hours: z.string(),
+  hours: z.string().describe("when they work; no fixed hours, or by arrangement: say so in a few words; empty when they didn't say"),
+  given: z.enum(["unsaid", "paid", "free", "donation"]).describe("free: nobody pays for anything (volunteering, a free service, a community); donation: it lives on donations and nobody has to give; paid: it costs money, also when a part of it is free; unsaid: they didn't say"),
   tone: z.enum(["warm", "professional", "casual", "luxury"]),
   template: z.string().describe("the key of the template that fits best, or 'none'"),
 });
@@ -98,7 +99,7 @@ export async function finishOnboarding(ws: string, answers: { q: string; a: stri
     schema: Plan,
     system:
       `You turn a new owner's short answers into their business profile. Write in ${lang(ws)}. Use only what they said; ` +
-      `never invent prices, addresses or hours (leave empty). Choose the template made for this very kind of business, or 'none' when none is (a dog groomer is not a beauty salon: its questions would be wrong). ` +
+      `never invent prices, addresses or hours (leave empty). Choose the template made for this very kind of business, or 'none' when none is (a dog groomer is not a beauty salon: its questions would be wrong). The templates are made for selling: where nobody has to pay, 'none'. ` +
       `Owners write fast and not always well: write the description as a good copywriter would, clear, warm and natural, ` +
       `with correct spelling and grammar, facts in a sensible order, no repetition and no hype. Keep every fact, add none.`,
     prompt:
@@ -116,6 +117,7 @@ export async function finishOnboarding(ws: string, answers: { q: string; a: stri
     address: keep(p.address, plan.address),
     serviceArea: keep(p.serviceArea, plan.serviceArea),
     hours: keep(p.hours, plan.hours),
+    given: p.given || (plan.given && plan.given !== "unsaid" ? plan.given : ""),
     tone: plan.tone,
   });
   if (plan.businessName.trim()) db().prepare("UPDATE workspaces SET name = ? WHERE id = ?").run(plan.businessName.trim().slice(0, 120), ws);

@@ -13,6 +13,7 @@ import { mediaDir, withMusic } from "./index";
 import { renderAnimation } from "./render";
 import { mixSfx, type SfxEvent } from "./sfx";
 import { briefText, type Brief } from "./brief";
+import { givenLine } from "../given";
 
 /**
  * The conversation film: a customer writes at an hour no one could answer, the business answers at
@@ -140,7 +141,7 @@ export async function filmText(ws: string, topic: string, brief?: string, notes?
       "The customer writes like a real person (short, casual). The business answers warmly and concretely and does something useful: books, confirms, sends what was asked. " +
       "Use only facts from the business information: never invent prices, hours, services or offers that are not there; without a fact, keep the answer general and useful. " +
       "Then two closing lines in the brand voice: the situation, then the turn.",
-    prompt: `Business: ${w.name}\n${w.business_description}\nServices: ${p.services.map((s) => `${s.name}${s.price ? ` ${s.price}` : ""}`).join("; ") || "(none listed)"}\nHours: ${p.hours || "(not listed)"}\nWhat the film is about: ${topic}${brief ? `\n\nTHE BRIEF (the conversation and the closing lines carry its idea)\n${brief}` : ""}${notes ? `\n\n${notes}` : ""}`,
+    prompt: `Business: ${w.name}\n${w.business_description}${givenLine(ws)}\nServices: ${p.services.map((s) => `${s.name}${s.price ? ` ${s.price}` : ""}`).join("; ") || "(none listed)"}\nHours: ${p.hours || "(not listed)"}\nWhat the film is about: ${topic}${brief ? `\n\nTHE BRIEF (the conversation and the closing lines carry its idea)\n${brief}` : ""}${notes ? `\n\n${notes}` : ""}`,
   });
 }
 

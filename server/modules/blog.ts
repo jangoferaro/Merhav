@@ -9,6 +9,7 @@ import { languageName } from "../../shared/locale";
 import { parseProfile } from "../../shared/profile";
 import { createImageFromScratch, getMedia } from "./studio";
 import { imageGenReady } from "./studio/imagegen";
+import { givenLine } from "./given";
 
 export type Post = { id: string; workspace_id: string; slug: string; title: string; excerpt: string; body: string; cover_id: string; status: "draft" | "published"; created_at: number; published_at: number | null };
 
@@ -104,7 +105,7 @@ async function writeNewPost(workspaceId: string, topic: string, key: string) {
     maxEmoji: 0,
     textOf: (x) => [x.title, x.excerpt, x.body].join("\n"),
     system: `You write helpful articles for a small local business's website, to bring customers from Google and build trust. Write in ${languageName(locale)}, natural and warm, in the business's tone. Give real, practical value. Never invent facts about the business, prices, results, studies, statistics or testimonials; general professional knowledge is fine. No medical, legal or financial promises.`,
-    prompt: `Business: ${w.name}\n${w.business_description}\nServices: ${p.services.map((s) => `${s.name} ${s.price}`).join("; ")}\nArea: ${p.address || p.serviceArea}\nTone: ${p.tone} ${p.toneNotes}\nArticle topic: ${topic}`,
+    prompt: `Business: ${w.name}\n${w.business_description}${givenLine(workspaceId)}\nServices: ${p.services.map((s) => `${s.name} ${s.price}`).join("; ")}\nArea: ${p.address || p.serviceArea}\nTone: ${p.tone} ${p.toneNotes}\nArticle topic: ${topic}`,
   });
   let cover = "";
   let coverError: string | null = null;

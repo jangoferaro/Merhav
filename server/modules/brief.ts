@@ -14,6 +14,7 @@ import { customerCards } from "./customers";
 import { getBookingSettings } from "./booking";
 import { getApprovals } from "../approvals";
 import { isPaused } from "./pause";
+import { givenLine } from "./given";
 
 /**
  * The morning brief: one short message a day instead of many pings. What happened since yesterday,
@@ -95,7 +96,7 @@ export async function contentIdea(workspaceId: string) {
     feature: "brief",
     schema: Idea,
     system: `You are the head of marketing of a small business. Suggest one idea for today's content and where it goes. Write in ${languageName(locale)}, briefly. Do not repeat recent topics. Never invent offers or prices. ${await channelsPrompt(workspaceId)}`,
-    prompt: `Business: ${w.name}\n${w.business_description}\nServices: ${parseProfile(w.profile).services.map((s) => s.name).join(", ")}\nToday: ${localParts(workspaceId).date}\nRecent posts: ${recent.join(" | ") || "none"}`,
+    prompt: `Business: ${w.name}\n${w.business_description}${givenLine(workspaceId)}\nServices: ${parseProfile(w.profile).services.map((s) => s.name).join(", ")}\nToday: ${localParts(workspaceId).date}\nRecent posts: ${recent.join(" | ") || "none"}`,
   });
 }
 
