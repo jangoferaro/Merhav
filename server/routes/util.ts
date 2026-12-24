@@ -2,10 +2,12 @@ import { db } from "../db";
 import type { Request, Response, NextFunction, RequestHandler } from "express";
 import { ZodError } from "zod";
 import { ValidationError } from "../modules/apps";
-import { friendlyError } from "../llm";
+import { errorForPerson } from "../llm";
 import { UserError } from "../errors";
 import { reqLocale, tr } from "../locale";
 import { hasKey } from "../../shared/i18n";
+import type { NowKind } from "../../shared/now";
+import { answered, asks, begin, notAnswered } from "../modules/now";
 
 /** Wraps an async handler so thrown errors become JSON responses. */
 export const h =
@@ -23,14 +25,45 @@ export const h =
         return res.status(400).json({ error: key && hasKey(key) ? tr(req, key) : tr(req, "err.invalidInput"), issues: e.issues });
       }
       console.error(e);
-      // A message we wrote for people, or a generic one: never the inside text of an unexpected error
-      // (database constraints, file paths, a provider's reply).
-      const msg = friendlyError(e, reqLocale(req));
-      res.status(500).json({ error: e instanceof Error && msg === e.message ? tr(req, "err.unexpected") : msg });
+      res.status(500).json({ error: errorForPerson(e, reqLocale(req)) });
     }
   };
 
 export const ws = (req: Request) => req.auth!.workspaceId;
+
+/** What a request brought, before anyone looked at it: nothing in it is certain. */
+type Sent = Record<string, unknown> & { copy?: { headline?: unknown } };
+/**
+ * The same for work that takes a while: from its start to its end it is on the board of what is happening (modules/now.ts),
+ * so the bar at the top of every page shows it, also when whoever asked has gone on to another page. `about` picks out
+ * of what was sent the person's own words for it.
+ */
+export const long = (
+  kind: NowKind,
+  fn: (req: Request, res: Response) => Promise<unknown> | unknown,
+  about: (sent: Sent) => { kind?: NowKind; title?: unknown; href?: string } = () => ({}),
+  /** Out of the answer: the library id of what was made. "It is ready" then leads right to it in the gallery. */
+  made?: (answer: never) => string | undefined
+): RequestHandler =>
+  h(async (req, res) => {
+    const { title, ...more } = about((req.body ?? {}) as Sent);
+    const seen = begin(ws(req), { kind, ...more, title: typeof title === "string" ? title : "" });
+    let id: string | undefined;
+    if (made) {
+      const json = res.json.bind(res);
+      res.json = (answer: unknown) => {
+        if (res.statusCode < 400) id = made(answer as never);
+        return json(answer);
+      };
+    }
+    try {
+      await fn(req, res);
+      seen.end(res.statusCode < 400, id && `/gallery?see=media:${id}`);
+    } catch (e) {
+      seen.end(false);
+      throw e;
+    }
+  });
 
 /** Server-sent events: one JSON object per event. */
 export function sse(res: Response) {
@@ -59,6 +92,29 @@ export function serial<T>(key: string, fn: () => Promise<T>): Promise<T> {
     .catch(() => {}); // the caller handles the error; this branch only cleans up
 
   return next;
+}
+
+/**
+ * A question in a talk on the screen, until its answer. It is written down before anything else, so whoever leaves the
+ * page finds it on the way back (modules/now.ts lastTalk): being answered, answered, or with what went wrong. The work
+ * goes on when the page is gone.
+ */
+export async function answerOnScreen(req: Request, res: Response, conversation: string, words: string, work: (send: (event: unknown) => void) => Promise<void>) {
+  const out = sse(res);
+  out.send({ type: "conversation", id: conversation });
+  asks(ws(req), conversation, req.auth!.user?.id ?? "", words);
+  try {
+    await serial(conversation, () => work(out.send));
+    answered(conversation, words);
+    out.send({ type: "done" });
+  } catch (e) {
+    // Its message and place only: the error itself may carry the person's words, which are not the log's.
+    if (!(e instanceof UserError)) console.error("talk:", (e as Error)?.stack ?? String(e));
+    const error = errorForPerson(e, reqLocale(req));
+    notAnswered(conversation, words, error);
+    out.send({ type: "error", error });
+  }
+  out.end();
 }
 
 /** Signed in (not an API key) as the business owner. */

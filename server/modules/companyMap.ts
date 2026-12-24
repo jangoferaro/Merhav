@@ -16,12 +16,13 @@ import { growReady } from "./grow";
  */
 
 const PAGES: { path: string; label: string; what: string }[] = [
-  { path: "/dashboard", label: "nav.dashboard", what: "home: today's brief and the first steps" },
-  { path: "/office", label: "nav.office", what: "the team at work, live" },
+  { path: "/dashboard", label: "nav.dashboard", what: "home: a box to ask the team for anything, what waits for the owner, the next step, and the brand, the site, the gallery and what goes up next at a glance" },
+  { path: "/office", label: "nav.office", what: "the team at work, live; leaving the page does not stop anyone" },
+  { path: "/gallery", label: "nav.gallery", what: "everything made for the business, by category (brand, site, posts, videos, pictures, articles, apps, documents): see it, download it, ask the team to change it" },
   { path: "/launch", label: "nav.launch", what: "the first-customers plan" },
   { path: "/business", label: "nav.business", what: "what the team knows about the business (a short conversation)" },
   { path: "/site", label: "nav.site", what: "the business's web page: address, look, putting it live, reading an existing site" },
-  { path: "/brand", label: "nav.brand", what: "logo, colours and fonts" },
+  { path: "/brand", label: "nav.brand", what: "the logo (one can be made here), the colours and the letters" },
   { path: "/inbox", label: "nav.inbox", what: "customer conversations, and taking one over" },
   { path: "/calendar", label: "nav.calendar", what: "appointments and online booking" },
   { path: "/studio", label: "nav.studio", what: "videos and images: cut, captions, vertical" },
@@ -71,6 +72,6 @@ export function companyMapPrompt(ws: string) {
     `The team:\n${team.join("\n") || "- (not set up yet)"}`,
     `Add-ons:\n${addons.join("\n")}`,
     `Connected: ${connected.join("; ")}.`,
-    `The app (${base}):\n${PAGES.map((x) => `- ${wsText(ws, x.label as never)} ${base}${x.path}: ${x.path === "/site" && workshopOn(ws) ? "the website our designer builds for this business alone (kinds of site, their photos, starting it, changes), and the standard web page: address, putting it live" : x.what}`).join("\n")}`,
+    `The app (${base}). On every page: a thin bar at the top says what is being made now, what waits for the owner and what goes up next, and "${wsText(ws, "create.open")}" in the menu makes something new.\n${PAGES.map((x) => `- ${wsText(ws, x.label as never)} ${base}${x.path}: ${x.path === "/site" && workshopOn(ws) ? "the website our designer builds for this business alone (kinds of site, their photos, starting it, changes), and the standard web page: address, putting it live" : x.what}`).join("\n")}`,
   ].join("\n");
 }

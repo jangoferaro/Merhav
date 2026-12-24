@@ -16,7 +16,7 @@ import {
   updateRecord,
   ValidationError,
 } from "../modules/apps";
-import { h, ws } from "./util";
+import { h, long, ws } from "./util";
 import { appDashboard } from "../modules/dashboard";
 import { reqLocale, tr } from "../locale";
 
@@ -30,10 +30,10 @@ apps.get("/apps", h((req, res) => res.json(listApps(ws(req)))));
 
 apps.post(
   "/apps/generate",
-  h(async (req, res) => {
+  long("app", async (req, res) => {
     const { prompt } = z.object({ prompt: z.string().min(3).max(6000) }).parse(req.body);
     res.json(await generateApp(ws(req), prompt, businessContext(ws(req))));
-  })
+  }, (sent) => ({ title: sent.prompt }))
 );
 
 apps.get(
@@ -47,10 +47,10 @@ apps.get(
 
 apps.post(
   "/apps/:id/revise",
-  h(async (req, res) => {
+  long("app", async (req, res) => {
     const { instruction } = z.object({ instruction: z.string().min(2).max(6000) }).parse(req.body);
     res.json(await reviseApp(ws(req), req.params.id, instruction));
-  })
+  }, (sent) => ({ title: sent.instruction }))
 );
 
 apps.put(

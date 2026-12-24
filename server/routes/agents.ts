@@ -21,12 +21,15 @@ import { installTeam, orgChart } from "../modules/team";
 import { assertRoom } from "../plans";
 import { agentLimitState, chooseActiveAgents, pauseAgent, resumeAgent } from "../modules/agentLimit";
 import { teamLead } from "../modules/ownerline";
-import { friendlyError, generateStructured } from "../llm";
+import { generateStructured } from "../llm";
 import { runRoutine } from "../scheduler";
 import { brandFor } from "../../shared/brand";
 import { languageName } from "../../shared/locale";
-import { h, isOwnerUser, ownerOnly, serial, sse, ws } from "./util";
-import { reqLocale, tr } from "../locale";
+import { noteAbout } from "../modules/gallery";
+import { lastTalk } from "../modules/now";
+import type { LastTalk } from "../../shared/now";
+import { answerOnScreen, h, isOwnerUser, long, ownerOnly, ws } from "./util";
+import { tr } from "../locale";
 
 export const agents = Router();
 agents.use(requireAuth);
@@ -115,7 +118,7 @@ const TeamDraft = z.object({ manager: AgentDraft, specialists: z.array(AgentDraf
 agents.post(
   "/agents/generate-team",
   ownerOnly,
-  h(async (req, res) => {
+  long("team", async (req, res) => {
     const { description } = z.object({ description: z.string().min(3).max(6000) }).parse(req.body);
     const w = ws(req);
     const { business_description: biz, locale } = db().prepare("SELECT business_description, locale FROM workspaces WHERE id = ?").get(w) as {
@@ -139,7 +142,7 @@ Write names, instructions and rules in the language of the request; if that is u
       saveAgent(w, { ...s, role: "specialist", parent_id: manager.id, widget_enabled: false })
     );
     res.json({ manager, specialists });
-  })
+  }, (sent) => ({ title: sent.description }))
 );
 
 /** Owner-only conversations, hidden from other members (and API keys). */
@@ -169,10 +172,22 @@ agents.get(
   })
 );
 
+/** The last talk with this agent on the screen, as it stands: whoever left the page and comes back goes on from there. */
+agents.get(
+  "/agents/:id/talk",
+  h((req, res) => {
+    const user = req.auth!.user?.id;
+    const t = user && getAgent(ws(req), req.params.id) ? lastTalk(ws(req), req.params.id, user, isOwnerUser(req)) : null;
+    res.json(t && ({ ...t, messages: toChatView(loadHistory(t.id)) } satisfies LastTalk));
+  })
+);
+
 agents.post(
   "/agents/:id/chat",
   h(async (req, res) => {
-    const { message, conversationId, image } = z.object({ message: z.string().min(1).max(8000), conversationId: z.string().optional(), image: z.object({ base64: z.string().min(1).max(11_000_000) }).optional() }).parse(req.body);
+    const { message, conversationId, image, about } = z
+      .object({ message: z.string().min(1).max(8000), conversationId: z.string().optional(), image: z.object({ base64: z.string().min(1).max(11_000_000) }).optional(), /** The piece in the gallery the message is about. */ about: z.string().max(100).optional() })
+      .parse(req.body);
     // 7D.4 part 6: the owner can attach a photo (resized to JPEG in the browser); it is kept for the team.
     const images = image && isOwnerUser(req) ? [{ mime: "image/jpeg", base64: image.base64 }] : undefined;
     const agent = getAgent(ws(req), req.params.id);
@@ -185,18 +200,11 @@ agents.post(
     // What the owner says to the team (and what the team reads for them, their mail too) stays theirs.
     if (isOwnerUser(req)) db().prepare("UPDATE conversations SET owner_private = 1 WHERE id = ?").run(convId);
 
-    const out = sse(res);
-    out.send({ type: "conversation", id: convId });
-    try {
-      await serial(convId, async () => {
-        const result = await runAgentTurn({ agent, channel: "web", history: loadHistory(convId!), userText: message, images, byOwner: isOwnerUser(req), actor: actorFromRequest(req), onEvent: (e) => out.send(e) });
-        appendMessages(convId!, result.appended);
-      });
-      out.send({ type: "done" });
-    } catch (e) {
-      out.send({ type: "error", error: friendlyError(e, reqLocale(req)) });
-    }
-    out.end();
+    const conv = convId;
+    await answerOnScreen(req, res, conv, message, async (send) => {
+      const result = await runAgentTurn({ agent, channel: "web", history: loadHistory(conv), userText: about && isOwnerUser(req) ? message + noteAbout(ws(req), about) : message, images, byOwner: isOwnerUser(req), actor: actorFromRequest(req), board: { conversation: conv, by: req.auth!.user?.id }, onEvent: send });
+      appendMessages(conv, result.appended);
+    });
   })
 );
 

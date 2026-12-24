@@ -3,8 +3,9 @@ import { confirmDialog } from "../lib/dialogs";
 import { Brain as BrainIcon, FileText, Plus, Trash2, Upload, MessageSquarePlus } from "lucide-react";
 import { api, fileToBase64, fmtDate } from "../lib/api";
 import { Chat, type ChatMessage } from "../components/Chat";
-import { Button, Card, ErrorText, Input, Label, Modal, Textarea, cn } from "../components/ui";
+import { Button, Card, ErrorText, Input, Label, Modal, Spinner, Textarea, cn } from "../components/ui";
 import { useI18n } from "../lib/i18n";
+import { useTalk } from "../lib/talk";
 
 type Doc = { id: string; title: string; source: string; created_at: number; size: number; chunks: number };
 type Conv = { id: string; title: string; updated_at: number };
@@ -13,9 +14,9 @@ export default function Brain() {
   const { t } = useI18n();
   const [docs, setDocs] = useState<Doc[]>([]);
   const [convs, setConvs] = useState<Conv[]>([]);
-  const [conv, setConv] = useState<string | undefined>();
-  const [initial, setInitial] = useState<ChatMessage[]>([]);
-  const [chatKey, setChatKey] = useState(0);
+  const talk = useTalk("/api/brain/talk");
+  /** An older talk, opened from the list; without one the last talk stands here. */
+  const [opened, setOpened] = useState<{ id: string; messages: ChatMessage[] } | null>(null);
   const [adding, setAdding] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -28,9 +29,9 @@ export default function Brain() {
   useEffect(load, []);
 
   const openConv = async (id?: string) => {
-    setConv(id);
-    setInitial(id ? (await api<{ messages: ChatMessage[] }>(`/api/brain/conversations/${id}`)).messages : []);
-    setChatKey((k) => k + 1);
+    if (id) return setOpened({ id, messages: (await api<{ messages: ChatMessage[] }>(`/api/brain/conversations/${id}`)).messages });
+    setOpened(null);
+    talk.fresh();
   };
 
   const upload = async (files: FileList | null) => {
@@ -64,15 +65,11 @@ export default function Brain() {
           </Button>
         </div>
         <div className="min-h-0 flex-1">
-          <Chat
-            key={chatKey}
+          {!opened && talk.loading ? <Spinner /> : <Chat
+            key={opened?.id ?? `last${talk.round}`}
+            {...(opened ? { initial: opened.messages, conversationId: opened.id } : { ...talk.chat, onTurnStart: talk.started, onTurnEnd: talk.ended })}
             endpoint="/api/brain/ask"
-            initial={initial}
-            conversationId={conv}
-            onConversation={(id) => {
-              setConv(id);
-              api<Conv[]>("/api/brain/conversations").then(setConvs);
-            }}
+            onConversation={() => api<Conv[]>("/api/brain/conversations").then(setConvs)}
             placeholder={t("brain.placeholder")}
             suggestions={[t("brain.s1"), t("brain.s2"), t("brain.s3"), t("brain.s4")]}
             emptyState={
@@ -81,7 +78,7 @@ export default function Brain() {
                 {t("brain.empty")}
               </div>
             }
-          />
+          />}
         </div>
       </div>
       <aside className="w-full shrink-0 space-y-5 overflow-y-auto border-s border-slate-200 bg-white p-4 lg:w-80">
@@ -127,7 +124,7 @@ export default function Brain() {
             <ul className="space-y-0.5">
               {convs.map((c) => (
                 <li key={c.id}>
-                  <button onClick={() => openConv(c.id)} className={cn("w-full truncate rounded-lg px-2 py-1.5 text-start text-sm hover:bg-slate-50", c.id === conv && "bg-brand-50 text-brand-700")}>
+                  <button onClick={() => openConv(c.id)} className={cn("w-full truncate rounded-lg px-2 py-1.5 text-start text-sm hover:bg-slate-50", c.id === (opened?.id ?? talk.id) && "bg-brand-50 text-brand-700")}>
                     {c.title || t("common.conversation")} <span className="text-xs text-slate-400">· {fmtDate(c.updated_at)}</span>
                   </button>
                 </li>

@@ -4,6 +4,7 @@ import { confirmDialog, notify } from "../lib/dialogs";
 import { Link, useLocation } from "wouter";
 import { ArrowRight, Check, Clock, Copy, MessageSquarePlus, Play, Trash2 } from "lucide-react";
 import { api, fmtDate } from "../lib/api";
+import { useTalk } from "../lib/talk";
 import { useCopy } from "../lib/copy";
 import { publicBase, useAuth } from "../lib/auth";
 import { Chat, type ChatMessage } from "../components/Chat";
@@ -116,14 +117,19 @@ export default function AgentView({ id }: { id: string }) {
 
 function TestChat({ agent }: { agent: Agent }) {
   const { t } = useI18n();
-  const [key, setKey] = useState(0);
+  const talk = useTalk(`/api/agents/${agent.id}/talk`);
   return (
     <div className="flex h-full flex-col">
       <div className="flex justify-end border-b border-slate-100 bg-white px-4 py-2">
-        <Button variant="ghost" onClick={() => setKey((k) => k + 1)}><MessageSquarePlus className="size-4" /> {t("common.newConversation")}</Button>
+        <Button variant="ghost" onClick={talk.fresh}><MessageSquarePlus className="size-4" /> {t("common.newConversation")}</Button>
       </div>
       <div className="min-h-0 flex-1">
-        <Chat key={key} endpoint={`/api/agents/${agent.id}/chat`} allowPhoto placeholder={t("agent.writeTo", { name: agent.name })} emptyState={<p className="text-slate-500">{agent.greeting || t("agent.testHint")}</p>} />
+        {talk.loading ? <Spinner /> : (
+          <Chat
+            key={talk.round} {...talk.chat} onTurnStart={talk.started} onTurnEnd={talk.ended} endpoint={`/api/agents/${agent.id}/chat`} allowPhoto
+            placeholder={t("agent.writeTo", { name: agent.name })} emptyState={<p className="text-slate-500">{agent.greeting || t("agent.testHint")}</p>}
+          />
+        )}
       </div>
     </div>
   );

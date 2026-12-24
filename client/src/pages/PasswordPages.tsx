@@ -66,9 +66,11 @@ export function ResetPage({ token }: { token: string }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   // Whose new password it is. An old link says so before anything is typed, not after.
-  const [who, setWho] = useState<{ email: string; dead?: string } | null>(null);
+  const [who, setWho] = useState<{ email: string; opened?: string; dead?: string } | null>(null);
+  // An address nobody confirmed yet: did they open the account themselves? A yes keeps everything they connected.
+  const [mine, setMine] = useState<boolean | null>(null);
   useEffect(() => {
-    api<{ email: string }>(`/api/auth/reset/${encodeURIComponent(token)}`)
+    api<{ email: string; opened?: string }>(`/api/auth/reset/${encodeURIComponent(token)}`)
       .then(setWho)
       .catch((e: ApiError) => setWho({ email: "", dead: e.status === 400 ? e.message : undefined }));
   }, [token]);
@@ -82,10 +84,22 @@ export function ResetPage({ token }: { token: string }) {
         <p className="mt-4 text-center text-sm"><Link href="/login" className="text-brand-600">{t("auth.backToLogin")}</Link></p>
       </Frame>
     );
+  if (who.opened && mine === null)
+    return (
+      <Frame>
+        <h1 className="mb-3 text-xl font-bold">{t("verify.askTitle")}</h1>
+        <p className="mb-5 text-slate-600">{t("verify.askText", { email: `\u2068${who.email}\u2069`, who: who.opened })}</p>
+        <div className="space-y-2">
+          <Button className="w-full" onClick={() => setMine(true)}>{t("verify.mine")}</Button>
+          <Button variant="secondary" className="w-full" onClick={() => setMine(false)}>{t("verify.notMine")}</Button>
+        </div>
+      </Frame>
+    );
   return (
     <Frame>
       <h1 className="mb-1 text-xl font-bold">{t("auth.resetTitle")}</h1>
       {who.email && <p className="mb-4 text-sm text-slate-500"><bdi dir="ltr">{who.email}</bdi></p>}
+      {mine === false && <p className="mb-4 text-sm text-slate-600">{t("verify.takeOver")}</p>}
       <form
         className="relative space-y-4"
         onSubmit={async (e) => {
@@ -93,7 +107,7 @@ export function ResetPage({ token }: { token: string }) {
           setBusy(true);
           setError(null);
           try {
-            await api("/api/auth/reset", { body: { token, password } });
+            await api("/api/auth/reset", { body: { token, password, mine: mine === true } });
             await refresh();
             nav("/dashboard");
           } catch (err) {

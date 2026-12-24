@@ -7,6 +7,16 @@ import { useI18n } from "../lib/i18n";
 export const cn = clsx;
 
 type Variant = "primary" | "secondary" | "ghost" | "danger";
+/** The look of a button, also for a link that is pressed like one. */
+export const buttonCls = (variant: Variant = "primary", className?: string) =>
+  cn(
+    "inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition disabled:opacity-50 disabled:cursor-not-allowed",
+    variant === "primary" && "bg-brand-600 text-white hover:bg-brand-700 shadow-sm",
+    variant === "secondary" && "bg-white text-slate-700 border border-slate-200 hover:bg-slate-50",
+    variant === "ghost" && "text-slate-600 hover:bg-slate-100",
+    variant === "danger" && "bg-white text-red-600 border border-red-200 hover:bg-red-50",
+    className
+  );
 export function Button({
   variant = "primary",
   loading,
@@ -18,14 +28,7 @@ export function Button({
     <button
       {...rest}
       disabled={rest.disabled || loading}
-      className={cn(
-        "inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition disabled:opacity-50 disabled:cursor-not-allowed",
-        variant === "primary" && "bg-brand-600 text-white hover:bg-brand-700 shadow-sm",
-        variant === "secondary" && "bg-white text-slate-700 border border-slate-200 hover:bg-slate-50",
-        variant === "ghost" && "text-slate-600 hover:bg-slate-100",
-        variant === "danger" && "bg-white text-red-600 border border-red-200 hover:bg-red-50",
-        className
-      )}
+      className={buttonCls(variant, className)}
     >
       {loading && <Loader2 className="size-4 animate-spin" />}
       {children}
@@ -62,6 +65,19 @@ export function PageHeader({ title, subtitle, actions }: { title: string; subtit
         {subtitle && <p className="mt-1 text-slate-500">{subtitle}</p>}
       </div>
       {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
+    </div>
+  );
+}
+
+/** Two or three views of one page, side by side: this or that. */
+export function Segments<K extends string>({ value, options, onChange, label }: { value: K; options: { key: K; label: ReactNode }[]; onChange: (key: K) => void; label: string }) {
+  return (
+    <div role="group" aria-label={label} className="flex rounded-lg border border-slate-200 bg-white p-0.5 text-sm">
+      {options.map((o) => (
+        <button key={o.key} type="button" aria-pressed={value === o.key} onClick={() => onChange(o.key)} className={cn("rounded-md px-3 py-1.5 font-medium transition-colors", value === o.key ? "bg-brand-50 text-brand-700" : "text-slate-600 hover:text-slate-900")}>
+          {o.label}
+        </button>
+      ))}
     </div>
   );
 }

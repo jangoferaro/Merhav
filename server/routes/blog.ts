@@ -5,7 +5,7 @@ import { PostInput, deletePost, getPost, listPosts, savePost, writePost } from "
 import { getMedia, mediaPath } from "../modules/studio";
 import { getSiteSettings } from "../modules/site";
 import { visiblePage } from "../modules/siteInspect";
-import { h, ws } from "./util";
+import { h, long, ws } from "./util";
 import { tr } from "../locale";
 
 export const blog = Router();
@@ -28,22 +28,22 @@ blog.delete(
 blog.post(
   "/blog/write",
   requireAuth,
-  h(async (req, res) => {
+  long("article", async (req, res) => {
     const { topic } = z.object({ topic: z.string().min(3).max(1000) }).parse(req.body);
     res.json(await writePost(ws(req), topic));
-  })
+  }, (sent) => ({ title: sent.topic }))
 );
 
 /** The article as an Instagram carousel in the brand: slides in the content studio, and a caption. */
 blog.post(
   "/blog/:id/carousel",
   requireAuth,
-  h(async (req, res) => {
+  long("post", async (req, res) => {
     const p = getPost(ws(req), req.params.id);
     if (!p) return res.status(404).json({ error: tr(req, "err.notFound") });
     const { makeCarousel } = await import("../modules/carousel");
     res.json(await makeCarousel(ws(req), { title: p.title, body: `${p.excerpt}\n\n${p.body}` }));
-  })
+  }, undefined, (c: { slides: { id: string }[] }) => c.slides[0]?.id)
 );
 blog.post(
   "/carousel/send",

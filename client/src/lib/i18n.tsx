@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { asLocale, DEFAULT_LOCALE, isLocale, localeForHost, localeInfo, LOCALES, type Locale } from "@shared/locale";
 import { brandFor } from "@shared/brand";
-import { fmtDateTime, fmtDay, fmtMoney, fmtNumber, translate, type MessageKey, type Vars } from "@shared/i18n";
+import { fmtDateTime, fmtDay, fmtFrom, fmtMoney, fmtNumber, fmtWhen, translate, type MessageKey, type Vars } from "@shared/i18n";
 import { useAuth } from "./auth";
 
 const STORAGE_KEY = "locale";
@@ -95,6 +95,10 @@ export function useI18n() {
       money: (n: number) => fmtMoney(locale, n),
       date: (t: number | string) => fmtDateTime(locale, t),
       day: (t: number | string) => fmtDay(locale, t),
+      /** Today, yesterday, 12 Dec. */
+      from: (t: number) => fmtFrom(locale, t),
+      /** Today at 18:00, tomorrow at 9:00, 27 Dec, 10:00. */
+      when: (t: number) => fmtWhen(locale, t),
     }),
     [locale, setLocale, locked]
   );

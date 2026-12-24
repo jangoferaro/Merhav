@@ -1,3 +1,4 @@
+import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -37,6 +38,7 @@ import {
 } from "../../shared/brandkit";
 import { LATIN_FACES } from "../../shared/extraFonts";
 import { OwnDesign, joinedSince, offerFor, ownConcepts, ownSystem } from "./brandStart";
+import { dropKept, kept, smaller } from "./small";
 import { getMedia, mediaPath } from "./studio";
 import { renderPng } from "./studio/render";
 
@@ -222,6 +224,24 @@ export function logoImg(ws: string, k: BrandKit) {
   const m = k.logoMediaId ? getMedia(ws, k.logoMediaId) : null;
   if (!m) return null;
   return `data:${m.mime};base64,${fs.readFileSync(mediaPath(m)).toString("base64")}`;
+}
+
+/** This run of the program: another one may draw the same brand differently. */
+const RUN = process.env.RAILWAY_GIT_COMMIT_SHA || String(Date.now());
+/** Names what the brand looks like now: the same until something of it changes. */
+export function brandMark(ws: string) {
+  const { ideas: _i, ...k } = getBrandKit(ws);
+  return crypto.createHash("sha1").update(JSON.stringify([k, market(ws), RUN])).digest("hex").slice(0, 12);
+}
+/** The file of a brand asset, drawn once for each look of the brand (`small`: a small copy of it). */
+export async function brandFile(ws: string, kind: AssetKind, small = false): Promise<string> {
+  const mark = `brand-${brandMark(ws)}-`;
+  const whole = await kept(ws, `${mark}${kind}.png`, async () => {
+    const png = await renderBrandAsset(ws, kind);
+    dropKept(ws, "brand-", mark);
+    return png;
+  });
+  return small ? kept(ws, `${mark}${kind}.webp`, () => smaller(whole)) : whole;
 }
 
 export async function renderBrandAsset(ws: string, kind: AssetKind) {

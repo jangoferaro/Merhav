@@ -1,5 +1,5 @@
 import { Route, Switch, Redirect, useLocation } from "wouter";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { AuthProvider, useAuth } from "./lib/auth";
 import { I18nProvider, useI18n } from "./lib/i18n";
 import { DialogHost } from "./lib/dialogs";
@@ -34,6 +34,7 @@ import Record from "./pages/Record";
 import Launch from "./pages/Launch";
 import SocialPage from "./pages/Social";
 import Office from "./pages/Office";
+import GalleryPage from "./pages/Gallery";
 import Blog from "./pages/Blog";
 import BlogPostPage from "./pages/BlogPostPage";
 import { AccessibilityHe, PrivacyHe, TermsHe } from "./pages/LegalHe";
@@ -70,6 +71,15 @@ function Private({ children }: { children: React.ReactNode }) {
 /** Links like /settings#whatsapp: the page loads its data first, so wait for the section, then scroll to it. */
 function HashScroll() {
   const [loc] = useLocation();
+  // Also when the person is already on that page: "create a post", pressed in the studio, goes to the place itself.
+  const [asked, ask] = useState(0);
+  useEffect(() => {
+    const again = () => ask((n) => n + 1);
+    for (const e of ["pushState", "hashchange"]) window.addEventListener(e, again);
+    return () => {
+      for (const e of ["pushState", "hashchange"]) window.removeEventListener(e, again);
+    };
+  }, []);
   useEffect(() => {
     const id = window.location.hash.slice(1);
     if (!id) return;
@@ -82,7 +92,7 @@ function HashScroll() {
       }
     }, 100);
     return () => clearInterval(timer);
-  }, [loc]);
+  }, [loc, asked]);
   return null;
 }
 
@@ -137,6 +147,7 @@ function Routes() {
       <Route path="/plan"><Private><Plan /></Private></Route>
       <Route path="/studio/record"><Private><Record /></Private></Route>
       <Route path="/studio"><Private><Studio /></Private></Route>
+      <Route path="/gallery"><Private><GalleryPage /></Private></Route>
       <Route path="/launch"><Private><Launch /></Private></Route>
       <Route path="/social"><Private><SocialPage /></Private></Route>
       <Route path="/office"><Private><Office /></Private></Route>

@@ -25,6 +25,7 @@ import { creativeFreedom } from "../profession/creative/switches";
 import { freeInstructions } from "../profession/creative/freeText";
 import { deniedTools, enforcePermissions, noteOwnerPermissionChange, precedencePrompt } from "../precedence";
 import { wsNowLine } from "./localTime";
+import { begin, ownWords } from "./now";
 import { craftOn, craftPrompt } from "../profession/craft";
 
 export type AgentRow = {
@@ -681,72 +682,90 @@ async function runAgentTurnAs(opts: TurnOpts) {
   const n = inFlight.get(key) ?? 0;
   if (n >= MAX_AT_ONCE[kind]) throw new UserError("err.busyTryAgain", undefined, 429);
   inFlight.set(key, n + 1);
+  // On the board from here to its end, whoever is looking and whichever screen they are on.
+  const seen = begin(ws, {
+    kind: kind === "customer" ? "customer" : opts.channel === "routine" ? "routine" : "talk",
+    agent: opts.agent.id, channel: opts.channel, by: opts.board?.by,
+    // The owner's, a routine's (it says what the owner wants done), or one that came in through the business's own key.
+    private: kind === "team" && (!!opts.byOwner || opts.channel === "routine" || !opts.board),
+    title: opts.board?.title ?? (kind === "customer" ? "" : opts.userText), conversation: opts.board?.conversation ?? opts.ownerConversationId ?? opts.conversationId,
+  });
+  const listener = opts.onEvent;
   try {
-    // The owner's own turn: whatever the team did is checked against the action records, and what
-    // did not fully work is added under the answer in plain words (7B), even if the model left it out.
-    // A customer (or anyone not the owner) never gets the business's entry codes from the team, whatever the model
-    // wrote: the owner sends them personally (accessSecrets.ts). The kept history is masked too.
-    if (kind === "customer" || !opts.byOwner) return withoutAccessSecrets(ws, withoutToolNames(await runTurn(opts)));
-    // 7D.4 part 6: the owner's photos are kept with the business's photos, so the team can work on them
-    // (the designer brings them in by id); the turn still sees them directly.
-    let photoIds: string[] = [];
-    if (opts.images?.length) {
-      const kept = await keepOwnerPhotoIds(ws, opts.images);
-      photoIds = kept.ids;
-      opts = { ...opts, userText: opts.userText + kept.note };
-    }
-    const { withAgentRun, ownerNotice } = await import("../actionResults");
-    const { withOwnerWords } = await import("./design/ownerWords");
-    const t0 = Date.now();
-    let ran: { value: Awaited<ReturnType<typeof runTurn>>; results: Awaited<ReturnType<typeof withAgentRun>>["results"] };
-    try {
-      ran = await withAgentRun({ workspaceId: ws, agentId: opts.agent.id }, () => withOwnerWords(opts.userText, () => runTurn(opts), photoIds, t0));
-    } catch (e) {
-      // Spot2-1: a turn of design work that stops on an error (the cap's refusal, a failed call, a timeout of the model
-      // service) still ends with the owner's closing message, written by code from the records, with no model call.
-      const closed = await (await import("./design/closing")).closeStoppedTurn(ws, t0, e, opts.userText);
-      if (!closed) throw e;
-      const err = e as { appended?: MessageParam[] };
-      const appended = [...(err.appended ?? []), { role: "assistant", content: [{ type: "text", text: closed }] } as MessageParam];
-      opts.onEvent?.({ type: "text", delta: `\n\n${closed}` });
-      return { appended, text: closed };
-    }
-    const { value: res, results } = ran;
-    // V2 run 3: what this turn delivered, written by code from the records (design work only; "" otherwise).
-    // Close-out: per format, what the owner asked (their own words of this turn), made, delivered and what is missing.
-    // A turn that stopped already ended with this summary from the records (llm.ts): it is not added twice.
-    const summarized = !!(res as { summarized?: boolean }).summarized;
-    const DL = await import("./design/deliveryLine");
-    const line = summarized ? "" : DL.deliveryLine(ws, t0, { ownerText: opts.userText });
-    // Spot-1: a turn that stopped already ended with the whole summary from the records; the loop's own record of
-    // that stop ("action: partly done") would only say it again.
-    const notice = await ownerNotice(ws, summarized ? results.filter((r) => r.kind !== "agent.turn") : results);
-    const note = [notice, line].filter(Boolean).join("\n\n");
-    // Spot-1: the owner's answer of a design turn, short and true (ownerText.ts): no internal ids, one status block,
-    // no retry nobody scheduled, no profile price advice after a one-off price, no "only the price" when more changed.
-    const design = summarized || !!line;
-    const { toolNames, ...out } = res as typeof res & { toolNames?: string[] };
-    if (!note && !design) return out;
-    const full = note ? `${out.text}\n\n${note}` : out.text;
-    const text = design
-      ? (await import("./design/ownerText")).polishOwnerText(full, { locale: workspaceLocale(ws) === "it" ? "it" : "he", toolNames, ownerText: opts.userText, moreThanPrice: DL.turnChanges(ws, t0).some((c) => c.changes.items.length > c.changes.prices.length) })
-      : full;
-    if (note) opts.onEvent?.({ type: "text", delta: `\n\n${note}` });
-    const last = [...out.appended].reverse().find((m) => m.role === "assistant");
-    if (last && Array.isArray(last.content)) {
-      const blocks = last.content as { type: string; text?: string }[];
-      if (design) {
-        // the answer as the owner reads it: one text block in place of the model's (and the note's)
-        const keep = blocks.filter((b) => b.type !== "text");
-        blocks.splice(0, blocks.length, ...keep, { type: "text", text });
-      } else blocks.push({ type: "text", text: `\n\n${note}` });
-    }
-    return { ...out, text };
+    const out = await answerTurn({ ...opts, onEvent: (e) => (seen.event(e), listener?.(e)) }, ws, kind);
+    seen.end(true);
+    return out;
+  } catch (e) {
+    seen.end(false);
+    throw e;
   } finally {
     const left = (inFlight.get(key) ?? 1) - 1;
     if (left > 0) inFlight.set(key, left);
     else inFlight.delete(key);
   }
+}
+
+async function answerTurn(opts: TurnOpts, ws: string, kind: "team" | "customer") {
+  // The owner's own turn: whatever the team did is checked against the action records, and what
+  // did not fully work is added under the answer in plain words (7B), even if the model left it out.
+  // A customer (or anyone not the owner) never gets the business's entry codes from the team, whatever the model
+  // wrote: the owner sends them personally (accessSecrets.ts). The kept history is masked too.
+  if (kind === "customer" || !opts.byOwner) return withoutAccessSecrets(ws, withoutToolNames(await runTurn(opts)));
+  // 7D.4 part 6: the owner's photos are kept with the business's photos, so the team can work on them
+  // (the designer brings them in by id); the turn still sees them directly.
+  let photoIds: string[] = [];
+  if (opts.images?.length) {
+    const kept = await keepOwnerPhotoIds(ws, opts.images);
+    photoIds = kept.ids;
+    opts = { ...opts, userText: opts.userText + kept.note };
+  }
+  const { withAgentRun, ownerNotice } = await import("../actionResults");
+  const { withOwnerWords } = await import("./design/ownerWords");
+  const t0 = Date.now();
+  let ran: { value: Awaited<ReturnType<typeof runTurn>>; results: Awaited<ReturnType<typeof withAgentRun>>["results"] };
+  try {
+    ran = await withAgentRun({ workspaceId: ws, agentId: opts.agent.id }, () => withOwnerWords(opts.userText, () => runTurn(opts), photoIds, t0));
+  } catch (e) {
+    // Spot2-1: a turn of design work that stops on an error (the cap's refusal, a failed call, a timeout of the model
+    // service) still ends with the owner's closing message, written by code from the records, with no model call.
+    const closed = await (await import("./design/closing")).closeStoppedTurn(ws, t0, e, opts.userText);
+    if (!closed) throw e;
+    const err = e as { appended?: MessageParam[] };
+    const appended = [...(err.appended ?? []), { role: "assistant", content: [{ type: "text", text: closed }] } as MessageParam];
+    opts.onEvent?.({ type: "text", delta: `\n\n${closed}` });
+    return { appended, text: closed };
+  }
+  const { value: res, results } = ran;
+  // V2 run 3: what this turn delivered, written by code from the records (design work only; "" otherwise).
+  // Close-out: per format, what the owner asked (their own words of this turn), made, delivered and what is missing.
+  // A turn that stopped already ended with this summary from the records (llm.ts): it is not added twice.
+  const summarized = !!(res as { summarized?: boolean }).summarized;
+  const DL = await import("./design/deliveryLine");
+  const line = summarized ? "" : DL.deliveryLine(ws, t0, { ownerText: opts.userText });
+  // Spot-1: a turn that stopped already ended with the whole summary from the records; the loop's own record of
+  // that stop ("action: partly done") would only say it again.
+  const notice = await ownerNotice(ws, summarized ? results.filter((r) => r.kind !== "agent.turn") : results);
+  const note = [notice, line].filter(Boolean).join("\n\n");
+  // Spot-1: the owner's answer of a design turn, short and true (ownerText.ts): no internal ids, one status block,
+  // no retry nobody scheduled, no profile price advice after a one-off price, no "only the price" when more changed.
+  const design = summarized || !!line;
+  const { toolNames, ...out } = res as typeof res & { toolNames?: string[] };
+  if (!note && !design) return out;
+  const full = note ? `${out.text}\n\n${note}` : out.text;
+  const text = design
+    ? (await import("./design/ownerText")).polishOwnerText(full, { locale: workspaceLocale(ws) === "it" ? "it" : "he", toolNames, ownerText: opts.userText, moreThanPrice: DL.turnChanges(ws, t0).some((c) => c.changes.items.length > c.changes.prices.length) })
+    : full;
+  if (note) opts.onEvent?.({ type: "text", delta: `\n\n${note}` });
+  const last = [...out.appended].reverse().find((m) => m.role === "assistant");
+  if (last && Array.isArray(last.content)) {
+    const blocks = last.content as { type: string; text?: string }[];
+    if (design) {
+      // the answer as the owner reads it: one text block in place of the model's (and the note's)
+      const keep = blocks.filter((b) => b.type !== "text");
+      blocks.splice(0, blocks.length, ...keep, { type: "text", text });
+    } else blocks.push({ type: "text", text: `\n\n${note}` });
+  }
+  return { ...out, text };
 }
 
 async function runTurn(opts: {
@@ -769,6 +788,8 @@ async function runTurn(opts: {
   taint?: Taint;
   /** The owner's own conversation with the team (their WhatsApp line), where system notices land. */
   ownerConversationId?: string;
+  /** For the board of what is happening (now.ts) only: the stored conversation, and what the work is called. */
+  board?: { conversation?: string; title?: string; by?: string };
   onEvent?: (e: LoopEvent) => void;
 }) {
   const taint: Taint = opts.taint ?? { on: false };
@@ -1178,11 +1199,11 @@ export function toChatView(history: MessageParam[]) {
     if (m.role !== "user" && m.role !== "assistant") continue;
     if (!m.content) continue;
     if (typeof m.content === "string") {
-      out.push({ role: m.role, text: m.content, tools: [] });
+      out.push({ role: m.role, text: m.role === "user" ? ownWords(m.content) : m.content, tools: [] });
       continue;
     }
     if (m.role === "user") {
-      const text = m.content.map((b) => (b.type === "text" ? b.text : "")).join("");
+      const text = ownWords(m.content.map((b) => (b.type === "text" ? b.text : "")).join(""));
       if (text) out.push({ role: "user", text, tools: [] });
       continue;
     }

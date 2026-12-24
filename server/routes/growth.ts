@@ -2,7 +2,7 @@ import { actorFromRequest, assertCanApprove } from "../authority";
 import { Router } from "express";
 import { z } from "zod";
 import { requireAuth } from "../auth";
-import { h, ws } from "./util";
+import { h, long, ws } from "./util";
 import { generateLaunch, getLaunch, launchPosts, setLaunchDone } from "../modules/launch";
 import type { Request, Response, NextFunction } from "express";
 import { ENV } from "../env";
@@ -18,10 +18,10 @@ growth.get("/launch", requireAuth, h((req, res) => res.json(getLaunch(ws(req))))
 growth.post(
   "/launch/generate",
   requireAuth,
-  h(async (req, res) => {
+  long("launch", async (req, res) => {
     const { goal } = z.object({ goal: z.string().max(1000).default("") }).parse(req.body ?? {});
     res.json(await generateLaunch(ws(req), goal));
-  })
+  }, (sent) => ({ title: sent.goal }))
 );
 
 growth.put(
@@ -36,7 +36,7 @@ growth.put(
 growth.post(
   "/launch/posts",
   requireAuth,
-  h(async (req, res) => {
+  long("post", async (req, res) => {
     const made = await launchPosts(ws(req));
     res.json({ made: made.length });
   })
@@ -109,7 +109,7 @@ growth.post(
   "/google-kit",
   requireAuth,
   ownerOnly,
-  h(async (req, res) => res.json({ kit: await (await import("../modules/googleKit")).makeGoogleKit(ws(req)) }))
+  long("google", async (req, res) => res.json({ kit: await (await import("../modules/googleKit")).makeGoogleKit(ws(req)) }))
 );
 growth.get("/gbp/locations", requireAuth, ownerOnly, h(async (req, res) => res.json(await gbpLocations(ws(req)))));
 growth.put(
@@ -185,11 +185,11 @@ growth.delete(
 growth.post(
   "/broadcasts/suggest",
   requireAuth,
-  h(async (req, res) => {
+  long("copy", async (req, res) => {
     const { occasion } = z.object({ occasion: z.string().max(500).default("") }).parse(req.body ?? {});
     const { suggestBroadcast } = await import("../modules/broadcast");
     res.json({ text: await suggestBroadcast(ws(req), occasion) });
-  })
+  }, (sent) => ({ title: sent.occasion, href: "/social" }))
 );
 growth.post(
   "/broadcasts/preview",

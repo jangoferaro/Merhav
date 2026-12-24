@@ -1,5 +1,6 @@
 import { fmtDateTime } from "@shared/i18n";
 import { getLocale, t } from "./i18n";
+import { asked, poke } from "./now";
 
 export class ApiError extends Error {
   /** 7D.16-M4: `body` is the server's JSON answer (e.g. a code that asks the screen for a confirmation). */
@@ -30,15 +31,20 @@ const noticeSignedOut = (status: number, path: string) => status === 401 && !pat
 
 export async function api<T = any>(path: string, opts: { method?: string; body?: unknown } = {}): Promise<T> {
   let res: Response;
+  const method = opts.method ?? (opts.body !== undefined ? "POST" : "GET");
+  // Whatever makes or changes something shows at once in the bar at the top of the page (components/NowBar.tsx).
+  const answered = method === "GET" ? undefined : asked();
   try {
     res = await fetch(path, {
-      method: opts.method ?? (opts.body !== undefined ? "POST" : "GET"),
+      method,
       headers: opts.body !== undefined ? { "Content-Type": "application/json" } : undefined,
       body: opts.body !== undefined ? JSON.stringify(opts.body) : undefined,
       credentials: "same-origin",
     });
   } catch {
     throw new ApiError(failureText(0), 0);
+  } finally {
+    answered?.();
   }
   const data = await res.json().catch(() => ({}));
   noticeSignedOut(res.status, path);
@@ -59,6 +65,17 @@ export type StreamEvent =
 
 /** POSTs JSON and reads the server-sent-events reply. */
 export async function stream(path: string, body: unknown, onEvent: (e: StreamEvent) => void) {
+  const answered = asked();
+  try {
+    await streaming(path, body, (e) => {
+      if (e.type !== "text" && e.type !== "tool_result") poke();
+      onEvent(e);
+    });
+  } finally {
+    answered();
+  }
+}
+async function streaming(path: string, body: unknown, onEvent: (e: StreamEvent) => void) {
   const res = await fetch(path, {
     method: "POST",
     headers: { "Content-Type": "application/json" },

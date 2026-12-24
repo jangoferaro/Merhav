@@ -23,6 +23,8 @@ import { payments } from "./routes/payments";
 import { studio } from "./routes/studio";
 import { blog } from "./routes/blog";
 import { atelier } from "./routes/atelier";
+import { gallery } from "./routes/gallery";
+import { nowRoutes } from "./routes/now";
 import { pages } from "./modules/atelier/serve";
 import { handleMcp } from "./mcp";
 import { setupClient } from "./vite";
@@ -113,6 +115,8 @@ export function createApp() {
     });
   });
   app.all("/api/mcp", (_req, res) => res.status(405).set("Allow", "POST").json({ jsonrpc: "2.0", error: { code: -32000, message: "Method not allowed" }, id: null }));
+  app.use("/api", nowRoutes);
+  app.use("/api", gallery);
   app.use("/api", core);
   app.use("/api", team);
   app.use("/api", results);

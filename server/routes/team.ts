@@ -6,15 +6,15 @@ import { z } from "zod";
 import { actorFromRequest, APPROVAL_KINDS, canApprove, grantApproval, listGrants, revokeApproval } from "../authority";
 import { db, now } from "../db";
 import { ENV } from "../env";
-import { createUserWithMembership, hashPassword, passwordContext, ipBucket, rateLimit, requireAdmin, requireAuth, endSession, resolveAuth, sha256, startSession } from "../auth";
+import { createUserWithMembership, passwordContext, ipBucket, rateLimit, readCookie, requireAdmin, requireAuth, resolveAuth, setPassword, sha256, startSession } from "../auth";
 import { linkBase, mailConfigured, sendMail } from "../mailer";
 import { brandFor } from "../../shared/brand";
 import { translate } from "../../shared/i18n";
 import {reqLocale, tr, workspaceLocale } from "../locale";
 import { h, ws } from "./util";
 import { passwordProblem } from "../../shared/password";
-import { disown, needVerified, takeBack, useVerification, verificationState } from "../modules/emailVerify";
-import { onEmailVerified } from "../modules/trial";
+import { disown, needVerified, proveEmail, registration, takeOver, useVerification, verificationState } from "../modules/emailVerify";
+import { GOOGLE_PROOF } from "./googleLogin";
 
 export const team = Router();
 
@@ -77,22 +77,22 @@ team.post("/auth/verify/:token", (req, res) => {
   const site = req.get("sec-fetch-site");
   const origin = req.get("origin");
   if ((site && site !== "same-origin" && site !== "none") || (origin && origin !== "null" && new URL(origin).host !== req.get("host"))) return res.status(403).type("text").send("Forbidden");
-  const token = req.params.token;
-  const here = signedInAs(req, verificationState(token).userId);
+  const token = req.params.token, { userId } = verificationState(token), here = signedInAs(req, userId);
   // The page again, which now says how things stand.
   const told = () => res.redirect(303, `/api/auth/verify/${encodeURIComponent(token)}`);
-  if (req.query.who === "not" && !here) {
-    disown(token);
-    return told();
-  }
-  const r = useVerification(token, here || req.query.who === "mine");
-  if (!r) return told();
-  // Pressed outside the account's own session, without a word on whose it is: the mailbox's owner picks the password from here.
-  if (r.resetToken) {
-    endSession(req, res);
-    return res.redirect(303, `/reset/${r.resetToken}`);
-  }
-  if (!here) return told();
+  // Outside the account's own session they say whose registration it is; a press without that word (the page was open
+  // since before they signed out) is asked, never guessed: a guess cancelled an owner's password on their first evening.
+  if (!here && req.query.who !== "mine" && req.query.who !== "not") return told();
+  const mine = here || req.query.who === "mine";
+  if (!(mine ? useVerification(token) : disown(token))) return told();
+  if (here) return res.redirect(303, "/dashboard?verified=1");
+  // From the mail they go back to where they were. From Google, in this same browser, the answer is also the way in.
+  if (readCookie(req, GOOGLE_PROOF) !== token) return told();
+  res.clearCookie(GOOGLE_PROOF, { path: "/api/auth/verify" });
+  if (!mine) proveEmail(userId!);
+  const m = db().prepare("SELECT workspace_id FROM members WHERE user_id = ? LIMIT 1").get(userId!) as { workspace_id: string } | undefined;
+  if (!m) return res.redirect(303, "/login?google=failed");
+  startSession(res, userId!, m.workspace_id, req);
   res.redirect(303, "/dashboard?verified=1");
 });
 team.post(
@@ -130,20 +130,24 @@ team.post(
   })
 );
 
-/** Whose new password this is, before anything is typed: the browser then keeps it under the right name, and an old link says so at once. */
+/**
+ * Whose new password this is, before anything is typed: the browser then keeps it under the right name, and an old link says
+ * so at once. While the address is unproven, also what was typed when the account was opened: they say whether that was them.
+ */
 team.get(
   "/auth/reset/:token",
   h((req, res) => {
     res.set("Cache-Control", "no-store");
-    const u = db().prepare("SELECT u.email FROM password_resets r JOIN users u ON u.id = r.user_id WHERE r.token_hash = ? AND r.used_at IS NULL AND r.expires_at >= ?").get(sha256(req.params.token), now()) as { email: string } | undefined;
-    if (!u) return res.status(400).json({ error: tr(req, "err.resetInvalid") });
-    res.json(u);
+    const row = db().prepare("SELECT user_id FROM password_resets WHERE token_hash = ? AND used_at IS NULL AND expires_at >= ?").get(sha256(req.params.token), now()) as { user_id: string } | undefined;
+    if (!row) return res.status(400).json({ error: tr(req, "err.resetInvalid") });
+    const { email, name, business, proven } = registration(row.user_id);
+    res.json(proven || signedInAs(req, row.user_id) ? { email } : { email, opened: [name, business].filter(Boolean).join(", ") });
   })
 );
 team.post(
   "/auth/reset",
   h((req, res) => {
-    const { token, password } = z.object({ token: z.string().min(10), password: z.string() }).parse(req.body);
+    const { token, password, mine } = z.object({ token: z.string().min(10), password: z.string(), mine: z.boolean().default(false) }).parse(req.body);
     const row = db().prepare("SELECT user_id, expires_at, used_at FROM password_resets WHERE token_hash = ?").get(sha256(token)) as
       | { user_id: string; expires_at: number; used_at: number | null }
       | undefined;
@@ -152,11 +156,11 @@ team.post(
     if (!ws0) return res.status(409).json({ error: tr(req, "err.noWorkspace") });
     const problem = passwordProblem(password, passwordContext(row.user_id, ws0?.workspace_id));
     if (problem) return res.status(400).json({ error: tr(req, problem) });
-    // The link reached their inbox, so the e-mail is theirs.
-    const wasVerified = (db().prepare("SELECT email_verified FROM users WHERE id = ?").get(row.user_id) as { email_verified: number }).email_verified;
-    db().prepare("UPDATE users SET password_hash = ?, email_verified = 1, weak_password = 0 WHERE id = ?").run(hashPassword(password), row.user_id);
-    if (!wasVerified) takeBack(row.user_id);
-    onEmailVerified(row.user_id);
+    // The link reached their inbox, so the e-mail is theirs. The account too, once it was proven or they say they opened it;
+    // otherwise whoever did loses it.
+    if (!registration(row.user_id).proven && !mine && !signedInAs(req, row.user_id)) takeOver(row.user_id);
+    setPassword(row.user_id, password);
+    proveEmail(row.user_id);
     db().prepare("UPDATE password_resets SET used_at = ? WHERE token_hash = ?").run(now(), sha256(token));
     // Log out every existing session of this user, then start a fresh one.
     db().prepare("DELETE FROM sessions WHERE user_id = ?").run(row.user_id);

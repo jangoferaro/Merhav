@@ -5,13 +5,15 @@ import { rateLimit, requireAuth } from "../auth";
 import { addDocument, deleteDocument, listDocuments } from "../modules/brain";
 import { appendMessages, findOrCreateConversation, loadHistory, toChatView } from "../modules/agents";
 import { buildTools } from "../modules/tools";
-import { friendlyError, pdfToText, runToolLoop, type MessageParam } from "../llm";
+import { pdfToText, runToolLoop, type MessageParam } from "../llm";
+import { begin, lastTalk } from "../modules/now";
+import type { LastTalk } from "../../shared/now";
 import { brandFor } from "../../shared/brand";
 import { languageRuleFor } from "../upgrades/coreTexts";
-import { h, isOwnerUser, serial, sse, ws } from "./util";
+import { answerOnScreen, h, isOwnerUser, ws } from "./util";
 import { assertAi, assertRoom, countAiReply } from "../plans";
 import { parseProfile, profilePrompt } from "../../shared/profile";
-import { reqLocale, tr } from "../locale";
+import { tr } from "../locale";
 import { nowLine } from "../../shared/time";
 
 export const brain = Router();
@@ -91,6 +93,15 @@ brain.get(
   })
 );
 
+/** The last talk with the brain, as it stands: whoever left the page and comes back goes on from there. */
+brain.get(
+  "/talk",
+  h((req, res) => {
+    const user = req.auth!.user?.id, t = user ? lastTalk(ws(req), null, user, isOwnerUser(req)) : null;
+    res.json(t && ({ ...t, messages: toChatView(loadHistory(t.id)) } satisfies LastTalk));
+  })
+);
+
 brain.get(
   "/conversations/:id",
   h((req, res) => {
@@ -127,11 +138,11 @@ brain.post(
     } else convId = findOrCreateConversation(w, null, "brain", "web", "", message);
 
     assertAi(w);
-    const out = sse(res);
-    out.send({ type: "conversation", id: convId });
-    try {
-      await serial(convId, async () => {
-        const history = loadHistory(convId!);
+    const conv = convId;
+    await answerOnScreen(req, res, conv, message, async (send) => {
+      const seen = begin(w, { kind: "brain", by: req.auth!.user?.id, title: message, conversation: conv });
+      try {
+        const history = loadHistory(conv);
         const userMsg: MessageParam = { role: "user", content: message };
         const result = await runToolLoop({
           workspaceId: w,
@@ -139,15 +150,15 @@ brain.post(
           system: brainSystem(w),
           history: [...history, userMsg],
           tools: buildTools(w, ["knowledge", "read_data"], tr(req, "actor.brain")),
-          onEvent: (e) => out.send(e),
+          onEvent: (e) => (seen.event(e), send(e)),
         });
-        appendMessages(convId!, [userMsg, ...result.appended]);
+        appendMessages(conv, [userMsg, ...result.appended]);
         countAiReply(w, "brain");
-      });
-      out.send({ type: "done" });
-    } catch (e) {
-      out.send({ type: "error", error: friendlyError(e, reqLocale(req)) });
-    }
-    out.end();
+        seen.end(true);
+      } catch (e) {
+        seen.end(false);
+        throw e;
+      }
+    });
   })
 );

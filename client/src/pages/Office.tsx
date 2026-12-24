@@ -1,10 +1,17 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Link } from "wouter";
-import { Check, Crown, Users, Volume2, VolumeX, X } from "lucide-react";
-import type { MessageKey } from "@shared/i18n";
+import { Link, useLocation, useSearch } from "wouter";
+import { Check, Crown, MessageSquarePlus, Users, Volume2, VolumeX, X } from "lucide-react";
+import { hasKey, type MessageKey } from "@shared/i18n";
+import { doing } from "@shared/doing";
+import type { Piece } from "@shared/gallery";
+import type { NowLine, NowRun } from "@shared/now";
 import { api, type StreamEvent } from "../lib/api";
+import { whatName } from "../lib/gallery";
 import { useI18n } from "../lib/i18n";
-import { Chat, toolLabel } from "../components/Chat";
+import { useNow } from "../lib/now";
+import { takeBrought, useTalk } from "../lib/talk";
+import { Chat } from "../components/Chat";
+import { useNowWords } from "../components/NowBar";
 import { AgentBee } from "../components/Bee";
 import { shownRole } from "@shared/team/shown";
 import { Button, Card, ErrorText, PageHeader, Spinner, cn } from "../components/ui";
@@ -12,19 +19,33 @@ import { Button, Card, ErrorText, PageHeader, Spinner, cn } from "../components/
 type Member = { id: string; name: string; role: string; parent_id: string | null; department: string; avatar: string; description: string; widget_enabled: boolean };
 type Chart = { available: boolean; installed: boolean; ceo: string | null; agents: Member[] };
 type State = { status: "idle" | "working" | "done" | "failed"; note: string };
-type LogLine = { id: number; text: string; kind: "start" | "done" | "fail" };
 
 const DEPTS = ["marketing", "sales", "service", "operations"] as const;
 
-/** The owner talks to the CEO on one side and watches the whole team work on the other. */
+/**
+ * The owner talks to the CEO on one side and watches the whole team work on the other. Who is at work is read from the
+ * board of the whole business (lib/now.ts): it does not matter who asked, on which screen or on WhatsApp, nor whether
+ * this page was open when it began.
+ */
 export default function Office() {
   const { t, brand } = useI18n();
+  const w = useNowWords();
+  const { now, skew } = useNow(true);
   const [chart, setChart] = useState<Chart | null>(null);
-  const [states, setStates] = useState<Record<string, State>>({});
-  const [log, setLog] = useState<LogLine[]>([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const logId = useRef(0);
+  const talk = useTalk(chart?.ceo ? `/api/agents/${chart.ceo}/talk` : undefined);
+  // Came from a piece in the gallery to ask for a change: the team is told which one, with the words.
+  const [, go] = useLocation();
+  const which = new URLSearchParams(useSearch()).get("about");
+  const [about, setAbout] = useState<Piece | null>(null);
+  useEffect(() => {
+    let left = false;
+    if (which) void api<Piece | null>(`/api/gallery/piece/${encodeURIComponent(which)}`).then((p) => !left && setAbout(p), () => {});
+    else setAbout(null);
+    return () => void (left = true);
+  }, [which]);
+  const answeredAbout = () => which && go("/office", { replace: true });
   // Read the CEO's answer aloud (the owner can talk with the microphone and listen back).
   const [voice, setVoice] = useState(() => localStorage.getItem("office.voice") === "1");
   const spoken = useRef("");
@@ -41,40 +62,53 @@ export default function Office() {
   useEffect(() => {
     load();
   }, []);
+  const setUp = async () => {
+    setBusy(true);
+    setError(null);
+    try {
+      await api("/api/aiteam/install", { method: "POST", body: {} });
+      await load();
+    } catch (err) {
+      setError((err as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  };
+  // Asked for something on the home page: whoever asks the team for work wants the team, also when it was not set up yet.
+  const [first, setFirst] = useState(takeBrought);
+  useEffect(() => {
+    if (first && chart && !chart.installed && chart.available) void setUp();
+  }, [chart]);
 
   const byId = useMemo(() => new Map((chart?.agents ?? []).map((a) => [a.id, a])), [chart]);
-  const set = (id: string, s: State) => setStates((all) => ({ ...all, [id]: s }));
-  const push = (text: string, kind: LogLine["kind"]) => setLog((l) => [{ id: ++logId.current, text, kind }, ...l].slice(0, 40));
-
   const onTurnStart = useCallback(() => {
-    if (!chart?.ceo) return;
-    setStates({ [chart.ceo]: { status: "working", note: t("office.reading") } });
+    talk.started();
     spoken.current = "";
     audio.current?.pause();
-  }, [chart, t]);
-
+  }, [talk]);
   const onEvent = useCallback(
     (e: StreamEvent) => {
-      const ceo = chart?.ceo;
-      if (!ceo) return;
-      const name = (id: string) => byId.get(id)?.name ?? "";
       // Only the final answer is read aloud: text before a tool call was a progress note.
       if (e.type === "tool" || e.type === "agent_start") spoken.current = "";
       if (e.type === "text") spoken.current += e.delta;
       if (e.type === "done" && voice) say(spoken.current);
-      if (e.type === "tool" && !e.name.includes(" › ") && e.name !== "delegate_task") set(ceo, { status: "working", note: toolLabel(e.name) });
-      else if (e.type === "text") set(ceo, { status: "working", note: t("office.writing") });
-      else if (e.type === "agent_start") {
-        set(e.agentId, { status: "working", note: e.task });
-        push(`${t("office.handed", { from: name(e.parentId), to: e.name })}: ${e.task}`, "start");
-      } else if (e.type === "agent_tool") set(e.agentId, { status: "working", note: toolLabel(e.tool) });
-      else if (e.type === "agent_done") {
-        set(e.agentId, { status: e.ok ? "done" : "failed", note: e.preview });
-        push(t("office.finished", { name: name(e.agentId) }), e.ok ? "done" : "fail");
-      } else if (e.type === "done") set(ceo, { status: "done", note: t("office.done") });
+      if (e.type === "done") answeredAbout();
     },
-    [chart, byId, t, voice]
+    [voice, which]
   );
+
+  // Everyone's desk: first how the last talk here ended, over it whatever goes on in the business this moment.
+  const states: Record<string, State> = {};
+  const desk = (r: NowRun): string => (r.kind === "talk" ? w.step(r) || t("office.reading") : hasKey(`now.desk.${r.kind}`) ? t(`now.desk.${r.kind}` as MessageKey) : w.run(r));
+  const seat = (r: NowRun) => {
+    if (r.who) states[r.who.id] = r.ended ? { status: r.ok ? "done" : "failed", note: "" } : { status: "working", note: [desk(r), w.channel(r)].filter(Boolean).join(" · ") };
+    for (const x of r.workers) states[x.id] = { status: x.state, note: x.tool ? t(doing(x.tool)) : x.task || t("doing.work") };
+  };
+  const running = now?.running ?? [], last = talk.run?.ended ? talk.run : null;
+  if (last) seat(last);
+  for (const r of [...running].reverse()) seat(r);
+  const log = [...running, ...(last ? [last] : [])].flatMap((r) => (r.log ?? []).map((l, i) => ({ ...l, id: `${r.id}:${i}` }))).sort((a, b) => b.at - a.at).slice(0, 12);
+  const told = (l: NowLine) => (l.what === "handed" ? `${t("office.handed", { from: short(l.from), to: short(l.to) })}: ${l.task}` : t(l.what === "done" ? "office.finished" : "office.notFinished", { name: short(l.from) }));
 
   if (!chart) return <Spinner />;
   if (!chart.installed) {
@@ -87,23 +121,7 @@ export default function Office() {
           <p className="text-slate-600">{t("aiteam.text")}</p>
           <ErrorText error={error} />
           {chart.available && (
-            <Button
-              loading={busy}
-              onClick={async () => {
-                setBusy(true);
-                setError(null);
-                try {
-                  await api("/api/aiteam/install", { method: "POST", body: {} });
-                  await load();
-                } catch (err) {
-                  setError((err as Error).message);
-                } finally {
-                  setBusy(false);
-                }
-              }}
-            >
-              {busy ? t("aiteam.installing") : t("aiteam.install")}
-            </Button>
+            <Button loading={busy} onClick={setUp}>{busy ? t("aiteam.installing") : t("aiteam.install")}</Button>
           )}
         </Card>
       </div>
@@ -112,6 +130,7 @@ export default function Office() {
 
   const ceo = byId.get(chart.ceo!)!;
   const working = Object.values(states).filter((s) => s.status === "working").length;
+  const clock = Date.now() - skew;
   const deptOf = (d: string) => {
     const head = chart.agents.find((a) => a.parent_id === ceo.id && a.department === d);
     return { head, members: head ? chart.agents.filter((a) => a.parent_id === head.id) : [] };
@@ -133,6 +152,11 @@ export default function Office() {
               <p className="font-bold">{ceo.name}</p>
               <p className="truncate text-xs text-slate-500">{states[ceo.id]?.status === "working" ? states[ceo.id].note : shownRole(ceo.description)}</p>
             </div>
+            {(talk.chat.initial.length > 0 || talk.run) && (
+              <button type="button" title={t("common.newConversation")} aria-label={t("common.newConversation")} onClick={talk.fresh} className="grid size-9 shrink-0 place-items-center rounded-full text-slate-500 hover:bg-slate-100">
+                <MessageSquarePlus className="size-5" />
+              </button>
+            )}
             <button
               type="button"
               aria-pressed={voice}
@@ -143,15 +167,22 @@ export default function Office() {
                 if (voice) audio.current?.pause();
                 setVoice(!voice);
               }}
-              className={cn("grid size-9 shrink-0 place-items-center rounded-full", voice ? "bg-orange/15 text-ink" : "text-slate-400 hover:bg-slate-100")}
+              className={cn("grid size-9 shrink-0 place-items-center rounded-full", voice ? "bg-orange/15 text-ink" : "text-slate-500 hover:bg-slate-100")}
             >
               {voice ? <Volume2 className="size-5" /> : <VolumeX className="size-5" />}
             </button>
           </div>
           <div className="min-h-0 flex-1">
-            <Chat
+            {talk.loading ? <Spinner /> : <Chat
+              key={talk.round}
+              {...talk.chat}
+              first={first}
+              onFirst={() => setFirst("")}
+              onTurnEnd={talk.ended}
               endpoint={`/api/agents/${ceo.id}/chat`}
-              placeholder={t("office.writeToCeo")}
+              placeholder={about ? t("gallery.about.what") : t("office.writeToCeo")}
+              extraBody={about ? { about: about.id } : undefined}
+              about={about && <About piece={about} onDrop={answeredAbout} />}
               emptyState={<p className="text-slate-500">{t("office.ceoEmpty")}</p>}
               suggestions={[t("office.s1"), t("office.s2"), t("office.s3")]}
               onEvent={onEvent}
@@ -159,7 +190,7 @@ export default function Office() {
               allowVoice
               allowPhoto
               showTools={false}
-            />
+            />}
           </div>
         </Card>
 
@@ -201,10 +232,11 @@ export default function Office() {
               <p className="text-sm text-slate-500">{t("office.logEmpty")}</p>
             ) : (
               <ul className="space-y-1.5 text-sm">
-                {log.slice(0, 12).map((l) => (
+                {log.map((l) => (
                   <li key={l.id} className="bees-in flex gap-2" style={{ animationDuration: ".25s" }}>
-                    <span className={cn("mt-1.5 size-2 shrink-0 rounded-full", l.kind === "start" ? "bg-orange" : l.kind === "done" ? "bg-emerald-500" : "bg-red-500")} />
-                    <span className="line-clamp-2 text-slate-700">{l.text}</span>
+                    <span className={cn("mt-1.5 size-2 shrink-0 rounded-full", l.what === "handed" ? "bg-orange" : l.what === "done" ? "bg-emerald-500" : "bg-red-500")} />
+                    <span className="line-clamp-2 min-w-0 flex-1 text-slate-700">{told(l)}</span>
+                    <span className="shrink-0 text-xs text-slate-500">{w.ago(l.at, clock)}</span>
                   </li>
                 ))}
               </ul>
@@ -215,6 +247,8 @@ export default function Office() {
     </div>
   );
 }
+
+const short = (name: string) => name.split(" · ")[0];
 
 function BeeAvatar({ agent, state, big }: { agent: Member; state?: State; big?: boolean }) {
   const working = state?.status === "working";
@@ -252,5 +286,21 @@ function AgentChip({ agent, state, head }: { agent: Member; state?: State; head?
         </span>
       </span>
     </Link>
+  );
+}
+
+/** The piece of the gallery that the next words are about. */
+function About({ piece: p, onDrop }: { piece: Piece; onDrop: () => void }) {
+  const { t } = useI18n();
+  const shot = p.shots[0];
+  return (
+    <div className="mb-2 flex items-center gap-3 rounded-xl bg-brand-50 p-2">
+      {shot && <img src={shot.small || shot.full} alt="" className="h-14 max-w-24 shrink-0 rounded-lg object-cover" style={{ aspectRatio: shot.ratio }} />}
+      <Link href={`/gallery?see=${encodeURIComponent(p.id)}`} className="min-w-0 flex-1 text-sm">
+        <span className="block text-slate-600">{t("gallery.about")}</span>
+        <span className="block truncate font-medium text-slate-900">{[whatName(p.what), p.title].filter(Boolean).join(" · ")}</span>
+      </Link>
+      <button type="button" onClick={onDrop} aria-label={t("gallery.about.drop")} title={t("gallery.about.drop")} className="grid size-9 shrink-0 place-items-center rounded-full text-slate-500 hover:bg-white"><X className="size-5" /></button>
+    </div>
   );
 }

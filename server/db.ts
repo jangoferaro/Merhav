@@ -533,6 +533,9 @@ function migrate(d: DB) {
   addColumnIfMissing(d, "workspaces", "owner_channels", "TEXT NOT NULL DEFAULT ''");
   // Set at sign-in when the password would not pass today's check: the owner is asked, not forced, to change it.
   addColumnIfMissing(d, "users", "weak_password", "INTEGER NOT NULL DEFAULT 0");
+  // The password before the last change (its hash) and when it was changed: typed again, it is told apart from a wrong one (auth.ts setPassword).
+  addColumnIfMissing(d, "users", "password_was", "TEXT NOT NULL DEFAULT ''");
+  addColumnIfMissing(d, "users", "password_at", "INTEGER NOT NULL DEFAULT 0");
   // Usage notes already sent to the owner this month (80% and 100%), one each.
   d.exec(`CREATE TABLE IF NOT EXISTS meter_alerts (workspace_id TEXT NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE, meter TEXT NOT NULL, month TEXT NOT NULL, level INTEGER NOT NULL, created_at INTEGER NOT NULL, PRIMARY KEY (workspace_id, meter, month, level));`);
   // WhatsApp's 24-hour window: each person's last message to a line, and messages waiting for a reply.
@@ -917,6 +920,20 @@ export function upgradeTables(d: DB) {
   // Made in the free month (1), and what its owner was told of it since: that the month ends (2), that it is over (3).
   addColumnIfMissing(d, "site_pages", "trial", "INTEGER NOT NULL DEFAULT 0");
   d.exec("CREATE INDEX IF NOT EXISTS site_pages_trial ON site_pages(trial) WHERE trial > 0");
+  // A talk with the team on the screen: whose it is, and what was asked and is not answered yet. Whoever leaves the page
+  // and comes back finds it (routes/now.ts), also when a restart cut the answer off.
+  d.exec(`CREATE TABLE IF NOT EXISTS talks (conversation_id TEXT PRIMARY KEY REFERENCES conversations(id) ON DELETE CASCADE, workspace_id TEXT NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE,
+    user_id TEXT NOT NULL DEFAULT '', asking TEXT NOT NULL DEFAULT '', asked_at INTEGER NOT NULL DEFAULT 0, error TEXT NOT NULL DEFAULT '')`);
+  d.exec(`CREATE INDEX IF NOT EXISTS talks_ws ON talks(workspace_id, user_id);
+  -- What is happening now (modules/now.ts) is asked every few seconds while a page is open: each place by its business.
+  CREATE INDEX IF NOT EXISTS conversations_human ON conversations(workspace_id) WHERE mode = 'human';
+  CREATE INDEX IF NOT EXISTS outbox_ws ON outbox(workspace_id, status);
+  CREATE INDEX IF NOT EXISTS social_posts_ws ON social_posts(workspace_id, publish_at);
+  CREATE INDEX IF NOT EXISTS errands_ws ON errands(workspace_id, status);
+  CREATE INDEX IF NOT EXISTS broadcasts_ws ON broadcasts(workspace_id, status);
+  CREATE INDEX IF NOT EXISTS videos_ws ON videos(workspace_id, created_at);
+  CREATE INDEX IF NOT EXISTS video_clips_ws ON video_clips(workspace_id, created_at);
+  CREATE INDEX IF NOT EXISTS twin_videos_ws ON twin_videos(workspace_id, created_at);`);
   // 7D.16 M1: what is known about each call's money, apart (budget.ts header). Additive; old rows keep send_state ''.
   for (const [col, ddl] of [
     ["send_state", "TEXT NOT NULL DEFAULT ''"],

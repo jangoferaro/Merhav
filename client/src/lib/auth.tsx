@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { api, whenSignedOut } from "./api";
+import { forget } from "./now";
 
 export type Me = {
   user: { id: string; email: string; name: string; isAdmin: boolean; weakPassword?: boolean; emailVerified?: boolean } | null;
@@ -54,6 +55,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const next = await ask();
       asking = false;
       if (!next || next.user) return;
+      forget();
       setEnded(true);
       setMe(next);
     });

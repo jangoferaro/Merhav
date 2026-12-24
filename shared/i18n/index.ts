@@ -45,6 +45,26 @@ export const fmtDay = (locale: unknown, t: number | string | Date) => {
   return new Date(z.at).toLocaleDateString(localeInfo(locale).intl, { timeZone: z.timeZone });
 };
 
+/** When something happens, the way people say it: today at 18:00, tomorrow at 9:00, Friday 10:00, 27 Dec 10:00 (the business's clock). */
+export const fmtWhen = (locale: unknown, t: number, from = Date.now()) => {
+  const { intl, timeZone } = localeInfo(locale);
+  const date = (at: number) => new Date(at).toLocaleDateString("en-CA", { timeZone }), day = 864e5;
+  const time = new Date(t).toLocaleTimeString(intl, { hour: "2-digit", minute: "2-digit", timeZone }), on = date(t);
+  if (on === date(from)) return translate(locale, "when.today", { time });
+  if (on === date(from + day)) return translate(locale, "when.tomorrow", { time });
+  if (on === date(from - day)) return translate(locale, "when.yesterday", { time });
+  return `${new Date(t).toLocaleDateString(intl, t > from && t < from + 6 * day ? { weekday: "long", timeZone } : { day: "numeric", month: "short", timeZone })}, ${time}`;
+};
+
+/** The day something is from, in as few words as people use: today, yesterday, 12 Dec, 12 Dec 2025. */
+export const fmtFrom = (locale: unknown, t: number, from = Date.now()) => {
+  const { intl, timeZone } = localeInfo(locale);
+  const date = (at: number) => new Date(at).toLocaleDateString("en-CA", { timeZone }), on = date(t);
+  if (on === date(from)) return translate(locale, "when.day.today");
+  if (on === date(from - 864e5)) return translate(locale, "when.day.yesterday");
+  return new Date(t).toLocaleDateString(intl, { day: "numeric", month: "short", ...(on.slice(0, 4) !== date(from).slice(0, 4) && { year: "numeric" }), timeZone });
+};
+
 export const fmtShortDateTime = (locale: unknown, t: number | string | Date) => {
   const z = zoneFor(locale, t);
   return new Date(z.at).toLocaleString(localeInfo(locale).intl, { dateStyle: "short", timeStyle: "short", timeZone: z.timeZone });

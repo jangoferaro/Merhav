@@ -4,7 +4,7 @@ import { requireAuth } from "../auth";
 import { ProfileSchema } from "../../shared/profile";
 import { autoFillPlaceholders, compileAgentBriefs, fillPlaceholders, getProfile, listPlaceholders, saveProfile } from "../modules/profile";
 import { buildSystemPrompt, getAgent, specialistsOf } from "../modules/agents";
-import { h, ws } from "./util";
+import { h, long, ws } from "./util";
 import { tr } from "../locale";
 import { db } from "../db";
 import { ApplyInput, applyImport, dismissImport, importStatus, startImport } from "../modules/siteImport";
@@ -156,7 +156,7 @@ profile.post(
 
 profile.post(
   "/profile/compile",
-  h(async (req, res) => {
+  long("profile", async (req, res) => {
     if (!ownerOnly(req)) return res.status(403).json({ error: tr(req, "err.forbidden") });
     res.json(await compileAgentBriefs(ws(req)));
   })

@@ -19,13 +19,19 @@ import { noLinks } from "../../shared/noLinks";
 export const emailVerified = (userId: string) =>
   Boolean((db().prepare("SELECT email_verified FROM users WHERE id = ?").get(userId) as { email_verified: number } | undefined)?.email_verified);
 
+/** A link's token: good for `forMs`, once. */
+export function verificationToken(userId: string, forMs: number) {
+  const token = crypto.randomBytes(32).toString("base64url");
+  db().prepare("INSERT INTO email_verify (token_hash, user_id, expires_at) VALUES (?,?,?)").run(sha256(token), userId, now() + forMs);
+  return token;
+}
+
 /** Sends the link (a few an hour at most). */
 export async function sendVerification(req: Request, userId: string, workspaceId: string) {
   if (!rateLimit(`verify-mail:${userId}`, 3, 3600e3)) return false;
   const u = db().prepare("SELECT email, name FROM users WHERE id = ?").get(userId) as { email: string; name: string } | undefined;
   if (!u) return false;
-  const token = crypto.randomBytes(32).toString("base64url");
-  db().prepare("INSERT INTO email_verify (token_hash, user_id, expires_at) VALUES (?,?,?)").run(sha256(token), userId, now() + 3 * 864e5);
+  const token = verificationToken(userId, 3 * 864e5);
   const loc = workspaceLocale(workspaceId);
   const link = `${linkBase(`${req.protocol}://${req.get("host")}`)}/api/auth/verify/${token}`;
   return sendMail({ to: u.email, subject: translate(loc, "mail.verifySubject", { brand: brandFor(loc).name }), text: translate(loc, "mail.verifyBody", { name: noLinks(u.name, 60), link }) });
@@ -45,7 +51,23 @@ type LinkRow = { user_id: string; expires_at: number; used_at: number | null };
 const linkRow = (token: string) => db().prepare("SELECT user_id, expires_at, used_at FROM email_verify WHERE token_hash = ?").get(sha256(token)) as LinkRow | undefined;
 /** A password nobody knows any more: only a reset link opens the account. */
 const LOCKED = "!taken:";
-const lockPassword = (userId: string) => db().prepare("UPDATE users SET password_hash = ? WHERE id = ?").run(`${LOCKED}${crypto.randomBytes(16).toString("hex")}`, userId);
+/** Somebody else had registered this address: nothing they set up acts any more, and their password opens nothing. */
+export function takeOver(userId: string) {
+  takeBack(userId);
+  db().prepare("UPDATE users SET password_hash = ?, password_was = '' WHERE id = ?").run(`${LOCKED}${crypto.randomBytes(16).toString("hex")}`, userId);
+}
+
+/** What was typed when the account was opened, for the person who has to say whether it is theirs. */
+export function registration(userId: string) {
+  const u = db()
+    .prepare(
+      `SELECT u.email, u.name, u.email_verified AS proven, u.password_hash LIKE '${LOCKED}%' AS locked,
+         (SELECT w.name FROM members m JOIN workspaces w ON w.id = m.workspace_id WHERE m.user_id = u.id AND w.kind <> 'personal' ORDER BY w.primary_owner = u.id DESC LIMIT 1) AS business
+       FROM users u WHERE u.id = ?`
+    )
+    .get(userId) as { email: string; name: string; proven: number; locked: number; business: string | null };
+  return { ...u, name: noLinks(u.name, 60), business: noLinks(u.business ?? "", 80) };
+}
 
 /**
  * Where a link from the mail stands, so its page can say it in plain words: "open" can still be pressed, "done" the
@@ -54,15 +76,9 @@ const lockPassword = (userId: string) => db().prepare("UPDATE users SET password
 export function verificationState(token: string) {
   const row = linkRow(token);
   if (!row) return { state: "bad" as const };
-  const u = db()
-    .prepare(
-      `SELECT u.email, u.name, u.email_verified AS proven, u.password_hash LIKE '${LOCKED}%' AS locked,
-         (SELECT w.name FROM members m JOIN workspaces w ON w.id = m.workspace_id WHERE m.user_id = u.id AND w.kind <> 'personal' ORDER BY w.primary_owner = u.id DESC LIMIT 1) AS business
-       FROM users u WHERE u.id = ?`
-    )
-    .get(row.user_id) as { email: string; name: string; proven: number; locked: number; business: string | null };
+  const u = registration(row.user_id);
   const state = u.proven ? ("done" as const) : row.used_at && u.locked ? ("disowned" as const) : row.used_at || row.expires_at < now() ? ("old" as const) : ("open" as const);
-  return { state, userId: row.user_id, email: u.email, name: noLinks(u.name, 60), business: noLinks(u.business ?? "", 80) };
+  return { state, userId: row.user_id, email: u.email, name: u.name, business: u.business };
 }
 
 /**
@@ -74,37 +90,30 @@ export function disown(token: string) {
   const row = linkRow(token);
   if (!row || row.used_at || row.expires_at < now() || emailVerified(row.user_id)) return false;
   db().prepare("UPDATE email_verify SET used_at = ? WHERE token_hash = ?").run(now(), sha256(token));
-  takeBack(row.user_id);
-  lockPassword(row.user_id);
+  takeOver(row.user_id);
   return true;
 }
 
 /**
- * The link from the mail: the address is theirs. Pressed in the account's own session, or by someone who read whose
- * registration it is and said it is theirs (`sameUser`; the usual case: registered on the computer, the mail opened on
- * the phone), that's all. Pressed anywhere else without a word, whoever holds the mailbox may not be whoever chose the
- * password (someone can register another person's address), so the mailbox wins: everyone else is signed out, what they
- * set up stops (takeBack), and the person who pressed chooses a new password. Returns where to send them.
+ * The link from the mail: the address is theirs, and that is all it does. The password they chose stays, every device stays
+ * signed in, nothing they connected stops. Whose registration it was is settled before this: the account's own session, or
+ * the person who holds the mailbox said it is theirs (anyone else says no: `disown`). Returns whose account it is.
  */
-export function useVerification(token: string, sameUser = false): false | { userId: string; resetToken?: string } {
+export function useVerification(token: string): string | false {
   const row = linkRow(token);
   if (!row || row.used_at || row.expires_at < now()) return false;
   db().prepare("UPDATE email_verify SET used_at = ? WHERE token_hash = ?").run(now(), sha256(token));
-  const was = (db().prepare("SELECT email_verified FROM users WHERE id = ?").get(row.user_id) as { email_verified: number } | undefined)?.email_verified;
-  db().prepare("UPDATE users SET email_verified = 1 WHERE id = ?").run(row.user_id);
-  onEmailVerified(row.user_id);
-  if (sameUser || was) return { userId: row.user_id };
-  takeBack(row.user_id);
-  // The old password is someone else's guess at best: it stops working; a reset link picks a new one.
-  lockPassword(row.user_id);
-  const resetToken = crypto.randomBytes(32).toString("base64url");
-  db().prepare("INSERT INTO password_resets (token_hash, user_id, expires_at) VALUES (?,?,?)").run(sha256(resetToken), row.user_id, now() + 3600e3);
-  return { userId: row.user_id, resetToken };
+  proveEmail(row.user_id);
+  return row.user_id;
+}
+export function proveEmail(userId: string) {
+  db().prepare("UPDATE users SET email_verified = 1 WHERE id = ?").run(userId);
+  onEmailVerified(userId);
 }
 
 /**
- * The real owner of an e-mail takes the account back (the verify button pressed outside the account's
- * own session, Google sign-in or a reset link, while it was unverified). Whoever registered the address
+ * The real owner of an e-mail takes the account back: they said the registration wasn't theirs (the link in the mail,
+ * Google sign-in or a reset link, while the address was unverified). Whoever registered the address
  * before them loses every way in, and nothing they set up acts for the business any more: sessions,
  * keys, invites, the owner WhatsApp line, connected Google / Facebook / invoicing accounts, calls and
  * messages waiting to go out. What the business made is kept: routines are paused (not deleted) and

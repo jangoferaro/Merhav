@@ -1,11 +1,13 @@
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
-import { ArrowUp, Camera, Loader2, Mic, Square, Wrench, X } from "lucide-react";
+import { ArrowUp, Camera, Loader2, Mic, RotateCcw, Square, Wrench, X } from "lucide-react";
 import { api, stream, type StreamEvent } from "../lib/api";
 import { cn } from "./ui";
 import { notify } from "../lib/dialogs";
-import { hasKey } from "@shared/i18n";
+import { doing } from "@shared/doing";
+import type { NowRun } from "@shared/now";
+import { useNowWords } from "./NowBar";
 import { t, useI18n } from "../lib/i18n";
 
 export type ChatMessage = { role: "user" | "assistant"; text: string; tools: string[] };
@@ -14,8 +16,7 @@ const NO_MESSAGES: ChatMessage[] = [];
 /** What the agent is doing, from a tool name ("Specialist › tool" for delegated work). */
 export const toolLabel = (name: string) => {
   const [who, tool] = name.includes(" › ") ? name.split(" › ") : ["", name];
-  const key = `toolUse.${tool}`;
-  return (who ? `${who}: ` : "") + (hasKey(key) ? t(key) : tool);
+  return (who ? `${who.split(" · ")[0]}: ` : "") + t(doing(tool));
 };
 
 // A picture from another site would load by itself and could carry data out in its address (text
@@ -63,6 +64,12 @@ export function Chat({
   onTurnStart,
   allowPhoto = false,
   allowVoice = false,
+  live = null,
+  retry = null,
+  past = false,
+  about,
+  first = "",
+  onFirst,
 }: {
   endpoint: string;
   initial?: ChatMessage[];
@@ -83,8 +90,20 @@ export function Chat({
   allowPhoto?: boolean;
   /** Speak instead of typing: the recording is transcribed into the input box (signed-in users). */
   allowVoice?: boolean;
+  /** A question asked before this page opened, being answered this moment: the answer so far, and who is on it (lib/talk.ts). */
+  live?: { text: string; run: NowRun | null } | null;
+  /** One that was never answered, and why (nothing: it was cut off in the middle). */
+  retry?: { words: string; why: string } | null;
+  /** What stands here is from another day: the next words begin a new talk. */
+  past?: boolean;
+  /** What the next words are about, shown over the place where they are written. */
+  about?: React.ReactNode;
+  /** Words the person already wrote on another page: sent at once, and `onFirst` is told so they are not sent again. */
+  first?: string;
+  onFirst?: () => void;
 }) {
   const { t: tr } = useI18n();
+  const words = useNowWords();
   const [messages, setMessages] = useState<ChatMessage[]>(initial);
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
@@ -97,24 +116,36 @@ export function Chat({
   const fileRef = useRef<HTMLInputElement>(null);
   const convRef = useRef(conversationId);
   const endRef = useRef<HTMLDivElement>(null);
+  const boxRef = useRef<HTMLDivElement>(null);
+  /** Words that were not answered, and why: they can be sent again as they are. */
+  const [failed, setFailed] = useState(retry);
+  const written = useRef(false);
 
   useEffect(() => {
     setMessages(initial);
   }, [initial]);
   useEffect(() => {
+    setFailed(retry);
+  }, [retry?.words, retry?.why]);
+  useEffect(() => {
     convRef.current = conversationId;
   }, [conversationId]);
+  const working = busy || !!live;
+  const shown = live ? [...messages, { role: "assistant" as const, text: live.text, tools: [] }] : messages;
+  const doingNow = live ? (live.run && words.step(live.run)) || null : activity;
+  const heard = shown.at(-1)?.text.length ?? 0;
   useEffect(() => {
-    endRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
-  }, [messages, activity]);
+    // A talk that was found again stands at its end at once; the page itself moves only for words written on it.
+    if (written.current) endRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
+    else if (boxRef.current) boxRef.current.scrollTop = boxRef.current.scrollHeight;
+  }, [messages, activity, heard, failed]);
 
-  const heard = messages.at(-1)?.text.length ?? 0;
   useEffect(() => {
     setSlow(false);
-    if (!busy) return;
+    if (!working) return;
     const id = setTimeout(() => setSlow(true), 20_000);
     return () => clearTimeout(id);
-  }, [busy, activity, heard]);
+  }, [working, doingNow, heard]);
 
   const pickPhoto = async (file: File | undefined) => {
     if (!file) return;
@@ -156,15 +187,27 @@ export function Chat({
     }
   };
 
-  const send = async (text: string) => {
+  /** `again`: the same words once more, in place of the ones that were not answered. */
+  const send = async (text: string, again = false) => {
     const msg = text.trim() || (photo ? "📷" : "");
-    if (!msg || busy) return;
-    const image = photo ? { base64: photo.base64 } : undefined;
+    if (!msg || working) return;
+    const sent = photo, image = photo ? { base64: photo.base64 } : undefined;
+    const fail = (why: string) => {
+      setFailed({ words: msg, why });
+      setPhoto(sent);
+      setMessages((all) => (all.at(-1)?.role === "assistant" && !all.at(-1)!.text ? all.slice(0, -1) : all));
+    };
+    written.current = true;
+    setFailed(null);
     setPhoto(null);
-    setInput("");
+    if (!again) setInput("");
     setBusy(true);
     onTurnStart?.(msg);
-    setMessages((m) => [...m, { role: "user", text: msg, tools: [] }, { role: "assistant", text: "", tools: [] }]);
+    const before = (m: ChatMessage[]) => {
+      const at = again ? m.map((x) => x.role === "user" && x.text === msg).lastIndexOf(true) : -1;
+      return at < 0 ? m : m.slice(0, at);
+    };
+    setMessages((m) => [...before(m), { role: "user", text: msg, tools: [] }, { role: "assistant", text: "", tools: [] }]);
     const patchLast = (fn: (m: ChatMessage) => ChatMessage) =>
       setMessages((all) => [...all.slice(0, -1), fn(all[all.length - 1])]);
     try {
@@ -180,11 +223,11 @@ export function Chat({
           setActivity(toolLabel(e.name));
           patchLast((m) => ({ ...m, tools: [...m.tools, e.name] }));
         } else if (e.type === "error") {
-          patchLast((m) => ({ ...m, text: (m.text ? m.text + "\n\n" : "") + `⚠️ ${e.error}` }));
+          fail(e.error);
         }
       });
     } catch (err) {
-      patchLast((m) => ({ ...m, text: `⚠️ ${(err as Error).message}` }));
+      fail((err as Error).message);
     } finally {
       setBusy(false);
       setActivity(null);
@@ -192,10 +235,18 @@ export function Chat({
     }
   };
 
+  useEffect(() => {
+    if (!first) return;
+    onFirst?.();
+    // Another question is still being answered: the words wait in the box for a press.
+    if (working) setInput(first);
+    else void send(first);
+  }, [first]);
+
   return (
     <div className="flex h-full min-h-0 flex-col">
-      <div className="flex-1 space-y-4 overflow-y-auto p-4">
-        {messages.length === 0 && (
+      <div ref={boxRef} className="flex-1 space-y-4 overflow-y-auto p-4">
+        {shown.length === 0 && (
           <div className="flex min-h-full flex-col items-center justify-center gap-4 text-center">
             {emptyState}
             {suggestions.length > 0 && (
@@ -209,8 +260,10 @@ export function Chat({
             )}
           </div>
         )}
-        {messages.map((m, i) => (
-          <div key={i} className={cn("flex", m.role === "user" ? "justify-start ltr:justify-end" : "justify-end ltr:justify-start")}>
+        {shown.map((m, i) => (
+          <Fragment key={i}>
+          {past && i > 0 && i === initial.length && <PastLine text={tr("chat.past")} />}
+          <div className={cn("flex", m.role === "user" ? "justify-start ltr:justify-end" : "justify-end ltr:justify-start")}>
             <div
               className={cn(
                 "max-w-[85%] rounded-2xl px-4 py-2.5 text-[15px] leading-relaxed",
@@ -227,18 +280,30 @@ export function Chat({
                   ))}
                 </div>
               )}
-              {m.role === "user" ? <div className="whitespace-pre-wrap">{m.text}</div> : m.text ? <Markdown text={m.text} /> : busy && i === messages.length - 1 ? (
-                <span className="inline-flex items-center gap-2 text-slate-400">
-                  <Loader2 className="size-4 animate-spin" /> {activity ?? tr("common.thinking")}
+              {m.role === "user" ? <div className="whitespace-pre-wrap">{m.text}</div> : m.text ? <Markdown text={m.text} /> : working && i === shown.length - 1 ? (
+                <span className="inline-flex items-center gap-2 text-slate-500">
+                  <Loader2 className="size-4 animate-spin" /> {doingNow ?? tr("common.thinking")}
                 </span>
               ) : null}
             </div>
           </div>
+          </Fragment>
         ))}
+        {past && shown.length === initial.length && shown.length > 0 && <PastLine text={tr("chat.past")} />}
+        {failed && !working && (
+          <div className="flex justify-end ltr:justify-start">
+            <div role="alert" className="max-w-[85%] space-y-2 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-2.5 text-[15px] leading-relaxed text-amber-900">
+              <p>{failed.why || tr("chat.cut")}</p>
+              <button type="button" onClick={() => send(failed.words, true)} className="inline-flex items-center gap-1.5 rounded-lg bg-white px-3 py-1.5 text-sm font-medium text-slate-900 shadow-sm ring-1 ring-amber-200 hover:bg-amber-100">
+                <RotateCcw className="size-4" /> {tr("chat.again")}
+              </button>
+            </div>
+          </div>
+        )}
         {slow && <p role="status" className="flex justify-end text-xs text-slate-500 ltr:justify-start">{tr("chat.slow")}</p>}
-        {busy && activity && messages[messages.length - 1]?.text && (
-          <div className="flex justify-end text-xs text-slate-400 ltr:justify-start">
-            <Loader2 className="me-1 size-3 animate-spin" /> {activity}
+        {working && doingNow && shown[shown.length - 1]?.text && (
+          <div className="flex justify-end text-xs text-slate-500 ltr:justify-start">
+            <Loader2 className="me-1 size-3 animate-spin" /> {doingNow}
           </div>
         )}
         <div ref={endRef} />
@@ -250,6 +315,7 @@ export function Chat({
           send(input);
         }}
       >
+        {about}
         {photo && (
           <div className="mb-2 flex items-center gap-2">
             <img src={photo.preview} alt="" className="size-14 rounded-lg object-cover" />
@@ -290,18 +356,23 @@ export function Chat({
           />
           <button
             type="submit"
-            disabled={busy || (!input.trim() && !photo)}
+            disabled={working || (!input.trim() && !photo)}
             className="rounded-lg bg-brand-600 p-2 text-white disabled:opacity-40"
             style={accent ? { background: accent } : undefined}
             aria-label={tr("common.send")}
           >
-            {busy ? <Loader2 className="size-4 animate-spin" /> : <ArrowUp className="size-4" />}
+            {working ? <Loader2 className="size-4 animate-spin" /> : <ArrowUp className="size-4" />}
           </button>
         </div>
       </form>
     </div>
   );
 }
+
+/** Between a talk of another day and the new one. */
+const PastLine = ({ text }: { text: string }) => (
+  <p className="flex items-center gap-3 py-1 text-xs text-slate-500 before:h-px before:flex-1 before:bg-slate-200 after:h-px after:flex-1 after:bg-slate-200">{text}</p>
+);
 
 /** A photo scaled down to at most 1280 px and re-encoded as JPEG, so it travels small. */
 async function resizePhoto(file: File): Promise<{ base64: string; preview: string }> {

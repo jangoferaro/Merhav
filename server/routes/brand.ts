@@ -3,8 +3,8 @@ import { z } from "zod";
 import { requireAuth } from "../auth";
 import { db } from "../db";
 import { tr, workspaceLocale } from "../locale";
-import { h, ws } from "./util";
-import { ASSETS, brandFontCss, brandFontFile, getBrandKit, renderBrandAsset, saveBrandKit, suggestBrand, type AssetKind } from "../modules/brandkit";
+import { h, long, ws } from "./util";
+import { ASSETS, brandFile, brandFontCss, brandFontFile, getBrandKit, saveBrandKit, suggestBrand, type AssetKind } from "../modules/brandkit";
 import { BrandKitSchema, FONTS, VOICE_IDS, marketFonts, nearestWeight, voiceSet, type FontId, type VoiceId } from "../../shared/brandkit";
 import { changeOf } from "../../shared/changeOf";
 import { saveUpload } from "../modules/studio";
@@ -29,7 +29,7 @@ brand.put("/brand", h((req, res) => {
   res.json({ kit: saveBrandKit(ws(req), "font" in patch && !patch.weight ? { ...patch, weight: undefined } : patch) });
 }));
 
-brand.post("/brand/suggest", h(async (req, res) => {
+brand.post("/brand/suggest", long("brand", async (req, res) => {
   if (!owner(req)) return res.status(403).json({ error: tr(req, "err.forbidden") });
   const { apply } = z.object({ apply: z.boolean().default(false) }).parse(req.body ?? {});
   res.json({ kit: await suggestBrand(ws(req), { apply }) });
@@ -50,11 +50,11 @@ brand.delete("/brand/logo", h((req, res) => {
 brand.get("/brand/asset/:kind", h(async (req, res) => {
   const kind = req.params.kind.replace(/\.png$/, "") as AssetKind;
   if (!(kind in ASSETS)) return res.status(404).json({ error: tr(req, "err.notFound") });
-  const png = await renderBrandAsset(ws(req), kind);
+  const file = await brandFile(ws(req), kind);
   res.setHeader("Content-Type", "image/png");
   res.setHeader("Cache-Control", "no-store");
   if (req.query.download) res.setHeader("Content-Disposition", `attachment; filename="${kind}.png"`);
-  res.send(png);
+  res.sendFile(file, { cacheControl: false });
 }));
 
 /** Public: the fonts (stylesheets and files), for business pages and the brand screen. */

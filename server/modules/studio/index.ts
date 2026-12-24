@@ -12,6 +12,7 @@ import { brandFontCss, getBrandKit, hasBrandKit, logoImg } from "../brandkit";
 import { parseProfile } from "../../../shared/profile";
 import { kitSet, onColor, socialSet } from "../../../shared/brandkit";
 import { assertMedia } from "../../plans";
+import { dropKept } from "../small";
 import { renderPng, renderPngProbe } from "./render";
 import { imageHtml, type Copy, type KeepOpts, type Look } from "./templates";
 import { renderReel } from "./video";
@@ -120,7 +121,22 @@ export function deleteMedia(workspaceId: string, id: string, opts: { replaced?: 
   // count twice): deleting can't buy more of the month's allowance.
   if (!opts.replaced) db().prepare("INSERT INTO media_deleted (workspace_id, counted, created_at) SELECT workspace_id, 1, created_at FROM media WHERE id = ? AND (kind IN ('image','video') OR json_extract(meta, '$.generated') = 1)").run(id);
   fs.rmSync(mediaPath(m), { force: true });
+  dropKept(workspaceId, `${id}.`);
   db().prepare("DELETE FROM media WHERE id = ?").run(id);
+  letGo(workspaceId, id);
+}
+
+/** Nothing goes on showing what is not there any more: a page would have an empty frame in it, a planned post would fail when its time comes. */
+function letGo(workspaceId: string, id: string) {
+  db().prepare("DELETE FROM social_posts WHERE workspace_id = ? AND media_id = ? AND status = 'scheduled'").run(workspaceId, id);
+  db().prepare("DELETE FROM site_photos WHERE workspace_id = ? AND media_id = ?").run(workspaceId, id);
+  db().prepare("UPDATE posts SET cover_id = '' WHERE workspace_id = ? AND cover_id = ?").run(workspaceId, id);
+  const w = db().prepare("SELECT site_content, brand_kit FROM workspaces WHERE id = ?").get(workspaceId) as { site_content: string | null; brand_kit: string | null } | undefined;
+  const page = JSON.parse(w?.site_content || "{}") as { heroId?: string; gallery?: string[] }, kit = JSON.parse(w?.brand_kit || "{}") as { logoMediaId?: string; iconMediaId?: string };
+  if (page.heroId === id || page.gallery?.includes(id))
+    db().prepare("UPDATE workspaces SET site_content = ? WHERE id = ?").run(JSON.stringify({ ...page, heroId: page.heroId === id ? "" : page.heroId, gallery: page.gallery?.filter((x) => x !== id) }), workspaceId);
+  if (kit.logoMediaId === id || kit.iconMediaId === id)
+    db().prepare("UPDATE workspaces SET brand_kit = ? WHERE id = ?").run(JSON.stringify({ ...kit, logoMediaId: kit.logoMediaId === id ? "" : kit.logoMediaId, iconMediaId: kit.iconMediaId === id ? "" : kit.iconMediaId }), workspaceId);
 }
 
 const photoDataUrl = (workspaceId: string, id: string | undefined) => {
@@ -323,6 +339,8 @@ export async function changeMusic(ws: string, mediaId: string, opts: { brief?: s
   db()
     .prepare("INSERT INTO media (id, workspace_id, kind, file, mime, size, title, caption, meta, created_at) VALUES (?,?,?,?,?,?,?,?,?,?)")
     .run(id, ws, "video", file, "video/mp4", size, m.title, m.caption, JSON.stringify({ ...rest, ...(music ? { music, musicBrief: (opts.brief?.trim() || meta.musicBrief || "").slice(0, 400), ...(reused ? { musicReused: true } : {}) } : {}) }), m.created_at);
+  // What was to go up goes up with the new music.
+  db().prepare("UPDATE social_posts SET media_id = ? WHERE workspace_id = ? AND media_id = ? AND status = 'scheduled'").run(id, ws, m.id);
   deleteMedia(ws, m.id, { replaced: true });
   return getMedia(ws, id)!;
 }

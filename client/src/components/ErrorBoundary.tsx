@@ -6,8 +6,8 @@ const TEXT = {
   it: { title: "Qualcosa è andato storto", body: "I tuoi dati sono al sicuro. Ricarica la pagina e torna tutto a posto.", button: "Ricarica" },
 } as const;
 
-/** Instead of a blank page, a calm message and one button that reloads. */
-export class ErrorBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
+/** Instead of a blank page, a calm message and one button that reloads. `inside`: only the page is replaced, the menu stays. */
+export class ErrorBoundary extends Component<{ children: ReactNode; inside?: boolean }, { failed: boolean }> {
   state = { failed: false };
   static getDerivedStateFromError() {
     return { failed: true };
@@ -19,7 +19,7 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, { failed: 
     if (!this.state.failed) return this.props.children;
     const t = document.documentElement.lang.startsWith("it") ? TEXT.it : TEXT.he;
     return (
-      <div role="alert" className="flex min-h-screen items-center justify-center p-6 text-center">
+      <div role="alert" className={`flex items-center justify-center p-6 text-center ${this.props.inside ? "min-h-full" : "min-h-screen"}`}>
         <div className="max-w-sm space-y-3">
           <h1 className="text-xl font-semibold">{t.title}</h1>
           <p className="text-slate-600">{t.body}</p>

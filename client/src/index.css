@@ -49,6 +49,9 @@
   --color-brand-500: #ff6235;
   --color-brand-600: #c93f12;
   --color-brand-700: #a8350f;
+  /* What waits, and the one button that makes something new: its own Mandarino, with Nero on it. */
+  --color-orange: #ff6235;
+  --color-ink: #252a24;
 }
 [data-brand="aiuto"] body { background-color: #fefaf3; color: var(--color-nero); }
 [data-brand="aiuto"] :is(h1, h2, h3) { font-family: "Manrope", "Inter", system-ui, sans-serif; letter-spacing: -0.01em; }
@@ -131,13 +134,31 @@ body { @apply bg-slate-50 text-slate-900 antialiased; }
 @keyframes bees-draw { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 @keyframes bees-travel { from { transform: translateY(0); } to { transform: translateY(var(--travel, 0)); } }
 .bee-bob { animation: bee-bob 2.4s ease-in-out infinite; }
+/* The bar at the top of every page: a thin line that runs as long as something is being made, and the panel under it. */
+@keyframes now-line { from { transform: translateX(-100%); } to { transform: translateX(420%); } }
+@keyframes now-panel { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+.now-line { position: absolute; inset: auto 0 -1px; height: 2px; overflow: hidden; pointer-events: none; }
+.now-line::after { content: ""; position: absolute; inset: 0 auto 0 0; width: 24%; border-radius: 2px; background: var(--color-brand-500); animation: now-line 2.6s cubic-bezier(.45, 0, .55, 1) infinite; }
+.now-panel { animation: now-panel .18s cubic-bezier(.2, .7, .2, 1); }
+/* In the menu: someone is at work there this moment. */
+@keyframes now-dot { 0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-orange) 45%, transparent); } 60% { box-shadow: 0 0 0 5px transparent; } }
+.now-dot { animation: now-dot 1.8s ease-out infinite; }
+/* "Create something new" comes up from under the thumb on a phone. */
+@keyframes create-sheet { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
+.create-sheet { animation: create-sheet .2s cubic-bezier(.2, .7, .2, 1); }
+/* A piece of the gallery opens over the page. */
+@keyframes gallery-in { from { opacity: 0; } to { opacity: 1; } }
+.gallery-in { animation: gallery-in .16s ease-out; }
+/* What is said only when nothing else has come: not before there was time for it to come. */
+.late { animation: gallery-in .2s 1.2s ease-out both; }
 .bee-busy { animation: bee-buzz .35s ease-in-out 3; }
 .bee-flyer { position: absolute; left: 0; top: 0; offset-rotate: auto; animation: bee-fly var(--dur, 16s) linear infinite; animation-delay: var(--delay, 0s); opacity: 0; }
 .bees-in { opacity: 0; animation: bees-fade-up .7s cubic-bezier(.2, .7, .2, 1) forwards; animation-delay: var(--d, 0ms); }
 .bees-underline { transform-origin: right; transform: scaleX(0); animation: bees-draw .6s cubic-bezier(.2, .7, .2, 1) forwards; animation-delay: .7s; }
 .bees-toast { animation: bees-pop 2.6s ease-in-out forwards; }
 :root[data-motion="off"] {
-  .bee-bob, .bee-busy, .bees-toast { animation: none; }
+  .bee-bob, .bee-busy, .bees-toast, .now-panel, .now-dot, .create-sheet, .gallery-in, .late { animation: none; }
+  .now-line::after { animation: none; width: 100%; }
   .bee-flyer { display: none; }
   .bees-in, .bees-underline { animation: none; opacity: 1; transform: none; }
 }

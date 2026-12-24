@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { confirmDialog, notify } from "../lib/dialogs";
+import { Link, useLocation } from "wouter";
 import { CalendarDays, Check, Copy, Plus, Trash2 } from "lucide-react";
 import type { MessageKey } from "@shared/i18n";
 import type { BookingSettings } from "@shared/booking";
@@ -8,7 +9,8 @@ import { useCopy } from "../lib/copy";
 import { publicBase, useAuth } from "../lib/auth";
 import { todayIn } from "../lib/dates";
 import { useI18n } from "../lib/i18n";
-import { Badge, Button, Card, ErrorText, Input, Label, Modal, PageHeader, Select, Spinner, Textarea, cn } from "../components/ui";
+import { useHash } from "../lib/place";
+import { Badge, Button, Card, ErrorText, Input, Label, Modal, PageHeader, Segments, Select, Spinner, Textarea, buttonCls, cn } from "../components/ui";
 import { BookingSetupCard, LodgingCard, useSetup, type Staff } from "../components/BookingSetupCard";
 
 type Booking = {
@@ -32,6 +34,8 @@ export default function CalendarPage() {
   const { me } = useAuth();
   const [data, setData] = useState<Data | null>(null);
   const [newOpen, setNewOpen] = useState(false);
+  const [, nav] = useLocation();
+  const view = useHash() === "hours" ? "hours" : "booked";
   // 7D.14-T5: move a booking (the API existed, the page had no way to do it: the owner cancelled and re-booked).
   const [moving, setMoving] = useState<Booking | null>(null);
   // 7D.14-T5: approving a booking request is the owner's, or a staff member's with an explicit grant: the
@@ -69,10 +73,23 @@ export default function CalendarPage() {
   };
 
   return (
-    <div className="mx-auto max-w-6xl p-6">
+    <div className="mx-auto max-w-4xl p-4 md:p-6">
       <PageHeader title={t("calendar.title")} subtitle={t("calendar.subtitle")} actions={<Button onClick={() => setNewOpen(true)}><Plus className="size-4" /> {t("calendar.new")}</Button>} />
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-5">
-        <div className="space-y-4 lg:col-span-3">
+      <div className="mb-4 flex">
+        <Segments label={t("calendar.title")} value={view} onChange={(v) => nav(v === "hours" ? "/calendar#hours" : "/calendar")} options={[{ key: "booked", label: t("calendar.view.booked") }, { key: "hours", label: t("calendar.view.hours") }]} />
+      </div>
+      {view === "booked" ? (
+        <div className="space-y-4">
+          {/* Off: what it gives, and the one way to switch it on. */}
+          {!data.settings.enabled && (
+            <Card className="flex flex-wrap items-center gap-x-6 gap-y-3 p-5">
+              <div className="min-w-0 flex-1 basis-64">
+                <h2 className="font-semibold">{t("calendar.offTitle")}</h2>
+                <p className="mt-0.5 text-slate-600">{t("calendar.offText")}</p>
+              </div>
+              <Link href="/calendar#hours" className={buttonCls("primary", "max-sm:w-full")}>{t("calendar.offCta")}</Link>
+            </Card>
+          )}
           <Card className="p-5">
             <h2 className="mb-3 flex items-center gap-2 font-semibold"><CalendarDays className="size-4 text-brand-600" /> {t("calendar.upcoming")}</h2>
             {byDay.length === 0 ? (
@@ -118,9 +135,11 @@ export default function CalendarPage() {
               ))
             )}
           </Card>
-          {data.settings.waitlist !== false && <WaitlistCard list={data.waitlist} onChange={load} />}
+          {data.settings.waitlist !== false && (data.settings.enabled || data.waitlist.length > 0) && <WaitlistCard list={data.waitlist} onChange={load} />}
         </div>
-        <div className="space-y-4 lg:col-span-2">
+      ) : (
+        <div className="space-y-4">
+          <SettingsCard settings={data.settings} onSaved={load} servicesCount={data.services.length} />
           <Card className="space-y-2 p-5">
             <h2 className="font-semibold">{t("calendar.publicLink")}</h2>
             {/* The link of a booking page that is switched off opens a page that takes no bookings: it is not something to send. */}
@@ -138,11 +157,10 @@ export default function CalendarPage() {
               <p className="text-sm text-slate-600">{t("calendar.publicLinkOff")}</p>
             )}
           </Card>
-          <SettingsCard settings={data.settings} onSaved={load} servicesCount={data.services.length} />
           {setup && <BookingSetupCard setup={setup} businessWeekly={data.settings.weekly} reload={() => { reloadSetup(); load(); }} />}
           {setup && <LodgingCard setup={setup} reload={reloadSetup} />}
         </div>
-      </div>
+      )}
       {moving && <MoveBooking booking={moving} staff={(setup?.staff ?? []).filter((s) => s.active)} onClose={() => setMoving(null)} onDone={() => { setMoving(null); load(); }} />}
       {newOpen && <NewBooking services={data.services} staff={(setup?.staff ?? []).filter((s) => s.active)} onClose={() => setNewOpen(false)} onDone={() => { setNewOpen(false); load(); }} />}
     </div>

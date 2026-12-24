@@ -8,7 +8,7 @@ import { db, now, newId, logActivity } from "../db";
 import { ipBucket, rateLimit } from "../auth";
 import { createRecord, findEntity, getAppBySlug } from "../modules/apps";
 import { appendMessages, findOrCreateConversation, emailHookKey, getAgent, getAgentByToken, loadHistory, runAgentTurn, toChatView } from "../modules/agents";
-import { friendlyError } from "../llm";
+import { errorForPerson, friendlyError } from "../llm";
 import { brandFor } from "../../shared/brand";
 import { reqLocale, tr, workspaceLocale, wsText } from "../locale";
 import { h, serial, sse } from "./util";
@@ -503,7 +503,7 @@ export async function answerWhatsApp(
         }) ?? "";
       } catch (e) {
         console.error("owner whatsapp:", (e as Error).message);
-        answer = e instanceof TurnTimeout ? wsText(ws, "wa.slow") : friendlyError(e, workspaceLocale(ws));
+        answer = e instanceof TurnTimeout ? wsText(ws, "wa.slow") : errorForPerson(e, workspaceLocale(ws));
       }
       return reply(answer);
     }

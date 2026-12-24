@@ -3,8 +3,11 @@ import { Link } from "wouter";
 import { Star } from "lucide-react";
 import { api } from "../lib/api";
 import { BroadcastCard } from "../components/BroadcastCard";
+import type { MessageKey } from "@shared/i18n";
+import { confirmDialog } from "../lib/dialogs";
+import { smallOf } from "../lib/gallery";
 import { useI18n } from "../lib/i18n";
-import { Badge, Button, Card, ErrorText, PageHeader, Select, Spinner, Textarea } from "../components/ui";
+import { Badge, Button, Card, ErrorText, PageHeader, Select, Spinner, Textarea, buttonCls } from "../components/ui";
 
 type Post = { id: string; media_id: string; caption: string; targets: string[]; status: string; publish_at: number; results: Record<string, { ok: boolean; error?: string }> };
 type Social = { meta: { connected: boolean; igUsername: string; pageName: string }; google: { connected: boolean; location: { account: string; location: string; title: string } | null }; posts: Post[] };
@@ -13,7 +16,7 @@ type Loc = { account: string; location: string; title: string };
 
 /** What was published and what is scheduled, and the Google reviews with replies drafted by the team. */
 export default function SocialPage() {
-  const { t, date: dateTime } = useI18n();
+  const { t, when } = useI18n();
   const [data, setData] = useState<Social | null>(null);
   const [locs, setLocs] = useState<Loc[] | null>(null);
   const [reviews, setReviews] = useState<Review[] | null>(null);
@@ -32,40 +35,52 @@ export default function SocialPage() {
   if (!data) return <Spinner />;
 
   return (
-    <div className="mx-auto max-w-4xl space-y-6 p-6">
+    <div className="mx-auto max-w-4xl space-y-6 p-4 md:p-6">
       <PageHeader title={t("social.page")} subtitle={t("social.pageSub")} />
       {!data.meta.connected && !data.google.connected && (
-        <Card className="p-5 text-sm text-slate-600">
-          {t("social.nothingConnected")} <Link href="/settings" className="underline">{t("nav.settings")}</Link>
+        <Card className="flex flex-wrap items-center gap-x-6 gap-y-3 p-5">
+          <p className="min-w-0 flex-1 basis-64 text-slate-700">{t("social.nothingConnected")}</p>
+          <Link href="/settings#links" className={buttonCls("primary", "max-sm:w-full")}>{t("social.connectNow")}</Link>
         </Card>
       )}
       <ErrorText error={error} />
 
-      <BroadcastCard />
+      {data.posts.length === 0 ? (
+        <Card className="flex flex-wrap items-center gap-x-6 gap-y-3 p-5">
+          <p className="min-w-0 flex-1 basis-64 text-slate-700">{t("social.noPosts")}</p>
+          <Link href="/studio#post" className={buttonCls("secondary", "max-sm:w-full")}>{t("gallery.first.posts")}</Link>
+        </Card>
+      ) : (
+        ([["next", (p: Post) => p.status === "scheduled" || p.status === "publishing"], ["failed", (p: Post) => p.status === "failed"], ["up", (p: Post) => p.status === "published"]] as const).map(([k, is]) => {
+          const list = data.posts.filter(is).sort((a, b) => (k === "next" ? a.publish_at - b.publish_at : b.publish_at - a.publish_at));
+          if (!list.length) return null;
+          return (
+            <Card key={k} className="p-5">
+              <h2 className="mb-1 font-semibold">{t(`social.list.${k}`)}</h2>
+              <ul className="divide-y divide-slate-100">
+                {list.map((p) => (
+                  <li key={p.id} className="flex items-center gap-3 py-3">
+                    <Link href={`/gallery?see=${encodeURIComponent(`media:${p.media_id}`)}`} className="flex min-w-0 flex-1 items-center gap-3">
+                      <img src={smallOf(p.media_id)} alt="" loading="lazy" className="size-14 shrink-0 rounded-lg bg-slate-100 object-cover" />
+                      <span className="min-w-0 flex-1">
+                        <span className="block font-medium text-slate-900">{when(p.publish_at)} · {p.targets.map((where) => t(`now.where.${where}` as MessageKey)).join(", ")}</span>
+                        <span className="line-clamp-1 text-sm text-slate-600">{p.caption}</span>
+                        {Object.entries(p.results).filter(([, r]) => !r.ok).map(([where, r]) => <span key={where} className="block text-sm text-red-700">{t(`now.where.${where}` as MessageKey)}: {r.error}</span>)}
+                      </span>
+                    </Link>
+                    {p.status === "publishing" && <Badge color="amber">{t("social.status.publishing")}</Badge>}
+                    {p.status === "scheduled" && (
+                      <Button variant="ghost" onClick={async () => { if (!(await confirmDialog(t("social.cancelConfirm"), { confirmLabel: t("social.cancelYes") }))) return; await api(`/api/social/posts/${p.id}`, { method: "DELETE" }); load(); }}>{t("common.cancel")}</Button>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </Card>
+          );
+        })
+      )}
 
-      <Card className="p-5">
-        <h2 className="mb-3 font-semibold">{t("social.posts")}</h2>
-        {data.posts.length === 0 ? (
-          <p className="text-sm text-slate-500">{t("social.noPosts")} <Link href="/studio" className="underline">{t("nav.studio")}</Link></p>
-        ) : (
-          <ul className="divide-y divide-slate-100">
-            {data.posts.map((p) => (
-              <li key={p.id} className="flex items-start gap-3 py-3">
-                <img src={`/api/studio/media/${p.media_id}/file`} alt="" className="size-14 shrink-0 rounded-lg object-cover" />
-                <div className="min-w-0 flex-1">
-                  <p className="line-clamp-2 text-sm">{p.caption}</p>
-                  <p className="text-xs text-slate-500">{dateTime(p.publish_at)} · {p.targets.join(", ")}</p>
-                  {Object.entries(p.results).filter(([, r]) => !r.ok).map(([k, r]) => <p key={k} className="text-xs text-red-700">{k}: {r.error}</p>)}
-                </div>
-                <Badge color={p.status === "published" ? "green" : p.status === "failed" ? "red" : "amber"}>{t(`social.status.${p.status}` as never)}</Badge>
-                {p.status === "scheduled" && (
-                  <Button variant="ghost" className="text-xs" onClick={async () => { await api(`/api/social/posts/${p.id}`, { method: "DELETE" }); load(); }}>{t("common.cancel")}</Button>
-                )}
-              </li>
-            ))}
-          </ul>
-        )}
-      </Card>
+      <div id="message" className="scroll-mt-6"><BroadcastCard /></div>
 
       {!data.google.location && (
         <Card className="flex flex-wrap items-center gap-3 p-5">

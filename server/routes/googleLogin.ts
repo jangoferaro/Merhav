@@ -3,7 +3,7 @@ import crypto from "node:crypto";
 import { Router, type Request } from "express";
 import { db } from "../db";
 import { ENV } from "../env";
-import { createUserWithWorkspace, hashPassword, ipBucket, rateLimit, readCookie, startSession } from "../auth";
+import { createUserWithWorkspace, ipBucket, rateLimit, readCookie, startSession } from "../auth";
 import { DEFAULT_LOCALE } from "../../shared/locale";
 import { tr } from "../locale";
 import { h } from "./util";
@@ -16,6 +16,8 @@ import { h } from "./util";
  */
 export const googleLogin = Router();
 const STATE_COOKIE = "g_login";
+/** Google has just proved, in this browser, whose address it is: the link's token this browser may answer and be let in. */
+export const GOOGLE_PROOF = "g_proof";
 const ready = () => Boolean(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET);
 const callbackUrl = (req: Request) => `${ENV.publicUrl || `${(req.get("x-forwarded-proto") ?? req.protocol).split(",")[0]}://${req.get("host")}`}/api/auth/google/callback`;
 
@@ -60,13 +62,12 @@ googleLogin.get(
     const email = claims.email.toLowerCase();
     const user = db().prepare("SELECT id, email_verified FROM users WHERE email = ?").get(email) as { id: string; email_verified: number } | undefined;
     if (user) {
-      // Someone may have registered this address with a password before its real owner arrived. Google
-      // has just proved who owns it: the unproven password and every other session stop working.
+      // Registered with a password, and the address was never confirmed. Google has just proved whose address it is; whose
+      // registration, only they can say: asked on the page of the mail's link, before any password or connection is cancelled.
       if (!user.email_verified) {
-        db().prepare("UPDATE users SET email_verified = 1, password_hash = ? WHERE id = ?").run(hashPassword(crypto.randomBytes(24).toString("base64url")), user.id);
-        db().prepare("DELETE FROM sessions WHERE user_id = ?").run(user.id);
-        (await import("../modules/emailVerify")).takeBack(user.id);
-        (await import("../modules/trial")).onEmailVerified(user.id);
+        const token = (await import("../modules/emailVerify")).verificationToken(user.id, 3600e3);
+        res.cookie(GOOGLE_PROOF, token, { httpOnly: true, sameSite: "lax", secure: ENV.isProd, maxAge: 3600e3, path: "/api/auth/verify" });
+        return res.redirect(`/api/auth/verify/${token}`);
       }
       const m = db().prepare("SELECT workspace_id FROM members WHERE user_id = ? LIMIT 1").get(user.id) as { workspace_id: string } | undefined;
       if (!m) return res.redirect("/login?google=failed");

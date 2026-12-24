@@ -252,6 +252,12 @@ export function friendlyError(err: unknown, locale: Locale = DEFAULT_LOCALE): st
   if (err instanceof Error && /credentials|apiKey|authToken/i.test(err.message)) return t("err.aiKey");
   return err instanceof Error ? err.message : t("err.unexpected");
 }
+/** The same for a person's screen or phone: a message we wrote for people, or a generic one. Never the inside text of
+ * an unexpected error (database constraints, file paths, a provider's reply): that belongs in the log. */
+export function errorForPerson(err: unknown, locale: Locale = DEFAULT_LOCALE): string {
+  const msg = friendlyError(err, locale);
+  return err instanceof Error && !(err instanceof UserError) && msg === err.message ? translate(locale, "err.unexpected") : msg;
+}
 
 /** One structured-output call: returns an object that matches the zod schema. */
 export async function generateStructured<T extends z.ZodType>(opts: {

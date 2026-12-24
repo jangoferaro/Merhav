@@ -5,7 +5,7 @@ import { db } from "../db";
 import { changeMusic, createImageFromScratch, createContent, deleteMedia, getMedia, listMedia, mediaPath, saveUpload, writeCopy } from "../modules/studio";
 import { assertMedia, mediaThisMonth, workspacePlan } from "../plans";
 import { imageGenReady } from "../modules/studio/imagegen";
-import { h, isOwnerUser, ws } from "./util";
+import { h, isOwnerUser, long, ws } from "./util";
 import { tr } from "../locale";
 
 export const studio = Router();
@@ -29,19 +29,19 @@ const Format = z.enum(["post", "story", "reel"]);
 
 studio.post(
   "/studio/generate",
-  h(async (req, res) => {
+  long("image", async (req, res) => {
     const { prompt, aspect } = z.object({ prompt: z.string().min(3).max(2000), aspect: z.enum(["square", "portrait", "landscape"]) }).parse(req.body);
     const { file: _f, workspace_id: _w, ...m } = await createImageFromScratch(ws(req), prompt, aspect);
     res.json({ ...m, meta: JSON.parse(m.meta) });
-  })
+  }, (sent) => ({ title: sent.prompt }), (m: { id: string }) => m.id)
 );
 
 studio.post(
   "/studio/copy",
-  h(async (req, res) => {
+  long("copy", async (req, res) => {
     const { topic, format } = z.object({ topic: z.string().min(2).max(2000), format: Format }).parse(req.body);
     res.json(await writeCopy(ws(req), topic, format));
-  })
+  }, (sent) => ({ title: sent.topic }))
 );
 
 const Hex = z.string().regex(/^#[0-9a-fA-F]{6}$/).optional();
@@ -67,12 +67,12 @@ const CreateSchema = z.object({
 
 studio.post(
   "/studio/create",
-  h(async (req, res) => {
+  long("post", async (req, res) => {
     const input = CreateSchema.parse(req.body);
     input.copy.scenes = input.copy.scenes.filter((s) => s.headline.trim());
     const { file: _f, workspace_id: _w, ...m } = await createContent(ws(req), input);
     res.json({ ...m, meta: JSON.parse(m.meta) });
-  })
+  }, (sent) => ({ kind: sent.format === "reel" ? "video" : "post", title: sent.copy?.headline }), (m: { id: string }) => m.id)
 );
 
 studio.get(
@@ -94,11 +94,11 @@ studio.get(
 /** Other music under a generated video: a new brief in the owner's words, or none at all. */
 studio.post(
   "/studio/media/:id/music",
-  h(async (req, res) => {
+  long("music", async (req, res) => {
     const body = z.object({ brief: z.string().max(400).optional(), none: z.boolean().optional() }).parse(req.body ?? {});
     const { file: _f, workspace_id: _w, ...m } = await changeMusic(ws(req), req.params.id, body);
     res.json({ ...m, meta: JSON.parse(m.meta) });
-  })
+  }, (sent) => ({ title: sent.brief }), (m: { id: string }) => m.id)
 );
 
 studio.delete(
@@ -170,11 +170,11 @@ studio.delete(
 
 studio.post(
   "/studio/scripts",
-  h(async (req, res) => {
+  long("copy", async (req, res) => {
     const { topic, seconds } = z.object({ topic: z.string().min(2).max(500), seconds: z.union([z.literal(30), z.literal(45), z.literal(60)]).default(45) }).parse(req.body);
     const c = await import("../modules/studio/clips");
     res.json(await c.writeScript(ws(req), topic, seconds));
-  })
+  }, (sent) => ({ title: sent.topic }))
 );
 
 // ---- The digital twin (the "twin" add-on) ----------------------------------------------------------
@@ -201,10 +201,10 @@ studio.post(
 studio.post(
   "/twin/suggest",
   requireAuth,
-  h(async (req, res) => {
+  long("copy", async (req, res) => {
     const { topic } = z.object({ topic: z.string().max(500).default("") }).parse(req.body ?? {});
     res.json({ script: await (await import("../modules/twin")).suggestTwinScript(ws(req), topic) });
-  })
+  }, (sent) => ({ title: sent.topic }))
 );
 studio.post(
   "/twin/videos",

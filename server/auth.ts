@@ -29,6 +29,10 @@ export function verifyPassword(password: string, stored: string): boolean {
   return crypto.timingSafeEqual(expected, actual);
 }
 
+/** A new password. The one before it is kept for one thing only: whoever types it (a browser offers what it once saved) is told that it was changed, and when. */
+export const setPassword = (userId: string, password: string) =>
+  db().prepare("UPDATE users SET password_was = password_hash, password_at = ?, password_hash = ?, weak_password = 0 WHERE id = ?").run(now(), hashPassword(password), userId);
+
 export const sha256 = (s: string) => crypto.createHash("sha256").update(s).digest("hex");
 
 export type AuthedUser = { id: string; email: string; name: string; isAdmin: boolean; weakPassword?: boolean; emailVerified?: boolean };

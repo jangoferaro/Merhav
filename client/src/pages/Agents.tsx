@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useLocation } from "wouter";
-import { Bot, Crown, Plus, Sparkles } from "lucide-react";
+import { Bot, ChevronDown, Crown, Plus, Sparkles } from "lucide-react";
 import { api } from "../lib/api";
 import { Badge, Button, Card, Empty, ErrorText, PageHeader, Spinner, Textarea } from "../components/ui";
 import { useI18n } from "../lib/i18n";
@@ -47,11 +47,10 @@ export default function Agents() {
     nav(`/agents/${a.id}`);
   };
 
-  return (
-    <div className="mx-auto max-w-6xl p-6">
-      <PageHeader title={t("agents.title")} subtitle={t("agents.subtitle")} actions={<div className="flex gap-2"><TemplateButton onInstalled={load} /><Button variant="secondary" onClick={createBlank}><Plus className="size-4" /> {t("agents.blank")}</Button></div>} />
-      <Card className="mb-8 p-5">
-        <div className="mb-2 flex items-center gap-2 font-semibold"><Sparkles className="size-5 text-brand-600" /> {t("agents.fromDescription")}</div>
+  const maker = (
+    <details className="group mb-8 rounded-2xl border border-slate-200 bg-white p-5" open={!agents.length}>
+      <summary className="flex cursor-pointer list-none items-center gap-2 font-semibold [&::-webkit-details-marker]:hidden"><Sparkles className="size-5 text-brand-600" aria-hidden /> <span className="flex-1">{t("agents.fromDescription")}</span> <ChevronDown className="size-4 text-slate-500 transition-transform group-open:rotate-180" aria-hidden /></summary>
+      <div className="mt-3">
         <Textarea rows={3} value={desc} onChange={(e) => setDesc(e.target.value)} placeholder={t("agents.placeholder")} />
         <ErrorText error={error} />
         <div className="mt-3 flex items-center gap-3">
@@ -74,7 +73,13 @@ export default function Agents() {
           </Button>
           {busy && <span className="text-sm text-slate-500">{t("agents.building")}</span>}
         </div>
-      </Card>
+      </div>
+    </details>
+  );
+  return (
+    <div className="mx-auto max-w-6xl p-4 md:p-6">
+      <PageHeader title={t("agents.title")} subtitle={t("agents.subtitle")} actions={<div className="flex gap-2"><TemplateButton onInstalled={load} /><Button variant="secondary" onClick={createBlank}><Plus className="size-4" /> {t("agents.blank")}</Button></div>} />
+      {!agents.length && maker}
       {agents.length === 0 ? (
         <Empty icon={<Bot className="size-7" />} title={t("agents.emptyTitle")} text={t("agents.emptyText")} />
       ) : (
@@ -105,6 +110,7 @@ export default function Agents() {
               {loose.map((s) => <Card key={s.id} className="p-4"><AgentLine agent={s} /></Card>)}
             </div>
           )}
+          {maker}
         </div>
       )}
     </div>

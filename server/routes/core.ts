@@ -27,9 +27,10 @@ import {
   verifyPassword,
   hashPassword,
   passwordContext,
+  setPassword,
 } from "../auth";
 import { passwordProblem } from "../../shared/password";
-import { h, isOwnerUser, ownerOnly, ws } from "./util";
+import { h, isOwnerUser, long, ownerOnly, ws } from "./util";
 import { channelsStatus } from "../channels";
 import { approveOutboxItem, decideOutboxItem, getApprovals, saveApprovals } from "../approvals";
 import { actorFromRequest } from "../authority";
@@ -38,6 +39,7 @@ import { siteForHost } from "../modules/site";
 import { PLAN_KEYS } from "../../shared/plans";
 import { DEFAULT_LOCALE, LOCALE_CODES } from "../../shared/locale";
 import { reqLocale, tr, workspaceLocale, wsText } from "../locale";
+import { fmtWhen } from "../../shared/i18n";
 
 const LocaleInput = z.enum(LOCALE_CODES);
 
@@ -88,12 +90,15 @@ core.post(
     // and from all addresses together a ceiling that still stops guessing from many machines.
     const acct = email.toLowerCase().trim();
     if (!rateLimit(`login-acct:${acct}:${ipBucket(req.ip)}`, 10, 900e3) || !rateLimit(`login-acct:${acct}`, 60, 900e3)) return res.status(429).json({ error: tr(req, "err.tooManyAttempts") });
-    const user = db().prepare("SELECT id, password_hash FROM users WHERE email = ?").get(email.toLowerCase().trim()) as
-      | { id: string; password_hash: string }
+    const user = db().prepare("SELECT id, password_hash, password_was, password_at FROM users WHERE email = ?").get(email.toLowerCase().trim()) as
+      | { id: string; password_hash: string; password_was: string; password_at: number }
       | undefined;
     // An unknown e-mail costs the same time as a wrong password, so timing doesn't tell which e-mails exist.
-    if (!user) verifyPassword(password, DUMMY_HASH);
-    if (!user || !verifyPassword(password, user.password_hash)) return res.status(401).json({ error: tr(req, "err.badLogin") });
+    if (!verifyPassword(password, user?.password_hash ?? DUMMY_HASH) || !user) {
+      // The password from before the last change is told apart from a wrong one (tried for every address, for the same reason).
+      const former = verifyPassword(password, user?.password_was || DUMMY_HASH) && user;
+      return res.status(401).json({ error: former ? tr(req, "err.formerPassword", { when: fmtWhen(reqLocale(req), former.password_at) }) : tr(req, "err.badLogin") });
+    }
     const m = db().prepare("SELECT workspace_id FROM members WHERE user_id = ? LIMIT 1").get(user.id) as { workspace_id: string } | undefined;
     if (!m) return res.status(409).json({ error: tr(req, "err.noWorkspace") });
     // A password from before today's check: the app asks for a stronger one, without locking anyone out.
@@ -116,7 +121,7 @@ core.post(
     if (!verifyPassword(current, row.password_hash)) return res.status(400).json({ error: tr(req, "err.badCurrentPassword") });
     const problem = passwordProblem(password, passwordContext(userId, ws(req)));
     if (problem) return res.status(400).json({ error: tr(req, problem) });
-    db().prepare("UPDATE users SET password_hash = ?, weak_password = 0 WHERE id = ?").run(hashPassword(password), userId);
+    setPassword(userId, password);
     db().prepare("DELETE FROM password_resets WHERE user_id = ?").run(userId);
     // Everywhere else this account was signed in is signed out (this browser stays in).
     if (req.auth?.session) db().prepare("DELETE FROM sessions WHERE user_id = ? AND token_hash <> ?").run(userId, sha256(req.auth.session.token));
@@ -403,7 +408,7 @@ core.put(
 core.post(
   "/brief/now",
   requireAuth,
-  h(async (req, res) => {
+  long("brief", async (req, res) => {
     if (memberRole(req) !== "owner") return res.status(403).json({ error: tr(req, "err.forbidden") });
     const { sendBrief } = await import("../modules/brief");
     res.json(await sendBrief(ws(req)));

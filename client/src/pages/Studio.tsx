@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { confirmDialog } from "../lib/dialogs";
+import { deleteMedia, smallOf } from "../lib/gallery";
 import { Check, Copy, Download, Film, Music, VolumeX, ImagePlus, Plus, Send, Smartphone, Sparkles, Square, Trash2, Wand2, X } from "lucide-react";
 import { PublishModal } from "../components/PublishModal";
 import type { MessageKey } from "@shared/i18n";
@@ -118,8 +118,7 @@ export default function Studio() {
     });
 
   const remove = async (m: Media) => {
-    if (!(await confirmDialog(t("studio.deleteConfirm"), { danger: true }))) return;
-    await api(`/api/studio/media/${m.id}`, { method: "DELETE" });
+    if (!(await deleteMedia([m.id]))) return;
     setPhotos((p) => p.filter((x) => x !== m.id));
     load();
   };
@@ -136,10 +135,10 @@ export default function Studio() {
     <div className="mx-auto max-w-6xl p-6">
       <PublishModal media={publishing} onClose={() => setPublishing(null)} />
       <PageHeader title={t("studio.title")} subtitle={t("studio.subtitle")} actions={<span className={cn("text-sm", full ? "text-red-600" : "text-slate-500")}>{t("studio.usage", { used: num(data.used), limit: num(data.limit) })}</span>} />
-      <div className="mb-6"><VideoClips onClipDone={load} /></div>
+      <div id="video" className="mb-6 scroll-mt-6"><VideoClips onClipDone={load} /></div>
       <div className="mb-6"><TwinCard /></div>
       <div className="grid gap-6 lg:grid-cols-5">
-        <div className="space-y-4 lg:col-span-3">
+        <div id="post" className="scroll-mt-6 space-y-4 lg:col-span-3">
           <Card className="space-y-4 p-5">
             <div>
               <Label>{t("studio.format")}</Label>
@@ -209,7 +208,7 @@ export default function Studio() {
                   return (
                     <div key={m.id} className="group relative">
                       <button type="button" aria-label={m.title || t("studio.photoN", { n: at + 1 })} aria-pressed={i >= 0} onClick={() => togglePhoto(m.id)} className={cn("block aspect-square w-full overflow-hidden rounded-lg border-2", i >= 0 ? "border-brand-600" : "border-transparent")}>
-                        <img src={fileUrl(m.id)} alt={m.title} className="size-full object-cover" loading="lazy" />
+                        <img src={smallOf(m.id)} alt={m.title} className="size-full object-cover" loading="lazy" />
                       </button>
                       {m.meta.generated && <span className="absolute bottom-1 start-1 rounded bg-black/60 px-1 text-[10px] text-white"><Wand2 className="inline size-3" /></span>}
                       {i >= 0 && <span className="absolute start-1 top-1 grid size-5 place-items-center rounded-full bg-brand-600 text-xs font-bold text-white">{maxPhotos === 1 ? <Check className="size-3" /> : i + 1}</span>}

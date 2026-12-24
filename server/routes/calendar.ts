@@ -20,7 +20,7 @@ import {
 } from "../modules/booking";
 import { workspaceLocale, tr, wsText } from "../locale";
 import { publicPrivacy } from "../privacy";
-import { h, isOwnerUser, ws } from "./util";
+import { h, isOwnerUser, long, ws } from "./util";
 import { ownerOnly as ownerOnlyMw } from "./util";
 import * as sched from "../modules/schedule";
 import * as lodging from "../modules/lodging";
@@ -35,6 +35,7 @@ import { writeSite } from "../modules/siteDesign";
 import { checkView, freshCheck, isDesigned, OWNERS, publishSite, setContact, startCheck, visiblePage } from "../modules/siteInspect";
 import { getMedia, mediaPath } from "../modules/studio";
 import { freshBusy } from "../modules/google";
+import { during } from "../modules/now";
 import { imageGenReady } from "../modules/studio/imagegen";
 import { UserError } from "../errors";
 import { noLinks } from "../../shared/noLinks";
@@ -468,7 +469,7 @@ calendar.put(
     const w = ws(req);
     setSiteLanguages(w, langs);
     // Translating takes a little while: it runs in the background, and the page shows the change when it's done.
-    void translateSite(w).catch((e) => console.error("site translate", e));
+    if (langs.length) void during(w, { kind: "languages" }, () => translateSite(w)).catch((e) => console.error("site translate", e));
     res.json({ langs: translationStatus(w) });
   })
 );
@@ -485,10 +486,10 @@ calendar.put(
 calendar.post(
   "/site/content/generate",
   requireAuth,
-  h(async (req, res) => {
+  long("copy", async (req, res) => {
     const { images } = z.object({ images: z.boolean().default(false) }).parse(req.body ?? {});
     res.json({ content: await writeSite(ws(req), { images }), imageGen: imageGenReady() });
-  })
+  }, () => ({ href: "/site" }))
 );
 /** Pictures on a public page: only the ones the business put on it, and its logo. */
 calendar.get(

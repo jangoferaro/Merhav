@@ -6,9 +6,11 @@
  */
 import type { Server } from "node:http";
 import type { AddressInfo } from "node:net";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { openDb, setDb, db, now } from "./db";
 
+process.env.GOOGLE_CLIENT_ID = "client";
+process.env.GOOGLE_CLIENT_SECRET = "secret";
 setDb(openDb(":memory:"));
 const { createApp } = await import("./index");
 const { sentMail } = await import("./mailer");
@@ -22,18 +24,22 @@ beforeAll(async () => {
 });
 afterAll(() => void server.close());
 
-/** One browser: its own cookies, and it does not follow a redirect by itself. */
+/** One browser: its own cookies and its own address, and it does not follow a redirect by itself. */
+let browsers = 0;
 function browser(lang = "he") {
-  let cookie = "";
+  const jar = new Map<string, string>(), ip = `198.51.100.${++browsers}`;
   return async (path: string, o: { method?: string; body?: unknown } = {}) => {
     const r = await fetch(base + path, {
       method: o.method ?? (o.body ? "POST" : "GET"),
-      headers: { "content-type": "application/json", "accept-language": lang, ...(cookie ? { cookie } : {}) },
+      headers: { "content-type": "application/json", "accept-language": lang, "x-forwarded-for": ip, ...(jar.size ? { cookie: [...jar].map(([k, v]) => `${k}=${v}`).join("; ") } : {}) },
       body: o.body ? JSON.stringify(o.body) : undefined,
       redirect: "manual",
     });
-    const set = r.headers.get("set-cookie");
-    if (set) cookie = set.split(";")[0];
+    for (const c of r.headers.getSetCookie()) {
+      const [, name, value] = c.match(/^([^=]+)=([^;]*)/)!;
+      if (value) jar.set(name, value);
+      else jar.delete(name);
+    }
     const text = await r.text();
     return { status: r.status, to: r.headers.get("location") ?? "", text, json: (() => { try { return JSON.parse(text); } catch { return null; } })(), cache: r.headers.get("cache-control") ?? "" };
   };
@@ -127,10 +133,107 @@ describe("the link in the mail, pressed on the phone while the computer is still
     expect((await browser()(r.to)).text).toContain("הקישור כבר לא בתוקף");
   });
 
+  it("a press that doesn't say whose it is only asks: signed out since the page was opened, the password still stays", async () => {
+    const o = await open(), phone = browser();
+    const r = await phone(o.link, { method: "POST" });
+    expect(r.status).toBe(303);
+    expect((await phone(r.to)).text).toContain("זו ההרשמה שלכם?");
+    expect([o.verified(), Boolean(o.line()), o.routine()]).toEqual([false, true, true]);
+    expect((await browser()("/api/auth/login", { body: { email: o.email, password: PASS } })).status).toBe(200);
+  });
+
   it("the mail itself says it can be opened anywhere, and what to do if it wasn't them", async () => {
     const o = await open();
     expect(o.mail.text).toMatch(/מכל מכשיר/);
     expect(o.mail.text).toMatch(/לא נרשמת/);
+  });
+});
+
+describe("the other ways in, before the address was confirmed", () => {
+  const NEW = "amber-lantern-harbor-3";
+  /** "Forgot password" from the phone: the link that came by mail, as the page sees it. */
+  async function forgot(email: string) {
+    const phone = browser();
+    await phone("/api/auth/forgot", { body: { email } });
+    await new Promise((r) => setTimeout(r, 20));
+    const token = sentMail.filter((m) => m.to === email && m.text.includes("/reset/")).at(-1)!.text.match(/\/reset\/([\w-]+)/)![1];
+    return { phone, token, page: (await phone(`/api/auth/reset/${token}`)).json as { email: string; opened?: string } };
+  }
+
+  it("a forgotten password: asked whose account it is, and 'mine' keeps everything that was connected", async () => {
+    const o = await open(), f = await forgot(o.email);
+    expect(f.page).toEqual({ email: o.email, opened: "נועה, קרמיקה עם נועה" });
+    expect((await f.phone("/api/auth/reset", { body: { token: f.token, password: NEW, mine: true } })).status).toBe(200);
+    expect([Boolean(o.line()), o.routine(), o.verified()]).toEqual([true, true, true]);
+    expect((await browser()("/api/auth/login", { body: { email: o.email, password: NEW } })).status).toBe(200);
+    // Confirmed now: the next time nobody is asked.
+    expect((await forgot(o.email)).page).toEqual({ email: o.email });
+  });
+
+  it("a forgotten password, and it wasn't them who registered: whoever did is out, as before", async () => {
+    for (const mine of [false, undefined]) {
+      const o = await open(), f = await forgot(o.email);
+      expect((await f.phone("/api/auth/reset", { body: { token: f.token, password: NEW, mine } })).status).toBe(200);
+      expect([o.line(), o.routine()]).toEqual(["", false]);
+      expect((await o.mac("/api/me")).json.user).toBeNull();
+      // The stranger is told nothing about it.
+      expect((await o.mac("/api/auth/login", { body: { email: o.email, password: PASS } })).json.error).toBe("מייל או סיסמה שגויים");
+    }
+  });
+
+  it("the password from before a change is told apart from a wrong one, with its hour; a stranger's address says nothing", async () => {
+    const o = await open(), login = async (email: string, password: string) => (await browser()("/api/auth/login", { body: { email, password } })).json.error as string | undefined;
+    expect((await o.mac("/api/auth/password", { body: { current: PASS, password: NEW } })).status).toBe(200);
+    expect(await login(o.email, PASS)).toMatch(/זו הסיסמה הקודמת\. היא הוחלפה היום ב-\d\d:\d\d/);
+    expect(await login(o.email, "nothing-like-it-9")).toBe("מייל או סיסמה שגויים");
+    expect(await login("nobody@visit.test", PASS)).toBe("מייל או סיסמה שגויים");
+    expect(await login(o.email, NEW)).toBeUndefined();
+  });
+
+  describe("with Google", () => {
+    afterEach(() => vi.restoreAllMocks());
+    /** Google says whose address it is; everything else goes to our own server as usual. */
+    async function google(b: ReturnType<typeof browser>, email: string) {
+      const real = globalThis.fetch, part = (x: unknown) => Buffer.from(JSON.stringify(x)).toString("base64url");
+      vi.spyOn(globalThis, "fetch").mockImplementation(async (url, init) =>
+        String(url).startsWith("https://oauth2.googleapis.com/")
+          ? new Response(JSON.stringify({ id_token: `h.${part({ aud: "client", email, email_verified: true, name: "נועה", exp: now() / 1000 + 600 })}.s` }), { status: 200 })
+          : real(url, init)
+      );
+      const state = new URL((await b("/api/auth/google")).to).searchParams.get("state");
+      return b(`/api/auth/google/callback?code=c&state=${state}`);
+    }
+
+    it("asks first; 'mine' lets them in, and the password and what they connected stay", async () => {
+      const o = await open(), b = browser(), r = await google(b, o.email);
+      expect(r.to).toMatch(/^\/api\/auth\/verify\//);
+      expect((await b(r.to)).text).toContain("זו ההרשמה שלכם?");
+      expect([o.verified(), Boolean(o.line())]).toEqual([false, true]); // nothing has happened yet
+      expect((await b("/api/me")).json.user).toBeNull();
+      const yes = await b(`${r.to}?who=mine`, { method: "POST" });
+      expect(yes.to).toBe("/dashboard?verified=1");
+      expect((await b("/api/me")).json.user.email).toBe(o.email);
+      expect([Boolean(o.line()), o.routine(), o.verified()]).toEqual([true, true, true]);
+      expect((await o.mac("/api/me")).json.user.email).toBe(o.email);
+      expect((await browser()("/api/auth/login", { body: { email: o.email, password: PASS } })).status).toBe(200);
+      // The next time they walk straight in.
+      expect((await google(browser(), o.email)).to).toBe("/dashboard");
+    });
+
+    it("'it wasn't me': whoever registered is out, and the address's owner is in", async () => {
+      const o = await open(), b = browser(), r = await google(b, o.email);
+      expect((await b(`${r.to}?who=not`, { method: "POST" })).to).toBe("/dashboard?verified=1");
+      expect((await b("/api/me")).json.user.email).toBe(o.email);
+      expect((await o.mac("/api/me")).json.user).toBeNull();
+      expect([o.line(), o.routine(), o.verified()]).toEqual(["", false, true]);
+      expect((await browser()("/api/auth/login", { body: { email: o.email, password: PASS } })).status).toBe(401);
+    });
+
+    it("the same page's address in another browser confirms, and lets nobody in", async () => {
+      const o = await open(), r = await google(browser(), o.email), other = browser();
+      await other(`${r.to}?who=mine`, { method: "POST" });
+      expect((await other("/api/me")).json.user).toBeNull();
+    });
   });
 });
 

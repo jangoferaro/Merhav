@@ -12,6 +12,7 @@ import { workspaceLocale, wsText } from "../../locale";
 import { languageName } from "../../../shared/locale";
 import { assertMedia } from "../../plans";
 import { generateStructured } from "../../llm";
+import { dropKept } from "../small";
 import { renderPng, fontCss } from "./render";
 
 /**
@@ -89,6 +90,8 @@ const dir = (ws: string) => {
 export function getVideo(ws: string, id: string) {
   return db().prepare("SELECT * FROM videos WHERE id = ? AND workspace_id = ?").get(id, ws) as VideoRow | undefined;
 }
+/** Where the video lies, as the owner sent it. */
+export const videoPath = (v: VideoRow) => path.join(dir(v.workspace_id), v.file);
 
 export function videoView(v: VideoRow) {
   const clips = db().prepare("SELECT id, title, status, media_id, error, created_at FROM video_clips WHERE video_id = ? ORDER BY created_at DESC").all(v.id);
@@ -141,7 +144,8 @@ export async function saveVideo(ws: string, name: string, stream: NodeJS.Readabl
 export function deleteVideo(ws: string, id: string) {
   const v = getVideo(ws, id);
   if (!v) return;
-  fs.rmSync(path.join(dir(ws), v.file), { force: true });
+  fs.rmSync(videoPath(v), { force: true });
+  dropKept(ws, `${id}.`);
   db().prepare("DELETE FROM video_clips WHERE video_id = ?").run(id);
   db().prepare("DELETE FROM videos WHERE id = ?").run(id);
 }
