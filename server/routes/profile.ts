@@ -138,17 +138,17 @@ const skips = (req: import("express").Request) => String(req.query.skip ?? "").s
 profile.get("/profile/simple", h((req, res) => res.json({ summary: profileSummary(ws(req)), question: nextQuestion(ws(req), skips(req)) })));
 profile.post(
   "/profile/tell",
-  h(async (req, res) => {
+  long("profile", async (req, res) => {
     if (!ownerOnly(req)) return res.status(403).json({ error: tr(req, "err.forbidden") });
     const b = z.object({ text: z.string().min(1).max(3000), key: z.string().max(120).default(""), skip: z.array(z.string().max(120)).max(40).default([]) }).parse(req.body);
     const { changed, now } = await tellBusiness(ws(req), b.text, b.key);
     res.json({ changed, same: !now.length, summary: profileSummary(ws(req)), question: nextQuestion(ws(req), b.skip) });
-  })
+  }, (sent) => ({ title: sent.text, private: true }))
 );
 
 profile.post(
   "/profile/placeholders/auto",
-  h(async (req, res) => {
+  long("profile", async (req, res) => {
     if (!ownerOnly(req)) return res.status(403).json({ error: tr(req, "err.forbidden") });
     res.json({ ...(await autoFillPlaceholders(ws(req))), placeholders: listPlaceholders(ws(req)) });
   })
@@ -185,7 +185,7 @@ profile.post(
 );
 profile.post(
   "/site-import/apply",
-  h(async (req, res) => {
+  long("profile", async (req, res) => {
     if (!ownerOnly(req)) return res.status(403).json({ error: tr(req, "err.forbidden") });
     res.json(await applyImport(ws(req), ApplyInput.parse(req.body ?? {})));
   })

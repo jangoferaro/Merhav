@@ -4,6 +4,8 @@ import { Mic } from "lucide-react";
 import { api } from "../lib/api";
 import { useAuth } from "../lib/auth";
 import { useI18n } from "../lib/i18n";
+import { useWork } from "../lib/work";
+import { Meanwhile } from "./AtWork";
 import { Button, Card, ErrorText } from "./ui";
 
 type Status = { active: boolean; ready: boolean; has: boolean; since: number };
@@ -31,6 +33,7 @@ export function VoiceCloneCard() {
   const [sample, setSample] = useState("");
   const rec = useRef<MediaRecorder | null>(null);
   const timer = useRef<number>(0);
+  const making = useWork<Status>("/api/voice-clone", (r) => (setS(r), setClip(null), setConsent(false), setRedo(false)));
   useEffect(() => {
     api<Status>("/api/voice-clone").then(setS);
     return () => window.clearInterval(timer.current);
@@ -137,22 +140,15 @@ export function VoiceCloneCard() {
           </label>
           <Button
             disabled={!clip || !consent || recording}
-            loading={busy === "create"}
-            onClick={() =>
-              run("create", async () => {
-                const audio = await toBase64(clip!);
-                setS(await api<Status>("/api/voice-clone", { method: "POST", body: { audio, mime: clip!.type || "audio/mpeg", consent: true } }));
-                setClip(null);
-                setConsent(false);
-                setRedo(false);
-              })
-            }
+            loading={making.busy}
+            onClick={() => (setError(null), making.start(async () => ({ audio: await toBase64(clip!), mime: clip!.type || "audio/mpeg", consent: true })))}
           >
             {t("voiceClone.create")}
           </Button>
+          <Meanwhile on={making.busy} />
         </div>
       )}
-      <ErrorText error={error} />
+      <ErrorText error={error ?? making.error} />
     </Card>
   );
 }

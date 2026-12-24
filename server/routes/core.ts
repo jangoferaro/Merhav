@@ -849,7 +849,7 @@ core.get(
 core.post(
   "/voice-clone",
   requireAuth,
-  h(async (req, res) => {
+  long("voice", async (req, res) => {
     if (!isOwnerUser(req)) return res.status(403).json({ error: tr(req, "err.forbidden") });
     const b = z.object({ audio: z.string().max(15_000_000), mime: z.string().max(80), consent: z.literal(true) }).parse(req.body);
     if (!rateLimit(`clone:${ws(req)}`, 5, 24 * 3600e3)) return res.status(429).json({ error: tr(req, "err.invalidInput") });

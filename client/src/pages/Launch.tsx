@@ -3,6 +3,8 @@ import { Link } from "wouter";
 import { Check, Copy, Rocket, Sparkles } from "lucide-react";
 import { api } from "../lib/api";
 import { useCopy } from "../lib/copy";
+import { useWork } from "../lib/work";
+import { Meanwhile } from "../components/AtWork";
 import { useI18n } from "../lib/i18n";
 import { Button, Card, ErrorText, PageHeader, Spinner, Textarea, cn } from "../components/ui";
 
@@ -40,26 +42,15 @@ export default function Launch() {
   const { t } = useI18n();
   const [data, setData] = useState<Data | undefined>(undefined);
   const [goal, setGoal] = useState("");
-  const [busy, setBusy] = useState<"" | "plan" | "posts">("");
-  const [error, setError] = useState<string | null>(null);
   const [posts, setPosts] = useState<number | null>(null);
+  /** Another plan is wanted: the one there is stays until the new one is here. */
+  const [again, setAgain] = useState(false);
+  const planning = useWork<Data>("/api/launch/generate", (d) => (setData(d), setAgain(false))), making = useWork<{ made: number }>("/api/launch/posts", (r) => setPosts(r.made), { late: true });
   useEffect(() => {
     api<Data>("/api/launch").then(setData);
   }, []);
   if (data === undefined) return <Spinner />;
 
-  const run = async (what: typeof busy, fn: () => Promise<void>) => {
-    setBusy(what);
-    setError(null);
-    try {
-      await fn();
-    } catch (e) {
-      setError((e as Error).message);
-    } finally {
-      setBusy("");
-    }
-  };
-  const generate = () => run("plan", async () => setData(await api<Data>("/api/launch/generate", { body: { goal } })));
   const toggle = async (key: string) => {
     if (!data) return;
     const done = data.done.includes(key) ? data.done.filter((d) => d !== key) : [...data.done, key];
@@ -67,7 +58,7 @@ export default function Launch() {
     await api("/api/launch/done", { method: "PUT", body: { done } });
   };
 
-  if (!data) {
+  if (!data || again || planning.busy) {
     return (
       <div className="mx-auto max-w-3xl p-6">
         <PageHeader title={t("launch.title")} subtitle={t("launch.subtitle")} />
@@ -75,10 +66,14 @@ export default function Launch() {
           <Rocket className="size-10 text-brand-600" />
           <p className="text-slate-700">{t("launch.intro")}</p>
           <Textarea rows={3} value={goal} onChange={(e) => setGoal(e.target.value)} placeholder={t("launch.goalPh")} />
-          <ErrorText error={error} />
-          <Button loading={busy === "plan"} onClick={generate}>
-            <Sparkles className="size-4" /> {busy === "plan" ? t("launch.building") : t("launch.build")}
-          </Button>
+          <ErrorText error={planning.error} />
+          <div className="flex flex-wrap gap-2">
+            <Button loading={planning.busy} onClick={() => planning.start({ goal })}>
+              <Sparkles className="size-4" /> {planning.busy ? t("launch.building") : t("launch.build")}
+            </Button>
+            {data && !planning.busy && <Button variant="ghost" onClick={() => setAgain(false)}>{t("common.cancel")}</Button>}
+          </div>
+          <Meanwhile on={planning.busy} />
           <p className="text-xs text-slate-500">{t("launch.profileHint")} <Link href="/business" className="underline">{t("nav.business")}</Link></p>
         </Card>
       </div>
@@ -94,7 +89,7 @@ export default function Launch() {
       <Card className="p-5">
         <div className="mb-2 flex items-center justify-between text-sm">
           <span className="font-semibold">{t("launch.progress", { done: count, total })}</span>
-          <button type="button" className="text-xs text-slate-500 underline" onClick={() => setData(null)}>{t("launch.again")}</button>
+          <button type="button" className="text-xs text-slate-500 underline" onClick={() => setAgain(true)}>{t("launch.again")}</button>
         </div>
         <div className="h-2 rounded-full bg-slate-100" role="progressbar" aria-valuenow={count} aria-valuemax={total} aria-label={t("launch.progress", { done: count, total })}>
           <div className="h-2 rounded-full bg-brand-600 transition-all" style={{ width: `${Math.round((count / Math.max(1, total)) * 100)}%` }} />
@@ -116,12 +111,13 @@ export default function Launch() {
       <Card className="p-5">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <h2 className="font-semibold">{t("launch.week")}</h2>
-          <Button variant="secondary" loading={busy === "posts"} onClick={() => run("posts", async () => setPosts((await api<{ made: number }>("/api/launch/posts", { body: {} })).made))}>
+          <Button variant="secondary" loading={making.busy} onClick={() => (setPosts(null), making.start())}>
             <Sparkles className="size-4" /> {t("launch.makePosts")}
           </Button>
         </div>
         {posts !== null && <p className="mb-3 text-sm text-emerald-700">{t("launch.postsMade", { n: posts })} <Link href="/studio" className="underline">{t("nav.studio")}</Link></p>}
-        <ErrorText error={error} />
+        <ErrorText error={making.error ?? planning.error} />
+        <Meanwhile on={making.busy} className="mb-3" />
         <ol className="space-y-3">
           {plan.week.map((d) => {
             const key = `d${d.day}`;

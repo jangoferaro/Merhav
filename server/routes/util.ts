@@ -7,25 +7,37 @@ import { UserError } from "../errors";
 import { reqLocale, tr } from "../locale";
 import { hasKey } from "../../shared/i18n";
 import type { NowKind } from "../../shared/now";
-import { answered, asks, begin, notAnswered } from "../modules/now";
+import { answered, asks, begin, notAnswered, type Begin, type OnBoard } from "../modules/now";
 
+/** What went wrong, as whoever asked is told it. */
+function told(req: Request, e: unknown): { status: number; body: { error: string; errors?: string[]; issues?: unknown[] }; ours?: boolean } {
+  if (e instanceof ValidationError) return { status: 400, body: { error: e.message, errors: e.errors } };
+  if (e instanceof UserError) return { status: e.status, body: { error: tr(req, e.key, e.vars) } };
+  if (e instanceof ZodError) {
+    // A schema message can be a translation key (e.g. err.passwordShort): show it as the error.
+    const key = e.issues.find((i) => hasKey(i.message))?.message;
+    return { status: 400, body: { error: key && hasKey(key) ? tr(req, key) : tr(req, "err.invalidInput"), issues: e.issues } };
+  }
+  return { status: 500, body: { error: errorForPerson(e, reqLocale(req)) }, ours: true };
+}
+
+const SLOW = 5e3;
 /** Wraps an async handler so thrown errors become JSON responses. */
 export const h =
   (fn: (req: Request, res: Response) => Promise<unknown> | unknown): RequestHandler =>
   async (req: Request, res: Response, _next: NextFunction) => {
+    const began = Date.now();
     try {
       await fn(req, res);
     } catch (e) {
       if (res.headersSent) return;
-      if (e instanceof ValidationError) return res.status(400).json({ error: e.message, errors: e.errors });
-      if (e instanceof UserError) return res.status(e.status).json({ error: tr(req, e.key, e.vars) });
-      if (e instanceof ZodError) {
-        // A schema message can be a translation key (e.g. err.passwordShort): show it as the error.
-        const key = e.issues.find((i) => hasKey(i.message))?.message;
-        return res.status(400).json({ error: key && hasKey(key) ? tr(req, key) : tr(req, "err.invalidInput"), issues: e.issues });
-      }
-      console.error(e);
-      res.status(500).json({ error: errorForPerson(e, reqLocale(req)) });
+      const { status, body, ours } = told(req, e);
+      if (ours) console.error(e);
+      res.status(status).json(body);
+    } finally {
+      // Whoever waits this long is to find it on the board of what is happening: such a route belongs in `long`, below.
+      const s = (Date.now() - began) / 1e3;
+      if (s * 1e3 > SLOW && req.method !== "GET" && !res.getHeader("X-Work") && !/event-stream/.test(String(res.getHeader("Content-Type")))) console.warn(`[slow] ${req.method} ${req.baseUrl}${(req.route as { path?: string } | undefined)?.path ?? ""} took ${s.toFixed(1)} s and was not on the board`);
     }
   };
 
@@ -35,32 +47,32 @@ export const ws = (req: Request) => req.auth!.workspaceId;
 type Sent = Record<string, unknown> & { copy?: { headline?: unknown } };
 /**
  * The same for work that takes a while: from its start to its end it is on the board of what is happening (modules/now.ts),
- * so the bar at the top of every page shows it, also when whoever asked has gone on to another page. `about` picks out
- * of what was sent the person's own words for it.
+ * so the bar at the top of every page shows it, also when whoever asked has gone on to another page, and the page it was
+ * asked on gets the answer when they are back (client/src/lib/now.ts useWork). `about` picks out of what was sent the
+ * person's own words for it.
  */
 export const long = (
   kind: NowKind,
-  fn: (req: Request, res: Response, seen: { /** How far it is, as a key of the screens' words. */ stage: (s: string) => void }) => Promise<unknown> | unknown,
-  about: (sent: Sent) => { kind?: NowKind; title?: unknown; href?: string } = () => ({}),
+  /** `seen.stage`: how far it is, as a key of the screens' words. */
+  fn: (req: Request, res: Response, seen: OnBoard) => Promise<unknown> | unknown,
+  about: (sent: Sent, req: Request) => Partial<Omit<Begin, "title">> & { title?: unknown } = () => ({}),
   /** Out of the answer: the library id of what was made, or the page it is on. "It is ready" then leads right to it. */
   made?: (answer: never) => string | undefined
 ): RequestHandler =>
   h(async (req, res) => {
-    const { title, ...more } = about((req.body ?? {}) as Sent);
-    const seen = begin(ws(req), { kind, ...more, by: req.auth!.user?.id, title: typeof title === "string" ? title : "" });
-    let id: string | undefined;
-    if (made) {
-      const json = res.json.bind(res);
-      res.json = (answer: unknown) => {
-        if (res.statusCode < 400) id = made(answer as never);
-        return json(answer);
-      };
-    }
+    const { title, ...more } = about((req.body ?? {}) as Sent, req);
+    const seen = begin(ws(req), { kind, ...more, by: req.auth!.user?.id, title: typeof title === "string" ? title : "", path: req.originalUrl });
+    res.setHeader("X-Work", seen.id);
+    let answer: unknown;
+    const json = res.json.bind(res);
+    res.json = (x: unknown) => json((answer = x));
     try {
       await fn(req, res, seen);
-      seen.end(res.statusCode < 400, id && (id.startsWith("/") ? id : `/gallery?see=media:${id}`));
+      if (res.statusCode >= 400) return seen.end(false, { error: (answer as { error?: string } | undefined)?.error });
+      const id = made?.(answer as never);
+      seen.end(true, { href: id && (id.startsWith("/") ? id : `/gallery?see=media:${id}`), answer: JSON.stringify(answer) });
     } catch (e) {
-      seen.end(false);
+      seen.end(false, { error: told(req, e).body.error });
       throw e;
     }
   });

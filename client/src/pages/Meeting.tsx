@@ -47,7 +47,7 @@ export default function Meeting() {
     }
   };
   const end = () => {
-    if (call) void api(`/api/meeting/${call.id}/end`, { method: "POST", body: {} }).catch(() => null);
+    if (call) void api(`/api/meeting/${call.id}/end`, { method: "POST", body: {}, quiet: true }).catch(() => null);
     setCall(null);
     setDone(true);
     api<Status>("/api/meeting").then(setS);

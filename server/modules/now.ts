@@ -12,16 +12,18 @@ import { pdb } from "./payments";
  * The bar at the top of every page and the live office both read it, so whoever leaves a page and comes back finds the
  * work where it stands.
  *
- * Work in progress is kept in memory: it lives as long as the work itself, and a restart ends both. Everything else is
- * read from where it is already written down.
+ * Work in progress is kept in memory: it lives as long as the work itself, and a restart ends both. How it ended is
+ * written down for a day, with the answer for whoever asked. Everything else is read from where it is already written.
  */
 
 const MIN = 60e3, HOUR = 60 * MIN, DAY = 24 * HOUR;
-/** What is over stays on the board this long; a customer's talk goes on for a moment after each answer. */
+/** What is over stays in memory this long (the office shows who did what); a customer's talk goes on for a moment after each answer. */
 const KEPT = 2 * HOUR, LINGER = 20e3;
 /** What fails at once never began (a limit that is used up, an answer that is missing): the page it was asked on says why. */
 const BEGAN = 2e3;
 const MOST = 14, TEXT = 24_000;
+/** When the system started this time: what was begun before is not in memory any more. */
+const STARTED = now();
 
 type Run = Omit<NowRun, "who" | "mine" | "text" | "log"> & {
   ws: string;
@@ -35,21 +37,42 @@ type Run = Omit<NowRun, "who" | "mine" | "text" | "log"> & {
 };
 const board = new Map<string, Run[]>();
 
-/** Only for tests: an empty board. */
-export const clearBoard = () => board.clear();
+/** Asked for by the owner as a rule: when nobody wrote down who it was, its end is news for them. */
+const OWNERS = new Set<NowKind>(["import", "starter", "check", "training", "twin", "broadcast", "call", "callback"]);
 
-export type Begin = { kind: NowKind; by?: string; agent?: string; title?: string; channel?: string; conversation?: string; private?: boolean; /** When it is not to be seen where its kind usually is. */ href?: string };
+/** Only for tests: an empty board. `restart`: what is written down stays, as when the system starts again. */
+export const clearBoard = (restart = false) => (board.clear(), restart || db().exec("DELETE FROM works"));
+/** Writing it down is for later: it never stands in the way of the work itself. */
+const note = (sql: string, ...args: (string | number)[]) => {
+  try {
+    db().prepare(sql).run(...args);
+  } catch (e) {
+    console.error("now (works):", (e as Error).message);
+  }
+};
+
+export type Begin = { kind: NowKind; by?: string; agent?: string; title?: string; channel?: string; conversation?: string; private?: boolean; /** When it is not to be seen where its kind usually is. */ href?: string; /** The address it was asked at. */ path?: string; /** Work that no page waits for has a name of its own: what a restart cut off goes on under the same one, and it is told also when it failed at once. */ id?: string };
+export type OnBoard = ReturnType<typeof begin>;
 /** Puts a piece of work on the board. `event` tells it what the team is doing, `end` that it is over. */
 export function begin(ws: string, w: Begin) {
+  const before = w.id ? (db().prepare("SELECT user_id FROM works WHERE id = ? AND workspace_id = ?").get(w.id, ws) as { user_id: string } | undefined)?.user_id : "";
   const run: Run = {
-    id: newId(), ws, kind: w.kind, by: w.by ?? "", agent: w.agent ?? "", title: line(w.title ?? ""), stage: w.kind === "talk" ? "office.reading" : "", tool: "", channel: w.channel ?? "", since: now(), ended: 0, ok: true,
-    workers: [], conversation: w.conversation ?? "", private: !!w.private, href: w.href ?? "", text: "", log: [],
+    id: w.id ?? newId(), ws, kind: w.kind, by: w.by ?? before ?? "", agent: w.agent ?? "", title: line(w.title ?? ""), stage: w.kind === "talk" ? "office.reading" : "", tool: "", channel: w.channel ?? "", since: now(), ended: 0, ok: true,
+    workers: [], conversation: w.conversation ?? "", private: !!w.private, href: w.href ?? "", path: w.path ?? "", text: "", log: [],
   };
   const all = board.get(ws) ?? [];
   // A customer's next message is the same talk going on, not one more of them.
   const rest = all.filter((r) => !(r.ended && ((r.kind === "customer" && run.kind === "customer" && r.conversation === run.conversation) || now() - r.ended > KEPT)));
   const over = rest.filter((r) => r.ended);
   board.set(ws, [run, ...rest.filter((r) => !r.ended || over.indexOf(r) < MOST)]);
+  if (run.kind !== "customer") {
+    note("DELETE FROM works WHERE workspace_id = ? AND began_at < ?", ws, run.since - DAY);
+    note("INSERT INTO works (id, workspace_id, user_id, kind, agent, private, title, path, href, began_at) VALUES (?,?,?,?,?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET kind = excluded.kind, title = excluded.title, href = excluded.href, began_at = excluded.began_at, ended_at = 0, ok = 0, error = ''", run.id, ws, run.by, run.kind, run.agent, run.private ? 1 : 0, run.title, run.path, run.href, run.since);
+  }
+  const gone = () => {
+    board.set(ws, (board.get(ws) ?? []).filter((r) => r !== run));
+    if (run.kind !== "customer") note("DELETE FROM works WHERE id = ?", run.id);
+  };
   const worker = (id: string) => run.workers.find((x) => x.id === id);
   return {
     id: run.id,
@@ -77,14 +100,18 @@ export function begin(ws: string, w: Begin) {
       }
     },
     stage: (s: string) => void (run.stage = s),
-    /** `href`: the very thing that was made. */
-    end(ok: boolean, href = "") {
+    /** Nobody wants it any more: nothing is told about it. */
+    gone,
+    /** `href`: the very thing that was made. `answer`: what the page that asked got, kept for whoever did not wait there; `error`: why not, in their words. */
+    end(ok: boolean, { href = "", answer = "", error = "" } = {}) {
       run.ended = now();
       if (href) run.href = href;
       run.ok = ok;
       run.tool = "";
       for (const w of run.workers) if (w.state === "working") Object.assign(w, { state: ok ? "done" : "failed", tool: "" });
-      if (!ok && run.ended - run.since < BEGAN) board.set(ws, (board.get(ws) ?? []).filter((r) => r !== run));
+      if (!ok && !w.id && run.ended - run.since < BEGAN) return gone();
+      if (run.kind === "customer") return;
+      note("UPDATE works SET ended_at = ?, ok = ?, href = ?, error = ?, answer = ? WHERE id = ?", run.ended, ok ? 1 : 0, run.href, error, run.by ? answer : "", run.id);
     },
   };
 }
@@ -102,6 +129,19 @@ export async function during<T>(ws: string, w: Begin, work: () => Promise<T> | T
   }
 }
 
+/** Something that goes on by itself for a long time, here or elsewhere (a website that is read, a call, a digital twin in training), is over: told at the top like everything else. */
+export function ended(ws: string, w: Begin, ok: boolean, error = "") {
+  const t = now();
+  note("DELETE FROM works WHERE workspace_id = ? AND began_at < ?", ws, t - DAY);
+  note("INSERT INTO works (id, workspace_id, user_id, kind, agent, private, title, href, began_at, ended_at, ok, error) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)", newId(), ws, w.by ?? "", w.kind, w.agent ?? "", w.private ? 1 : 0, line(w.title ?? ""), w.href ?? "", t, t, ok ? 1 : 0, error);
+}
+
+/** What someone was given for what they asked, for a day: the page they asked it on takes it from here when they did not wait there. */
+export const answerFor = (ws: string, id: string, user: string): unknown => {
+  const r = db().prepare("SELECT answer FROM works WHERE id = ? AND workspace_id = ? AND user_id = ? AND user_id <> '' AND ok = 1 AND answer <> ''").get(id, ws, user) as { answer: string } | undefined;
+  return r && JSON.parse(r.answer);
+};
+
 /** What a person wrote, without the notes the system adds for the team: about the photos in it, about the piece it is about. */
 export const ownWords = (s: string) => s.replace(/\n?\[(?:The owner's photo|From the gallery)[^\]]*\]?/g, "");
 /** One line of it. */
@@ -113,14 +153,14 @@ const name = (ws: string, id: string) => (db().prepare("SELECT name FROM agents 
 
 /** Whose desk a piece of work is on, when no talk with an agent started it. */
 const DESK: Partial<Record<NowKind, string>> = {
-  site: "designer", siteChange: "designer", logo: "designer", brand: "designer", image: "designer", post: "designer", video: "creative", clips: "creative", twin: "creative", music: "creative",
-  copy: "copywriter", article: "copywriter", google: "seo", launch: "cso", check: "quality", publish: "social", broadcast: "email", starter: "ceo", setup: "ceo", brief: "ceo", team: "hr", call: "frontdesk",
+  site: "designer", siteChange: "designer", logo: "designer", brand: "designer", image: "designer", post: "designer", posts: "designer", video: "creative", clips: "creative", training: "creative", twin: "creative", music: "creative",
+  copy: "copywriter", article: "copywriter", google: "seo", launch: "cso", check: "quality", publish: "social", broadcast: "email", starter: "ceo", setup: "ceo", brief: "ceo", team: "hr", doc: "kb", callback: "frontdesk",
 };
 /** Where it can be seen. */
 const PLACE: Record<NowKind, string> = {
-  talk: "/office", brain: "/brain", customer: "/inbox", routine: "/agents", site: "/site", siteChange: "/site", logo: "/brand", brand: "/brand", image: "/gallery", post: "/gallery", video: "/gallery", clips: "/gallery",
-  twin: "/studio", music: "/gallery", copy: "/studio", article: "/blog", app: "/apps", team: "/agents", launch: "/launch", import: "/site", setup: "/welcome", starter: "/dashboard", google: "/google-kit", check: "/site",
-  languages: "/site", profile: "/business", brief: "/dashboard", publish: "/social", broadcast: "/social", call: "/settings#assistant",
+  talk: "/office", brain: "/brain", customer: "/inbox", routine: "/agents", site: "/site", siteChange: "/site", logo: "/brand", brand: "/brand", image: "/gallery", post: "/gallery", posts: "/gallery?kind=posts", video: "/gallery", clips: "/gallery",
+  training: "/studio#video", twin: "/studio#video", music: "/gallery", copy: "/studio", article: "/blog", app: "/apps", team: "/agents", launch: "/launch", import: "/site", setup: "/welcome", starter: "/dashboard", google: "/google-kit", check: "/site",
+  languages: "/site", profile: "/business", doc: "/brain", voice: "/settings#voice", brief: "/dashboard", publish: "/social", broadcast: "/social#message", call: "/settings#assistant", callback: "/inbox",
 };
 
 type Person = { id: string; name: string; avatar: string; catalog_key: string | null };
@@ -141,9 +181,9 @@ function eyes(ws: string, who: Who) {
   };
   const seen = (r: Run): NowRun => {
     // What someone else said to the team is between them; a piece made for the business is there for all who work in it.
-    const said = r.kind === "talk" || r.kind === "brain", hide = !who.owner && (r.private || (said && !!r.by && r.by !== who.user));
+    const said = r.kind === "talk" || r.kind === "brain", hide = !who.owner && (r.private || (said && !!r.by && r.by !== who.user)), own = !!r.by && r.by === who.user;
     return {
-      id: r.id, kind: r.kind, who: desk(r.kind, r.agent), mine: r.by ? r.by === who.user : r.kind === "talk" && r.private && who.owner, title: hide ? "" : r.title, stage: r.stage, tool: r.tool, channel: r.channel, since: r.since, ended: r.ended, ok: r.ok,
+      id: r.id, kind: r.kind, who: desk(r.kind, r.agent), mine: r.by ? own : who.owner && (OWNERS.has(r.kind) || (r.kind === "talk" && r.private)), path: own ? r.path : "", title: hide ? "" : r.title, stage: r.stage, tool: r.tool, channel: r.channel, since: r.since, ended: r.ended, ok: r.ok,
       href: r.href || (r.kind === "customer" && r.conversation ? `/inbox/${r.conversation}` : place(r.kind, r.agent)),
       workers: r.workers.map((w): NowWorker => ({ ...w, avatar: team.find((a) => a.id === w.id)?.avatar ?? "", ...(hide && { task: "" }) })),
       conversation: hide ? "" : r.conversation,
@@ -168,12 +208,10 @@ export function whatsNow(ws: string, who: Who): Now {
   const { team, desk, place, seen } = eyes(ws, who);
   /** Something that is written down as going on, in the same shape as what runs in memory. */
   const going = (kind: NowKind, id: string, since: number, x: Partial<NowRun> = {}): NowRun =>
-    ({ id, kind, who: desk(kind), mine: false, title: "", stage: "", tool: "", channel: "", since, ended: 0, ok: true, href: place(kind), workers: [], conversation: "", ...x });
+    ({ id, kind, who: desk(kind), mine: false, path: "", title: "", stage: "", tool: "", channel: "", since, ended: 0, ok: true, href: place(kind), workers: [], conversation: "", ...x });
 
   // The team, and what is being made for someone who pressed a button.
-  const mine = (board.get(ws) ?? []).filter((r) => !r.ended || t - r.ended < KEPT);
-  const alive = (r: Run) => !r.ended || (r.kind === "customer" && t - r.ended < LINGER);
-  const running = mine.filter(alive).map((r) => seen({ ...r, ended: 0 }));
+  const running = (board.get(ws) ?? []).filter((r) => !r.ended || (r.kind === "customer" && t - r.ended < LINGER)).map((r) => seen({ ...r, ended: 0 }));
 
   // The site our designer builds (it goes on for most of an hour, and through a restart).
   type Page = { id: string; status: string; stage: string; ask: string; created_at: number; updated_at: number };
@@ -188,10 +226,9 @@ export function whatsNow(ws: string, who: Who): Now {
   jobs("setup", "SELECT 'setup' AS id, '' AS title, started_at AS at FROM onboarding_jobs WHERE workspace_id = ? AND status = 'running' AND started_at > ?", day);
   jobs("starter", `SELECT 'starter' AS id, '' AS title, updated_at AS at FROM starter_kits WHERE workspace_id = ? AND parts LIKE '%"running"%' AND updated_at > ?`, day);
   jobs("import", "SELECT 'import' AS id, url AS title, started_at AS at FROM site_imports WHERE workspace_id = ? AND status = 'running' AND started_at > ?", day);
-  // These end with a restart, and nothing writes that down: after half an hour nobody is on them any more.
+  // It ends with a restart, and nothing writes that down: after half an hour nobody is on it any more.
   jobs("check", "SELECT 'check' AS id, '' AS title, updated_at AS at FROM site_checks WHERE workspace_id = ? AND status = 'running' AND updated_at > ?", t - HOUR / 2);
-  jobs("video", "SELECT id, name AS title, created_at AS at FROM videos WHERE workspace_id = ? AND status IN ('uploaded','transcribing') AND created_at > ?", t - HOUR / 2, { href: "/studio" });
-  jobs("clips", "SELECT id, title, created_at AS at FROM video_clips WHERE workspace_id = ? AND status = 'working' AND created_at > ?", t - HOUR / 2, { href: "/studio" });
+  jobs("training", "SELECT 'training' AS id, '' AS title, created_at AS at FROM twin_replicas WHERE workspace_id = ? AND status = 'training' AND created_at > ?", day, { stage: "now.stage.training", path: "/api/twin/training" });
   jobs("twin", "SELECT id, script AS title, created_at AS at FROM twin_videos WHERE workspace_id = ? AND status = 'generating' AND created_at > ?", day);
 
   // What goes out to people: posts, a message to all customers, calls.
@@ -214,7 +251,7 @@ export function whatsNow(ws: string, who: Who): Now {
     { kind: "bookings", n: count("bookings", "SELECT count(*) AS n FROM bookings WHERE workspace_id = ? AND status = 'pending' AND starts_at > ?", t), href: "/calendar" },
     { kind: "payments", n: who.owner && bizPaymentsOn() && pdb() ? count("payments", "SELECT count(*) AS n FROM biz_pay_requests WHERE workspace_id = ? AND claim <> '' AND cancelled = 0") : 0, href: "/payments" },
     { kind: "outbox", n: count("outbox", "SELECT count(*) AS n FROM outbox WHERE workspace_id = ? AND status IN ('pending','failed')"), href: "/outbox" },
-    { kind: "reviews", n: count("reviews", "SELECT count(*) AS n FROM review_drafts WHERE workspace_id = ? AND status = 'drafted'"), href: "/social" },
+    { kind: "reviews", n: count("reviews", "SELECT count(*) AS n FROM review_drafts WHERE workspace_id = ? AND status = 'drafted'"), href: "/social#reviews" },
     { kind: "decisions", n: (who.owner && who.decisions) || 0, href: "/decisions" },
   ] satisfies NowWait[]).filter((w) => w.n > 0);
 
@@ -228,9 +265,19 @@ export function whatsNow(ws: string, who: Who): Now {
       next.push({ kind: "routine", title: line(r.name), at: r.next_run_at, href: place("routine", r.agent_id), where: [] });
   }
 
-  const done: NowDone[] = mine.filter((r) => !alive(r) && r.kind !== "customer").map(seen).map((r) => ({ id: r.id, kind: r.kind, who: r.who?.name ?? "", mine: r.mine, title: r.title, at: r.ended, ok: r.ok, href: r.href }));
-  for (const p of posts) if (p.status === "published" || p.status === "failed") done.push({ id: p.id, kind: "publish", who: "", mine: false, title: titled(p), at: p.publish_at, ok: p.status === "published", href: p.status === "published" ? shown(p) : "/social" });
-  for (const p of site) if (p.status !== "making" && p.updated_at > day) done.push({ id: `${p.id}:${p.status}`, kind: p.ask ? "siteChange" : "site", who: "", mine: false, title: line(p.ask), at: p.updated_at, ok: p.status !== "failed", href: "/site" });
+  // What is over, as it was written down. Begun before this start of the system and never ended: the restart cut it off.
+  type Work = { id: string; user_id: string; kind: NowKind; agent: string; private: number; title: string; path: string; href: string; began_at: number; ended_at: number; ok: number; error: string };
+  const works = rows<Work>("works", "SELECT id, user_id, kind, agent, private, title, path, href, began_at, ended_at, ok, error FROM works WHERE workspace_id = ? AND began_at > ? AND (ended_at > 0 OR began_at < ?) ORDER BY began_at DESC LIMIT 60", day, STARTED).filter((w) => who.owner || w.kind !== "call");
+  const done: NowDone[] = works.map((w) => {
+    const r = seen({ ...w, ws, by: w.user_id, private: !!w.private, since: w.began_at, ended: w.ended_at || STARTED, ok: !!w.ok, stage: "", tool: "", channel: "", workers: [], conversation: "", text: "", log: [] });
+    return { id: r.id, kind: r.kind, who: r.who?.name ?? "", mine: r.mine, path: r.path, title: r.title, at: r.ended, ok: r.ok, href: r.href, ...(r.mine && w.error && { error: w.error }), ...(!w.ended_at && { cut: true }) };
+  });
+  const other = { who: "", mine: false, path: "" };
+  for (const p of posts) if (p.status === "published" || p.status === "failed") done.push({ ...other, id: p.id, kind: "publish", title: titled(p), at: p.publish_at, ok: p.status === "published", href: p.status === "published" ? shown(p) : "/social" });
+  for (const p of site) if (p.status !== "making" && p.updated_at > day) done.push({ ...other, id: `${p.id}:${p.status}`, kind: p.ask ? "siteChange" : "site", title: line(p.ask), at: p.updated_at, ok: p.status !== "failed", href: "/site" });
+  // What this person asked for is all there, however much went on since; of the rest the newest.
+  done.sort((a, b) => b.at - a.at);
+  const rest = done.filter((d) => !d.mine).slice(0, 8);
 
   return {
     at: t,
@@ -239,7 +286,7 @@ export function whatsNow(ws: string, who: Who): Now {
     running: running.sort((a, b) => Number(b.kind === "talk") - Number(a.kind === "talk") || b.since - a.since),
     waiting,
     next: next.sort((a, b) => a.at - b.at).slice(0, 6),
-    done: done.sort((a, b) => b.at - a.at).slice(0, 8),
+    done: done.filter((d) => d.mine || rest.includes(d)).slice(0, 24),
   };
 }
 const places = (json: string): string[] => {
@@ -253,7 +300,6 @@ const places = (json: string): string[] => {
 
 // ---- A talk with the team on the screen ------------------------------------------------------
 
-const STARTED = now();
 /** Written down when it is asked, and struck out when it is answered: a page that was left, or a restart, loses nothing. */
 export const asks = (ws: string, conversation: string, user: string, words: string) =>
   db().prepare("INSERT INTO talks (conversation_id, workspace_id, user_id, asking, asked_at, error) VALUES (?,?,?,?,?,'') ON CONFLICT(conversation_id) DO UPDATE SET asking = excluded.asking, asked_at = excluded.asked_at, error = ''").run(conversation, ws, user, words, now());

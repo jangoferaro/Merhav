@@ -25,16 +25,16 @@ const PAGES: { path: string; label: string; what: string }[] = [
   { path: "/brand", label: "nav.brand", what: "the logo (one can be made here), the colours and the letters" },
   { path: "/inbox", label: "nav.inbox", what: "customer conversations, and taking one over" },
   { path: "/calendar", label: "nav.calendar", what: "appointments and online booking" },
-  { path: "/studio", label: "nav.studio", what: "videos and images: cut, captions, vertical" },
-  { path: "/social", label: "nav.social", what: "posting to Facebook and Instagram" },
-  { path: "/blog", label: "nav.blog", what: "the blog on the business page" },
+  { path: "/studio", label: "nav.studio", what: "makes a post, a story or a short video from a few words and the owner's photos; cuts a video of theirs into vertical clips with captions; films them with a teleprompter" },
+  { path: "/social", label: "nav.social", what: "what went out and what goes up next on Facebook, Instagram and Google, messages to all customers on WhatsApp, reviews on Google" },
+  { path: "/blog", label: "nav.blog", what: "articles for the blog on the site: written on a topic, corrected, put online, turned into a carousel" },
   { path: "/results", label: "nav.results", what: "numbers and results" },
   { path: "/apps", label: "nav.apps", what: "small apps the team builds for the business" },
   { path: "/agents", label: "nav.agents", what: "the team members and what each one does" },
   { path: "/brain", label: "nav.brain", what: "documents and knowledge the team answers from" },
   { path: "/outbox", label: "nav.outbox", what: "messages waiting for the owner's yes" },
-  { path: "/plan", label: "nav.plan", what: "the plan and the add-ons (turn one on here)" },
-  { path: "/settings", label: "nav.settings", what: "WhatsApp, Google, personal details, deleting the account" },
+  { path: "/plan", label: "nav.plan", what: "the plan, what is used and what is left this month, and the add-ons (turn one on here)" },
+  { path: "/settings", label: "nav.settings", what: "WhatsApp, phone and the assistant; connecting Google, the social networks and invoices; who else works here, and a pause for the whole team; password and deleting the account" },
 ];
 
 export function companyMapPrompt(ws: string) {

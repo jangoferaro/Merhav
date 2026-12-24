@@ -38,7 +38,7 @@ vi.mock("./llm", async (orig) => ({
     s.there++;
     await s.gate;
     if (s.fail) throw new Error(s.fail);
-    return { headline: "x", sub: "", cta: "", caption: "", hashtags: [], scenes: [] };
+    return { headline: "x", sub: "", cta: "", caption: "", hashtags: [], scenes: [], title: "x", lines: ["x"], text: "תודה רבה, רות.", reply: "תודה רבה, רות." };
   }),
 }));
 
@@ -46,7 +46,7 @@ const { openDb, setDb, db, now } = await import("./db");
 const { createUserWithWorkspace, startSession } = await import("./auth");
 const { installTeam } = await import("./modules/team");
 const { runAgentTurn, getAgent, findOrCreateConversation } = await import("./modules/agents");
-const { clearBoard, whatsNow } = await import("./modules/now");
+const { clearBoard, whatsNow, begin, ended } = await import("./modules/now");
 const { createApp } = await import("./index");
 
 setDb(openDb(":memory:"));
@@ -199,6 +199,137 @@ describe("the board of what is happening now", () => {
     expect((await post("he", "/api/studio/copy", { topic: "", format: "post" })).status).toBe(400);
     expect((await post("mate", "/api/brand/suggest", {})).status).toBe(403);
     expect((await get<Now>("he", "/api/now")).done.filter((d) => d.kind !== "talk")).toEqual([]);
+  });
+
+  it("whoever did not wait for it is told that it is ready, and the page they asked on gets what came of it: only them, also after a restart, for a day", async () => {
+    const r = await post("he", "/api/studio/copy", { topic: "מבצע חורף", format: "post" }), work = r.headers.get("x-work")!, made = await r.json();
+    expect(work).toBeTruthy();
+    // The system starts again: what was in memory is gone.
+    clearBoard(true);
+    const mine = (await get<Now>("he", "/api/now")).done.find((d) => d.id === work)!;
+    expect(mine).toMatchObject({ kind: "copy", ok: true, mine: true, path: "/api/studio/copy", title: "מבצע חורף" });
+    expect(await get("he", `/api/now/${work}`)).toEqual(made);
+    // Whoever works there knows that it is ready; what came of it is given to whoever asked.
+    const seen = (await get<Now>("mate", "/api/now")).done.find((d) => d.id === work)!;
+    expect(seen).toMatchObject({ kind: "copy", mine: false, path: "" });
+    for (const who of ["mate", "it"]) expect((await fetch(`${base}/api/now/${work}`, { headers: { cookie: jar[who] } })).status).toBe(404);
+    expect((await fetch(`${base}/api/now/${work}`)).status).toBe(401);
+    // A day later nobody is told, and with the next piece of work it is thrown away.
+    db().prepare("UPDATE works SET began_at = began_at - 25 * 36e5, ended_at = ended_at - 25 * 36e5 WHERE id = ?").run(work);
+    expect((await get<Now>("he", "/api/now")).done.some((d) => d.id === work)).toBe(false);
+    await post("he", "/api/studio/copy", { topic: "משהו חדש", format: "post" });
+    expect(db().prepare("SELECT count(*) AS n FROM works WHERE id = ?").get(work)).toEqual({ n: 0 });
+  });
+
+  it("what a restart cut off in the middle is told as cut off, not as going on and not as done", async () => {
+    hold();
+    const asked = post("he", "/api/studio/copy", { topic: "מבצע חורף", format: "post" });
+    await atWork();
+    db().prepare("UPDATE works SET began_at = ? WHERE workspace_id = ?").run(now() - 36e5, he.ws);
+    expect((await get<Now>("he", "/api/now")).running).toHaveLength(1);
+    clearBoard(true);
+    const n = await get<Now>("he", "/api/now");
+    expect(n.running).toEqual([]);
+    expect(n.done.find((d) => d.kind === "copy")).toMatchObject({ ok: false, cut: true, mine: true, path: "/api/studio/copy" });
+    s.open();
+    await asked;
+  });
+
+  it("what did not work says why to whoever asked, in words for people; what fails at once is told by its page alone", async () => {
+    vi.useFakeTimers({ now: Date.now(), toFake: ["Date"] });
+    const quiet = vi.spyOn(console, "error").mockImplementation(() => {});
+    try {
+      hold();
+      const asked = post("he", "/api/studio/copy", { topic: "מבצע חורף", format: "post" });
+      await atWork();
+      vi.setSystemTime(Date.now() + 9e3);
+      s.fail = "boom";
+      s.open();
+      const r = await asked, said = ((await r.json()) as { error: string }).error;
+      expect(r.status).toBe(500);
+      const mine = (await get<Now>("he", "/api/now")).done.find((d) => d.kind === "copy")!;
+      expect(mine).toMatchObject({ ok: false, error: said });
+      expect(said).not.toMatch(/boom/);
+      const seen = (await get<Now>("mate", "/api/now")).done.find((d) => d.kind === "copy")!;
+      expect([seen.ok, seen.error]).toEqual([false, undefined]);
+      expect((await fetch(`${base}/api/now/${mine.id}`, { headers: { cookie: jar.he } })).status).toBe(404);
+      clearBoard();
+      expect((await post("he", "/api/studio/copy", { topic: "עוד אחד", format: "post" })).status).toBe(500);
+      expect((await get<Now>("he", "/api/now")).done.filter((d) => d.kind === "copy")).toEqual([]);
+      expect(db().prepare("SELECT count(*) AS n FROM works").get()).toEqual({ n: 0 });
+    } finally {
+      quiet.mockRestore();
+      vi.useRealTimers();
+    }
+  });
+
+  it("a fixed task somebody runs by hand is one line on the board, leads back to it, and is not told as done when it was not", async () => {
+    const cmo = id(he.ws, "cmo"), run = "/api/routines/byhand/run";
+    db().prepare("INSERT INTO routines (id, workspace_id, agent_id, name, prompt, every_minutes, enabled, next_run_at, created_at) VALUES ('byhand',?,?,'רעיון ליום','סודי',1440,0,?,?)").run(he.ws, cmo, now(), now());
+    hold();
+    const asked = post("he", run, {});
+    await atWork();
+    const n = await get<Now>("he", "/api/now");
+    expect(n.running).toEqual([expect.objectContaining({ kind: "routine", title: "רעיון ליום", mine: true, path: run, href: `/agents/${cmo}#routines`, who: expect.objectContaining({ id: cmo }), tool: "search_knowledge" })]);
+    // The owner's fixed tasks say what they want done.
+    expect((await get<Now>("mate", "/api/now")).running[0]).toMatchObject({ kind: "routine", title: "", path: "" });
+    s.open();
+    const r = await asked;
+    expect(await r.json()).toEqual({ result: "הנה התשובה." });
+    expect(await get("he", `/api/now/${r.headers.get("x-work")}`)).toEqual({ result: "הנה התשובה." });
+    clearBoard();
+    s.fail = "boom";
+    const quiet = vi.spyOn(console, "error").mockImplementation(() => {});
+    const failed = await post("he", run, {});
+    quiet.mockRestore();
+    expect(failed.status).toBe(500);
+    expect(((await failed.json()) as { error: string }).error).not.toMatch(/boom/);
+    db().prepare("DELETE FROM routines WHERE id = 'byhand'").run();
+  });
+
+  it("everything that takes a while is on it, wherever in the system it is asked for", async () => {
+    const file = Buffer.from("שעות פתיחה: ראשון עד חמישי, תשע עד שש.").toString("base64");
+    const asks: [string, object, Partial<Now["done"][0]>][] = [
+      ["/api/brain/upload", { filename: "hours.txt", base64: file }, { kind: "doc", title: "hours.txt", href: "/brain" }],
+      ["/api/studio/scripts", { topic: "טיפ לחורף", seconds: 30 }, { kind: "copy", title: "טיפ לחורף", href: "/studio/record" }],
+      ["/api/gbp/reviews/draft?for=r7", { author: "רות", stars: 5, comment: "מקום נהדר" }, { kind: "copy", href: "/social#reviews" }],
+    ];
+    for (const [path, body, on] of asks) {
+      clearBoard();
+      const r = await post("he", path, body);
+      expect([path, r.status, !!r.headers.get("x-work")]).toEqual([path, 200, true]);
+      expect((await get<Now>("he", "/api/now")).done.find((d) => d.path === path)).toMatchObject({ ...on, ok: true });
+      await r.text();
+    }
+  });
+
+  it("what goes on by itself for long is told when it is over: to whoever asked, or to the owner when nobody wrote down who; staff hear nothing of the calls", async () => {
+    ended(he.ws, { kind: "import", title: "dana.co.il" }, true);
+    ended(he.ws, { kind: "call", title: "המוסך" }, false, "אין תשובה");
+    ended(he.ws, { kind: "languages", by: mate.userId, title: "ערבית" }, true);
+    const own = (await get<Now>("he", "/api/now")).done, his = (await get<Now>("mate", "/api/now")).done;
+    const of = (list: Now["done"], kind: string) => list.find((d) => d.kind === kind);
+    expect(of(own, "import")).toMatchObject({ ok: true, mine: true, title: "dana.co.il", href: "/site" });
+    expect(of(own, "call")).toMatchObject({ ok: false, mine: true, error: "אין תשובה", href: "/settings#assistant" });
+    expect(of(own, "languages")).toMatchObject({ ok: true, mine: false, href: "/site" });
+    expect(of(his, "import")).toMatchObject({ ok: true, mine: false });
+    expect(of(his, "call")).toBeUndefined();
+    expect(of(his, "languages")).toMatchObject({ ok: true, mine: true });
+    // Neither of them is on another business's board.
+    expect((await get<Now>("it", "/api/now")).done).toEqual([]);
+  });
+
+  it("work with a name of its own goes on under it after a restart, for the same person, and is told also when it failed at once", async () => {
+    begin(he.ws, { kind: "video", id: "video:v1", by: mate.userId, title: "סיור בסטודיו" });
+    clearBoard(true);
+    const again = begin(he.ws, { kind: "video", id: "video:v1", title: "סיור בסטודיו" });
+    expect((await get<Now>("mate", "/api/now")).running).toEqual([expect.objectContaining({ id: "video:v1", kind: "video", mine: true })]);
+    again.end(false, { error: "הקובץ פגום" });
+    expect((await get<Now>("mate", "/api/now")).done).toEqual([expect.objectContaining({ id: "video:v1", ok: false, mine: true, error: "הקובץ פגום" })]);
+    expect((await get<Now>("he", "/api/now")).done[0]).toMatchObject({ id: "video:v1", mine: false });
+    // Thrown away in the meantime: nothing is told about it.
+    begin(he.ws, { kind: "video", id: "video:v2", title: "עוד אחד" }).gone();
+    expect((await get<Now>("he", "/api/now")).done.map((d) => d.id)).toEqual(["video:v1"]);
   });
 
   it("a customer's words are never on it; their talk is one line that goes on between the answers, and then it is over", async () => {

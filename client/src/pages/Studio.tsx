@@ -4,7 +4,7 @@ import { Ban, Check, Clapperboard, Copy, Download, Images, Music, Pencil, Send, 
 import type { Gallery } from "@shared/gallery";
 import type { MessageKey } from "@shared/i18n";
 import type { Format, Parts, Picture } from "@shared/studio";
-import { AtWork } from "../components/AtWork";
+import { AtWork, Meanwhile } from "../components/AtWork";
 import { PhotoPick, photosIn } from "../components/PhotoPick";
 import { EMPTY, PieceEditor, type Edited, type Layout } from "../components/PieceEditor";
 import { PublishModal } from "../components/PublishModal";
@@ -17,8 +17,8 @@ import { useCopy } from "../lib/copy";
 import { notify } from "../lib/dialogs";
 import { canShare, share, smallOf, whatName } from "../lib/gallery";
 import { useI18n } from "../lib/i18n";
-import { useNow } from "../lib/now";
 import { useHash } from "../lib/place";
+import { useWork } from "../lib/work";
 
 /** What is made here. The address names it (/studio#story), so a button anywhere can lead right to it. */
 const MAKES: { key: Format | "video"; icon: LucideIcon }[] = [
@@ -57,9 +57,6 @@ export default function Studio() {
   const [g, setG] = useState<Gallery | null>(null);
   const [piece, setPiece] = useState<Made | null>(null);
   const [without, setWithout] = useState(false);
-  /** Asked for here and not answered yet. */
-  const [asking, setAsking] = useState<{ format: Format; picture: Picture } | null>(null);
-  const [error, setError] = useState<string | null>(null);
   const [draft, setDraft] = useState(BLANK);
 
   const load = () => Promise.all([api<Room>("/api/studio").then(setRoom), api<Gallery>("/api/gallery").then(setG)]);
@@ -69,44 +66,29 @@ export default function Studio() {
     if (opened) api<Made>(`/api/studio/piece/${opened}`).then((m) => (setPiece(m), setWithout(false)), (e: Error) => notify(e.message));
   }, [opened]);
 
-  /** Being made for this person, also when they asked for it before they left the page and came back. */
-  const { now } = useNow(), run = now?.running.find((r) => r.mine && r.stage.startsWith("studio.stage."));
-  const was = useRef<typeof run>(undefined);
-  useEffect(() => {
-    const over = was.current;
-    was.current = run;
-    if (!over || run || asking) return;
-    // It ended while nobody here waited for the answer.
-    const end = now?.done.find((d) => d.id === over.id), id = end?.ok ? end.href.split("media:")[1] : "";
+  /** Being made for this person, also when they asked for it before they left the page and came back. A piece they have open meanwhile, or a video, is not taken from under their hands. */
+  const shown = !piece && kind !== "video";
+  const work = useWork<{ piece: Made; without: boolean }>("/api/studio/make", (made) => {
+    if (shown) {
+      setPiece(made.piece);
+      setWithout(made.without);
+    }
+    setDraft(BLANK);
     void load();
-    if (id && !piece) void api<Made>(`/api/studio/piece/${id}`).then((m) => (setPiece(m), setWithout(latest?.picture === "new" && !m.meta.parts?.photoIds.length)), () => {});
-    if (end && !end.ok) setError(t(`now.fail.${over.kind}` as MessageKey));
-  }, [run]);
+  }, { shown });
 
   if (!room || !g) return <Spinner />;
   const photos = photosIn(g.pieces), last = g.pieces.filter((p) => (p.shelf === "posts" || p.shelf === "videos") && p.shots[0]).slice(0, 6);
   const fresh = () => {
     setPiece(null);
-    setError(null);
+    work.setError(null);
     if (opened) go("/studio" + window.location.hash, { replace: true });
   };
   const left = room.limit - room.used, full = left <= 0;
 
-  const make = async (ask: { format: Format; topic: string; picture: Picture; photoIds: string[]; wish: string }) => {
+  const make = (ask: { format: Format; topic: string; picture: Picture; photoIds: string[]; wish: string }) => {
     latest = { format: ask.format, picture: ask.picture };
-    setAsking(ask);
-    setError(null);
-    try {
-      const made = await api<{ piece: Made; without: boolean }>("/api/studio/make", { body: ask });
-      setPiece(made.piece);
-      setWithout(made.without);
-      setDraft(BLANK);
-      void load();
-    } catch (e) {
-      setError((e as Error).message);
-    } finally {
-      setAsking(null);
-    }
+    void work.start(ask);
   };
   const compose = async (format: Format, { parts: { photoIds, color, accent, ...copy }, layout }: Edited, replaces?: string) => {
     setPiece(await api<Made>("/api/studio/create", { body: { format, layout, photoIds, copy, replaces, ...(!room.branded && { color, accent }) } }));
@@ -114,7 +96,7 @@ export default function Studio() {
     void load();
   };
 
-  const working = asking ?? (run && !piece ? latest ?? { format: run.kind === "clips" ? ("reel" as const) : ("post" as const), picture: "none" as const } : null);
+  const working = work.busy && (latest ?? { format: work.run?.kind === "clips" ? ("reel" as const) : ("post" as const), picture: "none" as const });
   return (
     <div className="mx-auto max-w-4xl p-6">
       <PageHeader title={t("studio.title")} subtitle={t("studio.subtitle")} />
@@ -122,7 +104,7 @@ export default function Studio() {
         {MAKES.map(({ key, icon: I }) => {
           const on = kind === key && !piece;
           return (
-            <Link key={key} href={`/studio#${key}`} onClick={() => (setPiece(null), setError(null))} aria-current={on || undefined} className={cn("flex items-center gap-2.5 rounded-xl border p-3 transition-colors md:block md:p-4", on ? "border-brand-600 bg-brand-50" : "border-slate-200 bg-white hover:border-brand-500")}>
+            <Link key={key} href={`/studio#${key}`} onClick={() => (setPiece(null), work.setError(null))} aria-current={on || undefined} className={cn("flex items-center gap-2.5 rounded-xl border p-3 transition-colors md:block md:p-4", on ? "border-brand-600 bg-brand-50" : "border-slate-200 bg-white hover:border-brand-500")}>
               <I className="size-5 shrink-0 text-brand-600 md:size-6" strokeWidth={1.6} aria-hidden />
               <span className="block font-medium leading-tight text-slate-900 md:mt-2.5">{t(`studio.make.${key}` as MessageKey)}</span>
               <span className="mt-0.5 hidden text-sm leading-snug text-slate-600 md:block">{t(`studio.make.${key}.text` as MessageKey)}</span>
@@ -139,9 +121,9 @@ export default function Studio() {
           <TwinCard />
         </div>
       ) : working ? (
-        <Working format={working.format} picture={working.picture} stage={run?.stage ?? ""} />
+        <Working format={working.format} picture={working.picture} stage={work.run?.stage ?? ""} />
       ) : (
-        <Ask key={kind} format={kind} draft={draft} onDraft={(x) => setDraft((d) => ({ ...d, ...x }))} photos={photos} room={room} full={full} left={left} error={error} onMake={make} onSelf={(e) => compose(kind, e)} onAdded={load} />
+        <Ask key={kind} format={kind} draft={draft} onDraft={(x) => setDraft((d) => ({ ...d, ...x }))} photos={photos} room={room} full={full} left={left} error={work.error} onMake={make} onSelf={(e) => compose(kind, e)} onAdded={load} />
       )}
 
       {last.length > 0 && (
@@ -294,7 +276,8 @@ function Result({ piece: p, without, photos, branded, onChange, onMusic, onAdded
     await work().catch((e: Error) => setError(e.message));
     setBusy("");
   };
-  const music = (none: boolean) => during(none ? "none" : "music", async () => onMusic(await api<Made>(`/api/studio/media/${p.id}/music`, { body: { none } })));
+  const music = useWork<Made>(`/api/studio/media/${p.id}/music`, onMusic), [none, setNone] = useState(false);
+  const change = (none: boolean) => (setNone(none), void music.start({ none }));
   return (
     <Card className="grid gap-6 p-4 md:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] md:p-6">
       <div className="md:sticky md:top-4 md:self-start">
@@ -323,11 +306,12 @@ function Result({ piece: p, without, photos, branded, onChange, onMusic, onAdded
             </div>
             {p.kind === "video" && format === "reel" && (
               <div className="flex flex-wrap items-center gap-2">
-                <Button variant="ghost" onClick={() => music(false)} loading={busy === "music"} disabled={!!busy}><Music className="size-4" aria-hidden /> {t(p.meta.music ? "studio.musicOther" : "studio.musicAdd")}</Button>
-                {p.meta.music && <Button variant="ghost" onClick={() => music(true)} loading={busy === "none"} disabled={!!busy}><VolumeX className="size-4" aria-hidden /> {t("studio.musicNone")}</Button>}
+                <Button variant="ghost" onClick={() => change(false)} loading={music.busy && !none} disabled={music.busy}><Music className="size-4" aria-hidden /> {t(p.meta.music ? "studio.musicOther" : "studio.musicAdd")}</Button>
+                {p.meta.music && <Button variant="ghost" onClick={() => change(true)} loading={music.busy && none} disabled={music.busy}><VolumeX className="size-4" aria-hidden /> {t("studio.musicNone")}</Button>}
+                <Meanwhile on={music.busy} className="basis-full" />
               </div>
             )}
-            <ErrorText error={error} />
+            <ErrorText error={music.error ?? error} />
             {p.caption && (
               <section>
                 <div className="mb-1 flex items-center justify-between gap-2">

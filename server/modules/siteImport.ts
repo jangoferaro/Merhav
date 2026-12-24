@@ -2,8 +2,8 @@ import { z } from "zod";
 import { db, now, logActivity } from "../db";
 import { ENV } from "../env";
 import { UserError } from "../errors";
-import { generateStructured } from "../llm";
-import { wsText } from "../locale";
+import { errorForPerson, generateStructured } from "../llm";
+import { workspaceLocale, wsText } from "../locale";
 import { allowedUrl, BOT_TOKEN, safeFetch, type Fetcher } from "../safeFetch";
 import { parseProfile, type Profile } from "../../shared/profile";
 import { FONT_IDS, family, paletteFromColors, type FontId } from "../../shared/brandkit";
@@ -13,6 +13,7 @@ import { addDocument } from "./brain";
 import { createRecord, insertApp } from "./apps";
 import { getBrandKit, saveBrandKit } from "./brandkit";
 import { saveUpload } from "./studio";
+import { ended } from "./now";
 import { notifyOwner } from "./ownerline";
 
 /**
@@ -430,7 +431,7 @@ export function importStatus(ws: string) {
   // a quarter of an hour it gives up and says so, and the owner can try again.
   if (r.status === "running" && !running.has(ws)) {
     if (now() - r.started_at < 15 * 60e3) {
-      restartImport(ws, r.url);
+      read(ws, r.url);
     } else {
       db().prepare("UPDATE site_imports SET status = 'failed', error = 'interrupted', finished_at = ? WHERE workspace_id = ?").run(now(), ws);
     }
@@ -497,45 +498,34 @@ export function startImport(ws: string, url: string, opts: { notify?: boolean } 
   db()
     .prepare("INSERT INTO site_imports (workspace_id, url, status, error, result, started_at, finished_at) VALUES (?,?, 'running', '', '', ?, 0) ON CONFLICT(workspace_id) DO UPDATE SET url = excluded.url, status = 'running', error = '', result = '', started_at = excluded.started_at, finished_at = 0")
     .run(ws, u.href, now());
-  const job = scanSite(ws, u.href)
+  read(ws, u.href, opts.notify !== false);
+  return importStatus(ws);
+}
+/** Reads it in the background, and tells when it is done: on the screen always, on WhatsApp unless they are waiting there. */
+function read(ws: string, url: string, notify = true) {
+  const over = (status: "ready" | "failed", column: "result" | "error", value: string) => db().prepare(`UPDATE site_imports SET status = ?, ${column} = ?, finished_at = ? WHERE workspace_id = ?`).run(status, value, now(), ws);
+  const job = scanSite(ws, url)
     .then(async (res) => {
-      db().prepare("UPDATE site_imports SET status = 'ready', result = ?, finished_at = ? WHERE workspace_id = ?").run(JSON.stringify(res), now(), ws);
+      over("ready", "result", JSON.stringify(res));
       // The look goes on the brand page at once: it's theirs already, and nothing customers see changes.
       await applyBrand(ws, res).catch((e) => console.warn("site brand:", (e as Error).message));
-      if (opts.notify !== false && !quiet.has(ws)) await notifyOwner(ws, wsText(ws, "siteImport.waReady", { pages: res.pages.length, link: `${ENV.publicUrl ?? ""}/business` })).catch(() => false);
+      if (quiet.has(ws)) return;
+      ended(ws, { kind: "import", title: url }, true);
+      if (notify) await notifyOwner(ws, wsText(ws, "siteImport.waReady", { pages: res.pages.length, link: `${ENV.publicUrl ?? ""}/business` })).catch(() => false);
     })
     .catch((e) => {
-      const msg = e instanceof UserError ? e.key : (e as Error).message;
-      db().prepare("UPDATE site_imports SET status = 'failed', error = ?, finished_at = ? WHERE workspace_id = ?").run(String(msg).slice(0, 300), now(), ws);
+      over("failed", "error", String(e instanceof UserError ? e.key : (e as Error).message).slice(0, 300));
+      if (!quiet.has(ws)) ended(ws, { kind: "import", title: url }, false, errorForPerson(e, workspaceLocale(ws)));
     })
     .finally(() => {
       if (running.get(ws) === job) running.delete(ws);
     });
   running.set(ws, job);
-  return importStatus(ws);
 }
 const running = new Map<string, Promise<void>>();
 // Readings whose news goes into another message (the first hello after onboarding), not one of their own.
 const quiet = new Set<string>();
 export const quietImport = (ws: string, on: boolean) => void (on ? quiet.add(ws) : quiet.delete(ws));
-/** Runs the reading again for a job a restart cut off (its row still says "running"). */
-function restartImport(ws: string, url: string) {
-  const job = scanSite(ws, url)
-    .then(async (res) => {
-      db().prepare("UPDATE site_imports SET status = 'ready', result = ?, finished_at = ? WHERE workspace_id = ?").run(JSON.stringify(res), now(), ws);
-      // The look goes on the brand page at once: it's theirs already, and nothing customers see changes.
-      await applyBrand(ws, res).catch((e) => console.warn("site brand:", (e as Error).message));
-      if (!quiet.has(ws)) await notifyOwner(ws, wsText(ws, "siteImport.waReady", { pages: res.pages.length, link: `${ENV.publicUrl ?? ""}/business` })).catch(() => false);
-    })
-    .catch((e) => {
-      const msg = e instanceof UserError ? e.key : (e as Error).message;
-      db().prepare("UPDATE site_imports SET status = 'failed', error = ?, finished_at = ? WHERE workspace_id = ?").run(String(msg).slice(0, 300), now(), ws);
-    })
-    .finally(() => {
-      if (running.get(ws) === job) running.delete(ws);
-    });
-  running.set(ws, job);
-}
 /** At start-up: readings a restart cut off go on (each one asks importStatus, which restarts or gives up). */
 export function resumeImports() {
   const rows = db().prepare("SELECT workspace_id FROM site_imports WHERE status = 'running'").all() as { workspace_id: string }[];

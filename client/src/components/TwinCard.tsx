@@ -2,8 +2,11 @@ import { useEffect, useState } from "react";
 import { safeLink } from "../../../shared/profile";
 import { confirmDialog } from "../lib/dialogs";
 import { UserRound } from "lucide-react";
-import { api } from "../lib/api";
+import { api, sendFile } from "../lib/api";
 import { useI18n } from "../lib/i18n";
+import { useGoingUp } from "../lib/now";
+import { useWork } from "../lib/work";
+import { Meanwhile } from "./AtWork";
 import { Badge, Button, Card, ErrorText, Input, Label, Textarea } from "./ui";
 
 type Status = {
@@ -14,6 +17,8 @@ type Status = {
   quota: number;
   videos: { id: string; script: string; status: string; url: string; created_at: number }[];
 };
+
+const TRAINING = "/api/twin/training?consent=1";
 
 /** The digital twin: record once, then get videos of yourself saying any script. */
 export function TwinCard() {
@@ -26,6 +31,8 @@ export function TwinCard() {
   const [busy, setBusy] = useState("");
   const [error, setError] = useState<string | null>(null);
   const load = () => api<Status>("/api/twin").then(setS).catch(() => null);
+  const up = useGoingUp(TRAINING, load);
+  const idea = useWork<{ script: string }>("/api/twin/suggest", (r) => setScript(r.script), { late: true });
   useEffect(() => {
     load();
   }, []);
@@ -76,20 +83,13 @@ export function TwinCard() {
             {t("twin.consentLabel")}
           </label>
           <Button
-            disabled={!file || !consent}
-            loading={busy === "upload"}
-            onClick={() =>
-              run("upload", async () => {
-                const res = await fetch("/api/twin/training?consent=1", { method: "POST", body: file, headers: { "Content-Type": file!.type || "video/mp4" }, credentials: "same-origin" });
-                const data = await res.json().catch(() => ({}));
-                if (!res.ok) throw new Error(data.error || res.statusText);
-                setS(data);
-                setFile(null);
-              })
-            }
+            disabled={!file || !consent || !!up}
+            loading={!!up}
+            onClick={() => (setError(null), void sendFile<Status>(TRAINING, file!, file!.name).then((x) => (setS(x), setFile(null)), (e: Error) => setError(e.message)))}
           >
-            {busy === "upload" ? t("twin.uploading") : t("twin.upload")}
+            {up ? t("video.uploading", { pct: up.pct }) : t("twin.upload")}
           </Button>
+          <Meanwhile on={!!up} file />
         </div>
       )}
       {r?.status === "training" && <p className="rounded-xl bg-slate-50 p-3 text-sm text-slate-700">{t("twin.training")}</p>}
@@ -100,10 +100,12 @@ export function TwinCard() {
             <Label>{t("twin.topic")}</Label>
             <div className="flex gap-2">
               <Input value={topic} onChange={(e) => setTopic(e.target.value)} />
-              <Button variant="secondary" loading={busy === "suggest"} onClick={() => run("suggest", async () => setScript((await api<{ script: string }>("/api/twin/suggest", { method: "POST", body: { topic } })).script))}>
+              <Button variant="secondary" loading={idea.busy} onClick={() => idea.start({ topic })}>
                 {t("twin.suggest")}
               </Button>
             </div>
+            <ErrorText error={idea.error} />
+            <Meanwhile on={idea.busy} className="mt-2" />
           </div>
           <div>
             <Label>{t("twin.script")}</Label>

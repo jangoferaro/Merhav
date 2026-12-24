@@ -4,6 +4,8 @@ import { Check, Copy } from "lucide-react";
 import type { MessageKey } from "@shared/i18n";
 import { api } from "../lib/api";
 import { useCopy } from "../lib/copy";
+import { useWork } from "../lib/work";
+import { Meanwhile } from "../components/AtWork";
 import { useI18n } from "../lib/i18n";
 import { Button, Card, ErrorText, PageHeader, Spinner } from "../components/ui";
 
@@ -44,24 +46,11 @@ function Field({ label, value, ltr }: { label: string; value: string; ltr?: bool
 export default function GoogleKit() {
   const { t } = useI18n();
   const [data, setData] = useState<{ needed: boolean; kit: Kit | null } | null>(null);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const { busy, error, start: make } = useWork<{ kit: Kit }>("/api/google-kit", (r) => setData((d) => ({ needed: d?.needed ?? true, kit: r.kit })));
   const load = () => api<{ needed: boolean; kit: Kit | null }>("/api/google-kit").then(setData);
   useEffect(() => {
     load();
   }, []);
-  const make = async () => {
-    setBusy(true);
-    setError(null);
-    try {
-      const r = await api<{ kit: Kit }>("/api/google-kit", { method: "POST", body: {} });
-      setData((d) => ({ needed: d?.needed ?? true, kit: r.kit }));
-    } catch (e) {
-      setError((e as Error).message);
-    } finally {
-      setBusy(false);
-    }
-  };
   if (!data) return <Spinner />;
   const k = data.kit;
   const steps: MessageKey[] = ["gkit.step1", "gkit.step2", "gkit.step3", "gkit.step4"];
@@ -72,10 +61,11 @@ export default function GoogleKit() {
       {data.needed && !k && (
         <Card className="space-y-3 p-5">
           <p className="text-sm text-slate-600">{t("gkit.why")}</p>
-          <Button onClick={make} loading={busy}>{t("gkit.make")}</Button>
+          <Button onClick={() => make()} loading={busy}>{t("gkit.make")}</Button>
+          <ErrorText error={error} />
+          <Meanwhile on={busy} />
         </Card>
       )}
-      <ErrorText error={error} />
       {k && (
         <>
           <Card className="p-5">
@@ -112,7 +102,9 @@ export default function GoogleKit() {
             <p className="mt-2 text-sm text-slate-600">
               {t("gkit.after")} <Link href="/settings#google" className="text-brand-600 underline">{t("gkit.connect")}</Link>
             </p>
-            <button type="button" onClick={make} disabled={busy} className="mt-3 text-xs text-slate-500 underline">{t("gkit.remake")}</button>
+            <Button variant="ghost" onClick={() => make()} loading={busy} className="-ms-3 mt-2">{t("gkit.remake")}</Button>
+            <ErrorText error={error} />
+            <Meanwhile on={busy} />
           </Card>
         </>
       )}

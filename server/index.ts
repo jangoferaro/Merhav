@@ -161,6 +161,8 @@ async function main() {
     if (z) console.log(`Starter kits resumed: ${z}`);
     const m = (await import("./modules/siteImport")).resumeImports();
     if (m) console.log(`Site readings resumed: ${m}`);
+    const v = (await import("./modules/studio/clips")).resumeVideos();
+    if (v) console.log(`Videos resumed: ${v}`);
     void (await import("./modules/siteImport")).tidyOwnSite().catch((e) => console.warn("own site:", (e as Error).message));
     const w = (await import("./routes/public")).resumeWhatsApp();
     if (w) console.log(`WhatsApp answers resumed: ${w}`);

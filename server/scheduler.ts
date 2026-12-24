@@ -1,12 +1,15 @@
 import { db, now, logActivity } from "./db";
 import { appendMessages, findOrCreateConversation, getAgent, runAgentTurn } from "./modules/agents";
+import { UserError } from "./errors";
 import { friendlyError } from "./llm";
 import { prepareReminders } from "./modules/booking";
+import type { OnBoard } from "./modules/now";
 import { workspaceLocale, wsText } from "./locale";
 
 type RoutineRow = { id: string; workspace_id: string; agent_id: string; name: string; prompt: string; every_minutes: number };
 
-export async function runRoutine(id: string): Promise<string> {
+/** `on`: the place it already has on the board of what is happening, when someone pressed "run now". They are told when it did not work; the clock's own runs only write it down. */
+export async function runRoutine(id: string, on?: OnBoard): Promise<string> {
   const r = db().prepare("SELECT * FROM routines WHERE id = ?").get(id) as RoutineRow | undefined;
   if (!r) throw new Error("routine not found");
   db().prepare("UPDATE routines SET last_run_at = ?, next_run_at = ? WHERE id = ?").run(now(), now() + r.every_minutes * 60e3, id);
@@ -17,6 +20,7 @@ export async function runRoutine(id: string): Promise<string> {
   if (!agentActive(r.workspace_id, agent.id)) {
     const msg = wsText(r.workspace_id, "err.agentPaused", { name: agent.name });
     logActivity(r.workspace_id, "routine", wsText(r.workspace_id, "activity.routineFailed", { name: r.name, error: msg }), { routineId: id, paused: true }, agent.id);
+    if (on) throw new UserError("err.agentPaused", { name: agent.name }, 409);
     return msg;
   }
   // 7D.14 T3 (ROUTINE_PRECHECK=1 only): nothing at all to work on (checked in code) → no paid run, the reason logged.
@@ -31,13 +35,14 @@ export async function runRoutine(id: string): Promise<string> {
     const convId = findOrCreateConversation(r.workspace_id, agent.id, "agent", "routine", "", wsText(r.workspace_id, "activity.routineTitle", { name: r.name }));
     // 7D.13 E: the routine's calls are metered under its name as the task type.
     const { withMeter } = await import("./modules/economy/metering");
-    const res = await withMeter({ taskType: `routine:${r.name}` }, () => runAgentTurn({ agent, channel: "routine", history: [], userText: r.prompt, board: { title: r.name, conversation: convId } }));
+    const res = await withMeter({ taskType: `routine:${r.name}` }, () => runAgentTurn({ agent, channel: "routine", history: [], userText: r.prompt, board: { title: r.name, conversation: convId, on } }));
     appendMessages(convId, res.appended);
     logActivity(r.workspace_id, "routine", wsText(r.workspace_id, "activity.routineRan", { name: r.name, text: res.text.slice(0, 200) }), { routineId: id, conversationId: convId }, agent.id);
     return res.text;
   } catch (e) {
     const msg = friendlyError(e, workspaceLocale(r.workspace_id));
     logActivity(r.workspace_id, "routine", wsText(r.workspace_id, "activity.routineFailed", { name: r.name, error: msg }), { routineId: id }, agent.id);
+    if (on) throw e;
     return msg;
   }
 }

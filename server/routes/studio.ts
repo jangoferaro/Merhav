@@ -169,7 +169,7 @@ studio.post(
     const name = decodeURIComponent(String(req.headers["x-file-name"] ?? "video")).slice(0, 120);
     // A take from the teleprompter becomes a Reel by itself, titled from the script.
     const auto = req.headers["x-auto-clip"] !== undefined ? decodeURIComponent(String(req.headers["x-auto-clip"])).slice(0, 80) : undefined;
-    res.json(await c.saveVideo(ws(req), name, req, { autoClip: auto }));
+    res.json(await c.saveVideo(ws(req), name, req, { autoClip: auto, by: req.auth!.user?.id }));
   })
 );
 
@@ -187,7 +187,7 @@ studio.post(
   "/studio/videos/:id/clips",
   h(async (req, res) => {
     const c = await import("../modules/studio/clips");
-    const id = c.startClip(ws(req), req.params.id, c.ClipInput.parse(req.body));
+    const id = c.startClip(ws(req), req.params.id, c.ClipInput.parse(req.body), { by: req.auth!.user?.id });
     res.json({ id });
   })
 );
@@ -207,7 +207,7 @@ studio.post(
     const { topic, seconds } = z.object({ topic: z.string().min(2).max(500), seconds: z.union([z.literal(30), z.literal(45), z.literal(60)]).default(45) }).parse(req.body);
     const c = await import("../modules/studio/clips");
     res.json(await c.writeScript(ws(req), topic, seconds));
-  }, (sent) => ({ title: sent.topic }))
+  }, (sent) => ({ title: sent.topic, href: "/studio/record" }))
 );
 
 // ---- The digital twin (the "twin" add-on) ----------------------------------------------------------
@@ -237,7 +237,7 @@ studio.post(
   long("copy", async (req, res) => {
     const { topic } = z.object({ topic: z.string().max(500).default("") }).parse(req.body ?? {});
     res.json({ script: await (await import("../modules/twin")).suggestTwinScript(ws(req), topic) });
-  }, (sent) => ({ title: sent.topic }))
+  }, (sent) => ({ title: sent.topic, href: "/studio#video" }))
 );
 studio.post(
   "/twin/videos",

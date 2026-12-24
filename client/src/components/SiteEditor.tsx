@@ -2,8 +2,10 @@ import { useEffect, useState } from "react";
 import { Camera, ExternalLink, LayoutTemplate, Plus, Sparkles, Trash2, Upload } from "lucide-react";
 import { SITE_LAYOUTS, SITE_NEXT, SITE_SHAPES, SITE_STYLES, type SiteContent, type SiteDesign } from "@shared/site";
 import type { MessageKey } from "@shared/i18n";
-import { api } from "../lib/api";
+import { api, sendEach } from "../lib/api";
 import { t, useI18n } from "../lib/i18n";
+import { useWork } from "../lib/work";
+import { Meanwhile } from "./AtWork";
 import { Button, Card, ErrorText, Input, Label, Select, Textarea, cn } from "./ui";
 
 type Media = { id: string; kind: string; mime: string; title: string };
@@ -16,7 +18,7 @@ export function SiteEditor({ slug, onSaved }: { slug: string; onSaved?: () => vo
   const [imageGen, setImageGen] = useState(false);
   const [withImages, setWithImages] = useState(true);
   const [media, setMedia] = useState<Media[]>([]);
-  const [busy, setBusy] = useState<"" | "gen" | "save" | "upload">("");
+  const [doing, setBusy] = useState<"" | "save" | "upload">("");
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
 
@@ -28,9 +30,17 @@ export function SiteEditor({ slug, onSaved }: { slug: string; onSaved?: () => vo
     });
     loadMedia();
   }, []);
+  const writing = useWork<Res>("/api/site/content/generate", (r) => {
+    setC(r.content);
+    setImageGen(r.imageGen);
+    setSaved(true);
+    onSaved?.();
+    void loadMedia();
+  });
+  const busy = writing.busy ? "gen" : doing;
   if (!c) return null;
 
-  const run = async (what: typeof busy, fn: () => Promise<Res>) => {
+  const run = async (what: typeof doing, fn: () => Promise<Res>) => {
     setBusy(what);
     setError(null);
     setSaved(false);
@@ -40,7 +50,6 @@ export function SiteEditor({ slug, onSaved }: { slug: string; onSaved?: () => vo
       setImageGen(r.imageGen);
       setSaved(true);
       onSaved?.();
-      if (what === "gen") loadMedia();
     } catch (e) {
       setError((e as Error).message);
     } finally {
@@ -49,23 +58,15 @@ export function SiteEditor({ slug, onSaved }: { slug: string; onSaved?: () => vo
   };
   const save = () => run("save", () => api<Res>("/api/site/content", { method: "PUT", body: c }));
   // The owner's answers are saved first: the page is written from them.
-  const generate = () =>
-    run("gen", async () => {
-      await api<Res>("/api/site/content", { method: "PUT", body: c });
-      return api<Res>("/api/site/content/generate", { method: "POST", body: { images: imageGen && withImages } });
-    });
+  const generate = () => (setSaved(false), setError(null), writing.start(async () => (await api<Res>("/api/site/content", { method: "PUT", body: c }), { images: imageGen && withImages })));
   /** Real photos from the phone: made lighter, uploaded, and put on the page (first one on top if empty). */
   const upload = async (files: FileList | null) => {
     if (!files?.length) return;
     setBusy("upload");
     setError(null);
     try {
-      const ids: string[] = [];
-      for (const f of [...files].slice(0, 12)) {
-        const base64 = await shrink(f);
-        const m = await api<{ id: string }>("/api/studio/uploads", { method: "POST", body: { filename: f.name.replace(/\.[^.]+$/, "") + ".jpg", base64 } });
-        ids.push(m.id);
-      }
+      const made = await sendEach([...files].slice(0, 12), "/api/studio/uploads", async (f) => api<{ id: string }>("/api/studio/uploads", { method: "POST", body: { filename: f.name.replace(/\.[^.]+$/, "") + ".jpg", base64: await shrink(f) } }));
+      const ids = made.map((m) => m.id);
       const heroId = c.heroId || ids[0];
       const rest = ids.filter((id) => id !== heroId);
       const next = { ...c, heroId, gallery: [...rest, ...c.gallery.filter((g) => !rest.includes(g))].slice(0, 12) };
@@ -117,7 +118,9 @@ export function SiteEditor({ slug, onSaved }: { slug: string; onSaved?: () => vo
           </label>
         )}
         {busy === "gen" && <span className="text-sm text-slate-600">{t("siteEditor.generating")}</span>}
+        <Meanwhile on={busy === "gen"} className="basis-full" />
       </div>
+      <ErrorText error={writing.error} />
 
       <div className="space-y-3 rounded-xl border border-dashed border-slate-300 p-4">
         <div className="flex flex-wrap items-center gap-3">

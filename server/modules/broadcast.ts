@@ -7,6 +7,7 @@ import { UserError } from "../errors";
 import { workspaceLocale, wsText } from "../locale";
 import { normalizePhone } from "../../shared/phone";
 import { assertAddon, hasAddon } from "./addons";
+import { ended } from "./now";
 import { notifyOwner } from "./ownerline";
 import { ensureActionTable, recordAction } from "../actionResults";
 import { usageCycle, workspacePlan } from "../plans";
@@ -279,7 +280,9 @@ export async function dueBroadcasts(at = now()) {
       }
       if (status === "rejected") {
         db().prepare("UPDATE broadcasts SET status = 'rejected', reason = ? WHERE id = ?").run(r?.whatsapp?.rejection_reason ?? "", b.id);
-        void notifyOwner(ws, wsText(ws, "broadcast.owner.rejected", { reason: r?.whatsapp?.rejection_reason || "—" }));
+        const why = wsText(ws, "broadcast.owner.rejected", { reason: r?.whatsapp?.rejection_reason || "—" });
+        ended(ws, { kind: "broadcast", title: b.body }, false, why);
+        void notifyOwner(ws, why);
         continue;
       }
       if (status !== "approved") continue;
@@ -334,6 +337,7 @@ export async function dueBroadcasts(at = now()) {
     if ((!remaining && !retryable) || !allowanceLeft(ws)) {
       db().prepare("UPDATE broadcasts SET status = 'sent' WHERE id = ?").run(b.id);
       logActivity(ws, "broadcast", wsText(ws, "broadcast.activity.sent", { n: done }), { id: b.id });
+      ended(ws, { kind: "broadcast", title: b.body }, done > 0);
       const failed = db().prepare("SELECT state, error FROM broadcast_sends WHERE broadcast_id = ? AND sid = ''").all(b.id) as { state: string; error: string }[];
       const unknown = failed.filter((f) => f.state === "unknown").length;
       const reason = failed.find((f) => f.error)?.error ?? "";

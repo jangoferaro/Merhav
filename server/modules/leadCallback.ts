@@ -8,6 +8,7 @@ import { utcToZoned } from "../../shared/booking";
 import { isOrdinaryNumber, normalizePhone } from "../../shared/phone";
 import { hasAddon } from "./addons";
 import { businessNumber, twilio } from "./phoneNumbers";
+import { ended } from "./now";
 import { notifyOwner } from "./ownerline";
 import { usageCycle, workspacePlan } from "../plans";
 
@@ -203,6 +204,7 @@ export function callEnded(id: string, status: string, at = now()) {
   if (status === "completed") {
     db().prepare("UPDATE lead_callbacks SET status = 'done' WHERE id = ?").run(id);
     logActivity(ws, "phone", wsText(ws, "leadCallback.activity.done", { name: r.name || r.phone }), {});
+    ended(ws, { kind: "callback", title: r.name || r.phone }, true);
     return;
   }
   if (!["no-answer", "busy", "failed", "canceled"].includes(status)) return;
@@ -214,7 +216,9 @@ export function callEnded(id: string, status: string, at = now()) {
   }
   db().prepare("UPDATE lead_callbacks SET status = 'failed' WHERE id = ?").run(id);
   // The last try failed technically: say so, not "nobody answered".
-  void notifyOwner(ws, wsText(ws, status === "failed" ? "leadCallback.owner.callFailed" : "leadCallback.owner.noAnswer", { name: r.name || "—", phone: r.phone }));
+  const said = wsText(ws, status === "failed" ? "leadCallback.owner.callFailed" : "leadCallback.owner.noAnswer", { name: r.name || "—", phone: r.phone });
+  ended(ws, { kind: "callback", title: r.name || r.phone }, false, said);
+  void notifyOwner(ws, said);
 }
 
 /** Recent requests, for the owner. */

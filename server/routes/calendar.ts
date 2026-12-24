@@ -469,7 +469,7 @@ calendar.put(
     const w = ws(req);
     setSiteLanguages(w, langs);
     // Translating takes a little while: it runs in the background, and the page shows the change when it's done.
-    if (langs.length) void during(w, { kind: "languages" }, () => translateSite(w)).catch((e) => console.error("site translate", e));
+    if (langs.length) void during(w, { kind: "languages", by: req.auth!.user?.id }, () => translateSite(w)).catch((e) => console.error("site translate", e));
     res.json({ langs: translationStatus(w) });
   })
 );

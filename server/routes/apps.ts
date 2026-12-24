@@ -33,7 +33,7 @@ apps.post(
   long("app", async (req, res) => {
     const { prompt } = z.object({ prompt: z.string().min(3).max(6000) }).parse(req.body);
     res.json(await generateApp(ws(req), prompt, businessContext(ws(req))));
-  }, (sent) => ({ title: sent.prompt }))
+  }, (sent) => ({ title: sent.prompt }), (app: { id: string }) => `/apps/${app.id}`)
 );
 
 apps.get(
@@ -50,7 +50,7 @@ apps.post(
   long("app", async (req, res) => {
     const { instruction } = z.object({ instruction: z.string().min(2).max(6000) }).parse(req.body);
     res.json(await reviseApp(ws(req), req.params.id, instruction));
-  }, (sent) => ({ title: sent.instruction }))
+  }, (sent, req) => ({ title: sent.instruction, href: `/apps/${req.params.id}` }))
 );
 
 apps.put(

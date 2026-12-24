@@ -175,7 +175,7 @@ export default function Plan() {
   const load = () => api<Data>("/api/plan").then(setD);
   useEffect(() => {
     // Back from the payment page: confirm the payment with the provider first, then show the plan.
-    if (new URLSearchParams(window.location.search).get("paid") === "1") api("/api/billing/sync", { method: "POST", body: {} }).catch(() => {}).finally(load);
+    if (new URLSearchParams(window.location.search).get("paid") === "1") api("/api/billing/sync", { method: "POST", body: {}, quiet: true }).catch(() => {}).finally(load);
     else void load();
   }, []);
   if (!d) return <Spinner />;

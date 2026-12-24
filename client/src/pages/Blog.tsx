@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useLocation, useSearch } from "wouter";
 import { ArrowRight, ExternalLink, Newspaper, Pencil, Send, Trash2 } from "lucide-react";
 import type { Gallery } from "@shared/gallery";
@@ -11,7 +11,7 @@ import { Badge, Button, Card, ErrorText, Input, Label, PageHeader, Spinner, Text
 import { api } from "../lib/api";
 import { confirmDialog, notify } from "../lib/dialogs";
 import { useI18n } from "../lib/i18n";
-import { useNow } from "../lib/now";
+import { useWork } from "../lib/work";
 
 type Post = { id: string; slug: string; title: string; excerpt: string; body: string; cover_id: string; status: "draft" | "published"; created_at: number; published_at: number | null };
 type Data = { posts: Post[]; site: { slug: string; enabled: boolean } };
@@ -27,39 +27,19 @@ export default function Blog() {
   const id = new URLSearchParams(useSearch()).get("article") ?? "";
   const [data, setData] = useState<Data | null>(null);
   const [topic, setTopic] = useState("");
-  const [asking, setAsking] = useState(false);
-  const [error, setError] = useState<string | null>(null);
   const load = () => api<Data>("/api/blog").then(setData);
   useEffect(() => void load(), []);
-
-  /** Being written for this person, also when they asked for it before they left the page and came back. */
-  const { now } = useNow(), run = now?.running.find((r) => r.mine && r.kind === "article"), was = useRef<typeof run>(undefined);
-  useEffect(() => {
-    const over = was.current;
-    was.current = run;
-    if (!over || run || asking) return;
-    const end = now?.done.find((d) => d.id === over.id);
-    void load().then(() => end?.ok && !id && go(end.href));
-    if (end && !end.ok) setError(t("now.fail.article"));
-  }, [run]);
+  /** Being written for this person, also when they asked for it before they left the page and came back. An article they have open meanwhile stays open. */
+  const work = useWork<Post & { duplicate?: boolean }>("/api/blog/write", async (p) => {
+    setTopic("");
+    await load();
+    if (id) return;
+    if (p.duplicate) notify(t("blog.duplicate"));
+    go(at(p.id));
+  }, { shown: !id });
 
   if (!data) return <Spinner />;
-  const write = async () => {
-    if (topic.trim().length < 3) return setError(t("studio.needTopic"));
-    setAsking(true);
-    setError(null);
-    try {
-      const p = await api<Post & { duplicate?: boolean }>("/api/blog/write", { body: { topic: topic.trim() } });
-      setTopic("");
-      await load();
-      if (p.duplicate) notify(t("blog.duplicate"));
-      go(at(p.id));
-    } catch (e) {
-      setError((e as Error).message);
-    } finally {
-      setAsking(false);
-    }
-  };
+  const write = () => (topic.trim().length < 3 ? work.setError(t("studio.needTopic")) : void work.start({ topic: topic.trim() }));
   const post = data.posts.find((p) => p.id === id);
   const off = !data.site.enabled && data.posts.some((p) => p.status === "published") && <p className="mb-4 rounded-lg bg-amber-50 px-4 py-3 text-sm text-amber-900">{t("blog.siteOff")} <Link href="/site" className="font-medium underline underline-offset-2">{t("blog.siteOn")}</Link></p>;
   if (post || id === "new")
@@ -74,19 +54,19 @@ export default function Blog() {
     <div className="mx-auto max-w-3xl p-6">
       <PageHeader title={t("blog.title")} subtitle={t("blog.subtitle")} />
       {off}
-      {asking || run ? (
-        <AtWork steps={STEPS.map((s) => t(`blog.stage.${s}`))} at={Math.max(0, STEPS.findIndex((s) => run?.stage === `blog.stage.${s}`))} />
+      {work.busy ? (
+        <AtWork steps={STEPS.map((s) => t(`blog.stage.${s}`))} at={Math.max(0, STEPS.findIndex((s) => work.run?.stage === `blog.stage.${s}`))} />
       ) : (
         <Card className="space-y-4 p-5 md:p-6">
           <div>
             <Label>{t("blog.topic")}</Label>
-            <textarea rows={2} value={topic} onChange={(e) => (setError(null), setTopic(e.target.value))} placeholder={t("blog.topicPh")} maxLength={1000} className={inputCls} />
+            <textarea rows={2} value={topic} onChange={(e) => (work.setError(null), setTopic(e.target.value))} placeholder={t("blog.topicPh")} maxLength={1000} className={inputCls} />
             <div className="mt-2 flex flex-wrap items-center gap-1.5">
               <span className="me-1 text-sm text-slate-500">{t("studio.starts")}</span>
-              {STARTS.map((s) => <button key={s} type="button" onClick={() => (setError(null), setTopic(t(`blog.start.${s}.text`)))} className="rounded-full border border-slate-200 px-3 py-1 text-sm text-slate-700 transition-colors hover:border-brand-500 hover:bg-brand-50">{t(`blog.start.${s}`)}</button>)}
+              {STARTS.map((s) => <button key={s} type="button" onClick={() => (work.setError(null), setTopic(t(`blog.start.${s}.text`)))} className="rounded-full border border-slate-200 px-3 py-1 text-sm text-slate-700 transition-colors hover:border-brand-500 hover:bg-brand-50">{t(`blog.start.${s}`)}</button>)}
             </div>
           </div>
-          <ErrorText error={error} />
+          <ErrorText error={work.error} />
           <div>
             <Button className="w-full py-3 text-base" onClick={write}>{t("blog.write")}</Button>
             <Link href={at("new")} className="mt-3 inline-flex items-center gap-1.5 rounded-lg text-sm font-medium text-brand-600 underline underline-offset-2"><Pencil className="size-3.5" aria-hidden /> {t("blog.self")}</Link>

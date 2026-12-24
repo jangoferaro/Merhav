@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { confirmDialog } from "../lib/dialogs";
 import { Brain as BrainIcon, FileText, Plus, Trash2, Upload, MessageSquarePlus } from "lucide-react";
-import { api, fileToBase64, fmtDate } from "../lib/api";
+import { api, fileToBase64, fmtDate, sendEach } from "../lib/api";
+import { useGoingUp } from "../lib/now";
+import { Meanwhile } from "../components/AtWork";
 import { Chat, type ChatMessage } from "../components/Chat";
 import { Button, Card, ErrorText, Input, Label, Modal, Spinner, Textarea, cn } from "../components/ui";
 import { useI18n } from "../lib/i18n";
@@ -18,7 +20,6 @@ export default function Brain() {
   /** An older talk, opened from the list; without one the last talk stands here. */
   const [opened, setOpened] = useState<{ id: string; messages: ChatMessage[] } | null>(null);
   const [adding, setAdding] = useState(false);
-  const [uploading, setUploading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
 
@@ -27,6 +28,7 @@ export default function Brain() {
     api<Conv[]>("/api/brain/conversations").then(setConvs);
   };
   useEffect(load, []);
+  const uploading = useGoingUp("/api/brain/upload", load);
 
   const openConv = async (id?: string) => {
     if (id) return setOpened({ id, messages: (await api<{ messages: ChatMessage[] }>(`/api/brain/conversations/${id}`)).messages });
@@ -36,20 +38,11 @@ export default function Brain() {
 
   const upload = async (files: FileList | null) => {
     if (!files?.length) return;
-    setUploading(true);
+    const list = Array.from(files), big = list.find((f) => f.size > 20 * 1024 * 1024);
+    if (fileRef.current) fileRef.current.value = "";
+    if (big) return setError(t("brain.tooBig", { name: big.name }));
     setError(null);
-    try {
-      for (const f of Array.from(files)) {
-        if (f.size > 20 * 1024 * 1024) throw new Error(t("brain.tooBig", { name: f.name }));
-        await api("/api/brain/upload", { body: { filename: f.name, base64: await fileToBase64(f) } });
-      }
-      load();
-    } catch (e) {
-      setError((e as Error).message);
-    } finally {
-      setUploading(false);
-      if (fileRef.current) fileRef.current.value = "";
-    }
+    await sendEach(list, "/api/brain/upload", async (f) => api("/api/brain/upload", { body: { filename: f.name, base64: await fileToBase64(f) } })).catch((e: Error) => setError(e.message));
   };
 
   return (
@@ -87,11 +80,12 @@ export default function Brain() {
             <h2 className="font-semibold">{t("brain.docs", { n: docs.length })}</h2>
             <div className="flex gap-1">
               <Button variant="ghost" className="px-2" onClick={() => setAdding(true)} title={t("brain.addText")}><Plus className="size-4" /></Button>
-              <Button variant="ghost" className="px-2" loading={uploading} onClick={() => fileRef.current?.click()} title={t("brain.uploadFile")}><Upload className="size-4" /></Button>
+              <Button variant="ghost" className="px-2" loading={!!uploading} onClick={() => fileRef.current?.click()} title={t("brain.uploadFile")}><Upload className="size-4" /></Button>
               <input ref={fileRef} type="file" multiple hidden accept=".pdf,.txt,.md,.csv,.json,.html,.htm" onChange={(e) => upload(e.target.files)} />
             </div>
           </div>
           <ErrorText error={error} />
+          <Meanwhile on={!!uploading} file className="mb-2" />
           {docs.length === 0 ? (
             <button onClick={() => fileRef.current?.click()} className="w-full rounded-xl border-2 border-dashed border-slate-200 p-5 text-sm text-slate-500 hover:border-brand-500">
               {t("brain.uploadHint")}

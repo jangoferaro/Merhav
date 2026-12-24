@@ -14,6 +14,9 @@ import { t as tr, useI18n } from "../lib/i18n";
 import { hasKey } from "@shared/i18n";
 import { shownRole } from "@shared/team/shown";
 import { LEAD_CONFIRM, LeadPauseDialog } from "../components/LeadPauseDialog";
+import { Meanwhile } from "../components/AtWork";
+import { useHash } from "../lib/place";
+import { useWork } from "../lib/work";
 
 type Tool = { key: string; label: string; description: string };
 type Conv = { id: string; channel: string; external_id: string; title: string; updated_at: number; messages: number };
@@ -39,7 +42,10 @@ export default function AgentView({ id }: { id: string }) {
   const [leadAsk, setLeadAsk] = useState(false);
   const [pauseErr, setPauseErr] = useState<string | null>(null);
   const [pausing, setPausing] = useState(false);
+  // The address may lead right to the fixed tasks (from the bar at the top, when one of them is through).
+  const hash = useHash();
   const [tab, setTab] = useState<"chat" | "settings" | "channels" | "routines" | "conversations">("chat");
+  useEffect(() => void (hash === "routines" && setTab("routines")), [hash, id]);
   useEffect(() => {
     setAgent(null);
     api<Agent>(`/api/agents/${id}`).then(setAgent);
@@ -374,8 +380,6 @@ function Routines({ agent }: { agent: Agent }) {
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState({ name: "", prompt: "", every_minutes: 1440 });
   const [error, setError] = useState<string | null>(null);
-  const [running, setRunning] = useState<string | null>(null);
-  const [result, setResult] = useState<string | null>(null);
   const load = () => api<Routine[]>("/api/routines").then((all) => setList(all.filter((r) => r.agent_id === agent.id)));
   useEffect(() => {
     load();
@@ -393,28 +397,7 @@ function Routines({ agent }: { agent: Agent }) {
         <p className="text-slate-500">{t("agent.routines.intro")}</p>
         <Button onClick={() => setOpen(true)}><Clock className="size-4" /> {t("agent.routines.new")}</Button>
       </div>
-      {list.map((r) => (
-        <Card key={r.id} className="p-4">
-          <div className="flex items-start justify-between gap-3">
-            <div>
-              <div className="font-semibold">{r.name} <span className="text-sm font-normal text-slate-400">· {every(r.every_minutes)}</span></div>
-              <p className="mt-1 text-sm text-slate-600">{r.prompt}</p>
-              <p className="mt-1 text-xs text-slate-400">{t("agent.routines.next", { date: fmtDate(r.next_run_at) })}{r.last_run_at ? t("agent.routines.last", { date: fmtDate(r.last_run_at) }) : ""}</p>
-            </div>
-            <div className="flex shrink-0 gap-1">
-              <Button variant="ghost" loading={running === r.id} title={t("agent.routines.runNow")} onClick={async () => {
-                setRunning(r.id);
-                try { setResult((await api<{ result: string }>(`/api/routines/${r.id}/run`, { body: {} })).result); } finally { setRunning(null); load(); }
-              }}><Play className="size-4" /></Button>
-              <Button variant="ghost" onClick={async () => { await api(`/api/routines/${r.id}`, { method: "PATCH", body: { enabled: !r.enabled } }); load(); }}>
-                {r.enabled ? t("agent.routines.pause") : t("common.enable")}
-              </Button>
-              <Button variant="ghost" onClick={async () => { if ((await confirmDialog(t("common.confirmDelete"), { danger: true }))) { await api(`/api/routines/${r.id}`, { method: "DELETE" }); load(); } }}><Trash2 className="size-4" /></Button>
-            </div>
-          </div>
-        </Card>
-      ))}
-      {result && <Card className="whitespace-pre-wrap p-4 text-sm"><div className="mb-1 font-semibold">{t("agent.routines.result")}</div>{result}</Card>}
+      {list.map((r) => <RoutineCard key={r.id} r={r} every={every(r.every_minutes)} onChange={load} />)}
       <Modal open={open} onClose={() => setOpen(false)} title={t("agent.routines.new")}>
         <form className="space-y-4" onSubmit={async (e) => {
           e.preventDefault();
@@ -441,6 +424,34 @@ function Routines({ agent }: { agent: Agent }) {
         </form>
       </Modal>
     </div>
+  );
+}
+
+/** One fixed task. "Run now" does it without waiting for its time; what came of it stands in it, also for whoever was on another page meanwhile. */
+function RoutineCard({ r, every, onChange }: { r: Routine; every: string; onChange: () => void }) {
+  const { t } = useI18n();
+  const [result, setResult] = useState("");
+  const { busy, error, start } = useWork<{ result: string }>(`/api/routines/${r.id}/run`, (x) => (setResult(x.result), onChange()), { late: true });
+  return (
+    <Card className="p-4">
+      <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-2">
+        <div className="min-w-0 flex-1 basis-64">
+          <div className="font-semibold">{r.name} <span className="text-sm font-normal text-slate-500">· {every}</span></div>
+          <p className="mt-1 text-sm text-slate-600">{r.prompt}</p>
+          <p className="mt-1 text-xs text-slate-500">{t("agent.routines.next", { date: fmtDate(r.next_run_at) })}{r.last_run_at ? t("agent.routines.last", { date: fmtDate(r.last_run_at) }) : ""}</p>
+        </div>
+        <div className="flex shrink-0 gap-1">
+          <Button variant="ghost" loading={busy} title={t("agent.routines.runNow")} aria-label={t("agent.routines.runNow")} onClick={() => (setResult(""), start())}>{!busy && <Play className="size-4" aria-hidden />}</Button>
+          <Button variant="ghost" onClick={async () => { await api(`/api/routines/${r.id}`, { method: "PATCH", body: { enabled: !r.enabled } }); onChange(); }}>
+            {r.enabled ? t("agent.routines.pause") : t("common.enable")}
+          </Button>
+          <Button variant="ghost" aria-label={t("common.delete")} onClick={async () => { if (await confirmDialog(t("common.confirmDelete"), { danger: true })) { await api(`/api/routines/${r.id}`, { method: "DELETE" }); onChange(); } }}><Trash2 className="size-4" aria-hidden /></Button>
+        </div>
+      </div>
+      <Meanwhile on={busy} className="mt-2" />
+      <ErrorText error={error} />
+      {result && <div className="mt-3 whitespace-pre-wrap border-t border-slate-100 pt-3 text-sm"><p className="mb-1 font-semibold">{t("agent.routines.result")}</p>{result}</div>}
+    </Card>
   );
 }
 

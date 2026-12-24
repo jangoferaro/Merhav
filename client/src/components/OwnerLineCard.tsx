@@ -62,7 +62,10 @@ export function OwnerLineCard({ personal = false }: { personal?: boolean }) {
             await api("/api/brief", { method: "PUT", body: { enabled: e.target.checked } });
           }}
         />
-        {t("brief.toggle")}
+        <span className="min-w-0">
+          <span className="block font-medium">{t("brief.toggle")}</span>
+          <span className="block text-slate-500">{t("brief.toggleHint")}</span>
+        </span>
       </label>}
       {connected && line && phone.trim() && (
         <a

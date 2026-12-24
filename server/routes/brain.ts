@@ -10,7 +10,7 @@ import { begin, lastTalk } from "../modules/now";
 import type { LastTalk } from "../../shared/now";
 import { brandFor } from "../../shared/brand";
 import { languageRuleFor } from "../upgrades/coreTexts";
-import { answerOnScreen, h, isOwnerUser, ws } from "./util";
+import { answerOnScreen, h, isOwnerUser, long, ws } from "./util";
 import { assertAi, assertRoom, countAiReply } from "../plans";
 import { parseProfile, profilePrompt } from "../../shared/profile";
 import { tr } from "../locale";
@@ -41,7 +41,7 @@ brain.post(
 /** File upload as JSON {filename, base64}. Text formats are stored as-is, PDFs are transcribed by Claude. */
 brain.post(
   "/upload",
-  h(async (req, res) => {
+  long("doc", async (req, res) => {
     const { filename, base64 } = z.object({ filename: z.string().min(1), base64: z.string().min(1) }).parse(req.body);
     const ext = filename.toLowerCase().split(".").pop() ?? "";
     let content: string;
@@ -59,19 +59,19 @@ brain.post(
     } else return res.status(400).json({ error: tr(req, "err.fileType") });
     if (!content.trim()) return res.status(400).json({ error: tr(req, "err.fileEmpty") });
     res.json(addDocument(ws(req), filename, content, ext, isOwnerUser(req)));
-  })
+  }, (sent) => ({ title: sent.filename }))
 );
 
 /** A meeting or call recording, written up as a document (spec, minutes, proposal basis). */
 brain.post(
   "/recording",
-  h(async (req, res) => {
+  long("doc", async (req, res) => {
     const { filename, base64, mime, kind } = z
       .object({ filename: z.string().min(1).max(300), base64: z.string().min(1), mime: z.string().max(100), kind: z.enum(["spec", "summary", "proposal"]) })
       .parse(req.body);
     const { documentFromRecording } = await import("../modules/recording");
     res.json(await documentFromRecording(ws(req), Buffer.from(base64, "base64"), mime, kind, filename));
-  })
+  }, (sent) => ({ title: sent.filename }))
 );
 
 brain.delete(

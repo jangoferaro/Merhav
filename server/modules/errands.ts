@@ -10,6 +10,7 @@ import { isOrdinaryNumber, normalizePhone } from "../../shared/phone";
 import { maskValue, personalFields, SENSITIVE_FIELDS } from "../../shared/errands";
 import { hasAddon } from "./addons";
 import { inCallingHours, nextCallTime } from "./leadCallback";
+import { ended } from "./now";
 import { notifyOwner, ownerPhones, teamLead } from "./ownerline";
 import { usageCycle, workspacePlan } from "../plans";
 
@@ -326,6 +327,9 @@ let twilioCall: Twilio | null = null;
 /** Tests replace the Twilio client. */
 export const setErrandTwilio = (t: Twilio | null) => (twilioCall = t);
 
+/** The bar at the top says how it ended, too. */
+const over = (e: Errand, ok: boolean, why = "") => ended(e.workspace_id, { kind: "call", private: true, title: e.to_name || e.goal }, ok, why);
+
 /**
  * A queued call that will not be made after all. The owner was told it was coming, so they hear why,
  * and it is recorded (BLOCKED, with the kind of reason). Never silent.
@@ -336,7 +340,9 @@ async function callNotPlaced(e: Errand, why: "notReady" | "quota" | "doNotCall")
   const failure = why === "notReady" ? "not_connected" : why === "quota" ? "over_budget" : "permanent";
   recordAction({ workspaceId: ws, kind: "errand.call", status: "BLOCKED", failure, reason: why, needsHuman: why !== "doNotCall", proof: { errand: e.id },
     recovery: why === "notReady" ? "the assistant calls add-on is not ready" : why === "quota" ? "monthly calls allowance used" : "this number asked not to be called" });
-  await tellOwner(ws, wsText(ws, `errand.report.notPlaced.${why}`, { assistant: wsText(ws, "errand.assistant"), to: e.to_name }));
+  const said = wsText(ws, `errand.report.notPlaced.${why}`, { assistant: wsText(ws, "errand.assistant"), to: e.to_name });
+  over(e, false, said);
+  await tellOwner(ws, said);
 }
 
 let busy = false;
@@ -421,6 +427,7 @@ export async function errandEnded(id: string, status: string, at = now()) {
   const ws = e.workspace_id;
   if (status === "completed" && e.answered) {
     db().prepare("UPDATE errands SET status = 'done' WHERE id = ?").run(id);
+    over(e, true);
     await reportToOwner(errandRow(id)!);
     return;
   }
@@ -436,11 +443,15 @@ export async function errandEnded(id: string, status: string, at = now()) {
   // A call that could not be placed (or that Twilio failed) is a technical failure, not "nobody answered".
   if (status === "failed") {
     recordAction({ workspaceId: ws, kind: "errand.call", status: "FAILED", failure: "temporary", reason: "the call could not be placed", recovery: "ask again later; nothing was said on a call", needsHuman: true, proof: { errand: id } });
-    await tellOwner(ws, wsText(ws, "errand.report.callFailed", { assistant: wsText(ws, "errand.assistant"), to: e.to_name }));
+    const said = wsText(ws, "errand.report.callFailed", { assistant: wsText(ws, "errand.assistant"), to: e.to_name });
+    over(e, false, said);
+    await tellOwner(ws, said);
     return;
   }
   recordAction({ workspaceId: ws, kind: "errand.call", status: "FAILED", failure: "permanent", reason: `no answer after ${e.attempts} tries`, needsHuman: true, proof: { errand: id } });
-  await tellOwner(ws, wsText(ws, "errand.report.noAnswer", { assistant: wsText(ws, "errand.assistant"), to: e.to_name }));
+  const said = wsText(ws, "errand.report.noAnswer", { assistant: wsText(ws, "errand.assistant"), to: e.to_name });
+  over(e, false, said);
+  await tellOwner(ws, said);
 }
 
 async function tellOwner(ws: string, text: string) {

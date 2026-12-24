@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import { Check, Globe, Loader2 } from "lucide-react";
 import { api } from "../lib/api";
 import { useI18n } from "../lib/i18n";
+import { useWork } from "../lib/work";
+import { Meanwhile } from "./AtWork";
 import { Button, Card, ErrorText, Input } from "./ui";
 
 type Extract = {
@@ -31,13 +33,13 @@ export function SiteImportCard({ onApplied, reviewOnly }: { onApplied?: () => vo
   const [s, setS] = useState<Status | null>(null);
   const [url, setUrl] = useState("");
   const [parts, setParts] = useState<Record<Part, boolean>>({ profile: true, knowledge: true, catalog: true, brand: true });
-  const [busy, setBusy] = useState(false);
   const [done, setDone] = useState<Done | null>(null);
   const [error, setError] = useState<string | null>(null);
   const load = () => api<Status>("/api/site-import").then(setS).catch(() => setS({ status: "none" }));
   useEffect(() => {
     load();
   }, []);
+  const applying = useWork<Done>("/api/site-import/apply", async (r) => (setDone(r), await load(), onApplied?.()), { late: true });
   useEffect(() => {
     if (s?.status !== "running") return;
     const id = setInterval(load, 4000);
@@ -55,24 +57,11 @@ export function SiteImportCard({ onApplied, reviewOnly }: { onApplied?: () => vo
       setError((e as Error).message);
     }
   };
-  const apply = async () => {
-    setBusy(true);
-    setError(null);
-    try {
-      setDone(await api<Done>("/api/site-import/apply", { body: parts }));
-      await load();
-      onApplied?.();
-    } catch (e) {
-      setError((e as Error).message);
-    } finally {
-      setBusy(false);
-    }
-  };
   const dismiss = async () => {
     await api("/api/site-import", { method: "DELETE" }).catch(() => {});
     load();
   };
-    // Isolated, so a Latin address reads right inside a Hebrew sentence.
+  // Isolated, so a Latin address reads right inside a Hebrew sentence.
   const host = (u?: string) => (u ? `\u2068${u.replace(/^https?:\/\//, "").replace(/\/$/, "")}\u2069` : "");
 
   const ask = (
@@ -153,11 +142,12 @@ export function SiteImportCard({ onApplied, reviewOnly }: { onApplied?: () => vo
           ), r.brand.colors.length > 0 || !!r.brand.logo)}
         </div>
         <div className="flex flex-wrap items-center gap-3">
-          <Button onClick={apply} loading={busy} disabled={!Object.values(parts).some(Boolean)}>{t("siteImport.apply")}</Button>
+          <Button onClick={() => applying.start(parts)} loading={applying.busy} disabled={!Object.values(parts).some(Boolean)}>{t("siteImport.apply")}</Button>
           <button type="button" onClick={dismiss} className="text-sm text-slate-500 hover:underline">{t("siteImport.notNow")}</button>
         </div>
+        <Meanwhile on={applying.busy} />
         <p className="text-xs text-slate-500">{t("siteImport.safe")}</p>
-        <ErrorText error={error} />
+        <ErrorText error={applying.error} />
       </Card>
     );
   }

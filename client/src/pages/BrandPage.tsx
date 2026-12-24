@@ -2,7 +2,10 @@ import { useEffect, useMemo, useState } from "react";
 import { Check, ChevronDown, Download, Loader2, RefreshCw, Trash2, Upload, Wand2 } from "lucide-react";
 import { FONTS, LAYOUTS, VOICE_IDS, family, fontCat, kitSet, logoHtml, marketFonts, paletteFromColors, paletteOf, type BrandKit, type Concept, type FontCat, type FontId, type LogoLayout, type Palette, type VoiceId } from "@shared/brandkit";
 import type { MessageKey } from "@shared/i18n";
-import { api } from "../lib/api";
+import { api, sendEach } from "../lib/api";
+import { useGoingUp } from "../lib/now";
+import { useWork } from "../lib/work";
+import { Meanwhile } from "../components/AtWork";
 import { useI18n } from "../lib/i18n";
 import { FitLogo } from "../components/FitLogo";
 import { Button, Card, ErrorText, Input, Label, PageHeader, Spinner, cn } from "../components/ui";
@@ -76,14 +79,18 @@ const SWATCHES: (keyof Palette)[] = ["primary", "secondary", "accent", "ink", "p
 export default function BrandPage() {
   const { t } = useI18n();
   const [data, setData] = useState<Res | null>(null);
-  const [busy, setBusy] = useState<"" | "ideas" | "save" | "upload">("");
-  const [error, setError] = useState<string | null>(null);
+  const [doing, setBusy] = useState<"" | "save" | "upload">("");
+  const [wrong, setError] = useState<string | null>(null);
   const [v, setV] = useState(0); // bumps the preview images after a change
+  const work = useWork<{ kit: BrandKit }>("/api/brand/suggest", (r) => (setData((d) => (d ? { ...d, kit: r.kit } : d)), setV((x) => x + 1)));
+  const busy = work.busy ? "ideas" : doing, error = work.error ?? wrong;
   const [cat, setCat] = useState<"all" | FontCat>("all");
   const load = () => api<Res>("/api/brand").then(setData);
   useEffect(() => {
     load();
   }, []);
+  // A logo that was still on its way when the page was left takes its place when it is there.
+  useGoingUp("/api/brand/logo", () => load().then(() => setV((x) => x + 1)));
   const market = data?.market ?? "he";
   useAllFonts(market);
 
@@ -104,19 +111,7 @@ export default function BrandPage() {
       setBusy("");
     }
   };
-  const ideas = async (apply: boolean) => {
-    setBusy("ideas");
-    setError(null);
-    try {
-      const r = await api<{ kit: BrandKit }>("/api/brand/suggest", { body: { apply } });
-      setData((d) => (d ? { ...d, kit: r.kit } : d));
-      setV((x) => x + 1);
-    } catch (e) {
-      setError((e as Error).message);
-    } finally {
-      setBusy("");
-    }
-  };
+  const ideas = (apply: boolean) => work.start({ apply });
   const upload = async (files: FileList | null) => {
     const f = files?.[0];
     if (!f) return;
@@ -124,7 +119,7 @@ export default function BrandPage() {
     setError(null);
     try {
       const colors = await logoColors(f).catch(() => []);
-      await api("/api/brand/logo", { body: { filename: f.name, base64: await toBase64(f) } });
+      await sendEach([f], "/api/brand/logo", async () => api("/api/brand/logo", { body: { filename: f.name, base64: await toBase64(f) } }));
       if (colors.length) await api("/api/brand", { method: "PUT", body: { palette: paletteFromColors(colors) } });
       await load();
       setV((x) => x + 1);
@@ -179,6 +174,7 @@ export default function BrandPage() {
             </label>
           </div>
           <ErrorText error={error} />
+          <Meanwhile on={busy === "ideas"} />
         </Card>
       </div>
     );
@@ -197,6 +193,7 @@ export default function BrandPage() {
         </div>
       </div>
       <ErrorText error={error} />
+      <Meanwhile on={busy === "ideas"} />
 
       {current && <p className="-mt-2 text-center text-sm text-slate-600">{current.why}</p>}
       {/* The designer's three directions: we decide, they pick. Each says in one line why. */}

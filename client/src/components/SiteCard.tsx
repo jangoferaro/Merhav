@@ -178,7 +178,7 @@ function DomainSection() {
   // While connecting, look again every half minute.
   useEffect(() => {
     if (d?.status !== "pending") return;
-    const id = setInterval(() => api<{ domain: Domain | null }>("/api/site/domain/check", { method: "POST" }).then((r) => setD(r.domain)).catch(() => {}), 30_000);
+    const id = setInterval(() => api<{ domain: Domain | null }>("/api/site/domain/check", { method: "POST", quiet: true }).then((r) => setD(r.domain)).catch(() => {}), 30_000);
     return () => clearInterval(id);
   }, [d?.status]);
   if (d === undefined) return null;

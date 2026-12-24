@@ -1,13 +1,15 @@
 import { useEffect, useRef, useState } from "react";
 import { Check, ExternalLink, Loader2, MapPin, Monitor, Plus, Smartphone, Wand2, X } from "lucide-react";
 import { confirmDialog } from "../lib/dialogs";
-import { api } from "../lib/api";
+import { api, sendEach } from "../lib/api";
 import { useI18n } from "../lib/i18n";
+import { useGoingUp } from "../lib/now";
 import type { Wish } from "@shared/siteLook";
 import { shrink } from "./SiteEditor";
 import { SiteLook, type SiteExample } from "./SiteLook";
 import { Button, Card, ErrorText, Input, Textarea, cn } from "./ui";
 
+const UPLOADS = "/api/studio/uploads";
 type Kind = "me" | "place" | "work" | "product";
 type Choice = "me" | "things" | "none";
 type Picture = { name: string; url: string; w: number; h: number; mine: boolean; /** The owner is in it. */ face: boolean; /** Their own photos, to hold it against. */ beside: string[]; approved: boolean | null; note: string };
@@ -109,6 +111,8 @@ export function SitePageCard({ onLive }: { onLive?: (live: boolean) => void }) {
   useEffect(() => {
     api<State | { on: false }>("/api/site/page").then(show).catch(() => {});
   }, []);
+  // Photos that were still on their way when the page was left.
+  useGoingUp(UPLOADS, () => api<State | { on: false }>("/api/site/page").then(show).catch(() => {}));
   // While it is being made, look again every few seconds.
   const making = s?.page?.status === "making";
   useEffect(() => {
@@ -139,12 +143,15 @@ export function SitePageCard({ onLive }: { onLive?: (live: boolean) => void }) {
     const files = [...(list ?? [])].slice(0, MOST_AT_ONCE);
     if (!files.length) return;
     void act(`up-${kind}`, async () => {
-      let r = s;
-      for (const f of files) {
-        const m = await api<{ id: string }>("/api/studio/uploads", { method: "POST", body: { filename: `${f.name.replace(/\.[^.]+$/, "")}.jpg`, base64: await shrink(f) } });
-        r = await api<State>("/api/site/page/photos", { method: "POST", body: { id: m.id, kind } });
-      }
-      return r;
+      const there = await sendEach(files, UPLOADS, async (f) => {
+        const m = await api<{ id: string }>(UPLOADS, { method: "POST", body: { filename: `${f.name.replace(/\.[^.]+$/, "")}.jpg`, base64: await shrink(f) } });
+        return api<State>("/api/site/page/photos", { method: "POST", body: { id: m.id, kind } });
+      }).catch((e: Error & { there?: State[] }) => {
+        // Those that did go up are there to be seen.
+        if (e.there?.length) show(e.there.at(-1)!);
+        throw e;
+      });
+      return there.at(-1)!;
     });
   };
   const call = (p: State["photos"][number], about: string) => about.trim() !== p.about && quietly(() => api<State>("/api/site/page/photos", { method: "POST", body: { id: p.id, kind: p.kind, about: about.trim() } }).then(show));

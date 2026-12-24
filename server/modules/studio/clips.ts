@@ -11,7 +11,8 @@ import { resolveModel, tryResolveModel } from "../continuity/retirements";
 import { workspaceLocale, wsText } from "../../locale";
 import { languageName } from "../../../shared/locale";
 import { assertMedia } from "../../plans";
-import { generateStructured } from "../../llm";
+import { errorForPerson, generateStructured } from "../../llm";
+import { begin, type OnBoard } from "../now";
 import { dropKept } from "../small";
 import { renderPng, fontCss } from "./render";
 
@@ -103,7 +104,7 @@ export function listVideos(ws: string) {
 }
 
 /** Saves an uploaded video stream to disk; probes it; starts the analysis in the background. */
-export async function saveVideo(ws: string, name: string, stream: NodeJS.ReadableStream, opts: { autoClip?: string } = {}) {
+export async function saveVideo(ws: string, name: string, stream: NodeJS.ReadableStream, opts: { autoClip?: string; /** Who sent it. */ by?: string } = {}) {
   const id = newId();
   const file = `src-${id}.mp4`;
   const full = path.join(dir(ws), file);
@@ -137,7 +138,9 @@ export async function saveVideo(ws: string, name: string, stream: NodeJS.Readabl
   db()
     .prepare("INSERT INTO videos (id, workspace_id, name, file, size, duration, width, height, status, words, highlights, error, created_at) VALUES (?,?,?,?,?,?,?,?,'uploaded','[]','[]','',?)")
     .run(id, ws, name.slice(0, 120), file, size, info.duration, info.width, info.height, now());
-  void queue(() => analyze(ws, id, opts.autoClip));
+  // On the board from now on: others may be before it in the queue. A take that becomes a Reel by itself is one piece of work.
+  const seen = begin(ws, { ...BOARD, path: "/api/studio/videos", id: `video:${id}`, kind: opts.autoClip === undefined ? "video" : "clips", title: opts.autoClip || name, by: opts.by });
+  void queue(() => analyze(ws, id, seen, opts.autoClip));
   return videoView(getVideo(ws, id)!);
 }
 
@@ -270,24 +273,25 @@ async function pickHighlights(ws: string, words: Word[], duration: number): Prom
 }
 
 /** `autoClip`: a take recorded from a script becomes a Reel right away (the whole take, the script's title). */
-async function analyze(ws: string, id: string, autoClip?: string) {
+async function analyze(ws: string, id: string, seen: OnBoard, autoClip?: string) {
   const v = getVideo(ws, id);
-  if (!v) return;
-  db().prepare("UPDATE videos SET status = 'transcribing', error = '' WHERE id = ?").run(id);
+  if (!v) return seen.gone(); // deleted meanwhile
+  db().prepare("UPDATE videos SET status = 'transcribing' WHERE id = ?").run(id);
   try {
     const words = await transcribeWords(path.join(dir(ws), v.file), workspaceLocale(ws));
     db().prepare("UPDATE videos SET words = ? WHERE id = ?").run(JSON.stringify(words), id);
     const highlights = words.length ? await pickHighlights(ws, words, v.duration) : [];
-    db().prepare("UPDATE videos SET status = 'ready', highlights = ? WHERE id = ?").run(JSON.stringify(highlights), id);
-    if (autoClip !== undefined) {
-      try {
-        startClip(ws, id, { start: 0, end: v.duration, title: autoClip, captions: true, cleanup: true, format: "vertical" });
-      } catch (e) {
-        console.error("auto clip:", (e as Error).message);
-      }
+    db().prepare("UPDATE videos SET status = 'ready', highlights = ?, error = '' WHERE id = ?").run(JSON.stringify(highlights), id);
+    if (autoClip === undefined) return seen.end(true);
+    try {
+      startClip(ws, id, { start: 0, end: v.duration, title: autoClip, captions: true, cleanup: true, format: "vertical" }, { seen });
+    } catch (e) {
+      console.error("auto clip:", (e as Error).message);
+      seen.end(false, { error: errorForPerson(e, workspaceLocale(ws)) });
     }
   } catch (e) {
     console.error("video analysis:", (e as Error).message);
+    seen.end(false, { error: errorForPerson(e, workspaceLocale(ws)) });
     db().prepare("UPDATE videos SET status = 'failed', error = ? WHERE id = ?").run((e as Error).message.slice(0, 300), id);
   }
 }
@@ -381,9 +385,10 @@ const SIZES = { vertical: [1080, 1920], square: [1080, 1080], original: [0, 0] }
 export type ClipFormat = keyof typeof SIZES;
 
 /** Renders one clip and saves it as a studio video. */
-async function renderClip(ws: string, clipId: string) {
+async function renderClip(ws: string, clipId: string, seen: OnBoard) {
   const c = db().prepare("SELECT * FROM video_clips WHERE id = ?").get(clipId) as { id: string; video_id: string; title: string; opts: string };
-  const v = getVideo(ws, c.video_id)!;
+  const v = c && getVideo(ws, c.video_id);
+  if (!v) return seen.gone(); // deleted meanwhile
   const opts = JSON.parse(c.opts) as { start: number; end: number; captions: boolean; cleanup: boolean; format: ClipFormat };
   const market = workspaceLocale(ws) === "it" ? "it" : "he";
   const words = JSON.parse(v.words || "[]") as Word[];
@@ -463,10 +468,12 @@ async function renderClip(ws: string, clipId: string) {
     db()
       .prepare("INSERT INTO media (id, workspace_id, kind, file, mime, size, title, caption, meta, created_at) VALUES (?,?,?,?,?,?,?,?,?,?)")
       .run(mediaId, ws, "video", file, "video/mp4", size, c.title || v.name, "", JSON.stringify({ fromVideo: v.id, seconds: Math.round(mapped.duration), format: opts.format }), now());
-    db().prepare("UPDATE video_clips SET status = 'done', media_id = ? WHERE id = ?").run(mediaId, clipId);
+    db().prepare("UPDATE video_clips SET status = 'done', media_id = ?, error = '' WHERE id = ?").run(mediaId, clipId);
+    seen.end(true, { href: `/gallery?see=media:${mediaId}` });
     logActivity(ws, "studio", wsText(ws, "video.clipDone", { title: c.title || v.name }), { mediaId });
   } catch (e) {
     console.error("clip render:", (e as Error).message);
+    seen.end(false, { error: errorForPerson(e, workspaceLocale(ws)) });
     db().prepare("UPDATE video_clips SET status = 'failed', error = ? WHERE id = ?").run((e as Error).message.slice(0, 300), clipId);
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
@@ -483,7 +490,7 @@ export const ClipInput = z.object({
 });
 
 /** Queues a clip; it counts as one studio video of the month. */
-export function startClip(ws: string, videoId: string, input: z.infer<typeof ClipInput>) {
+export function startClip(ws: string, videoId: string, input: z.infer<typeof ClipInput>, { by, seen }: { by?: string; /** Part of work that is on the board already. */ seen?: OnBoard } = {}) {
   const v = getVideo(ws, videoId);
   if (!v) throw new UserError("err.notFound", undefined, 404);
   if (v.status !== "ready") throw new UserError("video.notReady", undefined, 409);
@@ -495,9 +502,43 @@ export function startClip(ws: string, videoId: string, input: z.infer<typeof Cli
   db()
     .prepare("INSERT INTO video_clips (id, video_id, workspace_id, title, status, media_id, error, opts, created_at) VALUES (?,?,?,?,'working','','',?,?)")
     .run(id, videoId, ws, input.title.trim(), JSON.stringify({ ...input, start, end }), now());
-  void queue(() => renderClip(ws, id));
+  const on = seen ?? begin(ws, { ...BOARD, id: `clip:${id}`, kind: "clips", title: input.title || v.name, by });
+  void queue(() => renderClip(ws, id, on));
   return id;
 }
+
+/** Where both are seen while they are made. */
+const BOARD = { href: "/studio#video" };
+/** Marks what goes on after a restart. */
+const AGAIN = "again";
+/**
+ * At start-up: a video or a clip that a restart cut off goes on by itself, once, and under its own name on the board.
+ * Cut off a second time (or left from days ago) it has failed, and does not stand there as "being made" for ever.
+ */
+export function resumeVideos() {
+  type Cut = { id: string; ws: string; title: string; error: string; created_at: number };
+  let n = 0;
+  const goOn = (table: "videos" | "video_clips", rows: Cut[], name: (id: string) => string, kind: "video" | "clips", work: (c: Cut, seen: OnBoard) => Promise<void>) => {
+    for (const c of rows) {
+      const old = now() - c.created_at > 864e5;
+      if (old || c.error === AGAIN) db().prepare(`UPDATE ${table} SET status = 'failed', error = 'interrupted' WHERE id = ?`).run(c.id);
+      if (old) continue;
+      const seen = begin(c.ws, { ...BOARD, id: name(c.id), kind, title: c.title });
+      if (c.error === AGAIN) {
+        seen.end(false, { error: wsText(c.ws, "now.cut") });
+        continue;
+      }
+      db().prepare(`UPDATE ${table} SET error = ? WHERE id = ?`).run(AGAIN, c.id);
+      void queue(() => work(c, seen));
+      n++;
+    }
+  };
+  goOn("videos", db().prepare("SELECT id, workspace_id AS ws, name AS title, error, created_at FROM videos WHERE status IN ('uploaded','transcribing')").all() as Cut[], (id) => `video:${id}`, "video", (c, seen) => analyze(c.ws, c.id, seen));
+  goOn("video_clips", db().prepare("SELECT id, workspace_id AS ws, title, error, created_at FROM video_clips WHERE status = 'working'").all() as Cut[], (id) => `clip:${id}`, "clips", (c, seen) => renderClip(c.ws, c.id, seen));
+  return n;
+}
+/** Only for tests: when everything that was asked for so far is through. */
+export const videosDone = () => chain;
 
 // ---- Scripts for the teleprompter ------------------------------------------------------------
 

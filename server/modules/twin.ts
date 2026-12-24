@@ -7,6 +7,7 @@ import { ENV } from "../env";
 import { UserError } from "../errors";
 import { workspaceLocale, wsText } from "../locale";
 import { assertAddon, hasAddon } from "./addons";
+import { ended } from "./now";
 import { notifyOwner } from "./ownerline";
 import { usageCycle, workspacePlan } from "../plans";
 import { generateStructured } from "../llm";
@@ -154,10 +155,12 @@ export async function dueTwin(at = now()) {
       db().prepare("UPDATE twin_replicas SET status = 'ready', file_token = '' WHERE workspace_id = ?").run(r.workspace_id);
       dropTraining(r.file_token);
       logActivity(r.workspace_id, "video", wsText(r.workspace_id, "twin.activity.ready"), {});
+      ended(r.workspace_id, { kind: "training" }, true);
       void notifyOwner(r.workspace_id, wsText(r.workspace_id, "twin.owner.ready"));
     } else if (s?.status === "error" || s?.status === "failed") {
       db().prepare("UPDATE twin_replicas SET status = 'error', error = ?, file_token = '' WHERE workspace_id = ?").run((s.error_message ?? "").slice(0, 300), r.workspace_id);
       dropTraining(r.file_token);
+      ended(r.workspace_id, { kind: "training" }, false);
       void notifyOwner(r.workspace_id, wsText(r.workspace_id, "twin.owner.failed"));
     }
   }
@@ -167,9 +170,11 @@ export async function dueTwin(at = now()) {
     const s = await tavus<{ status?: string; download_url?: string; hosted_url?: string; stream_url?: string }>(`/videos/${encodeURIComponent(v.video_id)}`).catch(() => null);
     if (s?.status === "ready") {
       db().prepare("UPDATE twin_videos SET status = 'ready', url = ? WHERE id = ?").run(s.download_url || s.hosted_url || s.stream_url || "", v.id);
+      ended(v.workspace_id, { kind: "twin", title: v.script }, true);
       void notifyOwner(v.workspace_id, wsText(v.workspace_id, "twin.owner.video"));
     } else if (s?.status === "error" || s?.status === "deleted") {
       db().prepare("UPDATE twin_videos SET status = 'error' WHERE id = ?").run(v.id);
+      ended(v.workspace_id, { kind: "twin", title: v.script }, false);
     }
   }
 }

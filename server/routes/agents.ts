@@ -142,7 +142,7 @@ Write names, instructions and rules in the language of the request; if that is u
       saveAgent(w, { ...s, role: "specialist", parent_id: manager.id, widget_enabled: false })
     );
     res.json({ manager, specialists });
-  }, (sent) => ({ title: sent.description }))
+  }, (sent) => ({ title: sent.description }), (team: { manager: { id: string } }) => `/agents/${team.manager.id}`)
 );
 
 /** Owner-only conversations, hidden from other members (and API keys). */
@@ -256,10 +256,13 @@ agents.delete(
 agents.post(
   "/routines/:id/run",
   ownerOnly,
-  h(async (req, res) => {
+  long("routine", async (req, res, seen) => {
     const r = db().prepare("SELECT id FROM routines WHERE id = ? AND workspace_id = ?").get(req.params.id, ws(req));
     if (!r) return res.status(404).json({ error: tr(req, "err.notFound") });
-    res.json({ result: await runRoutine(req.params.id) });
+    res.json({ result: await runRoutine(req.params.id, seen) });
+  }, (_, req) => {
+    const r = db().prepare("SELECT agent_id, name FROM routines WHERE id = ? AND workspace_id = ?").get(req.params.id, ws(req)) as { agent_id: string; name: string } | undefined;
+    return { private: true, agent: r?.agent_id, title: r?.name, href: r && `/agents/${r.agent_id}#routines` };
   })
 );
 

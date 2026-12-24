@@ -5,7 +5,7 @@ import { isPersonal, personalPrompt } from "./personal";
 import crypto from "node:crypto";
 import { z } from "zod";
 import { db, newId, now, logActivity } from "../db";
-import { runToolLoop, type LoopEvent, type MessageParam, type ToolImpl } from "../llm";
+import { errorForPerson, runToolLoop, type LoopEvent, type MessageParam, type ToolImpl } from "../llm";
 import { withMeter } from "./economy/metering";
 import { buildTools } from "./tools";
 import { OWNER_PAYMENT_TOOLS, afterOutside, readOutsideMark } from "./paymentTools";
@@ -25,7 +25,7 @@ import { creativeFreedom } from "../profession/creative/switches";
 import { freeInstructions } from "../profession/creative/freeText";
 import { deniedTools, enforcePermissions, noteOwnerPermissionChange, precedencePrompt } from "../precedence";
 import { wsNowLine } from "./localTime";
-import { begin, ownWords } from "./now";
+import { begin, ownWords, type OnBoard } from "./now";
 import { craftOn, craftPrompt } from "../profession/craft";
 
 export type AgentRow = {
@@ -683,7 +683,7 @@ async function runAgentTurnAs(opts: TurnOpts) {
   if (n >= MAX_AT_ONCE[kind]) throw new UserError("err.busyTryAgain", undefined, 429);
   inFlight.set(key, n + 1);
   // On the board from here to its end, whoever is looking and whichever screen they are on.
-  const seen = begin(ws, {
+  const seen = opts.board?.on ?? begin(ws, {
     kind: kind === "customer" ? "customer" : opts.channel === "routine" ? "routine" : "talk",
     agent: opts.agent.id, channel: opts.channel, by: opts.board?.by,
     // The owner's, a routine's (it says what the owner wants done), or one that came in through the business's own key.
@@ -693,10 +693,10 @@ async function runAgentTurnAs(opts: TurnOpts) {
   const listener = opts.onEvent;
   try {
     const out = await answerTurn({ ...opts, onEvent: (e) => (seen.event(e), listener?.(e)) }, ws, kind);
-    seen.end(true);
+    if (!opts.board?.on) seen.end(true);
     return out;
   } catch (e) {
-    seen.end(false);
+    if (!opts.board?.on) seen.end(false, { error: errorForPerson(e, workspaceLocale(ws)) });
     throw e;
   } finally {
     const left = (inFlight.get(key) ?? 1) - 1;
@@ -789,7 +789,7 @@ async function runTurn(opts: {
   /** The owner's own conversation with the team (their WhatsApp line), where system notices land. */
   ownerConversationId?: string;
   /** For the board of what is happening (now.ts) only: the stored conversation, and what the work is called. */
-  board?: { conversation?: string; title?: string; by?: string };
+  board?: { conversation?: string; title?: string; by?: string; /** It is on it already, and whoever put it there takes it off. */ on?: OnBoard };
   onEvent?: (e: LoopEvent) => void;
 }) {
   const taint: Taint = opts.taint ?? { on: false };

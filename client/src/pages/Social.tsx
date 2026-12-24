@@ -7,6 +7,8 @@ import type { MessageKey } from "@shared/i18n";
 import { confirmDialog } from "../lib/dialogs";
 import { smallOf } from "../lib/gallery";
 import { useI18n } from "../lib/i18n";
+import { useWork } from "../lib/work";
+import { Meanwhile } from "../components/AtWork";
 import { Badge, Button, Card, ErrorText, PageHeader, Select, Spinner, Textarea, buttonCls } from "../components/ui";
 
 type Post = { id: string; media_id: string; caption: string; targets: string[]; status: string; publish_at: number; results: Record<string, { ok: boolean; error?: string }> };
@@ -14,14 +16,41 @@ type Social = { meta: { connected: boolean; igUsername: string; pageName: string
 type Review = { id: string; author: string; stars: number; comment: string; createdAt: string; reply: string };
 type Loc = { account: string; location: string; title: string };
 
+/** An answer to one review: drafted by the team, corrected and sent by the owner. */
+function Reply({ review: r, onSent }: { review: Review; onSent: (reply: string) => void }) {
+  const { t } = useI18n();
+  const [text, setText] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const draft = useWork<{ reply: string }>(`/api/gbp/reviews/draft?for=${encodeURIComponent(r.id)}`, (d) => setText(d.reply), { late: true });
+  const send = async () => {
+    setBusy(true);
+    setError(null);
+    await api(`/api/gbp/reviews/${r.id}/reply`, { method: "PUT", body: { comment: text } }).then(() => onSent(text!), (e: Error) => setError(e.message));
+    setBusy(false);
+  };
+  return (
+    <div className="mt-2 space-y-2">
+      {text === null ? (
+        <Button variant="secondary" loading={draft.busy} onClick={() => draft.start({ author: r.author, stars: r.stars, comment: r.comment })}>{t("gbp.draft")}</Button>
+      ) : (
+        <>
+          <Textarea rows={3} value={text} onChange={(e) => setText(e.target.value)} />
+          <Button loading={busy} disabled={!text.trim()} onClick={send}>{t("gbp.send")}</Button>
+        </>
+      )}
+      <Meanwhile on={draft.busy} />
+      <ErrorText error={draft.error ?? error} />
+    </div>
+  );
+}
+
 /** What was published and what is scheduled, and the Google reviews with replies drafted by the team. */
 export default function SocialPage() {
   const { t, when } = useI18n();
   const [data, setData] = useState<Social | null>(null);
   const [locs, setLocs] = useState<Loc[] | null>(null);
   const [reviews, setReviews] = useState<Review[] | null>(null);
-  const [drafts, setDrafts] = useState<Record<string, string>>({});
-  const [busy, setBusy] = useState("");
   const [error, setError] = useState<string | null>(null);
   const load = () => api<Social>("/api/social").then(setData);
   useEffect(() => {
@@ -60,7 +89,7 @@ export default function SocialPage() {
               <ul className="divide-y divide-slate-100">
                 {list.map((p) => (
                   <li key={p.id} className="flex items-center gap-3 py-3">
-                    <Link href={`/gallery?see=${encodeURIComponent(`media:${p.media_id}`)}`} className="flex min-w-0 flex-1 items-center gap-3">
+                    <Link href={`/gallery?see=${encodeURIComponent(`media:${p.media_id}`)}`} className="flex min-w-0 flex-1 items-center gap-3 rounded-lg hover:text-brand-700">
                       <img src={smallOf(p.media_id)} alt="" loading="lazy" className="size-14 shrink-0 rounded-lg bg-slate-100 object-cover" />
                       <span className="min-w-0 flex-1">
                         <span className="block font-medium text-slate-900">{when(p.publish_at)} · {p.targets.map((where) => t(`now.where.${where}` as MessageKey)).join(", ")}</span>
@@ -104,6 +133,7 @@ export default function SocialPage() {
       )}
 
       {data.google.location && (
+        <div id="reviews" className="scroll-mt-6">
         <Card className="p-5">
           <h2 className="mb-3 font-semibold">{t("gbp.reviews", { place: data.google.location.title })}</h2>
           {!reviews ? <Spinner /> : reviews.length === 0 ? <p className="text-sm text-slate-500">{t("gbp.noReviews")}</p> : (
@@ -118,26 +148,14 @@ export default function SocialPage() {
                   {r.reply ? (
                     <p className="mt-2 rounded-lg bg-slate-50 p-2 text-sm text-slate-600">{t("gbp.yourReply")}: {r.reply}</p>
                   ) : (
-                    <div className="mt-2 space-y-2">
-                      {drafts[r.id] !== undefined && <Textarea rows={3} value={drafts[r.id]} onChange={(e) => setDrafts({ ...drafts, [r.id]: e.target.value })} />}
-                      <div className="flex gap-2">
-                        {drafts[r.id] === undefined ? (
-                          <Button variant="secondary" loading={busy === r.id} onClick={async () => { setBusy(r.id); try { const d = await api<{ reply: string }>("/api/gbp/reviews/draft", { body: { author: r.author, stars: r.stars, comment: r.comment } }); setDrafts({ ...drafts, [r.id]: d.reply }); } finally { setBusy(""); } }}>
-                            {t("gbp.draft")}
-                          </Button>
-                        ) : (
-                          <Button loading={busy === r.id} onClick={async () => { setBusy(r.id); try { await api(`/api/gbp/reviews/${r.id}/reply`, { method: "PUT", body: { comment: drafts[r.id] } }); setReviews(reviews.map((x) => (x.id === r.id ? { ...x, reply: drafts[r.id] } : x))); } catch (e) { setError((e as Error).message); } finally { setBusy(""); } }}>
-                            {t("gbp.send")}
-                          </Button>
-                        )}
-                      </div>
-                    </div>
+                    <Reply review={r} onSent={(reply) => setReviews(reviews.map((x) => (x.id === r.id ? { ...x, reply } : x)))} />
                   )}
                 </li>
               ))}
             </ul>
           )}
         </Card>
+        </div>
       )}
     </div>
   );

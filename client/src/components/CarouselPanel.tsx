@@ -3,6 +3,8 @@ import { Download, Images, MessageCircle } from "lucide-react";
 import { api } from "../lib/api";
 import { useCopy } from "../lib/copy";
 import { useI18n } from "../lib/i18n";
+import { useWork } from "../lib/work";
+import { Meanwhile } from "./AtWork";
 import { Button, ErrorText } from "./ui";
 
 type Made = { slides: { id: string }[]; caption: string; title: string };
@@ -11,8 +13,8 @@ const fileUrl = (id: string, download = false) => `/api/studio/media/${id}/file$
 /** An article as an Instagram carousel: one tap makes it in the brand; the slides, the caption, and send it to WhatsApp. */
 export function CarouselPanel({ postId }: { postId: string }) {
   const { t } = useI18n();
-  const [busy, setBusy] = useState(false);
   const [made, setMade] = useState<Made | null>(null);
+  const work = useWork<Made>(`/api/blog/${postId}/carousel`, setMade, { late: true });
   const [error, setError] = useState<string | null>(null);
   const [note, setNote] = useState<string | null>(null);
   const { copied, copy } = useCopy();
@@ -23,18 +25,6 @@ export function CarouselPanel({ postId }: { postId: string }) {
       .then((d) => setWa(!!d.whatsapp))
       .catch(() => setWa(false));
   }, []);
-  const make = async () => {
-    setBusy(true);
-    setError(null);
-    setNote(null);
-    try {
-      setMade(await api<Made>(`/api/blog/${postId}/carousel`, { body: {} }));
-    } catch (e) {
-      setError((e as Error).message);
-    } finally {
-      setBusy(false);
-    }
-  };
   const send = async () => {
     if (!made) return;
     setError(null);
@@ -48,11 +38,12 @@ export function CarouselPanel({ postId }: { postId: string }) {
   if (!made)
     return (
       <div className="space-y-2">
-        <Button variant="secondary" onClick={make} loading={busy}>
+        <Button variant="secondary" onClick={() => work.start()} loading={work.busy}>
           <Images className="size-4" /> {t("carousel.make")}
         </Button>
-        {busy && <p className="text-sm text-slate-500">{t("carousel.making")}</p>}
-        <ErrorText error={error} />
+        {work.busy && <p className="text-sm text-slate-500">{t("carousel.making")}</p>}
+        <Meanwhile on={work.busy} />
+        <ErrorText error={work.error} />
       </div>
     );
   return (

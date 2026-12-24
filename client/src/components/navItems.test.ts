@@ -70,7 +70,7 @@ describe("an easy menu", () => {
     const board = readFileSync(new URL("../../../server/modules/now.ts", import.meta.url), "utf8");
     const place = Object.fromEntries([...board.match(/const PLACE[\s\S]*?\n};/)![0].matchAll(/(\w+): "([^"]+)"/g)].map((m) => [m[1], m[2]]));
     for (const kind of NOW_KINDS) {
-      const page = place[kind].split("#")[0];
+      const page = place[kind].split(/[?#]/)[0];
       expect(routes, kind).toContain(page);
       if (!["/google-kit", "/welcome"].includes(page)) expect(hrefs(owner).some((h) => isAt(page, h)), kind).toBe(true);
     }

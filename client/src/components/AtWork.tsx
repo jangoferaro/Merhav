@@ -2,6 +2,12 @@ import { Check, Loader2 } from "lucide-react";
 import { useI18n } from "../lib/i18n";
 import { Card, cn } from "./ui";
 
+/** Beside a button that is at it: nobody has to wait here. `file`: something goes up from this device. */
+export function Meanwhile({ on, file, className }: { on: boolean; file?: boolean; className?: string }) {
+  const { t } = useI18n();
+  return on ? <p role="status" className={cn("late text-sm text-slate-600", className)}>{t(file ? "now.file.stay" : "studio.leave")}</p> : null;
+}
+
 /** The team at it: what is done, what is being done, what comes next. Whoever asked is free to go on to another page. */
 export function AtWork({ steps, at }: { steps: string[]; /** The one being done. */ at: number }) {
   const { t } = useI18n();

@@ -9,6 +9,7 @@
 import { rateLimit } from "../auth";
 import { db, now } from "../db";
 import { UserError } from "../errors";
+import { ended } from "./now";
 import { getSiteContent, saveSiteContent } from "./site";
 
 export const PARTS = ["site", "google", "customers"] as const;
@@ -78,6 +79,7 @@ function run(ws: string) {
   const job = (async () => {
     const again = (await Promise.all(todo.map((p) => make(p, false)))).filter((p) => p !== null);
     for (const p of again) await make(p, true);
+    ended(ws, { kind: "starter" }, !Object.values(starterStatus(ws).parts ?? {}).includes("failed"));
   })()
     .finally(() => jobs.delete(ws));
   jobs.set(ws, job);

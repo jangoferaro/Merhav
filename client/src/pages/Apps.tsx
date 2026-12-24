@@ -3,6 +3,8 @@ import { Link, useLocation } from "wouter";
 import { LayoutGrid, Sparkles } from "lucide-react";
 import type { AppSpec } from "@shared/appSpec";
 import { api, fmtDate } from "../lib/api";
+import { useWork } from "../lib/work";
+import { Meanwhile } from "../components/AtWork";
 import { Badge, Button, Card, Empty, ErrorText, PageHeader, Spinner, Textarea } from "../components/ui";
 import { useI18n } from "../lib/i18n";
 import { TemplateButton } from "../components/TemplatePicker";
@@ -15,25 +17,12 @@ export default function Apps() {
   const { t } = useI18n();
   const [apps, setApps] = useState<AppItem[] | null>(null);
   const [prompt, setPrompt] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
   const [, nav] = useLocation();
+  const { busy, error, start } = useWork<AppItem>("/api/apps/generate", (app) => nav(`/apps/${app.id}`));
   const load = () => api<AppItem[]>("/api/apps").then(setApps);
   useEffect(() => {
     load();
   }, []);
-
-  const build = async () => {
-    setBusy(true);
-    setError(null);
-    try {
-      const app = await api<AppItem>("/api/apps/generate", { body: { prompt } });
-      nav(`/apps/${app.id}`);
-    } catch (e) {
-      setError((e as Error).message);
-      setBusy(false);
-    }
-  };
 
   if (!apps) return <Spinner />;
   return (
@@ -51,9 +40,10 @@ export default function Apps() {
         </div>
         <ErrorText error={error} />
         <div className="mt-3 flex items-center gap-3">
-          <Button onClick={build} loading={busy} disabled={prompt.trim().length < 3}>{t("apps.build")}</Button>
+          <Button onClick={() => start({ prompt })} loading={busy} disabled={prompt.trim().length < 3}>{t("apps.build")}</Button>
           {busy && <span className="text-sm text-slate-500">{t("apps.building")}</span>}
         </div>
+        <Meanwhile on={busy} className="mt-2" />
       </Card>
       {apps.length === 0 ? (
         <Empty icon={<LayoutGrid className="size-7" />} title={t("apps.emptyTitle")} text={t("apps.emptyText")} />

@@ -3,6 +3,8 @@ import { confirmDialog } from "../lib/dialogs";
 import { Megaphone } from "lucide-react";
 import { api } from "../lib/api";
 import { useI18n } from "../lib/i18n";
+import { useWork } from "../lib/work";
+import { Meanwhile } from "./AtWork";
 import { Badge, Button, Card, ErrorText, Input, Label, Textarea } from "./ui";
 
 type Item = { id: string; body: string; status: string; reason: string; total: number; sent: number; created_at: number };
@@ -23,13 +25,14 @@ export function BroadcastCard() {
   const [list, setList] = useState("");
   const [consent, setConsent] = useState(false);
   const [msg, setMsg] = useState("");
+  const idea = useWork<{ text: string }>("/api/broadcasts/suggest", (r) => setText(r.text), { late: true });
   const load = () => api<Data>("/api/broadcasts").then(setD).catch(() => setD({ active: false }));
   useEffect(() => {
     load();
   }, []);
   useEffect(() => {
     if (!text.trim()) return setPreview("");
-    const id = setTimeout(() => api<{ body: string }>("/api/broadcasts/preview", { method: "POST", body: { text } }).then((r) => setPreview(r.body)).catch(() => null), 400);
+    const id = setTimeout(() => api<{ body: string }>("/api/broadcasts/preview", { method: "POST", body: { text }, quiet: true }).then((r) => setPreview(r.body)).catch(() => null), 400);
     return () => clearTimeout(id);
   }, [text]);
   if (!d) return null;
@@ -76,10 +79,12 @@ export function BroadcastCard() {
             <Label>{t("broadcast.occasion")}</Label>
             <div className="flex gap-2">
               <Input value={occasion} onChange={(e) => setOccasion(e.target.value)} placeholder={t("broadcast.occasionPh")} />
-              <Button variant="secondary" loading={busy === "suggest"} onClick={() => run("suggest", async () => setText((await api<{ text: string }>("/api/broadcasts/suggest", { method: "POST", body: { occasion } })).text))}>
+              <Button variant="secondary" loading={idea.busy} onClick={() => idea.start({ occasion })}>
                 {t("broadcast.suggest")}
               </Button>
             </div>
+            <ErrorText error={idea.error} />
+            <Meanwhile on={idea.busy} className="mt-2" />
           </div>
           {text !== "" && (
             <>

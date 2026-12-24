@@ -4,11 +4,12 @@ import { ArrowRight, Images, Pencil, Play, Plus, Search, Upload } from "lucide-r
 import { SHELVES, isPiece, type Gallery, type Piece, type Shelf, type What } from "@shared/gallery";
 import type { MessageKey } from "@shared/i18n";
 import type { NowKind, NowRun } from "@shared/now";
-import { api, fileToBase64 } from "../lib/api";
+import { api, fileToBase64, sendEach } from "../lib/api";
 import { notify } from "../lib/dialogs";
 import { markOf, placeFor, rowsOf, shelfName, whatName } from "../lib/gallery";
 import { useI18n } from "../lib/i18n";
-import { useNow } from "../lib/now";
+import { useGoingUp, useNow } from "../lib/now";
+import { visit } from "../lib/place";
 import { GalleryViewer } from "../components/GalleryViewer";
 import { useNowWords } from "../components/NowBar";
 import { BigTile, Covers, Face, ICON, colorsOf } from "../components/Tiles";
@@ -17,9 +18,10 @@ import { Button, ErrorText, Input, Spinner, buttonCls, cn } from "../components/
 /** Where each kind is made. Pictures are chosen from the phone or the computer right here. */
 const MADE: Record<Shelf, string> = { brand: "/brand", site: "/site", posts: "/studio#post", videos: "/studio#video", pictures: "", articles: "/blog", apps: "/apps", docs: "/brain" };
 /** What is being made this moment stands with its kind already (the site is there by itself). */
-const MAKING: Partial<Record<NowKind, Shelf>> = { image: "pictures", post: "posts", video: "videos", clips: "videos", music: "videos", twin: "videos", logo: "brand", brand: "brand", article: "articles", app: "apps" };
+const MAKING: Partial<Record<NowKind, Shelf>> = { image: "pictures", post: "posts", posts: "posts", video: "videos", clips: "videos", music: "videos", twin: "videos", logo: "brand", brand: "brand", article: "articles", app: "apps" };
 /** Read more than looked at. */
 const READ: Shelf[] = ["articles", "apps", "docs"];
+const UPLOADS = "/api/studio/uploads";
 /** From this many pieces on, looking for one by its words is quicker than scrolling. */
 const MANY = 24;
 /** And from this many of one kind on, it is worth telling posts from stories. */
@@ -35,7 +37,6 @@ export default function GalleryPage() {
   const { now } = useNow();
   const [g, setG] = useState<Gallery | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [sending, setSending] = useState("");
   const [words, setWords] = useState("");
   const [only, setOnly] = useState<What | null>(null);
   const [, go] = useLocation();
@@ -44,6 +45,7 @@ export default function GalleryPage() {
   const [box, width] = useWidth();
 
   const load = () => api<Gallery>("/api/gallery").then((x) => (setG(x), setError(null)), (e: Error) => setError(e.message));
+  const up = useGoingUp(UPLOADS, load), sending = up ? t("gallery.uploading", { n: Math.min(up.n + 1, up.of), all: up.of }) : "";
   useEffect(() => void load(), []);
   // Something was just finished, here or anywhere else: it takes its place by itself.
   const over = now?.done.map((d) => d.id).join() ?? null, was = useRef(over);
@@ -91,17 +93,14 @@ export default function GalleryPage() {
   }, [!g, see, !piece]);
 
   const upload = async (chosen: File[]) => {
+    if (!chosen.length) return;
+    const here = visit();
     try {
-      for (const [i, f] of chosen.entries()) {
-        setSending(t("gallery.uploading", { n: i + 1, all: chosen.length }));
-        await api("/api/studio/uploads", { body: { filename: f.name, base64: await fileToBase64(f) } });
-      }
-      if (kind !== "pictures") go(address({ kind: "pictures" }));
+      await sendEach(chosen, UPLOADS, async (f) => api(UPLOADS, { body: { filename: f.name, base64: await fileToBase64(f) } }));
+      // Whoever has gone on to another page stays there.
+      if (kind !== "pictures" && visit() === here) go(address({ kind: "pictures" }));
     } catch (e) {
-      notify((e as Error).message);
-    } finally {
-      setSending("");
-      void load();
+      if (visit() === here) notify((e as Error).message);
     }
   };
   const pick = () => files.current?.click();

@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "wouter";
 import { Camera, Clapperboard, Film, Trash2, Upload } from "lucide-react";
-import { api } from "../lib/api";
+import { api, sendFile } from "../lib/api";
 import { confirmDialog } from "../lib/dialogs";
 import { useI18n } from "../lib/i18n";
+import { useGoingUp } from "../lib/now";
+import { Meanwhile } from "./AtWork";
 import { Button, Card, ErrorText, buttonCls, cn } from "./ui";
 
 type Highlight = { start: number; end: number; title: string; why: string };
@@ -17,7 +19,6 @@ export function VideoClips({ onClipDone }: { onClipDone: () => void }) {
   const { t } = useI18n();
   const [ready, setReady] = useState(true);
   const [videos, setVideos] = useState<Video[]>([]);
-  const [pct, setPct] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [opts, setOpts] = useState({ captions: true, cleanup: true, format: "vertical" as "vertical" | "square" | "original" });
   const input = useRef<HTMLInputElement>(null);
@@ -37,6 +38,8 @@ export function VideoClips({ onClipDone }: { onClipDone: () => void }) {
   useEffect(() => {
     load();
   }, []);
+  /** On its way up, also when it was chosen (or filmed) before the page was left. */
+  const up = useGoingUp("/api/studio/videos", load);
   // While something is being worked on, check every few seconds.
   const busy = videos.some((v) => v.status === "uploaded" || v.status === "transcribing" || v.clips.some((c) => c.status === "working"));
   useEffect(() => {
@@ -48,29 +51,7 @@ export function VideoClips({ onClipDone }: { onClipDone: () => void }) {
   const upload = (file: File | undefined) => {
     if (!file) return;
     setError(null);
-    setPct(0);
-    const xhr = new XMLHttpRequest();
-    xhr.open("POST", "/api/studio/videos");
-    xhr.withCredentials = true;
-    xhr.setRequestHeader("Content-Type", file.type || "video/mp4");
-    xhr.setRequestHeader("X-File-Name", encodeURIComponent(file.name));
-    xhr.upload.onprogress = (e) => e.lengthComputable && setPct(Math.round((e.loaded / e.total) * 100));
-    xhr.onload = () => {
-      setPct(null);
-      if (xhr.status >= 400) {
-        try {
-          setError((JSON.parse(xhr.responseText) as { error: string }).error);
-        } catch {
-          setError(t("video.failed"));
-        }
-      }
-      load();
-    };
-    xhr.onerror = () => {
-      setPct(null);
-      setError(t("video.failed"));
-    };
-    xhr.send(file);
+    sendFile("/api/studio/videos", file, file.name, { "X-File-Name": encodeURIComponent(file.name) }).catch((e: Error) => setError(e.message));
   };
 
   const make = async (v: Video, h: Highlight | null) => {
@@ -92,11 +73,12 @@ export function VideoClips({ onClipDone }: { onClipDone: () => void }) {
           <p className="mt-1 text-sm text-slate-600">{t("video.subtitle")}</p>
         </div>
         <div className="grid w-full gap-2 sm:grid-cols-2">
-          <Button className="py-3" onClick={() => input.current?.click()} disabled={pct !== null}>
-            <Upload className="size-4" aria-hidden /> {pct !== null ? t("video.uploading", { pct }) : t("video.upload")}
+          <Button className="py-3" onClick={() => input.current?.click()} disabled={!!up}>
+            <Upload className="size-4" aria-hidden /> {up ? t("video.uploading", { pct: up.pct }) : t("video.upload")}
           </Button>
           <Link href="/studio/record" className={buttonCls("secondary", "py-3")}><Camera className="size-4" aria-hidden /> {t("rec.open")}</Link>
         </div>
+        <Meanwhile on={!!up} file />
         <input ref={input} type="file" accept="video/*" className="hidden" onChange={(e) => { upload(e.target.files?.[0]); e.target.value = ""; }} />
       </div>
 

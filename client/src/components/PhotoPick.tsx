@@ -1,38 +1,38 @@
 import { useRef, useState } from "react";
 import { Check, ImagePlus, Loader2 } from "lucide-react";
 import type { Piece } from "@shared/gallery";
-import { api, fileToBase64 } from "../lib/api";
+import { api, fileToBase64, sendEach } from "../lib/api";
 import { useI18n } from "../lib/i18n";
+import { useGoingUp } from "../lib/now";
 import { Face } from "./Tiles";
 import { ErrorText, cn } from "./ui";
 
 /** The pictures of the library that can stand on a piece: the owner's own photos, and what was drawn for them. */
 export const photosIn = (pieces: Piece[]) => pieces.filter((p) => p.shelf === "pictures" && p.shots[0]?.media);
 const FEW = 11;
+const UPLOADS = "/api/studio/uploads";
 
 /** Which of the business's pictures: the newest first, with a place to add one. `most`: how many can be chosen. */
 export function PhotoPick({ photos, chosen, most, onChange, onAdded }: { photos: Piece[]; chosen: string[]; most: number; onChange: (ids: string[]) => void; onAdded: () => Promise<unknown> }) {
   const { t } = useI18n();
   const [all, setAll] = useState(false);
-  const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const input = useRef<HTMLInputElement>(null);
+  /** Sent from here: they are chosen as soon as they are there. Whatever else goes up takes its place by itself. */
+  const here = useRef(false);
+  const busy = !!useGoingUp(UPLOADS, () => here.current || onAdded());
   const press = (id: string) => onChange(chosen.includes(id) ? chosen.filter((x) => x !== id) : most === 1 ? [id] : [...chosen, id].slice(-most));
   const add = async (files: FileList | null) => {
     if (!files?.length) return;
-    setBusy(true);
+    here.current = true;
     setError(null);
-    const added: string[] = [];
-    try {
-      for (const f of [...files].slice(0, 10)) added.push((await api<{ id: string }>("/api/studio/uploads", { body: { filename: f.name, base64: await fileToBase64(f) } })).id);
-    } catch (e) {
-      setError((e as Error).message);
-    }
+    const made = await sendEach([...files].slice(0, 10), UPLOADS, async (f) => api<{ id: string }>(UPLOADS, { body: { filename: f.name, base64: await fileToBase64(f) } })).catch((e: Error & { there?: { id: string }[] }) => (setError(e.message), e.there ?? []));
+    const added = made.map((m) => m.id);
     if (added.length) {
       await onAdded();
       onChange(most === 1 ? added.slice(0, 1) : [...chosen, ...added].slice(-most));
     }
-    setBusy(false);
+    here.current = false;
   };
   // What is chosen is always seen, also when it is an old one.
   const few = photos.slice(0, FEW), shown = all ? photos : [...photos.filter((p) => chosen.includes(p.shots[0].media) && !few.includes(p)), ...few];

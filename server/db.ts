@@ -924,6 +924,12 @@ export function upgradeTables(d: DB) {
   // and comes back finds it (routes/now.ts), also when a restart cut the answer off.
   d.exec(`CREATE TABLE IF NOT EXISTS talks (conversation_id TEXT PRIMARY KEY REFERENCES conversations(id) ON DELETE CASCADE, workspace_id TEXT NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE,
     user_id TEXT NOT NULL DEFAULT '', asking TEXT NOT NULL DEFAULT '', asked_at INTEGER NOT NULL DEFAULT 0, error TEXT NOT NULL DEFAULT '')`);
+  // What was made or done for someone, from the press to its end: whoever left the page, or comes back the next day or after
+  // a restart, is told how it ended, and the page it was asked on gets its answer (routes/now.ts). Kept for a day.
+  d.exec(`CREATE TABLE IF NOT EXISTS works (id TEXT PRIMARY KEY, workspace_id TEXT NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE, user_id TEXT NOT NULL DEFAULT '', kind TEXT NOT NULL, agent TEXT NOT NULL DEFAULT '',
+    private INTEGER NOT NULL DEFAULT 0, title TEXT NOT NULL DEFAULT '', path TEXT NOT NULL DEFAULT '', href TEXT NOT NULL DEFAULT '', began_at INTEGER NOT NULL, ended_at INTEGER NOT NULL DEFAULT 0,
+    ok INTEGER NOT NULL DEFAULT 0, error TEXT NOT NULL DEFAULT '', answer TEXT NOT NULL DEFAULT '')`);
+  d.exec("CREATE INDEX IF NOT EXISTS works_ws ON works(workspace_id, began_at)");
   d.exec(`CREATE INDEX IF NOT EXISTS talks_ws ON talks(workspace_id, user_id);
   -- What is happening now (modules/now.ts) is asked every few seconds while a page is open: each place by its business.
   CREATE INDEX IF NOT EXISTS conversations_human ON conversations(workspace_id) WHERE mode = 'human';

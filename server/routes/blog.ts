@@ -43,7 +43,7 @@ blog.post(
     if (!p) return res.status(404).json({ error: tr(req, "err.notFound") });
     const { makeCarousel } = await import("../modules/carousel");
     res.json(await makeCarousel(ws(req), { title: p.title, body: `${p.excerpt}\n\n${p.body}` }));
-  }, undefined, (c: { slides: { id: string }[] }) => c.slides[0]?.id)
+  }, (_, req) => ({ href: `/blog?article=${req.params.id}` }))
 );
 blog.post(
   "/carousel/send",

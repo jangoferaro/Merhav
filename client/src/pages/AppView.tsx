@@ -5,6 +5,8 @@ import { ArrowRight, Download, ExternalLink, History, Plus, Search, Sparkles, Ta
 import type { AppSpec, Entity } from "@shared/appSpec";
 import { api, download, fmtDate, parseCsv, toCsv } from "../lib/api";
 import { publicBase, useAuth } from "../lib/auth";
+import { useWork, type Work } from "../lib/work";
+import { Meanwhile } from "../components/AtWork";
 import { RecordForm, formatValue } from "../components/RecordForm";
 import { AppDashboard } from "../components/AppDashboard";
 import { Badge, Button, Card, ErrorText, Input, Modal, Spinner, Textarea, cn } from "../components/ui";
@@ -30,6 +32,9 @@ export default function AppView({ id }: { id: string }) {
   const [importMsg, setImportMsg] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const [, nav] = useLocation();
+  /** Each correction begins with an empty box. */
+  const [turn, setTurn] = useState(0);
+  const revise = useWork<App>(`/api/apps/${id}/revise`, (a) => (setApp(a), setAiOpen(false), setTurn((n) => n + 1)));
 
   useEffect(() => {
     api<App>(`/api/apps/${id}`).then((a) => {
@@ -84,7 +89,7 @@ export default function AppView({ id }: { id: string }) {
             {app.published ? <Badge color="green">{t("common.published")}</Badge> : <Badge>{t("common.draft")}</Badge>}
           </div>
           <div className="flex flex-wrap gap-2">
-            <Button variant="secondary" onClick={() => setAiOpen(true)}><Sparkles className="size-4" /> {t("app.reviseAi")}</Button>
+            <Button variant="secondary" loading={revise.busy} onClick={() => setAiOpen(true)}><Sparkles className="size-4" /> {t("app.reviseAi")}</Button>
             <Button variant="ghost" onClick={() => setVersionsOpen(true)} title={t("app.versions")}><History className="size-4" /></Button>
             <Button variant="ghost" onClick={() => setSpecOpen(true)} title={t("app.spec")}><Code2 className="size-4" /></Button>
             {hasPublicForm && (
@@ -107,6 +112,9 @@ export default function AppView({ id }: { id: string }) {
             </Button>
           </div>
         </div>
+        {/* Asked for before, and not told in its window. */}
+        {!aiOpen && <ErrorText error={revise.error} />}
+        <Meanwhile on={revise.busy && !aiOpen} className="mt-2" />
         {app.published && (
           <div className="mt-2 text-sm text-slate-500">
             {t("app.publicLink")} <a href={publicUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-brand-600" dir="ltr">{publicUrl} <ExternalLink className="size-3" /></a>
@@ -250,42 +258,24 @@ export default function AppView({ id }: { id: string }) {
         </Modal>
       )}
 
-      <ReviseModal open={aiOpen} onClose={() => setAiOpen(false)} appId={id} onDone={setApp} />
+      <ReviseModal key={turn} open={aiOpen} onClose={() => setAiOpen(false)} work={revise} />
       <VersionsModal open={versionsOpen} onClose={() => setVersionsOpen(false)} appId={id} onRestore={setApp} />
       <SpecModal open={specOpen} onClose={() => setSpecOpen(false)} app={app} onSaved={setApp} />
     </div>
   );
 }
 
-function ReviseModal({ open, onClose, appId, onDone }: { open: boolean; onClose: () => void; appId: string; onDone: (a: App) => void }) {
+function ReviseModal({ open, onClose, work }: { open: boolean; onClose: () => void; work: Work }) {
   const { t } = useI18n();
   const [text, setText] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
   return (
     <Modal open={open} onClose={onClose} title={t("app.revise.title")}>
       <Textarea rows={4} value={text} onChange={(e) => setText(e.target.value)} placeholder={t("app.revise.placeholder")} />
-      <ErrorText error={error} />
-      <Button
-        className="mt-3"
-        loading={busy}
-        disabled={text.trim().length < 2}
-        onClick={async () => {
-          setBusy(true);
-          setError(null);
-          try {
-            onDone(await api<App>(`/api/apps/${appId}/revise`, { body: { instruction: text } }));
-            setText("");
-            onClose();
-          } catch (e) {
-            setError((e as Error).message);
-          } finally {
-            setBusy(false);
-          }
-        }}
-      >
+      <ErrorText error={work.error} />
+      <Button className="mt-3" loading={work.busy} disabled={text.trim().length < 2} onClick={() => work.start({ instruction: text })}>
         {t("app.revise.submit")}
       </Button>
+      <Meanwhile on={work.busy} className="mt-2" />
       <p className="mt-2 text-xs text-slate-400">{t("app.revise.note")}</p>
     </Modal>
   );

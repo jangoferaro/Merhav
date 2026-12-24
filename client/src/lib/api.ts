@@ -1,6 +1,6 @@
 import { fmtDateTime } from "@shared/i18n";
 import { getLocale, t } from "./i18n";
-import { asked, poke } from "./now";
+import { asked, poke, sending } from "./now";
 
 export class ApiError extends Error {
   /** 7D.16-M4: `body` is the server's JSON answer (e.g. a code that asks the screen for a confirmation). */
@@ -8,6 +8,9 @@ export class ApiError extends Error {
     super(message);
   }
 }
+
+/** Nobody said how it ended: the connection broke, or something between us and the server answered in its place. */
+export const noAnswer = (e: unknown) => e instanceof ApiError && [0, 502, 503, 504].includes(e.status);
 
 /**
  * 7D.14-T5: what the person reads when the request itself failed: no connection (the browser's own
@@ -29,27 +32,79 @@ export const whenSignedOut = (f: () => void) => void (signedOut = f);
 /** A wrong password at the door is a 401 too, and says nothing about who is signed in. */
 const noticeSignedOut = (status: number, path: string) => status === 401 && !path.startsWith("/api/auth/login") && signedOut();
 
-export async function api<T = any>(path: string, opts: { method?: string; body?: unknown } = {}): Promise<T> {
-  let res: Response;
+/** `work`: hears the name the work has on the server's board, when it is there (lib/work.ts). `quiet`: the page asks by itself, nobody pressed anything. */
+export async function api<T = any>(path: string, opts: { method?: string; body?: unknown; work?: (id: string) => void; quiet?: boolean } = {}): Promise<T> {
   const method = opts.method ?? (opts.body !== undefined ? "POST" : "GET");
-  // Whatever makes or changes something shows at once in the bar at the top of the page (components/NowBar.tsx).
-  const answered = method === "GET" ? undefined : asked();
+  // Whatever makes or changes something shows in the bar at the top of the page, wherever the person goes meanwhile (components/NowBar.tsx).
+  const answered = method === "GET" || opts.quiet ? undefined : asked(path, !!opts.work);
+  let work = "";
   try {
-    res = await fetch(path, {
+    const res = await fetch(path, {
       method,
       headers: opts.body !== undefined ? { "Content-Type": "application/json" } : undefined,
       body: opts.body !== undefined ? JSON.stringify(opts.body) : undefined,
       credentials: "same-origin",
+    }).catch(() => {
+      throw new ApiError(failureText(0), 0);
     });
-  } catch {
-    throw new ApiError(failureText(0), 0);
-  } finally {
-    answered?.();
+    work = res.headers.get("X-Work") ?? "";
+    if (work) opts.work?.(work);
+    const data = await res.json().catch(() => ({}));
+    noticeSignedOut(res.status, path);
+    if (!res.ok) throw new ApiError(failureText(res.status, typeof data.error === "string" ? data.error : undefined), res.status, data.errors, data);
+    answered?.({ ok: true, work });
+    return data as T;
+  } catch (e) {
+    answered?.({ ok: false, work, error: (e as Error).message, broken: noAnswer(e) });
+    throw e;
   }
-  const data = await res.json().catch(() => ({}));
-  noticeSignedOut(res.status, path);
-  if (!res.ok) throw new ApiError(failureText(res.status, typeof data.error === "string" ? data.error : undefined), res.status, data.errors, data);
-  return data as T;
+}
+
+/** A whole file as it is (too large for JSON). It goes on when the person moves to another page; the bar at the top says how far it is. */
+export function sendFile<T = unknown>(path: string, file: Blob, name: string, headers: Record<string, string> = {}): Promise<T> {
+  const up = sending(name, path);
+  return new Promise<T>((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    const fail = (status: number, said?: unknown) => {
+      const e = new ApiError(failureText(status, typeof said === "string" ? said : undefined), status);
+      up.end({ ok: false, error: e.message, broken: noAnswer(e) });
+      reject(e);
+    };
+    xhr.open("POST", path);
+    xhr.withCredentials = true;
+    xhr.setRequestHeader("Content-Type", file.type || "video/mp4");
+    for (const [k, v] of Object.entries(headers)) xhr.setRequestHeader(k, v);
+    xhr.upload.onprogress = (e) => e.lengthComputable && up.at(e.loaded / e.total);
+    xhr.onload = () => {
+      let data: { error?: unknown } = {};
+      try {
+        data = JSON.parse(xhr.responseText) as typeof data;
+      } catch {
+        /* a page of the proxy's: the status says it */
+      }
+      noticeSignedOut(xhr.status, path);
+      if (xhr.status >= 400) return fail(xhr.status, data.error);
+      up.end({ ok: true });
+      resolve(data as T);
+    };
+    xhr.onerror = () => fail(0);
+    xhr.send(file);
+  });
+}
+/** Several files, one after the other: the bar says how many are there. What went up before one failed stays. */
+export async function sendEach<T>(files: File[], path: string, one: (f: File) => Promise<T>): Promise<T[]> {
+  const up = sending(files.length > 1 ? t("now.file.many", { n: files.length }) : files[0]?.name ?? "", path, files.length), there: T[] = [];
+  try {
+    for (const f of files) {
+      there.push(await one(f));
+      up.at(there.length / files.length, there.length);
+    }
+    up.end({ ok: true });
+    return there;
+  } catch (e) {
+    up.end({ ok: false, error: (e as Error).message });
+    throw Object.assign(e as Error, { there });
+  }
 }
 
 export type StreamEvent =

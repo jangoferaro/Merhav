@@ -36,7 +36,8 @@ export async function setupClient(app: Express, isProd: boolean) {
     return;
   }
   const dist = path.join(root, "dist", "client");
-  app.use(express.static(dist, { index: false, maxAge: "1h" }));
+  // No redirect: a page that has a folder of files under its own name (/brand) is the page, without a slash at the end.
+  app.use(express.static(dist, { index: false, maxAge: "1h", redirect: false }));
   app.get("*", (req, res) => {
     const index = path.join(dist, "index.html");
     if (!fs.existsSync(index)) return res.status(500).send("Run `npm run build` first.");

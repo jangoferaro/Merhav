@@ -36,7 +36,7 @@ growth.put(
 growth.post(
   "/launch/posts",
   requireAuth,
-  long("post", async (req, res) => {
+  long("posts", async (req, res) => {
     const made = await launchPosts(ws(req));
     res.json({ made: made.length });
   })
@@ -122,7 +122,7 @@ growth.get("/gbp/reviews", requireAuth, h(async (req, res) => res.json(await gbp
 growth.post(
   "/gbp/reviews/draft",
   requireAuth,
-  h(async (req, res) => res.json({ reply: await draftReviewReply(ws(req), z.object({ author: z.string().max(200), stars: z.number().int().min(0).max(5), comment: z.string().max(5000) }).parse(req.body)) }))
+  long("copy", async (req, res) => res.json({ reply: await draftReviewReply(ws(req), z.object({ author: z.string().max(200), stars: z.number().int().min(0).max(5), comment: z.string().max(5000) }).parse(req.body)) }), (sent) => ({ title: sent.comment || sent.author, href: "/social#reviews" }))
 );
 growth.put(
   "/gbp/reviews/:id/reply",
@@ -189,7 +189,7 @@ growth.post(
     const { occasion } = z.object({ occasion: z.string().max(500).default("") }).parse(req.body ?? {});
     const { suggestBroadcast } = await import("../modules/broadcast");
     res.json({ text: await suggestBroadcast(ws(req), occasion) });
-  }, (sent) => ({ title: sent.occasion, href: "/social" }))
+  }, (sent) => ({ title: sent.occasion, href: "/social#message" }))
 );
 growth.post(
   "/broadcasts/preview",

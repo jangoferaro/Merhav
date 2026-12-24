@@ -6,6 +6,8 @@ import { TONES, type Profile } from "@shared/profile";
 import { api } from "../lib/api";
 import { useI18n } from "../lib/i18n";
 import { localPhone } from "../lib/phone";
+import { useWork } from "../lib/work";
+import { Meanwhile } from "../components/AtWork";
 import { SiteImportCard } from "../components/SiteImportCard";
 import { Button, Card, ErrorText, Input, Label, PageHeader, Select, Spinner, Textarea, cn } from "../components/ui";
 
@@ -20,7 +22,7 @@ export default function Business() {
   const [msg, setMsg] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
-  const [compiling, setCompiling] = useState(false);
+  const compiling = useWork<{ updated: number }>("/api/profile/compile", (r) => setMsg(t("profile.compiled", { n: r.updated })));
   // Simple first: what the team knows, one question, "just write what changed". The full form is one tap away.
   const [advanced, setAdvanced] = useState(false);
 
@@ -49,17 +51,8 @@ export default function Business() {
   };
   const compile = async () => {
     if (!(await confirmDialog(t("profile.compileConfirm")))) return;
-    setCompiling(true);
     setError(null);
-    try {
-      await api("/api/profile", { method: "PUT", body: { about, profile: p } });
-      const r = await api<{ updated: number }>("/api/profile/compile", { body: {} });
-      setMsg(t("profile.compiled", { n: r.updated }));
-    } catch (e) {
-      setError((e as Error).message);
-    } finally {
-      setCompiling(false);
-    }
+    await compiling.start(async () => (await api("/api/profile", { method: "PUT", body: { about, profile: p } }), {}));
   };
 
   const field = (k: keyof Profile, label: MessageKey, opts: { long?: boolean; placeholder?: MessageKey; ltr?: boolean } = {}) => (
@@ -188,11 +181,12 @@ export default function Business() {
       </Card>
 
       <div className="sticky bottom-0 -mx-6 border-t border-slate-200 bg-white/95 px-6 py-3 backdrop-blur">
-        <ErrorText error={error} />
+        <ErrorText error={error ?? compiling.error} />
+        <Meanwhile on={compiling.busy} className="mb-2" />
         {msg && <p className="mb-2 text-sm text-emerald-700">{msg}</p>}
         <div className="flex flex-wrap items-center gap-2">
           <Button loading={saving} onClick={save}>{t("profile.save")}</Button>
-          <Button variant="secondary" loading={compiling} onClick={compile} title={t("profile.compileHint")}>
+          <Button variant="secondary" loading={compiling.busy} onClick={compile} title={t("profile.compileHint")}>
             <Sparkles className="size-4" /> {t("profile.compile")}
           </Button>
         </div>
@@ -207,8 +201,11 @@ function Placeholders({ items, onDone }: { items: Placeholder[]; onDone: (d: Dat
   const { t } = useI18n();
   const [values, setValues] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
-  const [auto, setAuto] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
+  const auto = useWork<{ filled: number }>("/api/profile/placeholders/auto", async (r) => {
+    setMsg(t(r.filled ? "profile.placeholders.autoDone" : "profile.placeholders.autoNone", { n: r.filled }));
+    onDone(await api<Data>("/api/profile"));
+  });
   const where = (p: Placeholder) =>
     p.places.map((x) => (x.kind === "about" ? t("profile.placeholders.about") : x.title)).join(", ");
   return (
@@ -217,22 +214,11 @@ function Placeholders({ items, onDone }: { items: Placeholder[]; onDone: (d: Dat
         <h2 className="flex items-center gap-2 font-semibold"><Wand2 className="size-4 text-amber-600" /> {t("profile.placeholders.title")} ({items.length})</h2>
         <p className="mt-1 text-sm text-slate-600">{t("profile.placeholders.hint")}</p>
       </div>
-      <Button
-        variant="secondary"
-        loading={auto}
-        onClick={async () => {
-          setAuto(true);
-          try {
-            const r = await api<{ filled: number }>("/api/profile/placeholders/auto", { body: {} });
-            setMsg(t(r.filled ? "profile.placeholders.autoDone" : "profile.placeholders.autoNone", { n: r.filled }));
-            onDone(await api<Data>("/api/profile"));
-          } finally {
-            setAuto(false);
-          }
-        }}
-      >
+      <Button variant="secondary" loading={auto.busy} onClick={() => auto.start()}>
         <Wand2 className="size-4" /> {t("profile.placeholders.auto")}
       </Button>
+      <ErrorText error={auto.error} />
+      <Meanwhile on={auto.busy} />
       {items.map((p) => (
         <div key={p.token}>
           <Label hint={t("profile.placeholders.places", { places: where(p) })}>
@@ -282,10 +268,17 @@ function SimpleProfile({ onAdvanced, onChanged }: { onAdvanced: () => void; onCh
   });
   const [answer, setAnswer] = useState("");
   const [news, setNews] = useState("");
-  const [busy, setBusy] = useState<"" | "answer" | "news">("");
+  /** Which of the two boxes was sent from here (neither, when they come back and it still goes on). */
+  const [sent, setSent] = useState<"" | "answer" | "news">("");
   const [done, setDone] = useState<{ text: string; same: boolean } | null>(null);
-  const [error, setError] = useState<string | null>(null);
   const [more, setMore] = useState(false);
+  const { busy, error, start } = useWork<Simple & { changed: string[]; same: boolean }>("/api/profile/tell", (r) => {
+    setD(r);
+    setDone({ same: r.same, text: r.same ? t("profile.simple.same") : r.changed.length ? t("profile.simple.updated", { what: r.changed.join(", ") }) : t("profile.simple.saved") });
+    // What found no place stays in the box: they may want to put it another way.
+    if (!r.same) sent === "answer" ? setAnswer("") : sent && setNews("");
+    onChanged();
+  });
   useEffect(() => {
     api<Simple>(`/api/profile/simple?skip=${encodeURIComponent(skip.join(","))}`).then(setD);
     try {
@@ -295,22 +288,10 @@ function SimpleProfile({ onAdvanced, onChanged }: { onAdvanced: () => void; onCh
     }
   }, [skip]);
   if (!d) return <Spinner />;
-  const send = async (text: string, key: string, which: "answer" | "news") => {
-    setBusy(which);
-    setError(null);
+  const send = (text: string, key: string, which: "answer" | "news") => {
+    setSent(which);
     setDone(null);
-    try {
-      const r = await api<Simple & { changed: string[]; same: boolean }>("/api/profile/tell", { body: { text, key, skip } });
-      setD(r);
-      setDone({ same: r.same, text: r.same ? t("profile.simple.same") : r.changed.length ? t("profile.simple.updated", { what: r.changed.join(", ") }) : t("profile.simple.saved") });
-      // What found no place stays in the box: they may want to put it another way.
-      if (!r.same) which === "answer" ? setAnswer("") : setNews("");
-      onChanged();
-    } catch (e) {
-      setError((e as Error).message);
-    } finally {
-      setBusy("");
-    }
+    void start({ text, key, skip });
   };
   const q = d.question;
   const s = d.summary;
@@ -326,7 +307,7 @@ function SimpleProfile({ onAdvanced, onChanged }: { onAdvanced: () => void; onCh
           </h2>
           <Textarea rows={2} value={answer} onChange={(e) => setAnswer(e.target.value)} placeholder={q.token ? "" : t(`profile.ask.${q.key}.eg` as MessageKey)} />
           <div className="flex flex-wrap items-center gap-3">
-            <Button loading={busy === "answer"} disabled={!answer.trim()} onClick={() => send(answer, q.key, "answer")}>{t("profile.simple.save")}</Button>
+            <Button loading={busy && sent !== "news"} disabled={!answer.trim() || busy} onClick={() => send(answer, q.key, "answer")}>{t("profile.simple.save")}</Button>
             <button type="button" className="text-sm text-slate-500 underline" onClick={() => { setAnswer(""); setSkip([...skip, q.key]); }}>
               {t("profile.simple.skip")}
             </button>
@@ -361,10 +342,11 @@ function SimpleProfile({ onAdvanced, onChanged }: { onAdvanced: () => void; onCh
       <Card className="space-y-3 p-5">
         <h2 className="font-semibold">{t("profile.simple.tellTitle")}</h2>
         <Textarea rows={3} value={news} onChange={(e) => setNews(e.target.value)} placeholder={t("profile.simple.tellEg")} />
-        <Button loading={busy === "news"} disabled={!news.trim()} onClick={() => send(news, "", "news")}>{t("profile.simple.tellSend")}</Button>
+        <Button loading={busy && sent !== "answer"} disabled={!news.trim() || busy} onClick={() => send(news, "", "news")}>{t("profile.simple.tellSend")}</Button>
       </Card>
 
       <ErrorText error={error} />
+      <Meanwhile on={busy} />
       {done && <p role="status" className={`text-sm ${done.same ? "text-slate-700" : "text-emerald-700"}`}>{done.text}</p>}
       <button type="button" onClick={onAdvanced} className="block text-sm text-slate-500 underline">{t("profile.simple.advanced")}</button>
     </>

@@ -4,6 +4,8 @@ import { Bot, ChevronDown, Crown, Plus, Sparkles } from "lucide-react";
 import { api } from "../lib/api";
 import { Badge, Button, Card, Empty, ErrorText, PageHeader, Spinner, Textarea } from "../components/ui";
 import { useI18n } from "../lib/i18n";
+import { useWork } from "../lib/work";
+import { Meanwhile } from "../components/AtWork";
 import { TemplateButton } from "../components/TemplatePicker";
 import { AgentBee } from "../components/Bee";
 import { shownRole } from "@shared/team/shown";
@@ -29,9 +31,8 @@ export default function Agents() {
   const { t } = useI18n();
   const [agents, setAgents] = useState<Agent[] | null>(null);
   const [desc, setDesc] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
   const [, nav] = useLocation();
+  const { busy, error, start } = useWork<{ manager: Agent }>("/api/agents/generate-team", (made) => nav(`/agents/${made.manager.id}`));
   const load = () => api<Agent[]>("/api/agents").then(setAgents);
   useEffect(() => {
     load();
@@ -48,31 +49,16 @@ export default function Agents() {
   };
 
   const maker = (
-    <details className="group mb-8 rounded-2xl border border-slate-200 bg-white p-5" open={!agents.length}>
+    <details className="group mb-8 rounded-2xl border border-slate-200 bg-white p-5" open={!agents.length || busy || !!error}>
       <summary className="flex cursor-pointer list-none items-center gap-2 font-semibold [&::-webkit-details-marker]:hidden"><Sparkles className="size-5 text-brand-600" aria-hidden /> <span className="flex-1">{t("agents.fromDescription")}</span> <ChevronDown className="size-4 text-slate-500 transition-transform group-open:rotate-180" aria-hidden /></summary>
       <div className="mt-3">
         <Textarea rows={3} value={desc} onChange={(e) => setDesc(e.target.value)} placeholder={t("agents.placeholder")} />
         <ErrorText error={error} />
         <div className="mt-3 flex items-center gap-3">
-          <Button
-            loading={busy}
-            disabled={desc.trim().length < 3}
-            onClick={async () => {
-              setBusy(true);
-              setError(null);
-              try {
-                const t = await api<{ manager: Agent }>("/api/agents/generate-team", { body: { description: desc } });
-                nav(`/agents/${t.manager.id}`);
-              } catch (e) {
-                setError((e as Error).message);
-                setBusy(false);
-              }
-            }}
-          >
-            {t("agents.build")}
-          </Button>
+          <Button loading={busy} disabled={desc.trim().length < 3} onClick={() => start({ description: desc })}>{t("agents.build")}</Button>
           {busy && <span className="text-sm text-slate-500">{t("agents.building")}</span>}
         </div>
+        <Meanwhile on={busy} className="mt-2" />
       </div>
     </details>
   );
@@ -95,7 +81,7 @@ export default function Agents() {
                       {reportsOf(s.id).length > 0 && (
                         <ul className="mt-3 space-y-1 border-s-2 border-brand-100 ps-3 text-sm">
                           {reportsOf(s.id).map((x) => (
-                            <li key={x.id}><Link href={`/agents/${x.id}`} className="text-slate-700 hover:text-brand-700">{x.name}</Link></li>
+                            <li key={x.id}><Link href={`/agents/${x.id}`} className="block rounded py-0.5 text-slate-700 hover:text-brand-700">{x.name}</Link></li>
                           ))}
                         </ul>
                       )}

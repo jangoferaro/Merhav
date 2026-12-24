@@ -24,6 +24,7 @@ import { parseProfile, type Profile } from "../../shared/profile";
 import type { SiteContent } from "../../shared/site";
 import { pageOnline } from "./atelier/store";
 import { beyondTold, type Beyond } from "./facts";
+import { ended } from "./now";
 import { saveProfile } from "./profile";
 import { getSiteContent, getSiteSettings, publicSite, saveSiteSettings, siteAt, workspaceBySite } from "./site";
 import { inspectPage, type BrowserReport, type Fault } from "./siteBrowser";
@@ -219,11 +220,14 @@ export function startCheck(ws: string, opts: { publish?: boolean; anyway?: boole
     const w = worst(JSON.parse(r.report) as SiteReport);
     if (r.publish && r.hash === pageHash(ws) && (w === "ok" || (w === "fix" && r.publish === 2))) saveSiteSettings(ws, { enabled: true });
     db().prepare("UPDATE site_checks SET publish = 0 WHERE workspace_id = ?").run(ws);
+    // Only what the owner waits for: after an edit the page is looked at quietly.
+    if (r.publish) ended(ws, { kind: "check" }, true);
     // News only: a page that still works after an edit is not a line in the owner's day.
     if (w !== before) logActivity(ws, "site", wsText(ws, w === "ok" ? "inspect.activity.ok" : "inspect.activity.found", { name: signer(ws) || wsText(ws, "inspect.title") }), {});
   })()
     .catch((e) => {
       console.error("[site-check]", ws, (e as Error).message);
+      if (row(ws)?.publish) ended(ws, { kind: "check" }, false);
       db().prepare("UPDATE site_checks SET status = 'done', publish = 0 WHERE workspace_id = ?").run(ws);
     })
     .finally(() => jobs.delete(ws));
