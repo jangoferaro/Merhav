@@ -300,9 +300,9 @@ function SimpleProfile({ onAdvanced, onChanged }: { onAdvanced: () => void; onCh
     setError(null);
     setDone(null);
     try {
-      const r = await api<Simple & { changed: string[] }>("/api/profile/tell", { body: { text, key, skip } });
+      const r = await api<Simple & { changed: string[]; same: boolean }>("/api/profile/tell", { body: { text, key, skip } });
       setD(r);
-      setDone(r.changed.length ? t("profile.simple.updated", { what: r.changed.join(", ") }) : t("profile.simple.saved"));
+      setDone(r.same ? t("profile.simple.same") : r.changed.length ? t("profile.simple.updated", { what: r.changed.join(", ") }) : t("profile.simple.saved"));
       which === "answer" ? setAnswer("") : setNews("");
       onChanged();
     } catch (e) {

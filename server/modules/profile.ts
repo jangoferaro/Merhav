@@ -14,10 +14,13 @@ export function getProfile(workspaceId: string) {
 }
 
 export function saveProfile(workspaceId: string, about: string, profile: Profile) {
-  const clean = ProfileSchema.parse(profile);
+  const clean = ProfileSchema.parse(profile), before = getProfile(workspaceId);
   db().prepare("UPDATE workspaces SET business_description = ?, profile = ? WHERE id = ?").run(about.slice(0, 4000), JSON.stringify(clean), workspaceId);
-  logActivity(workspaceId, "profile", wsText(workspaceId, "activity.profileSaved"));
-  return getProfile(workspaceId);
+  // What this took the place of stays with the record (nobody is shown it): a text lost by mistake can be put back.
+  const after = getProfile(workspaceId), is: Record<string, unknown> = { about: after.about, ...after.profile };
+  const was = Object.entries({ about: before.about, ...before.profile }).filter(([k, v]) => v.length && JSON.stringify(v) !== JSON.stringify(is[k]));
+  logActivity(workspaceId, "profile", wsText(workspaceId, "activity.profileSaved"), was.length ? { was: Object.fromEntries(was) } : {});
+  return after;
 }
 
 type Place = { kind: "doc" | "agent" | "about"; id: string; title: string };

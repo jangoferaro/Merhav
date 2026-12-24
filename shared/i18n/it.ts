@@ -1663,6 +1663,7 @@ export const it: Record<MessageKey, string> = {
   "profile.simple.tellSend": "Aggiorna",
   "profile.simple.updated": "Aggiornato: {what}. Il team risponde già così.",
   "profile.simple.saved": "Salvato. Il team risponde già così.",
+  "profile.simple.same": "Qui non abbiamo trovato niente di nuovo, quindi non è cambiato nulla. Puoi scriverlo in un altro modo, oppure modificare i singoli campi.",
   "profile.simple.advanced": "Modifica dettagliata di tutti i campi",
   "profile.ask.about": "Raccontaci in una o due frasi: cosa fa l'attività, e per chi?",
   "profile.ask.about.eg": "Per esempio: barbiere a Bologna, taglio e barba, senza appuntamento",

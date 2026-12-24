@@ -37,32 +37,48 @@ export function nextQuestion(ws: string, skip: string[] = []) {
   return null;
 }
 
+/** What the model writes in a field takes the place of what stands there. Where an owner may add to a text, or change a part of it, all of it is asked for. */
+const whole = (what: string) => z.string().describe(`${what}. When they say something about it: all of it as it should read from now on, with what stands there today and still holds; else empty`);
 const Patch = z.object({
   about: z.string().describe("only when the text adds to the description or asks to change it: the whole description again, merged with the current one and written well; else empty"),
   services: z.array(z.object({ name: z.string(), price: z.string(), duration: z.string(), notes: z.string() })).describe("services named or changed in the text, else empty"),
   removeServices: z.array(z.string()).describe("names of services the owner says they no longer offer"),
-  hours: z.string(),
+  hours: whole("when the business works, on every day it works"),
   address: z.string(),
-  serviceArea: z.string(),
+  serviceArea: whole("where it comes to its customers"),
   phone: z.string(),
   email: z.string(),
   website: z.string(),
-  bookingInfo: z.string(),
-  paymentMethods: z.string(),
-  depositPolicy: z.string(),
-  cancellationPolicy: z.string(),
-  otherPolicies: z.string(),
-  faq: z.array(z.object({ q: z.string(), a: z.string() })).describe("a question customers ask and its answer, when the text gives one"),
+  bookingInfo: whole("how customers book"),
+  paymentMethods: whole("how customers can pay"),
+  depositPolicy: whole("payment in advance"),
+  cancellationPolicy: whole("cancelling, moving an appointment and being late"),
+  otherPolicies: whole("every other rule of the business: warranty, delivery, returns and the like"),
+  faq: z.array(z.object({ q: z.string(), a: z.string() })).describe("a question customers ask and its answer, when the text gives one; a question that is there already is written word for word as it is there"),
   changed: z.array(z.string()).describe("what changed, in a few plain words each, in the owner's language"),
 });
 
-/** The owner's own words go into the profile: only what they said, nothing guessed. */
-export async function tellBusiness(ws: string, text: string, key = "") {
+/** What reads otherwise than before, field by field, as it is now: whoever passes it on can say it back to the owner. */
+function differences(was: ReturnType<typeof getProfile>, is: ReturnType<typeof getProfile>) {
+  const a: Record<string, unknown> = { about: was.about, ...was.profile }, b: Record<string, unknown> = { about: is.about, ...is.profile };
+  const line = (x: unknown) => (typeof x === "object" && x ? Object.values(x).filter(Boolean).join(", ") : String(x)), id = (x: unknown) => Object.values(x as object)[0];
+  return Object.keys(b).flatMap((k) => {
+    if (JSON.stringify(a[k]) === JSON.stringify(b[k])) return [];
+    if (!Array.isArray(b[k])) return [`${k}: ${line(b[k]).slice(0, 600)}`];
+    // Of a list, only what is new or different, and what is gone.
+    const old = a[k] as unknown[], list = b[k] as unknown[], had = new Set(old.map((x) => JSON.stringify(x)));
+    const fresh = list.filter((x) => !had.has(JSON.stringify(x))).map(line), gone = old.filter((x) => !list.some((y) => id(y) === id(x))).map((x) => String(id(x)));
+    return [`${k}: ${[...fresh, ...(gone.length ? [`no longer there: ${gone.join(", ")}`] : [])].join("; ").slice(0, 600)}`];
+  });
+}
+
+/** The owner's own words go into the profile: only what they said, nothing guessed. `now`: what reads otherwise since; empty when nothing does, whatever the model says of it. */
+export async function tellBusiness(ws: string, text: string, key = ""): Promise<{ changed: string[]; now: string[] }> {
   // A template blank answered directly: the words go in as they are.
   if (key.startsWith("blank:")) {
     const token = key.slice(6);
     const r = fillPlaceholders(ws, { [token]: text });
-    return { changed: r.changed ? [token.replace(/_/g, " ")] : [] };
+    return { changed: r.changed ? [token.replace(/_/g, " ")] : [], now: r.changed ? [`${token.replace(/_/g, " ")}: ${text}`] : [] };
   }
   const cur = getProfile(ws);
   const lang = languageName(workspaceLocale(ws));
@@ -74,6 +90,8 @@ export async function tellBusiness(ws: string, text: string, key = "") {
       `A business owner tells you about their business in their own words${key ? ` (answering the question about: ${key})` : ""}. ` +
       `Put what they said into the matching fields, written in ${lang}. Use only what they said: never invent a price, an hour, ` +
       "a policy or a detail. Leave every field they didn't mention empty. A service with a new price keeps its name as it is now. " +
+      "What you write in a field takes the place of what stands there today: when they add to it, or change a part of it, write all of it again, the rest as it is " +
+      "(whoever says that they also work on Fridays has not changed their other days). " +
       "Never copy their words as they are: write every text clearly and naturally, with correct spelling and grammar, " +
       "as a good copywriter would, no hype. Keep every fact, add none.",
     prompt: `Current profile:\n${JSON.stringify({ about: cur.about, ...cur.profile })}\n\nWhat the owner wrote:\n${text}`,
@@ -105,12 +123,17 @@ export async function tellBusiness(ws: string, text: string, key = "") {
       p.services.push({ name: s.name.trim().slice(0, 120), price: s.price.trim().slice(0, 60), duration: s.duration.trim().slice(0, 60), notes: s.notes.trim().slice(0, 500) });
     }
   }
-  for (const f of patch.faq.filter((x) => x.q.trim() && x.a.trim())) if (p.faq.length < 60) p.faq.push({ q: f.q.trim().slice(0, 300), a: f.a.trim().slice(0, 2000) });
+  for (const f of patch.faq.filter((x) => x.q.trim() && x.a.trim())) {
+    // A new answer to a question that is there already takes its place: customers must not find two.
+    const same = p.faq.find((x) => x.q.trim().toLowerCase() === f.q.trim().toLowerCase());
+    if (same) same.a = f.a.trim().slice(0, 2000);
+    else if (p.faq.length < 60) p.faq.push({ q: f.q.trim().slice(0, 300), a: f.a.trim().slice(0, 2000) });
+  }
   const about = patch.about.trim() ? patch.about.trim().slice(0, 4000) : cur.about;
-  saveProfile(ws, about, p);
+  const now = differences(cur, saveProfile(ws, about, p));
   // What they said may also fill the template's blanks.
   if (listPlaceholders(ws).length) await autoFillPlaceholders(ws).catch(() => {});
-  return { changed: patch.changed.filter((c) => c.trim()).slice(0, 8) };
+  return { changed: now.length ? patch.changed.filter((c) => c.trim()).slice(0, 8) : [], now };
 }
 
 /** For the summary: the services line by line, as a customer would read them. */

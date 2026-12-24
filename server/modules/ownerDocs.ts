@@ -102,10 +102,10 @@ export async function takeOwnerDocument(ws: string, mime: string, data: Buffer, 
   const { addDocument } = await import("./brain");
   addDocument(ws, title, text, ext, true);
   const { tellBusiness } = await import("./profileTalk");
-  const { changed } = await tellBusiness(ws, text.slice(0, 12000)).catch(() => ({ changed: [] as string[] }));
+  const { changed, now } = await tellBusiness(ws, text.slice(0, 12000)).catch(() => ({ changed: [] as string[], now: [] as string[] }));
   return (
     `(The owner sent a file on WhatsApp: "${title}". It was read and saved in the team's knowledge, so the team answers from it. ` +
-    (changed.length ? `The business details were updated from it: ${changed.join(", ")}. ` : "No business detail needed changing. ") +
+    (now.length ? `The business details were updated from it${changed.length ? `: ${changed.join(", ")}` : ""}. ` : "No business detail needed changing. ") +
     "Tell the owner in 2-3 short lines what was saved and updated; ask nothing unless something important is missing.)" +
     (caption.trim() && !named ? `\n\nThe owner's words with the file: ${caption.trim()}` : "") +
     `\n\nThe start of the file:\n${text.slice(0, 1500)}`

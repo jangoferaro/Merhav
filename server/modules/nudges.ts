@@ -96,7 +96,10 @@ export function nudgeTools(ws: string): ToolImpl[] {
       run: async ({ text }: { text: string }) => {
         const { tellBusiness } = await import("./profileTalk");
         const r = await tellBusiness(ws, text);
-        return r.changed.length ? `Updated: ${r.changed.join(", ")}.` : "Nothing new to update.";
+        // What it reads now goes back with the answer: the owner hears it, and can put it right.
+        return r.now.length
+          ? `Updated. The profile reads now: ${r.now.join(" | ")}. Say it back to them in a few words, so that they can put it right.`
+          : "Nothing was changed: the profile says this already, or has no place for it. Do not tell them that it was updated.";
       },
     },
     {

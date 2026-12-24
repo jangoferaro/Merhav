@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 
 vi.mock("./modules/profileTalk", async (orig) => ({
   ...((await orig()) as object),
-  tellBusiness: vi.fn(async () => ({ changed: ["מחירים"] })),
+  tellBusiness: vi.fn(async () => ({ changed: ["מחירים"], now: ["services: תספורת, 90 ₪"] })),
 }));
 
 const { openDb, setDb, db } = await import("./db");

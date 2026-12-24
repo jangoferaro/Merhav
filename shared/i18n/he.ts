@@ -1664,6 +1664,7 @@ export const he = {
   "profile.simple.tellSend": "עדכון",
   "profile.simple.updated": "עודכן: {what}. הצוות כבר עונה לפי זה.",
   "profile.simple.saved": "נשמר. הצוות כבר עונה לפי זה.",
+  "profile.simple.same": "לא מצאנו כאן פרט חדש, אז שום דבר לא השתנה. אפשר לכתוב את זה אחרת, או לערוך את השדות עצמם.",
   "profile.simple.advanced": "עריכה מפורטת של כל השדות",
   "profile.ask.about": "ספרו במשפט או שניים: מה העסק עושה, ולמי?",
   "profile.ask.about.eg": "למשל: מספרה לגברים בחיפה, תספורות וזקן, בלי תור מראש",

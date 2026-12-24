@@ -141,8 +141,8 @@ profile.post(
   h(async (req, res) => {
     if (!ownerOnly(req)) return res.status(403).json({ error: tr(req, "err.forbidden") });
     const b = z.object({ text: z.string().min(1).max(3000), key: z.string().max(120).default(""), skip: z.array(z.string().max(120)).max(40).default([]) }).parse(req.body);
-    const r = await tellBusiness(ws(req), b.text, b.key);
-    res.json({ ...r, summary: profileSummary(ws(req)), question: nextQuestion(ws(req), b.skip) });
+    const { changed, now } = await tellBusiness(ws(req), b.text, b.key);
+    res.json({ changed, same: !now.length, summary: profileSummary(ws(req)), question: nextQuestion(ws(req), b.skip) });
   })
 );
 
