@@ -33,7 +33,7 @@ type State = {
   left: { builds: number; changes: number; fixes: number };
   limits: { builds: number; changes: number; fixes: number };
   /** The designer's work for this month is used up: theirs, or everybody's; and the day there is some again. */
-  waits: { why: "month" | "all" | "closed"; until: number } | null;
+  waits: { why: "month" | "all" | "closed" | "trial"; until: number } | null;
   live: Page | null;
   /** Being made, or made and not yet online. */
   page: Page | null;
@@ -248,7 +248,7 @@ export function SitePageCard({ onLive }: { onLive?: (live: boolean) => void }) {
   const dream = s.locked && !live && !p && !s.photos.length && !s.choice && s.examples.length > 0;
   // What does not work can always be said: when the designer has nothing left for it this month, it comes to us.
   const fixes = s.locked ? 0 : 1;
-  const wait = s.waits && !still && <p className="rounded-xl bg-slate-50 p-4 text-sm text-slate-700">{t(`sitePage.err.${s.waits.why}`, { date: day(s.waits.until) })}</p>;
+  const wait = s.waits && !still && <p className="rounded-xl bg-slate-50 p-4 text-sm text-slate-700">{t(`sitePage.err.${s.waits.why}`, { date: day(s.waits.until) })}{s.waits.why === "trial" && <> <a href="/plan" className="text-brand-600 underline">{t("sitePage.plans")}</a></>}</p>;
   return (
     <Card className="space-y-5 p-5">
       <div ref={top} className="scroll-mt-44">

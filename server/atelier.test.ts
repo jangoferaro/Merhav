@@ -1239,7 +1239,14 @@ describe("what pages may cost in a month", () => {
     expect(open()).toEqual([true, true, true, false, false, true]);
     expect((await costs(a, 5.5)).cap).toBe(6);
     expect(job.leftOf(a.ws)).toEqual({ builds: 0, changes: 0, fixes: 0 });
-    expect(fails(() => job.buildPage(a.ws, { from: store.pagesOf(a.ws)[0].id, ask: "x" }))).toBe("sitePage.err.month");
+    expect(fails(() => job.buildPage(a.ws, { from: store.pagesOf(a.ws)[0].id, ask: "x" }))).toBe("sitePage.err.trial");
+    // What the team says of it: part of the free month, and what comes after it belongs to the plans.
+    const says1 = async (ws: string) => sitePrompt(ws, { id: "m", catalog_key: "ceo" }, { starts: true });
+    expect(await says1(b.ws)).toMatch(/It is part of their free month, at no extra price, the pictures made for it too: one new site\. Changes to it, and further sites, come with a paid plan: .*₪169/);
+    store.savePage(store.pagesOf(a.ws)[0].id, { status: "ready" });
+    expect(job.waits(a.ws)).toEqual({ why: "trial", until: 0 });
+    for (const x of ["For now no change can begin", translate("he", "sitePage.err.trial"), "₪169", "none can begin for now"]) expect(await says1(a.ws)).toContain(x);
+    expect(await says1(payer.ws)).toContain("It is part of their plan, at no extra price, the pictures made for it too: one new site in any 30 days, and after it 5 changes");
     await costs(b, 5.5);
     expect(fails(() => job.buildPage(c.ws))).toBe("sitePage.err.all");
     expect((await costs(payer, 5.5)).cap).toBe(6);

@@ -32,5 +32,11 @@ describe("a file the owner sends on WhatsApp", () => {
     expect(doc.title).toBe("מחירון 2027.docx");
     expect(doc.content).toContain("תספורת");
     expect(await takeOwnerDocument("w", "application/zip", DOCX, "")).toBeNull();
+    // The file is kept, and its details did not get in: the owner hears that, and not that nothing needed changing.
+    const { tellBusiness } = await import("./modules/profileTalk");
+    vi.mocked(tellBusiness).mockRejectedValueOnce(new Error("overloaded"));
+    const half = await takeOwnerDocument("w", "application/vnd.openxmlformats-officedocument.wordprocessingml.document", DOCX, "מחירון 2028.docx");
+    expect(half).toContain("could NOT be updated");
+    expect(half).not.toContain("No business detail needed changing");
   });
 });

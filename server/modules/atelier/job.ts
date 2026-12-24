@@ -86,7 +86,9 @@ const monthly = (ws: string) => {
 /** And all pages of all businesses together, in a calendar month, the way the bills come. Nought stops all new work. */
 const EVERYBODY = () => Number(process.env.SITE_ALL_USD ?? 60) || 0;
 /** A business in its free month takes only from the first half of it: whoever pays always finds room. */
-const openTo = (ws: string) => (trialUsd() && !ourOwn(ws) && workspacePlan(ws).trial ? EVERYBODY() / 2 : EVERYBODY());
+const openTo = (ws: string) => (freeMonth(ws) ? EVERYBODY() / 2 : EVERYBODY());
+/** A business in its free month, where that month has some of this work too. */
+export const freeMonth = (ws: string) => !!trialUsd() && !ourOwn(ws) && workspacePlan(ws).trial;
 const COST = "sum(CASE state WHEN 'settled' THEN cost_usd WHEN 'reserved' THEN est_usd ELSE 0 END)";
 /** What each page of a business cost, the oldest first, as long as it counts: as a whole, for a month from its last cent. */
 const spentOn = (ws: string, but: string) =>
@@ -102,10 +104,12 @@ export const spentOnSites = () => ({ on: !!process.env.SITE_WORKSHOP, usd: spent
 const roomOf = (ws: string, but = "") => Math.min(monthly(ws) - spentOn(ws, but).reduce((n, p) => n + p.usd, 0), openTo(ws) - spentByAll(but));
 
 /** The money for this kind of work is gone for now: whose it is, and the day there is some again (0: no day can be named). */
-function lacks(ws: string, kind: Kind): { why: "month" | "all" | "closed"; until: number } | null {
+function lacks(ws: string, kind: Kind): { why: "month" | "all" | "closed" | "trial"; until: number } | null {
   const least = LEAST(kind), d = new Date(now());
   if (roomOf(ws) >= least) return null;
   if (openTo(ws) < least || monthly(ws) < least) return { why: "closed", until: 0 };
+  // What a free month holds is used: more of it comes with a plan, not with a later day.
+  if (freeMonth(ws) && monthly(ws) - spentOn(ws, "").reduce((n, p) => n + p.usd, 0) < least) return { why: "trial", until: 0 };
   if (openTo(ws) - spentByAll("") < least) return { why: "all", until: Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 1) };
   const spent = spentOn(ws, "");
   let left = monthly(ws) - spent.reduce((n, p) => n + p.usd, 0), until = 0;

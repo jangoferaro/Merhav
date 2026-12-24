@@ -283,7 +283,7 @@ function SimpleProfile({ onAdvanced, onChanged }: { onAdvanced: () => void; onCh
   const [answer, setAnswer] = useState("");
   const [news, setNews] = useState("");
   const [busy, setBusy] = useState<"" | "answer" | "news">("");
-  const [done, setDone] = useState<string | null>(null);
+  const [done, setDone] = useState<{ text: string; same: boolean } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [more, setMore] = useState(false);
   useEffect(() => {
@@ -302,8 +302,9 @@ function SimpleProfile({ onAdvanced, onChanged }: { onAdvanced: () => void; onCh
     try {
       const r = await api<Simple & { changed: string[]; same: boolean }>("/api/profile/tell", { body: { text, key, skip } });
       setD(r);
-      setDone(r.same ? t("profile.simple.same") : r.changed.length ? t("profile.simple.updated", { what: r.changed.join(", ") }) : t("profile.simple.saved"));
-      which === "answer" ? setAnswer("") : setNews("");
+      setDone({ same: r.same, text: r.same ? t("profile.simple.same") : r.changed.length ? t("profile.simple.updated", { what: r.changed.join(", ") }) : t("profile.simple.saved") });
+      // What found no place stays in the box: they may want to put it another way.
+      if (!r.same) which === "answer" ? setAnswer("") : setNews("");
       onChanged();
     } catch (e) {
       setError((e as Error).message);
@@ -364,7 +365,7 @@ function SimpleProfile({ onAdvanced, onChanged }: { onAdvanced: () => void; onCh
       </Card>
 
       <ErrorText error={error} />
-      {done && <p role="status" className="text-sm text-emerald-700">{done}</p>}
+      {done && <p role="status" className={`text-sm ${done.same ? "text-slate-700" : "text-emerald-700"}`}>{done.text}</p>}
       <button type="button" onClick={onAdvanced} className="block text-sm text-slate-500 underline">{t("profile.simple.advanced")}</button>
     </>
   );
