@@ -3,6 +3,7 @@ import { useLocation } from "wouter";
 import { naturalSeconds } from "@shared/prompter";
 import { Camera, FlipHorizontal2, Minus, Plus, RefreshCw, Sparkles, Square, Upload, X } from "lucide-react";
 import { useI18n } from "../lib/i18n";
+import { keepStills, writtenMirrored } from "../lib/mirror";
 import { sendVideo } from "../lib/takes";
 import { useWork } from "../lib/work";
 import { Meanwhile } from "../components/AtWork";
@@ -53,6 +54,8 @@ export default function Record() {
   const [error, setError] = useState<string | null>(null);
   const [facing, setFacing] = useState<Facing>("user");
   const [flip, setFlip] = useState(() => mirrored.is("user"));
+  /** The phone wrote the file the other way round than its camera showed it (lib/mirror.ts); null: still looking. */
+  const [turned, setTurned] = useState<boolean | null>(false);
   const [count, setCount] = useState<number | null>(null);
   const [since, setSince] = useState(0);
   const [take, setTake] = useState<{ blob: Blob; url: string } | null>(null);
@@ -100,11 +103,14 @@ export default function Record() {
       setCount(null);
       const type = ["video/mp4", "video/webm;codecs=vp9,opus", "video/webm"].find((x) => MediaRecorder.isTypeSupported(x)) ?? "";
       const r = new MediaRecorder(stream.current!, type ? { mimeType: type, videoBitsPerSecond: 6_000_000 } : undefined);
-      const chunks: Blob[] = [];
+      const chunks: Blob[] = [], stills = keepStills(preview.current);
       r.ondataavailable = (e) => e.data.size && chunks.push(e.data);
       r.onstop = () => {
         const blob = new Blob(chunks, { type: (r.mimeType || "video/mp4").split(";")[0] });
-        setTake({ blob, url: URL.createObjectURL(blob) });
+        const url = URL.createObjectURL(blob);
+        setTurned(null);
+        void writtenMirrored(url, stills()).then(setTurned);
+        setTake({ blob, url });
         setStep("review");
       };
       r.start(1000);
@@ -122,6 +128,8 @@ export default function Record() {
     return () => window.clearTimeout(id);
   }, [since]);
 
+  /** What is seen while filming is what comes out, whatever the phone wrote. */
+  const out = flip !== !!turned;
   const turn = () => {
     mirrored.set(facing, !flip);
     setFlip(!flip);
@@ -133,8 +141,8 @@ export default function Record() {
   };
   /** Up to the studio, and nobody has to stay for it: it goes on wherever they are (lib/takes.ts). */
   const use = () => {
-    if (!take) return;
-    void sendVideo(take.blob, `${title || t("rec.take")}.${take.blob.type.includes("webm") ? "webm" : "mp4"}`, { auto: title.trim(), flip });
+    if (!take || turned === null) return;
+    void sendVideo(take.blob, `${title || t("rec.take")}.${take.blob.type.includes("webm") ? "webm" : "mp4"}`, { auto: title.trim(), flip: out });
     URL.revokeObjectURL(take.url);
     Object.assign(draft, { topic: "", title: "", script: "" });
     go("/studio#video");
@@ -172,14 +180,14 @@ export default function Record() {
   if (step === "review" && take) {
     return (
       <div dir={info.dir} className="fixed inset-0 z-50 flex flex-col bg-black text-white">
-        <TakeVideo src={take.url} flip={flip} className="min-h-0 flex-1" />
+        <TakeVideo src={take.url} flip={out} className="min-h-0 flex-1" />
         <div className="space-y-3 px-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-4 text-center">
           <p className="text-sm text-white/80">
             {t("rec.asSeen")}{" "}
             <button type="button" onClick={turn} aria-pressed={flip} className="inline-flex items-center gap-1.5 rounded-md px-1 py-1 font-medium text-white underline underline-offset-4"><FlipHorizontal2 className="size-4" aria-hidden /> {t("rec.mirrored")}</button>
           </p>
           <div className="mx-auto grid max-w-md gap-2.5">
-            <Button className="py-3" onClick={use}><Upload className="size-4" aria-hidden /> {t("rec.use")}</Button>
+            <Button className="py-3" disabled={turned === null} onClick={use}><Upload className="size-4" aria-hidden /> {t("rec.use")}</Button>
             <Button variant="secondary" className="py-3" onClick={again}><RefreshCw className="size-4" aria-hidden /> {t("rec.retake")}</Button>
           </div>
         </div>

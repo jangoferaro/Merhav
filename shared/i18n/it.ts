@@ -2599,7 +2599,7 @@ export const it: Record<MessageKey, string> = {
   "rec.shorter": "Meno tempo",
   "rec.longer": "Più tempo",
   "rec.asSeen": "Quello che vedi qui è esattamente quello che esce.",
-  "rec.mirrored": "Le scritte sono al contrario? Premi qui",
+  "rec.mirrored": "Il video è al contrario, come allo specchio? Premi qui",
   "rec.back": "Torna al copione",
   "rec.retake": "Rifai la ripresa",
   "rec.use": "Carica e controlla le parole",
