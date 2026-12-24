@@ -38,7 +38,8 @@ describe("the colour sets", () => {
       expect(contrast(p.ink, p.paper), `${id}: ink on paper`).toBeGreaterThanOrEqual(10);
       expect(contrast(p.ink, p.accent), `${id}: ink on accent`).toBeGreaterThanOrEqual(4.5);
       expect(contrast(p.accent, p.primary), `${id}: accent beside primary`).toBeGreaterThanOrEqual(1.8);
-      expect(luminance(p.paper), `${id}: paper`).toBeGreaterThanOrEqual(0.85);
+      expect(luminance(p.paper), `${id}: paper`).toBeGreaterThanOrEqual(0.8);
+      expect(contrast(p.primary, p.paper), `${id}: primary on paper`).toBeGreaterThanOrEqual(4.5);
     }
   });
   it("no two lead with the same colour, and none of them is on cream", () => {
@@ -46,7 +47,20 @@ describe("the colour sets", () => {
     const rgb = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
     for (const id of COLOUR_SETS) {
       const [r, g, b] = rgb(paletteOfSet(id).paper);
-      expect(r > b + 5 && g > b + 3, `${id}: ${paletteOfSet(id).paper} is cream`).toBe(false);
+      // Cream is a weak yellow; a paper in the full yellow of butter or lemon is a colour.
+      expect(r >= g && r > b + 5 && g > b + 3 && (g - b) / (r - b) > 0.35 && r - b < 50, `${id}: ${paletteOfSet(id).paper} is cream`).toBe(false);
+    }
+  });
+  it("each is a world and not a pair: the paper is a colour, and the spark is not the main one again in another shade", () => {
+    const of = (h: string) => {
+      const [r, g, b] = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)), hi = Math.max(r, g, b), d = hi - Math.min(r, g, b);
+      return { spread: d, hue: d === 0 ? 0 : 60 * (hi === r ? ((g - b) / d + 6) % 6 : hi === g ? (b - r) / d + 2 : (r - g) / d + 4) };
+    };
+    for (const id of COLOUR_SETS) {
+      const p = paletteOfSet(id), main = of(p.primary), spark = of(p.secondary), turn = Math.abs(main.hue - spark.hue);
+      expect(of(p.paper).spread, `${id}: ${p.paper} is a shade of white`).toBeGreaterThanOrEqual(25);
+      if (main.spread > 20) expect(Math.min(turn, 360 - turn), `${id}: ${p.secondary} beside ${p.primary}`).toBeGreaterThanOrEqual(25);
+      expect(spark.spread, `${id}: ${p.secondary} is dull`).toBeGreaterThanOrEqual(60);
     }
   });
   it("none is near-black with one glaring colour, vermilion or acid green", () => {

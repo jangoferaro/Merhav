@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { captionLines, keepSegments, remapWords, sentences, snap, type Word } from "./modules/studio/clips";
+import { captionHtml, captionLines, keepSegments, remapWords, sentences, snap, type Word } from "./modules/studio/clips";
 
 const w = (list: [string, number, number][]): Word[] => list.map(([text, start, end]) => ({ text, start, end }));
 const words = w([["היי", 0.2, 0.5], ["כאן", 0.6, 0.9], ["רון.", 1.0, 1.3], ["אממ", 1.5, 1.9], ["מסטודיו", 2.0, 2.6], ["כל", 7.1, 7.3], ["אימון", 7.4, 7.8]]);
@@ -26,6 +26,18 @@ describe("video clips", () => {
     expect(lines[lines.length - 1].map((x) => x.text)).toEqual(["כל", "אימון"]);
     // A new sentence starts a new line.
     expect(lines[0].map((x) => x.text)).toEqual(["היי", "כאן", "רון."]);
+  });
+  it("no word is left alone after a full line, and no line ends in a word that leans on the next", () => {
+    const say = (t: string) => t.split(" ").map((text, i) => ({ text, start: i * 0.4, end: i * 0.4 + 0.38 }));
+    const he = say("אנחנו פותחים מחר חנות חדשה"), lean = say("הזר הזה של אמא שלי"), it = say("il profumo del pane caldo");
+    expect(captionLines(he).map((l) => l.map((x) => x.text).join(" "))).toEqual(["אנחנו פותחים מחר", "חנות חדשה"]);
+    expect(captionLines(lean).map((l) => l.map((x) => x.text).join(" "))).toEqual(["הזר הזה", "של אמא שלי"]);
+    expect(captionLines(it).map((l) => l.map((x) => x.text).join(" "))).toEqual(["il profumo", "del pane caldo"]);
+    for (const w of [he, lean, it]) expect(captionLines(w).flat()).toEqual(w);
+  });
+  it("the word being said reads on its colour, a light one too", () => {
+    const on = (c: string) => captionHtml("he", words.slice(0, 2), 0, c, 1080, 400).match(/\.on\{[^}]*;color:(#\w+)/)![1];
+    expect([on("#FFDF4F"), on("#1D3BE8")]).toEqual(["#111", "#fff"]);
   });
   it("sentences and word-snapped ranges for the highlight picker", () => {
     expect(sentences(words)[0].text).toBe("היי כאן רון.");

@@ -53,6 +53,22 @@ describe("Word film", () => {
     expect(seconds).toBe(12); // three bars, then a bar for the line and the mark held
   });
 
+  it("one movement through every cut: a word leaves the way the brand goes, and the next comes from behind it", async () => {
+    const { motionOf } = await import("./modules/studio/wordFilm");
+    const { html } = wordFilmHtml("w", [{ word: "א" }, { word: "ב", mode: "through" }, { word: "ג" }], { line: "ד", cta: "ה" });
+    // It is gone exactly when the cut comes; a dive needs no leaving, and what it comes out at grows too.
+    expect(html).toMatch(/#s0 \.wo,#s0 \.oo\{animation:creep [^}]*, leave 0\.3s [^}]* 1\.70s forwards\}/);
+    expect(html).not.toMatch(/#s1 \.wo,/);
+    expect(html).toMatch(/#s2 \.wi\{opacity:0;animation:push /);
+    // The first frame is not an empty ground.
+    expect(html).toMatch(/#s0\{[^}]*opacity:1;/);
+    expect(html).toMatch(/#s0 \.wi\{opacity:0;animation:wIn [^}]* -0\.30s forwards\}/);
+    // Sideways follows the reading: Hebrew passes to the right, Italian to the left.
+    expect([motionOf("clean", "he").leave, motionOf("clean", "it").leave]).toEqual(["translateX(260px)", "translateX(-260px)"]);
+    // Nothing floats or breathes to fill the time.
+    expect(html).not.toMatch(/animation:(float|breathe|drift)/);
+  });
+
   it("takes turns: letters made of the material, the object over the word, the word over the material", () => {
     const img = "data:image/png;base64,AA";
     const { html } = wordFilmHtml("w", [{ word: "א", img, mode: "made" }, { word: "ב", img, cutOut: true, mode: "over" }, { word: "ג", img, mode: "on" }], { line: "ד", cta: "ה" });
@@ -88,6 +104,13 @@ describe("Word film", () => {
     const { html } = wordFilmHtml("w", [{ word: "בוקר", mode: "stretch" }], { line: "x", cta: "y" });
     expect(html).toMatch(/#s0 \.sb\{animation:beat 0\.50s [^}]* 0\.50s 3\}/);
     expect(new Set(["elegant", "clean", "strong", "playful"].map((v) => motionOf(v).name)).size).toBe(4);
+  });
+
+  it("stamp: the word hops, prints itself where it stood, and lands on the beat with a sound", () => {
+    const { html, events } = wordFilmHtml("w", [{ word: "אור" }, { word: "שוב", mode: "stamp" }], { line: "x", cta: "y" });
+    expect(html.match(/class="pn p\d w"/g)).toHaveLength(4);
+    expect(html).toMatch(/#s1 \.hp\{animation:hop1 0\.5s linear 2\.000s both\}/);
+    expect(events).toContainEqual({ t: 2.5, kind: "land" });
   });
 
   it("pattern: a grid of brand shapes turning in a wave, the word on a band", () => {

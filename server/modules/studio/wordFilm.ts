@@ -48,6 +48,12 @@ const SCENE = 4 * BEAT;
 const END = 6;
 /** How long the end card takes to open over the last scene. */
 const OPEN = 0.3;
+/** How long a word speeds up before the cut takes it. */
+const LEAVE = 0.3;
+/** How far into its arrival the first word is when the film begins: the first frame is what a feed shows before anyone presses play. */
+const LEAD = 0.3;
+/** The quiet between the closing line and the mark. */
+const HUSH = 0.35;
 
 const Script = z.object({
   idea: z.string().describe("one line: the idea that ties the scenes together (for us; not shown)"),
@@ -56,7 +62,7 @@ const Script = z.object({
       z.object({
         word: z.string().describe("ONE word (two at most), in the rhythm of the idea"),
         move: z
-          .enum(["strike", "stack", "spaced", "through", "stretch", "pattern", "orbit", "converge", "marquee", "made", "over", "on", "plain"])
+          .enum(["strike", "stack", "spaced", "through", "stretch", "pattern", "orbit", "converge", "marquee", "stamp", "made", "over", "on", "plain"])
           .describe(
             "how the scene shows its word, chosen because it serves the idea: " +
               "strike - the word appears and a line strikes it out (what the customer no longer has to do or suffer); " +
@@ -68,6 +74,7 @@ const Script = z.object({
               "orbit - fine lines draw circles that cross around one glowing point and breathe, small marks travel along them (focus, everything turning around one thing, precision); " +
               "converge - many fine lines sweep in and meet at one glowing point, and the word grows out of it (many things becoming one, arriving, the answer); " +
               "marquee - the word in rows that run across the frame in opposite directions, a brand shape passing through (something always going on, abundance, a celebration); " +
+              "stamp - the word hops up and down the frame and leaves its print in every place it stood, then the prints go and it stays (many attempts and one that is right, being everywhere, work done by hand again and again); " +
               "made - the letters are made of a material (a quality you can touch); " +
               "over - a real object stands in front of the word (a thing from this business's world); " +
               "on - the material fills the frame, the word over it (a place, an atmosphere); " +
@@ -123,24 +130,31 @@ export function wordColor(bg: string, p: Palette) {
  * outlined but for one; `spaced`, the letters close in from far apart. `plain`: the word alone.
  * The idea picks them.
  */
-export type SceneMode = "made" | "over" | "on" | "strike" | "stack" | "spaced" | "through" | "stretch" | "pattern" | "orbit" | "converge" | "marquee" | "plain";
+export type SceneMode = "made" | "over" | "on" | "strike" | "stack" | "spaced" | "through" | "stretch" | "pattern" | "orbit" | "converge" | "marquee" | "stamp" | "plain";
 
 /**
- * How the brand moves, after the motion identities of Etsy (Vucko) and Pinterest (DIA): one way of
- * arriving, the same in every film of the brand, chosen from its voice. Calm voices rise slowly and
- * softly; clean ones snap in; strong ones slam in from big; soft and playful ones spring in.
+ * How the brand moves, after the motion identities of Etsy (Vucko) and Pinterest (DIA): one direction,
+ * the same in every film of the brand, chosen from its voice. Calm voices rise; clean ones pass sideways,
+ * the way the page is read; strong ones come from big and go on shrinking; playful ones grow towards you.
+ *
+ * What leaves and what comes are one movement (after HeyGen's "cut the curve"): a word creeps on in the
+ * brand's direction while it is read, speeds up into the cut, and the next one is already under way in
+ * the same direction and slows down. `creep` is how far it gets while it stands, `leave` where it is when
+ * the cut comes. A film whose words each arrive and stop is a row of slides.
  */
-export function motionOf(voice: string) {
+export function motionOf(voice: string, market: "he" | "it" = "he") {
   if (["classic", "elegant", "luxury", "literary", "heritage"].includes(voice))
-    return { name: "calm", enter: ".7s cubic-bezier(.22,1,.36,1)", keyframes: "@keyframes wIn{from{opacity:0;transform:translateY(40px);filter:blur(8px)}to{opacity:1;transform:none;filter:none}}" };
+    return { name: "calm", enter: ".7s cubic-bezier(.22,1,.36,1)", creep: "translateY(-18px)", leave: "translateY(-190px)", keyframes: "@keyframes wIn{from{opacity:.3;transform:translateY(190px)}35%{opacity:1}to{opacity:1;transform:none}}" };
   if (["strong", "poster"].includes(voice))
-    return { name: "punch", enter: ".3s cubic-bezier(.3,1.3,.5,1)", keyframes: "@keyframes wIn{from{opacity:0;transform:scale(1.7)}60%{opacity:1}to{opacity:1;transform:none}}" };
+    return { name: "punch", enter: ".34s cubic-bezier(.165,.84,.44,1)", creep: "scale(.965)", leave: "scale(.62)", keyframes: "@keyframes wIn{from{opacity:.4;transform:scale(1.7)}30%{opacity:1}to{opacity:1;transform:none}}" };
   if (["soft", "playful", "handmade"].includes(voice))
-    return { name: "spring", enter: ".55s cubic-bezier(.34,1.56,.64,1)", keyframes: "@keyframes wIn{from{opacity:0;transform:scale(.55)}40%{opacity:1}to{opacity:1;transform:none}}" };
-  return { name: "snap", enter: ".42s cubic-bezier(.16,1,.3,1)", keyframes: "@keyframes wIn{from{opacity:0;transform:scale(1.4);filter:blur(10px)}to{opacity:1;transform:none;filter:none}}" };
+    return { name: "spring", enter: ".55s cubic-bezier(.34,1.56,.64,1)", creep: "scale(1.035)", leave: "scale(1.4)", keyframes: "@keyframes wIn{from{opacity:.4;transform:scale(.55)}30%{opacity:1}to{opacity:1;transform:none}}" };
+  // Hebrew goes on to the left, so what was read passes to the right; Italian the other way round.
+  const on = market === "he" ? 1 : -1;
+  return { name: "snap", enter: ".42s cubic-bezier(.165,.84,.44,1)", creep: `translateX(${on * 16}px)`, leave: `translateX(${on * 260}px)`, keyframes: `@keyframes wIn{from{opacity:.4;transform:translateX(${-on * 260}px)}25%{opacity:1}to{opacity:1;transform:none}}` };
 }
 /** The moves made of type alone: no picture to make, nothing to pay for. */
-export const TYPE_MOVES: SceneMode[] = ["strike", "stack", "spaced", "through", "stretch", "pattern", "orbit", "converge", "marquee", "plain"];
+export const TYPE_MOVES: SceneMode[] = ["strike", "stack", "spaced", "through", "stretch", "pattern", "orbit", "converge", "marquee", "stamp", "plain"];
 /** Moves drawn in fine lines: a film with one of them closes with the lines meeting at the mark. */
 export const LINE_MOVES: SceneMode[] = ["orbit", "converge"];
 export const MODES: SceneMode[] = ["made", "over", "on"];
@@ -177,8 +191,8 @@ function meet(id: string, t0: number, at: number, col: string, glow: string, mar
 /** The film as one page of timed CSS animations, its length, and where its sounds go. */
 export function wordFilmHtml(ws: string, scenes: Scene[], close: WordScript["close"]): { html: string; seconds: number; events: SfxEvent[] } {
   const k = getBrandKit(ws);
-  const mo = motionOf(k.voice);
   const market = workspaceLocale(ws) === "it" ? "it" : "he";
+  const mo = motionOf(k.voice, market);
   const p = paletteOf(k);
   const set = socialSet(kitSet(k, market));
   const upload = logoImg(ws, k);
@@ -201,22 +215,26 @@ export function wordFilmHtml(ws: string, scenes: Scene[], close: WordScript["clo
     const col = dive ? next : wordColor(bg, p);
     const up = i % 2 === 1; // the word low and the object high, every other scene
     // A hard cut on the downbeat; each scene lies over the last, which leaves once covered.
-    css.push(`#s${i}{background:${bg};z-index:${i + 1};opacity:0;animation:on .01s linear ${t0.toFixed(2)}s forwards, off .01s linear ${(t1 + OPEN).toFixed(2)}s forwards}`);
-    css.push(`#s${i} .wi{opacity:0;animation:wIn ${mo.enter} ${t0.toFixed(2)}s forwards}`);
-    css.push(`#s${i} .wo{animation:drift ${SCENE}s linear ${t0.toFixed(2)}s both}`);
+    css.push(`#s${i}{background:${bg};z-index:${i + 1};opacity:${i === 0 ? 1 : 0};animation:on .01s linear ${t0.toFixed(2)}s forwards, off .01s linear ${(t1 + OPEN).toFixed(2)}s forwards}`);
+    // After a dive the camera is still going in, so what it comes out at grows, whatever the brand's own way.
+    const enter = scenes[i - 1]?.mode === "through" ? ".5s cubic-bezier(.16,1,.3,1)" : mo.enter;
+    const comes = scenes[i - 1]?.mode === "through" ? "push" : "wIn";
+    const tIn = i === 0 ? -LEAD : t0;
+    css.push(`#s${i} .wi{opacity:0;animation:${comes} ${enter} ${tIn.toFixed(2)}s forwards}`);
+    if (s.mode !== "through") css.push(`#s${i} .wo,#s${i} .oo{animation:creep ${(SCENE - LEAVE).toFixed(2)}s linear ${t0.toFixed(2)}s both, leave ${LEAVE}s cubic-bezier(.895,.03,.685,.22) ${(t1 - LEAVE).toFixed(2)}s forwards}`);
     const mode: SceneMode = s.mode && TYPE_MOVES.includes(s.mode) ? s.mode : s.img ? (s.mode ?? "over") : "plain";
     if (mode === "through") {
       // The word lands, then the camera dives into it until its colour, the next ground, fills the frame.
       const at = t0 + 2 * BEAT; // on the third beat, filling the frame by the next downbeat
       events.push({ t: at, kind: "cut" });
-      css.push(`#s${i} .wi{opacity:0;animation:wIn ${mo.enter} ${t0.toFixed(2)}s forwards, dive ${(t1 - at - 0.1).toFixed(2)}s cubic-bezier(.7,0,.95,.5) ${at.toFixed(2)}s forwards}`);
+      css.push(`#s${i} .wi{opacity:0;animation:${comes} ${enter} ${tIn.toFixed(2)}s forwards, dive ${(t1 - at - 0.1).toFixed(2)}s cubic-bezier(.7,0,.95,.5) ${at.toFixed(2)}s forwards}`);
       css.push(`#s${i} .fill{opacity:0;animation:on .01s linear ${(t1 - 0.12).toFixed(2)}s forwards}`);
       parts.push(`<section class="sc" id="s${i}"><div class="wo wmid"><div class="wi w dv" style="color:${col};${disp}">${esc(s.word)}</div></div>${dive ? `<div class="fill" style="background:${col}"></div>` : ""}</section>`);
       return;
     }
     if (mode === "orbit") {
       // After vector brand films: fine circles draw themselves on, crossing around one glowing point,
-      // breathe with the bar and carry small marks along their paths; the word stands under them.
+      // open and carry small marks along their paths; the word stands under them.
       const glow = contrast(p.accent, bg) >= 1.6 ? p.accent : col;
       const cx = W / 2, cy = OFF + 430;
       const ring = [0, 1, 2, 3, 4, 5].map((k) => [cx + 170 * Math.cos((k * Math.PI) / 3), cy + 170 * Math.sin((k * Math.PI) / 3)]);
@@ -230,10 +248,10 @@ export function wordFilmHtml(ws: string, scenes: Scene[], close: WordScript["clo
       // Marks travelling on the outer circles, each its own speed.
       const runs = shapes.slice(6).map((sh, j) => sh.replace("<circle", `<circle class="run" pathLength="1" style="opacity:0;animation:on .01s linear ${(t0 + 0.9).toFixed(2)}s forwards, run ${(2.4 + j * 0.7).toFixed(1)}s linear ${(t0 + 0.9 + 0.2 * j).toFixed(2)}s infinite both"`));
       events.push({ t: t0 + 0.9, kind: "pop" });
-      css.push(`#s${i} .fl{transform-box:view-box;transform-origin:${cx}px ${cy}px;animation:breathe ${SCENE + OPEN}s cubic-bezier(.45,0,.55,1) ${t0.toFixed(2)}s both}`);
+      css.push(`#s${i} .fl{transform-box:view-box;transform-origin:${cx}px ${cy}px;animation:settle 1.1s cubic-bezier(.16,1,.3,1) ${t0.toFixed(2)}s both}`);
       css.push(`#s${i} .pr{transform-box:view-box;transform-origin:${cx}px ${cy}px;animation:turn ${SCENE + OPEN}s linear ${t0.toFixed(2)}s both}`);
       css.push(`#s${i} .pt{transform-box:fill-box;transform-origin:center;animation:pt .5s cubic-bezier(.34,1.56,.64,1) ${(t0 + 0.9).toFixed(2)}s both}`);
-      css.push(`#s${i} .wi{opacity:0;animation:wIn ${mo.enter} ${(t0 + BEAT).toFixed(2)}s forwards}`);
+      css.push(`#s${i} .wi{opacity:0;animation:${comes} ${enter} ${(i === 0 ? tIn : t0 + BEAT).toFixed(2)}s forwards}`);
       const svg = `<svg class="ln" viewBox="0 0 ${W} ${H}" style="stroke:${col}"><g class="fl"><g class="pr">${draw.slice(0, 6).join("")}</g>${draw.slice(6).join("")}${runs.join("")}<circle cx="${cx}" cy="${cy}" r="110" fill="url(#halo${i})" stroke="none" class="pt"/><rect x="${cx - 13}" y="${cy - 13}" width="26" height="26" fill="${glow}" stroke="none" class="pt"/></g><defs><radialGradient id="halo${i}"><stop offset="0" stop-color="${glow}" stop-opacity=".55"/><stop offset="1" stop-color="${glow}" stop-opacity="0"/></radialGradient></defs></svg>`;
       parts.push(`<section class="sc" id="s${i}">${svg}<div class="wo wlo"><div class="wi w" style="color:${col};${disp};max-height:600px">${esc(s.word)}</div></div></section>`);
       return;
@@ -263,6 +281,23 @@ export function wordFilmHtml(ws: string, scenes: Scene[], close: WordScript["clo
       parts.push(`<section class="sc" id="s${i}"><div class="rows">${rows.join("")}</div><div class="blob" style="background:${glow};mix-blend-mode:${blend}"></div></section>`);
       return;
     }
+    if (mode === "stamp") {
+      // The word hops along one axis, never eased, and prints itself where it stood, as a hand stamp does;
+      // the prints go one by one, all at once each, never faded. It lands in the middle on the beat.
+      const print = [p.accent, p.secondary, p.paper, p.primary].find((c) => c.toLowerCase() !== col.toLowerCase() && contrast(c, bg) >= 1.35) ?? mix(col, bg, 0.6);
+      const stops = [-200, 200, -100, 100];
+      const hop = BEAT / stops.length;
+      const from = i === 0 ? t0 - hop : t0;
+      css.push(`#s${i} .hp{animation:hop${i} ${BEAT}s linear ${from.toFixed(3)}s both}`);
+      css.push(`@keyframes hop${i}{${stops.map((y, j) => `${j * 25}%,${j * 25 + 13}%{transform:translateY(${y}%)}`).join("")}to{transform:none}}`);
+      const prints = stops.map((y, j) => {
+        css.push(`#s${i} .p${j}{opacity:0;animation:on .001s linear ${(from + (j + 0.6) * hop).toFixed(3)}s forwards, off .001s linear ${(t0 + 2 * BEAT + (j * BEAT) / 4).toFixed(3)}s forwards}`);
+        return `<div class="pn p${j} w" style="color:${print};translate:0 ${y}%;${disp}">${esc(s.word)}</div>`;
+      });
+      events.push({ t: from + BEAT, kind: "land" });
+      parts.push(`<section class="sc" id="s${i}"><div class="wo wmid"><div class="sm">${prints.join("")}<div class="hp w" style="color:${col};${disp}">${esc(s.word)}</div></div></div></section>`);
+      return;
+    }
     if (mode === "pattern") {
       // After The Queen's Gambit's titles (patterns written in code): a grid of brand shapes turns over
       // in a wave from the middle, on the beat, and the word sits on a band of the ground across it.
@@ -286,7 +321,7 @@ export function wordFilmHtml(ws: string, scenes: Scene[], close: WordScript["clo
     if (mode === "stack") {
       // Five rows of the word slide in from alternate sides; only the middle one is solid.
       const rows = [0, 1, 2, 3, 4].map((r) => {
-        const at = t0 + 0.06 * Math.abs(r - 2);
+        const at = tIn + 0.06 * Math.abs(r - 2);
         css.push(`#s${i} .r${r}{opacity:0;animation:${r % 2 ? "rowL" : "rowR"} .5s cubic-bezier(.16,1,.3,1) ${at.toFixed(2)}s forwards}`);
         // The outline is drawn around the solid letters (not the font's own contours, which overlap).
         const look = r === 2 ? `color:${col}` : `color:${col};filter:url(#outline)`;
@@ -298,7 +333,7 @@ export function wordFilmHtml(ws: string, scenes: Scene[], close: WordScript["clo
     if (mode === "spaced") {
       // The letters arrive far apart and close up into the word; it settles with a small hit.
       events.push({ t: t0 + BEAT, kind: "pop" });
-      css.push(`#s${i} .sp{opacity:0;animation:spIn ${BEAT.toFixed(2)}s cubic-bezier(.65,0,.2,1) ${t0.toFixed(2)}s forwards}`);
+      css.push(`#s${i} .sp{opacity:0;animation:spIn ${BEAT.toFixed(2)}s cubic-bezier(.65,0,.2,1) ${(i === 0 ? t0 - 0.2 : t0).toFixed(2)}s forwards}`);
       parts.push(`<section class="sc" id="s${i}"><div class="wo wmid"><div class="sp w" style="color:${col};${disp}">${esc(s.word)}</div></div></section>`);
       return;
     }
@@ -308,7 +343,7 @@ export function wordFilmHtml(ws: string, scenes: Scene[], close: WordScript["clo
         const at = t0 + BEAT;
         events.push({ t: at, kind: "sent" });
         css.push(`#s${i} .bar{transform:scaleX(0);animation:strike .28s cubic-bezier(.7,0,.2,1) ${at.toFixed(2)}s forwards}`);
-        css.push(`#s${i} .wi{opacity:0;animation:wIn ${mo.enter} ${t0.toFixed(2)}s forwards, dim .3s ease ${(at + 0.1).toFixed(2)}s forwards}`);
+        css.push(`#s${i} .wi{opacity:0;animation:${comes} ${enter} ${tIn.toFixed(2)}s forwards, dim .3s ease ${(at + 0.1).toFixed(2)}s forwards}`);
       }
       const barCol = contrast(p.accent, bg) >= 2 ? p.accent : col;
       const bar = mode === "strike" ? `<div class="bar" style="background:${barCol}"></div>` : "";
@@ -317,7 +352,7 @@ export function wordFilmHtml(ws: string, scenes: Scene[], close: WordScript["clo
     }
     if (mode === "made") {
       // The letters are the material: its photo through the type, slowly moving, with real depth.
-      css.push(`#s${i} .wi{background:url(${s.img}) center/150% auto;-webkit-background-clip:text;background-clip:text;color:transparent;animation:wIn ${mo.enter} ${t0.toFixed(2)}s forwards, tex ${SCENE}s linear ${t0.toFixed(2)}s both}`);
+      css.push(`#s${i} .wi{background:url(${s.img}) center/150% auto;-webkit-background-clip:text;background-clip:text;color:transparent;animation:${comes} ${enter} ${tIn.toFixed(2)}s forwards, tex ${SCENE}s linear ${t0.toFixed(2)}s both}`);
       parts.push(`<section class="sc" id="s${i}"><div class="wo wmid made"><div class="wi w" style="${disp}">${esc(s.word)}</div></div></section>`);
       return;
     }
@@ -332,7 +367,6 @@ export function wordFilmHtml(ws: string, scenes: Scene[], close: WordScript["clo
       const land = t0 + 0.1;
       events.push({ t: land + 0.32, kind: "land" });
       css.push(`#s${i} .oi{opacity:0;animation:${up ? "oDown" : "oUp"} .62s cubic-bezier(.34,1.45,.64,1) ${land.toFixed(2)}s forwards}`);
-      css.push(`#s${i} .oo{animation:float ${SCENE}s ease-in-out ${t0.toFixed(2)}s both}`);
       const cls = s.cutOut ? "cut" : "photo";
       obj = `<div class="oo ${up ? "hi" : "lo"} ${cls}"><img class="oi" src="${s.img}"></div>`;
     }
@@ -347,7 +381,7 @@ export function wordFilmHtml(ws: string, scenes: Scene[], close: WordScript["clo
   const tMark = tEnd + SCENE;
   events.push({ t: tEnd + 0.05, kind: "hit" }, { t: tMark, kind: "sig", seed: ws });
   css.push(`#end{z-index:${scenes.length + 1};opacity:0;animation:on .01s linear ${tEnd.toFixed(2)}s forwards, iris ${OPEN}s cubic-bezier(.7,0,.2,1) ${tEnd.toFixed(2)}s both}`);
-  css.push(`#end .l{opacity:0;animation:up .6s cubic-bezier(.16,1,.3,1) ${(tEnd + 0.05).toFixed(2)}s forwards, lOut .4s cubic-bezier(.7,0,.84,0) ${(tMark - 0.4).toFixed(2)}s forwards}`);
+  css.push(`#end .l{opacity:0;animation:up .6s cubic-bezier(.16,1,.3,1) ${(tEnd + 0.05).toFixed(2)}s forwards, lOut .3s cubic-bezier(.7,0,.84,0) ${(tMark - HUSH - 0.3).toFixed(2)}s forwards}`);
   // A film drawn in lines closes the same way: the lines meet, and the mark grows out of their point.
   const lined = scenes.some((s) => s.mode && LINE_MOVES.includes(s.mode));
   if (lined) css.push(`#end .mk{opacity:0;animation:grow .7s cubic-bezier(.16,1,.3,1) ${(tMark + 0.1).toFixed(2)}s forwards}`, `#end .mt{animation:dimTo .5s ease ${(tMark + 0.1).toFixed(2)}s forwards}`);
@@ -356,7 +390,7 @@ export function wordFilmHtml(ws: string, scenes: Scene[], close: WordScript["clo
   const endInk = contrast(endBg, p.paper) >= 3 ? p.paper : wordColor(endBg, p);
   const ctaBg = contrast(p.accent, endBg) >= 1.8 ? p.accent : endInk;
   const mark = upload
-    ? `<img src="${upload}" style="height:170px;max-width:820px;object-fit:contain">`
+    ? `<img src="${upload}" style="height:280px;max-width:840px;object-fit:contain">`
     : logoHtml(k, market, { tone: contrast(endBg, "#FFFFFF") > 3 ? "light" : "dark", size: 150 });
   const seconds = Math.round((tEnd + END) * 10) / 10;
   // A fine grain over everything: the frames read as film, not as a slide.
@@ -389,6 +423,9 @@ html,body{width:${W}px;height:${H}px;overflow:hidden;background:${g[0]};${body};
 .qr span{padding:0 .25em}
 .blob{position:absolute;width:1000px;height:1000px;border-radius:50%;top:${H / 2 - 500}px}
 .band{padding:10px 40px}
+.sm{position:relative}
+.sm .pn{position:absolute;inset:0}
+.sm .hp{position:relative}
 .stack{display:flex;flex-direction:column;align-items:center}
 .ws{font-size:250px;line-height:.92;letter-spacing:-.02em;white-space:nowrap;text-align:center}
 .w{font-size:760px;line-height:.86;letter-spacing:-.02em;white-space:nowrap;text-align:center}
@@ -401,7 +438,7 @@ html,body{width:${W}px;height:${H}px;overflow:hidden;background:${g[0]};${body};
 #end .l{${disp};font-size:200px;line-height:.95;letter-spacing:-.02em;text-wrap:balance}
 #end .c{background:${ctaBg};color:${contrast(ctaBg, p.ink) >= contrast(ctaBg, "#FFFFFF") ? p.ink : "#FFFFFF"};${body};font-weight:600;font-size:46px;padding:22px 48px;border-radius:999px}
 #end .m{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:64px;padding:0 96px}
-.lined .m .c{position:absolute;top:calc(50% + 150px)}
+.lined .m .c{position:absolute;top:calc(50% + 210px)}
 #grain{position:absolute;inset:0;background:url(${grain});opacity:.09;mix-blend-mode:overlay;pointer-events:none;z-index:10}
 ${css.join("\n")}
 @keyframes on{to{opacity:1}}
@@ -409,17 +446,18 @@ ${css.join("\n")}
 @keyframes iris{from{clip-path:circle(0% at 50% 50%)}to{clip-path:circle(75% at 50% 50%)}}
 ${mo.keyframes}
 @keyframes beat{0%{transform:none}18%{transform:scale(1.16,.8)}100%{transform:none}}
-@keyframes drift{from{transform:scale(1)}to{transform:scale(1.06)}}
+@keyframes creep{from{transform:none}to{transform:${mo.creep}}}
+@keyframes leave{from{transform:${mo.creep}}to{transform:${mo.leave}}}
+@keyframes push{from{opacity:.4;transform:scale(.6)}30%{opacity:1}to{opacity:1;transform:none}}
 @keyframes oUp{from{opacity:0;transform:translateY(55%) rotate(-9deg) scale(.82)}to{opacity:1;transform:none}}
 @keyframes oDown{from{opacity:0;transform:translateY(-55%) rotate(8deg) scale(.82)}to{opacity:1;transform:none}}
-@keyframes float{from{transform:translateY(0) rotate(0)}to{transform:translateY(-22px) rotate(-1.5deg)}}
 @keyframes strike{to{transform:scaleX(1)}}
 @keyframes dim{to{opacity:.38}}
 @keyframes dive{from{transform:scale(1)}to{transform:scale(28)}}
 .fill{position:absolute;inset:0}
 @keyframes draw{from{stroke-dasharray:1;stroke-dashoffset:1}to{stroke-dasharray:1;stroke-dashoffset:0}}
 @keyframes run{from{stroke-dashoffset:0}to{stroke-dashoffset:-1}}
-@keyframes breathe{0%{transform:scale(.86)}55%{transform:scale(1.07)}100%{transform:scale(1)}}
+@keyframes settle{from{transform:scale(.86)}to{transform:none}}
 @keyframes turn{to{transform:rotate(30deg)}}
 @keyframes pt{from{opacity:0;transform:scale(0)}to{opacity:1;transform:none}}
 @keyframes ptOut{to{opacity:0;transform:scale(2.2)}}
@@ -467,6 +505,15 @@ window.__ready = () => {
     let size = 250;
     while (size > 60 && (rows[0].scrollWidth > ${W - 110} || st.offsetHeight > ${SAFE - 120})) { size -= 4; for (const r of rows) r.style.fontSize = size + "px"; }
   }
+  // Stamped prints are the size of their word, and five of them stand in the frame without touching.
+  for (const sm of document.querySelectorAll(".sm")) {
+    const all = [...sm.querySelectorAll(".w")], hp = sm.querySelector(".hp");
+    let size = parseFloat(hp.style.fontSize) || 760;
+    hp.style.whiteSpace = "nowrap";
+    const set = () => { for (const e of all) { e.style.whiteSpace = "nowrap"; e.style.maxWidth = "none"; e.style.fontSize = size + "px"; } };
+    set();
+    while (size > 80 && (hp.offsetHeight * 5 > ${H - 60} || hp.scrollWidth > ${W - 110})) { size -= 6; set(); }
+  }
   // A dive aims at the thick of a stroke near the middle of the word, so it goes into ink, not a gap.
   for (const el of document.querySelectorAll(".dv")) {
     const cs = getComputedStyle(el);
@@ -498,7 +545,8 @@ window.__ready = () => {
   }
   // The mark is as long as the business's name: a long one is drawn smaller, never past the frame.
   const mark = document.querySelector("#end .mk > div");
-  if (mark && mark.offsetWidth > ${W - 192}) mark.style.zoom = String(${W - 192} / mark.offsetWidth);
+  // A short one is drawn larger: the name is what the film is for, and it has to read on a phone held at arm's length.
+  if (mark) mark.style.zoom = String(Math.min(${W - 192} / mark.offsetWidth, Math.max(1, Math.min(720 / mark.offsetWidth, 300 / mark.offsetHeight))));
   const l = document.querySelector("#end .l");
   let s = 200;
   while (s > 70 && (l.scrollWidth > ${W - 192} || l.offsetHeight > 620)) { s -= 4; l.style.fontSize = s + "px"; }
@@ -549,7 +597,7 @@ export async function wordFilmText(ws: string, topic: string, brief?: string) {
       (brief
         ? "You execute the idea of the brief below and nothing else: every word and every move must make THAT idea felt. Pick the moves the idea needs (a film of things that disappear is strikes, then a plain turn; a film about a quality is materials and objects); do not use a move only for variety. "
         : "First think of three different ideas from this business's world; choose the most surprising one that is still true and fits this business only; return only it. ") +
-      "Type moves (strike, stack, spaced, through, stretch, pattern, orbit, converge, marquee, plain) often hit harder than pictures: use a picture (made, over, on) only where a real object or material makes the idea land, at most two in a film. " +
+      "Type moves (strike, stack, spaced, through, stretch, pattern, orbit, converge, marquee, stamp, plain) often hit harder than pictures: use a picture (made, over, on) only where a real object or material makes the idea land, at most two in a film. " +
       "The words make a rhythm, like 'Crispy. Crunchy. Sweet. Salty.': the same form, short, natural everyday language, never a slogan. " +
       "Objects and materials, where used, are tangible and photogenic, the customer's real evidence of the idea (not generic props like desk lamps, notebooks or ring lights); no quotation marks around words; never a pun on the business's name, logo or mascot, never a holiday's symbols unless the film is about that holiday. " +
       "Use only facts from the business information: never invent prices, hours, services or offers.",
@@ -592,7 +640,7 @@ const Review = z.object({
         index: z.number().int().min(0),
         keep: z.boolean(),
         word: z.string().describe("the new word, or the same one"),
-        move: z.enum(["strike", "stack", "spaced", "through", "stretch", "pattern", "orbit", "converge", "marquee", "made", "over", "on", "plain"]),
+        move: z.enum(["strike", "stack", "spaced", "through", "stretch", "pattern", "orbit", "converge", "marquee", "stamp", "made", "over", "on", "plain"]),
         object: z.string().describe("for 'over': a new object prompt in English (else empty)"),
         material: z.string().describe("for 'made'/'on': a new material prompt in English (else empty)"),
         why: z.string(),

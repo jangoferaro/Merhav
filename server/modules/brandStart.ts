@@ -20,37 +20,42 @@ import { ConceptSchema, LAYOUTS, contrast, initialsOf, parseBrandKit, type Conce
 export const SINCE = Date.UTC(2026, 11, 22);
 export const joinedSince = (ws: string) => ((db().prepare("SELECT created_at FROM workspaces WHERE id = ?").get(ws) as { created_at: number } | undefined)?.created_at ?? 0) >= SINCE;
 
-/** primary (carries white letters), secondary, accent (bright, carries dark letters), ink, paper; and what the two together say. */
+/**
+ * primary (carries white letters), spark, accent (bright, carries dark letters), ink, paper; and the one real thing they come from.
+ * Each is a world, not a pair: one deep colour that owns it, one bright that lives beside it, a spark for the smallest detail,
+ * and a paper that is a colour itself. (Measured 2026-12-24: all 29 papers were a shade of white, and the second colour only
+ * the first one again, darker or lighter; that is what made different businesses look alike.)
+ */
 const SETS = {
-  tomato: ["#D32718", "#8F1A10", "#FFD23F", "#1D0E0B", "#FFFFFF", "tomato red with butter yellow on white: appetite, noise, a street stall"],
-  "cobalt-pink": ["#1B3FD1", "#12298A", "#FFB3D1", "#0C1233", "#F5F7FF", "cobalt blue with bubble-gum pink: fresh, young, a little cheeky"],
-  "bottle-pink": ["#0E4A38", "#1C6B53", "#FFA9BE", "#0B1F18", "#F4FAF7", "bottle green with pink: gardens, flowers, sweets, an old shop front repainted"],
-  "black-lemon": ["#17171A", "#4A4A52", "#F5E62B", "#111113", "#FFFFFF", "black with lemon yellow on white: direct, fast, sure of itself"],
-  "aubergine-mint": ["#4A1B52", "#7A3D84", "#9FEBC9", "#1E0B22", "#FAF7FB", "aubergine with mint: evening, care, something out of the ordinary"],
-  "lagoon-shell": ["#00606E", "#0A8593", "#FFBFA3", "#06252A", "#F1FAFB", "deep lagoon with shell pink: sea, water, skin, calm"],
-  "cherry-ice": ["#A80F30", "#6E0A20", "#A3D8F7", "#26060E", "#F5FBFE", "cherry red with ice blue: cold and sweet, clean, sharp"],
-  "night-orange": ["#1D2B64", "#34479A", "#FF7A1F", "#0D1430", "#F5F6FB", "night blue with orange: a lit window at night, energy, movement"],
-  "burgundy-coral": ["#74122F", "#A02A4B", "#FF9279", "#28060F", "#FFF6F5", "burgundy with coral: wine, lipstick, a long dinner"],
-  "petrol-butter": ["#11495C", "#23718B", "#FFDB70", "#0A2029", "#F6FAFB", "petrol blue with butter yellow: steady and sunny, a kitchen in the morning"],
-  "grass-sky": ["#1B7A35", "#0F5323", "#9BD0FF", "#0B2412", "#FFFFFF", "grass green with sky blue on white: outdoors, sport, play"],
-  "magenta-sun": ["#B80F66", "#7C0A45", "#FFE04D", "#2A0618", "#FFF8FC", "magenta with sun yellow: a party, fruit, dancing, a loud market"],
-  "chocolate-pistachio": ["#4B2417", "#7A4330", "#C5E892", "#21100A", "#F8FBF3", "dark chocolate with pistachio: pastry, coffee, wood and leaves"],
-  "denim-red": ["#264A86", "#4470B8", "#FF5C4D", "#0E1B33", "#F4F7FC", "denim blue with signal red: work clothes, tools, honest labour"],
-  "olive-lilac": ["#4B571C", "#707E35", "#D0BAFF", "#1B200A", "#FAF9FF", "olive green with lilac: herbs, soap, hills in spring"],
-  "teal-tangerine": ["#00695B", "#0E8C7B", "#FFA640", "#05231F", "#F2FAF8", "sea green with tangerine: travel, fruit, good humour"],
-  "graphite-salmon": ["#2B3035", "#565E66", "#FFA593", "#131619", "#F4F5F6", "graphite with salmon: machines and metal, in a workshop whose door is open at dusk"],
-  "royal-lemon": ["#0A3FB0", "#3567D6", "#FFEB3B", "#08183F", "#FFFFFF", "royal blue with lemon on white: certainty, order, a school yard"],
-  "red-pink": ["#C20E2C", "#860A1F", "#FFBFD0", "#230509", "#FFFFFF", "red with pale pink on white: love, beauty, sweets, confidence"],
-  "navy-mint": ["#12274D", "#2C4A82", "#85E0C0", "#0A1529", "#F4FAF8", "navy with mint: clean and orderly without being cold"],
-  "walnut-sky": ["#5B3413", "#8A5527", "#9FD5F2", "#241305", "#F6FBFE", "walnut brown with sky blue: wood, leather, open air"],
-  "plum-apricot": ["#5E2350", "#8D4379", "#FFBE85", "#230B1D", "#FCF8FB", "plum with apricot: jam, velvet, music, evening light"],
-  "forest-apricot": ["#12402B", "#24694A", "#FFB57D", "#0A1F15", "#F6FBF2", "forest green with apricot: orchards, plants, bicycles, the hour before evening"],
-  "raspberry-mint": ["#B02A4C", "#7F1F38", "#A9E3C6", "#2A0A12", "#FAFBFA", "raspberry with pale mint: ice cream, skin, spring"],
-  "steel-yellow": ["#33556B", "#5480A0", "#FFD84A", "#12202A", "#F4F8FA", "steel blue with yellow: building sites, roofs, boats, things that hold"],
-  "black-sky": ["#1A1A1C", "#47474C", "#8CCBFF", "#121214", "#FFFFFF", "black with clear sky blue on white: print, ice, denim, a razor"],
-  "flag-pink": ["#00703C", "#00512B", "#FFB7D5", "#05230F", "#FFFFFF", "flag green with candy pink on white: bold and cheerful"],
-  "sea-blush": ["#0B6C9E", "#084F76", "#FFC0D2", "#07202F", "#F4FAFD", "sea blue with blush pink: swimming, soap, babies, clear air"],
-  "ember-ice": ["#C2410C", "#8A2D08", "#AEDCFF", "#24100A", "#F7FBFE", "burnt orange with ice blue: fire and water, ovens, ceramics"],
+  tomato: ["#C9200F", "#0F6B45", "#FFC629", "#1D0E0B", "#FFE4DC", "a crate of tomatoes at the market: red skin, a green stalk, the yellow price card"],
+  "cobalt-pink": ["#1B3FD1", "#FF5A36", "#FFB0D4", "#0C1233", "#FFE3EF", "bubble gum on a cobalt counter, one orange wrapper: fresh, young, a little cheeky"],
+  "bottle-pink": ["#0E4A38", "#E8386D", "#FF9DB8", "#0B1F18", "#D6F5E1", "peonies against an old bottle-green shop front: gardens, flowers, sweets"],
+  "black-lemon": ["#17171A", "#2F8F56", "#F7E31B", "#111113", "#FFF9BF", "a cut lemon on black slate, with its leaf: direct, fast, sure of itself"],
+  "aubergine-mint": ["#4A1B52", "#FF7A59", "#9FEBC9", "#1E0B22", "#DDF9EC", "aubergine and fresh mint by firelight: evening, care, something out of the ordinary"],
+  "lagoon-shell": ["#00606E", "#FF6B4A", "#FFB899", "#06252A", "#D6F5F6", "a lagoon with the pink inside of a shell and one coral: sea, skin, calm"],
+  "cherry-ice": ["#A80F30", "#2F7BC0", "#8FD3FF", "#26060E", "#DDF2FF", "cherries on crushed ice: cold and sweet, clean, sharp"],
+  "night-orange": ["#1D2B64", "#FFD23F", "#FF7A1F", "#0D1430", "#E4E9FF", "a lit window in a blue night: energy, movement, someone still at work"],
+  "burgundy-coral": ["#74122F", "#F0A929", "#FF8A70", "#28060F", "#FFE4DE", "red wine, a coral lipstick, a candle: a long dinner"],
+  "petrol-butter": ["#11495C", "#E8573A", "#FFD65C", "#0A2029", "#FFF2B8", "butter in an enamel dish on petrol-blue tiles, a red rim: steady and sunny, a kitchen in the morning"],
+  "grass-sky": ["#1B7A35", "#FFD02E", "#8CCBFF", "#0B2412", "#DDF0FF", "a football pitch under a clear sky, a yellow card: outdoors, sport, play"],
+  "magenta-sun": ["#B80F66", "#FF7A1A", "#FFE04D", "#2A0618", "#FFE0F0", "bougainvillea on a wall at noon: a party, fruit, dancing"],
+  "chocolate-pistachio": ["#4B2417", "#E2556F", "#C0E884", "#21100A", "#EAF8CF", "a chocolate bar broken open on pistachio cream, one raspberry: pastry, coffee, wood and leaves"],
+  "denim-red": ["#264A86", "#F2A33A", "#FF7663", "#0E1B33", "#DFEBFF", "new denim with its orange stitching and a red label: tools, honest labour"],
+  "olive-lilac": ["#4B571C", "#8E5BD6", "#CDB5FF", "#1B200A", "#EEE4FF", "lavender in rows between olive trees: herbs, soap, hills in spring"],
+  "teal-tangerine": ["#00695B", "#E0402F", "#FFA126", "#05231F", "#D5F7EC", "tangerines on a sea-green stall: travel, fruit, good humour"],
+  "graphite-salmon": ["#2B3035", "#E2472F", "#FFA08C", "#131619", "#FFE6DF", "metal still warm from the furnace, in a workshop whose door is open at dusk"],
+  "royal-lemon": ["#0A3FB0", "#FF4F3D", "#FFE82E", "#08183F", "#DFEAFF", "a swimming pool with its yellow and red lane ropes: certainty, order, energy"],
+  "red-pink": ["#C20E2C", "#FF8A3D", "#FFB3CB", "#230509", "#FFE3EB", "a red lipstick on pink paper, a spark of orange: love, beauty, sweets, confidence"],
+  "navy-mint": ["#12274D", "#FF6F59", "#7DE3BF", "#0A1529", "#D9F8EB", "a navy uniform and mint tiles, a coral button: clean and orderly without being cold"],
+  "walnut-sky": ["#5B3413", "#2E8B57", "#92D0F5", "#241305", "#DDF1FC", "a walnut tree against the sky, one green leaf: wood, leather, open air"],
+  "plum-apricot": ["#5E2350", "#E0355E", "#FFB56E", "#230B1D", "#FFE0EA", "plums and apricots in one bowl: jam, velvet, music, evening light"],
+  "forest-apricot": ["#12402B", "#E4572E", "#FFAD6B", "#0A1F15", "#E1F7D9", "apricots among dark leaves, one already red: orchards, plants, the hour before evening"],
+  "raspberry-mint": ["#B02A4C", "#14523C", "#9FE8C8", "#2A0A12", "#FFE2EA", "raspberry sorbet with a leaf of mint: ice cream, skin, spring"],
+  "steel-yellow": ["#33556B", "#E8502E", "#FFD23A", "#12202A", "#DCEFF9", "a crane against a steel-blue sky, a red lamp on top: building sites, roofs, boats, things that hold"],
+  "black-sky": ["#1A1A1C", "#F2553D", "#7CC4FF", "#121214", "#DCEFFF", "a black roof under a clear sky, one red aerial: print, ice, denim, a razor"],
+  "flag-pink": ["#00703C", "#E0306E", "#FFADD0", "#05230F", "#FFE1EE", "a green awning over candy floss: bold and cheerful"],
+  "sea-blush": ["#0B6C9E", "#F0563F", "#FFB8CE", "#07202F", "#D9F2FF", "a pink towel by the sea, a red buoy: swimming, soap, babies, clear air"],
+  "ember-ice": ["#B83B0A", "#1E4FA3", "#8ECFFF", "#24100A", "#DDF1FF", "a kiln and the water beside it: ovens, ceramics, fire that is minded"],
 } as const satisfies Record<string, readonly [string, string, string, string, string, string]>;
 export type ColourSet = keyof typeof SETS;
 export const COLOUR_SETS = Object.keys(SETS) as ColourSet[];

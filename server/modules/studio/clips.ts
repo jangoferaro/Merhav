@@ -14,6 +14,7 @@ import { resolveModel, tryResolveModel } from "../continuity/retirements";
 import { workspaceLocale, wsText } from "../../locale";
 import { languageName } from "../../../shared/locale";
 import { WORDS_A_SECOND } from "../../../shared/prompter";
+import { contrast, parseBrandKit } from "../../../shared/brandkit";
 import { assertMedia } from "../../plans";
 import { errorForPerson, generateStructured } from "../../llm";
 import { begin, type OnBoard } from "../now";
@@ -539,6 +540,25 @@ export function remapWords(words: Word[], segs: { start: number; end: number }[]
   return { words: out, duration: offset };
 }
 
+/** Words that lean on the next one: a line that ends in one of them leaves the eye hanging. */
+const LEANS = new Set(("של את עם על אל לא כל גם אם או כי זה זו אני הוא היא אנחנו יש אין עוד רק בלי בין לפני אחרי כמו מה מי איך " +
+  "di a da in con su per tra fra il lo la i gli le un uno una e o ma che non del della dei delle al alla nel nella sul sulla è ho hai ha si mi ti ci").split(" "));
+const ends = (w: Word) => /[.!?…]$/.test(w.text);
+const wide = (l: Word[]) => l.reduce((n, x) => n + x.text.length + 1, -1);
+
+/**
+ * Lines that ran out of room are evened out: no word left alone after a full line, and none that leans on the
+ * next one left at an end. A break at a pause or after a sentence stays where the speaker made it.
+ */
+function evened(lines: Word[][]) {
+  for (let i = 0; i < lines.length - 1; i++) {
+    const a = lines[i], b = lines[i + 1];
+    if (ends(a[a.length - 1]) || b[0].start - a[a.length - 1].end > 0.6) continue;
+    while (a.length > 1 && b.length < 4 && wide([a[a.length - 1], ...b]) <= 22 && ((b.length === 1 && a.length > 2) || LEANS.has(bareWord(a[a.length - 1].text)))) b.unshift(a.pop()!);
+  }
+  return lines;
+}
+
 /** Caption lines: up to 4 words / ~22 characters, broken at pauses and at the end of a sentence. */
 export function captionLines(words: Word[]) {
   const lines: Word[][] = [];
@@ -546,7 +566,7 @@ export function captionLines(words: Word[]) {
   for (const w of words) {
     const len = cur.reduce((n, x) => n + x.text.length + 1, 0);
     const gap = cur.length ? w.start - cur[cur.length - 1].end : 0;
-    const endOfSentence = cur.length > 0 && /[.!?…]$/.test(cur[cur.length - 1].text);
+    const endOfSentence = cur.length > 0 && ends(cur[cur.length - 1]);
     if (cur.length && (cur.length >= 4 || len + w.text.length > 22 || gap > 0.6 || endOfSentence)) {
       lines.push(cur);
       cur = [];
@@ -554,21 +574,21 @@ export function captionLines(words: Word[]) {
     cur.push(w);
   }
   if (cur.length) lines.push(cur);
-  return lines;
+  return evened(lines);
 }
 
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
 
-function captionHtml(market: "he" | "it", line: Word[], active: number, accent: string, w: number, h: number) {
+export function captionHtml(market: "he" | "it", line: Word[], active: number, accent: string, w: number, h: number) {
   const dir = market === "he" ? "rtl" : "ltr";
   const words = line.map((x, i) => `<span class="w${i === active ? " on" : ""}">${esc(x.text)}</span>`).join(" ");
   return `<!doctype html><html dir="${dir}"><head><meta charset="utf-8"><style>${fontCss(market)}
 *{margin:0;padding:0;box-sizing:border-box}html,body{width:${w}px;height:${h}px;background:transparent;overflow:hidden}
 body{display:flex;align-items:center;justify-content:center;font-family:"Display","Body",sans-serif;font-weight:800}
-p{max-width:${w - 120}px;text-align:center;font-size:${Math.round(w * 0.088)}px;line-height:1.15;color:#fff;
+p{max-width:${w - 120}px;text-align:center;font-size:${Math.round(w * 0.088)}px;line-height:1.15;color:#fff;text-wrap:balance;
   -webkit-text-stroke:${Math.round(w * 0.006)}px #000;paint-order:stroke fill;text-shadow:0 6px 24px rgba(0,0,0,.45)}
 .w{display:inline-block;padding:0 .12em;border-radius:.18em}
-.on{background:${accent};-webkit-text-stroke:0;color:#fff;text-shadow:none}
+.on{background:${accent};-webkit-text-stroke:0;color:${contrast(accent, "#FFFFFF") >= 3 ? "#fff" : "#111"};text-shadow:none}
 </style></head><body><p>${words}</p></body></html>`;
 }
 
@@ -603,7 +623,8 @@ async function renderClip(ws: string, clipId: string, seen: OnBoard) {
     W = Math.round((v.width * k) / 2) * 2;
     H = Math.round((v.height * k) / 2) * 2;
   }
-  const accent = (db().prepare("SELECT site_content FROM workspaces WHERE id = ?").get(ws) as { site_content: string }).site_content.match(/"color":"(#[0-9a-fA-F]{6})"/)?.[1] ?? "#E8551F";
+  const own = db().prepare("SELECT site_content, brand_kit FROM workspaces WHERE id = ?").get(ws) as { site_content: string; brand_kit: string };
+  const accent = parseBrandKit(own.brand_kit).palette?.accent ?? own.site_content.match(/"color":"(#[0-9a-fA-F]{6})"/)?.[1] ?? "#E8551F";
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "clip-"));
   try {
     const src = path.join(dir(ws), v.file);
@@ -628,13 +649,16 @@ async function renderClip(ws: string, clipId: string, seen: OnBoard) {
       fs.writeFileSync(blank, await renderPng(`<html><body style="background:transparent"></body></html>`, W, capH, { transparent: true }));
       let t = 0;
       let k = 0;
-      for (const line of captionLines(mapped.words)) {
+      const lines = captionLines(mapped.words);
+      for (const [row, line] of lines.entries()) {
         if (line[0].start > t + 0.01) {
           list.push(`file '${blank}'`, `duration ${(line[0].start - t).toFixed(3)}`);
           t = line[0].start;
         }
         for (let i = 0; i < line.length; i++) {
-          const until = i < line.length - 1 ? line[i + 1].start : line[i].end + 0.25;
+          // A short breath between two lines keeps the words up: blinking off and on again is what tires the eye.
+          const then = i < line.length - 1 ? line[i + 1].start : (lines[row + 1]?.[0].start ?? Infinity);
+          const until = i < line.length - 1 || then - line[i].end < 0.6 ? then : line[i].end + 0.25;
           const png = path.join(tmp, `c${k++}.png`);
           fs.writeFileSync(png, await renderPng(captionHtml(market, line, i, accent, W, capH), W, capH, { transparent: true }));
           list.push(`file '${png}'`, `duration ${Math.max(0.04, until - t).toFixed(3)}`);
@@ -649,13 +673,13 @@ async function renderClip(ws: string, clipId: string, seen: OnBoard) {
       last = "wc";
       n++;
     }
-    // The hook title over the first seconds.
+    // The hook title over the first seconds, there from the first frame: that frame is what a feed shows.
     if (c.title) {
       const tH = Math.round(H * 0.2);
       const png = path.join(tmp, "title.png");
       fs.writeFileSync(png, await renderPng(titleHtml(market, c.title, W, tH), W, tH, { transparent: true }));
       inputs.push("-loop", "1", "-t", "3.2", "-i", png);
-      parts.push(`[${n}:v]fps=30,format=rgba,fade=t=in:st=0:d=0.3:alpha=1,fade=t=out:st=2.8:d=0.4:alpha=1[ttl]`, `[${last}][ttl]overlay=0:${Math.round(H * 0.1)}:format=auto:eof_action=pass[wt]`);
+      parts.push(`[${n}:v]fps=30,format=rgba,fade=t=out:st=2.8:d=0.4:alpha=1[ttl]`, `[${last}][ttl]overlay=0:${Math.round(H * 0.1)}:format=auto:eof_action=pass[wt]`);
       last = "wt";
       n++;
     }
