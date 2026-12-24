@@ -3,8 +3,8 @@ import type { ToolImpl } from "../llm";
 import { db, now, logActivity } from "../db";
 import { workspaceLocale, wsText } from "../locale";
 import { localeInfo } from "../../shared/locale";
-import { UserError } from "../errors";
-import { pageOnline, pagesOf, workshopOn } from "./atelier/store";
+import { pageOnline } from "./atelier/store";
+import { begun, noneYet, siteTools } from "./atelier/team";
 import { getSiteContent, saveSiteContent } from "./site";
 
 /**
@@ -30,11 +30,13 @@ export function missingAnswers(workspaceId: string): Question[] {
 /** Added to the owner-facing agent's instructions while answers are missing. */
 export function interviewPrompt(workspaceId: string) {
   const missing = missingAnswers(workspaceId);
-  if (!missing.length) return "";
+  // Once our designer has begun a site of their own, its texts are being written: nobody asks for what would come too late.
+  if (!missing.length || begun(workspaceId)) return "";
   return [
     "The business page is written from the owner's own words, and some answers are still missing:",
     ...missing.map((q) => `- ${q}: ${ABOUT[q]}`),
-    "Only when your reply doesn't already ask the owner to do or answer something (one ask per message), add at the end ONE missing question, warmly and briefly, in your own words; a voice message is fine as an answer. Save every answer the owner gives with save_page_answer, keeping their words, and in the same reply ask the next missing question (one at a time, never all at once). Accept short answers; if an answer is vague, ask once for one concrete example. If the owner says not now, drop it until they bring it up. When all four are in, offer to rewrite the page from them and only after a yes call rewrite_site_page.",
+    "Only when your reply doesn't already ask the owner to do or answer something (one ask per message), add at the end ONE missing question, warmly and briefly, in your own words; a voice message is fine as an answer. Save every answer the owner gives with save_page_answer, keeping their words, and in the same reply ask the next missing question (one at a time, never all at once). Accept short answers; if an answer is vague, ask once for one concrete example. If the owner says not now, drop it until they bring it up. " +
+      (noneYet(workspaceId) ? "When all four are in, offer the website our designer builds from them, and start it (build_site_page) only after a yes." : "When all four are in, offer to rewrite the page from them and only after a yes call rewrite_site_page."),
   ].join("\n");
 }
 
@@ -53,7 +55,7 @@ export function interviewTools(workspaceId: string): ToolImpl[] {
         const c = getSiteContent(workspaceId);
         saveSiteContent(workspaceId, { ...c, brief: { ...c.brief, [question]: answer.trim().slice(0, question === "story" ? 1000 : 600) } });
         const left = missingAnswers(workspaceId);
-        return left.length ? `Saved. Still missing: ${left.join(", ")}.` : "Saved. All four answers are in: offer to rewrite the page from them.";
+        return left.length ? `Saved. Still missing: ${left.join(", ")}.` : `Saved. All four answers are in: ${noneYet(workspaceId) ? "offer the website our designer builds from them (build_site_page, after a yes)" : begun(workspaceId) ? "they come onto the site our designer built only with a change, if the owner wants one" : "offer to rewrite the page from them"}.`;
       },
     },
     {
@@ -69,29 +71,8 @@ export function interviewTools(workspaceId: string): ToolImpl[] {
         return `Page rewritten. New headline: "${c.headline}". ${s.enabled ? `It is live at /p/${s.slug}.` : `The page is not switched on yet: the owner switches it on in the menu, under "${wsText(workspaceId, "nav.site")}".`}`;
       },
     },
-    ...(workshopOn(workspaceId) && pagesOf(workspaceId).some((p) => p.status === "live" || p.status === "ready")
-      ? [
-          {
-            name: "change_site_page",
-            description: "Has the designer change something on the business's own page (its words, pictures, sizes, a part of it). Only what the owner asked for, in their words. The designer works in the background; the new version waits for the owner in the dashboard (My Site), and nothing online changes until they put it there. broken: true when something on the page does not work or cannot be seen: putting that right is not counted among their changes.",
-            schema: z.object({ ask: z.string().min(3).max(2000), broken: z.boolean().optional() }),
-            inputSchema: { type: "object", properties: { ask: { type: "string", description: "what the owner wants changed, as they said it" }, broken: { type: "boolean", description: "something on the page does not work, is hidden or is cut off (not a wish)" } }, required: ["ask"] },
-            run: async ({ ask, broken }: { ask: string; broken?: boolean }) => {
-              const pages = pagesOf(workspaceId), from = pages.find((p) => p.status === "ready" || p.status === "live");
-              if (!from) return "There is no page to change yet.";
-              try {
-                const job = await import("./atelier/job");
-                if (!broken) job.buildPage(workspaceId, { from: from.id, ask });
-                else if (await job.putRight(workspaceId, { from: from.id, ask })) return "Passed on to the people of the platform, who look at it themselves. Nothing was changed yet, and no time can be promised.";
-              } catch (e) {
-                if (e instanceof UserError) return `Not started: ${wsText(workspaceId, e.key, e.vars)}`;
-                throw e;
-              }
-              return "The designer started. It takes a while; the new version will wait for the owner in My Site, where they look at it and put it online themselves. Nothing online has changed yet.";
-            },
-          },
-        ]
-      : []),
+    // The site our designer builds for this business alone: starting it, its photos, and changes to it.
+    ...siteTools(workspaceId),
   ] as unknown as ToolImpl[];
 }
 
@@ -117,7 +98,7 @@ export async function dueInterviews() {
   let sent = 0;
   for (const { id } of rows) {
     const h = localHour(id);
-    if (h < 10 || h >= 20 || missingAnswers(id).length < QUESTIONS.length || !ownerPhones(id).length) continue;
+    if (h < 10 || h >= 20 || missingAnswers(id).length < QUESTIONS.length || begun(id) || !ownerPhones(id).length) continue;
     const lead = teamLead(id);
     if (!lead) continue;
     const owner = db()

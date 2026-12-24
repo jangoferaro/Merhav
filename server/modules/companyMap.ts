@@ -6,6 +6,7 @@ import { ADDON_KEYS, formatPrice, productPrice, soldIn } from "../../shared/addo
 import { workspaceLocale } from "../locale";
 import { listAgents } from "./agents";
 import { addonCatalog, sellable } from "./addons";
+import { workshopOn } from "./atelier/store";
 import { growReady } from "./grow";
 
 /**
@@ -70,6 +71,6 @@ export function companyMapPrompt(ws: string) {
     `The team:\n${team.join("\n") || "- (not set up yet)"}`,
     `Add-ons:\n${addons.join("\n")}`,
     `Connected: ${connected.join("; ")}.`,
-    `The app (${base}):\n${PAGES.map((x) => `- ${wsText(ws, x.label as never)} ${base}${x.path}: ${x.what}`).join("\n")}`,
+    `The app (${base}):\n${PAGES.map((x) => `- ${wsText(ws, x.label as never)} ${base}${x.path}: ${x.path === "/site" && workshopOn(ws) ? "the website our designer builds for this business alone (kinds of site, their photos, starting it, changes), and the standard web page: address, putting it live" : x.what}`).join("\n")}`,
   ].join("\n");
 }

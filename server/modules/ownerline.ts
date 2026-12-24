@@ -5,7 +5,8 @@ import { UserError } from "../errors";
 import { workspaceLocale, wsText } from "../locale";
 import { normalizePhone } from "../../shared/phone";
 import { sendWhatsApp, whatsappConfigured, whatsappSender } from "../channels";
-import { listAgents, type Agent } from "./agents";
+import { mailConfigured } from "../mailer";
+import { appendMessages, findOrCreateConversation, listAgents, type Agent } from "./agents";
 
 /**
  * The owner's own WhatsApp line to the team: messages from the owner's numbers go to the CEO (or the
@@ -99,6 +100,30 @@ export function isOwner(workspaceId: string, from: string) {
 export function teamLead(workspaceId: string): Agent | null {
   const agents = listAgents(workspaceId);
   return agents.find((a) => a.department === "ceo" && !a.parent_id) ?? agents.find((a) => a.role === "manager") ?? null;
+}
+
+export const ownerEmail = (ws: string) =>
+  (db().prepare("SELECT u.email FROM users u JOIN members m ON m.user_id = u.id WHERE m.workspace_id = ? AND m.role = 'owner' LIMIT 1").get(ws) as { email: string } | undefined)?.email ?? "";
+/** Where a notice of ours reaches the owner: a WhatsApp number this business has verified (a typed number may be someone else's), else the account's e-mail; "" when neither is set up. */
+export function ownerChannel(ws: string): "wa" | "mail" | "" {
+  if (whatsappConfigured() && ownerPhones(ws).some((p) => ownerOf(p) === ws)) return "wa";
+  if (mailConfigured() && ownerEmail(ws)) return "mail";
+  return "";
+}
+/**
+ * A message in the team's own words to the owner on WhatsApp, kept in their conversation, so that a short answer
+ * ("yes") has its context and is acted on. Nothing in it may come from customers or other people: a notice with their
+ * words is kept with OUTSIDE_NOTICE. False when it did not go out.
+ */
+export async function writeToOwner(ws: string, key: string, text: string, opts: { recorded?: boolean } = {}) {
+  if (ownerChannel(ws) !== "wa" || !(await notifyOwner(ws, text, opts))) return false;
+  const lead = teamLead(ws), phone = ownerPhones(ws).find((p) => ownerOf(p) === ws);
+  if (lead && phone)
+    appendMessages(findOrCreateConversation(ws, lead.id, "agent", "owner_whatsapp", `whatsapp:${phone}`, wsText(ws, "ownerLine.title")), [
+      { role: "user", content: wsText(ws, "nudge.trigger", { key }) },
+      { role: "assistant", content: [{ type: "text", text }] },
+    ]);
+  return true;
 }
 
 /** Tells the owner something on WhatsApp, when the line and Twilio are set up. Never throws. */

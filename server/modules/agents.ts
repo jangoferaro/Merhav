@@ -621,18 +621,20 @@ export async function adStagesFor(ws: string) {
 export async function keepOwnerPhotos(ws: string, images: { mime: string; base64: string }[]): Promise<string> {
   return (await keepOwnerPhotoIds(ws, images)).note;
 }
+/** People send the photos of their business one after the other, and they are answered together. */
+const MOST_KEPT = 10;
 /** The same, with the ids the code saved (T15: they travel with the turn, not only in the text). */
 export async function keepOwnerPhotoIds(ws: string, images: { mime: string; base64: string }[]): Promise<{ note: string; ids: string[] }> {
   const { saveUpload } = await import("./studio");
   const ids: string[] = [];
-  for (const [i, im] of images.slice(0, 4).entries()) {
+  for (const [i, im] of images.slice(0, MOST_KEPT).entries()) {
     try {
       ids.push(saveUpload(ws, `owner photo ${new Date().toISOString().slice(0, 10)} ${i + 1}`, im.base64, { from: "owner" }).id);
     } catch {
       /* not an image we keep (type or size): the turn still sees it */
     }
   }
-  return { ids, note: ids.length ? `\n[The owner's photo${ids.length > 1 ? "s are" : " is"} saved with the business's photos: ${ids.map((id) => `media:${id}`).join(", ")}]` : "" };
+  return { ids, note: ids.length ? `\n[The owner's photo${ids.length > 1 ? "s are" : " is"} saved with the business's photos: ${ids.map((id) => `media:${id}`).join(", ")}${images.length > MOST_KEPT ? `. The last ${images.length - MOST_KEPT} were not kept: ask for them again` : ""}]` : "" };
 }
 
 export async function runAgentTurn(opts: TurnOpts & { actor?: Actor }) {
@@ -874,6 +876,10 @@ async function runTurn(opts: {
       tools.push(...gmailTools(ws));
     }
   }
+  // The site our designer builds for one business (atelier/team.ts): the CEO has its tools with the owner's others; the
+  // designer has them when the owner writes to her directly.
+  const siteMaker = !personal && depth === 0 && opts.channel === "web" && !!opts.byOwner && opts.agent.catalog_key === "designer" && !deniedTools(opts.agent.id).includes("design");
+  if (siteMaker) tools.push(...(await import("./atelier/team")).siteTools(ws));
   // The delivery check (siteInspect.ts): the quality person opens the business page and tries it. Only where our
   // designer laid the page out, so every other business's team works exactly as before.
   if (!customer && !personal && opts.agent.catalog_key === "quality") {
@@ -1001,6 +1007,8 @@ async function runTurn(opts: {
     [ownerFacing && opts.byOwner && personal ? personalPrompt(ws, await (await import("./errands")).ownerName(ws)) : "", "stable"],
     [ownerFacing && opts.byOwner && !personal ? (await import("./nudges")).needsPrompt(ws) : "", "volatile"],
     [ownerFacing && opts.byOwner && !personal ? (await import("./companyMap")).companyMapPrompt(ws) : "", "stable"],
+    // The site our designer builds for this business alone: where it stands, for whoever is asked about a website.
+    [customer || personal ? "" : await (await import("./atelier/team")).sitePrompt(ws, opts.agent, { starts: siteMaker || (ownerFacing && !!opts.byOwner) }), "volatile"],
     [ownerFacing && opts.byOwner ? await (await import("./errands")).errandPrompt(ws) : "", "volatile"],
     // The page questions wait until we know what the owner needs: one question at a time, not two.
     // and at most once a day (on the owner's first message of the day), never tacked onto every reply.

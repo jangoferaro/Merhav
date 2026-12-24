@@ -493,6 +493,8 @@ function migrate(d: DB) {
   // The kind of site they asked for ('': the designer chooses) and how far its idea may go, 1 to 4 (shared/siteLook.ts).
   addColumnIfMissing(d, "workspaces", "site_look", "TEXT NOT NULL DEFAULT ''");
   addColumnIfMissing(d, "workspaces", "site_far", "INTEGER NOT NULL DEFAULT 3");
+  // And what they ask for on it, in their own words.
+  addColumnIfMissing(d, "workspaces", "site_words", "TEXT NOT NULL DEFAULT ''");
   // What the business sells, as it was photographed: never drawn anew.
   addColumnIfMissing(d, "site_page_pictures", "sold", "INTEGER NOT NULL DEFAULT 0");
   // What the owner needs from the team (customers, answering, booking, assistant, content), in their words too.

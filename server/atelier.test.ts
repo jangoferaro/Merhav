@@ -81,7 +81,11 @@ const { ENV } = await import("./env");
 const { UserError } = await import("./errors");
 const { getSiteSettings, saveSiteSettings } = await import("./modules/site");
 const { saveUpload } = await import("./modules/studio");
-const { interviewTools } = await import("./modules/interview");
+const { interviewPrompt, interviewTools } = await import("./modules/interview");
+const { installTeam } = await import("./modules/team");
+const { getAgent, keepOwnerPhotoIds, OUTSIDE_NOTICE, runAgentTurn } = await import("./modules/agents");
+const { dueNudges, markNudge, nextNudge, nudgeTools, setOwnerNeeds } = await import("./modules/nudges");
+const { noneYet, sitePrompt } = await import("./modules/atelier/team");
 const { publishSite } = await import("./modules/siteInspect");
 const { deleteWorkspace } = await import("./modules/deleteAccount");
 const { ProfileSchema } = await import("../shared/profile");
@@ -584,13 +588,38 @@ describe.each(["he", "it"] as const)("the kind of site, and how far its idea goe
     expect(store.wishOf(b.ws)).toEqual({ look: "experience", far: 4 });
   });
 
+  it("what else they ask for on it reaches the designer in their own words; once it stands, what they ask then comes first", async () => {
+    const b = business(l), asks = l === "he" ? "הסדנאות לילדים בהתחלה.\nהרבה כחול" : "I corsi per bambini all'inizio.\nTanto blu";
+    await enter(b);
+    says(b.ws, "none");
+    const write = (words: unknown) => call(b.email, "/api/site/page/words", "PUT", { words });
+    for (const bad of ["x".repeat(2001), 5, undefined]) expect((await write(bad)).status).toBe(400);
+    expect((await call(b.email, "/api/site/page")).json.words).toBe("");
+    const p = await ready(b);
+    expect(s.talks[0].say).not.toContain("WHAT THE OWNER");
+    expect((await write(` ${asks}\n`)).json.words).toBe(asks);
+    s.talks.length = 0;
+    s.designer.push(body(l, [], "<p>+</p>"));
+    await job.pageDone(job.buildPage(b.ws, { from: p.id, ask: l === "he" ? "כותרת גדולה יותר" : "titolo più grande" }).id);
+    expect(s.talks[0].say).toContain(`WHAT THE OWNER ASKED FOR BEFORE IT WAS BUILT (what they ask now comes first), IN THEIR OWN WORDS:\n"${asks}"`);
+    db().prepare("DELETE FROM site_pages WHERE workspace_id = ?").run(b.ws);
+    s.talks.length = 0;
+    await ready(b);
+    expect(s.talks).toHaveLength(2);
+    for (const t of s.talks) expect(t.say).toContain(`WHAT THE OWNER ASKS FOR, IN THEIR OWN WORDS:\n"${asks}"\nIt comes before your own taste`);
+    // And what they say there about their business is theirs: the page may say it too.
+    expect(store.toldOf(b.ws).more).toContain(asks);
+  });
+
   it("only the owner chooses it", async () => {
     const b = business(l);
     await enter(b);
     db().prepare("UPDATE members SET role = 'member' WHERE workspace_id = ?").run(b.ws);
     expect((await chooses(b, "minimal", 2)).status).toBe(403);
+    expect((await call(b.email, "/api/site/page/words", "PUT", { words: "x" })).status).toBe(403);
     expect((await call("", "/api/site/page/look", "PUT", { look: "minimal", far: 2 })).status).toBe(401);
     expect(store.wishOf(b.ws)).toEqual({ look: "", far: 3 });
+    expect(store.wordsOf(b.ws)).toBe("");
   });
 
   it("the next one hears which colours own the pages of others in its language, and never whose they are", async () => {
@@ -1148,7 +1177,7 @@ describe("what pages may cost in a month", () => {
   beforeEach(() => void db().prepare("DELETE FROM budget_ledger").run());
   afterEach(() => {
     owns(...admins);
-    for (const k of ["SITE_WORKSHOP_FOR", "SITE_ALL_USD", "SITE_OWN_USD", "SITE_MONTH_USD"]) delete process.env[k];
+    for (const k of ["SITE_WORKSHOP_FOR", "SITE_ALL_USD", "SITE_OWN_USD", "SITE_MONTH_USD", "SITE_TRIAL_USD"]) delete process.env[k];
     vi.restoreAllMocks();
   });
   const on = (l: L, plan: string) => {
@@ -1176,7 +1205,7 @@ describe("what pages may cost in a month", () => {
     owns(mine.email);
     process.env.SITE_WORKSHOP = "own";
     process.env.SITE_WORKSHOP_FOR = ` nobody-here, ${named.slug.toUpperCase()}`;
-    const open = () => [mine, named, other].map((b) => (store.workshopOn(b.ws) ? (job.locked(b.ws) ? "locked" : "open") : "nothing"));
+    const open = () => [mine, named, other].map((b) => (store.workshopOn(b.ws) ? (store.locked(b.ws) ? "locked" : "open") : "nothing"));
     expect(open()).toEqual(["open", "open", "nothing"]);
     expect(fails(() => job.buildPage(other.ws))).toBe("err.notFound");
     // Whoever was here before is not opened to customers' new pages, but one's own business is one's own.
@@ -1191,6 +1220,31 @@ describe("what pages may cost in a month", () => {
     expect(open()).toEqual(["open", "open", "locked"]);
   });
 
+  it("a free month: closed until that is decided; then one site, for whoever confirmed their mail, and never out of what those who pay need", async () => {
+    process.env.SITE_WORKSHOP = "paying";
+    const trial = () => {
+      const b = business("he");
+      db().prepare("UPDATE workspaces SET trial_full = 1 WHERE id = ?").run(b.ws);
+      says(b.ws, "none");
+      return b;
+    };
+    const [a, b, c, unsure, alone] = [trial(), trial(), trial(), trial(), trial()], payer = on("he", "pro");
+    db().prepare("UPDATE workspaces SET trial_full = 0 WHERE id = ?").run(unsure.ws);
+    db().prepare("UPDATE workspaces SET kind = 'personal' WHERE id = ?").run(alone.ws);
+    const all = [a, b, c, unsure, alone, payer], open = () => all.map((x) => !store.locked(x.ws));
+    expect(open()).toEqual([false, false, false, false, false, true]);
+    expect(fails(() => job.buildPage(a.ws))).toBe("sitePage.locked");
+    process.env.SITE_TRIAL_USD = "6";
+    process.env.SITE_ALL_USD = "24"; // twelve of it is for free months
+    expect(open()).toEqual([true, true, true, false, false, true]);
+    expect((await costs(a, 5.5)).cap).toBe(6);
+    expect(job.leftOf(a.ws)).toEqual({ builds: 0, changes: 0, fixes: 0 });
+    expect(fails(() => job.buildPage(a.ws, { from: store.pagesOf(a.ws)[0].id, ask: "x" }))).toBe("sitePage.err.month");
+    await costs(b, 5.5);
+    expect(fails(() => job.buildPage(c.ws))).toBe("sitePage.err.all");
+    expect((await costs(payer, 5.5)).cap).toBe(6);
+  });
+
   it.each([
     ["starter", { builds: 1, changes: 3, fixes: 3 }, { builds: 0, changes: 1, fixes: 1 }],
     ["pro", { builds: 1, changes: 5, fixes: 3 }, { builds: 0, changes: 5, fixes: 3 }],
@@ -1198,8 +1252,14 @@ describe("what pages may cost in a month", () => {
   ])("%s: what is left is what its plan can carry", async (plan, before, after) => {
     const b = on("it", plan);
     expect(job.leftOf(b.ws)).toEqual(before);
+    expect(job.changesAfter(b.ws)).toBe(after.changes); // what the team may promise before it begins
     await costs(b, 5.18); // what the first real one cost
     expect(job.leftOf(b.ws)).toEqual(after);
+    // From that day on there is another one, and not a moment before.
+    const next = job.nextSite(b.ws), clock = vi.spyOn(Date, "now").mockReturnValue(next - 1);
+    expect(job.leftOf(b.ws).builds).toBe(0);
+    clock.mockReturnValue(next + 1);
+    expect([job.leftOf(b.ws).builds, job.nextSite(b.ws)]).toEqual([1, 0]);
   });
 
   it("the smallest plan has a page and what is left for it, never more; then it waits, and what is online stays", async () => {
@@ -1824,5 +1884,299 @@ describe.each(["he", "it"] as const)("reading the page before it is opened (%s)"
   });
   it("titles that stand on every site", () => {
     expect(read({ body: page(l, [], `<h2>${l === "he" ? "השירותים שלנו" : "I nostri servizi"}</h2>`) })).toEqual([expect.stringMatching(/^fix: .* is on every site/)]);
+  });
+});
+
+describe.each(["he", "it"] as const)("the team knows the site our designer builds (%s)", (l) => {
+  const T = (k: string, vars?: Record<string, string | number>) => translate(l, k as never, vars);
+  const toolsOf = (ws: string) => interviewTools(ws) as unknown as Tool[];
+  const use = (ws: string, name: string, input: object = {}) => {
+    const t = [...toolsOf(ws), ...(nudgeTools(ws) as unknown as Tool[])].find((x) => x.name === name);
+    if (!t) throw new Error(`no tool ${name}`);
+    return t.run(t.schema.parse(input));
+  };
+  const names = (ws: string) => toolsOf(ws).map((t) => t.name).filter((x) => /site_p/.test(x) && x !== "rewrite_site_page");
+  const team = (l: L, profile: object = {}) => {
+    const b = business(l, profile);
+    installTeam(b.ws);
+    const who = (key: string) => getAgent(b.ws, (db().prepare("SELECT id FROM agents WHERE workspace_id = ? AND catalog_key = ?").get(b.ws, key) as { id: string }).id)!;
+    return { ...b, who, lead: () => sitePrompt(b.ws, who("ceo"), { starts: true }) };
+  };
+  const pays = (ws: string) => db().prepare("UPDATE workspaces SET plan = 'pro', trial_ends_at = NULL WHERE id = ?").run(ws);
+  const was = { ...ENV }, sent: { to: string; text: string }[] = [];
+  /** Their phone, verified for this business, and a WhatsApp service that takes what it is given. */
+  const phone = (ws: string) => {
+    const no = `+9725${String(10_000_000 + n).slice(-8)}`;
+    db().prepare("UPDATE workspaces SET owner_whatsapp = ? WHERE id = ?").run(no, ws);
+    db().prepare("INSERT INTO owner_phone_verified (phone, workspace_id, at) VALUES (?,?,1)").run(no, ws);
+    return no;
+  };
+  const line = (on: { wa?: boolean; mail?: boolean }) => {
+    Object.assign(ENV, on.wa ? { twilioSid: "AC1", twilioToken: "t", twilioWhatsappFrom: "+14155238886" } : {}, on.mail ? { resendApiKey: "r", mailFrom: "team@visit.test" } : {});
+    const real = globalThis.fetch;
+    vi.spyOn(globalThis, "fetch").mockImplementation(async (url, o) => {
+      if (!/twilio|resend/.test(String(url))) return real(url, o);
+      if (/twilio/.test(String(url))) sent.push({ to: new URLSearchParams(String(o!.body)).get("To")!, text: new URLSearchParams(String(o!.body)).get("Body")! });
+      return new Response(JSON.stringify({ sid: "SM1" }), { status: 201 });
+    });
+  };
+  const kept = (ws: string) => db().prepare("SELECT m.role, m.author, m.content FROM messages m JOIN conversations c ON c.id = m.conversation_id WHERE c.workspace_id = ? AND c.channel = 'owner_whatsapp' ORDER BY m.id").all(ws) as { role: string; author: string | null; content: string }[];
+  beforeEach(() => void (sent.length = 0));
+  afterEach(() => {
+    Object.assign(ENV, was);
+    vi.restoreAllMocks();
+    delete process.env.SITE_OWN_USD;
+  });
+
+  it("says where it stands, at every step, and has only the tools that step allows", async () => {
+    const b = team(l), screen = T("nav.site");
+    let text = await b.lead();
+    for (const x of ["it can begin now", "part of their plan, at no extra price, the pictures made for it too: one new site in any 30 days, and after it 5 changes to it in that time", screen, "/site", "build_site_page", "story, praise, different, detail", "none so far", "ai_pictures", "app builder"]) expect(text).toContain(x);
+    expect(text).not.toContain("without a phone");
+    expect(text.includes("finished examples of the kinds")).toBe(l === "he");
+    expect(names(b.ws)).toEqual(["build_site_page", "add_site_photos"]);
+    await gives(b.ws, "work", "work");
+    says(b.ws, "things");
+    text = await b.lead();
+    expect(text).toContain("2 so far");
+    // Answered on the screen: nobody asks again.
+    expect(text).not.toContain("ai_pictures");
+    expect(text).toContain("they have answered already (only of things and places, none of the owner); do not ask again");
+    // While it is being made nobody starts another.
+    let during: string[] = [], then = "", late = "", page = "";
+    s.designer.push(async (t) => {
+      during = names(b.ws);
+      then = await b.lead();
+      // What comes now comes too late for this one: said so, and no question is asked for it.
+      page = interviewPrompt(b.ws);
+      const [id] = (await keepOwnerPhotoIds(b.ws, [{ mime: "image/jpeg", base64: (await photo(1280, 960)).toString("base64") }])).ids;
+      late = await use(b.ws, "add_site_photos", { photos: [{ id, kind: "work" }] });
+      store.removePhoto(b.ws, id);
+      await builds(l, [{ name: "bench" }])(t);
+    }, rests);
+    const p = job.buildPage(b.ws);
+    await job.pageDone(p.id);
+    expect(during).toEqual(["add_site_photos"]);
+    expect(then).toMatch(/It is being built right now, for 1 minutes[\s\S]*meanwhile comes in with a change, once it is ready/);
+    expect(late).toMatch(/^Added: 1\..*was begun without what is new here/);
+    expect(page).toBe("");
+    // Ready: theirs to look at, with the pictures that wait for their yes.
+    text = await b.lead();
+    for (const x of ["ready and waits", "1 still wait", PLAN.idea, "You cannot do that for them (publish_business_page is only for the standard page)", "change_site_page", "it goes into their next change", `the next one can begin from ${fmtDay(l, p.created + 30 * 86_400_000)}, at no extra price`]) expect(text).toContain(x);
+    expect(interviewPrompt(b.ws)).toBe("");
+    expect(names(b.ws)).toEqual(["build_site_page", "add_site_photos", "change_site_page"]);
+    for (const x of job.toApprove(store.getPage(b.ws, p.id)!)) store.judgePicture(p.id, x.name, true, "");
+    job.publishPage(b.ws, p.id);
+    text = await b.lead();
+    for (const x of [`/p/${b.slug}`, "It is online", PLAN.idea, "no extra price; 5 can still be asked for"]) expect(text).toContain(x);
+    // All of them asked for: nobody promises another.
+    for (let i = 0; i < 5; i++) db().prepare("INSERT INTO site_pages (id, workspace_id, version, status, ask, created_at, updated_at) VALUES (?,?,?,'gone','x',?,?)").run(`asked-${i}-${b.ws}`, b.ws, 50 + i, Date.now(), Date.now());
+    expect(await b.lead()).toContain(`For now no change can begin; say why as it is: "${T("sitePage.err.changes", { n: 5 })}" What does not work`);
+    db().prepare("DELETE FROM site_pages WHERE workspace_id = ? AND version >= 50").run(b.ws);
+    saveSiteSettings(b.ws, { enabled: false });
+    expect(await b.lead()).toContain("switched off now");
+  });
+
+  it("whoever does not pay yet: said plainly, and nobody can start it", async () => {
+    process.env.SITE_WORKSHOP = "paying";
+    const b = team(l);
+    expect(await b.lead()).toMatch(/for businesses on a paid plan[\s\S]*\/plan \(a month: Starter (₪169|€39), Pro (₪399|€89), Business (₪949|€199), [\s\S]*arrange it\)\. Never say that it has begun, or that it is free/);
+    expect((await b.lead()).includes("finished examples")).toBe(l === "he");
+    expect(names(b.ws)).toEqual([]);
+    expect(noneYet(b.ws)).toBe(false);
+    pays(b.ws);
+    expect(await b.lead()).toContain("it can begin now");
+    expect(names(b.ws)).toContain("build_site_page");
+  });
+
+  it("no phone and no mail, money that is gone, tries that did not come out: each said as it is", async () => {
+    const b = team(l, { phone: "", email: "" });
+    expect(await b.lead()).toContain("cannot begin without a phone or an e-mail");
+    expect(await use(b.ws, "build_site_page", { ai_pictures: "none" })).toContain("update_business_info");
+    profileOf(b.ws, l);
+    db().prepare("INSERT INTO site_pages (id, workspace_id, version, status, created_at, updated_at) VALUES (?,?,1,'old',?,?)").run(`was-${b.ws}`, b.ws, Date.now(), Date.now());
+    expect(await b.lead()).toContain(T("sitePage.err.builds"));
+    expect(await use(b.ws, "build_site_page")).toBe(`Not started: ${T("sitePage.err.builds")}`);
+    db().prepare("DELETE FROM site_pages WHERE workspace_id = ?").run(b.ws);
+    for (let i = 0; i < 3; i++) {
+      s.designer.push(async () => Promise.reject(new Error("the line fell")));
+      await job.pageDone(job.buildPage(b.ws).id);
+    }
+    expect(await b.lead()).toContain("promise no day");
+    expect(await use(b.ws, "build_site_page")).toBe(`Not started: ${T("sitePage.err.fell")}`);
+  });
+
+  it("starts it after a yes: with the kind they chose, and with an answer about pictures that is theirs", async () => {
+    const b = team(l);
+    // Nobody answers for them whether pictures may be made with AI; new ones of themselves they allow only on the screen.
+    // What they wrote on the screen stays, and what they say here is added to it: once, however often it is tried.
+    store.keepWords(b.ws, "A.");
+    expect(await use(b.ws, "build_site_page", { look: "minimal", far: 2, wants: " B. " })).toMatch(/^Not started yet: .*ai_pictures: things.*only they can allow it, signed in/);
+    expect(store.pagesOf(b.ws)).toEqual([]);
+    expect(store.wishOf(b.ws)).toEqual({ look: "minimal", far: 2 });
+    expect(await b.lead()).toContain('in their own words (wants), and this they have asked for already: "A.\nB."');
+    s.designer.push(builds(l), rests);
+    expect(await use(b.ws, "build_site_page", { wants: "B.", ai_pictures: "none" })).toMatch(/^The designer started, with no photos of theirs; pictures made with AI: none\. What they send or allow from now on comes in only with a change, once it is ready: do not ask them for more now\. It takes about 45 minutes\..*Nothing online has changed yet\.$/);
+    expect([store.aiChoice(b.ws), store.pagesOf(b.ws)[0].wish]).toEqual(["none", { look: "minimal", far: 2 }]);
+    await job.pageDone(store.pagesOf(b.ws)[0].id);
+    expect(s.talks[0].say).toContain('WHAT THE OWNER ASKS FOR, IN THEIR OWN WORDS:\n"A.\nB."');
+    // They have one now: another in its place only when they ask for exactly that, and then it counts as one.
+    expect(await use(b.ws, "build_site_page")).toMatch(/^Not started: they have a site already\. For a change to it use change_site_page/);
+    expect(await use(b.ws, "build_site_page", { instead: true, look: "designer" })).toBe(`Not started: ${T("sitePage.err.builds")}`);
+    expect(store.wishOf(b.ws)).toEqual({ look: "", far: 2 });
+    expect(store.pagesOf(b.ws)).toHaveLength(1);
+  });
+
+  it("an answer they gave on the screen is not changed in a talk", async () => {
+    const b = team(l);
+    await gives(b.ws, "me");
+    says(b.ws, "me");
+    s.designer.push(builds(l), rests);
+    expect(await use(b.ws, "build_site_page", { ai_pictures: "none" })).toMatch(/^The designer started/);
+    expect(store.aiChoice(b.ws)).toBe("me");
+    await job.pageDone(store.pagesOf(b.ws)[0].id);
+  });
+
+  it("photos they send in the talk go to the site: only theirs, and none that is too small", async () => {
+    const b = team(l);
+    const { ids, note } = await keepOwnerPhotoIds(b.ws, await Promise.all(Array.from({ length: 12 }, async (_x, i) => ({ mime: "image/jpeg", base64: (await photo(i ? 1280 : 300, i ? 960 : 300)).toString("base64") }))));
+    expect(ids).toHaveLength(10);
+    expect(note).toContain("The last 2 were not kept: ask for them again");
+    const notTheirs = await upload(b.ws);
+    const said = await use(b.ws, "add_site_photos", { photos: [{ id: `media:${ids[0]}`, kind: "work" }, { id: `media:${ids[1]}`, kind: "work", about: " x " }, { id: ids[2], kind: "product", about: TEXT[l].services[0][0] }, { id: `media:${notTheirs}`, kind: "place" }] });
+    expect(said).toContain("Added: 2.");
+    expect(said).toContain(`media:${ids[0]}: ${T("sitePage.err.small")}`);
+    expect(said).toContain(`media:${notTheirs}: not a photo the owner sent`);
+    expect(said).toContain("The site has now: work 1, product 1.");
+    expect(store.photosOf(b.ws).map((p) => [p.id, p.kind, p.about])).toEqual([[ids[1], "work", "x"], [ids[2], "product", TEXT[l].services[0][0]]]);
+    expect(await use(b.ws, "add_site_photos", { photos: [{ id: "media:nothing", kind: "work" }] })).toMatch(/^Nothing was added\./);
+  });
+
+  it("who hears of it: the CEO and the designer can start it for the owner, the others know where it is made, nobody else hears a word", async () => {
+    const b = team(l), lead = b.who("ceo").name.split(" · ")[0];
+    const turn = async (key: string, o: object = {}) => {
+      s.talks.length = 0;
+      await runAgentTurn({ agent: b.who(key), channel: "web", history: [], userText: "x", byOwner: true, ...o } as never);
+      const { system, tools } = s.talks[0];
+      return { system, can: tools.includes("build_site_page") };
+    };
+    for (const key of ["ceo", "designer"]) {
+      const { system, can } = await turn(key);
+      expect([key, can, system.includes("start it with build_site_page")]).toEqual([key, true, true]);
+    }
+    for (const key of ["copywriter", "seo"]) {
+      const { system, can } = await turn(key);
+      expect([key, can, system.includes("Never offer to make a website or its code"), system.includes(`or to ${lead}, who can start it`)]).toEqual([key, false, true, true]);
+    }
+    // Asked by a colleague, in a routine, or with her design permission taken away, the designer starts nothing.
+    for (const o of [{ depth: 1, byOwner: false }, { channel: "routine", byOwner: false }]) expect((await turn("designer", o)).can).toBe(false);
+    db().prepare("UPDATE agents SET denied_tools = '[\"design\"]' WHERE id = ?").run(b.who("designer").id);
+    const { system, can } = await turn("designer");
+    expect([can, system.includes("start it with build_site_page"), system.includes("Never offer to make a website")]).toEqual([false, false, true]);
+    for (const [key, o] of [["analyst", {}], ["ceo", { channel: "widget", byOwner: false, conversationId: "c" }]] as const) expect((await turn(key, o)).system).not.toContain("from an empty file");
+    delete process.env.SITE_WORKSHOP;
+    for (const key of ["ceo", "designer", "copywriter"]) expect((await turn(key)).system).not.toContain("from an empty file");
+  });
+
+  it("the page tool does not put the standard page up in place of the site that waits for them", async () => {
+    const b = team(l);
+    says(b.ws, "none");
+    const p = await ready(b);
+    expect(await use(b.ws, "publish_business_page", { live: true })).toMatch(/^Nothing was changed\. .*waits for their own look/);
+    expect(getSiteSettings(b.ws).enabled).toBe(false);
+    job.publishPage(b.ws, p.id);
+    await use(b.ws, "publish_business_page", { live: false });
+    expect(await use(b.ws, "publish_business_page", { live: true })).toContain(`/p/${b.slug}`);
+  });
+
+  it("the four answers of the page interview lead to the new site, where one can begin", async () => {
+    const b = team(l), save = (question: string) => use(b.ws, "save_page_answer", { question, answer: "x y z" });
+    expect(interviewPrompt(b.ws)).toContain("offer the website our designer builds");
+    for (const q of ["story", "praise", "different"]) await save(q);
+    expect(await save("detail")).toContain("build_site_page");
+    says(b.ws, "none");
+    await ready(b);
+    expect(await save("detail")).toContain("only with a change");
+    delete process.env.SITE_WORKSHOP;
+    expect(await save("detail")).toContain("offer to rewrite the page from them");
+  });
+
+  it("the owner hears how it ended, on WhatsApp, and a short answer finds its way", async () => {
+    const b = team(l), no = phone(b.ws), vars = { business: TEXT[l].name, link: `${ENV.publicUrl ?? ""}/site` };
+    line({ wa: true, mail: true });
+    await enter(b);
+    says(b.ws, "none");
+    const letters = sentMail.length;
+    s.designer.push(async (t) => {
+      expect((await call(b.email, "/api/site/page")).json.tell).toBe("wa");
+      await builds(l)(t);
+    }, rests);
+    const p = job.buildPage(b.ws);
+    await job.pageDone(p.id);
+    expect(sent).toEqual([{ to: `whatsapp:${no}`, text: expect.stringContaining(`${T("sitePage.tell.ready", vars)}\n${T("sitePage.tell.reply")}`) }]);
+    // Kept in their conversation as the team's own words: what they answer is acted on, and not held back as somebody else's.
+    expect(kept(b.ws).map((m) => m.role)).toEqual(["user", "assistant"]);
+    expect(kept(b.ws).every((m) => m.author !== OUTSIDE_NOTICE)).toBe(true);
+    s.designer.push(body(l, [], "<p>x</p>"));
+    await job.pageDone(job.buildPage(b.ws, { from: p.id, ask: "x" }).id);
+    expect(sent.at(-1)!.text).toContain(T("sitePage.tell.changed", vars));
+    s.designer.push(async (t) => void (await t.use("write_file", { file: "body", content: "<main>nothing</main>" })), rests, rests, rests);
+    s.faults.push(...Array.from({ length: 9 }, () => [{ level: "stop" as const, what: "x" }]));
+    await job.pageDone(job.buildPage(b.ws, { from: store.pagesOf(b.ws)[0].id, ask: "y" }).id);
+    expect(sent.at(-1)!.text).toContain(T("sitePage.tell.failedChange", vars));
+    expect(sent.at(-1)!.text).not.toContain(T("sitePage.tell.reply"));
+    expect(sentMail.length).toBe(letters);
+    // What the list on the home screen says names the screen as the menu does.
+    const lines = (db().prepare("SELECT summary FROM activity WHERE workspace_id = ? AND kind = 'site'").all(b.ws) as { summary: string }[]).map((x) => x.summary);
+    expect(lines).toHaveLength(3);
+    for (const x of lines) expect(x).toContain(`"${T("nav.site")}"`);
+  });
+
+  it("without WhatsApp they hear by mail, and where neither is set up the work is done all the same", async () => {
+    const b = team(l), quiet = team(l);
+    says(quiet.ws, "none");
+    expect((await ready(quiet)).status).toBe("ready");
+    // A number somebody typed in and never proved to be theirs gets nothing.
+    db().prepare("UPDATE workspaces SET owner_whatsapp = '+972500000009' WHERE id = ?").run(b.ws);
+    line({ wa: true, mail: true });
+    says(b.ws, "none");
+    s.designer.push(async () => Promise.reject(new Error("the line fell")));
+    await job.pageDone(job.buildPage(b.ws).id);
+    expect(sent).toEqual([]);
+    expect(sentMail.at(-1)).toMatchObject({ to: b.email, subject: T("sitePage.tell.subject", { business: TEXT[l].name }), text: T("sitePage.tell.failed", { business: TEXT[l].name, link: `${ENV.publicUrl ?? ""}/site` }) });
+    process.env.SITE_WORKSHOP = "paying";
+    await enter(b);
+    expect((await call(b.email, "/api/site/page")).json).toMatchObject({ locked: true, tell: "mail" });
+  });
+
+  it("Maya offers it once, only when it could begin today; their yes is answered, not held back", async () => {
+    const b = team(l), at = Date.parse("2026-12-24T10:00:00Z");
+    phone(b.ws);
+    line({ wa: true });
+    setOwnerNeeds(b.ws, ["customers"]);
+    for (const k of ["needs", "profile", "customers"]) markNudge(b.ws, k);
+    expect((await nextNudge(b.ws))?.key).toBe("siteNew");
+    process.env.SITE_WORKSHOP = "paying";
+    expect((await nextNudge(b.ws))?.key).toBe("site");
+    process.env.SITE_WORKSHOP = "1";
+    // Sent in the business's daytime, a few days after the last one.
+    db().prepare("UPDATE owner_nudges SET sent_at = ? WHERE workspace_id = ?").run(at - 9 * 864e5, b.ws);
+    db().prepare("UPDATE workspaces SET morning_brief = 1, created_at = ? WHERE id = ?").run(at - 1 * 864e5, b.ws);
+    db().prepare("INSERT INTO conversations (id, workspace_id, channel, created_at, updated_at) VALUES (?,?,'web',?,?)").run(`own-${b.ws}`, b.ws, at, at);
+    db().prepare("INSERT INTO messages (conversation_id, role, content, created_at) VALUES (?,'user','\"x\"',?)").run(`own-${b.ws}`, at - 864e5);
+    vi.useFakeTimers({ now: new Date(at), toFake: ["Date"] });
+    try {
+      await dueNudges();
+    } finally {
+      vi.useRealTimers();
+    }
+    const mine = sent.filter((x) => x.text.includes(T("nudge.siteNew", { name: "Dana", link: `${ENV.publicUrl ?? ""}/site` }).split("\n")[0]));
+    expect(mine).toHaveLength(1);
+    expect(kept(b.ws).map((m) => [m.role, m.author === OUTSIDE_NOTICE])).toEqual([["user", false], ["assistant", false]]);
+    expect((await nextNudge(b.ws))?.key).toBe("site");
+    // While theirs is being made, or waits for them, the standard page is not offered.
+    says(b.ws, "none");
+    await ready(b);
+    expect(await nextNudge(b.ws)).toBeNull();
   });
 });

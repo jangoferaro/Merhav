@@ -23,6 +23,8 @@ type State = {
   consent: string;
   /** The kind of site they asked for, and how far its idea may go; the examples to choose from. */
   wish: Wish;
+  /** What else they ask for on it, in their own words. */
+  words: string;
   examples: SiteExample[];
   /** What they sell, by name: a product is called the same on the page and in the list of prices. */
   services: string[];
@@ -42,6 +44,8 @@ type State = {
   /** For those who pay, and this business does not yet. */
   locked: boolean;
   earlier: { id: string; version: number; updated: number }[];
+  /** How they hear that it is ready, once they left the screen. */
+  tell: "wa" | "mail" | "";
   tookDown?: boolean;
   /** A fault that came to the platform's people instead of the designer. */
   told?: boolean;
@@ -63,6 +67,8 @@ export function SitePageCard({ onLive }: { onLive?: (live: boolean) => void }) {
   const [error, setError] = useState<string | null>(null);
   const [note, setNote] = useState<string | null>(null);
   const [asking, setAsking] = useState(false);
+  /** Typed, and not kept yet. */
+  const [typed, setTyped] = useState<string | null>(null);
 
   const top = useRef<HTMLDivElement>(null);
   const said = useRef<HTMLDivElement>(null);
@@ -140,6 +146,7 @@ export function SitePageCard({ onLive }: { onLive?: (live: boolean) => void }) {
     });
   };
   const call = (p: State["photos"][number], about: string) => about.trim() !== p.about && quietly(() => api<State>("/api/site/page/photos", { method: "POST", body: { id: p.id, kind: p.kind, about: about.trim() } }).then(show));
+  const keepWords = () => typed !== null && typed.trim() !== s.words && quietly(() => api<State>("/api/site/page/words", { method: "PUT", body: { words: typed } }).then((r) => (show(r), setTyped((x) => (x === typed ? null : x)))));
   const drop = async (id: string) => {
     const r = await act("drop", () => api<State>(`/api/site/page/photos/${id}`, { method: "DELETE" }));
     if (r && (r.live || r.page?.status === "ready")) setNote(t("sitePage.removeUsed"));
@@ -167,6 +174,11 @@ export function SitePageCard({ onLive }: { onLive?: (live: boolean) => void }) {
   const material = (
     <div className="space-y-8">
       <SiteLook wish={s.wish} examples={s.examples} later={!!(s.live || s.page)} onChoose={wishFor} />
+      <section>
+        <label htmlFor="site-words" className="font-medium">{t("sitePage.words")}</label>
+        <p className="text-sm text-slate-600">{t("sitePage.wordsHint")}</p>
+        <Textarea id="site-words" rows={3} maxLength={2000} className="mt-2" placeholder={t("sitePage.wordsPh")} value={typed ?? s.words} onChange={(e) => setTyped(e.target.value)} onBlur={keepWords} />
+      </section>
       <section className="space-y-2">
         <h3 className="font-medium">{t("sitePage.photos")}</h3>
         <p className="text-sm text-slate-600">{t("sitePage.photosHint")}</p>
@@ -232,6 +244,8 @@ export function SitePageCard({ onLive }: { onLive?: (live: boolean) => void }) {
   const ready = s.contact && (!s.canDraw || (!!s.choice && !asking));
 
   const p = s.page, live = s.live, still = s.gaveUp || s.locked;
+  // Not theirs yet: what they would get, to look at. The kind they choose is kept for the day it is.
+  const dream = s.locked && !live && !p && !s.photos.length && !s.choice && s.examples.length > 0;
   // What does not work can always be said: when the designer has nothing left for it this month, it comes to us.
   const fixes = s.locked ? 0 : 1;
   const wait = s.waits && !still && <p className="rounded-xl bg-slate-50 p-4 text-sm text-slate-700">{t(`sitePage.err.${s.waits.why}`, { date: day(s.waits.until) })}</p>;
@@ -241,7 +255,7 @@ export function SitePageCard({ onLive }: { onLive?: (live: boolean) => void }) {
         <h2 className="flex items-center gap-2 font-semibold"><Wand2 className="size-4 text-brand-600" aria-hidden /> {t("sitePage.title")}</h2>
         {!live && !p && <p className="mt-1 text-sm text-slate-600">{t("sitePage.intro")}</p>}
       </div>
-      {s.locked && <p className="text-sm text-slate-600">{t(live || p ? "sitePage.lockedLive" : "sitePage.locked")} <a href="/plan" className="text-brand-600 underline">{t("plan.title")}</a></p>}
+      {s.locked && <p className="text-sm text-slate-600">{t(live || p ? "sitePage.lockedLive" : "sitePage.locked")} {!dream && <a href="/plan" className="text-brand-600 underline">{t("sitePage.plans")}</a>}</p>}
       {(s.failed || s.gaveUp) && <p className="rounded-xl bg-amber-50 p-4 text-sm text-amber-900">{t(s.gaveUp ? "sitePage.err.fell" : s.failed === "change" && (live || p) ? "sitePage.failedChange" : "sitePage.failed")}</p>}
 
       {p?.status === "making" && (
@@ -249,7 +263,7 @@ export function SitePageCard({ onLive }: { onLive?: (live: boolean) => void }) {
           <p className="font-medium">{t(p.wrong ? "sitePage.makingFix" : p.ask ? "sitePage.makingChange" : "sitePage.making")}</p>
           <p className="flex items-center gap-2 text-sm text-slate-700"><Loader2 className="size-4 shrink-0 animate-spin" aria-hidden /> {t(`sitePage.stage.${p.stage || "waiting"}`)}</p>
           {p.idea && <p className="text-sm"><span className="text-slate-500">{t("sitePage.idea")}: </span>{p.idea}</p>}
-          <p className="text-sm text-slate-500">{t("sitePage.canLeave")}</p>
+          <p className="text-sm text-slate-500">{t("sitePage.canLeave")}{s.tell && ` ${t(`sitePage.hear.${s.tell}`)}`}</p>
         </section>
       )}
       {p?.status === "ready" && (
@@ -287,6 +301,12 @@ export function SitePageCard({ onLive }: { onLive?: (live: boolean) => void }) {
         </section>
       )}
 
+      {dream && (
+        <>
+          <SiteLook wish={s.wish} examples={s.examples} later={false} onChoose={wishFor} />
+          <a href="/plan" className="inline-flex items-center rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-brand-700">{t("sitePage.plans")}</a>
+        </>
+      )}
       {!live && !p && !(s.locked && !s.photos.length && !s.choice) && (
         <>
           {material}

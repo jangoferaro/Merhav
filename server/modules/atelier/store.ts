@@ -13,7 +13,7 @@ import { ENV } from "../../env";
 import { db, newId, now, tx } from "../../db";
 import { UserError } from "../../errors";
 import { workspaceLocale } from "../../locale";
-import { ownerIsAdmin } from "../../plans";
+import { ownerIsAdmin, workspacePlan } from "../../plans";
 import { parseProfile } from "../../../shared/profile";
 import { wsText } from "../../locale";
 import { brandFor } from "../../../shared/brand";
@@ -32,13 +32,22 @@ export const ourOwn = (ws: string) => ownerIsAdmin(ws) || (process.env.SITE_WORK
 /**
  * Who the designer works for. Nobody, unless SITE_WORKSHOP is set. "own": the platform owner's own business, as the
  * first step. "paying": also those who joined since the new pages, and building and changing are for whoever pays
- * (`locked` in job.ts); what is online stays online. "1": the same, without asking who pays. A business that was here
- * before finds nothing changed.
+ * (`locked`); what is online stays online. "1": the same, without asking who pays. A business that was here before finds
+ * nothing changed.
  */
 export const workshopOn = (ws: string) => {
   const to = process.env.SITE_WORKSHOP ?? "";
   return /^(own|paying|1)$/.test(to) && (ourOwn(ws) || (to !== "own" && joinedSince(ws)));
 };
+/** What a business in its free month may have of this work, in dollars. Nought, as long as nobody decided otherwise. */
+export const trialUsd = () => Number(process.env.SITE_TRIAL_USD) || 0;
+/** A page like this costs us dollars: with SITE_WORKSHOP=paying a trial sees what it would get, and has the standard page. Where trials are open too, a trial is one that has confirmed its mail. */
+export function locked(ws: string) {
+  if (process.env.SITE_WORKSHOP !== "paying" || ourOwn(ws)) return false;
+  const { plan, trial } = workspacePlan(ws);
+  if (plan === "free" || plan === "personal") return true;
+  return trial && !(trialUsd() && (db().prepare("SELECT trial_full FROM workspaces WHERE id = ?").get(ws) as { trial_full: number }).trial_full);
+}
 
 /**
  * "taken": the owner took their pictures back, and it was made out of them. "gone": newer versions took its place. Of
@@ -78,6 +87,11 @@ export const pageOnline = (ws: string): Page | null => {
 export const livePage = (ws: string) => {
   const r = db().prepare("SELECT * FROM site_pages WHERE workspace_id = ? AND status = 'live' ORDER BY version DESC LIMIT 1").get(ws) as PageRow | undefined;
   return r ? pageOf(r) : null;
+};
+/** What the owner has to look at besides the page that is online: the one being made, or made and not yet online. */
+export const nextPage = (ws: string) => {
+  const online = livePage(ws)?.version ?? 0;
+  return pagesOf(ws).find((p) => (p.status === "making" || p.status === "ready") && p.version > online) ?? null;
 };
 export const pagesBeingMade = () => (db().prepare("SELECT * FROM site_pages WHERE status = 'making' ORDER BY created_at").all() as PageRow[]).map(pageOf);
 
@@ -259,6 +273,10 @@ export const wishOf = (ws: string): Wish => {
   return wishFrom(r?.site_look, r?.site_far);
 };
 export const chooseLook = (ws: string, w: Wish) => void db().prepare("UPDATE workspaces SET site_look = ?, site_far = ? WHERE id = ?").run(w.look, w.far, ws);
+/** What else they ask for on it, in their own words: written on the screen, or said to the team, a line each time. */
+export const wordsOf = (ws: string) => (db().prepare("SELECT site_words FROM workspaces WHERE id = ?").get(ws) as { site_words: string } | undefined)?.site_words ?? "";
+export const WORDS = 2000;
+export const keepWords = (ws: string, words: string) => void db().prepare("UPDATE workspaces SET site_words = ? WHERE id = ?").run(words.trim().slice(-WORDS), ws);
 
 // ---- The facts -----------------------------------------------------------------------------------------------------
 
@@ -318,6 +336,6 @@ function inPlace(page: Page): { files: Files; moved: string } {
 export const lostOn = (page: Page, facts: Facts, pictures: Picture[]) => [page.files.body, page.files.css, page.files.title, page.files.description].flatMap((t) => lostMarks(t, facts, pictures));
 /** Everything the owner told us, for holding the words of the page against it: what they asked for on the way too, and what they wrote under a photo. */
 export function toldOf(ws: string): Told {
-  const w = row(ws), more = [...pagesOf(ws).map((p) => p.ask), ...photosOf(ws).map((p) => p.about)].filter(Boolean).join("\n");
+  const w = row(ws), more = [wordsOf(ws), ...pagesOf(ws).map((p) => p.ask), ...photosOf(ws).map((p) => p.about)].filter(Boolean).join("\n");
   return { name: w.name, about: w.business_description, profile: parseProfile(w.profile), content: getSiteContent(ws), locale: localeOf(ws), joined: w.created_at, more };
 }

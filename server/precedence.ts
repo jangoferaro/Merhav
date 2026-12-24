@@ -53,7 +53,7 @@ export function permissionOf(toolName: string): ToolKey | null {
  * same tools for their own work (advice, writing, critique), which no permission of theirs grants or takes away.
  */
 const ROLE_TOOL_PERMISSION: Readonly<Record<string, Readonly<Record<string, ToolKey>>>> = Object.freeze({
-  designer: Object.freeze({ design_toolkit: "design", shot_knowledge: "design" }),
+  designer: Object.freeze({ design_toolkit: "design", shot_knowledge: "design", build_site_page: "design", change_site_page: "design", add_site_photos: "design" }),
 });
 /** The permission a tool needs for this role (null: it needs none beyond the role's own work). */
 export function rolePermissionOf(role: string, toolName: string): ToolKey | null {

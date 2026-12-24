@@ -68,6 +68,26 @@ describe("first questions", () => {
     expect(finishStatus("fl").status).toBe("done");
   });
 
+  it("Maya's hello is kept as the team's own words: the owner's first answer is acted on, not held back as somebody else's", async () => {
+    db().prepare("INSERT INTO workspaces (id, name, locale, created_at, trial_ends_at) VALUES ('hi','x','he',0, 9e15)").run();
+    db().prepare("INSERT INTO owner_phone_verified (phone, workspace_id, at) VALUES ('+972501112233','hi',1)").run();
+    const { ENV } = await import("./env"), was = { ...ENV }, sent: string[] = [];
+    Object.assign(ENV, { twilioSid: "AC1", twilioToken: "t", twilioWhatsappFrom: "+14155238886" });
+    vi.stubGlobal("fetch", vi.fn(async (_url: string, o: { body: unknown }) => (sent.push(new URLSearchParams(String(o.body)).get("Body") ?? ""), new Response(JSON.stringify({ sid: "SM1" }), { status: 201 }))));
+    try {
+      startFinish("hi", { answers: [{ q: "מה העסק?", a: "סטודיו לפילאטיס" }], phone: "050-1112233", website: "" });
+      await finishDone("hi");
+    } finally {
+      vi.unstubAllGlobals();
+      Object.assign(ENV, was);
+    }
+    const { OUTSIDE_NOTICE } = await import("./modules/agents");
+    const kept = db().prepare("SELECT m.role, m.author, m.content FROM messages m JOIN conversations c ON c.id = m.conversation_id WHERE c.workspace_id = 'hi' AND c.channel = 'owner_whatsapp' ORDER BY m.id").all() as { role: string; author: string | null; content: string }[];
+    expect(sent).toHaveLength(1);
+    expect(kept.map((m) => [m.role, m.author === OUTSIDE_NOTICE])).toEqual([["user", false], ["assistant", false]]);
+    expect(JSON.parse(kept[1].content)[0].text).toBe(sent[0]);
+  });
+
   it("promises a WhatsApp only to a number this business verified, never to a typed one", async () => {
     db().prepare("INSERT INTO workspaces (id, name, locale, created_at, trial_ends_at) VALUES ('tl','x','he',0, 9e15)").run();
     startFinish("tl", { answers: [{ q: "מה העסק?", a: "פילאטיס" }], phone: "050-7654321", website: "" });

@@ -5,10 +5,11 @@ import { rateLimit, requireAuth } from "../auth";
 import { tr, wsText } from "../locale";
 import { canDraw } from "../modules/atelier/draw";
 import { examplesFor } from "../modules/atelier/examples";
-import { buildPage, gaveUp, ideaOf, leftOf, LIMITS, locked, publishPage, putRight, takeDown, toApprove, waits } from "../modules/atelier/job";
+import { buildPage, gaveUp, ideaOf, leftOf, LIMITS, publishPage, putRight, takeDown, toApprove, waits } from "../modules/atelier/job";
 import { waHref } from "../modules/atelier/page";
 import { send } from "../modules/atelier/serve";
-import { addPhoto, aiChoice, chooseAi, chooseLook, factsFor, factsOf, getPage, judgePicture, KINDS, livePage, localeOf, pagesOf, photosOf, picturesOf, removePhoto, wishOf, workshopOn, type Kept, type Page } from "../modules/atelier/store";
+import { addPhoto, aiChoice, chooseAi, chooseLook, factsFor, factsOf, getPage, judgePicture, keepWords, KINDS, livePage, localeOf, locked, nextPage, pagesOf, photosOf, picturesOf, removePhoto, wishOf, WORDS, wordsOf, workshopOn, type Kept, type Page } from "../modules/atelier/store";
+import { ownerChannel } from "../modules/ownerline";
 import { getSiteSettings } from "../modules/site";
 import { h, ownerOnly, ws } from "./util";
 
@@ -39,13 +40,11 @@ const view = (p: Page) => ({
 });
 const answer = (w: string) => {
   if (!workshopOn(w)) return { on: false as const };
-  const all = pagesOf(w), live = livePage(w), last = all[0];
-  // What the owner has to look at besides the page that is online: the one being made, or made and not yet online.
-  const next = all.find((p) => (p.status === "making" || p.status === "ready") && p.version > (live?.version ?? 0));
+  const all = pagesOf(w), live = livePage(w), next = nextPage(w), last = all[0];
   return {
     on: true as const, url: `/p/${getSiteSettings(w).slug}`,
-    // The kind of site they want, and how far its idea may go.
-    wish: wishOf(w), examples: examplesFor(localeOf(w)),
+    // The kind of site they want, how far its idea may go, and what else they ask for.
+    wish: wishOf(w), words: wordsOf(w), examples: examplesFor(localeOf(w)),
     canDraw: canDraw(), choice: aiChoice(w), consent: wsText(w, "sitePage.consent"),
     photos: photosOf(w).map((p) => ({ ...p, url: `/api/studio/media/${p.id}/file` })),
     // To name a product by: its price is then the one that stands on the page.
@@ -56,6 +55,8 @@ const answer = (w: string) => {
     waits: waits(w),
     live: live && view(live),
     page: next ? view(next) : null,
+    // How they hear that it is ready, once they left the screen.
+    tell: ownerChannel(w),
     // The last try did not come out well enough to be shown. What stood before it still stands.
     failed: last?.status !== "failed" || last.updated < Date.now() - 14 * 86_400_000 ? "" : last.ask ? ("change" as const) : ("page" as const),
     earlier: all.filter((p) => p.status === "old").map((p) => ({ id: p.id, version: p.version, updated: p.updated })),
@@ -91,6 +92,7 @@ own("/site/page/photos", "post", (w, req) => addPhoto(w, z.object({ id: z.string
 own("/site/page/photos/:id", "delete", (w, req) => void removePhoto(w, req.params.id));
 /** Counted on its own: whoever plays with the slider for a while can still build. */
 own("/site/page/look", "put", (w, req) => chooseLook(w, z.object({ look: z.custom<"" | (typeof LOOKS)[number]>((x) => x === "" || isLook(x)), far: z.custom<(typeof FARS)[number]>(isFar) }).parse(req.body)), ["site-look", 600]);
+own("/site/page/words", "put", (w, req) => keepWords(w, z.object({ words: z.string().max(WORDS) }).parse(req.body).words));
 own("/site/page/choice", "put", (w, req) => {
   const { choice } = z.object({ choice: z.enum(["me", "things", "none"]) }).parse(req.body);
   return chooseAi(w, choice, { text: wsText(w, "sitePage.consent"), by: req.auth!.user!.id });

@@ -107,6 +107,10 @@ export function nudgeTools(ws: string): ToolImpl[] {
       run: async ({ live, anyway, phone }: { live: boolean; anyway?: boolean; phone?: string }) => {
         const { getSiteSettings, saveSiteSettings } = await import("./site");
         const { isDesigned, publishSite, reportText, setContact } = await import("./siteInspect");
+        // Their own site, built from an empty file, is ready: going online is their own press, after they have seen it.
+        const { nextPage, workshopOn } = await import("./atelier/store");
+        if (live && workshopOn(ws) && nextPage(ws)?.status === "ready")
+          return `Nothing was changed. The website our designer built for them is ready and waits for their own look: they put it online themselves, with one press, on the screen "${wsText(ws, "nav.site")}" (${ENV.publicUrl ?? ""}/site). The standard page is switched on there too, if that is what they want meanwhile.`;
         // A page our designer laid out (maybe a minute ago, in this same talk) is opened and tried first.
         if (live && isDesigned(ws)) {
           if (phone?.trim()) setContact(ws, phone);
@@ -169,8 +173,15 @@ export async function nextNudge(ws: string): Promise<{ key: string; vars: Record
       vars: () => ({ link: `${ENV.publicUrl ?? ""}/plan` }),
     },
     {
+      // The site our designer can build for this business alone, once, and only when it could begin today.
+      key: "siteNew",
+      when: async () => (want("customers") || want("content")) && (await import("./atelier/team")).mayBegin(ws),
+      vars: () => ({ link: `${ENV.publicUrl ?? ""}/site` }),
+    },
+    {
       key: "site",
-      when: async () => (want("customers") || want("content")) && !(await import("./site")).getSiteSettings(ws).enabled,
+      // Not while their new site is being made or waits for them.
+      when: async () => (want("customers") || want("content")) && !(await import("./site")).getSiteSettings(ws).enabled && !(await import("./atelier/store")).nextPage(ws),
       vars: () => ({ link: `${ENV.publicUrl ?? ""}/site` }),
     },
   ];
@@ -182,10 +193,9 @@ export async function nextNudge(ws: string): Promise<{ key: string; vars: Record
 export async function dueNudges() {
   const { whatsappConfigured } = await import("../channels");
   if (!whatsappConfigured()) return 0;
-  const { notifyOwner, ownerOf, ownerPhones, teamLead } = await import("./ownerline");
+  const { ownerOf, ownerPhones, teamLead, writeToOwner } = await import("./ownerline");
   const { hasCustomers } = await import("./launch");
   const { isPaused } = await import("./pause");
-  const { appendMessages, findOrCreateConversation, OUTSIDE_NOTICE } = await import("./agents");
   const rows = db()
     .prepare("SELECT id, created_at FROM workspaces WHERE owner_whatsapp != '' AND morning_brief = 1 AND created_at > ?")
     .all(now() - 30 * DAY) as { id: string; created_at: number }[];
@@ -193,9 +203,7 @@ export async function dueNudges() {
   for (const { id, created_at } of rows) {
     const h = localHour(id);
     if (h < 10 || h >= 19) continue;
-    const phones = ownerPhones(id).filter((p) => ownerOf(p) === id);
-    const lead = teamLead(id);
-    if (!phones.length || !lead || hasCustomers(id) || isPaused(id)) continue;
+    if (!ownerPhones(id).some((p) => ownerOf(p) === id) || !teamLead(id) || hasCustomers(id) || isPaused(id)) continue;
     const past = sentNudges(id);
     const last = past.at(-1)?.sent_at ?? created_at;
     if (now() - last < (GAPS[Math.min(past.length, GAPS.length - 1)] ?? 7) * DAY - 2 * 3600e3) continue;
@@ -211,13 +219,8 @@ export async function dueNudges() {
       .get(id) as { name: string } | undefined;
     const text = wsText(id, `nudge.${next.key}` as never, { name: (owner?.name ?? "").split(" ")[0], ...next.vars }).replace("  ", " ");
     markNudge(id, next.key);
-    // In the owner's conversation with the team, so a short reply ("yes") has the context.
-    const conv = findOrCreateConversation(id, lead.id, "agent", "owner_whatsapp", `whatsapp:${phones[0]}`, wsText(id, "ownerLine.title"));
-    appendMessages(conv, [
-      { role: "user", content: wsText(id, "nudge.trigger", { key: next.key }) },
-      { role: "assistant", content: [{ type: "text", text }] },
-    ], OUTSIDE_NOTICE);
-    if (await notifyOwner(id, text)) {
+    // Our own words, kept in the owner's conversation: their short "yes" is an answer to them, and is acted on.
+    if (await writeToOwner(id, next.key, text)) {
       logActivity(id, "nudge", text, { key: next.key });
       sent++;
     }

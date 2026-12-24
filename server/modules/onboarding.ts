@@ -8,8 +8,8 @@ import { installTemplate, listTemplates } from "./templates";
 import { addFrontDesk, ceoOf, installTeam } from "./team";
 import { getTemplate } from "../../shared/templates";
 import { frontDeskOf } from "../upgrades/frontDesk";
-import { notifyOwner, ownerOf, ownerPhones, setOwnerPhones } from "./ownerline";
-import { mailConfigured, sendMail } from "../mailer";
+import { ownerChannel, ownerEmail, setOwnerPhones, writeToOwner } from "./ownerline";
+import { sendMail } from "../mailer";
 import { whatsappConfigured, whatsappSender } from "../channels";
 import { ENV } from "../env";
 import { wsText } from "../locale";
@@ -224,7 +224,7 @@ function runJob(ws: string, input: FinishInput) {
         }
       }
       // The screen shows "ready" at once; Maya's message may wait a little for the website reading.
-      const willGreet = readyChannel(ws) === "wa";
+      const willGreet = ownerChannel(ws) === "wa";
       db().prepare("UPDATE onboarding_jobs SET status = 'done', result = ?, finished_at = ? WHERE workspace_id = ?").run(JSON.stringify({ ...built, greeted: willGreet, site, ...(zero ? { starter: true } : {}) }), now(), ws);
       // One message from Maya: hello, the business is ready, and what the website gave (if it's read by now;
       // else it's told on its own when it is).
@@ -236,32 +236,18 @@ function runJob(ws: string, input: FinishInput) {
         imports.quietImport(ws, false);
       }
       let greeted = false;
-      if (readyChannel(ws) === "wa") {
+      if (ownerChannel(ws) === "wa") {
         const first = ((db().prepare("SELECT u.name FROM users u JOIN members m ON m.user_id = u.id WHERE m.workspace_id = ? AND m.role = 'owner' LIMIT 1").get(ws) as { name: string } | undefined)?.name ?? "").split(" ")[0];
         const siteReady = siteNews && imports.importStatus(ws).status === "ready";
         const { needsOptions } = await import("./nudges");
         const text = wsText(ws, "welcome.waHello", { options: needsOptions(ws), name: first, site: siteNews ? `${siteNews}\n\n` : "", link: `${ENV.publicUrl ?? ""}/${siteReady ? "business" : "dashboard"}` }).replace(/ ,/, ",");
-        greeted = await notifyOwner(ws, text).catch(() => false);
-        if (greeted) {
-          // The hello ends with what the owner needs: kept in their conversation with Maya, so the answer has context.
-          const { markNudge } = await import("./nudges");
-          markNudge(ws, "needs");
-          const { teamLead } = await import("./ownerline");
-          const { appendMessages, findOrCreateConversation, OUTSIDE_NOTICE } = await import("./agents");
-          const lead = teamLead(ws);
-          const phone = ownerPhones(ws).find((p) => ownerOf(p) === ws);
-          if (lead && phone) {
-            const conv = findOrCreateConversation(ws, lead.id, "agent", "owner_whatsapp", `whatsapp:${phone}`, wsText(ws, "ownerLine.title"));
-            appendMessages(conv, [
-              { role: "user", content: wsText(ws, "nudge.trigger", { key: "welcome" }) },
-              { role: "assistant", content: [{ type: "text", text }] },
-            ], OUTSIDE_NOTICE);
-          }
-        }
+        // The hello ends with what the owner needs: their answer, a word or a number, is saved at once.
+        greeted = await writeToOwner(ws, "welcome", text).catch(() => false);
+        if (greeted) (await import("./nudges")).markNudge(ws, "needs");
       }
       const r = { ...built, greeted };
       // They may have left the page: when Maya couldn't write on WhatsApp, an e-mail says it's ready.
-      if (!r.greeted && readyChannel(ws) === "mail")
+      if (!r.greeted && ownerChannel(ws) === "mail")
         await sendMail({ to: ownerEmail(ws), subject: wsText(ws, "welcome.mailReadySubject"), text: wsText(ws, whatsappConfigured() ? "welcome.mailReadyText" : "welcome.mailReadyTextNoWa", { link: `${ENV.publicUrl}/welcome` }) }).catch(() => false);
       // Then the template's blanks, from what they just told us (after "ready": nobody waits for it).
       await import("./profile").then((m) => m.autoFillPlaceholders(ws)).catch(() => {});
@@ -272,21 +258,12 @@ function runJob(ws: string, input: FinishInput) {
   jobs.set(ws, job);
 }
 
-const ownerEmail = (ws: string) =>
-  (db().prepare("SELECT u.email FROM users u JOIN members m ON m.user_id = u.id WHERE m.workspace_id = ? AND m.role = 'owner' LIMIT 1").get(ws) as { email: string } | undefined)?.email ?? "";
-function readyChannel(ws: string): "wa" | "mail" | "" {
-  if (whatsappConfigured() && ownerPhones(ws).some((p) => ownerOf(p) === ws)) return "wa";
-  if (mailConfigured() && ownerEmail(ws)) return "mail";
-  return "";
-}
-
 /** Where the building stands: what the screen shows, whenever it asks. */
 export function finishStatus(ws: string) {
   const r = db().prepare("SELECT status, stage, input, result, error FROM onboarding_jobs WHERE workspace_id = ?").get(ws) as Pick<JobRow, "status" | "stage" | "input" | "result" | "error"> | undefined;
   if (!r) return { status: "none" as const };
-  // "We'll tell you when it's ready" is promised only where it will happen: WhatsApp goes only to a number this
-  // business has verified (a typed number may be someone else's), else the account's e-mail.
-  const tell = readyChannel(ws);
+  // "We'll tell you when it's ready" is promised only where it will happen.
+  const tell = ownerChannel(ws);
   return { status: r.status, stage: r.stage, tell, result: r.status === "done" ? JSON.parse(r.result) : undefined, failed: r.status === "failed" };
 }
 
