@@ -1,0 +1,37 @@
+<main>
+<section class="chart">
+  <p class="row r1" data-a="6/60" aria-hidden="true"><b>ע</b></p>
+  <h1>
+    <span class="row r2" data-a="6/36"><b>{{name}}</b></span>
+    <span class="row r3" data-a="6/24"><b>בודקת ראייה</b></span>
+    <span class="row r4" data-a="6/18"><b>ולא מוכרת משקפיים</b></span>
+  </h1>
+  <p class="row r5" data-a="6/12"><b>{{address}}. {{service.1.duration}}, <bdi>{{service.1.price}}</bdi></b></p>
+  <p class="row r6" data-a="6/9"><b>יוצאים עם מרשם ביד, וקונים איפה שרוצים</b></p>
+  <p class="row r7" data-a="6/6"><b>קראתם את השורה הזאת בלי להתקרב? נתראה בעוד שנתיים</b></p>
+</section>
+
+<section class="lens">
+  <h2>אחת, או שתיים?</h2>
+  <div class="specs">
+    <button type="button" class="eye" aria-label="עדשה אחת">1</button>
+    <svg class="bridge" viewBox="0 0 40 24" preserveAspectRatio="none" aria-hidden="true"><path d="M0 24C6 -7 34 -7 40 24" fill="none" stroke="#000" stroke-width="3" vector-effect="non-scaling-stroke"/></svg>
+    <button type="button" class="eye on" aria-label="עדשה שתיים">2</button>
+  </div>
+  <p class="say">{{service.1.duration}} של השאלה הזאת,<br> ובסוף יש לכם מספר</p>
+  <dl class="list">
+    <div><dt>{{service.1.name}}</dt><dd><bdi>{{service.1.price}}</bdi></dd><dd class="n">{{service.1.duration}}, {{service.1.notes}}</dd></div>
+    <div><dt>{{service.2.name}}</dt><dd><bdi>{{service.2.price}}</bdi></dd><dd class="n">{{service.2.duration}}, {{service.2.notes}}</dd></div>
+    <div><dt>{{service.3.name}}</dt><dd><bdi>{{service.3.price}}</bdi></dd><dd class="n">{{service.3.duration}}, {{service.3.notes}}</dd></div>
+  </dl>
+</section>
+
+<section class="duo">
+  <h2>אדום, או ירוק?</h2>
+  <a class="half red" href="{{tel}}"><b>להתקשר</b><span dir="ltr">{{phone}}</span></a>
+  <a class="half green" href="{{wa:היי עינת, אפשר לקבוע בדיקת ראייה?}}"><b>לכתוב</b><span>{{whatsapp}}בוואטסאפ</span></a>
+  <p class="when">{{hours}}<br>{{address}}</p>
+  <p class="small">{{links}}</p>
+</section>
+</main>
+<a class="bar" href="{{wa:היי עינת, אפשר לקבוע בדיקת ראייה?}}">{{whatsapp}}<span>לקבוע בדיקה בוואטסאפ</span></a>

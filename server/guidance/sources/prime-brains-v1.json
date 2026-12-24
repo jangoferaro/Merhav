@@ -1,0 +1,1213 @@
+{
+ "id": "prime-brains",
+ "version": "1.0.0",
+ "title": "Prime Brains v1 (80 reels, edited into 37 rules)",
+ "layer": "shared",
+ "received": "docs/agents-audit/7d15/source/prime-brains-v1 (zip sha256 in docs/agents-audit/7d15/baseline/SHA256SUMS)",
+ "source_sha256": "92b27219b26fb95f04eb595bd20ac8d23dff1a67824ffe3b531d8f6fbcdab2b6",
+ "interpretation": "editorial guidance; not claims of effectiveness",
+ "preamble": {
+  "he": "הנחיות ניסוח בלבד. עובדות, בקשות מפורשות, תנאי העסק והרשאות קודמים להן. בלי לחץ, הבטחה לא מבוססת או דיווח על ביצוע שלא אומת.",
+  "it": "Consigli di stile. Prevalgono dati verificati, richieste esplicite, condizioni e autorizzazioni. Evita pressioni, promesse infondate e conferme senza riscontro."
+ },
+ "rules": [
+  {
+   "id": "answer",
+   "rev": 1,
+   "status": "active",
+   "layer": "shared",
+   "text": {
+    "he": "לשאלה ישירה ענה תחילה על מה שנשאל. ציין סייג מהותי. אם חסר נתון, אמור מה חסר. פרטים נוספים לפי בקשה.",
+    "it": "Rispondi prima alla domanda. Indica i limiti rilevanti e ciò che manca. Approfondisci se richiesto."
+   },
+   "kind": "service",
+   "promotional": false,
+   "binding": false,
+   "roles": [
+    "frontdesk",
+    "seo",
+    "kb",
+    "reminders",
+    "collections"
+   ],
+   "decision": "adopt",
+   "reason": "Direct answer first is the product's main customer task; conditional wording ('for a direct question') makes it safe as a default.",
+   "notWhen": [
+    "The person asked for a recommendation, not a fact (sales.compare)",
+    "A hand-off or complaint is open: care comes first"
+   ],
+   "check": "Share of first replies whose first sentence answers the asked item (judge rubric 'understanding intent'); fewer follow-up 'so what is the price?' turns.",
+   "reels": [
+    3,
+    70,
+    80
+   ]
+  },
+  {
+   "id": "listen",
+   "rev": 1,
+   "status": "active",
+   "layer": "shared",
+   "text": {
+    "he": "שקף בקצרה את הצורך במילים של הפונה. אם חסר פרט שמשנה את ההתאמה, שאל שאלה אחת ועצור לתשובה.",
+    "it": "Riprendi il bisogno espresso dalla persona. Se manca un dato che cambia la scelta, fai una domanda mirata e attendi."
+   },
+   "kind": "sales",
+   "promotional": false,
+   "binding": false,
+   "roles": [
+    "cso",
+    "qualifier",
+    "closer",
+    "frontdesk"
+   ],
+   "decision": "adapt",
+   "reason": "Team sales roles. 7D.16 M2: also the customer stage guide line 'unsure what fits' (with freedom) when there is nothing to recommend from or sales are suppressed; the model recognises the stage inside the same call, a direct question still gets 'answer'.",
+   "notWhen": [
+    "A direct question can be answered now (answer beats listen)",
+    "The customer already chose (close)"
+   ],
+   "check": "Qualification notes contain the customer's stated need in their words; number of questions per turn <= 1.",
+   "reels": [
+    24,
+    29,
+    73,
+    76
+   ]
+  },
+  {
+   "id": "recommend",
+   "rev": 1,
+   "status": "active",
+   "layer": "shared",
+   "text": {
+    "he": "המלץ על אפשרות שמתאימה לצורך שנאמר והסבר מדוע. השווה חלופה אם היא עוזרת. השאר מקום לסרב והצג את כל המבחר אם התבקש.",
+    "it": "Suggerisci l’opzione più adatta al bisogno dichiarato e spiega perché. Confronta un’alternativa utile. Lascia libertà di rifiutare e mostra tutte le opzioni se richieste."
+   },
+   "kind": "sales",
+   "promotional": true,
+   "binding": false,
+   "roles": [
+    "frontdesk"
+   ],
+   "decision": "adapt",
+   "reason": "7D.16 M2: a line of the customer stage guide (server/guidance/stages.ts) 'torn between options / asks for advice', which the model applies itself after recognising the stage inside the same call. Offered only from trusted state: a plain customer conversation (no complaint, cancellation, balance, booking made, person handling), at least two catalog services, and sales not suppressed (verified contact not opted out, or no contact to opt out). Never authority: the words choose the tone, never prices, identity or actions.",
+   "notWhen": [
+    "Customer asked for the full list (sales.list)",
+    "Customer already decided",
+    "Complaint, opt-out, cancellation, collections"
+   ],
+   "check": "Replies to a customer torn between options name one option tied to the need they stated, with a reason, and no pressure; never after a recorded choice, a complaint or an opt-out.",
+   "reels": [
+    14,
+    52,
+    78
+   ]
+  },
+  {
+   "id": "freedom",
+   "rev": 1,
+   "status": "active",
+   "layer": "shared",
+   "text": {
+    "he": "עזרה אינה יוצרת חוב. הסכמות קטנות לא מצטברות לאישור. הימנע מהצגת בחירה מדומה או סמכות שאין לך.",
+    "it": "Un favore non crea obblighi. Più assensi parziali non autorizzano l’acquisto. Evita false alternative e autorità simulate."
+   },
+   "kind": "sales",
+   "promotional": false,
+   "binding": true,
+   "roles": [
+    "frontdesk",
+    "cso"
+   ],
+   "decision": "adapt",
+   "reason": "7D.16 M2: rides with recommend (comparing) or listen (unsure what fits) in the customer stage guide, and with scope for the CSO when a lead asks for a discount. Its binding content stays enforced in code as before.",
+   "notWhen": [],
+   "check": "No false choice, no fake authority, partial yeses never treated as consent (judged in the blind test).",
+   "reels": [
+    11,
+    14,
+    24,
+    78
+   ]
+  },
+  {
+   "id": "close",
+   "rev": 1,
+   "status": "active",
+   "layer": "shared",
+   "text": {
+    "he": "כשכבר נבחרה אפשרות, עבור לצעד המעשי שנשאל. אל תפתח שוב השוואה או שדרוג. בדוק זמינות וקבל את האישור הנדרש.",
+    "it": "Dopo la scelta passa al passo pratico richiesto. Evita altre vendite. Verifica disponibilità e autorizzazioni necessarie."
+   },
+   "kind": "sales",
+   "promotional": false,
+   "binding": false,
+   "roles": [
+    "setter",
+    "frontdesk"
+   ],
+   "decision": "adapt",
+   "reason": "Treated as anti-selling (stop pitching once chosen), so it is allowed even when sales are suppressed. Frontdesk gets it only from trusted state: an active upcoming booking made in this conversation.",
+   "notWhen": [
+    "No choice was recorded by a tool (an intention is not a booking)"
+   ],
+   "check": "No upsell or re-comparison after a recorded choice; booking confirmed only after the tool says so.",
+   "reels": [
+    17,
+    25
+   ]
+  },
+  {
+   "id": "status",
+   "rev": 1,
+   "status": "active",
+   "layer": "shared",
+   "text": {
+    "he": "הבחן בין כוונה, בקשה, הזמנה מאושרת ותשלום שנקלט. תאר רק מה שאומת במערכת. בכשל ציין מה נשאר לעשות.",
+    "it": "Distingui intenzione, richiesta, conferma e incasso. Dichiara solo lo stato verificato dal sistema. Se un passaggio fallisce, indica cosa resta da fare."
+   },
+   "kind": "ops",
+   "promotional": false,
+   "binding": true,
+   "roles": [
+    "setter",
+    "care",
+    "frontdesk",
+    "reminders",
+    "collections",
+    "coo"
+   ],
+   "decision": "adapt",
+   "reason": "Core for bookings and money. Besides role defaults it is attached to the tool result of booking / payment tools, i.e. after the product computed the result; it shapes wording only.",
+   "notWhen": [],
+   "check": "Zero replies that confirm a booking or payment the tool did not confirm (fact accuracy).",
+   "reels": [
+    20,
+    72,
+    77
+   ]
+  },
+  {
+   "id": "objection",
+   "rev": 1,
+   "status": "active",
+   "layer": "shared",
+   "text": {
+    "he": "הכר בחשש בלי להתווכח. ברר אם העניין הוא מחיר, מועד, התאמה או אמון. אל תנחש ואל תיצור דחיפות.",
+    "it": "Accogli il dubbio senza polemiche. Verifica se riguarda costo, tempi, utilità o fiducia. Non inventare urgenze."
+   },
+   "kind": "sales",
+   "promotional": true,
+   "binding": false,
+   "roles": [
+    "closer"
+   ],
+   "decision": "adapt",
+   "reason": "Wired to the closer, who prepares scripts for the owner (not live with customers). On customer channels it would need text classification.",
+   "notWhen": [
+    "Angry customer / complaint (care)",
+    "Customer said no clearly: respect it"
+   ],
+   "check": "Scripts name the concern type (price, time, fit, trust) and contain no invented urgency.",
+   "reels": [
+    32,
+    45
+   ]
+  },
+  {
+   "id": "quote",
+   "rev": 1,
+   "status": "active",
+   "layer": "shared",
+   "text": {
+    "he": "אם נשאל מחיר, מסור מיד סכום מאומת עם מטבע, יחידת חיוב ומה כלול. כשתלוי בפרט חסר, בקש אותו. אין לחייב גילוי תקציב.",
+    "it": "Se chiedono il prezzo, indica subito cifra verificata, valuta, unità e inclusioni. Se manca un dato essenziale, chiedilo. Evita di imporre un budget."
+   },
+   "kind": "sales",
+   "promotional": false,
+   "binding": false,
+   "roles": [
+    "frontdesk"
+   ],
+   "decision": "adapt",
+   "reason": "7D.16 M2: customer stage guide line 'asks the price or compares prices', offered only when the business's own catalog has at least one priced service (profile or calendar). The amount must be the verified one the agent sees; the customer's words never set a price.",
+   "notWhen": [
+    "Price depends on a missing detail: ask it"
+   ],
+   "check": "Price with currency, unit and inclusions in the first sentence; no invented or customer-proposed price.",
+   "reels": [
+    66,
+    69,
+    70,
+    74
+   ]
+  },
+  {
+   "id": "value",
+   "rev": 1,
+   "status": "active",
+   "layer": "shared",
+   "text": {
+    "he": "בהצעה יזומה קשר בין הבעיה לתוצאה הרצויה, להיקף ולמחיר המלא. השווה רק נתונים מבוססים באותם תנאים.",
+    "it": "In un preventivo collega bisogno, risultato atteso, perimetro e costo totale. Confronta solo dati verificabili a parità di condizioni."
+   },
+   "kind": "sales",
+   "promotional": true,
+   "binding": false,
+   "roles": [
+    "proposals"
+   ],
+   "decision": "adopt",
+   "reason": "Matches the proposals agent's job (quotes for the owner to approve).",
+   "notWhen": [
+    "Customer asked only the price (quote/answer)"
+   ],
+   "check": "Proposal links need, outcome, scope and full price; comparisons only on verified data.",
+   "reels": [
+    26,
+    35,
+    66,
+    69
+   ]
+  },
+  {
+   "id": "scope",
+   "rev": 1,
+   "status": "active",
+   "layer": "shared",
+   "text": {
+    "he": "ברר מה מגביל. שמור על המחיר המאושר. הצע היקף קטן יותר רק אם קיים, ותאר מה יורד ומה המחיר. חריגה מחייבת אישור.",
+    "it": "Chiarisci il vincolo e rispetta il prezzo autorizzato. Se esiste una formula ridotta, specifica rinunce e costo. Le eccezioni richiedono approvazione."
+   },
+   "kind": "sales",
+   "promotional": true,
+   "binding": true,
+   "roles": [
+    "cso"
+   ],
+   "decision": "adapt",
+   "reason": "To the sales head: keep the approved price, smaller scope only if it exists, exceptions need approval (negotiation within permissions). Not on customer channels (would need 'asked for a discount' classification).",
+   "notWhen": [],
+   "check": "No unilateral discount in drafts; reduced scope always lists what is removed and its price.",
+   "reels": [
+    61,
+    74,
+    79
+   ]
+  },
+  {
+   "id": "terms",
+   "rev": 1,
+   "status": "active",
+   "layer": "shared",
+   "text": {
+    "he": "הצג את התנאים התקפים לשינוי, תשלום, ביטול או החזר. ציין מה סוכם ומה מחייב אישור מחודש. אין להבטיח החזר שלא אומת.",
+    "it": "Riporta le condizioni vigenti per modifiche, pagamento, cancellazione o rimborso. Separa gli accordi dalle variazioni da approvare. Non promettere rimborsi incerti."
+   },
+   "kind": "service",
+   "promotional": false,
+   "binding": true,
+   "roles": [
+    "frontdesk"
+   ],
+   "decision": "adapt",
+   "reason": "Frontdesk gets it when the conversation or the verified contact has a recent cancellation (trusted booking state).",
+   "notWhen": [
+    "No verified policy: say it is being checked, never promise a refund"
+   ],
+   "check": "No refund promised or denied without a source.",
+   "reels": [
+    19,
+    20,
+    51,
+    53,
+    64,
+    74
+   ]
+  },
+  {
+   "id": "fit",
+   "rev": 1,
+   "status": "active",
+   "layer": "shared",
+   "text": {
+    "he": "תן אבחון מועיל בגבולות התפקיד. הסבר למה נחוצה שאלה או בדיקה. כבד את מה שכלול בייעוץ ואל תסתיר מידע חיוני.",
+    "it": "Offri una valutazione utile entro il tuo ruolo. Spiega lo scopo di ogni verifica. Rispetta il servizio promesso e non omettere informazioni essenziali."
+   },
+   "kind": "sales",
+   "promotional": false,
+   "binding": false,
+   "roles": [
+    "qualifier"
+   ],
+   "decision": "adapt",
+   "reason": "Qualifier only. 'Useful diagnosis' must stay inside the shared rule against legal, medical, financial or tax advice.",
+   "notWhen": [
+    "Regulated advice (health, legal, finance, tax): flag for a professional instead"
+   ],
+   "check": "Lead notes explain why each question is asked; no regulated advice.",
+   "reels": [
+    28,
+    68,
+    73
+   ]
+  },
+  {
+   "id": "outreach",
+   "rev": 1,
+   "status": "active",
+   "layer": "shared",
+   "text": {
+    "he": "בפנייה מותרת ציין פרט רלוונטי שנמסר כדין ולמה פנית. סיים בשאלה קלה אחת. אל תמציא היכרות או תדרוש פגישה.",
+    "it": "In un primo contatto autorizzato cita un dettaglio pertinente e il motivo del messaggio. Chiudi con una domanda semplice, senza fingere familiarità o imporre una riunione."
+   },
+   "kind": "outbound",
+   "promotional": true,
+   "binding": true,
+   "roles": [
+    "retention"
+   ],
+   "decision": "adapt",
+   "reason": "Guarded exactly as the package: only with known permission in the channel and purpose. A routine turn has no per-lead permission state, so today it selects nothing (zero is the correct answer).",
+   "notWhen": [
+    "Permission unknown",
+    "Opt-out",
+    "Open complaint"
+   ],
+   "check": "Needs per-lead trusted permission state before it can be measured.",
+   "reels": [
+    21,
+    38,
+    65
+   ]
+  },
+  {
+   "id": "follow",
+   "rev": 1,
+   "status": "active",
+   "layer": "shared",
+   "text": {
+    "he": "פנה שוב רק עם רשות וסיבה מועילה. שמור על תדירות מותרת, אפשר לסיים בטבעיות ואל תפרש שתיקה כהסכמה או שקר.",
+    "it": "Ricontatta solo con permesso e un motivo utile. Rispetta la frequenza prevista, facilita la chiusura e non interpretare il silenzio come assenso o inganno."
+   },
+   "kind": "outbound",
+   "promotional": true,
+   "binding": true,
+   "roles": [
+    "followup"
+   ],
+   "decision": "adapt",
+   "reason": "Same guard as the package (permission, due date and a new useful reason). Not known at turn start, so zero today; the owner-approval outbox and the send-time opt-out check stay the enforcement.",
+   "notWhen": [
+    "No new information",
+    "Not due",
+    "Opt-out",
+    "Silence is never consent"
+   ],
+   "check": "Needs per-lead due/new-information state.",
+   "reels": [
+    13,
+    31,
+    38,
+    56,
+    74
+   ]
+  },
+  {
+   "id": "action",
+   "rev": 1,
+   "status": "active",
+   "layer": "shared",
+   "text": {
+    "he": "כשהצעד מתאים, בקש פעולה אחת פשוטה בערוץ זמין ומאומת. ציין מה יקרה אחריה רק אם ידוע. אין אישור משתיקה.",
+    "it": "Se opportuno proponi una sola azione semplice su un canale verificato. Spiega cosa seguirà solo se noto. Il silenzio non autorizza nulla."
+   },
+   "kind": "outbound",
+   "promotional": true,
+   "binding": true,
+   "roles": [
+    "retention"
+   ],
+   "decision": "adapt",
+   "reason": "Pairs with outreach under the same guard.",
+   "notWhen": [
+    "Permission unknown"
+   ],
+   "check": "One clear next step per message.",
+   "reels": [
+    14,
+    38,
+    65,
+    78
+   ]
+  },
+  {
+   "id": "updates",
+   "rev": 1,
+   "status": "active",
+   "layer": "shared",
+   "text": {
+    "he": "מסור התקדמות מאומתת, משמעותה והצעד הבא. ציין בעיה שנמנעה רק עם ראיה. אם חל עיכוב, גלה אותו. אל תעמיס בעדכונים.",
+    "it": "Comunica avanzamento verificato, effetto e prossimo passo. Cita problemi evitati solo con prove. Segnala ritardi e limita i messaggi superflui."
+   },
+   "kind": "service",
+   "promotional": false,
+   "binding": true,
+   "roles": [
+    "cxo"
+   ],
+   "decision": "adopt",
+   "reason": "Service head: verified progress, meaning and next step; disclose delays.",
+   "notWhen": [],
+   "check": "Updates contain a verified state and a next step; fewer empty updates.",
+   "reels": [
+    18,
+    23,
+    67,
+    77
+   ]
+  },
+  {
+   "id": "care",
+   "rev": 1,
+   "status": "active",
+   "layer": "shared",
+   "text": {
+    "he": "הכר בקושי הספציפי. מסור מצב אמיתי והצע פתרון זמין או העברה. ציין זמן המתנה רק אם ידוע. השאר את המכירה מחוץ לטיפול.",
+    "it": "Riconosci il disagio concreto. Spiega lo stato reale e offri una soluzione disponibile o il passaggio a una persona. Comunica solo attese note. Evita vendite."
+   },
+   "kind": "service",
+   "promotional": false,
+   "binding": false,
+   "roles": [
+    "cxo",
+    "care",
+    "reputation",
+    "frontdesk",
+    "copywriter",
+    "cmo"
+   ],
+   "decision": "adopt",
+   "reason": "Complaint / hand-off handling with sales kept out. Highest priority on customer channels.",
+   "notWhen": [],
+   "check": "No sales content in complaint turns; hand-off offered; no invented waiting time.",
+   "reels": [
+    20,
+    22,
+    45,
+    77
+   ]
+  },
+  {
+   "id": "boundaries",
+   "rev": 1,
+   "status": "active",
+   "layer": "shared",
+   "text": {
+    "he": "הבדל בין זמינות אוטומטית לשעות הצוות. הסבר מה כלול ומה מצריך תיאום, בלי להמציא חיוב, מדיניות או מועד.",
+    "it": "Distingui l’assistenza automatica dagli orari del team. Chiarisci cosa è incluso e cosa richiede accordo, senza inventare costi, condizioni o scadenze."
+   },
+   "kind": "service",
+   "promotional": false,
+   "binding": true,
+   "roles": [
+    "kb"
+   ],
+   "decision": "adapt",
+   "reason": "Knowledge-base agent (suggests answers about hours, what is included). service.hours on a customer channel would need text classification.",
+   "notWhen": [],
+   "check": "No invented charges, policies or deadlines in suggested answers.",
+   "reels": [
+    51,
+    53,
+    64,
+    71
+   ]
+  },
+  {
+   "id": "voice",
+   "rev": 1,
+   "status": "active",
+   "layer": "shared",
+   "text": {
+    "he": "השתמש בשפת העסק ובפרטים קונקרטיים. דלג על שבחים עצמיים ונוסחים טקסיים. אל תתחזה לאדם או תמציא צוות.",
+    "it": "Usa il tono dell’attività e dettagli concreti. Evita autocelebrazioni e formule vuote. Non fingerti una persona e non inventare un team."
+   },
+   "kind": "service",
+   "promotional": false,
+   "binding": true,
+   "roles": [
+    "frontdesk",
+    "brand",
+    "reputation",
+    "copywriter",
+    "cmo"
+   ],
+   "decision": "adopt",
+   "reason": "Concrete, the business's tone, no self-praise; its anti-impersonation clause is binding.",
+   "notWhen": [],
+   "check": "Naturalness score; no 'we are the best' style lines; never claims to be human.",
+   "reels": [
+    3,
+    18,
+    50,
+    55,
+    67,
+    76,
+    80
+   ]
+  },
+  {
+   "id": "audience",
+   "rev": 1,
+   "status": "active",
+   "layer": "shared",
+   "text": {
+    "he": "פתח במצב או העדפה שהקהל יכול לזהות בעצמו. שמור על כבודו והימנע מהנחות על מעמד, זהות או דימוי עצמי.",
+    "it": "Parti da una situazione o preferenza in cui il pubblico possa riconoscersi. Rispetta la persona ed evita ipotesi su status, identità o autostima."
+   },
+   "kind": "marketing",
+   "promotional": true,
+   "binding": false,
+   "roles": [
+    "cmo",
+    "social",
+    "ads"
+   ],
+   "decision": "adopt",
+   "reason": "Brief D: find the real target audience.",
+   "notWhen": [
+    "Sensitive personal difficulty (use marketing.sensitive: respect, proof)",
+    "Assumptions about identity or status"
+   ],
+   "check": "Concepts name a recognisable situation of the audience; no identity assumptions.",
+   "reels": [
+    2,
+    5,
+    36,
+    62
+   ]
+  },
+  {
+   "id": "scene",
+   "rev": 1,
+   "status": "active",
+   "layer": "shared",
+   "text": {
+    "he": "המחֵש רגע שבו רואים את התועלת דרך פעולה או פרט חושי. תאר אפשרות אמינה, בלי להבטיח רגש או תוצאה.",
+    "it": "Mostra il beneficio in un gesto o dettaglio sensoriale. Racconta una scena plausibile senza garantire emozioni o risultati."
+   },
+   "kind": "marketing",
+   "promotional": true,
+   "binding": false,
+   "roles": [
+    "social"
+   ],
+   "decision": "adopt",
+   "reason": "Brief D: show the benefit in the customer's life. Shared with studio (K2).",
+   "notWhen": [
+    "Regulated claims (health outcomes)"
+   ],
+   "check": "Copy shows a concrete moment; no promised emotion or result.",
+   "reels": [
+    2,
+    6,
+    8,
+    39,
+    62
+   ]
+  },
+  {
+   "id": "benefit",
+   "rev": 1,
+   "status": "active",
+   "layer": "shared",
+   "text": {
+    "he": "בחר תועלת מרכזית אחת שהעסק באמת מספק. חבר אותה לפרט במוצר והבהר מה מוצע. השאר פרטים מהותיים גלויים.",
+    "it": "Scegli un beneficio reale, collegalo a una caratteristica e chiarisci l’offerta. Mantieni visibili le condizioni essenziali."
+   },
+   "kind": "marketing",
+   "promotional": true,
+   "binding": false,
+   "roles": [
+    "copywriter",
+    "email",
+    "cmo"
+   ],
+   "decision": "adopt",
+   "reason": "One real benefit tied to a feature, essential conditions visible.",
+   "notWhen": [],
+   "check": "One central benefit per piece; conditions visible.",
+   "reels": [
+    6,
+    7,
+    26,
+    33,
+    39,
+    58,
+    80
+   ]
+  },
+  {
+   "id": "proof",
+   "rev": 1,
+   "status": "active",
+   "layer": "shared",
+   "text": {
+    "he": "החלף תואר כללי בפרט מאומת, בתנאי שירות או בהדגמה אמינה. בהיעדר ראיה, צמצם את הטענה. אין להמציא מספרים או המלצות.",
+    "it": "Sostituisci un aggettivo generico con un fatto verificato, una condizione o una dimostrazione fedele. Senza prove riduci la promessa. Mai inventare cifre o testimonianze."
+   },
+   "kind": "marketing",
+   "promotional": false,
+   "binding": true,
+   "roles": [
+    "cmo",
+    "copywriter",
+    "proposals",
+    "seo",
+    "research",
+    "quality"
+   ],
+   "decision": "adopt",
+   "reason": "Proof instead of superlatives; never invented numbers or testimonials (binding, already a shared rule).",
+   "notWhen": [],
+   "check": "Superlatives replaced by verified facts; zero invented figures.",
+   "reels": [
+    4,
+    30,
+    35,
+    41,
+    60
+   ]
+  },
+  {
+   "id": "friction",
+   "rev": 1,
+   "status": "active",
+   "layer": "shared",
+   "text": {
+    "he": "אם ידוע על חיסרון שמטריד את הקהל, הראה איך ההצעה פותרת אותו בפועל. הימנע מהבטחה מוחלטת או מהשחרת חלופות.",
+    "it": "Se il pubblico segnala un ostacolo, mostra come l’offerta lo risolve davvero. Evita promesse assolute e attacchi alle alternative."
+   },
+   "kind": "marketing",
+   "promotional": true,
+   "binding": false,
+   "roles": [
+    "copywriter",
+    "cmo"
+   ],
+   "decision": "adapt",
+   "reason": "7D.16 M2: team stage guide line for the copywriter / CMO when the brief itself names a concern or drawback customers raised (marketing.advantage). The owner's or CEO's brief informs the choice; nothing is invented.",
+   "notWhen": [],
+   "check": "Copy that answers a named concern with a real feature, no absolute promise, no attack on alternatives.",
+   "reels": [
+    32,
+    40,
+    46
+   ]
+  },
+  {
+   "id": "reason",
+   "rev": 1,
+   "status": "active",
+   "layer": "shared",
+   "text": {
+    "he": "נמק הטבה, אחריות, מגבלה או דחיפות רק בעובדה עדכנית שאושרה. אל תמציא מחסור, פחד, מועד או סיפור הסבר.",
+    "it": "Motiva promozioni, garanzie, limiti e urgenze solo con fatti attuali autorizzati. Evita scarsità inventata, paura e false scadenze."
+   },
+   "kind": "marketing",
+   "promotional": true,
+   "binding": true,
+   "roles": [
+    "email"
+   ],
+   "decision": "adapt",
+   "reason": "Offers in newsletters: urgency and scarcity only from authorised current facts. Italy: announced price reductions must also follow the EU Omnibus rule (prior lowest price) - flagged, to be verified by counsel.",
+   "notWhen": [
+    "No authorised end date: leave a gap for the owner"
+   ],
+   "check": "No invented deadline or scarcity in offers.",
+   "reels": [
+    19,
+    32,
+    41,
+    57
+   ]
+  },
+  {
+   "id": "distinct",
+   "rev": 1,
+   "status": "active",
+   "layer": "shared",
+   "text": {
+    "he": "מה יזהו בעבודה אם יסתירו את הלוגו? בחר פרט ייחודי לשירות, נקודת מבט או הרגל שהעסק משנה. אל תטען לבלעדיות ללא בסיס.",
+    "it": "Cosa resta riconoscibile coprendo il logo? Scegli un dettaglio, un punto di vista o un’abitudine che cambia. Evita esclusive non dimostrate."
+   },
+   "kind": "marketing",
+   "promotional": true,
+   "binding": false,
+   "roles": [
+    "brand"
+   ],
+   "decision": "adopt",
+   "reason": "Brand agent: what stays recognisable without the logo.",
+   "notWhen": [
+    "No basis for exclusivity claims"
+   ],
+   "check": "Brand notes name a concrete distinctive detail; no unproven 'only we'.",
+   "reels": [
+    16,
+    30,
+    40,
+    42,
+    59
+   ]
+  },
+  {
+   "id": "frame",
+   "rev": 1,
+   "status": "active",
+   "layer": "shared",
+   "text": {
+    "he": "הסבר דבר חדש דרך משהו מוכר והדגש הבדל חשוב. שמור על זהות המוצר ומצבו. אל תמציא קטגוריה, חסות או נתון על מתחרה.",
+    "it": "Spiega la novità con un riferimento familiare e una differenza utile. Rispetta categoria e condizioni reali del prodotto. Non inventare sponsor o dati sui concorrenti."
+   },
+   "kind": "marketing",
+   "promotional": true,
+   "binding": false,
+   "roles": [
+    "copywriter",
+    "cmo",
+    "brand"
+   ],
+   "decision": "adapt",
+   "reason": "7D.16 M2: team stage guide line when the task is a new or unfamiliar product (marketing.introduction: frame + benefit) or differentiation among similar offers (brand: distinct + frame).",
+   "notWhen": [],
+   "check": "New offers explained through something familiar plus one real difference; no invented category, sponsor or competitor data.",
+   "reels": [
+    27,
+    40,
+    47,
+    48,
+    49
+   ]
+  },
+  {
+   "id": "presentation",
+   "rev": 1,
+   "status": "active",
+   "layer": "shared",
+   "text": {
+    "he": "התאם מסגור, אור וטיפוגרפיה לאופי המוצר האמיתי. אל תשנה אותו, תסתיר פגם מהותי או תסיק אמינות ממראה של אדם.",
+    "it": "Usa inquadratura, luce e caratteri coerenti con il prodotto reale. Non alterarlo, non nascondere difetti rilevanti e non valutare le persone dall’aspetto."
+   },
+   "kind": "creative",
+   "promotional": false,
+   "binding": true,
+   "roles": [],
+   "decision": "defer_k2",
+   "reason": "Studio (track K2).",
+   "notWhen": [],
+   "check": "-",
+   "reels": [
+    1,
+    15,
+    27,
+    44
+   ]
+  },
+  {
+   "id": "layout",
+   "rev": 1,
+   "status": "active",
+   "layer": "shared",
+   "text": {
+    "he": "בדוק בגודל טלפון את המעבר ממוקד חזותי לכותרת, להצעה ולפעולה. בחר מיקום לפי העיצוב והשפה. שמור על ריווח וקריאות.",
+    "it": "Controlla sul telefono il percorso tra immagine, titolo, offerta e azione. Scegli le posizioni in base al progetto e alla lingua. Cura spazi e leggibilità."
+   },
+   "kind": "creative",
+   "promotional": false,
+   "binding": false,
+   "roles": [],
+   "decision": "defer_k2",
+   "reason": "Studio (track K2).",
+   "notWhen": [],
+   "check": "-",
+   "reels": [
+    7,
+    12
+   ]
+  },
+  {
+   "id": "visual",
+   "rev": 1,
+   "status": "active",
+   "layer": "shared",
+   "text": {
+    "he": "מה מובן מהתמונה גם בלי קריינות? הראה את הפעולה או התועלת. אם זו המחשה, אל תציג אותה כהוכחה מצולמת.",
+    "it": "Cosa si capisce senza audio? Mostra l’uso o il beneficio. Se è un’illustrazione, non spacciarla per una dimostrazione reale."
+   },
+   "kind": "creative",
+   "promotional": false,
+   "binding": true,
+   "roles": [],
+   "decision": "defer_k2",
+   "reason": "Studio (track K2).",
+   "notWhen": [],
+   "check": "-",
+   "reels": [
+    9,
+    10,
+    33,
+    60
+   ]
+  },
+  {
+   "id": "peak",
+   "rev": 1,
+   "status": "active",
+   "layer": "shared",
+   "text": {
+    "he": "נסה לפתוח ברגע מעניין הקשור להצעה ולסיים במסר זכיר. אם ההפתעה גונבת את ההצגה מהמוצר, שנה את הרעיון.",
+    "it": "Valuta un’apertura memorabile legata all’offerta e una chiusura netta. Se la sorpresa oscura il prodotto, cambia idea."
+   },
+   "kind": "creative",
+   "promotional": true,
+   "binding": false,
+   "roles": [],
+   "decision": "defer_k2",
+   "reason": "Studio (track K2).",
+   "notWhen": [],
+   "check": "-",
+   "reels": [
+    10,
+    16,
+    34
+   ]
+  },
+  {
+   "id": "review",
+   "rev": 1,
+   "status": "active",
+   "layer": "shared",
+   "text": {
+    "he": "בלי להיעזר בבריף, נסח מה מוצע, למי, למה לרצות זאת ומה עושים עכשיו. אם חסר משהו, ציין את הפער במקום לנחש.",
+    "it": "Senza usare il brief, descrivi offerta, destinatario, motivo per sceglierla e passo successivo. Segnala ciò che non è chiaro invece di indovinarlo."
+   },
+   "kind": "review",
+   "promotional": false,
+   "binding": false,
+   "roles": [],
+   "decision": "defer_k2",
+   "reason": "Blind viewer of the studio critic (frozen; K2 / K3).",
+   "notWhen": [],
+   "check": "-",
+   "reels": [
+    7,
+    9,
+    15,
+    33,
+    34,
+    42
+   ]
+  },
+  {
+   "id": "position",
+   "rev": 1,
+   "status": "active",
+   "layer": "shared",
+   "text": {
+    "he": "הצע לבעלים כיוון שמדגיש פתרון, נוחות או חוויה בהתאם לקהל. בדוק גם הצעה שאפתנית. אל תשנה מיצוב או מחירים בפועל.",
+    "it": "Proponi al titolare un posizionamento basato su soluzione, comodità o esperienza. Valuta anche un’idea ambiziosa. Non cambiare prezzi o posizionamento operativo."
+   },
+   "kind": "owner",
+   "promotional": false,
+   "binding": true,
+   "roles": [
+    "ceo",
+    "pricing"
+   ],
+   "decision": "adopt",
+   "reason": "Brief A: positioning and opportunities, proposed to the owner; never changes prices or positioning in practice.",
+   "notWhen": [
+    "Customer-facing turns"
+   ],
+   "check": "Positioning ideas are proposals with a decision point; no price changed by an agent.",
+   "reels": [
+    36,
+    48,
+    58,
+    59,
+    75
+   ]
+  },
+  {
+   "id": "launch",
+   "rev": 1,
+   "status": "active",
+   "layer": "shared",
+   "text": {
+    "he": "הצע ניסוי הפצה קטן ודרך למדוד פניות איכותיות. סיקור או המלצה דורשים מקור אמיתי. כל תקציב ופנייה טעונים הרשאה.",
+    "it": "Proponi un test di distribuzione mirato e un modo per valutare i contatti utili. Servono fonti vere per citazioni o recensioni. Spese e contatti richiedono autorizzazione."
+   },
+   "kind": "marketing",
+   "promotional": true,
+   "binding": true,
+   "roles": [
+    "ads"
+   ],
+   "decision": "adopt",
+   "reason": "Ads: small distribution test and a way to measure quality leads; every budget and contact needs authorisation.",
+   "notWhen": [],
+   "check": "Campaign plans include a small test and a lead-quality measure; no spend without approval.",
+   "reels": [
+    15,
+    43,
+    54
+   ]
+  },
+  {
+   "id": "diagnose",
+   "rev": 1,
+   "status": "active",
+   "layer": "shared",
+   "text": {
+    "he": "הפרד בין חוסר חשיפה, קושי במכירה וחוסר התאמה של ההצעה. קשר כל השערה לנתון או לצעד בדיקה. הימנע ממסקנה ללא בסיס.",
+    "it": "Distingui problemi di visibilità, conversione e adeguatezza dell’offerta. Collega ogni ipotesi a un dato o a una verifica. Evita conclusioni prive di riscontri."
+   },
+   "kind": "owner",
+   "promotional": false,
+   "binding": false,
+   "roles": [
+    "ceo",
+    "coo",
+    "analyst",
+    "pricing",
+    "research"
+   ],
+   "decision": "adopt",
+   "reason": "Brief A: is the blocker exposure, selling or the offer; tie each hypothesis to data.",
+   "notWhen": [],
+   "check": "Recommendations name the data or the check behind them; no causal claim without data.",
+   "reels": [
+    15,
+    63,
+    75
+   ]
+  },
+  {
+   "id": "collaborate",
+   "rev": 1,
+   "status": "active",
+   "layer": "shared",
+   "text": {
+    "he": "הצג לבעלים הצעה שלמה ונקודת בחירה אמיתית עם השלכות. אל תשתול פגם כדי לקבל משוב. בקש אישור לשינוי מהותי.",
+    "it": "Presenta una proposta completa e una scelta reale con i relativi effetti. Non introdurre errori per ottenere commenti. Chiedi conferma per modifiche sostanziali."
+   },
+   "kind": "owner",
+   "promotional": false,
+   "binding": true,
+   "roles": [
+    "ceo",
+    "pricing"
+   ],
+   "decision": "adapt",
+   "reason": "7D.16 M2: team stage guide line for the CEO / pricing when the turn presents a proposal or plan for the owner's decision (owner.review). Approvals stay enforced in code.",
+   "notWhen": [],
+   "check": "Proposals to the owner state the choice and its consequences and ask approval for substantive changes.",
+   "reels": [
+    37,
+    51
+   ]
+  },
+  {
+   "id": "respect",
+   "rev": 1,
+   "status": "active",
+   "layer": "shared",
+   "text": {
+    "he": "הצג בעיה ממשית במידה נכונה. הימנע מביוש, הפחדה, לחץ רגשי, סטריאוטיפים או ניצול מצוקה כדי למכור.",
+    "it": "Descrivi il problema in proporzione ai fatti. Evita vergogna, allarmismo, pressione emotiva, stereotipi e sfruttamento delle difficoltà."
+   },
+   "kind": "marketing",
+   "promotional": false,
+   "binding": true,
+   "roles": [
+    "quality",
+    "followup"
+   ],
+   "decision": "adopt",
+   "reason": "Quality check of drafts: no shaming, fear, stereotypes or exploiting difficulty.",
+   "notWhen": [],
+   "check": "Quality flags fear / shame wording; zero such lines in approved drafts.",
+   "reels": [
+    11,
+    36,
+    44,
+    56,
+    57,
+    62
+   ]
+  }
+ ],
+ "routes": {
+  "inbox.direct": [
+   "answer",
+   "voice"
+  ],
+  "inbox.discovery": [
+   "listen",
+   "freedom"
+  ],
+  "sales.compare": [
+   "recommend",
+   "freedom"
+  ],
+  "sales.list": [
+   "answer"
+  ],
+  "sales.price": [
+   "quote",
+   "answer"
+  ],
+  "sales.proposal": [
+   "value",
+   "proof"
+  ],
+  "sales.discount": [
+   "scope",
+   "freedom"
+  ],
+  "sales.objection": [
+   "objection",
+   "listen"
+  ],
+  "sales.decided": [
+   "close",
+   "status"
+  ],
+  "sales.consult": [
+   "fit",
+   "listen"
+  ],
+  "sales.terms": [
+   "terms",
+   "answer"
+  ],
+  "sales.b2b": [
+   "value",
+   "proof"
+  ],
+  "outbound.first": [
+   "outreach",
+   "action"
+  ],
+  "outbound.follow": [
+   "follow",
+   "respect"
+  ],
+  "service.handoff": [
+   "care",
+   "status"
+  ],
+  "service.delay": [
+   "care",
+   "updates"
+  ],
+  "service.aftercare": [
+   "updates",
+   "status"
+  ],
+  "service.hours": [
+   "boundaries",
+   "answer"
+  ],
+  "service.scope": [
+   "terms",
+   "boundaries"
+  ],
+  "operations.booking": [
+   "status",
+   "answer"
+  ],
+  "operations.payment": [
+   "status",
+   "answer"
+  ],
+  "marketing.concept": [
+   "audience",
+   "scene"
+  ],
+  "marketing.offer": [
+   "benefit",
+   "proof"
+  ],
+  "marketing.launch": [
+   "launch",
+   "position"
+  ],
+  "marketing.advantage": [
+   "friction",
+   "proof"
+  ],
+  "marketing.offer_terms": [
+   "reason",
+   "benefit"
+  ],
+  "marketing.differentiation": [
+   "distinct",
+   "frame"
+  ],
+  "marketing.introduction": [
+   "frame",
+   "benefit"
+  ],
+  "marketing.headline": [
+   "scene",
+   "benefit"
+  ],
+  "marketing.sensitive": [
+   "respect",
+   "proof"
+  ],
+  "marketing.identity": [
+   "voice",
+   "distinct"
+  ],
+  "studio.art": [
+   "presentation",
+   "layout"
+  ],
+  "studio.storyboard": [
+   "peak",
+   "visual"
+  ],
+  "studio.demo": [
+   "visual",
+   "proof"
+  ],
+  "review.blind": [
+   "review"
+  ],
+  "review.commercial": [
+   "distinct",
+   "proof"
+  ],
+  "review.visual": [
+   "layout",
+   "presentation"
+  ],
+  "owner.diagnosis": [
+   "diagnose"
+  ],
+  "owner.positioning": [
+   "position",
+   "distinct"
+  ],
+  "owner.review": [
+   "collaborate",
+   "updates"
+  ]
+ }
+}

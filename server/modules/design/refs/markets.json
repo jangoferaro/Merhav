@@ -1,0 +1,215 @@
+{
+  "_about": "T9: market scope of the reference library (server/profession/core.ts MarketScope), keyed by reference id. markets: the markets a reference reaches (absent = every market; every market named = reviewed as shared: its origin is a fact, its principle transfers). variants: spans of a field that belong to some markets only (a market not named gets the span removed). Checked by server/profession/design/markets.test.ts against the library.",
+  "animade-sugru-three-second-manifesto": {
+    "variants": [
+      {
+        "span": "short Hebrew lines",
+        "he": "short Hebrew lines",
+        "it": "short lines"
+      }
+    ]
+  },
+  "dia-squarespace-spoken-rhythm-square": {
+    "variants": [
+      {
+        "span": "the client's Hebrew name",
+        "he": "the client's Hebrew name",
+        "it": "the client's name"
+      }
+    ]
+  },
+  "dumbar-dandad-imagine-variable-font": {
+    "variants": [
+      {
+        "span": "a Hebrew anchor word for the client (e.g. 'תדמיינו', 'סוף סוף')",
+        "he": "a Hebrew anchor word for the client (e.g. 'תדמיינו', 'סוף סוף')",
+        "it": "an anchor word for the client"
+      },
+      {
+        "span": "If no Hebrew variable font",
+        "he": "If no Hebrew variable font",
+        "it": "If no variable font"
+      }
+    ]
+  },
+  "mvsm-flyknit-single-thread": {
+    "variants": [
+      {
+        "span": "the Hebrew wordmark",
+        "he": "the Hebrew wordmark",
+        "it": "the wordmark"
+      }
+    ]
+  },
+  "pentagram-bfi-lff-light-projected-letters": {
+    "variants": [
+      {
+        "span": "the Hebrew headline",
+        "he": "the Hebrew headline",
+        "it": "the headline"
+      }
+    ]
+  },
+  "pentagram-paypal-gesture-motion": {
+    "variants": [
+      {
+        "span": "for Hebrew kinetic type",
+        "he": "for Hebrew kinetic type",
+        "it": "for kinetic type"
+      },
+      {
+        "span": "horizontal push RTL",
+        "he": "horizontal push RTL",
+        "it": "horizontal push"
+      }
+    ]
+  },
+  "dia-nuits-sonores-particles-blast-type": {
+    "variants": [
+      {
+        "span": "from Hebrew text outlines",
+        "he": "from Hebrew text outlines",
+        "it": "from text outlines"
+      }
+    ]
+  },
+  "futuredeluxe-shy-garden-stillness": {
+    "variants": [
+      {
+        "span": ", with type 'עצרו. נשמו.' style copy (client-written)",
+        "he": ", with type 'עצרו. נשמו.' style copy (client-written)",
+        "it": ", with a two-word imperative line as copy (client-written)"
+      }
+    ]
+  },
+  "leftchannel-herbert-matter-collage-parallax": {
+    "variants": [
+      {
+        "span": "Let Hebrew titles simply cut on",
+        "he": "Let Hebrew titles simply cut on",
+        "it": "Let titles simply cut on"
+      }
+    ]
+  },
+  "moth-marie-curie-googly-eye-euphemisms": {
+    "variants": [
+      {
+        "span": "a Hebrew idiom",
+        "he": "a Hebrew idiom",
+        "it": "a local idiom"
+      }
+    ]
+  },
+  "cub-trumpfacts-rig-for-speed": {
+    "variants": [
+      {
+        "span": "record Hebrew VO",
+        "he": "record Hebrew VO",
+        "it": "record the voice-over"
+      }
+    ]
+  },
+  "fieldwork-intermission-ellipsis-time": {
+    "variants": [
+      {
+        "span": ", especially in Hebrew where dots can be misread as niqqud",
+        "he": ", especially in Hebrew where dots can be misread as niqqud"
+      }
+    ]
+  },
+  "figma-push-it-hand-closeups": {
+    "variants": [
+      {
+        "span": " (Hebrew RTL/English)",
+        "he": " (Hebrew RTL/English)"
+      }
+    ]
+  },
+  "peach-blossom-tekes-ligature-per-scent": {
+    "markets": [
+      "he",
+      "it"
+    ],
+    "variants": [
+      {
+        "span": " For Hebrew names, ligature practice differs and needs specialist care.",
+        "he": " For Hebrew names, ligature practice differs and needs specialist care."
+      }
+    ]
+  },
+  "emunah-winer-olami-hebrew-double-meaning": {
+    "markets": [
+      "he"
+    ]
+  },
+  "shenkar-hebrew-type-only-posters": {
+    "markets": [
+      "he"
+    ]
+  },
+  "iontef-avenir-next-world-hebrew-geometry": {
+    "markets": [
+      "he"
+    ]
+  },
+  "fontef-aeonik-hebrew-specialist-partners": {
+    "markets": [
+      "he"
+    ]
+  },
+  "anderson-haggadah-reverse-contrast-hebrew": {
+    "markets": [
+      "he"
+    ]
+  },
+  "relevant-bezalel-trilingual-holiday": {
+    "markets": [
+      "he"
+    ]
+  },
+  "nawal-arafat-trilingual-public-space": {
+    "markets": [
+      "he"
+    ]
+  },
+  "grilli-gt-america-intl-interpretation": {
+    "markets": [
+      "he"
+    ]
+  },
+  "hadar-state-of-things-bilingual-catalogue": {
+    "markets": [
+      "he"
+    ]
+  },
+  "carla-palette-ke-gusto-question-mark": {
+    "markets": [
+      "he",
+      "it"
+    ]
+  },
+  "landor-milano-imperia-pasta-ligatures": {
+    "markets": [
+      "he",
+      "it"
+    ]
+  },
+  "ey-studio-alemagna-postwar-panettone": {
+    "markets": [
+      "he",
+      "it"
+    ]
+  },
+  "adrem-maiarelli-iessi-responsive-label": {
+    "markets": [
+      "he",
+      "it"
+    ]
+  },
+  "ricciarini-giobatta-crate-tin": {
+    "markets": [
+      "he",
+      "it"
+    ]
+  }
+}

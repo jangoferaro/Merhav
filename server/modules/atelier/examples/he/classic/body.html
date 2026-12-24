@@ -1,0 +1,70 @@
+<header class="bar">
+  <a class="name" href="#top">{{name}}</a>
+  <nav aria-label="בדף הזה"><a href="#trees">העצים</a><a href="#prices">מחירים</a><a href="#visit">איך מגיעים</a></nav>
+  <a class="tel" href="{{tel}}"><bdi>{{phone}}</bdi></a>
+  <a class="wa" href="{{wa:שלום גד, ראיתי את העצים באתר ויש לי שאלה}}" aria-label="לכתוב לגד בוואטסאפ">{{whatsapp}}<span>וואטסאפ</span></a>
+</header>
+
+<main id="top">
+<section class="first">
+  <div class="say">
+    <h1>עץ בן ארבעים, בגובה שמונים סנטימטר.</h1>
+    <p>עצי בונסאי למכירה, טיפול ופנסיון. {{area}}.</p>
+    <a class="go" href="{{wa:שלום גד, אפשר לשאול על אחד העצים?}}">{{whatsapp}}<span>לשאול על עץ בוואטסאפ</span></a>
+  </div>
+  <button type="button" class="plate stage" data-tree="0" aria-label="לראות את {{service.1.name}} בגדול">
+    <span class="tab"><b>{{service.1.name}}</b> {{service.1.price}}</span>
+    <span class="tree"><img src="{{img:white}}" alt="עץ בונסאי ותיק: גזע לבן ומפותל שענף ארוך יוצא ממנו, צמרת ירוקה רחבה ועציץ חום" fetchpriority="high"></span>
+  </button>
+</section>
+
+<section class="trees" id="trees">
+  <div class="top"><h2>העצים שבמשתלה היום</h2><p>העץ שבתמונה הוא העץ שתקבלו.<br>כולם כאן באותו קנה מידה.</p></div>
+  <ul>
+    <li><button type="button" class="plate" data-tree="1" aria-label="לראות את {{service.2.name}} בגדול"><img src="{{img:rock}}" alt="עץ שגדל על סלע מכוסה טחב, במגש סגלגל" loading="lazy"></button><div class="tag"><h3>{{service.2.name}}</h3><p>{{service.2.notes}}</p><p class="cost">{{service.2.price}}</p><a href="{{wa:שלום גד, העץ ״על הסלע״ עדיין אצלך?}}" aria-label="לשאול על {{service.2.name}} בוואטסאפ">{{whatsapp}}</a></div></li>
+    <li><button type="button" class="plate" data-tree="2" aria-label="לראות את {{service.3.name}} בגדול"><img src="{{img:two}}" alt="עץ עם גזע אפור וגזע חום שכרוכים זה בזה, בעציץ אדום" loading="lazy"></button><div class="tag"><h3>{{service.3.name}}</h3><p>{{service.3.notes}}</p><p class="cost">{{service.3.price}}</p><a href="{{wa:שלום גד, העץ ״שני גזעים״ עדיין אצלך?}}" aria-label="לשאול על {{service.3.name}} בוואטסאפ">{{whatsapp}}</a></div></li>
+    <li><button type="button" class="plate" data-tree="3" aria-label="לראות את {{service.4.name}} בגדול"><img src="{{img:floors}}" alt="עץ שהעלים שלו מסודרים בקומות, זו מעל זו" loading="lazy"></button><div class="tag"><h3>{{service.4.name}}</h3><p>{{service.4.notes}}</p><p class="cost">{{service.4.price}}</p><a href="{{wa:שלום גד, העץ ״הקומות״ עדיין אצלך?}}" aria-label="לשאול על {{service.4.name}} בוואטסאפ">{{whatsapp}}</a></div></li>
+    <li><button type="button" class="plate" data-tree="4" aria-label="לראות את {{service.5.name}} בגדול"><img src="{{img:wind}}" alt="אורן נמוך שכל הענפים שלו נוטים לצד אחד, כמו ברוח" loading="lazy"></button><div class="tag"><h3>{{service.5.name}}</h3><p>{{service.5.notes}}</p><p class="cost">{{service.5.price}}</p><a href="{{wa:שלום גד, העץ ״עם הרוח״ עדיין אצלך?}}" aria-label="לשאול על {{service.5.name}} בוואטסאפ">{{whatsapp}}</a></div></li>
+    <li><button type="button" class="plate" data-tree="5" aria-label="לראות את {{service.6.name}} בגדול"><img src="{{img:pale}}" alt="עץ נמוך ורחב עם עלים בהירים, בעציץ עגול" loading="lazy"></button><div class="tag"><h3>{{service.6.name}}</h3><p>{{service.6.notes}}</p><p class="cost">{{service.6.price}}</p><a href="{{wa:שלום גד, העץ ״עלים כסופים״ עדיין אצלך?}}" aria-label="לשאול על {{service.6.name}} בוואטסאפ">{{whatsapp}}</a></div></li>
+    <li><button type="button" class="plate" data-tree="6" aria-label="לראות את {{service.7.name}} בגדול"><img src="{{img:lean}}" alt="עץ עם גזע נטוי וענף אחד ארוך שיורד מתחת לעציץ" loading="lazy"></button><div class="tag"><h3>{{service.7.name}}</h3><p>{{service.7.notes}}</p><p class="cost">{{service.7.price}}</p><a href="{{wa:שלום גד, העץ ״הנוטה״ עדיין אצלך?}}" aria-label="לשאול על {{service.7.name}} בוואטסאפ">{{whatsapp}}</a></div></li>
+  </ul>
+</section>
+
+<section class="prices" id="prices">
+  <h2>מחירים</h2>
+  <dl>
+    <div><dt>{{service.8.name}}</dt><dd class="cost">{{service.8.price}}</dd><dd>{{service.8.notes}}</dd></div>
+    <div><dt>{{service.9.name}}</dt><dd class="cost">{{service.9.price}}</dd><dd>{{service.9.notes}}</dd></div>
+    <div><dt>{{service.10.name}}</dt><dd class="cost">{{service.10.price}}</dd><dd>{{service.10.notes}}</dd></div>
+    <div><dt>{{service.11.name}}</dt><dd class="cost">{{service.11.price}}</dd><dd>{{service.11.notes}}</dd></div>
+  </dl>
+</section>
+
+<section class="who">
+  <figure class="photo"><img src="{{img:terrace}}" alt="עץ בונסאי על עמוד אבן בחצר המשתלה, באור של אחר הצהריים" loading="lazy"></figure>
+  <div>
+    <h2>גד יערי</h2>
+    <p>את העץ הראשון קיבלתי מאבא שלי בגיל תשע. הוא עומד ליד השער, והוא היחיד כאן שלא למכירה.</p>
+    <p>מי שקונה אצלי עץ יכול לשאול עליו גם בעוד עשר שנים.</p>
+  </div>
+</section>
+
+<section class="visit" id="visit">
+  <figure class="photo"><img src="{{img:wall}}" alt="עץ בונסאי לפני קיר אבן, ומאחוריו גג רעפים אדום" loading="lazy"></figure>
+  <div class="how">
+    <h2>המשתלה</h2>
+    <p><a href="{{map}}" target="_blank" rel="noopener">{{address}}</a>, מאחורי הבית עם הגג האדום.</p>
+    <p>{{hours}}</p>
+    <p class="ways"><a class="go" href="{{wa:שלום גד, רציתי לבוא לראות את העצים. מתי נוח?}}">{{whatsapp}}<span>לתאם ביקור בוואטסאפ</span></a><a class="call" href="{{tel}}"><bdi>{{phone}}</bdi></a></p>
+  </div>
+</section>
+</main>
+
+<footer>{{links}}<p>התמונות אמיתיות, מארכיון חופשי, ושום עץ לא צויר.</p></footer>
+
+<dialog class="hall" aria-label="העצים בגדול">
+  <div class="track"></div>
+  <button type="button" class="shut" aria-label="לסגור"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
+  <button type="button" class="turn on" aria-label="העץ הבא"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4l-8 8 8 8" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
+  <button type="button" class="turn off" aria-label="העץ הקודם"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4l8 8-8 8" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
+</dialog>

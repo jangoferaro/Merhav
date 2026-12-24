@@ -1,71 +1,54 @@
 import type { Express } from "express";
-import type { Server } from "http";
-import path from "path";
-import fs from "fs";
 import express from "express";
+import path from "node:path";
+import fs from "node:fs";
+import { ENV } from "./env";
+import { applyMarketToHtml } from "../shared/marketHtml";
+import { brandFor } from "../shared/brand";
 
-/**
- * במצב פיתוח: מריץ את Vite במצב middleware בתוך אותו שרת Express,
- * כדי שלא צריך שרת נפרד ולא צריך proxy — הכל על אותה כתובת/פורט.
- */
-export async function setupVite(app: Express, server: Server) {
-  const { createServer: createViteServer } = await import("vite");
+const root = path.resolve(import.meta.dirname, "..");
 
-  const vite = await createViteServer({
-    root: path.resolve(process.cwd(), "client"),
-    server: {
-      middlewareMode: true,
-      hmr: { server },
-    },
-    appType: "custom",
-  });
+let indexHtml: string | undefined;
 
-  app.use(vite.middlewares);
-
-  app.use("*", async (req, res, next) => {
-    const url = req.originalUrl;
-
-    try {
-      const clientIndex = path.resolve(process.cwd(), "client", "index.html");
-      let html = await fs.promises.readFile(clientIndex, "utf-8");
-      html = await vite.transformIndexHtml(url, html);
-      res.status(200).set({ "content-type": "text/html" }).end(html);
-    } catch (error) {
-      vite.ssrFixStacktrace(error as Error);
-      next(error);
-    }
-  });
-}
-
-/** במצב פרודקשן: מגיש את קבצי ה-build הסטטיים של הלקוח. */
-export function serveStatic(app: Express) {
-  const distPath = path.resolve(process.cwd(), "dist", "client");
-
-  if (!fs.existsSync(distPath)) {
-    throw new Error(
-      `לא נמצאה תיקיית build בנתיב ${distPath}. הריצו קודם "npm run build".`
-    );
+export async function setupClient(app: Express, isProd: boolean) {
+  // Each deployment serves only its own brand's files: the Hebrew site never answers with AIGENTI.it icons.
+  const brandKey = brandFor(ENV.market).key;
+  app.use("/brand/:key", (req, res, next) => (req.params.key === brandKey ? next() : res.status(404).end()));
+  // Browsers also ask for /favicon.ico on their own; answer with this deployment's brand icon.
+  // In production Vite has copied client/public into dist/client.
+  const ico = path.join(root, ...(isProd ? ["dist", "client"] : ["client", "public"]), "brand", brandKey, "favicon.ico");
+  if (fs.existsSync(ico)) app.get("/favicon.ico", (_req, res) => res.set("Cache-Control", "public, max-age=86400").sendFile(ico));
+  // Search engines: robots.txt and a sitemap of the business pages (per host: a business's own domain
+  // lists only its page and posts).
+  const { robots, sitemap, pageFor, pageMeta, injectMeta } = await import("./modules/seo");
+  app.get("/robots.txt", (req, res) => res.type("text/plain").set("Cache-Control", "public, max-age=3600").send(robots(req.get("host") ?? "")));
+  app.get("/sitemap.xml", (req, res) => res.type("application/xml").set("Cache-Control", "public, max-age=3600").send(sitemap(req.get("host") ?? "")));
+  if (!isProd) {
+    const { createServer } = await import("vite");
+    const vite = await createServer({
+      configFile: path.join(root, "vite.config.ts"),
+      // The dev server never serves the database or the data folder (/@fs/ reaches the whole repo).
+      server: { middlewareMode: true, fs: { deny: [".env", ".env.*", "**/data/**", "**/*.db", "**/*.db-*"] } },
+      appType: "spa",
+      plugins: [{ name: "market-html", transformIndexHtml: (html: string) => applyMarketToHtml(html, ENV.market) }],
+    });
+    app.use(vite.middlewares);
+    return;
   }
-
-  // קבצי ה-JS/CSS מ-Vite כוללים hash בשם הקובץ עצמו (למשל
-  // index-BZu89vT6.js) — אם התוכן משתנה, השם משתנה. לכן בטוח
-  // לתת להם קאש אגרסיבי וארוך.
-  app.use(
-    express.static(distPath, {
-      index: false,
-      setHeaders: (res, filePath) => {
-        if (filePath !== path.resolve(distPath, "index.html")) {
-          res.setHeader("Cache-Control", "public, max-age=31536000, immutable");
-        }
-      },
-    })
-  );
-
-  // index.html עצמו חייב תמיד להיבדק מחדש מול השרת — אחרת דפדפן
-  // (בעיקר Safari במובייל) יכול להישאר תקוע על גרסה ישנה בלי שום
-  // דרך להבחין שיש עדכון, גם אחרי deploy מוצלח.
-  app.use("*", (_req, res) => {
-    res.setHeader("Cache-Control", "no-cache, no-store, must-revalidate");
-    res.sendFile(path.resolve(distPath, "index.html"));
+  const dist = path.join(root, "dist", "client");
+  app.use(express.static(dist, { index: false, maxAge: "1h" }));
+  app.get("*", (req, res) => {
+    const index = path.join(dist, "index.html");
+    if (!fs.existsSync(index)) return res.status(500).send("Run `npm run build` first.");
+    indexHtml ??= applyMarketToHtml(fs.readFileSync(index, "utf8"), ENV.market);
+    // A business page: its own title, description, picture and structured data, for link previews and search.
+    let html = indexHtml;
+    try {
+      const page = pageFor(req.get("host") ?? "", req.path);
+      if (page) html = injectMeta(indexHtml, pageMeta(page.ws, page.post));
+    } catch (e) {
+      console.error("page meta:", (e as Error).message);
+    }
+    res.type("html").set("Cache-Control", "no-cache").send(html);
   });
 }

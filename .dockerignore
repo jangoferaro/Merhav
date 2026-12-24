@@ -1,0 +1,23 @@
+node_modules
+dist
+data
+.env
+.git
+docs
+*.log
+.env*
+!.env.example
+*.db
+*.db-*
+COORDINATION.md
+audit-poc
+server/**/*.test.ts
+client/src/**/*.test.ts
+# Release: test, lab and QA material stays out of the image
+scripts
+!scripts/start.sh
+!scripts/fetch-sam.mjs
+server/**/fixtures
+server/**/__snapshots__
+server/**/evidence.ts
+outputs

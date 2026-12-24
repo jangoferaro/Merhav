@@ -1,40 +1,33 @@
-import { Component } from "react";
-import type { ErrorInfo, ReactNode } from "react";
+import { Component, type ReactNode } from "react";
 
-type Props = { children: ReactNode };
-type State = { hasError: boolean };
+// Shown outside every provider, so the words are here, by the page's language.
+const TEXT = {
+  he: { title: "משהו השתבש בתצוגה", body: "הנתונים שלך שמורים. טעינה מחדש של העמוד תחזיר הכל.", button: "לטעון מחדש" },
+  it: { title: "Qualcosa è andato storto", body: "I tuoi dati sono al sicuro. Ricarica la pagina e torna tutto a posto.", button: "Ricarica" },
+} as const;
 
-export default class ErrorBoundary extends Component<Props, State> {
-  state: State = { hasError: false };
-
-  static getDerivedStateFromError(): State {
-    return { hasError: true };
+/** Instead of a blank page, a calm message and one button that reloads. */
+export class ErrorBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+  static getDerivedStateFromError() {
+    return { failed: true };
   }
-
-  componentDidCatch(error: Error, info: ErrorInfo) {
-    console.error("[ErrorBoundary]", error, info);
+  componentDidCatch(error: unknown) {
+    console.error(error);
   }
-
   render() {
-    if (this.state.hasError) {
-      return (
-        <div
-          dir="rtl"
-          className="flex min-h-[100dvh] flex-col items-center justify-center gap-4 bg-background px-6 text-center text-foreground">
-          <p className="text-[1.15rem] font-light">משהו נשבר כאן</p>
-          <p className="max-w-sm text-[0.9rem] leading-relaxed text-muted-foreground">
-            אפשר לרענן את הדף ולנסות שוב.
-          </p>
-          <button
-            type="button"
-            onClick={() => window.location.reload()}
-            className="rounded-full border border-border bg-card/60 px-5 py-2.5 text-[0.9rem] transition-all duration-200 hover:border-primary/40 hover:bg-primary/[0.07] active:scale-[0.97]">
-            רענון
+    if (!this.state.failed) return this.props.children;
+    const t = document.documentElement.lang.startsWith("it") ? TEXT.it : TEXT.he;
+    return (
+      <div role="alert" className="flex min-h-screen items-center justify-center p-6 text-center">
+        <div className="max-w-sm space-y-3">
+          <h1 className="text-xl font-semibold">{t.title}</h1>
+          <p className="text-slate-600">{t.body}</p>
+          <button className="rounded-lg bg-brand-600 px-4 py-2 font-medium text-white" onClick={() => window.location.reload()}>
+            {t.button}
           </button>
         </div>
-      );
-    }
-
-    return this.props.children;
+      </div>
+    );
   }
 }

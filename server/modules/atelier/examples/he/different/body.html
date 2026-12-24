@@ -1,0 +1,88 @@
+<main>
+<header class="wall">
+  <p class="what">ספרים יד שנייה<br>{{area}}</p>
+</header>
+
+<ol class="pile">
+  <li class="b hard blank" data-w=".9">
+    <svg class="bird" viewBox="0 0 220 180" aria-hidden="true">
+      <g class="fl">
+        <path class="far" d="M124 82C124 46 108 14 74 -4C70 26 80 62 104 94Z"/>
+        <g class="lg"><path d="M106 134V163M92 166H121M126 131V163M113 166H142"/></g>
+        <path class="tl" d="M66 100L9 127Q3 131 8 136L15 143Q18 146 24 144L84 132Z"/>
+        <path class="bd" d="M44 118C62 84 96 67 121 62C131 58 136 48 139 36L172 44C181 62 185 92 169 112C153 133 116 143 88 137C70 133 54 127 44 118Z"/>
+        <path class="nk" d="M132 57C137 52 139 44 140 38L171 46C175 54 177 62 178 70C162 76 142 70 132 57Z"/>
+        <path class="wg" d="M133 80C104 74 72 88 34 124C64 129 112 132 136 110C145 101 144 85 133 80Z"/>
+        <path class="br" d="M78 95L94 125M98 84L116 122"/>
+        <path class="near" d="M128 84C122 44 98 6 56 -16C54 18 70 62 104 98Z"/>
+        <g class="hd"><circle cx="156" cy="33" r="19.5"/><path class="bk" d="M173 29Q184 32 190 40Q180 42 173 42Z"/><circle class="ey" cx="162" cy="29" r="4.6"/><circle cx="162.6" cy="29" r="2.1" fill="#15130f"/><path class="ml" d="M184 38l26 8-5 17-26-8z"/></g>
+      </g>
+    </svg>
+    <label class="sr" for="t">שם הספר שאתם מחפשים</label>
+    <input id="t" class="t" type="text" maxlength="48" autocomplete="off" enterkeyhint="done" placeholder="איזה ספר חסר לכם?">
+  </li>
+  <li class="b hard rules" data-w="-.5" style="--c:#cf2a1e;--i:#fff1d2"><h1 class="t f-suez">{{name}}</h1></li>
+  <li class="b hard" data-w=".7" style="--c:#15244f;--i:#ffc93c;--r:5;--l:2"><p class="t f-secular">לכל ספר משומש</p></li>
+  <li class="b soft" data-w="-.9" style="--c:#f4b51e;--i:#171411;--r:2;--l:7"><p class="t f-karantina">יש שני סיפורים</p></li>
+  <li class="b hard" data-w=".4" style="--c:#fbf1dc;--i:#c5241b;--r:7;--l:3"><p class="t f-frank">רק אחד מהם מודפס</p></li>
+
+  <li class="b pages" data-w="-.6" style="--c:#d8442a;--r:3;--l:5;--h:15">
+    <div class="slip letter" aria-hidden="true" style="--at:46%;--peek:15;--tilt:-3deg">
+      <span class="note">היה בעמוד 112, בספר שהדפים שלו עוד היו דבוקים. רינה לא הגיעה עד שם.</span>
+      <span class="paper"><span>רינה,</span><span>אם מצאת את זה, סימן שהגעת לאמצע.</span><span>אז ככה: יום חמישי, בשבע, ליד הקולנוע.</span><span>אני אחכה גם אם תאחרי.</span><span class="end">ש.</span></span>
+    </div><i class="face"></i>
+    <button type="button" class="grab" aria-label="לשלוף את המכתב מתוך הספר" aria-expanded="false" style="--at:46%;--peek:15;--tilt:-3deg"></button>
+  </li>
+  <li class="b hard plain" data-w=".7" style="--c:#1f6a51;--i:#f3d58a;--r:5;--l:2" aria-hidden="true"><svg class="orn" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3L24.5 15.5L37 20L24.5 24.5L20 37L15.5 24.5L3 20L15.5 15.5Z"/></svg></li>
+
+  <li class="b hard" data-w=".8" style="--c:#171512;--i:#fff;--r:2;--l:4"><p class="t f-retro">22,000 ספרים</p></li>
+  <li class="b soft" data-w="-.4" style="--c:#a6d3f2;--i:#15244f;--r:6;--l:2"><p class="t f-david">ואני זוכר איפה כל אחד עומד</p></li>
+
+  <li class="b pages" data-w=".9" style="--c:#e9a928;--r:2;--l:8;--h:12">
+    <div class="slip list" aria-hidden="true" style="--at:22%;--peek:13;--tilt:4deg">
+      <span class="note">סימנייה מתוך ספר בישול. אני עוד חושב על השורה הרביעית.</span>
+      <span class="paper"><span>חלב</span><span>ביצים</span><span>נורות</span><span>להגיד לו</span><span>לחם</span></span>
+    </div><i class="face"></i>
+    <button type="button" class="grab" aria-label="לשלוף את רשימת הקניות מתוך הספר" aria-expanded="false" style="--at:22%;--peek:13;--tilt:4deg"></button>
+  </li>
+  <li class="b hard plain" data-w="-.7" style="--c:#8d1f3f;--i:#f7c7d0;--r:2;--l:5" aria-hidden="true"><svg class="orn" viewBox="0 0 40 40" aria-hidden="true"><path d="M2 16C8 8 14 8 20 16S32 24 38 16V24C32 32 26 32 20 24S8 16 2 24Z"/></svg></li>
+
+  <li class="b set" data-w="-.3" style="--r:4;--l:3"><span>{{service.1.name}}</span><b>{{service.1.price}}</b></li>
+  <li class="b set" data-w=".35" style="--r:3;--l:4"><span>{{service.2.name}}</span><b>{{service.2.price}}</b></li>
+  <li class="b set" data-w="-.2" style="--r:4.6;--l:2.6"><span>{{service.3.name}}</span><b>{{service.3.price}}</b></li>
+
+  <li class="b pages" data-w=".7" style="--c:#0f7c6c;--r:7;--l:2;--h:14">
+    <div class="slip flower" aria-hidden="true" style="--at:58%;--peek:14;--tilt:-5deg">
+      <span class="note">רקפת. מישהו ייבש אותה בתוך מדריך לאינסטלציה.</span>
+      <span class="paper"><svg viewBox="0 0 220 300" aria-hidden="true"><path class="st" d="M112 98C120 150 96 196 104 286"/><path class="lf" d="M104 262C70 250 44 262 22 238C40 206 84 206 104 262Z"/><path class="lv" d="M104 262C84 238 60 234 34 236"/><path class="p1" d="M108 104C84 96 62 60 74 20C98 34 112 66 114 100Z"/><path class="p2" d="M116 102C104 66 112 30 138 8C152 42 142 80 122 104Z"/><path class="p1" d="M118 106C126 78 150 54 184 48C184 80 156 106 124 112Z"/><path class="p3" d="M104 108C80 106 52 92 40 62C70 56 98 76 112 104Z"/><path class="cp" d="M100 104C108 96 124 98 128 108C124 122 106 122 100 104Z"/></svg></span>
+    </div><i class="face"></i>
+    <button type="button" class="grab" aria-label="לשלוף את הפרח מתוך הספר" aria-expanded="false" style="--at:58%;--peek:14;--tilt:-5deg"></button>
+  </li>
+  <li class="b hard plain" data-w="-.4" style="--c:#1c4f93;--i:#ffd35c;--r:2;--l:4" aria-hidden="true"><svg class="orn" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 9A11 11 0 1 1 19.9 9ZM19 1h2v5h-2zM19 34h2v5h-2zM1 19h5v2H1zM34 19h5v2h-5z"/></svg></li>
+
+  <li class="b hard rules" data-w="-.8" style="--c:#0d5a40;--i:#f6dc92;--r:2;--l:3"><a class="go" href="{{wa:היי יונה, יש לנו ספרייה שלמה למכור. מתי אפשר לבוא לראות?}}"><span class="hold"><span class="t f-suez">קונה ספריות שלמות</span></span>{{whatsapp}}</a></li>
+  <li class="b soft thin" data-w=".5" style="--c:#fff;--i:#0d5a40;--r:8;--l:4"><p class="t f-alef">סבתא השאירה שלושים ארגזים? אני בא עם טנדר</p></li>
+
+  <li class="b pages" data-w="-.9" style="--c:#c5321f;--r:3;--l:6;--h:11">
+    <div class="slip ticket" aria-hidden="true" style="--at:30%;--peek:12;--tilt:3deg">
+      <span class="note">עמוד 31. הוא הגיע לתחנה שלו ולא חזר לספר.</span>
+      <span class="paper"><small>כרטיס נסיעה</small><b>קו 5</b><small>הלוך</small><i>018274</i></span>
+    </div><i class="face"></i>
+    <button type="button" class="grab" aria-label="לשלוף את כרטיס האוטובוס מתוך הספר" aria-expanded="false" style="--at:30%;--peek:12;--tilt:3deg"></button>
+  </li>
+  <li class="b hard plain" data-w=".6" style="--c:#3a3f1e;--i:#e8c65a;--r:6;--l:2" aria-hidden="true"><svg class="orn" viewBox="0 0 40 40" aria-hidden="true"><path d="M4 27L17 20C19 11 25 7 30 7C34 7 36 10 36 13L40 15L35 17C35 25 28 31 18 30Z"/></svg></li>
+
+  <li class="b soft" data-w=".6" style="--c:#0e8587;--i:#fff;--r:4;--l:2"><a class="go" href="{{wa:היי יונה, נראה לי ששכחתי משהו בתוך ספר}}"><span class="hold"><span class="t f-asakim">שכחתם משהו בתוך ספר?</span></span>{{whatsapp}}</a></li>
+  <li class="b hard thin" data-w="-.5" style="--c:#3c1d1a;--i:#ffe7c2;--r:2;--l:6"><p class="t f-miriam">{{hours}}</p></li>
+  <li class="b hard" data-w=".3" style="--c:#f7c6a0;--i:#1b1512;--r:6;--l:2"><p class="t f-carmelit">{{address}}</p></li>
+  <li class="b soft" data-w="-.4" style="--c:#fff;--i:#15130f;--r:2;--l:3"><a class="go tel" href="{{tel}}" dir="ltr"><span class="t f-heebo">{{phone}}</span></a></li>
+
+  <li class="b hard enc" data-w=".12" style="--r:3;--l:3"><span>אנציקלופדיה</span><b>א</b></li>
+  <li class="b hard enc" data-w="-.1" style="--r:3.4;--l:2.6"><span>אנציקלופדיה</span><b>ב</b><p class="free">חינם.<br>רק תיקחו.</p></li>
+  <li class="b hard enc" data-w=".08" style="--r:2.8;--l:3.2"><span>אנציקלופדיה</span><b>ג</b></li>
+  <li class="b hard enc" data-w="0" style="--r:3;--l:3"><span>אנציקלופדיה</span><b>ד</b></li>
+</ol>
+<div class="shade" aria-hidden="true"></div>
+</main>
+<footer class="floor">{{links}}</footer>
+<a class="bar" href="{{wa:היי יונה, חיפשתי ספר ואולי הוא אצלך}}">{{whatsapp}}<span>לשאול את יונה בוואטסאפ</span></a>

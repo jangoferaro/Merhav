@@ -1,0 +1,79 @@
+[
+ {
+  "name": "white",
+  "w": 1760,
+  "h": 1380,
+  "mime": "image/webp",
+  "origin": "trimmed",
+  "cut": true,
+  "sold": true
+ },
+ {
+  "name": "rock",
+  "w": 1250,
+  "h": 1067,
+  "mime": "image/webp",
+  "origin": "trimmed",
+  "cut": true,
+  "sold": true
+ },
+ {
+  "name": "two",
+  "w": 1170,
+  "h": 1250,
+  "mime": "image/webp",
+  "origin": "trimmed",
+  "cut": true,
+  "sold": true
+ },
+ {
+  "name": "floors",
+  "w": 1027,
+  "h": 1250,
+  "mime": "image/webp",
+  "origin": "trimmed",
+  "cut": true,
+  "sold": true
+ },
+ {
+  "name": "wind",
+  "w": 1250,
+  "h": 923,
+  "mime": "image/webp",
+  "origin": "trimmed",
+  "cut": true,
+  "sold": true
+ },
+ {
+  "name": "pale",
+  "w": 1200,
+  "h": 823,
+  "mime": "image/webp",
+  "origin": "trimmed",
+  "cut": true,
+  "sold": true
+ },
+ {
+  "name": "lean",
+  "w": 1250,
+  "h": 1062,
+  "mime": "image/webp",
+  "origin": "trimmed",
+  "cut": true,
+  "sold": true
+ },
+ {
+  "name": "wall",
+  "w": 2200,
+  "h": 1667,
+  "mime": "image/webp",
+  "origin": "trimmed"
+ },
+ {
+  "name": "terrace",
+  "w": 1800,
+  "h": 1575,
+  "mime": "image/webp",
+  "origin": "trimmed"
+ }
+]

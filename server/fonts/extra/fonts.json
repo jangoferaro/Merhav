@@ -1,0 +1,500 @@
+[
+ {
+  "id": "carmelit",
+  "name": "Carmelit",
+  "cat": "sans",
+  "author": "Amos Jerbi",
+  "license": "OFL",
+  "weights": [
+   400,
+   700
+  ],
+  "latin": false,
+  "source": "Open Siddur Project Hebrew font pack (github.com/aharonium/fonts): Hebrew Letters only/Amos Jerbi (OFL)/Carmelit"
+ },
+ {
+  "id": "noot",
+  "name": "Noot",
+  "cat": "display",
+  "author": "Amos Jerbi",
+  "license": "OFL",
+  "weights": [
+   400
+  ],
+  "latin": true,
+  "source": "Open Siddur Project Hebrew font pack (github.com/aharonium/fonts): Hebrew Letters only/Amos Jerbi (OFL)/Noot"
+ },
+ {
+  "id": "ptil-narrow",
+  "name": "Ptil Narrow",
+  "cat": "sans",
+  "author": "Amos Jerbi",
+  "license": "OFL",
+  "weights": [
+   400,
+   500
+  ],
+  "latin": false,
+  "source": "Open Siddur Project Hebrew font pack (github.com/aharonium/fonts): Hebrew Letters only/Amos Jerbi (OFL)/Ptil"
+ },
+ {
+  "id": "ptil-wide",
+  "name": "Ptil Wide",
+  "cat": "sans",
+  "author": "Amos Jerbi",
+  "license": "OFL",
+  "weights": [
+   400,
+   500
+  ],
+  "latin": false,
+  "source": "Open Siddur Project Hebrew font pack (github.com/aharonium/fonts): Hebrew Letters only/Amos Jerbi (OFL)/Ptil"
+ },
+ {
+  "id": "looks-like-spht",
+  "name": "Looks Like Spht",
+  "cat": "display",
+  "author": "Christtrekker",
+  "license": "OFL",
+  "weights": [
+   400
+  ],
+  "latin": true,
+  "source": "Open Siddur Project Hebrew font pack (github.com/aharonium/fonts): Hebrew Letters only/Christtrekker (OFL)/lookslikespht"
+ },
+ {
+  "id": "squarish-sans",
+  "name": "Squarish Sans",
+  "cat": "sans",
+  "author": "Christtrekker",
+  "license": "OFL",
+  "weights": [
+   400
+  ],
+  "latin": true,
+  "source": "Open Siddur Project Hebrew font pack (github.com/aharonium/fonts): Hebrew Letters only/Christtrekker (OFL)/squarish sans"
+ },
+ {
+  "id": "pfennig",
+  "name": "Pfennig",
+  "cat": "sans",
+  "author": "Daniel Johnson",
+  "license": "OFL",
+  "weights": [
+   500,
+   700
+  ],
+  "latin": true,
+  "source": "Open Siddur Project Hebrew font pack (github.com/aharonium/fonts): Hebrew Letters only/Daniel Johnson (OFL)/pfennig"
+ },
+ {
+  "id": "migdal-haemeq",
+  "name": "Migdal Haemeq",
+  "cat": "display",
+  "author": "Elad Mordechai Mizrahi",
+  "license": "OFL",
+  "weights": [
+   500
+  ],
+  "latin": false,
+  "source": "Open Siddur Project Hebrew font pack (github.com/aharonium/fonts): Hebrew Letters only/Elad Mordechai Mizrahi (GPL and OFL)/migdal-haemeq (OFL)"
+ },
+ {
+  "id": "miri",
+  "name": "Miri",
+  "cat": "hand",
+  "author": "Elad Mordechai Mizrahi",
+  "license": "OFL",
+  "weights": [
+   500
+  ],
+  "latin": false,
+  "source": "Open Siddur Project Hebrew font pack (github.com/aharonium/fonts): Hebrew Letters only/Elad Mordechai Mizrahi (GPL and OFL)/miri (OFL)"
+ },
+ {
+  "id": "retro-perspective",
+  "name": "Retro Perspective",
+  "cat": "display",
+  "author": "Elad Mordechai Mizrahi",
+  "license": "OFL",
+  "weights": [
+   400
+  ],
+  "latin": false,
+  "source": "Open Siddur Project Hebrew font pack (github.com/aharonium/fonts): Hebrew Letters only/Elad Mordechai Mizrahi (GPL and OFL)/retro-perspective (OFL)"
+ },
+ {
+  "id": "stopmotion",
+  "name": "Stopmotion",
+  "cat": "display",
+  "author": "Elad Mordechai Mizrahi",
+  "license": "OFL",
+  "weights": [
+   400
+  ],
+  "latin": true,
+  "source": "Open Siddur Project Hebrew font pack (github.com/aharonium/fonts): Hebrew Letters only/Elad Mordechai Mizrahi (GPL and OFL)/stop-motion (OFL)"
+ },
+ {
+  "id": "felix007",
+  "name": "Felix007",
+  "cat": "sans",
+  "author": "Felix Wasserstein",
+  "license": "OFL",
+  "weights": [
+   400
+  ],
+  "latin": true,
+  "source": "Open Siddur Project Hebrew font pack (github.com/aharonium/fonts): Hebrew Letters only/Felix Wasserstein (OFL)/felix007"
+ },
+ {
+  "id": "romm-vilna",
+  "name": "Romm Vilna",
+  "cat": "serif",
+  "author": "Ilan Elovitz",
+  "license": "OFL",
+  "weights": [
+   400,
+   700
+  ],
+  "latin": false,
+  "source": "Open Siddur Project Hebrew font pack (github.com/aharonium/fonts): Hebrew Letters only/Ilan Elovitz (OFL)/RommVilna"
+ },
+ {
+  "id": "nesher-gadol",
+  "name": "Nesher Gadol",
+  "cat": "display",
+  "author": "Isaac Gantwerk Mayer",
+  "license": "OFL",
+  "weights": [
+   400
+  ],
+  "latin": false,
+  "source": "Open Siddur Project Hebrew font pack (github.com/aharonium/fonts): Hebrew Letters only/Isaac Gantwerk Mayer (OFL)/Nesher Gadol"
+ },
+ {
+  "id": "nesher-katon",
+  "name": "Nesher Katon",
+  "cat": "display",
+  "author": "Isaac Gantwerk Mayer",
+  "license": "OFL",
+  "weights": [
+   400
+  ],
+  "latin": false,
+  "source": "Open Siddur Project Hebrew font pack (github.com/aharonium/fonts): Hebrew Letters only/Isaac Gantwerk Mayer (OFL)/Nesher Katon"
+ },
+ {
+  "id": "yehoash-esther",
+  "name": "Yehoash Esther",
+  "cat": "serif",
+  "author": "Marnie Manning",
+  "license": "OFL",
+  "weights": [
+   400
+  ],
+  "latin": false,
+  "source": "Open Siddur Project Hebrew font pack (github.com/aharonium/fonts): Hebrew Letters only/Marnie Manning (OFL)"
+ },
+ {
+  "id": "carmela",
+  "name": "Carmela",
+  "cat": "serif",
+  "author": "Nir Yenni",
+  "license": "OFL",
+  "weights": [
+   400,
+   700
+  ],
+  "latin": false,
+  "source": "Open Siddur Project Hebrew font pack (github.com/aharonium/fonts): Hebrew Letters only/Nir Yenni (OFL)/Carmela"
+ },
+ {
+  "id": "asakim",
+  "name": "Asakim",
+  "cat": "display",
+  "author": "Printer Killer",
+  "license": "OFL",
+  "weights": [
+   400
+  ],
+  "latin": false,
+  "source": "Open Siddur Project Hebrew font pack (github.com/aharonium/fonts): Hebrew Letters only/Printer Killer (OFL)/asakim"
+ },
+ {
+  "id": "dragon",
+  "name": "Dragon",
+  "cat": "display",
+  "author": "Printer Killer",
+  "license": "OFL",
+  "weights": [
+   400
+  ],
+  "latin": false,
+  "source": "Open Siddur Project Hebrew font pack (github.com/aharonium/fonts): Hebrew Letters only/Printer Killer (OFL)/dragon"
+ },
+ {
+  "id": "nehama",
+  "name": "Nehama",
+  "cat": "hand",
+  "author": "Printer Killer",
+  "license": "OFL",
+  "weights": [
+   400
+  ],
+  "latin": false,
+  "source": "Open Siddur Project Hebrew font pack (github.com/aharonium/fonts): Hebrew Letters only/Printer Killer (OFL)/nehama"
+ },
+ {
+  "id": "paskol",
+  "name": "Paskol",
+  "cat": "display",
+  "author": "Printer Killer",
+  "license": "OFL",
+  "weights": [
+   700
+  ],
+  "latin": true,
+  "source": "Open Siddur Project Hebrew font pack (github.com/aharonium/fonts): Hebrew Letters only/Printer Killer (OFL)/paskol"
+ },
+ {
+  "id": "nachlaot",
+  "name": "Nachlaot",
+  "cat": "hand",
+  "author": "Refoyl Finkl",
+  "license": "GPL+FE",
+  "weights": [
+   400
+  ],
+  "latin": false,
+  "source": "Open Siddur Project Hebrew font pack (github.com/aharonium/fonts): Hebrew Letters only/Refoyl Finkl (GPL+FE)/nachlaot"
+ },
+ {
+  "id": "refoyl",
+  "name": "Refoyl",
+  "cat": "hand",
+  "author": "Refoyl Finkl",
+  "license": "GPL+FE",
+  "weights": [
+   500
+  ],
+  "latin": false,
+  "source": "Open Siddur Project Hebrew font pack (github.com/aharonium/fonts): Hebrew Letters only/Refoyl Finkl (GPL+FE)/refoyl"
+ },
+ {
+  "id": "mashkit",
+  "name": "Mashkit",
+  "cat": "display",
+  "author": "Refoyl Finkl",
+  "license": "GPL+FE",
+  "weights": [
+   500
+  ],
+  "latin": false,
+  "source": "Open Siddur Project Hebrew font pack (github.com/aharonium/fonts): Hebrew Letters with Vowels (no cantillation)/Refoyl Finkl (GPL+FE)/Mashkit"
+ },
+ {
+  "id": "stam-ashkenaz",
+  "name": "Stam Ashkenaz",
+  "cat": "serif",
+  "author": "Yoram Gnat (Culmus)",
+  "license": "GPL+FE",
+  "weights": [
+   500
+  ],
+  "latin": false,
+  "source": "Open Siddur Project Hebrew font pack (github.com/aharonium/fonts): Hebrew Letters only/Culmus Project (GPL and GPL+FE)/Yoram Gnat (GPL+FE)/Sofer Stam/Sofer Stam Ashkenaz"
+ },
+ {
+  "id": "stam-sefarad",
+  "name": "Stam Sefarad",
+  "cat": "serif",
+  "author": "Yoram Gnat (Culmus)",
+  "license": "GPL+FE",
+  "weights": [
+   500
+  ],
+  "latin": false,
+  "source": "Open Siddur Project Hebrew font pack (github.com/aharonium/fonts): Hebrew Letters only/Culmus Project (GPL and GPL+FE)/Yoram Gnat (GPL+FE)/Sofer Stam/Sofer Stam Sefarad"
+ },
+ {
+  "id": "reuben",
+  "name": "Reuben",
+  "cat": "display",
+  "author": "Baruch Sienna",
+  "license": "OFL",
+  "weights": [
+   400
+  ],
+  "latin": false,
+  "source": "Open Siddur Project Hebrew font pack (github.com/aharonium/fonts): Hebrew Letters with Vowels (no cantillation)/Baruch Sienna (OFL)/Reuben"
+ },
+ {
+  "id": "hadasim",
+  "name": "Hadasim",
+  "cat": "serif",
+  "author": "Yoram Gnat (Culmus)",
+  "license": "GPL+FE",
+  "weights": [
+   400,
+   700
+  ],
+  "latin": true,
+  "source": "Open Siddur Project Hebrew font pack (github.com/aharonium/fonts): Hebrew Letters with Vowels (no cantillation)/Culmus Project (GPL and GPL+FE)/Maxim Iorsh (GPL)/Basic Fonts/Hadasim"
+ },
+ {
+  "id": "simple-clm",
+  "name": "Simple CLM",
+  "cat": "sans",
+  "author": "Yoram Gnat (Culmus)",
+  "license": "GPL+FE",
+  "weights": [
+   400,
+   700
+  ],
+  "latin": true,
+  "source": "Open Siddur Project Hebrew font pack (github.com/aharonium/fonts): Hebrew Letters with Vowels (no cantillation)/Culmus Project (GPL and GPL+FE)/Maxim Iorsh (GPL)/Basic Fonts/Simple"
+ },
+ {
+  "id": "makabi",
+  "name": "Makabi",
+  "cat": "serif",
+  "author": "Yoram Gnat (Culmus)",
+  "license": "GPL+FE",
+  "weights": [
+   600
+  ],
+  "latin": true,
+  "source": "Open Siddur Project Hebrew font pack (github.com/aharonium/fonts): Hebrew Letters with Vowels (no cantillation)/Culmus Project (GPL and GPL+FE)/Yoram Gnat (GPL+FE)/Makabi YG (Isaiah Scroll, modernized)"
+ },
+ {
+  "id": "shmulik",
+  "name": "Shmulik",
+  "cat": "hand",
+  "author": "Yoram Gnat (Culmus)",
+  "license": "GPL+FE",
+  "weights": [
+   400
+  ],
+  "latin": false,
+  "source": "Open Siddur Project Hebrew font pack (github.com/aharonium/fonts): Hebrew Letters with Vowels (no cantillation)/Culmus Project (GPL and GPL+FE)/Yoram Gnat (GPL+FE)/Shmulik CLM"
+ },
+ {
+  "id": "shuneet",
+  "name": "Shuneet",
+  "cat": "sans",
+  "author": "Cunliffe-Thompson",
+  "license": "OFL",
+  "weights": [
+   300,
+   400,
+   500,
+   600,
+   700,
+   800
+  ],
+  "latin": true,
+  "source": "Open Siddur Project Hebrew font pack (github.com/aharonium/fonts): Hebrew Letters with Vowels (no cantillation)/Cunliffe-Thomspon (OFL)/Shuneet v.2.1/Designer Set"
+ },
+ {
+  "id": "hatkafa",
+  "name": "Hatkafa",
+  "cat": "display",
+  "author": "Umar ben Nafi / XELO Studeo",
+  "license": "OFL",
+  "weights": [
+   400
+  ],
+  "latin": false,
+  "source": "Open Siddur Project Hebrew font pack (github.com/aharonium/fonts): Hebrew Letters with Vowels (no cantillation)/Umar ben Nafi (OFL)/Hatkafa/TTF"
+ },
+ {
+  "id": "linux-biolinum",
+  "name": "Linux Biolinum",
+  "cat": "sans",
+  "author": "Philipp Poll",
+  "license": "OFL",
+  "weights": [
+   400,
+   700
+  ],
+  "latin": true,
+  "source": "Open Siddur Project Hebrew font pack (github.com/aharonium/fonts): Hebrew Letters with Vowels (no cantillation)/Linux Libertine (OFL)/Linux Libertine/LinLibertineOTF_5.3.0_2012_07_02"
+ },
+ {
+  "id": "shofar",
+  "name": "Shofar",
+  "cat": "serif",
+  "author": "Yoram Gnat (Culmus)",
+  "license": "GPL+FE",
+  "weights": [
+   500,
+   600
+  ],
+  "latin": true,
+  "source": "Open Siddur Project Hebrew font pack (github.com/aharonium/fonts): Hebrew Letters with Vowels and Cantillation/Culmus Project (GPL+FE)/Yoram Gnat (GPL+FE)/Taamey-Culmus/Shofar"
+ },
+ {
+  "id": "keter-yg",
+  "name": "Keter YG",
+  "cat": "serif",
+  "author": "Yoram Gnat (Culmus)",
+  "license": "GPL+FE",
+  "weights": [
+   500,
+   700
+  ],
+  "latin": true,
+  "source": "Open Siddur Project Hebrew font pack (github.com/aharonium/fonts): Hebrew Letters with Vowels and Cantillation/Culmus Project (GPL+FE)/Yoram Gnat (GPL+FE)/Taamey-Culmus/KeterYG"
+ },
+ {
+  "id": "firago",
+  "name": "FiraGO",
+  "cat": "sans",
+  "author": "bBox Type",
+  "license": "OFL",
+  "weights": [
+   400,
+   700
+  ],
+  "latin": true,
+  "source": "Open Siddur Project Hebrew font pack (github.com/aharonium/fonts): Hebrew Letters with Vowels and Cantillation/FiraGO (OFL)/FiraGO_OTF_1001/Roman"
+ },
+ {
+  "id": "shlomo",
+  "name": "Shlomo",
+  "cat": "serif",
+  "author": "Shlomo Orbach",
+  "license": "OFL",
+  "weights": [
+   400,
+   700
+  ],
+  "latin": true,
+  "source": "Open Siddur Project Hebrew font pack (github.com/aharonium/fonts): Hebrew Letters with Vowels and Cantillation/Shlomo Orbach (OFL)"
+ },
+ {
+  "id": "shlomo-stam",
+  "name": "Shlomo Stam",
+  "cat": "serif",
+  "author": "Shlomo Orbach",
+  "license": "OFL",
+  "weights": [
+   400
+  ],
+  "latin": true,
+  "source": "Open Siddur Project Hebrew font pack (github.com/aharonium/fonts): Hebrew Letters with Vowels and Cantillation/Shlomo Orbach (OFL)"
+ },
+ {
+  "id": "dyslexia-hebrew",
+  "name": "Dyslexia Hebrew",
+  "cat": "sans",
+  "author": "Jake Shoag",
+  "license": "OFL",
+  "weights": [
+   400
+  ],
+  "latin": false,
+  "source": "Open Siddur Project Hebrew font pack (github.com/aharonium/fonts): Hebrew Letters with Vowels and Cantillation/Shoag, Jake (OFL)"
+ }
+]

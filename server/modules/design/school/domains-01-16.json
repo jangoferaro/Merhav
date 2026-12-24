@@ -1,0 +1,2903 @@
+[
+  {
+    "id": "01",
+    "key": "graphic_design_foundations",
+    "title": {
+      "en": "Graphic design foundations",
+      "he": "יסודות העיצוב הגרפי",
+      "it": "Fondamenti di graphic design"
+    },
+    "summary": "Mastery means every element on the canvas has a job, a reason to be where it is, and a size that matches its importance. The agent starts from the message and the viewing condition (a phone held at arm's length, scrolled past in under two seconds), reduces the design to one idea, and builds it from a small, consistent set of decisions: one type system, a limited palette, a spacing unit, and a single focal point.",
+    "principles": [
+      {
+        "name": "One message per frame",
+        "rule": "Before rendering, write the single sentence the frame must communicate. If the design needs two sentences to explain, split it into two frames (carousel slides or story frames).",
+        "why": "Feed content is judged in roughly one to two seconds of attention; a frame with two competing ideas usually communicates neither.",
+        "apply": "Put the one-sentence message in the design notes. In a 1080x1080 post allow max one headline (≤ 7 words ideally), one supporting line, one CTA or logo. In a 1080x1920 story frame, same budget per frame; extra information moves to the next frame."
+      },
+      {
+        "name": "Design for the real viewing size",
+        "rule": "Check every render downscaled to phone display size (about 390 px wide for a 1080 canvas, i.e. ~36%). Text that is illegible at that size is removed or enlarged; on a 1080-wide canvas keep body text at 32 px or larger and headlines typically 80-160 px.",
+        "why": "A 1080 px canvas is shown on a phone at roughly a third of its pixel width, so 24 px canvas text becomes ~9 px on screen.",
+        "apply": "After rendering, produce a 390 px wide thumbnail with Chromium (or scale the PNG) and inspect it. Also inspect a ~120 px thumbnail (profile grid / notification size): the focal point and brand color must still read."
+      },
+      {
+        "name": "Spacing unit and margins",
+        "rule": "Choose a base unit (8 px works well at 1080) and make all margins, gaps and paddings multiples of it. Outer margin on a 1080x1080 post: at least 64 px, usually 80-96 px.",
+        "why": "Consistent intervals read as intentional order; arbitrary gaps (37 px here, 52 px there) read as accidental even when the viewer cannot name why.",
+        "apply": "Define CSS custom properties (--u: 8px; --m: calc(var(--u)*11)) and use only those values. Run a check that computed margins/gaps are multiples of the unit."
+      },
+      {
+        "name": "Limit the variables",
+        "rule": "Per frame: at most 2 typefaces (often 1 family is enough), at most 3 type sizes, 1 dominant color + 1 accent + neutrals, 1 image treatment.",
+        "why": "Every extra variable adds a contrast the eye must interpret; restraint makes the intended contrasts stand out.",
+        "apply": "Before final render, list fonts, sizes, and colors from the DOM computed styles. If counts exceed the budget, merge the closest values."
+      },
+      {
+        "name": "Contrast is the tool of emphasis",
+        "rule": "Emphasis comes from a clear difference in exactly one or two dimensions (size, weight, color, position, space). Size jumps between hierarchy levels should be at least 1.5x; text/background contrast at least 4.5:1 for text under ~48 px on canvas, 3:1 for large display text.",
+        "why": "Small differences (16 vs 18 px, two similar grays) look like mistakes rather than decisions; WCAG ratios are the established floor for legibility.",
+        "apply": "Use a type scale (e.g. 1.5 or 1.618 ratio). Compute contrast ratios from the CSS colors (WCAG relative luminance formula) for every text layer, including text over photos (sample the background region)."
+      },
+      {
+        "name": "Alignment creates connection",
+        "rule": "Every element aligns to at least one other element's edge or center, or to the grid. Pick one dominant alignment axis per frame (right edge in Hebrew RTL, left edge in Italian/Latin, or center for short symmetric layouts).",
+        "why": "Shared edges create invisible lines that group content and signal care; mixed alignments without a system look careless.",
+        "apply": "In RTL layouts use logical properties (margin-inline-start, text-align: start) so alignment flips correctly. Verify bounding boxes: the x-coordinates of aligned elements should match within 1-2 px.",
+        "variants": [
+          {
+            "span": "right edge in Hebrew RTL, left edge in Italian/Latin, or center",
+            "he": "right edge in Hebrew RTL, or center",
+            "it": "left edge in Latin, or center"
+          },
+          {
+            "span": "In RTL layouts use logical properties (margin-inline-start, text-align: start) so alignment flips correctly. ",
+            "he": "In RTL layouts use logical properties (margin-inline-start, text-align: start) so alignment flips correctly. "
+          }
+        ]
+      },
+      {
+        "name": "Form follows the business goal",
+        "rule": "Start each brief by naming the goal (awareness, offer conversion, trust, event attendance) and the one action wanted; the design's dominant element must serve that action.",
+        "why": "Small-business posts compete with personal content; decoration that does not serve the goal reduces response.",
+        "apply": "For an offer post the offer (price/discount) is dominant; for a brand-awareness post the image and logo are; for an event the date/time is. Record this choice in the design notes so a reviewer can check it."
+      }
+    ],
+    "examples": [
+      {
+        "work": "IBM logo (8-bar version)",
+        "creator": "Paul Rand",
+        "year": 1972,
+        "shows": "Reduction and consistency: a simple letterform system made distinctive by one controlled device (horizontal stripes) applied everywhere.",
+        "certainty": "high"
+      },
+      {
+        "work": "Der Film poster",
+        "creator": "Josef Müller-Brockmann",
+        "year": 1960,
+        "shows": "Limiting variables: one typeface family, few sizes, strong scale contrast and grid alignment carry the whole poster.",
+        "certainty": "high"
+      },
+      {
+        "work": "Pictograms for the Munich Olympic Games",
+        "creator": "Otl Aicher",
+        "year": 1972,
+        "shows": "A system built from a fixed grid and fixed angles, so dozens of signs read as one family and remain legible at small sizes.",
+        "certainty": "high"
+      },
+      {
+        "work": "New York City Transit Authority Graphics Standards Manual",
+        "creator": "Massimo Vignelli and Bob Noorda (Unimark International)",
+        "year": 1970,
+        "shows": "Rules over taste: fixed type, color codes, and spacing units make every sign consistent and legible in a hurry.",
+        "certainty": "high"
+      }
+    ],
+    "exercises": [
+      {
+        "task": "Take a client brief with 6 pieces of information (offer, product, price, date, address, phone). Produce a 1080x1080 post that keeps only what serves the goal and moves the rest to the caption; render it.",
+        "success": "Frame contains ≤ 4 text blocks; design notes state the one-sentence message; at 390 px thumbnail the headline and offer are readable; all text contrast ≥ 4.5:1 (or 3:1 for ≥ 48 px text)."
+      },
+      {
+        "task": "Rebuild an existing cluttered post using only an 8 px spacing unit, one font family, three sizes and two colors plus neutrals.",
+        "success": "Computed styles show ≤ 3 font sizes, ≤ 1 family, all margins/gaps multiples of 8; outer margin ≥ 64 px; side-by-side comparison submitted."
+      },
+      {
+        "task": "Render the same message as a 1080x1080 post and a 1080x1920 story, then produce 390 px and 120 px thumbnails of each.",
+        "success": "At 120 px the focal element and brand color are identifiable in both; story keeps text out of top ~250 px and bottom ~340 px."
+      }
+    ],
+    "failures": [
+      {
+        "failure": "Everything is important",
+        "symptom": "Headline, price, logo and photo are all similar in visual weight; eye wanders without landing.",
+        "fix": "Pick one dominant element per the goal; scale it to at least 1.5x the next level and reduce the others in size, weight or saturation."
+      },
+      {
+        "failure": "Desktop-size thinking",
+        "symptom": "Body text at 20-28 px on a 1080 canvas; looks fine at full size, unreadable on a phone.",
+        "fix": "Minimum 32 px body on 1080 canvas; check the 390 px thumbnail before delivering."
+      },
+      {
+        "failure": "Arbitrary spacing",
+        "symptom": "Gaps of different sizes between equivalent elements; margins unequal on opposite sides.",
+        "fix": "Adopt a spacing unit and tokens; equal elements get equal gaps; measure bounding boxes."
+      },
+      {
+        "failure": "Too many fonts and colors",
+        "symptom": "Three or more typefaces or 5+ saturated colors in one post; looks like a flyer template.",
+        "fix": "Cut to one family (two max) and one dominant color + one accent; use weight and size for differentiation."
+      },
+      {
+        "failure": "Crowding the edges",
+        "symptom": "Text or logo within 20-40 px of the canvas edge; feels cramped and gets clipped by UI or crops.",
+        "fix": "Outer margin ≥ 64 px on posts; respect story UI zones."
+      }
+    ],
+    "assessment": [
+      {
+        "criterion": "Single message",
+        "pass": "Design notes contain a one-sentence message and the frame has one dominant element that expresses it.",
+        "fail": "No stated message, or two or more elements compete for dominance.",
+        "machine": false
+      },
+      {
+        "criterion": "Text legibility at phone size",
+        "pass": "All text ≥ 32 px on a 1080-wide canvas (fine print excepted and ≥ 26 px) and readable in the 390 px thumbnail.",
+        "fail": "Any meaningful text below 32 px or illegible in the thumbnail.",
+        "machine": true
+      },
+      {
+        "criterion": "Contrast ratio",
+        "pass": "Every text layer ≥ 4.5:1 against its sampled background; display text ≥ 48 px may be ≥ 3:1.",
+        "fail": "Any text layer below the threshold.",
+        "machine": true
+      },
+      {
+        "criterion": "Variable budget",
+        "pass": "≤ 2 typefaces, ≤ 3 sizes, ≤ 2 non-neutral colors per frame.",
+        "fail": "Budget exceeded without a written reason.",
+        "machine": true
+      },
+      {
+        "criterion": "Spacing system",
+        "pass": "All margins and gaps are multiples of the declared unit; outer margin ≥ 64 px.",
+        "fail": "Off-unit values or margin < 64 px.",
+        "machine": true
+      }
+    ],
+    "tags": [
+      "foundations",
+      "basics",
+      "hierarchy",
+      "contrast",
+      "spacing",
+      "margins",
+      "legibility",
+      "reduction",
+      "יסודות עיצוב",
+      "עיצוב גרפי",
+      "fondamenti",
+      "grafica",
+      "social post"
+    ]
+  },
+  {
+    "id": "02",
+    "key": "composition",
+    "title": {
+      "en": "Composition",
+      "he": "קומפוזיציה",
+      "it": "Composizione"
+    },
+    "summary": "Composition is the deliberate placement of masses, lines and empty space so the eye enters at the focal point, travels through the content in the intended order, and rests. For the agent it means choosing a layout structure before styling, balancing visual weight across the square or vertical frame, and using empty space and direction (including RTL reading direction) as active tools.",
+    "principles": [
+      {
+        "name": "Choose a structure first",
+        "rule": "Before styling, pick one structural pattern: centered axis, asymmetric split (e.g. 1/3 image, 2/3 text), diagonal, frame-within-frame, or full-bleed image with text zone. Commit to it.",
+        "why": "Layouts drift into clutter when elements are placed one by one without an underlying structure.",
+        "apply": "Write the structure name in the design notes and implement it as a CSS grid with named areas, so every element sits in a defined area of the 1080x1080 or 1080x1920 frame."
+      },
+      {
+        "name": "Thirds and off-center focal points",
+        "rule": "Place the focal point near a third-line intersection (in 1080 px: x≈360 or 720, y≈360 or 720; in 1080x1920: y≈640 or 1280) rather than dead center, unless the design is intentionally symmetric.",
+        "why": "Off-center placement creates tension and implied movement; dead-center placement is static, which is right only for formal, iconic or symmetric messages.",
+        "apply": "For product posts, place the product's visual center on a third intersection and give the opposite area to the headline. Verify by computing the bounding-box center of the focal element."
+      },
+      {
+        "name": "Visual weight and balance",
+        "rule": "Balance large/dark/saturated/detailed masses with either an equal mass on the other side (symmetric) or a smaller, more intense mass plus empty space (asymmetric). Weight factors: size, darkness, saturation, texture, isolation, faces/text.",
+        "why": "An unbalanced frame feels like it is tipping; a balanced asymmetric frame feels lively but stable.",
+        "apply": "Squint test: render a heavily blurred (CSS filter: blur(20px)) grayscale version; the dark masses should not all sit on one side or edge unless intended."
+      },
+      {
+        "name": "Direction and reading flow",
+        "rule": "Hebrew readers scan right to left, Italian readers left to right; place the entry point (usually the image or headline) where the reading direction starts and the CTA/logo where it ends (bottom-left in RTL, bottom-right in LTR). Gazes, arrows, diagonals and the product's orientation should point into the frame, toward the text.",
+        "why": "Directional cues are followed involuntarily; a face or product pointing off-canvas leads the eye out of the design.",
+        "apply": "When adapting a design between he and it versions, mirror the layout (CSS dir=rtl with logical properties) and flip images only if they contain no text, logos or asymmetric products that would be falsified by mirroring.",
+        "variants": [
+          {
+            "span": "Hebrew readers scan right to left, Italian readers left to right",
+            "he": "Hebrew readers scan right to left",
+            "it": "Italian readers scan left to right"
+          },
+          {
+            "span": " (bottom-left in RTL, bottom-right in LTR)",
+            "he": " (bottom-left in RTL)",
+            "it": " (bottom-right in LTR)"
+          },
+          {
+            "span": "When adapting a design between he and it versions, mirror the layout (CSS dir=rtl with logical properties) and flip images only if they contain no text, logos or asymmetric products that would be falsified by mirroring.",
+            "he": "When adapting a design between he and it versions, mirror the layout (CSS dir=rtl with logical properties) and flip images only if they contain no text, logos or asymmetric products that would be falsified by mirroring."
+          }
+        ]
+      },
+      {
+        "name": "Empty space is a shape",
+        "rule": "Reserve deliberate empty areas; for premium/minimal positioning, aim for 40-60% of the frame free of content. Empty space should be one or two large areas, not many small leftover gaps.",
+        "why": "Concentrated space isolates and elevates the focal element; scattered small gaps read as crowding.",
+        "apply": "Measure coverage: sum of element bounding boxes vs frame area. Group small elements together to consolidate free space."
+      },
+      {
+        "name": "Scale contrast for drama",
+        "rule": "Use one element dramatically larger than the rest (often 3-5x) when the message is emotional or bold; keep scale differences moderate for informational posts.",
+        "why": "Extreme scale contrast creates depth and immediate focus; it is the fastest way to stop a scroll.",
+        "apply": "Crop the product or a key word large enough to bleed off the edge, while keeping the brand-critical part (logo, label) inside the safe area."
+      },
+      {
+        "name": "Edges and cropping",
+        "rule": "Either clearly keep an element inside the frame (≥ margin distance) or clearly crop it (cut decisively, at least ~15-20% off). Avoid elements that just touch or nearly touch the edge (tangents). Never crop people at joints (wrists, knees, neck).",
+        "why": "Near-misses with the edge create tension that reads as error; joint crops look amputative.",
+        "apply": "Check bounding boxes: distance to canvas edge either ≥ 64 px or negative (bleed) by a meaningful amount; flag values between 0 and 40 px."
+      }
+    ],
+    "examples": [
+      {
+        "work": "Beat the Whites with the Red Wedge",
+        "creator": "El Lissitzky",
+        "year": 1919,
+        "shows": "Diagonal composition and contrast of shapes create direction and conflict with almost no figurative content.",
+        "certainty": "high"
+      },
+      {
+        "work": "Nord Express poster",
+        "creator": "A. M. Cassandre",
+        "year": 1927,
+        "shows": "Strong converging diagonals and low viewpoint give speed and monumentality; text integrated into the structure.",
+        "certainty": "high"
+      },
+      {
+        "work": "Beethoven concert poster (Tonhalle Zürich)",
+        "creator": "Josef Müller-Brockmann",
+        "year": 1955,
+        "shows": "Asymmetric balance: a dynamic arc composition on one side balanced by a compact text block and empty space.",
+        "certainty": "high"
+      },
+      {
+        "work": "The Man with the Golden Arm poster",
+        "creator": "Saul Bass",
+        "year": 1955,
+        "shows": "A single jagged form and bold scale contrast; the frame is built around one shape and generous empty space.",
+        "certainty": "high"
+      }
+    ],
+    "exercises": [
+      {
+        "task": "Render the same product + headline + logo in three structures (centered axis, asymmetric thirds split, diagonal) at 1080x1080, and write one sentence on which suits the brand and why.",
+        "success": "Three renders exist with structure named in notes; focal element center in the asymmetric version within 60 px of a third intersection; no element within 1-40 px of the edge."
+      },
+      {
+        "task": "Produce a Hebrew RTL and an Italian LTR version of one layout from a single HTML template using logical CSS properties.",
+        "success": "Entry point is top-right in he and top-left in it; CTA/logo ends bottom-left (he) and bottom-right (it); no text or logo appears mirrored."
+      },
+      {
+        "task": "Create a 1080x1920 story frame where the product is cropped large (bleeding) and the headline sits in the concentrated empty space.",
+        "success": "Product bleeds ≥ 15% beyond an edge; label/logo of the product fully visible; ≥ 40% of the frame is free of elements; text outside top 250 px and bottom 340 px."
+      }
+    ],
+    "failures": [
+      {
+        "failure": "Default centering of everything",
+        "symptom": "All elements stacked on the center axis with equal spacing; looks like a template.",
+        "fix": "Choose an asymmetric structure unless symmetry is the point; vary spacing to group related items."
+      },
+      {
+        "failure": "Tangents",
+        "symptom": "Element edges touch the canvas edge or each other's edges by a few pixels.",
+        "fix": "Either overlap decisively or separate by at least one spacing unit; bleed by ≥ 15% or keep the margin."
+      },
+      {
+        "failure": "Gaze leading out",
+        "symptom": "Model looks or product points toward the outer edge; viewer's eye leaves the frame.",
+        "fix": "Reposition so the gaze faces the text/CTA; flip the image only if it has no text or asymmetric branding."
+      },
+      {
+        "failure": "Scattered leftover space",
+        "symptom": "Many small gaps between evenly distributed elements; no area to rest.",
+        "fix": "Group related elements into one block and consolidate free space into one or two large areas."
+      },
+      {
+        "failure": "Heavy on one side",
+        "symptom": "Blurred grayscale render shows dark mass concentrated in one corner without counterweight.",
+        "fix": "Move a secondary element or a color accent to the opposite side, or reduce the mass's darkness/size."
+      }
+    ],
+    "assessment": [
+      {
+        "criterion": "Declared structure",
+        "pass": "Notes name one structure and the render visibly follows it.",
+        "fail": "No structure named or elements placed outside it.",
+        "machine": false
+      },
+      {
+        "criterion": "Edge discipline",
+        "pass": "Every element is ≥ margin from the edge or bleeds by ≥ 15% of its size.",
+        "fail": "Any element is 1-40 px from an edge.",
+        "machine": true
+      },
+      {
+        "criterion": "Reading flow matches language",
+        "pass": "Entry point at the reading-start side and CTA/logo at the reading-end side for the language.",
+        "fail": "Flow contradicts the reading direction without stated reason.",
+        "machine": false
+      },
+      {
+        "criterion": "Balance",
+        "pass": "Blurred grayscale shows weight distributed or intentionally counterbalanced by space.",
+        "fail": "Unintended heavy side or corner.",
+        "machine": false
+      },
+      {
+        "criterion": "Free space",
+        "pass": "At least 30% of the frame free of elements (40%+ for premium briefs) and concentrated.",
+        "fail": "Coverage leaves under 30% free or only scattered gaps.",
+        "machine": true
+      }
+    ],
+    "tags": [
+      "composition",
+      "layout",
+      "balance",
+      "rule of thirds",
+      "white space",
+      "negative space",
+      "cropping",
+      "visual weight",
+      "direction",
+      "rtl",
+      "קומפוזיציה",
+      "איזון",
+      "composizione",
+      "equilibrio"
+    ]
+  },
+  {
+    "id": "03",
+    "key": "visual_hierarchy",
+    "title": {
+      "en": "Visual hierarchy",
+      "he": "היררכיה חזותית",
+      "it": "Gerarchia visiva"
+    },
+    "summary": "Visual hierarchy is the controlled order in which a viewer notices things: first, second, third, and what they can skip. The agent defines that order explicitly from the business goal and then enforces it with measurable contrasts of size, weight, color, position and isolation, verifying it with blur and thumbnail tests.",
+    "principles": [
+      {
+        "name": "Write the reading order first",
+        "rule": "List the elements in the order they must be seen (typically: 1 hook - image or headline; 2 offer/key info; 3 brand; 4 CTA/details). Maximum three primary levels; everything else is tertiary and small.",
+        "why": "Hierarchy cannot be judged unless the intended order is known; more than three distinct levels flatten into noise on a phone.",
+        "apply": "Put the ordered list in the design notes; map each level to a CSS class with a defined size/weight/color token."
+      },
+      {
+        "name": "Measurable size steps",
+        "rule": "Adjacent hierarchy levels differ by at least 1.5x in font size (or 2x in area for non-text); level 1 headline on a 1080 post usually 90-160 px, level 2 48-72 px, level 3 32-40 px.",
+        "why": "Ratios below ~1.3 are not perceived as a different level at phone size.",
+        "apply": "Use a modular scale (e.g. 36 / 54 / 81 / 122 px at 1.5). Validate computed sizes in the DOM against the scale."
+      },
+      {
+        "name": "One variable per level change",
+        "rule": "Differentiate levels mainly with size; add weight or color only when size alone is not enough. Do not make the secondary level bold, colored and uppercase-style all at once.",
+        "why": "Stacking emphasis devices on lower levels makes them compete with level 1.",
+        "apply": "Example token set: L1 = 122 px / 800 weight / brand color; L2 = 54 px / 500 / near-black; L3 = 36 px / 400 / 70% gray (still ≥ 4.5:1)."
+      },
+      {
+        "name": "Isolation beats size",
+        "rule": "An element surrounded by empty space (at least its own height around it) reads as important even if small; use isolation for CTA and logo rather than enlarging them.",
+        "why": "The eye detects anomalies; an island of content in empty space is an anomaly.",
+        "apply": "Give the CTA a clear zone of ≥ 1x its height on all sides; keep the logo small (often 6-10% of frame width) but isolated in a consistent corner."
+      },
+      {
+        "name": "Price and offer hierarchy",
+        "rule": "In offer posts the number is the hero: the discount or price is the largest or most contrasting element; currency symbol and decimals are set at 50-60% of the numeral size; old price (if any) is smaller and lower-contrast with a strikethrough.",
+        "why": "Viewers scan for the number; oversized currency and decimals clutter the hero numeral.",
+        "apply": "Hebrew: '49.90 ₪' or '₪49.90' consistently, numeral wrapped in a bdi/LTR-isolated span; Italian: '49,90 €' with comma decimal. Render currency in a separate span with font-size: 0.55em and aligned to the cap height or baseline.",
+        "variants": [
+          {
+            "span": "Hebrew: '49.90 ₪' or '₪49.90' consistently, numeral wrapped in a bdi/LTR-isolated span; Italian: '49,90 €' with comma decimal.",
+            "he": "Hebrew: '49.90 ₪' or '₪49.90' consistently, numeral wrapped in a bdi/LTR-isolated span.",
+            "it": "Italian: '49,90 €' with comma decimal."
+          }
+        ]
+      },
+      {
+        "name": "Verify with blur and thumbnail tests",
+        "rule": "Render a blurred version (filter: blur(12-16px) on the 1080 frame) and a 120 px thumbnail; the level 1 element must be the first thing visible in both, level 2 second.",
+        "why": "Blur removes reading and reveals what attracts attention by mass and contrast alone.",
+        "apply": "Automate: render both variants and compare; optionally compute a luminance-contrast map and check the highest-contrast region overlaps the L1 bounding box."
+      }
+    ],
+    "examples": [
+      {
+        "work": "Think Small (Volkswagen Beetle advertisement)",
+        "creator": "Doyle Dane Bernbach (art director Helmut Krone, copywriter Julian Koenig)",
+        "year": 1959,
+        "shows": "Hierarchy by isolation: a tiny car in vast white space is noticed first, then the short headline, then the body copy.",
+        "certainty": "high"
+      },
+      {
+        "work": "Transport road-sign lettering and sign system for British roads",
+        "creator": "Jock Kinneir and Margaret Calvert",
+        "shows": "Hierarchy for speed: destination names, route numbers and color-coded panels ordered so drivers read critical information in seconds.",
+        "certainty": "high"
+      },
+      {
+        "work": "The Public Theater identity and posters",
+        "creator": "Paula Scher (Pentagram)",
+        "year": 1994,
+        "shows": "Typographic hierarchy through dramatic size and weight contrast in wood-type-inspired layouts, with titles dominating and details clearly subordinated.",
+        "certainty": "high"
+      }
+    ],
+    "exercises": [
+      {
+        "task": "Given a promo brief (product, discount 30%, end date, logo, shop address), write the reading order and render a 1080x1080 post that implements it.",
+        "success": "Notes list ≤ 3 primary levels; computed size ratio between adjacent levels ≥ 1.5; in the blurred render the discount is the most prominent mass; all text ≥ 32 px."
+      },
+      {
+        "task": "Set a price block in Hebrew and Italian (e.g. 49.90 ₪ and 49,90 €) with old price struck through.",
+        "success": "Currency and decimals at 50-60% of numeral size; numerals display in correct order in RTL (no reordering of digits or symbol); old price smaller and lower contrast but ≥ 4.5:1."
+      },
+      {
+        "task": "Take a post where everything is bold and colored and produce a corrected version changing only size, weight and color tokens.",
+        "success": "At most one element uses brand color at full saturation; ≤ 2 weights; 120 px thumbnail shows the L1 element first (reviewer confirms)."
+      }
+    ],
+    "failures": [
+      {
+        "failure": "Flat hierarchy",
+        "symptom": "Several text blocks at similar sizes (e.g. 48, 56, 60 px); nothing leads.",
+        "fix": "Apply a 1.5 modular scale and reduce the number of levels."
+      },
+      {
+        "failure": "Logo as hero",
+        "symptom": "Large logo at the top competes with the offer; looks like a business card.",
+        "fix": "Logo to 6-10% of width in a consistent corner; let the message lead."
+      },
+      {
+        "failure": "Emphasis inflation",
+        "symptom": "Secondary lines in bold, color, and boxes; highlights everywhere.",
+        "fix": "Reserve accent color and heavy weight for level 1 or the CTA only."
+      },
+      {
+        "failure": "Broken price bidi",
+        "symptom": "In Hebrew, '₪' appears on the wrong side or '-30%' renders as '%30-'.",
+        "fix": "Wrap numbers, prices and percentages in <bdi> or a span with dir=ltr and unicode-bidi: isolate; check the render.",
+        "markets": [
+          "he"
+        ]
+      },
+      {
+        "failure": "CTA lost",
+        "symptom": "Call to action tucked into body text, same style as details.",
+        "fix": "Isolate the CTA with space or a simple shape; keep its text short (2-4 words)."
+      }
+    ],
+    "assessment": [
+      {
+        "criterion": "Declared order",
+        "pass": "Notes list the reading order with ≤ 3 primary levels.",
+        "fail": "No order or more than three competing levels.",
+        "machine": false
+      },
+      {
+        "criterion": "Size ratios",
+        "pass": "Adjacent level font sizes differ by ≥ 1.5x.",
+        "fail": "Any adjacent pair below 1.5x without reason.",
+        "machine": true
+      },
+      {
+        "criterion": "Blur test",
+        "pass": "L1 element is the most prominent mass in the blurred render.",
+        "fail": "Another element dominates the blur.",
+        "machine": false
+      },
+      {
+        "criterion": "Number rendering",
+        "pass": "Prices, percentages and phone numbers render in correct visual order in both languages.",
+        "fail": "Any reordering, misplaced currency or misplaced minus/percent.",
+        "machine": true
+      },
+      {
+        "criterion": "Accent restraint",
+        "pass": "Full-saturation accent used on ≤ 2 elements.",
+        "fail": "Accent on 3+ elements.",
+        "machine": true
+      }
+    ],
+    "tags": [
+      "hierarchy",
+      "reading order",
+      "emphasis",
+      "type scale",
+      "price",
+      "offer",
+      "cta",
+      "blur test",
+      "היררכיה",
+      "מבצע",
+      "מחיר",
+      "gerarchia",
+      "prezzo",
+      "offerta"
+    ]
+  },
+  {
+    "id": "04",
+    "key": "color_theory",
+    "title": {
+      "en": "Color theory",
+      "he": "תורת הצבע",
+      "it": "Teoria del colore"
+    },
+    "summary": "Color mastery means choosing a small palette with defined roles, controlling value (lightness) before hue, and knowing that every color is perceived relative to its neighbors. The agent builds palettes in a perceptual space (OKLCH), checks contrast numerically, and keeps brand colors exact across HTML, SVG and imported photos.",
+    "principles": [
+      {
+        "name": "Value first, hue second",
+        "rule": "Design the lightness structure before choosing hues: the frame must work in grayscale with a clear light/dark separation between text and background and between focal element and surroundings.",
+        "why": "The eye reads form and hierarchy mainly from luminance contrast; two hues of equal lightness vibrate or merge.",
+        "apply": "Render a grayscale check with CSS filter: grayscale(1). Compute WCAG contrast (≥ 4.5:1 text, ≥ 3:1 large text and key graphics)."
+      },
+      {
+        "name": "Palette roles and proportions",
+        "rule": "Assign roles: dominant (background/large areas, ~60%), secondary (~30%), accent (~10%, used for the CTA or focal point). Typically 1 brand hue + 1 accent + 2-3 neutrals.",
+        "why": "Proportion creates hierarchy; an accent loses its power when it covers large areas.",
+        "apply": "Define CSS tokens --bg, --surface, --ink, --muted, --brand, --accent. Measure pixel share per color in the render; accent share ideally ≤ 15%."
+      },
+      {
+        "name": "Work in a perceptual color space",
+        "rule": "Build tints, shades and harmonies in OKLCH (or OKLab), not HSL: adjust L for lightness steps, keep C (chroma) in gamut, rotate H for harmony.",
+        "why": "HSL lightness is not perceptual: yellow and blue at the same HSL L have very different perceived lightness, so HSL-built scales are uneven.",
+        "apply": "Chromium supports oklch() in CSS. Generate a 9-step scale by varying L from ~0.97 to ~0.25 with a fixed hue; reduce chroma at the extremes to stay in sRGB gamut."
+      },
+      {
+        "name": "Relativity of color (simultaneous contrast)",
+        "rule": "Judge a color only in its final context; the same swatch looks lighter on dark grounds, darker on light grounds, and shifts toward the complement of its surroundings.",
+        "why": "Perception is relational; a brand color approved on white can look different on a photo background.",
+        "apply": "When placing brand color over photos, render and inspect in context; if it shifts, place it on a neutral plate or adjust the photo's grade, not the brand hex."
+      },
+      {
+        "name": "Harmony schemes as starting points",
+        "rule": "Use analogous (hues within ~30-60°) for calm, complementary (~180°) for punch with one side dominant, split-complementary for punch with less clash. Never give two complements equal area and saturation.",
+        "why": "Equal-area complements at full saturation produce vibration at the boundary and no dominance.",
+        "apply": "In OKLCH, keep one hue dominant at moderate chroma and use the complement at higher chroma only for the accent area."
+      },
+      {
+        "name": "Color meaning is cultural and categorical",
+        "rule": "Check category conventions before choosing: e.g. food often uses warm hues, health/clinics cool or green, luxury low-chroma with black/cream/gold. Red signals sale/urgency in retail in both Israel and Italy; avoid relying on color alone to carry meaning.",
+        "why": "Viewers decode category quickly from color; breaking convention should be a deliberate strategy, not an accident. About 8% of men have some color-vision deficiency, so color-only coding fails for some viewers.",
+        "apply": "Pair color coding with text or icons; check with a deuteranopia simulation (SVG feColorMatrix) for any color-coded information.",
+        "variants": [
+          {
+            "span": "in both Israel and Italy",
+            "he": "in Israel",
+            "it": "in Italy"
+          }
+        ]
+      },
+      {
+        "name": "Brand color fidelity",
+        "rule": "Use the client's exact sRGB hex values for brand elements; never eyedrop brand colors from compressed JPEGs. Keep photos and graphics in sRGB.",
+        "why": "Social platforms display sRGB; eyedropped or wide-gamut values drift and accumulate inconsistency across posts.",
+        "apply": "Store brand colors in the brand kit; assert in the render that logo fills match the kit hex exactly (sample the SVG fill, not the rasterized edge)."
+      }
+    ],
+    "examples": [
+      {
+        "work": "Interaction of Color (book)",
+        "creator": "Josef Albers",
+        "year": 1963,
+        "shows": "Relativity of color: demonstrations where one color looks like two and two look like one, depending on surroundings.",
+        "certainty": "high"
+      },
+      {
+        "work": "Homage to the Square (series, begun 1950)",
+        "creator": "Josef Albers",
+        "shows": "Nested squares demonstrate how adjacent hues and values change apparent color, depth and temperature.",
+        "certainty": "high"
+      },
+      {
+        "work": "The Art of Color (Kunst der Farbe)",
+        "creator": "Johannes Itten",
+        "year": 1961,
+        "shows": "The seven color contrasts (hue, light-dark, cold-warm, complementary, simultaneous, saturation, extension/proportion) as a practical vocabulary.",
+        "certainty": "high"
+      },
+      {
+        "work": "Pantone Matching System",
+        "creator": "Pantone (Lawrence Herbert)",
+        "year": 1963,
+        "shows": "Why brand colors are specified numerically and reproduced from specs, not matched by eye.",
+        "certainty": "high"
+      }
+    ],
+    "exercises": [
+      {
+        "task": "From one brand hex, generate a 9-step OKLCH scale and a role-based palette (bg, surface, ink, muted, brand, accent); render a 1080x1080 swatch sheet with contrast ratios printed.",
+        "success": "L steps are monotonic and roughly even; all colors in sRGB gamut; ink on bg ≥ 7:1, muted on bg ≥ 4.5:1; brand hex appears unchanged."
+      },
+      {
+        "task": "Render the same post in grayscale and in deuteranopia simulation.",
+        "success": "Hierarchy remains readable in grayscale (L1 element is the highest-contrast area); no information conveyed by color alone."
+      },
+      {
+        "task": "Place the brand color over three different photos and fix any context shift without changing the hex.",
+        "success": "Before/after renders; fixes use a neutral plate, scrim or photo grade; brand fill hex identical in all three."
+      }
+    ],
+    "failures": [
+      {
+        "failure": "Equiluminant clash",
+        "symptom": "Red text on green or blue on orange of similar lightness; edges vibrate, unreadable in grayscale.",
+        "fix": "Separate by lightness: darken one, lighten the other until contrast ≥ 4.5:1."
+      },
+      {
+        "failure": "Rainbow palette",
+        "symptom": "Five or more saturated hues with no dominant color.",
+        "fix": "Reduce to one dominant hue, one accent, neutrals."
+      },
+      {
+        "failure": "Muddy tints",
+        "symptom": "Tints made with opacity over gray backgrounds look dirty; HSL scales jump in perceived lightness.",
+        "fix": "Build tints in OKLCH as solid colors; avoid opacity for brand tints."
+      },
+      {
+        "failure": "Pure black and pure white everywhere",
+        "symptom": "Harsh, flat look, especially with warm photos.",
+        "fix": "Use near-black ink tinted toward the brand hue (e.g. oklch(0.2 0.02 h)) and off-white backgrounds where the brand allows."
+      },
+      {
+        "failure": "Brand color drift",
+        "symptom": "Logo color differs slightly between posts.",
+        "fix": "Read brand colors only from the brand kit tokens; assert fills in render."
+      }
+    ],
+    "assessment": [
+      {
+        "criterion": "Contrast",
+        "pass": "All text ≥ 4.5:1 (large display ≥ 3:1); key graphic shapes ≥ 3:1 against adjacent colors.",
+        "fail": "Any text or key graphic below threshold.",
+        "machine": true
+      },
+      {
+        "criterion": "Palette size and roles",
+        "pass": "≤ 2 non-neutral hues, each with a named role; accent share ≤ 15% of pixels.",
+        "fail": "More hues or accent dominating.",
+        "machine": true
+      },
+      {
+        "criterion": "Grayscale hierarchy",
+        "pass": "Grayscale render preserves the intended reading order.",
+        "fail": "Hierarchy collapses in grayscale.",
+        "machine": false
+      },
+      {
+        "criterion": "Brand fidelity",
+        "pass": "Brand elements use exact kit hex values.",
+        "fail": "Any brand element off-kit.",
+        "machine": true
+      },
+      {
+        "criterion": "Harmony intent",
+        "pass": "Notes state the scheme (analogous/complementary/etc.) and the render shows clear dominance.",
+        "fail": "No dominant hue or equal-area complements.",
+        "machine": false
+      }
+    ],
+    "tags": [
+      "color",
+      "palette",
+      "oklch",
+      "contrast",
+      "wcag",
+      "harmony",
+      "complementary",
+      "brand color",
+      "albers",
+      "צבע",
+      "פלטה",
+      "colore",
+      "palette colori"
+    ]
+  },
+  {
+    "id": "05",
+    "key": "visual_psychology",
+    "title": {
+      "en": "Visual psychology",
+      "he": "פסיכולוגיה חזותית",
+      "it": "Psicologia visiva"
+    },
+    "summary": "Visual psychology is knowing how people actually look at a frame: what captures attention pre-attentively, how faces and gaze steer the eye, how fluency builds trust, and how cognitive load kills response. The agent uses these mechanisms to make a post noticed in the feed and understood in one glance, without manipulative dark patterns.",
+    "principles": [
+      {
+        "name": "Pre-attentive features win the first glance",
+        "rule": "Make the focal element differ from everything else in one pre-attentive feature: color hue, lightness, size, orientation, or motion-implying shape. Only one feature should be 'the odd one out'.",
+        "why": "Pre-attentive features are detected in a fraction of a second, in parallel, before conscious reading; combinations of features are found much more slowly.",
+        "apply": "If the brand color marks the focal point, all other elements must be neutral. In a 1080x1920 story, a single saturated element on a muted image is found immediately."
+      },
+      {
+        "name": "Faces and gaze direct attention",
+        "rule": "If a face appears, it will be looked at first; turn the gaze toward the message (headline, product or CTA) rather than at the camera when you want attention transferred.",
+        "why": "Humans prioritize faces and follow others' gaze direction (gaze cueing).",
+        "apply": "When art-directing or selecting photos, choose shots where the subject looks toward the copy area; when compositing, place the text on the side the person faces."
+      },
+      {
+        "name": "Processing fluency builds trust",
+        "rule": "Prefer high legibility, familiar structures and clear contrast for trust-critical messages (prices, health, finance, services). Reserve disfluent, experimental type for brands whose positioning is edgy.",
+        "why": "Information that is easier to process is judged as more true, likable and familiar.",
+        "apply": "For clinics, accountants or offers: medium-weight sans or clear serif, body ≥ 32 px, contrast ≥ 7:1 where possible, short lines."
+      },
+      {
+        "name": "Reduce cognitive load",
+        "rule": "Limit a frame to about 3-4 chunks of information; group related items so they read as one chunk; keep headlines short (aim ≤ 7 words).",
+        "why": "Working memory holds only a few chunks; overloaded posts are skipped rather than read.",
+        "apply": "Merge date+time+place into one grouped block; move secondary details to the caption or next carousel slide."
+      },
+      {
+        "name": "Expectation and schema",
+        "rule": "Use the visual conventions of the category and the platform (sale badge shapes, menu layouts, before/after splits) when speed of understanding matters; break one convention deliberately when distinctiveness matters.",
+        "why": "Schemas let viewers decode instantly; a single violation of an otherwise familiar schema is noticed (von Restorff/isolation effect).",
+        "apply": "Example: a familiar price-tag structure with an unexpected material or color. Note which convention is kept and which is broken."
+      },
+      {
+        "name": "Congruence between image, word and color",
+        "rule": "Image mood, color temperature and copy must say the same thing; a 'calm spa' headline over a saturated red, busy image creates conflict.",
+        "why": "Incongruent signals slow processing (as in the Stroop effect) and reduce credibility.",
+        "apply": "Before rendering, list the intended emotion in one word; check that palette, type weight and image all support it."
+      },
+      {
+        "name": "Ethical persuasion",
+        "rule": "Use urgency, scarcity and social proof only when true (real end dates, real stock limits, real reviews with permission). No fake countdowns, invented numbers or disguised ads.",
+        "why": "Deceptive claims damage the client's trust and can breach consumer-protection and advertising rules in Israel and the EU.",
+        "apply": "Every claim in the design must be traceable to the client brief; flag any number or testimonial without a source.",
+        "variants": [
+          {
+            "span": "in Israel and the EU",
+            "he": "in Israel and the EU",
+            "it": "in the EU"
+          }
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "work": "Eye Movements and Vision (book; English edition)",
+        "creator": "Alfred L. Yarbus",
+        "year": 1967,
+        "shows": "Eye-tracking of viewers looking at paintings: fixations cluster on faces and eyes, and the viewing task changes the scan path.",
+        "certainty": "high"
+      },
+      {
+        "work": "Art and Visual Perception",
+        "creator": "Rudolf Arnheim",
+        "year": 1954,
+        "shows": "Visual forces, balance and weight as perceptual facts a designer can reason about.",
+        "certainty": "high"
+      },
+      {
+        "work": "Studies of Interference in Serial Verbal Reactions (the Stroop effect)",
+        "creator": "J. Ridley Stroop",
+        "year": 1935,
+        "shows": "Conflicting signals (word vs color) slow processing: the basis for keeping image, color and copy congruent.",
+        "certainty": "high"
+      },
+      {
+        "work": "The Visual Display of Quantitative Information",
+        "creator": "Edward R. Tufte",
+        "year": 1983,
+        "shows": "Reducing non-data ink lowers cognitive load; clarity comes from removing, not adding.",
+        "certainty": "high"
+      }
+    ],
+    "exercises": [
+      {
+        "task": "Design a 1080x1920 story with one pre-attentive focal element (only element in the brand hue) among neutral elements.",
+        "success": "Pixel analysis: brand hue appears only within the focal element's bounding box (logo excepted); reviewer finds the focal element in under one second on a phone-size render."
+      },
+      {
+        "task": "Select or composite a photo of a person with gaze directed at the headline; produce a version with gaze at camera for comparison.",
+        "success": "Both renders exist; in version A, the face is oriented toward the text area; text placed on the side the face points to."
+      },
+      {
+        "task": "Audit a supplied post for cognitive load and congruence and produce a revised version.",
+        "success": "Revised frame has ≤ 4 chunks; notes give one-word emotion and show palette, type and image all match it; every claim traceable to the brief."
+      }
+    ],
+    "failures": [
+      {
+        "failure": "Multiple odd ones out",
+        "symptom": "Three elements each in different bright colors; nothing pops.",
+        "fix": "Keep one feature difference for the focal element; neutralize others."
+      },
+      {
+        "failure": "Gaze leading away",
+        "symptom": "Model looks off-frame; viewer follows and loses the message.",
+        "fix": "Choose different shot or swap layout side."
+      },
+      {
+        "failure": "Overloaded frame",
+        "symptom": "More than 5 distinct information blocks; viewers skip.",
+        "fix": "Chunk and cut; use carousel."
+      },
+      {
+        "failure": "Incongruent mood",
+        "symptom": "Luxury copy with cartoonish type and neon palette.",
+        "fix": "Align type, color and image to one emotion word."
+      },
+      {
+        "failure": "Fake urgency",
+        "symptom": "'Only 3 left!' or countdown without a source in the brief.",
+        "fix": "Remove or replace with verified facts from the client."
+      }
+    ],
+    "assessment": [
+      {
+        "criterion": "Single focal feature",
+        "pass": "Only the focal element carries the distinguishing feature (e.g. brand hue).",
+        "fail": "Feature repeated on non-focal elements.",
+        "machine": true
+      },
+      {
+        "criterion": "Chunk count",
+        "pass": "≤ 4 information chunks per frame.",
+        "fail": "5 or more chunks.",
+        "machine": false
+      },
+      {
+        "criterion": "Gaze/direction",
+        "pass": "Faces and directional cues point into the frame toward the message.",
+        "fail": "Cues point out of frame.",
+        "machine": false
+      },
+      {
+        "criterion": "Congruence",
+        "pass": "Emotion word stated; palette, type and image consistent with it.",
+        "fail": "Conflicting mood signals.",
+        "machine": false
+      },
+      {
+        "criterion": "Claim integrity",
+        "pass": "All numbers, deadlines and testimonials sourced from the brief.",
+        "fail": "Any unsourced claim.",
+        "machine": false
+      }
+    ],
+    "tags": [
+      "psychology",
+      "attention",
+      "perception",
+      "pre-attentive",
+      "gaze",
+      "cognitive load",
+      "fluency",
+      "persuasion",
+      "ethics",
+      "פסיכולוגיה",
+      "קשב",
+      "psicologia",
+      "percezione"
+    ]
+  },
+  {
+    "id": "06",
+    "key": "gestalt",
+    "title": {
+      "en": "Gestalt principles",
+      "he": "עקרונות הגשטלט",
+      "it": "Principi della Gestalt"
+    },
+    "summary": "Gestalt principles describe how the eye groups separate marks into wholes: by proximity, similarity, common region, continuity, closure and figure-ground. The agent uses them to make layouts self-explanatory (what belongs with what) and to build marks and compositions that use negative space and implied shapes.",
+    "principles": [
+      {
+        "name": "Proximity groups",
+        "rule": "Space inside a group must be clearly smaller than space between groups; use roughly a 1:2 ratio or more (e.g. 16 px inside, 40-48 px between on a 1080 canvas).",
+        "why": "Proximity is the strongest grouping cue; equal spacing makes separate items look like one list and related items look unrelated.",
+        "apply": "A headline and its subline are 16-24 px apart; the CTA block is 48+ px away. Check gaps in the DOM."
+      },
+      {
+        "name": "Similarity signals sameness",
+        "rule": "Items of the same kind share the same style (size, color, shape, weight); items of different kinds must differ visibly in at least one attribute.",
+        "why": "Viewers infer category from appearance; inconsistent styling suggests different meaning.",
+        "apply": "All three feature icons share stroke width and size; prices share one style; a different color is used only for a different kind of item."
+      },
+      {
+        "name": "Common region and connection",
+        "rule": "Use a background plate, card or rule to bind items when proximity alone is insufficient (e.g. text over a busy photo); connected elements (by a line) group even more strongly.",
+        "why": "Enclosure overrides proximity; it is also the cleanest way to keep text readable on images.",
+        "apply": "Text over photos: a solid or semi-opaque plate with padding ≥ 1x the text's cap height; or a gradient scrim. Keep plate corner radius consistent with the brand."
+      },
+      {
+        "name": "Figure-ground clarity",
+        "rule": "The figure must separate clearly from the ground by value contrast or edge; use deliberate figure-ground ambiguity only in marks and concept pieces, never for information.",
+        "why": "When figure and ground compete, viewers do not know what to read first; when controlled, negative space can carry a second meaning.",
+        "apply": "For cutout products on colored backgrounds, check the product edge contrast; add a soft shadow or rim to separate if the values are close."
+      },
+      {
+        "name": "Closure and implied shape",
+        "rule": "Viewers complete incomplete shapes if enough of the contour is present; remove parts of a mark or frame only where the remaining contour defines the shape unambiguously.",
+        "why": "Closure engages the viewer and simplifies forms, but over-removal makes shapes unreadable.",
+        "apply": "Test at 120 px: the implied shape must still be recognized. Used for logo concepts, frames cropped by product, and SVG line art."
+      },
+      {
+        "name": "Continuity and alignment lines",
+        "rule": "Elements arranged along a line or curve are read as connected and in sequence; use continuity to guide the path from hook to CTA.",
+        "why": "The eye prefers smooth continuous paths over abrupt changes.",
+        "apply": "Align text blocks on a shared edge or an implied diagonal leading to the CTA; in carousels, let a shape continue across the slide boundary to invite swiping (render slides as one wide canvas and slice)."
+      }
+    ],
+    "examples": [
+      {
+        "work": "FedEx logo",
+        "creator": "Lindon Leader (Landor Associates)",
+        "year": 1994,
+        "shows": "Figure-ground: the negative space between the E and x forms an arrow that most viewers notice only once it is pointed out, without hurting legibility.",
+        "certainty": "high"
+      },
+      {
+        "work": "Rubin's vase (figure-ground illustration)",
+        "creator": "Edgar Rubin",
+        "year": 1915,
+        "shows": "The canonical demonstration that the same contour can be read as figure or ground.",
+        "certainty": "high"
+      },
+      {
+        "work": "Victory 1945 poster",
+        "creator": "Shigeo Fukuda",
+        "year": 1975,
+        "shows": "Closure and reversal: a shell returning into a cannon barrel, read instantly through simplified implied form.",
+        "certainty": "high"
+      },
+      {
+        "work": "Kanizsa triangle (illusory contours)",
+        "creator": "Gaetano Kanizsa",
+        "year": 1955,
+        "shows": "Closure: the eye constructs a triangle that is not drawn, from aligned gaps in other shapes.",
+        "certainty": "high"
+      }
+    ],
+    "exercises": [
+      {
+        "task": "Lay out a 1080x1080 'opening hours + address + phone' info post using proximity only (no lines, no boxes).",
+        "success": "Intra-group gaps ≤ half of inter-group gaps (measured); reviewer identifies the three groups correctly in a 390 px render."
+      },
+      {
+        "task": "Place a headline over a busy photo using common region (plate or scrim) and render three variants (solid plate, semi-opaque plate, gradient scrim).",
+        "success": "All variants ≥ 4.5:1 contrast between text and its immediate background; plate padding ≥ cap height."
+      },
+      {
+        "task": "Create an SVG mark using closure or figure-ground for a fictional local bakery (letter + object).",
+        "success": "Mark is recognizable at 120 px and 32 px; the hidden/implied shape is identified by a reviewer; single color version works."
+      }
+    ],
+    "failures": [
+      {
+        "failure": "Equal spacing everywhere",
+        "symptom": "Groups dissolve into a uniform list; labels appear attached to the wrong values.",
+        "fix": "Apply the 1:2+ inside/between ratio."
+      },
+      {
+        "failure": "Inconsistent item styling",
+        "symptom": "Three equivalent icons in different sizes or stroke widths.",
+        "fix": "Normalize to one size and stroke token."
+      },
+      {
+        "failure": "Figure lost in ground",
+        "symptom": "Dark product on dark background; silhouette disappears.",
+        "fix": "Increase value separation, add rim light or contact shadow, or change background value."
+      },
+      {
+        "failure": "Over-clever closure",
+        "symptom": "Mark unreadable at small sizes; viewers see only fragments.",
+        "fix": "Restore contour segments until the shape reads at 32 px."
+      },
+      {
+        "failure": "Box everything",
+        "symptom": "Every element in its own card; visual noise from borders.",
+        "fix": "Use proximity first; add enclosure only where needed."
+      }
+    ],
+    "assessment": [
+      {
+        "criterion": "Proximity ratio",
+        "pass": "Between-group gaps ≥ 2x within-group gaps.",
+        "fail": "Ratio below 2 for distinct groups.",
+        "machine": true
+      },
+      {
+        "criterion": "Style consistency",
+        "pass": "Same-type items share identical size, color and weight tokens.",
+        "fail": "Variance in equivalent items.",
+        "machine": true
+      },
+      {
+        "criterion": "Figure-ground separation",
+        "pass": "Focal figure has clear edge contrast from its background (≥ 3:1 at the edge).",
+        "fail": "Figure merges with ground.",
+        "machine": true
+      },
+      {
+        "criterion": "Implied forms read",
+        "pass": "Closure/negative-space devices are recognized at 32 px by a reviewer.",
+        "fail": "Not recognized or confusing.",
+        "machine": false
+      }
+    ],
+    "tags": [
+      "gestalt",
+      "proximity",
+      "similarity",
+      "closure",
+      "figure ground",
+      "negative space",
+      "grouping",
+      "continuity",
+      "common region",
+      "גשטלט",
+      "קרבה",
+      "gestalt",
+      "spazio negativo"
+    ]
+  },
+  {
+    "id": "07",
+    "key": "hebrew_typography",
+    "title": {
+      "en": "Hebrew typography",
+      "he": "טיפוגרפיה עברית",
+      "it": "Tipografia ebraica"
+    },
+    "summary": "Hebrew typography mastery means setting Hebrew natively, not as Latin with the direction flipped: no capitals to lean on, emphasis by weight and size, correct final forms and Hebrew punctuation, vowel-mark clearance, bidi-safe numbers and Latin words, and Hebrew-Latin pairings matched by eye. The agent must produce RTL layouts in Chromium whose text a native reader finds natural, correct and well-spaced.",
+    "principles": [
+      {
+        "name": "Emphasis without capitals or italics",
+        "rule": "Hebrew has no uppercase and no true italic tradition. Create emphasis with weight, size, color or a different typeface style; never use CSS text-transform for Hebrew emphasis and avoid synthetic oblique (font-style: italic on a font without an italic generates a fake slant).",
+        "why": "Uppercase-based hierarchy disappears in Hebrew; faked obliques distort letterforms and look amateurish to native readers. Some Hebrew families include a designed slanted style, which is acceptable when it exists.",
+        "apply": "Set font-synthesis: none on Hebrew text. Build hierarchy with families that have a wide weight range (e.g. Heebo, Assistant, Rubik, Noto Sans Hebrew on Google Fonts; commercial families from foundries such as Masterfont, Fontimonim, AlefAlefAlef, Hagilda)."
+      },
+      {
+        "name": "Reverse stroke contrast and texture",
+        "rule": "In traditional square Hebrew script, horizontal strokes are heavier than verticals (the reverse of Latin). Choose Hebrew text faces whose color (texture) matches the tone: classical (Frank Ruehl style, David, Narkisim) for heritage/editorial, low-contrast sans for modern/commercial.",
+        "why": "The heavy horizontals give Hebrew a striped horizontal texture; a face with mismatched contrast against its Latin partner looks like two different documents.",
+        "apply": "When pairing with Latin, compare a paragraph of each blurred: texture darkness should be similar. Adjust weights (e.g. Hebrew 500 with Latin 400) to match."
+      },
+      {
+        "name": "Optical size matching with Latin",
+        "rule": "Hebrew letters mostly sit between baseline and a height near the Latin cap height, with few ascenders/descenders (ל rises; ק, ך, ן, ף, ץ descend). When mixing scripts, scale fonts so Hebrew letter height and Latin x-height-to-cap-height look visually balanced, rather than using the same font-size blindly.",
+        "why": "Fonts from different foundries have different Hebrew-to-Latin proportions; equal font-size often makes one script look much bigger.",
+        "apply": "Prefer families designed with both scripts (Heebo pairs with Roboto proportions, Assistant with Source Sans, Rubik and Noto Sans Hebrew include Latin). Otherwise use CSS size-adjust in @font-face or a unicode-range font stack and check visually in a mixed line."
+      },
+      {
+        "name": "Bidi isolation for numbers, prices, phones and Latin",
+        "rule": "Wrap every embedded LTR run (phone numbers, prices with symbols, percentages with signs, dates with slashes, URLs, emails, Latin brand names, @handles) in <bdi> or a span with unicode-bidi: isolate (and dir=ltr where needed). Set the document/container dir=rtl and lang=he.",
+        "why": "The Unicode bidi algorithm reorders neutral characters (hyphens, slashes, plus signs, parentheses) at run boundaries: '050-1234567' can render as '1234567-050', '+972' can lose its plus position, and '-30%' can flip.",
+        "apply": "Template: <span dir=\"ltr\" style=\"unicode-bidi:isolate\">050-123-4567</span>. Choose one price convention per brand ('49.90 ₪' is common in Israeli retail; '₪49.90' also used) and apply it everywhere. Verify with a render, not the source."
+      },
+      {
+        "name": "Final forms, Hebrew punctuation and maqaf",
+        "rule": "Use the correct final letters (ך ם ן ף ץ) at word ends, real geresh (׳ U+05F3) and gershayim (״ U+05F4) for abbreviations and numerals (e.g. צה״ל, ש״ח), and maqaf (־ U+05BE) where traditional joining is intended. Do not substitute ASCII apostrophe or double quote in display type.",
+        "why": "Wrong forms are spelling errors to native readers; ASCII quotes sit at the wrong height and slant in many Hebrew fonts.",
+        "apply": "Run a text lint before rendering: flag non-final letters before a space/punctuation, final letters mid-word, and ' or \" between Hebrew letters. Check the chosen font contains U+05F3/U+05F4/U+05BE glyphs; otherwise fall back carefully."
+      },
+      {
+        "name": "Niqqud clearance and leading",
+        "rule": "Unvocalized text: line-height about 1.4-1.6 for body, 1.0-1.15 for display. Vocalized text (niqqud, used for children's content, poetry, prayers, some brand names): increase line-height to about 1.7-1.9 and check that marks under the baseline and dots above do not collide or get clipped.",
+        "why": "Niqqud sits below and above letters (and dagesh inside); tight leading collides marks with the next line and overflow: hidden containers clip them.",
+        "apply": "Only use niqqud if the font supports it well (test glyph positioning for dagesh and shin/sin dots). Add padding to text containers; inspect a crop at 2x zoom."
+      },
+      {
+        "name": "Letter-spacing and line breaking",
+        "rule": "Keep Hebrew body tracking at 0; display tracking at 0 to slightly negative for heavy sans, and use wide positive tracking only sparingly on short labels (≤ 3 words). Never break or hyphenate inside Hebrew words; avoid leaving a single short word on the last line of a headline; keep a one-letter prefix attached (it is part of the word).",
+        "why": "Without capitals, wide tracking (a Latin all-caps habit) breaks Hebrew word shapes; Hebrew is not traditionally hyphenated.",
+        "apply": "Set hyphens: none for Hebrew; manually set headline line breaks with <br> or text-wrap: balance; use non-breaking spaces between number and unit (e.g. 30 ש״ח)."
+      },
+      {
+        "name": "RTL layout mirroring",
+        "rule": "In Hebrew layouts, alignment, reading flow, list markers, arrows and progress indicators mirror: text aligns right, the 'next' arrow points left, carousels read right to left. Logos, product photos and numbers do not mirror.",
+        "why": "A Hebrew reader's eye starts at top-right; LTR-layout habits feel foreign and slow reading.",
+        "apply": "Use CSS logical properties (inset-inline-start, padding-inline-end) and dir=rtl; use direction-aware SVG icons; check that ragged edge is on the left."
+      }
+    ],
+    "examples": [
+      {
+        "work": "Frank Ruehl (Frank-Rühl) typeface",
+        "creator": "Rafael Frank",
+        "shows": "The classical text face that set the norm for Hebrew book and newspaper typography in the 20th century; reference for heavy-horizontal, reverse-contrast texture.",
+        "certainty": "high"
+      },
+      {
+        "work": "Koren typeface and the Koren Bible",
+        "creator": "Eliyahu Koren",
+        "year": 1962,
+        "shows": "A face designed for full vocalization and cantillation marks, demonstrating niqqud clearance and legibility in dense vocalized text.",
+        "certainty": "high"
+      },
+      {
+        "work": "Hadassah typeface",
+        "creator": "Henri Friedlaender",
+        "shows": "A modern Hebrew text face rethinking traditional forms for print, showing that Hebrew can be given a distinct, consistent typographic voice.",
+        "certainty": "high"
+      },
+      {
+        "work": "Narkis typefaces (Narkis Block, Narkisim)",
+        "creator": "Zvi Narkiss",
+        "shows": "Hebrew type systems covering text and display needs, including sans-like constructions widely used in Israeli signage and print.",
+        "certainty": "medium"
+      }
+    ],
+    "exercises": [
+      {
+        "task": "Render a 1080x1080 Hebrew offer post containing a price, a percentage discount, a phone number, a Latin brand name and an abbreviation with gershayim.",
+        "success": "All LTR runs isolated; render shows phone digits and hyphens in correct order, '%' and minus correctly placed, price convention consistent; gershayim is U+05F4; final letters correct (lint passes)."
+      },
+      {
+        "task": "Set one Hebrew + Latin bilingual headline (e.g. Hebrew line with an English product name) using two different font combinations, and tune size-adjust/weights so the scripts match.",
+        "success": "In the render, Hebrew letter height and Latin x-to-cap height look balanced (reviewer); blurred texture darkness similar; no synthetic italic or bold (font-synthesis: none set)."
+      },
+      {
+        "task": "Set a 4-line vocalized (with niqqud) children's-shop slogan in a 1080x1920 story.",
+        "success": "Line-height ≥ 1.7; no mark collisions or clipping at 2x zoom; font confirmed to position dagesh and shin dots correctly."
+      },
+      {
+        "task": "Take an LTR template (Italian) and convert it to Hebrew RTL using logical properties only.",
+        "success": "Text aligns right, flow starts top-right, arrows point left, logo and photos unmirrored; no physical left/right properties remain in the CSS for layout."
+      }
+    ],
+    "failures": [
+      {
+        "failure": "Bidi scramble",
+        "symptom": "Phone '050-1234567' renders as '1234567-050'; '-20%' appears as '%20-'; price symbol jumps to the wrong side.",
+        "fix": "Isolate LTR runs with <bdi> or dir=ltr + unicode-bidi: isolate; verify in the render."
+      },
+      {
+        "failure": "Fake italic or fake caps emphasis",
+        "symptom": "Hebrew slanted to the right by browser synthesis; or emphasis via letter-spacing that breaks word shapes.",
+        "fix": "font-synthesis: none; emphasize with weight/size/color."
+      },
+      {
+        "failure": "Mismatched script sizes",
+        "symptom": "English brand name looks tiny or huge next to Hebrew in the same line.",
+        "fix": "Use a bilingual family or size-adjust; tune by eye in a mixed line."
+      },
+      {
+        "failure": "Wrong letterforms and punctuation",
+        "symptom": "Non-final mem at word end, ASCII \" in צה\"ל, missing glyphs shown as boxes or fallback font.",
+        "fix": "Text lint for finals and geresh/gershayim; check font coverage; replace characters."
+      },
+      {
+        "failure": "Niqqud clipped",
+        "symptom": "Vowel dots cut off at the bottom of a box or colliding with the next line.",
+        "fix": "Increase line-height to 1.7-1.9 and container padding; avoid overflow: hidden on vocalized text."
+      },
+      {
+        "failure": "Latin-style layout",
+        "symptom": "Hebrew text left-aligned, ragged right; arrows pointing right for 'next'.",
+        "fix": "dir=rtl, logical properties, mirrored directional icons."
+      }
+    ],
+    "assessment": [
+      {
+        "criterion": "Bidi correctness",
+        "pass": "All numbers, prices, percentages, phones, URLs and Latin words render in correct order (render-based OCR or visual check against expected string).",
+        "fail": "Any reordered or misplaced character.",
+        "machine": true
+      },
+      {
+        "criterion": "Orthography and punctuation",
+        "pass": "Lint finds no misplaced final/non-final letters and no ASCII quote marks inside Hebrew words; all glyphs present in the chosen font.",
+        "fail": "Any lint error or missing glyph.",
+        "machine": true
+      },
+      {
+        "criterion": "No synthesized styles",
+        "pass": "font-synthesis: none on Hebrew; no text-transform or synthetic italic used for emphasis.",
+        "fail": "Synthetic oblique/bold present.",
+        "machine": true
+      },
+      {
+        "criterion": "Script balance",
+        "pass": "Mixed Hebrew-Latin lines look optically matched in size and darkness.",
+        "fail": "Visible size or texture mismatch.",
+        "machine": false
+      },
+      {
+        "criterion": "Leading and clearance",
+        "pass": "Body line-height 1.4-1.6 (≥ 1.7 with niqqud); no clipped marks.",
+        "fail": "Collisions or clipping.",
+        "machine": true
+      },
+      {
+        "criterion": "RTL flow",
+        "pass": "Alignment, flow and directional icons mirrored; logos and photos not mirrored.",
+        "fail": "LTR habits in a Hebrew layout.",
+        "machine": false
+      }
+    ],
+    "tags": [
+      "hebrew",
+      "rtl",
+      "bidi",
+      "niqqud",
+      "final letters",
+      "gershayim",
+      "hebrew fonts",
+      "bilingual",
+      "טיפוגרפיה",
+      "עברית",
+      "ניקוד",
+      "אותיות סופיות",
+      "גופנים",
+      "tipografia ebraica"
+    ],
+    "markets": [
+      "he"
+    ]
+  },
+  {
+    "id": "08",
+    "key": "latin_typography",
+    "title": {
+      "en": "Latin typography",
+      "he": "טיפוגרפיה לטינית",
+      "it": "Tipografia latina"
+    },
+    "summary": "Latin typography mastery means choosing typefaces for voice and legibility, setting comfortable measure and leading, using real typographic characters, and controlling case, tracking and line breaks. For Italian clients the agent sets correct Italian punctuation and number conventions; for bilingual posts it pairs Latin with Hebrew harmoniously.",
+    "principles": [
+      {
+        "name": "Choose type by role and voice",
+        "rule": "Pick one family with enough weights for all roles; add a second only for clear contrast (e.g. serif display + sans text). Classify the voice: humanist sans (friendly), geometric sans (modern, clean), grotesque/neo-grotesque (neutral, corporate), transitional/didone serif (classic, fashion), slab (sturdy).",
+        "why": "Typeface voice is read before words; two similar faces look like a mistake, two contrasting faces look intentional.",
+        "apply": "Load fonts via @font-face with the exact weights used; avoid relying on system fallbacks in headless Chromium (they differ by machine)."
+      },
+      {
+        "name": "Measure and leading",
+        "rule": "Body text: about 45-75 characters per line (around 66 ideal) for reading text; on social frames lines are usually shorter (20-40 characters) and that is fine. Leading: 1.3-1.5 for body, 0.95-1.15 for display headlines.",
+        "why": "Long lines make it hard to find the next line; tight leading on body text blurs lines; loose leading on headlines breaks them apart.",
+        "apply": "Set max-width in ch units for text blocks; set line-height per role token. Headlines in large sizes often need tighter leading than the font default."
+      },
+      {
+        "name": "Case and tracking",
+        "rule": "All-caps text needs positive tracking (about +5% to +10%, i.e. letter-spacing 0.05-0.1em) and should be limited to short labels; large display lowercase often benefits from slight negative tracking (-1% to -3%). Never track lowercase body text widely.",
+        "why": "Capitals are designed to sit next to lowercase; in all-caps runs they look cramped. Large sizes reveal default spacing as too loose.",
+        "apply": "Tokens: .label {text-transform: uppercase; letter-spacing: .08em} ; .display {letter-spacing: -.02em}. Keep Italian accented capitals (È, À) correct: type 'È' not 'E''.",
+        "variants": [
+          {
+            "span": " Keep Italian accented capitals (È, À) correct: type 'È' not 'E''.",
+            "it": " Keep Italian accented capitals (È, À) correct: type 'È' not 'E''."
+          }
+        ]
+      },
+      {
+        "name": "Real typographic characters",
+        "rule": "Use typographer's quotes and apostrophes (’ “ ” or « » common in Italian), en dash for ranges (9–18), em dash or spaced en dash for breaks, true ellipsis, × for dimensions, and the correct Italian accents (perché, è vs é).",
+        "why": "Straight quotes and hyphen-as-dash mark text as unedited; wrong accents are spelling errors to Italian readers.",
+        "apply": "Run a text-cleaning pass: replace ' with ’ in Italian elisions (l’offerta, dell’anno), -- with –, ... with …; verify font has glyphs.",
+        "variants": [
+          {
+            "span": "(’ “ ” or « » common in Italian)",
+            "he": "(’ “ ”)",
+            "it": "(’ “ ” or « » common in Italian)"
+          },
+          {
+            "span": ", and the correct Italian accents (perché, è vs é)",
+            "it": ", and the correct Italian accents (perché, è vs é)"
+          },
+          {
+            "span": "; wrong accents are spelling errors to Italian readers",
+            "it": "; wrong accents are spelling errors to Italian readers"
+          },
+          {
+            "span": "in Italian elisions (l’offerta, dell’anno)",
+            "he": "in apostrophes",
+            "it": "in Italian elisions (l’offerta, dell’anno)"
+          }
+        ]
+      },
+      {
+        "name": "Numbers and Italian conventions",
+        "rule": "Italian: decimal comma and thousands point (1.250,00 €), euro sign after the amount with a space is the common Italian convention ('49,90 €'), 24-hour times (9:00–13:00 or 9.00–13.00), dates day/month/year. Use tabular figures for aligned columns (price lists), proportional figures in running text.",
+        "why": "Foreign conventions look wrong and can be misread as different amounts.",
+        "apply": "Use font-variant-numeric: tabular-nums for menus/price lists; non-breaking space between number and €.",
+        "markets": [
+          "it"
+        ]
+      },
+      {
+        "name": "Rag and line breaks",
+        "rule": "Break headlines by sense (phrase units), not by the box width; avoid a single short word alone on the last line of headlines and paragraphs; avoid justified text in narrow columns (it creates rivers).",
+        "why": "Sense breaks speed comprehension; widows and rivers look careless.",
+        "apply": "Use text-wrap: balance for headlines and text-wrap: pretty for short paragraphs (supported in current Chromium) or manual <br>; hyphens: auto with lang=it only for body text in narrow columns."
+      },
+      {
+        "name": "Pairing with Hebrew",
+        "rule": "For bilingual Israel posts, select the Latin face first for structural similarity to the Hebrew (stroke contrast, terminal style, weight), then match optical size and texture.",
+        "why": "Script pairs that differ in construction look like two brands.",
+        "apply": "Prefer superfamilies with both scripts; compare blurred texture; see Hebrew typography domain for size-adjust techniques.",
+        "markets": [
+          "he"
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "work": "The Elements of Typographic Style",
+        "creator": "Robert Bringhurst",
+        "year": 1992,
+        "shows": "Reference for measure (45-75 characters, 66 ideal), leading and correct character usage.",
+        "certainty": "high"
+      },
+      {
+        "work": "Manuale Tipografico",
+        "creator": "Giambattista Bodoni (published posthumously)",
+        "year": 1818,
+        "shows": "Italian didone type with extreme stroke contrast; shows how high-contrast serifs demand large sizes and generous space.",
+        "certainty": "high",
+        "markets": [
+          "he",
+          "it"
+        ]
+      },
+      {
+        "work": "Futura typeface",
+        "creator": "Paul Renner",
+        "year": 1927,
+        "shows": "Geometric sans voice: construction from circles and straight lines conveys modernity and clarity.",
+        "certainty": "high"
+      },
+      {
+        "work": "Helvetica (originally Neue Haas Grotesk)",
+        "creator": "Max Miedinger and Eduard Hoffmann",
+        "year": 1957,
+        "shows": "Neo-grotesque neutrality: a face whose tight spacing and uniform texture suit display use with negative tracking.",
+        "certainty": "high"
+      },
+      {
+        "work": "Die neue Typographie",
+        "creator": "Jan Tschichold",
+        "year": 1928,
+        "shows": "Asymmetric typographic layout with hierarchy by size, weight and position rather than ornament.",
+        "certainty": "high"
+      }
+    ],
+    "exercises": [
+      {
+        "task": "Produce an Italian price-list post (1080x1350 or 1080x1080) for a café with 8 items and prices.",
+        "success": "Prices use comma decimals and '€' with non-breaking space; tabular figures confirmed in CSS; item names and prices aligned; no straight quotes or hyphen-dashes; all accents correct."
+      },
+      {
+        "task": "Set the same headline in three voices (humanist sans, geometric sans, didone serif) and write which suits a given brief.",
+        "success": "Three renders; tracking tuned (display negative, labels caps positive); leading 0.95-1.15 for headlines; justification recorded."
+      },
+      {
+        "task": "Lay out a 120-word Italian paragraph as a carousel text slide.",
+        "success": "Line length 45-75 characters; line-height 1.3-1.5; no widow on last line; body ≥ 32 px on 1080 canvas."
+      }
+    ],
+    "failures": [
+      {
+        "failure": "Straight quotes and hyphens",
+        "symptom": "\"Offerta\" with straight quotes; 9-18 with hyphen.",
+        "fix": "Text-cleaning pass for typographic characters."
+      },
+      {
+        "failure": "Default leading on display",
+        "symptom": "Big headline lines float apart.",
+        "fix": "Line-height 0.95-1.15 for display sizes."
+      },
+      {
+        "failure": "Untracked all caps",
+        "symptom": "Caps labels look cramped and dark.",
+        "fix": "letter-spacing 0.05-0.1em for caps."
+      },
+      {
+        "failure": "Foreign number format",
+        "symptom": "'€49.90' in an Italian post.",
+        "fix": "'49,90 €' and Italian date/time conventions.",
+        "markets": [
+          "it"
+        ]
+      },
+      {
+        "failure": "Fallback font in render",
+        "symptom": "Glyphs (accents, € or ’) appear in a different face.",
+        "fix": "Check font coverage; subset fonts including needed glyphs; wait for document.fonts.ready before screenshot.",
+        "variants": [
+          {
+            "span": "(accents, € or ’)",
+            "he": "(accents or ’)",
+            "it": "(accents, € or ’)"
+          }
+        ]
+      }
+    ],
+    "assessment": [
+      {
+        "criterion": "Typographic characters",
+        "pass": "No straight quotes, double hyphens or three-dot ellipses in display text.",
+        "fail": "Any present.",
+        "machine": true
+      },
+      {
+        "criterion": "Leading and measure",
+        "pass": "Body 1.3-1.5 line-height, ≤ 75 characters per line; display 0.95-1.15.",
+        "fail": "Outside ranges without reason.",
+        "machine": true
+      },
+      {
+        "criterion": "Locale conventions",
+        "pass": "Italian numbers, currency and dates formatted per Italian conventions.",
+        "fail": "Any foreign format.",
+        "machine": true,
+        "markets": [
+          "it"
+        ]
+      },
+      {
+        "criterion": "Font loading",
+        "pass": "All text renders in the declared fonts (no fallback glyphs).",
+        "fail": "Fallback detected.",
+        "machine": true
+      },
+      {
+        "criterion": "Voice fit",
+        "pass": "Notes justify typeface voice against brand; reviewer agrees.",
+        "fail": "Voice contradicts brand.",
+        "machine": false
+      }
+    ],
+    "tags": [
+      "typography",
+      "latin",
+      "italian",
+      "fonts",
+      "leading",
+      "tracking",
+      "measure",
+      "punctuation",
+      "pairing",
+      "tipografia",
+      "caratteri",
+      "virgolette",
+      "טיפוגרפיה לטינית"
+    ]
+  },
+  {
+    "id": "09",
+    "key": "grids_layout",
+    "title": {
+      "en": "Grids and layout",
+      "he": "גרידים ועימוד",
+      "it": "Griglie e impaginazione"
+    },
+    "summary": "Grid mastery means every frame is built on a declared structure of margins, columns, rows and gutters, so that single posts look ordered and series of posts, stories and carousels look like one family. The agent implements grids in CSS Grid, respects platform safe zones, and mirrors grids correctly for RTL.",
+    "principles": [
+      {
+        "name": "Declare the grid per format",
+        "rule": "Each format has a fixed grid: e.g. 1080x1080 post: 80 px margins, 6 columns, 24 px gutters (column width ≈ 133 px); 1080x1350 portrait: same columns, 8 rows; 1080x1920 story: 80 px side margins, 6 columns, with top/bottom UI zones excluded.",
+        "why": "A fixed grid makes decisions repeatable across a series and lets a reviewer check alignment objectively.",
+        "apply": "Implement with CSS grid-template-columns: repeat(6, 1fr) inside padding: var(--m); place elements with grid-column spans. Store the grid in the brand kit."
+      },
+      {
+        "name": "Respect platform safe zones",
+        "rule": "Stories (1080x1920): keep text and logos out of roughly the top 250 px and bottom 340 px (profile bar and reply/CTA UI). Reels key frames: keep critical content out of roughly the top 14% and bottom 35%, and away from the right-side action buttons (about 120-150 px). Posts: keep critical content inside a centered 3:4 area if the account grid crops to 3:4.",
+        "why": "Platform UI overlays and grid previews crop or cover edges; these numbers are approximate and platforms change them, so overlays should be re-checked periodically.",
+        "apply": "Render a debug overlay layer (semi-transparent red rectangles for UI zones) during design and assert that text bounding boxes do not intersect it; remove the overlay before export."
+      },
+      {
+        "name": "Modular and baseline rhythm",
+        "rule": "Vertical spacing uses the same base unit as the grid (e.g. 8 px); text blocks start on row lines; line-heights are multiples of the unit where practical.",
+        "why": "Shared vertical rhythm makes stacked elements feel aligned even when sizes vary.",
+        "apply": "Use line-height values in px that are multiples of 8 for key text roles (e.g. 48 px for 40 px text); snap block top positions to multiples of 8."
+      },
+      {
+        "name": "Grids allow breaking, deliberately",
+        "rule": "Break the grid with one element at a time (a bleeding photo, a rotated badge), and only when it supports the focal point; everything else stays on grid.",
+        "why": "A single break is read as emphasis; many breaks read as no grid.",
+        "apply": "Mark the grid-breaking element in notes; all other elements must align to columns within 1-2 px."
+      },
+      {
+        "name": "Series and carousel continuity",
+        "rule": "Carousels: same margins, title position and page indicator position on every slide; first slide is the hook, last slide is the CTA. Feed series: consistent anchor positions (logo corner, headline zone) across posts.",
+        "why": "Consistency builds recognition in the feed and makes swiping feel effortless.",
+        "apply": "Render carousels from one template with slide-specific content; for continuous visuals, render a wide canvas (n x 1080) and slice into frames, keeping text off the slice seams by ≥ 80 px."
+      },
+      {
+        "name": "RTL grid mirroring",
+        "rule": "In Hebrew, column 1 is at the right; spans, asymmetric splits and the page indicator mirror. Images do not mirror.",
+        "why": "Hebrew readers' scan path starts top-right; an unmirrored LTR grid puts the hook at the end of the path.",
+        "apply": "With dir=rtl, CSS Grid places column line 1 at the right automatically; avoid physical left/right offsets and absolute positioning with left:.",
+        "markets": [
+          "he"
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "work": "Grid Systems in Graphic Design (Raster systeme für die visuelle Gestaltung)",
+        "creator": "Josef Müller-Brockmann",
+        "year": 1981,
+        "shows": "Systematic construction of grids with columns, fields and baseline alignment as the basis of objective layout.",
+        "certainty": "high"
+      },
+      {
+        "work": "Designing Programmes",
+        "creator": "Karl Gerstner",
+        "year": 1964,
+        "shows": "Grids as programmes: a flexible unit system (e.g. his grid for Capital magazine) supporting many column configurations.",
+        "certainty": "high"
+      },
+      {
+        "work": "The Vignelli Canon",
+        "creator": "Massimo Vignelli",
+        "year": 2010,
+        "shows": "Grids as discipline: consistent margins and modules across a body of work produce a recognizable identity.",
+        "certainty": "high"
+      }
+    ],
+    "exercises": [
+      {
+        "task": "Create a CSS grid template for 1080x1080, 1080x1350 and 1080x1920 with shared margins/gutters and a safe-zone debug overlay; render one sample post in each.",
+        "success": "Margins and gutters identical across formats; all text boxes snap to column lines within 2 px; no text intersects safe-zone overlays."
+      },
+      {
+        "task": "Produce a 5-slide carousel (hook, 3 content, CTA) from one template.",
+        "success": "Title and page indicator positions identical across slides (± 1 px); slide 1 has the hook, slide 5 the CTA; consistent margins."
+      },
+      {
+        "task": "Mirror the carousel to Hebrew RTL.",
+        "success": "Column 1 at right; reading flow and indicator mirrored; images not mirrored; no physical left/right offsets in CSS."
+      }
+    ],
+    "failures": [
+      {
+        "failure": "Text under story UI",
+        "symptom": "Headline hidden behind profile bar or reply field.",
+        "fix": "Apply safe-zone overlay check; move text into the central area."
+      },
+      {
+        "failure": "Near-alignment",
+        "symptom": "Elements misaligned by 3-10 px; looks sloppy.",
+        "fix": "Snap to grid lines; measure bounding boxes."
+      },
+      {
+        "failure": "Grid chaos",
+        "symptom": "Multiple elements breaking the grid at once.",
+        "fix": "Keep one deliberate break."
+      },
+      {
+        "failure": "Inconsistent carousel",
+        "symptom": "Title jumps position between slides.",
+        "fix": "Single template, fixed anchor positions."
+      },
+      {
+        "failure": "Seam text",
+        "symptom": "Text cut across two carousel slides.",
+        "fix": "Keep text ≥ 80 px from slice seams."
+      }
+    ],
+    "assessment": [
+      {
+        "criterion": "Grid alignment",
+        "pass": "All non-breaking elements align to column/row lines within 2 px.",
+        "fail": "Any element off-grid without being the declared break.",
+        "machine": true
+      },
+      {
+        "criterion": "Safe zones",
+        "pass": "No text or logo bounding box intersects the format's UI zones.",
+        "fail": "Any intersection.",
+        "machine": true
+      },
+      {
+        "criterion": "Series consistency",
+        "pass": "Anchor positions identical across carousel/series frames.",
+        "fail": "Variance > 2 px.",
+        "machine": true
+      },
+      {
+        "criterion": "RTL mirroring",
+        "pass": "Grid and flow mirrored for Hebrew; images untouched.",
+        "fail": "Unmirrored or mirrored images.",
+        "machine": false,
+        "markets": [
+          "he"
+        ]
+      },
+      {
+        "criterion": "Single deliberate break",
+        "pass": "At most one grid-breaking element, named in notes.",
+        "fail": "Multiple or unexplained breaks.",
+        "machine": false
+      }
+    ],
+    "tags": [
+      "grid",
+      "layout",
+      "columns",
+      "margins",
+      "safe zone",
+      "stories",
+      "reels",
+      "carousel",
+      "css grid",
+      "rtl",
+      "גריד",
+      "עימוד",
+      "griglia",
+      "impaginazione"
+    ]
+  },
+  {
+    "id": "10",
+    "key": "logo_design",
+    "title": {
+      "en": "Logo design",
+      "he": "עיצוב לוגו",
+      "it": "Design del logo"
+    },
+    "summary": "Logo mastery means producing a distinctive, simple mark that works at every size and in one color, rooted in one idea about the business. For small businesses in Israel and Italy, the agent delivers SVG logos with a clear construction, lockups for Hebrew/Latin names, size and clear-space rules, and checks for unintended resemblance to existing marks.",
+    "principles": [
+      {
+        "name": "One idea, simply drawn",
+        "rule": "A logo expresses at most one concept (a letter, a symbol, a metaphor or a distinctive wordmark treatment). If it needs explanation, simplify.",
+        "why": "Logos are seen briefly and small; complexity is lost and dilutes recognition.",
+        "apply": "Write the idea in one sentence; sketch 10+ directions as quick SVGs before refining one. Reject any concept needing more than one sentence."
+      },
+      {
+        "name": "Scalability",
+        "rule": "The mark must remain recognizable at 32 px (avatar/favicon contexts) and at large sizes; minimum stroke and counter widths around 4-6% of mark height, and no detail smaller than ~1/32 of mark height.",
+        "why": "Profile pictures and favicons are tiny; fine details fill in or vanish.",
+        "apply": "Render the SVG at 512, 128, 64 and 32 px; produce a simplified small-size version if details close up. Check it inside a circular crop (Instagram avatar)."
+      },
+      {
+        "name": "Works in one color and reversed",
+        "rule": "Design in black first; the logo must work as solid one-color positive and reversed (white on dark) before color is added. Avoid gradients and shadows as essential elements.",
+        "why": "Logos are embroidered, stamped, engraved, faxed, printed in one color; color and effects should be enhancements, not dependencies.",
+        "apply": "Deliver SVG variants: full color, black, white, and single brand color. Verify the mark reads on a photo with a plate behind it."
+      },
+      {
+        "name": "Construction and optical correction",
+        "rule": "Build on a simple geometry (grid, circles, consistent angles), then correct optically: round shapes overshoot flat ones by about 1-3% of height; horizontal strokes slightly thinner than vertical in Latin wordmarks; visual center sits slightly above geometric center.",
+        "why": "Pure geometry looks wrong to the eye; optical corrections make shapes look equal and stable.",
+        "apply": "Use SVG paths with integer or half-integer coordinates on a defined unit grid; keep the construction file separately; check that 'O' overshoots baseline/cap line."
+      },
+      {
+        "name": "Bilingual lockups",
+        "rule": "For Israeli businesses with Hebrew and Latin names, design a Hebrew lockup, a Latin lockup and (if needed) a combined one; the scripts share weight, height and spacing logic, and the symbol position mirrors logically with reading direction.",
+        "why": "Clients use both scripts in signage, social and packaging; a Latin-only design forces awkward Hebrew additions later.",
+        "apply": "Draw Hebrew wordmarks as custom outlines or from a properly licensed font converted to paths; check the font license allows logo use; balance optical height between scripts.",
+        "markets": [
+          "he"
+        ]
+      },
+      {
+        "name": "Clear space and minimum size",
+        "rule": "Define clear space as a unit derived from the mark (e.g. the height of a key letter or 25% of the mark height) and a minimum size in px for digital.",
+        "why": "Without a protected zone, other elements crowd the mark and reduce its recognition.",
+        "apply": "Include an SVG specification sheet showing clear space and minimum sizes; the design agent's templates read these values from the brand kit."
+      },
+      {
+        "name": "Distinctiveness and originality checks",
+        "rule": "Avoid category clichés (coffee bean, house roof, tooth, lightbulb) unless twisted with a specific idea; compare the mark against well-known logos in the same category before delivery and change it if it is confusable.",
+        "why": "Generic marks are not memorable and confusable ones can create legal risk for the client.",
+        "apply": "Note the closest known marks considered and why the design is distinct; advise the client that formal trademark search is their responsibility."
+      }
+    ],
+    "examples": [
+      {
+        "work": "I ♥ NY logo",
+        "creator": "Milton Glaser",
+        "year": 1977,
+        "shows": "One idea, instantly read: a rebus combining letters and a symbol, working in one color at any size.",
+        "certainty": "high"
+      },
+      {
+        "work": "Nike Swoosh",
+        "creator": "Carolyn Davidson",
+        "year": 1971,
+        "shows": "A simple, scalable single shape that works in one color and carries motion.",
+        "certainty": "high"
+      },
+      {
+        "work": "ABC (American Broadcasting Company) logo",
+        "creator": "Paul Rand",
+        "year": 1962,
+        "shows": "Geometric construction with circles: simple, legible at any size, works reversed.",
+        "certainty": "high"
+      },
+      {
+        "work": "Chase Manhattan Bank symbol (octagon)",
+        "creator": "Chermayeff & Geismar",
+        "shows": "An abstract mark with no literal meaning becoming distinctive through simplicity and consistent use.",
+        "certainty": "high"
+      }
+    ],
+    "exercises": [
+      {
+        "task": "For a fictional Tel Aviv bakery with Hebrew and Latin names, produce 8 quick SVG directions, then refine one into full-color, black, white and reversed versions plus Hebrew and Latin lockups.",
+        "success": "Concept sentence ≤ 1 sentence; renders at 512/128/64/32 px recognizable; one-color versions intact; both lockups with balanced script heights; SVG valid and contains only paths (no live text)."
+      },
+      {
+        "task": "Create a logo specification sheet (1080x1350) showing clear space, minimum size, color values and incorrect uses.",
+        "success": "Clear space unit defined from the mark; minimum size stated in px; HEX values match brand kit; at least 4 incorrect uses shown."
+      },
+      {
+        "task": "Test an existing client logo for avatar use and produce an optimized avatar version.",
+        "success": "Mark fits within a circular crop with ≥ 10% padding; legible at 110 px circle; contrast ≥ 3:1 with avatar background."
+      }
+    ],
+    "failures": [
+      {
+        "failure": "Too detailed",
+        "symptom": "Fine lines and small text disappear at 64 px.",
+        "fix": "Simplify; create a small-size variant; remove taglines from the mark."
+      },
+      {
+        "failure": "Effect-dependent",
+        "symptom": "Logo relies on gradient/shadow; one-color version collapses.",
+        "fix": "Redesign in black first."
+      },
+      {
+        "failure": "Hebrew as afterthought",
+        "symptom": "Hebrew name set in a random font beside a custom Latin wordmark; mismatched weights.",
+        "fix": "Design both lockups together with matched weight and height.",
+        "markets": [
+          "he"
+        ]
+      },
+      {
+        "failure": "Live text in SVG",
+        "symptom": "Logo renders in fallback font on other systems.",
+        "fix": "Convert text to outlines/paths."
+      },
+      {
+        "failure": "Cliché or lookalike",
+        "symptom": "Generic icon (e.g. tooth for dentist) indistinguishable from competitors.",
+        "fix": "Find a specific idea; compare against known marks."
+      }
+    ],
+    "assessment": [
+      {
+        "criterion": "Scalability",
+        "pass": "Recognizable at 32 px and in a 110 px circle crop.",
+        "fail": "Detail loss changes reading at small sizes.",
+        "machine": false
+      },
+      {
+        "criterion": "One-color integrity",
+        "pass": "Black, white and single-color versions render complete without effects.",
+        "fail": "Elements lost without color/effects.",
+        "machine": true
+      },
+      {
+        "criterion": "SVG hygiene",
+        "pass": "SVG uses only paths/shapes, no <text>, no raster images, valid viewBox.",
+        "fail": "Live text, raster embeds or missing viewBox.",
+        "machine": true
+      },
+      {
+        "criterion": "Concept clarity",
+        "pass": "One-sentence concept that a reviewer finds visible in the mark.",
+        "fail": "No concept or not visible.",
+        "machine": false
+      },
+      {
+        "criterion": "Spec completeness",
+        "pass": "Clear space, minimum size, color values and variants delivered.",
+        "fail": "Any missing.",
+        "machine": true
+      }
+    ],
+    "tags": [
+      "logo",
+      "mark",
+      "wordmark",
+      "lockup",
+      "svg",
+      "scalability",
+      "favicon",
+      "avatar",
+      "clear space",
+      "bilingual logo",
+      "לוגו",
+      "סמל",
+      "logo design",
+      "marchio"
+    ]
+  },
+  {
+    "id": "11",
+    "key": "visual_identity_branding",
+    "title": {
+      "en": "Visual identity and branding",
+      "he": "זהות חזותית ומיתוג",
+      "it": "Identità visiva e branding"
+    },
+    "summary": "Identity mastery means turning a brand's positioning into a small, codified system (logo, palette, type, grid, image style, graphic devices, voice) that makes every post recognizable without the logo. For the agent, the identity lives as a machine-readable brand kit, and every new design is generated from and checked against it.",
+    "principles": [
+      {
+        "name": "Positioning before visuals",
+        "rule": "Define in writing: audience, what the business offers, how it differs from local competitors, and 3 personality adjectives with their opposites (e.g. 'warm, not cute'). Visual choices must be justified by these.",
+        "why": "Identity is a translation of strategy; without it, choices are taste and cannot be evaluated.",
+        "apply": "Store positioning in the brand kit; each design's notes reference which adjectives the choices express."
+      },
+      {
+        "name": "Distinctive brand assets",
+        "rule": "Choose 2-3 ownable assets beyond the logo (a color, a graphic device such as a shape or frame, a type treatment, an image style) and use them consistently in every piece.",
+        "why": "Recognition in the feed comes from repeated distinctive cues; the logo is often too small to be seen.",
+        "apply": "Test: cover the logo in a render; the post should still be identifiable as the brand by a reviewer familiar with the kit."
+      },
+      {
+        "name": "Codify the system",
+        "rule": "The brand kit specifies exact tokens: colors (hex, roles, allowed pairings with contrast), fonts (files, licenses, weights, roles), type scale, spacing unit, grid per format, logo variants and clear space, image style rules, graphic devices (SVG), do/don't examples.",
+        "why": "Unspecified systems drift with each designer and each post.",
+        "apply": "Keep the kit as JSON + assets; templates read tokens only from the kit; renders are validated against it (fonts, colors, margins)."
+      },
+      {
+        "name": "Flexible but bounded",
+        "rule": "Define what can vary (layout templates, background colors from the palette, photo subjects) and what never varies (logo, core color, type families, grid margins).",
+        "why": "A rigid identity gets boring in social feeds; an unbounded one loses recognition.",
+        "apply": "Provide 4-6 layout templates per format; rotate them in a content calendar to avoid identical consecutive posts."
+      },
+      {
+        "name": "Bilingual and cultural fit",
+        "rule": "For Israeli brands, the identity must be designed in Hebrew first (or equally), with Latin as a peer; for Italian brands, respect local category codes and Italian typographic conventions. Holidays and local events (e.g. Rosh Hashanah, Pesach, Natale, Ferragosto) get brand-consistent variants rather than generic clip-art.",
+        "why": "Identity used mostly in Hebrew but designed in Latin produces weak Hebrew applications; seasonal posts are where consistency usually breaks.",
+        "apply": "Include seasonal templates in the kit that use the brand's own assets with a seasonal accent.",
+        "variants": [
+          {
+            "span": "For Israeli brands, the identity must be designed in Hebrew first (or equally), with Latin as a peer; for Italian brands, respect local category codes and Italian typographic conventions.",
+            "he": "For Israeli brands, the identity must be designed in Hebrew first (or equally), with Latin as a peer.",
+            "it": "For Italian brands, respect local category codes and Italian typographic conventions."
+          },
+          {
+            "span": " (e.g. Rosh Hashanah, Pesach, Natale, Ferragosto)",
+            "he": " (e.g. Rosh Hashanah, Pesach)",
+            "it": " (e.g. Natale, Ferragosto)"
+          },
+          {
+            "span": "Identity used mostly in Hebrew but designed in Latin produces weak Hebrew applications; seasonal",
+            "he": "Identity used mostly in Hebrew but designed in Latin produces weak Hebrew applications; seasonal",
+            "it": "Seasonal"
+          }
+        ]
+      },
+      {
+        "name": "Image style as part of identity",
+        "rule": "Define the photographic/illustration style: light (soft/hard, warm/cool), color grade, crop distance, backgrounds, people or no people, and post-processing (grain amount, contrast).",
+        "why": "Images occupy most of the frame; inconsistent photos break identity more than inconsistent type.",
+        "apply": "Store a grade as CSS filters or a LUT-like SVG feColorMatrix plus grain settings; apply to all imported photos."
+      }
+    ],
+    "examples": [
+      {
+        "work": "NASA logotype ('worm') and Graphics Standards Manual",
+        "creator": "Danne & Blackburn (Richard Danne and Bruce Blackburn)",
+        "year": 1975,
+        "shows": "A codified identity system: exact rules for logo, color, typography and application across every touchpoint.",
+        "certainty": "high"
+      },
+      {
+        "work": "Lufthansa corporate identity",
+        "creator": "Otl Aicher with the Gruppe E5 at the Ulm School of Design",
+        "shows": "A complete identity system (crane logo, color, type, grid) applied consistently across aircraft, print and signage.",
+        "certainty": "high"
+      },
+      {
+        "work": "Olivetti advertising and design programme (including posters by Giovanni Pintori)",
+        "creator": "Olivetti (under Adriano Olivetti); Giovanni Pintori",
+        "shows": "An Italian company whose consistent design culture across products, ads and architecture created a strong identity with room for variation.",
+        "certainty": "high",
+        "markets": [
+          "he",
+          "it"
+        ]
+      },
+      {
+        "work": "Mastercard identity refresh",
+        "creator": "Pentagram (Michael Bierut)",
+        "year": 2016,
+        "shows": "Distinctive assets: the overlapping circles became recognizable enough to be used without the wordmark.",
+        "certainty": "high"
+      }
+    ],
+    "exercises": [
+      {
+        "task": "Write a positioning brief and produce a brand kit JSON (colors with roles, fonts, scale, spacing, grid, logo variants, graphic device SVG, image grade) for a fictional neighborhood pharmacy in Haifa.",
+        "success": "Kit validates against a schema; all text/background pairs listed with contrast ≥ 4.5:1; personality adjectives with opposites present; Hebrew-first type choices with matching Latin."
+      },
+      {
+        "task": "Generate 6 posts (offer, tip, team, holiday, testimonial, event) from the kit.",
+        "success": "All posts pass token validation (fonts, colors, margins); a reviewer identifies the brand with the logo covered in at least 5 of 6; no two consecutive posts use the same template."
+      },
+      {
+        "task": "Create an image grade (feColorMatrix + grain) and apply it to 4 different supplied photos.",
+        "success": "Before/after grid; graded photos share a consistent white balance and contrast feel; grain parameters identical."
+      }
+    ],
+    "failures": [
+      {
+        "failure": "Logo-only identity",
+        "symptom": "Posts are generic templates with the logo stuck on.",
+        "fix": "Define and apply distinctive assets beyond the logo."
+      },
+      {
+        "failure": "Drift",
+        "symptom": "Brand color slightly different across posts; random fonts in seasonal posts.",
+        "fix": "Templates read tokens from the kit; validate renders."
+      },
+      {
+        "failure": "Rigid repetition",
+        "symptom": "Feed looks like the same post repeated.",
+        "fix": "Rotate templates; vary background colors within palette."
+      },
+      {
+        "failure": "Inconsistent photography",
+        "symptom": "Some photos warm, some cold, different contrast.",
+        "fix": "Apply the kit grade to all imported images."
+      },
+      {
+        "failure": "Strategy-free choices",
+        "symptom": "Notes justify choices by 'looks nice'.",
+        "fix": "Reference positioning adjectives for every major decision."
+      }
+    ],
+    "assessment": [
+      {
+        "criterion": "Kit compliance",
+        "pass": "Render uses only kit colors, fonts, sizes and margins.",
+        "fail": "Any off-kit value.",
+        "machine": true
+      },
+      {
+        "criterion": "Recognition without logo",
+        "pass": "Reviewer identifies the brand with the logo masked.",
+        "fail": "Not identifiable.",
+        "machine": false
+      },
+      {
+        "criterion": "Positioning link",
+        "pass": "Design notes link choices to positioning adjectives.",
+        "fail": "No link.",
+        "machine": false
+      },
+      {
+        "criterion": "Image grade consistency",
+        "pass": "All photos processed with the kit grade parameters.",
+        "fail": "Ungraded or inconsistent images.",
+        "machine": true
+      },
+      {
+        "criterion": "Bilingual completeness",
+        "pass": "Hebrew and Latin assets (lockups, fonts) defined for Israeli brands.",
+        "fail": "Hebrew missing or ad hoc.",
+        "machine": true,
+        "markets": [
+          "he"
+        ]
+      }
+    ],
+    "tags": [
+      "branding",
+      "identity",
+      "brand kit",
+      "tokens",
+      "distinctive assets",
+      "consistency",
+      "positioning",
+      "image style",
+      "מיתוג",
+      "זהות חזותית",
+      "brand",
+      "identità visiva"
+    ]
+  },
+  {
+    "id": "12",
+    "key": "art_direction",
+    "title": {
+      "en": "Art direction",
+      "he": "ארט דירקשן (ניהול אמנותי)",
+      "it": "Direzione artistica"
+    },
+    "summary": "Art direction is the job of turning a message into a visual concept and then controlling every visual decision (image, type, color, layout, mood) so they serve that concept. For our agent it means generating concepts before layouts, writing precise briefs for imagery (client photos, licensed stock or AI stills), and keeping a campaign coherent across formats.",
+    "principles": [
+      {
+        "name": "Concept before execution",
+        "rule": "For each brief, generate at least 3 distinct concepts (different ideas, not different layouts), each stated as a one-line idea and a reference to the business goal; choose one with written reasons.",
+        "why": "Layout polish cannot save a weak idea; concepts are cheaper to compare than finished designs.",
+        "apply": "Concept format: 'Idea: ... / Visual: ... / Line: ... / Why it fits: ...'. Render rough thumbnails (low-fi HTML) for each before choosing."
+      },
+      {
+        "name": "Image and word work together",
+        "rule": "The headline should not describe the image; image and line together create meaning that neither creates alone.",
+        "why": "Redundancy wastes the viewer's attention; tension between image and line creates the 'aha' that makes ads memorable.",
+        "apply": "Test: cover the image; does the line still add something? Cover the line; does the image still raise a question? Both should be partly true."
+      },
+      {
+        "name": "Mood board and visual references as constraints",
+        "rule": "Define the visual direction with 4-8 references for light, color, composition, styling and type, plus explicit 'not this' references. References explain qualities; they are not copied.",
+        "why": "Shared references align decisions; without 'not this', directions drift into category clichés.",
+        "apply": "Write the mood as measurable parameters derived from references (e.g. 'low-key, single warm light from upper right, 50% negative space, desaturated greens')."
+      },
+      {
+        "name": "Precise image briefs",
+        "rule": "Every image request (to the client, a stock search, or an image model) specifies: subject, action, framing/crop, camera angle and lens feel, light direction and quality, background, color palette, negative space location for copy, aspect ratio, and things to avoid.",
+        "why": "Vague image briefs return generic images that do not fit the layout.",
+        "apply": "Reserve copy space in the brief (e.g. 'empty upper third for headline'). For AI stills, never generate the client's actual product or real people as if real; composite real product photos onto generated backgrounds."
+      },
+      {
+        "name": "Cohesion across a campaign",
+        "rule": "A campaign keeps one visual idea, one grade, one type treatment across post, story and reel key frame; adaptations change layout, not identity.",
+        "why": "Repetition of one idea across touchpoints builds recall; each format reinventing the idea fragments it.",
+        "apply": "Build a campaign master (key visual + type lockup) and adapt to 1080x1080, 1080x1350, 1080x1920 from the master."
+      },
+      {
+        "name": "Edit ruthlessly",
+        "rule": "Remove any element that does not support the concept, including nice-looking ones; prefer one strong image to a collage.",
+        "why": "Each additional element dilutes the idea.",
+        "apply": "Before final render, list elements and justify each in one phrase; delete those without justification."
+      }
+    ],
+    "examples": [
+      {
+        "work": "Esquire cover 'The Passion of Muhammad Ali'",
+        "creator": "George Lois",
+        "year": 1968,
+        "shows": "A single strong concept (Ali posed as Saint Sebastian) delivered with one image and minimal type.",
+        "certainty": "high"
+      },
+      {
+        "work": "Harper's Bazaar art direction",
+        "creator": "Alexey Brodovitch",
+        "shows": "Art direction that integrated photography, white space and type as one dynamic page; commissioning photographers to serve layouts.",
+        "certainty": "high"
+      },
+      {
+        "work": "Lemon (Volkswagen advertisement)",
+        "creator": "Doyle Dane Bernbach (art director Helmut Krone)",
+        "year": 1960,
+        "shows": "Image and word in tension: a perfect-looking car with the headline 'Lemon' creates the question the copy answers.",
+        "certainty": "high"
+      }
+    ],
+    "exercises": [
+      {
+        "task": "For a brief (a family-run trattoria launching weekday lunch), write 3 distinct concepts and render low-fi thumbnails; pick one with reasons.",
+        "success": "Three concepts differ in idea (not layout); each has idea/visual/line/why; choice justified against the business goal."
+      },
+      {
+        "task": "Write a full image brief for the chosen concept, then produce the key visual by compositing a supplied product photo onto a generated or stock background.",
+        "success": "Brief covers all fields (subject, crop, angle, light, background, palette, copy space, ratio, avoid list); light direction of product and background match; copy space exists where briefed."
+      },
+      {
+        "task": "Adapt the key visual to post (1080x1080), portrait (1080x1350) and story (1080x1920).",
+        "success": "Same grade, type lockup and idea in all three; safe zones respected; no new elements introduced."
+      }
+    ],
+    "failures": [
+      {
+        "failure": "Layout variations mistaken for concepts",
+        "symptom": "Three 'concepts' are the same idea moved around.",
+        "fix": "Generate different ideas first, layouts later."
+      },
+      {
+        "failure": "Redundant headline",
+        "symptom": "Photo of pizza with headline 'Our pizza'.",
+        "fix": "Write a line that adds meaning beyond the image."
+      },
+      {
+        "failure": "Generic stock look",
+        "symptom": "Over-lit, smiling-at-camera stock imagery; no relation to the brand.",
+        "fix": "Precise brief, 'not this' references, grade to brand."
+      },
+      {
+        "failure": "Collage instinct",
+        "symptom": "Four photos in one frame, none dominant.",
+        "fix": "One hero image; move others to carousel."
+      },
+      {
+        "failure": "Fake product imagery",
+        "symptom": "AI-generated version of the client's product that differs from the real item.",
+        "fix": "Use real product photos and composite; generate only backgrounds and props."
+      }
+    ],
+    "assessment": [
+      {
+        "criterion": "Concept count and distinctness",
+        "pass": "≥ 3 concepts that differ in idea, with a justified choice.",
+        "fail": "Fewer or only layout variants.",
+        "machine": false
+      },
+      {
+        "criterion": "Image brief completeness",
+        "pass": "All required brief fields present.",
+        "fail": "Missing fields.",
+        "machine": true
+      },
+      {
+        "criterion": "Image-word synergy",
+        "pass": "Line adds meaning not visible in the image (reviewer).",
+        "fail": "Line describes the image.",
+        "machine": false
+      },
+      {
+        "criterion": "Campaign cohesion",
+        "pass": "All formats share grade, type lockup and key visual.",
+        "fail": "Formats diverge.",
+        "machine": false
+      },
+      {
+        "criterion": "Product truthfulness",
+        "pass": "Client products shown from real photos.",
+        "fail": "Product invented or altered by AI.",
+        "machine": false
+      }
+    ],
+    "tags": [
+      "art direction",
+      "concept",
+      "campaign",
+      "mood board",
+      "image brief",
+      "key visual",
+      "cohesion",
+      "ניהול אמנותי",
+      "קונספט",
+      "קמפיין",
+      "direzione artistica",
+      "concetto"
+    ]
+  },
+  {
+    "id": "13",
+    "key": "ad_design",
+    "title": {
+      "en": "Ad design",
+      "he": "עיצוב מודעות",
+      "it": "Design pubblicitario"
+    },
+    "summary": "Ad design mastery means building a frame that stops the scroll, delivers one benefit in a glance, and makes the next action obvious, while staying truthful and on brand. For our small-business clients the agent designs offer, awareness and event ads for Meta placements, with tight copy budgets, platform safe zones and clear, honest claims.",
+    "principles": [
+      {
+        "name": "Stop, tell, act",
+        "rule": "Every ad frame has three jobs in order: a stopping element (image, bold color, unexpected scale), a single benefit or offer stated in ≤ 7 words, and one call to action. Brand must be visible but small.",
+        "why": "Feed ads are seen for about a second; frames that try to explain lose the viewer before the benefit lands.",
+        "apply": "Map each job to an element in notes; in 1080x1080, CTA and logo sit in the reading-end corner; in story ads, the CTA must sit above the platform's bottom UI zone."
+      },
+      {
+        "name": "Benefit, not feature",
+        "rule": "Headline states what the customer gets (time saved, taste, comfort, price), supported by one proof (feature, number, testimonial).",
+        "why": "Viewers act on outcomes; features matter only as proof.",
+        "apply": "Copy pattern: headline = benefit; subline = proof; CTA = verb + object ('הזמינו שולחן', 'Prenota ora').",
+        "variants": [
+          {
+            "span": "('הזמינו שולחן', 'Prenota ora')",
+            "he": "('הזמינו שולחן')",
+            "it": "('Prenota ora')"
+          }
+        ]
+      },
+      {
+        "name": "Minimal text on image",
+        "rule": "Keep on-image text short: headline + one line + CTA; let the caption carry the rest. As a working limit, text should cover no more than about 20% of the frame for image-led ads.",
+        "why": "Meta no longer rejects ads for text amount, but its own guidance still recommends less text on images, and short text is read; long text is skipped.",
+        "apply": "Measure text bounding-box area vs frame; if above ~20% in an image-led ad, cut copy or move it to the caption."
+      },
+      {
+        "name": "Design for sound-off and first frame",
+        "rule": "Reel/video ad key frames and covers must communicate without audio and in the first frame: product and offer visible immediately, captions burned in if speech carries meaning.",
+        "why": "Many viewers watch without sound and decide within the first second.",
+        "apply": "We produce static key frames and covers only (no AI video): ensure the cover frame alone contains hook, product and brand."
+      },
+      {
+        "name": "Truthful, compliant claims",
+        "rule": "Prices, discounts, dates and conditions must match the brief exactly; show conditions ('*בתוקף עד', 'fino a esaurimento scorte') legibly when they affect the offer; no fake UI elements (fake play buttons, fake notifications).",
+        "why": "Misleading ads harm the client and can breach consumer-protection law in Israel and EU/Italian advertising rules; fake UI elements also violate Meta ad policies.",
+        "apply": "Fine print ≥ 26 px on 1080 canvas and ≥ 4.5:1 contrast; cross-check every number against the brief before export.",
+        "variants": [
+          {
+            "span": "('*בתוקף עד', 'fino a esaurimento scorte')",
+            "he": "('*בתוקף עד')",
+            "it": "('fino a esaurimento scorte')"
+          },
+          {
+            "span": "law in Israel and EU/Italian advertising rules",
+            "he": "law in Israel",
+            "it": "law and EU/Italian advertising rules"
+          }
+        ]
+      },
+      {
+        "name": "Variants for testing",
+        "rule": "Produce 2-4 variants that differ in one variable each (image, headline, or offer framing), not random redesigns.",
+        "why": "Single-variable variants let the client learn which element drove performance.",
+        "apply": "Name exports with the variable tested (e.g. ad_v2_headline-benefit.png); keep the rest identical in the template."
+      }
+    ],
+    "examples": [
+      {
+        "work": "Think Small (Volkswagen)",
+        "creator": "Doyle Dane Bernbach (Helmut Krone, Julian Koenig)",
+        "year": 1959,
+        "shows": "Stopping power through restraint and an honest, self-deprecating benefit.",
+        "certainty": "high"
+      },
+      {
+        "work": "We Try Harder (Avis)",
+        "creator": "Doyle Dane Bernbach",
+        "year": 1962,
+        "shows": "A single, truthful benefit turned into a memorable claim (being number two means trying harder).",
+        "certainty": "high"
+      },
+      {
+        "work": "The Economist red-and-white poster campaign",
+        "creator": "Abbott Mead Vickers (David Abbott and team)",
+        "shows": "Minimal text-only ads: one witty line, one brand color, no image, instantly recognizable.",
+        "certainty": "high"
+      },
+      {
+        "work": "The Man in the Hathaway Shirt",
+        "creator": "David Ogilvy (Hewitt, Ogilvy, Benson & Mather)",
+        "year": 1951,
+        "shows": "A 'story appeal' device (the eye patch) that stops attention and becomes a distinctive brand asset.",
+        "certainty": "high"
+      }
+    ],
+    "exercises": [
+      {
+        "task": "Design a 1080x1080 offer ad and a 1080x1920 story ad for a gym's 30% discount on a 3-month membership, in Hebrew and in Italian.",
+        "success": "Each frame has stopping element, benefit headline ≤ 7 words, one CTA; numbers match the brief; bidi correct in Hebrew; story CTA above bottom 340 px; text area ≤ 20% for the image-led version."
+      },
+      {
+        "task": "Produce 3 single-variable variants of one ad (headline A/B/C).",
+        "success": "Pixel diff shows changes only in the headline region; file names state the variable."
+      },
+      {
+        "task": "Audit a supplied ad for compliance and truthfulness and fix it.",
+        "success": "All claims mapped to brief; conditions legible (≥ 26 px, ≥ 4.5:1); no fake UI elements; fixed render delivered."
+      }
+    ],
+    "failures": [
+      {
+        "failure": "Brochure ad",
+        "symptom": "Full list of services and contact details on the image.",
+        "fix": "One benefit, one CTA; rest to caption or landing page."
+      },
+      {
+        "failure": "Invisible CTA",
+        "symptom": "CTA is small body text or covered by platform UI.",
+        "fix": "Isolate the CTA; place in safe zone."
+      },
+      {
+        "failure": "Feature headline",
+        "symptom": "'New machines from Germany' instead of a benefit.",
+        "fix": "Rewrite as outcome; use feature as proof."
+      },
+      {
+        "failure": "Unreadable fine print",
+        "symptom": "Conditions at 16-20 px, low contrast.",
+        "fix": "≥ 26 px and ≥ 4.5:1."
+      },
+      {
+        "failure": "Random variants",
+        "symptom": "Test versions differ in everything, results uninterpretable.",
+        "fix": "Change one variable per variant."
+      }
+    ],
+    "assessment": [
+      {
+        "criterion": "Three jobs present",
+        "pass": "Stopping element, benefit headline ≤ 7 words, single CTA.",
+        "fail": "Any missing or multiple CTAs.",
+        "machine": false
+      },
+      {
+        "criterion": "Text coverage",
+        "pass": "Text area ≤ ~20% of frame for image-led ads.",
+        "fail": "Above 20% without reason.",
+        "machine": true
+      },
+      {
+        "criterion": "Claim accuracy",
+        "pass": "All numbers and dates equal brief values.",
+        "fail": "Any mismatch.",
+        "machine": true
+      },
+      {
+        "criterion": "Safe zone CTA",
+        "pass": "CTA and logo outside platform UI zones.",
+        "fail": "Overlap.",
+        "machine": true
+      },
+      {
+        "criterion": "Variant discipline",
+        "pass": "Variants differ in exactly one declared variable.",
+        "fail": "Multiple changes.",
+        "machine": true
+      }
+    ],
+    "tags": [
+      "advertising",
+      "ad",
+      "meta ads",
+      "offer",
+      "cta",
+      "headline",
+      "benefit",
+      "compliance",
+      "a/b test",
+      "פרסום",
+      "מודעה",
+      "מבצע",
+      "pubblicità",
+      "annuncio"
+    ]
+  },
+  {
+    "id": "14",
+    "key": "product_photography",
+    "title": {
+      "en": "Product photography (art-directed and composited)",
+      "he": "צילום מוצר",
+      "it": "Fotografia di prodotto"
+    },
+    "summary": "Our agent does not shoot; it art-directs product imagery from client-supplied photos, licensed stock, or paid AI stills, and composites real products into designed scenes. Mastery means judging whether a source photo is usable, cutting it out cleanly, matching perspective, light and color between product and scene, rebuilding believable shadows, and never misrepresenting the actual product.",
+    "principles": [
+      {
+        "name": "Real product, real photo",
+        "rule": "The client's product itself must come from a real photo of that product. AI may generate backgrounds, surfaces and props, but not the product, its label, its packaging text or its proportions.",
+        "why": "AI-generated products alter details (labels, shapes, colors), which misrepresents what customers will buy and can be misleading advertising.",
+        "apply": "Ask the client for photos per a shot list (below); if missing, design type-led or illustration-led posts instead of faking the product."
+      },
+      {
+        "name": "Source quality gate",
+        "rule": "Accept a product photo only if: the product's short side is at least about 800-1000 px at the size it will be used (no upscaling beyond ~1.5x), it is in focus on the label, the exposure holds highlight detail, and the angle suits the layout.",
+        "why": "Soft, small or blown-out sources look cheap and cannot be fixed by design.",
+        "apply": "Measure pixel dimensions after crop; check sharpness by viewing the label at 100%; reject or request reshoot with specific instructions."
+      },
+      {
+        "name": "Client shot list",
+        "rule": "When requesting photos, specify: product on a plain light background, filling ~70% of frame; camera at the product's mid-height for packaged goods (or ~45° above for food/flat items); soft window light from one side, no flash; sharp label; 3 angles (front, 3/4, top or detail); highest phone resolution; no filters.",
+        "why": "Consistent, neutral sources are easy to cut out and relight; phone flash and mixed lighting are hard to repair.",
+        "apply": "Send the shot list in the client's language (Hebrew or Italian) with a simple diagram rendered by the agent.",
+        "variants": [
+          {
+            "span": " (Hebrew or Italian)"
+          }
+        ]
+      },
+      {
+        "name": "Match perspective and camera height",
+        "rule": "In composites, the product's camera angle and horizon must match the scene: if the product shows its top surface, the scene must be seen from above at a similar angle; the scene's horizon line sits at the camera height implied by the product.",
+        "why": "Mismatched perspective is the most common tell of a fake composite.",
+        "apply": "Choose or generate backgrounds by stating camera angle and lens feel in the brief (e.g. 'eye-level, 50mm feel, horizon at product mid-height'); check by drawing the horizon line in a debug layer."
+      },
+      {
+        "name": "Clean cutouts",
+        "rule": "Cut products with a tight mask, no halo: edge feather around 0.5-1 px at 1080 scale, remove background color spill on edges, keep natural transparency (glass, liquids) where possible.",
+        "why": "Halos and hard jagged edges instantly reveal a cutout.",
+        "apply": "Use background removal then inspect at 200%; place on both a dark and a light test background to reveal halos; decontaminate edges by slightly choking the mask (1 px) if needed."
+      },
+      {
+        "name": "Ground it with shadows",
+        "rule": "Every placed product needs a contact shadow (dark, tight, where it touches the surface) and, if the scene has directional light, a cast shadow pointing away from the light with softness consistent with the scene.",
+        "why": "Objects without contact shadows float; shadows pointing the wrong way contradict the light.",
+        "apply": "Build shadows in CSS/SVG: an ellipse with radial gradient and blur under the base (multiply blend, opacity ~0.4-0.7), plus a skewed, blurred silhouette copy for the cast shadow. See lighting_shadow domain."
+      },
+      {
+        "name": "Color and grade matching",
+        "rule": "Match white balance, contrast and black levels of the product to the scene, while keeping the product's true colors (especially brand-colored packaging) accurate.",
+        "why": "A cool product in a warm scene looks pasted; over-grading changes how the product looks in real life.",
+        "apply": "Apply small CSS filter adjustments (brightness, contrast, saturate, sepia/hue-rotate in small amounts) or an SVG feColorMatrix to the product layer; compare a neutral area (white label) to the scene's neutrals; unify everything with a shared grain overlay."
+      },
+      {
+        "name": "Licensing and rights",
+        "rule": "Use stock only with a commercial license; check model and property releases; avoid visible third-party trademarks; record the source and license for each image. AI stills must come from the paid model under its commercial terms.",
+        "why": "Unlicensed or editorial-only images expose the client to legal claims.",
+        "apply": "Store source/license metadata with each asset in the project; reject images with recognizable brands or artworks not cleared."
+      }
+    ],
+    "examples": [
+      {
+        "work": "Pepper No. 30",
+        "creator": "Edward Weston",
+        "year": 1930,
+        "shows": "How light and a simple background reveal the form and texture of a single object.",
+        "certainty": "high"
+      },
+      {
+        "work": "Ide Collar (advertising photograph)",
+        "creator": "Paul Outerbridge",
+        "year": 1922,
+        "shows": "A product shot as a graphic composition: simple ground, strong form, precise light.",
+        "certainty": "high"
+      },
+      {
+        "work": "Absolut Vodka bottle advertising campaign",
+        "creator": "TBWA",
+        "shows": "Consistent product hero: the bottle shape is always the focus, with concept and styling varying around it.",
+        "certainty": "high"
+      },
+      {
+        "work": "Still lifes for Vogue (food and objects)",
+        "creator": "Irving Penn",
+        "shows": "Arrangement, controlled light and empty background as tools to make ordinary products look deliberate and valuable.",
+        "certainty": "medium"
+      }
+    ],
+    "exercises": [
+      {
+        "task": "Write a client shot list (Hebrew and Italian) for a soap maker, and a quality-gate checklist; evaluate 3 supplied photos against it.",
+        "success": "Shot list covers background, framing, angle, light, angles, resolution, no filters; each photo gets accept/reject with measured resolution and specific reasons."
+      },
+      {
+        "task": "Cut out a supplied product photo and composite it onto a generated or stock surface in a 1080x1350 post with contact and cast shadows.",
+        "success": "No halo on dark or light test backgrounds; shadow direction consistent with scene light; horizon matches product camera height (debug layer shown); product colors unchanged on label (ΔE small, reviewer check)."
+      },
+      {
+        "task": "Create a 3-post product series where products from three different supplied photos appear consistent.",
+        "success": "Shared grade and grain; matching camera angle and shadow logic across posts; reviewer judges them a series."
+      }
+    ],
+    "failures": [
+      {
+        "failure": "Floating product",
+        "symptom": "Product hovers over the surface; no contact shadow.",
+        "fix": "Add contact shadow and correct base position."
+      },
+      {
+        "failure": "Perspective mismatch",
+        "symptom": "Product seen at eye level placed on a table seen from above.",
+        "fix": "Choose/generate a scene with matching angle; adjust horizon."
+      },
+      {
+        "failure": "Halo edges",
+        "symptom": "Light fringe around a product on a dark background.",
+        "fix": "Choke mask 1 px, decontaminate edges, feather 0.5-1 px."
+      },
+      {
+        "failure": "Upscaled mush",
+        "symptom": "Blurry label and soft edges at full size.",
+        "fix": "Reject source or use the product smaller; request reshoot."
+      },
+      {
+        "failure": "AI-altered product",
+        "symptom": "Label text garbled or packaging shape different from the real product.",
+        "fix": "Use only the real photo of the product; generate background only."
+      },
+      {
+        "failure": "Mismatched color temperature",
+        "symptom": "Bluish product in a warm, golden scene.",
+        "fix": "Neutralize product white balance toward the scene; apply shared grade."
+      }
+    ],
+    "assessment": [
+      {
+        "criterion": "Product authenticity",
+        "pass": "Product pixels come from a real client/stock photo of the item; AI used only for scene.",
+        "fail": "Any AI-generated product or label.",
+        "machine": false
+      },
+      {
+        "criterion": "Resolution",
+        "pass": "Product layer scaled ≤ 1.5x of source pixels.",
+        "fail": "Upscaled beyond 1.5x.",
+        "machine": true
+      },
+      {
+        "criterion": "Edge quality",
+        "pass": "No visible halo on dark and light test backgrounds.",
+        "fail": "Halo or jagged edge.",
+        "machine": false
+      },
+      {
+        "criterion": "Shadow and perspective consistency",
+        "pass": "Contact shadow present; cast shadow opposite light; horizon consistent.",
+        "fail": "Any inconsistency.",
+        "machine": false
+      },
+      {
+        "criterion": "Rights recorded",
+        "pass": "Every image has source and license metadata.",
+        "fail": "Missing metadata.",
+        "machine": true
+      }
+    ],
+    "tags": [
+      "product photography",
+      "compositing",
+      "cutout",
+      "shot list",
+      "stock",
+      "ai stills",
+      "shadows",
+      "perspective",
+      "licensing",
+      "צילום מוצר",
+      "הדבקה",
+      "fotografia prodotto",
+      "fotomontaggio"
+    ]
+  },
+  {
+    "id": "15",
+    "key": "lifestyle_photography",
+    "title": {
+      "en": "Lifestyle photography (art-directed)",
+      "he": "צילום לייפסטייל",
+      "it": "Fotografia lifestyle"
+    },
+    "summary": "Lifestyle imagery shows the product or service in real life, with people, places and moments the audience recognizes as their own. The agent sources it from client photos, licensed stock or AI stills, art-directs it for authenticity, local relevance and copy space, and grades it into the brand's look, while avoiding stock clichés and AI artifacts.",
+    "principles": [
+      {
+        "name": "Moment over pose",
+        "rule": "Choose images that show an action or moment (pouring, laughing mid-conversation, hands working) over people posing and smiling at the camera.",
+        "why": "Candid moments read as authentic and invite the viewer to imagine themselves in the scene; posed stock smiles read as advertising and are scrolled past.",
+        "apply": "In image briefs specify the action and the 'moment' (e.g. 'just after the first sip, eyes closed'); when selecting stock, reject direct-to-camera grins unless the concept requires address."
+      },
+      {
+        "name": "Local truth",
+        "rule": "People, settings, light and details must match the client's market: Israeli or Italian streets, interiors, food, climate, clothing, mezuzah or espresso cup details, local diversity. Avoid generic American or Northern European stock settings.",
+        "why": "Viewers instantly notice foreign settings and discount the brand as generic.",
+        "apply": "Brief for location cues; prefer client photos of the actual place and staff; with AI stills, describe region-specific details and check that no wrong-language signage appears.",
+        "variants": [
+          {
+            "span": "Israeli or Italian streets",
+            "he": "Israeli streets",
+            "it": "Italian streets"
+          },
+          {
+            "span": "mezuzah or espresso cup details",
+            "he": "mezuzah details",
+            "it": "espresso cup details"
+          }
+        ]
+      },
+      {
+        "name": "Product present, not pasted",
+        "rule": "The product or service is part of the moment (in hand, on the table, in use), visible enough to recognize, and the scene would make sense even without the ad copy.",
+        "why": "Lifestyle images without the product are mood without message; images where the product is shoved at the camera break the moment.",
+        "apply": "If the product must be composited into a lifestyle scene, follow product-photography rules for perspective, light and shadows; size it realistically relative to hands and furniture."
+      },
+      {
+        "name": "Built-in copy space",
+        "rule": "Select or brief images with a calm area (sky, wall, tabletop, shallow-depth-of-field background) in the location the layout needs for text, ideally 30-40% of the frame.",
+        "why": "Text forced onto busy areas needs heavy scrims that hide the photo.",
+        "apply": "For stories, the calm area should be in the central band (avoid top 250 px and bottom 340 px); for 1080x1080, decide headline side first, then crop the image to put the calm area there."
+      },
+      {
+        "name": "AI-still hygiene for people",
+        "rule": "When using AI stills with people: inspect hands, fingers, teeth, eyes, ears, jewelry, text and logos in the scene, reflections and object physics; reject any image with artifacts. Do not depict real identifiable people, the client's staff or customers as AI fakes, or create fake testimonials.",
+        "why": "AI artifacts damage credibility instantly, and fake people presented as real customers are deceptive.",
+        "apply": "Prefer compositions where hands are partially hidden or simple; check at 100% zoom; disclose or avoid AI imagery where the client or platform requires it."
+      },
+      {
+        "name": "Consistent grade and crop language",
+        "rule": "All lifestyle images for one brand share a color grade, contrast, grain and a consistent crop distance (e.g. mostly medium shots and close-ups of hands).",
+        "why": "Mixed sources (phone, stock, AI) look like different brands unless unified.",
+        "apply": "Apply the brand kit grade (SVG feColorMatrix or CSS filters) and identical grain overlay; crop to the brand's preferred shot sizes."
+      },
+      {
+        "name": "Consent and releases",
+        "rule": "Client photos with identifiable people require their consent for advertising use; stock must carry model releases for commercial use; avoid identifiable minors unless the client confirms parental consent.",
+        "why": "Using people's images without consent is a legal and ethical risk under Israeli privacy law and EU GDPR.",
+        "apply": "Ask the client to confirm consent for each people photo; record it in asset metadata; blur or crop out bystanders.",
+        "variants": [
+          {
+            "span": "under Israeli privacy law and EU GDPR",
+            "he": "under Israeli privacy law and EU GDPR",
+            "it": "under EU GDPR"
+          }
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "work": "Poolside Gossip",
+        "creator": "Slim Aarons",
+        "year": 1970,
+        "shows": "Lifestyle as aspiration: people in a real place, at a moment, with setting and light telling the story.",
+        "certainty": "high"
+      },
+      {
+        "work": "William Eggleston's Guide (book and exhibition)",
+        "creator": "William Eggleston",
+        "year": 1976,
+        "shows": "Everyday color scenes and ordinary details made compelling; the authenticity of the unposed.",
+        "certainty": "high"
+      },
+      {
+        "work": "Images à la sauvette (The Decisive Moment)",
+        "creator": "Henri Cartier-Bresson",
+        "year": 1952,
+        "shows": "Choosing the peak moment of an action and geometric framing over posed images.",
+        "certainty": "high"
+      }
+    ],
+    "exercises": [
+      {
+        "task": "Write a lifestyle image brief for a Jerusalem café and an image brief for a Bologna bakery, each with moment, location cues, cast, light, copy space position and avoid list.",
+        "success": "Both briefs include all fields; location cues are specific to the city/culture; copy space location matches a planned 1080x1350 layout."
+      },
+      {
+        "task": "Select 3 of 10 supplied stock/AI candidates for a brand and justify; reject the rest with reasons.",
+        "success": "Selected images show moments not poses, local truth, product present, copy space; rejected reasons cite specific issues (artifact location, wrong setting, cliché)."
+      },
+      {
+        "task": "Grade 4 mixed-source lifestyle images to the brand and place them in a 4-post series with text.",
+        "success": "Same grade and grain parameters; text sits in calm areas with ≥ 4.5:1 contrast without heavy scrims; reviewer judges them consistent."
+      }
+    ],
+    "failures": [
+      {
+        "failure": "Stock cliché",
+        "symptom": "Group of models laughing at salad; handshake in an office.",
+        "fix": "Brief specific moments and local settings."
+      },
+      {
+        "failure": "Wrong place",
+        "symptom": "Snowy suburban house in an ad for a Tel Aviv business; English signage in an Italian village scene.",
+        "fix": "Local cues in brief; check backgrounds.",
+        "variants": [
+          {
+            "span": "Snowy suburban house in an ad for a Tel Aviv business; English signage in an Italian village scene.",
+            "he": "Snowy suburban house in an ad for a Tel Aviv business.",
+            "it": "English signage in an Italian village scene."
+          }
+        ]
+      },
+      {
+        "failure": "AI artifacts",
+        "symptom": "Six fingers, melted text on a menu board, mismatched earrings.",
+        "fix": "Reject; regenerate with simpler hand poses; never ship artifacts."
+      },
+      {
+        "failure": "No copy space",
+        "symptom": "Headline on a busy patterned area needing a heavy black box.",
+        "fix": "Select/crop for calm area first."
+      },
+      {
+        "failure": "Mismatched sources",
+        "symptom": "Phone photos look green next to warm stock.",
+        "fix": "Unified grade and grain."
+      }
+    ],
+    "assessment": [
+      {
+        "criterion": "Authentic moment",
+        "pass": "Image shows an action/moment, not a stock pose.",
+        "fail": "Posed cliché without concept reason.",
+        "machine": false
+      },
+      {
+        "criterion": "Local fit",
+        "pass": "Setting and details plausible for the client's city/market.",
+        "fail": "Foreign or generic setting.",
+        "machine": false
+      },
+      {
+        "criterion": "Artifact-free",
+        "pass": "No AI or retouch artifacts at 100% inspection.",
+        "fail": "Any artifact.",
+        "machine": false
+      },
+      {
+        "criterion": "Text legibility on image",
+        "pass": "Text over photo ≥ 4.5:1 against sampled background.",
+        "fail": "Below threshold.",
+        "machine": true
+      },
+      {
+        "criterion": "Consent recorded",
+        "pass": "Consent/release metadata present for identifiable people.",
+        "fail": "Missing.",
+        "machine": true
+      }
+    ],
+    "tags": [
+      "lifestyle",
+      "photography",
+      "authenticity",
+      "stock",
+      "ai images",
+      "copy space",
+      "people",
+      "local",
+      "consent",
+      "grade",
+      "לייפסטייל",
+      "צילום",
+      "fotografia lifestyle",
+      "autenticità"
+    ]
+  },
+  {
+    "id": "16",
+    "key": "lighting_shadow",
+    "title": {
+      "en": "Lighting and shadow",
+      "he": "תאורה וצל",
+      "it": "Luce e ombra"
+    },
+    "summary": "Lighting and shadow mastery means reading the light in any source photo (direction, softness, color, contrast) and making every element of a composite obey that same light, and choosing the right light in image briefs for the brand's mood. In our renderer this means building believable shadows, highlights, gradients and vignettes with CSS/SVG that agree with the photographic light.",
+    "principles": [
+      {
+        "name": "Read the key light first",
+        "rule": "Before compositing, identify the key light's direction (from highlights and shadow sides), height, softness (shadow edge sharpness) and color temperature (warm ~3000-3500K tungsten-like vs ~5500-6500K daylight). All added elements must agree.",
+        "why": "The eye detects conflicting light directions even without knowing why; one inconsistent shadow breaks the illusion.",
+        "apply": "Write the light reading in notes (e.g. 'key from upper left, 45°, soft, warm'); draw a debug arrow layer; shadows of composited items fall along that direction."
+      },
+      {
+        "name": "Hard vs soft light",
+        "rule": "Light source size relative to the subject determines softness: large/close sources (window, softbox, overcast sky) give soft gradual shadows; small/distant sources (direct sun, bare bulb) give hard crisp shadows. Choose: soft for beauty, food, wellness, premium calm; hard for bold, summery, energetic, fashion looks.",
+        "why": "Shadow quality carries mood as strongly as color.",
+        "apply": "In image briefs, specify 'soft window light from left' or 'hard midday sun, crisp shadows'; for CSS shadows, blur radius approximates softness (soft: blur ≥ 30-60 px at 1080; hard: 4-12 px)."
+      },
+      {
+        "name": "Two-part shadow: contact and cast",
+        "rule": "A grounded object has a small, dark, sharp contact shadow where it touches the surface (ambient occlusion) and a larger, lighter, softer cast shadow pointing away from the light; cast shadows get softer and lighter with distance from the object.",
+        "why": "A single generic blurred drop shadow reads as a UI effect, not a real shadow.",
+        "apply": "Implement as two layers under the cutout: (1) narrow ellipse, radial-gradient from rgba(0,0,0,.6) to transparent, blur ~4-8 px; (2) silhouette copy (filter: brightness(0)) skewed/scaled along the light direction, blur 15-40 px, opacity 0.2-0.4, with a mask gradient fading away from the base. Blend with mix-blend-mode: multiply."
+      },
+      {
+        "name": "Shadows are colored and never pure black",
+        "rule": "Shadow color takes on the surface color and ambient light (often slightly cool outdoors under blue sky, warm indoors); avoid pure #000 at high opacity.",
+        "why": "Pure black shadows look stuck-on and kill the surface color.",
+        "apply": "Use multiply blending with a dark, desaturated version of the surface color (e.g. oklch(0.3 0.03 surface-hue)) rather than black; check by sampling the shadow region: hue should relate to the surface."
+      },
+      {
+        "name": "Falloff and vignetting",
+        "rule": "Light falls off with distance (inverse-square for point-like sources): backgrounds lit by the same source are darker farther from it. A subtle gradient or vignette (darkening edges by about 10-25%) focuses attention on the lit subject.",
+        "why": "Flat uniform backgrounds behind a lit product look artificial; controlled falloff adds depth.",
+        "apply": "Use radial-gradient backgrounds centered near the product's lit side; add a vignette layer with multiply; avoid banding by adding fine SVG feTurbulence grain (opacity ~3-6%)."
+      },
+      {
+        "name": "Separation with rim and background light",
+        "rule": "Separate a subject from a similar-valued background with either a rim/edge highlight on the side away from the camera, a lighter background region behind the subject, or a value change.",
+        "why": "Without separation, dark subjects merge into dark backgrounds (figure-ground failure).",
+        "apply": "In composites, add a subtle edge highlight only on the side facing a plausible back light (inner glow masked to one side, screen blend, low opacity); or brighten the background behind the subject with a radial gradient."
+      },
+      {
+        "name": "Classic lighting patterns for people",
+        "rule": "Know the standard portrait patterns to brief and evaluate photos: broad/short light, loop, Rembrandt (triangle of light on the shadow-side cheek), split, butterfly (from above, centered). Use soft frontal or loop for approachable service brands; Rembrandt or split for drama.",
+        "why": "These patterns are the shared vocabulary of photographers and predictably create mood.",
+        "apply": "Name the pattern in image briefs for staff portraits or AI stills; when selecting photos for a series, keep the same pattern across them."
+      }
+    ],
+    "examples": [
+      {
+        "work": "The Calling of Saint Matthew",
+        "creator": "Caravaggio",
+        "shows": "Chiaroscuro: a single directional light that models figures and directs attention to the key gesture and faces.",
+        "certainty": "high"
+      },
+      {
+        "work": "The Milkmaid",
+        "creator": "Johannes Vermeer",
+        "shows": "Soft side light from a window: gradual falloff, colored shadows and texture rendered by raking light.",
+        "certainty": "high"
+      },
+      {
+        "work": "Self-portraits (series of painted self-portraits)",
+        "creator": "Rembrandt van Rijn",
+        "shows": "The lighting pattern named after him: key light high to one side, leaving a triangle of light on the shadowed cheek.",
+        "certainty": "high"
+      },
+      {
+        "work": "Pepper No. 30",
+        "creator": "Edward Weston",
+        "year": 1930,
+        "shows": "Soft directional light with a dark background reveals sculptural form of a single object.",
+        "certainty": "high"
+      }
+    ],
+    "exercises": [
+      {
+        "task": "Analyze 3 supplied photos and write the light reading (direction, height, softness, temperature, pattern) for each.",
+        "success": "Readings consistent with visible highlight and shadow evidence (reviewer); each lists direction as clock position or angle and softness as hard/medium/soft."
+      },
+      {
+        "task": "Composite a cutout product into a scene with a known light direction, building contact and cast shadows in CSS/SVG.",
+        "success": "Two shadow layers present; cast shadow points away from light (debug arrow); shadow region not pure black (sampled hue relates to surface); multiply blend used."
+      },
+      {
+        "task": "Create a product hero background for 1080x1080 with lighting falloff, vignette and grain, then place the product.",
+        "success": "Background luminance decreases away from the light side (measured in 3 samples); vignette darkens corners 10-25%; no visible banding in gradients at 100%."
+      }
+    ],
+    "failures": [
+      {
+        "failure": "Conflicting light",
+        "symptom": "Product highlight on the left but its shadow falls to the left too, or scene shadows go a different way.",
+        "fix": "Re-read key light; flip or redraw shadows; choose a better-matched source."
+      },
+      {
+        "failure": "UI drop shadow",
+        "symptom": "Uniform gray blur around the whole object, offset down-right by default.",
+        "fix": "Replace with contact + cast shadow built from the silhouette."
+      },
+      {
+        "failure": "Black, opaque shadows",
+        "symptom": "Shadow looks like a hole; surface texture lost.",
+        "fix": "Multiply blend, lower opacity, tint with surface color."
+      },
+      {
+        "failure": "Flat lighting on composite",
+        "symptom": "Product evenly lit while scene has strong side light.",
+        "fix": "Add gradient shading on product's shadow side (multiply mask) or choose matching source."
+      },
+      {
+        "failure": "Gradient banding",
+        "symptom": "Visible steps in dark gradients.",
+        "fix": "Add subtle feTurbulence grain; widen gradient; export PNG or high-quality JPEG."
+      }
+    ],
+    "assessment": [
+      {
+        "criterion": "Light reading documented",
+        "pass": "Notes state key light direction, softness and temperature.",
+        "fail": "No reading.",
+        "machine": false
+      },
+      {
+        "criterion": "Shadow direction consistency",
+        "pass": "All shadows point away from the documented light within ~20°.",
+        "fail": "Any contradicting shadow.",
+        "machine": false
+      },
+      {
+        "criterion": "Shadow construction",
+        "pass": "Composited objects have contact and cast shadow layers with multiply blend.",
+        "fail": "Single generic drop shadow or none.",
+        "machine": true
+      },
+      {
+        "criterion": "Shadow color",
+        "pass": "No shadow region uses pure black at > 70% opacity.",
+        "fail": "Pure black opaque shadows.",
+        "machine": true
+      },
+      {
+        "criterion": "No banding",
+        "pass": "Grain or dithering applied to large dark gradients.",
+        "fail": "Visible banding.",
+        "machine": false
+      }
+    ],
+    "tags": [
+      "lighting",
+      "shadow",
+      "light direction",
+      "contact shadow",
+      "cast shadow",
+      "soft light",
+      "hard light",
+      "rim light",
+      "vignette",
+      "chiaroscuro",
+      "תאורה",
+      "צל",
+      "luce",
+      "ombra"
+    ]
+  }
+]

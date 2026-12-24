@@ -1,0 +1,89 @@
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="worn" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency=".3" numOctaves="2" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="4" xChannelSelector="R" yChannelSelector="G" result="d"/><feTurbulence type="fractalNoise" baseFrequency=".42" numOctaves="2" seed="9"/><feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  9 0 0 0 -1.55" result="m"/><feComposite in="d" in2="m" operator="in"/></filter></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="lamed" viewBox="0 0 270 296"><path d="M9 3h252l9 26H0z" fill="#0a3a8a"/><path d="M0 29h270l-5 267H5z" fill="#0f4fb5"/><path d="M0 28.500h270" stroke="#7ea6e6" stroke-width="3"/><path d="M135 50 245 240.500H25z" fill="#fff"/><path d="M25 243h220v39H25z" fill="#fff"/><text x="138" y="225" text-anchor="middle" font-size="122">ל</text><text x="135" y="274" text-anchor="middle" font-size="37">סיגל</text></symbol></svg>
+<main>
+<div class="yard" id="yard">
+  <section class="lot" id="lot">
+    <header class="who">
+      <p class="name">{{name}}</p>
+      <p class="what"><span>מורה נהיגה בבאר שבע, על רכב אוטומטי</span></p>
+    </header>
+    <h1 class="shout"><span class="l l1"><b class="paint">אצלי לא</b></span> <span class="l l2"><b class="paint">צועקים</b></span></h1>
+    <div class="foot"><button type="button" id="spin"><span>קחו את האוטו</span> <span>לסיבוב</span></button><p>או תפסו אותו ותנהגו</p></div>
+  </section>
+  <section class="bays" id="bays">
+    <h2 class="first"><span>את השיעור</span> <span>הראשון עושים</span> <span>במגרש ריק.</span> <small>בלי מכוניות, בלי צפירות.</small></h2>
+    <ul>
+      <li><b class="pr"><bdi>{{service.1.price}}</bdi></b><p><strong>{{service.1.name}}</strong> {{service.1.duration}}, {{service.1.notes}}</p></li>
+      <li><b class="pr"><bdi>{{service.2.price}}</bdi></b><p><strong>{{service.2.name}}</strong> {{service.2.duration}}</p></li>
+      <li><b class="pr"><bdi>{{service.3.price}}</bdi></b><p><strong>שיעור למי שיש לו רישיון ולא נוהג</strong> {{service.3.duration}}, {{service.3.notes}}</p></li>
+      <li><b class="pr"><bdi>{{service.4.price}}</bdi></b><p><strong>{{service.4.name}}</strong> {{service.4.notes}}</p></li>
+      <li class="last"><p>אפשר לשלם בביט,<br>אחרי כל שיעור</p></li>
+    </ul>
+  </section>
+  <canvas class="tracks" aria-hidden="true"></canvas>
+  <div class="car" aria-hidden="true"><img class="sh" src="{{img:car-dusty}}" alt=""><img class="bd" src="{{img:car-dusty}}" alt=""><b class="lm"><svg><use href="#lamed"/></svg></b></div>
+</div>
+
+<section class="me" id="me">
+  <h2><span class="fit paint">אני סיגל</span></h2>
+  <div class="her"><i aria-hidden="true"></i><img src="{{img:sigal-cut}}" alt="סיגל צוחקת, נשענת על האוטו האדום שלה"></div>
+  <div class="tx">
+    <p class="big">12 שנה נהגתי באוטובוס עירוני, ולפני 19 שנה עברתי למושב שליד הנהג.</p>
+    <p>הרבה באים אליי אחרי שנכשלו בטסט אצל מישהו אחר, והם כבר מפחדים מהאוטו.</p>
+  </div>
+</section>
+
+<section class="in" id="in"><div class="stage">
+  <div class="zoom" aria-hidden="true"><i></i><img src="{{img:car-dusty}}" alt=""><b><svg><use href="#lamed"/></svg></b></div>
+  <div class="view"><img src="{{img:inside-car}}" alt="הצד של סיגל באוטו: דוושת בלם שנייה, ומעליה תא כפפות פתוח עם סוכריות לימון"></div>
+  <h2><span>יש לי ברקס</span> <span>גם בצד שלי.</span></h2>
+  <p>ובתא הכפפות יש תמיד סוכריות לימון.</p>
+</div></section>
+
+<section class="exit" id="exit">
+  <i class="road" aria-hidden="true"></i><i class="kerb" aria-hidden="true"></i><i class="stop" aria-hidden="true"></i>
+  <canvas class="tracks" aria-hidden="true"></canvas>
+  <h2><span class="paint">לכביש יוצאים</span> <span class="paint">רק כשאתם</span> <span class="paint">אומרים</span></h2>
+  <div class="say">
+    <button type="button" id="again">עוד סיבוב במגרש</button>
+    <button type="button" id="out">יוצאים לכביש</button>
+    <p class="ans" aria-live="polite"></p>
+  </div>
+  <div class="car" aria-hidden="true"><img class="sh" src="{{img:car-dusty}}" alt=""><img class="bd" src="{{img:car-dusty}}" alt=""><b class="lm"><svg><use href="#lamed"/></svg></b></div>
+</section>
+
+<section class="write" id="write">
+  <div class="lane" aria-hidden="true"></div>
+  <div class="msg">
+    <h2>היי סיגל,</h2>
+    <div class="set" data-k="who" role="group" aria-label="מה המצב שלכם">
+      <button type="button" aria-pressed="false" data-t="עוד אין לי רישיון">עוד אין לי רישיון</button>
+      <button type="button" aria-pressed="false" data-t="יש לי רישיון, אבל שנים לא נהגתי">יש לי רישיון, אבל<br>שנים לא נהגתי</button>
+      <button type="button" aria-pressed="false" data-t="נכשלתי בטסט ורוצה לנסות שוב">נכשלתי בטסט</button>
+    </div>
+    <div class="set" data-k="from" role="group" aria-label="מאיפה אתם">
+      <button type="button" aria-pressed="false" data-t="אני מבאר שבע">אני מבאר שבע</button>
+      <button type="button" aria-pressed="false" data-t="אני מעומר">מעומר</button>
+      <button type="button" aria-pressed="false" data-t="אני מלהבים">מלהבים</button>
+      <button type="button" aria-pressed="false" data-t="אני ממיתר">ממיתר</button>
+    </div>
+    <div class="set" data-k="when" role="group" aria-label="מתי נוח לכם">
+      <button type="button" aria-pressed="false" data-t="הכי נוח לי בבוקר">נוח לי בבוקר</button>
+      <button type="button" aria-pressed="false" data-t="הכי נוח לי אחר הצהריים">אחר הצהריים</button>
+      <button type="button" aria-pressed="false" data-t="הכי נוח לי ביום שישי">ביום שישי</button>
+    </div>
+  </div>
+  <div class="end">
+    <p class="hrs">{{hours}}</p>
+    <p class="area">{{area}}</p>
+    <a class="plate" href="{{tel}}" aria-label="להתקשר לסיגל {{phone}}"><i aria-hidden="true">IL</i><bdi>{{phone}}</bdi></a>
+  </div>
+  <div class="car" id="wcar" aria-hidden="true"><img class="sh" src="{{img:car-dusty}}" alt=""><img class="bd" src="{{img:car-dusty}}" alt=""><b class="lm"><svg><use href="#lamed"/></svg></b></div>
+  <footer>{{links}} <span>{{ai}}</span></footer>
+</section>
+</main>
+<aside class="bar">
+  <p class="bar-t">{{name}} <bdi>{{phone}}</bdi></p>
+  <p class="draft" aria-live="polite">היי סיגל, מתי אפשר לקבוע שיעור?</p>
+  <a class="wa" href="{{wa:היי סיגל, הגעתי מהאתר ואני רוצה לשאול על שיעורי נהיגה.}}">{{whatsapp}}<span>כתבו לי בוואטסאפ</span></a>
+</aside>

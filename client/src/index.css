@@ -1,381 +1,224 @@
 @import "tailwindcss";
-@import "tw-animate-css";
 
-@custom-variant dark (&:is(.dark *));
-
-@theme inline {
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --color-card: var(--card);
-  --color-card-foreground: var(--card-foreground);
-  --color-popover: var(--popover);
-  --color-popover-foreground: var(--popover-foreground);
-  --color-primary: var(--primary);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-secondary: var(--secondary);
-  --color-secondary-foreground: var(--secondary-foreground);
-  --color-muted: var(--muted);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-accent: var(--accent);
-  --color-accent-foreground: var(--accent-foreground);
-  --color-sage: var(--sage);
-  --color-sage-foreground: var(--sage-foreground);
-  --color-coral: var(--coral);
-  --color-coral-foreground: var(--coral-foreground);
-  --color-destructive: var(--destructive);
-  --color-destructive-foreground: var(--destructive-foreground);
-  --color-border: var(--border);
-  --color-input: var(--input);
-  --color-ring: var(--ring);
-  --font-display: var(--font-display);
-  --font-sans: var(--font-sans);
+@theme {
+  --font-sans: "Heebo", system-ui, sans-serif;
+  --color-brand-50: #eef2ff;
+  --color-brand-100: #e0e7ff;
+  --color-brand-500: #6366f1;
+  --color-brand-600: #4f46e5;
+  --color-brand-700: #4338ca;
+  /* AIGENTI.it palette (design guide v1.0). */
+  --color-mandarino: #ff6235;
+  --color-salvia: #438f75;
+  --color-sole: #f5c65d;
+  --color-crema: #f8ecd9;
+  --color-nero: #252a24;
+  /* BEESNESS.ai palette (brand book v1.0). */
+  --color-forest: #193d33;
+  --color-lavender: #d8c9ee;
+  --color-orange: #ff693b;
+  --color-cream: #f7f4ee;
+  --color-ink: #0f261f;
 }
 
-/**
- * פלטת "מרחב" — חדר דיו חם בלילה, לא SaaS כהה גנרי.
- * הרקע נוטה לסגול-דיו במקום אפור-כחול קר; הצבע המוביל הוא זהב-נר
- * (לא טרה-קוטה, לא ירוק-חמצמץ) — האור היחיד בחדר. מרווה עדינה
- * משמשת צבע-נגד לדברים שקשורים ל"ערכים" ולזהות, כדי שהעדות להישג
- * (זהב) והעדות לזהות (מרווה) לא יתערבבו חזותית.
+/*
+ * BEESNESS.ai look (brand book v1.0): Rubik 400/700, Forest #193D33 for logo, headings and
+ * the main buttons (10.9:1 with Cream), Lavender #D8C9EE surfaces, Orange #FF693B for the one
+ * call to action with Ink #0F261F text (5.6:1), Cream #F7F4EE background.
  */
-:root,
-.dark {
-  --radius: 1.1rem;
+[data-brand="beesness"] {
+  --font-sans: "Rubik", system-ui, sans-serif;
+  --color-brand-50: #f1ebf9;
+  --color-brand-100: #d8c9ee;
+  --color-brand-500: #2f6a59;
+  --color-brand-600: #193d33;
+  --color-brand-700: #0f261f;
+}
+[data-brand="beesness"] body { background-color: #f7f4ee; color: #0f261f; }
 
-  --background: oklch(0.175 0.028 305);
-  --foreground: oklch(0.93 0.02 75);
+/*
+ * AIGENTI.it look: <html data-brand="aiuto"> (set by the server for MARKET=it and by the client).
+ * Exact Mandarino (#FF6235) fails WCAG with white or cream text (2.98 / 2.55:1), so the token
+ * buttons use (brand-600) is a deeper Mandarino with 5.0:1 on white; #FF6235 itself is brand-500,
+ * for surfaces and accents with dark text (4.9:1 with Nero).
+ */
+[data-brand="aiuto"] {
+  --font-sans: "Inter", system-ui, sans-serif;
+  --color-brand-50: #fff1eb;
+  --color-brand-100: #ffe0d2;
+  --color-brand-500: #ff6235;
+  --color-brand-600: #c93f12;
+  --color-brand-700: #a8350f;
+}
+[data-brand="aiuto"] body { background-color: #fefaf3; color: var(--color-nero); }
+[data-brand="aiuto"] :is(h1, h2, h3) { font-family: "Manrope", "Inter", system-ui, sans-serif; letter-spacing: -0.01em; }
 
-  --card: oklch(0.215 0.03 300);
-  --card-foreground: oklch(0.93 0.02 75);
-  --popover: oklch(0.225 0.032 300);
-  --popover-foreground: oklch(0.93 0.02 75);
+html, body, #root { height: 100%; }
+body { @apply bg-slate-50 text-slate-900 antialiased; }
 
-  /* זהב-נר — האור בחדר */
-  --primary: oklch(0.78 0.13 75);
-  --primary-foreground: oklch(0.18 0.03 60);
+/* A slider with a few stops (SiteLook.tsx): its line and stops are drawn under it, and the thumb is large enough for a finger. Its first and last stop stand at the middle of the first and the last of four columns. */
+.steps { appearance: none; display: block; width: calc(75% + 1.75rem); height: 2.75rem; margin-inline: calc(12.5% - .875rem); background: none; cursor: pointer; touch-action: pan-y; outline: none; }
+.steps::-webkit-slider-runnable-track { height: 1.75rem; background: none; }
+.steps::-webkit-slider-thumb { appearance: none; width: 1.75rem; height: 1.75rem; border: 5px solid #fff; border-radius: 50%; background: var(--color-brand-600); box-shadow: 0 0 0 1px rgb(15 23 42 / .16), 0 1px 4px rgb(15 23 42 / .28); }
+.steps::-moz-range-track { height: 1.75rem; background: none; }
+.steps::-moz-range-thumb { box-sizing: border-box; width: 1.75rem; height: 1.75rem; border: 5px solid #fff; border-radius: 50%; background: var(--color-brand-600); box-shadow: 0 0 0 1px rgb(15 23 42 / .16), 0 1px 4px rgb(15 23 42 / .28); }
+.steps:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 3px var(--color-brand-500); }
+.steps:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 3px var(--color-brand-500); }
 
-  --secondary: oklch(0.255 0.03 300);
-  --secondary-foreground: oklch(0.88 0.02 75);
+.prose-chat p { margin: 0.35em 0; }
+.prose-chat ul { list-style: disc; padding-inline-start: 1.25em; margin: 0.35em 0; }
+.prose-chat ol { list-style: decimal; padding-inline-start: 1.25em; margin: 0.35em 0; }
+.prose-chat table { border-collapse: collapse; margin: 0.5em 0; font-size: 0.9em; }
+.prose-chat th, .prose-chat td { border: 1px solid #e2e8f0; padding: 0.25em 0.5em; }
+.prose-chat th { background: #f8fafc; }
+.prose-chat code { background: #f1f5f9; padding: 0 0.25em; border-radius: 4px; }
+.prose-chat h1, .prose-chat h2, .prose-chat h3 { font-weight: 700; margin: 0.5em 0 0.25em; }
+.prose-chat a { color: var(--color-brand-600); text-decoration: underline; }
 
-  --muted: oklch(0.255 0.028 300);
-  --muted-foreground: oklch(0.7 0.03 300);
+/* Business landing page: sections rise in as they scroll into view. */
+[data-reveal] { opacity: 0; transform: translateY(28px); transition: opacity .8s cubic-bezier(.2,.7,.2,1), transform .8s cubic-bezier(.2,.7,.2,1); transition-delay: var(--d, 0ms); }
+[data-reveal].is-visible { opacity: 1; transform: none; }
+@keyframes site-drift { 0% { transform: translate3d(0,0,0) scale(1); } 50% { transform: translate3d(4%, -3%, 0) scale(1.08); } 100% { transform: translate3d(0,0,0) scale(1); } }
+@keyframes site-zoom { from { transform: scale(1.08); } to { transform: scale(1); } }
+.site-blob { animation: site-drift 18s ease-in-out infinite; }
+.site-hero-img { animation: site-zoom 2.4s cubic-bezier(.2,.7,.2,1) both; }
+:root[data-motion="off"] {
+  [data-reveal] { opacity: 1; transform: none; transition: none; }
+  .site-blob, .site-hero-img { animation: none; }
+}
+/*
+ * Business page motion (editorial sites, not template fades): headline words rise from a mask, images
+ * uncover from the edge, hairlines draw in, photos drift slowly on scroll, a strip of services slides by.
+ * Everything starts when its block gets .is-visible (useReveal) and stops with html[data-motion="off"].
+ */
+.sx-words .w { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: .08em; margin-bottom: -.08em; }
+.sx-words .w > span { display: inline-block; transform: translateY(105%); transition: transform 1.1s cubic-bezier(.16,1,.3,1); transition-delay: calc(var(--i, 0) * 70ms + var(--d, 0ms)); }
+.sx-words.is-visible .w > span { transform: none; }
+/* The observed box is never clipped (a fully clipped box never "intersects"); its inner layer is. */
+.sx-unveil .sx-clip { clip-path: inset(0 0 100% 0); transition: clip-path 1.4s cubic-bezier(.77,0,.18,1); transition-delay: var(--d, 0ms); }
+.sx-unveil .sx-zoom { transform: scale(1.18); transition: transform 2.2s cubic-bezier(.16,1,.3,1); transition-delay: var(--d, 0ms); }
+.sx-unveil.is-visible .sx-clip { clip-path: inset(0 0 0 0); }
+.sx-unveil.is-visible .sx-zoom { transform: scale(1); }
+.sx-line { transform: scaleX(0); transform-origin: var(--origin, right); transition: transform 1.2s cubic-bezier(.77,0,.18,1); transition-delay: var(--d, 0ms); }
+[dir="ltr"] .sx-line { --origin: left; }
+.sx-line.is-visible { transform: scaleX(1); }
+.sx-fade { opacity: 0; transform: translateY(18px); transition: opacity 1s cubic-bezier(.16,1,.3,1), transform 1s cubic-bezier(.16,1,.3,1); transition-delay: var(--d, 0ms); }
+.sx-fade.is-visible { opacity: 1; transform: none; }
+@keyframes sx-marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+.sx-marquee-track { display: flex; width: max-content; animation: sx-marquee var(--speed, 40s) linear infinite; }
+.sx-parallax { will-change: transform; }
+.sx-row { transition: padding .5s cubic-bezier(.16,1,.3,1), color .3s; }
+.sx-row:hover { padding-inline-start: 1rem; }
+@keyframes sx-hero-in { from { transform: scale(1.12); } to { transform: scale(1); } }
+.sx-hero-img { animation: sx-hero-in 2.8s cubic-bezier(.16,1,.3,1) both; }
+:root[data-motion="off"] {
+  .sx-words .w > span, .sx-unveil .sx-clip, .sx-unveil .sx-zoom, .sx-line, .sx-fade { transform: none; clip-path: none; opacity: 1; transition: none; }
+  .sx-marquee-track, .sx-hero-img { animation: none; }
+  .sx-parallax { transform: none !important; }
+}
+.latin { direction: ltr; unicode-bidi: isolate; display: inline-block; }
 
-  --accent: oklch(0.28 0.035 300);
-  --accent-foreground: oklch(0.94 0.02 75);
-
-  /* מרווה — צבע-הנגד ל"ערכים" וזהות, נבדל בכוונה מזהב ה"הישגים" */
-  --sage: oklch(0.68 0.07 155);
-  --sage-foreground: oklch(0.16 0.02 155);
-
-  /* קורל חם — "לאן אתה רוצה להגיע", תנועה קדימה. נבדל מזהב (הישג
-     שכבר קרה) ומרווה (זהות/ערכים) — זה כיוון, לא עדות. */
-  --coral: oklch(0.72 0.12 35);
-  --coral-foreground: oklch(0.18 0.03 35);
-
-  --destructive: oklch(0.62 0.13 30);
-  --destructive-foreground: oklch(0.97 0.01 75);
-
-  --border: oklch(0.93 0.02 75 / 9%);
-  --input: oklch(0.93 0.02 75 / 12%);
-  --ring: oklch(0.78 0.13 75 / 55%);
-
-  --font-display: "Assistant", ui-sans-serif, system-ui, -apple-system, sans-serif;
-  --font-sans: "Assistant", ui-sans-serif, system-ui, -apple-system, sans-serif;
-
-  /* עקומות תנועה — יציאה חדה ורכה, בלי ease-in */
-  --ease-out-soft: cubic-bezier(0.23, 1, 0.32, 1);
-  --ease-in-out-soft: cubic-bezier(0.77, 0, 0.175, 1);
+/*
+ * BEESNESS.ai motion: the agents (bees) at work behind the page. Brand book: purposeful motion,
+ * one or two bees per composition, never over the message, and nothing at all for visitors who
+ * ask for reduced motion.
+ */
+@keyframes bee-bob { 0%, 100% { transform: translateY(0) rotate(-3deg); } 50% { transform: translateY(-5px) rotate(3deg); } }
+@keyframes bee-buzz { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-9deg); } 75% { transform: rotate(9deg); } }
+@keyframes bee-fly { 0% { offset-distance: 0%; opacity: 0; } 8% { opacity: 1; } 92% { opacity: 1; } 100% { offset-distance: 100%; opacity: 0; } }
+@keyframes bees-fade-up { from { opacity: 0; transform: translate3d(0, 24px, 0); } to { opacity: 1; transform: none; } }
+@keyframes bees-pop { 0% { opacity: 0; transform: translateY(8px) scale(.96); } 12% { opacity: 1; transform: none; } 85% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(-6px); } }
+@keyframes bees-draw { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes bees-travel { from { transform: translateY(0); } to { transform: translateY(var(--travel, 0)); } }
+.bee-bob { animation: bee-bob 2.4s ease-in-out infinite; }
+.bee-busy { animation: bee-buzz .35s ease-in-out 3; }
+.bee-flyer { position: absolute; left: 0; top: 0; offset-rotate: auto; animation: bee-fly var(--dur, 16s) linear infinite; animation-delay: var(--delay, 0s); opacity: 0; }
+.bees-in { opacity: 0; animation: bees-fade-up .7s cubic-bezier(.2, .7, .2, 1) forwards; animation-delay: var(--d, 0ms); }
+.bees-underline { transform-origin: right; transform: scaleX(0); animation: bees-draw .6s cubic-bezier(.2, .7, .2, 1) forwards; animation-delay: .7s; }
+.bees-toast { animation: bees-pop 2.6s ease-in-out forwards; }
+:root[data-motion="off"] {
+  .bee-bob, .bee-busy, .bees-toast { animation: none; }
+  .bee-flyer { display: none; }
+  .bees-in, .bees-underline { animation: none; opacity: 1; transform: none; }
 }
 
-@layer base {
-  * {
-    @apply border-border outline-ring/50;
-  }
-  html,
-  body {
-    height: 100%;
-    overflow: hidden;
-  }
-  body {
-    @apply text-foreground font-sans;
-    background: linear-gradient(150deg, #17131f 0%, #121522 60%, #141726 100%);
-    -webkit-font-smoothing: antialiased;
-    text-rendering: optimizeLegibility;
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    html {
-      scroll-behavior: smooth;
-    }
-  }
-  button:not(:disabled),
-  [role="button"]:not([aria-disabled="true"]),
-  [type="button"]:not(:disabled),
-  [type="submit"]:not(:disabled),
-  [type="reset"]:not(:disabled),
-  a[href],
-  select:not(:disabled),
-  input[type="checkbox"]:not(:disabled),
-  input[type="radio"]:not(:disabled) {
-    @apply cursor-pointer;
-  }
+/*
+ * AIGENTI.it motion (LandingIt only). Short and purposeful: the hero enters in steps, the key phrase
+ * gets a Mandarino stroke, and a small illustration shows a message turning into a request.
+ * Nothing moves over text; everything stops when the visitor presses the motion toggle (html[data-motion="off"]).
+ */
+@keyframes aiuto-fade-up { from { opacity: 0; transform: translate3d(0, 18px, 0); } to { opacity: 1; transform: none; } }
+@keyframes aiuto-draw { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes aiuto-drift { 0%, 100% { transform: translate3d(0, 0, 0) scale(1); } 50% { transform: translate3d(3%, -2%, 0) scale(1.05); } }
+@keyframes aiuto-dots { 0%, 80%, 100% { opacity: .25; } 40% { opacity: 1; } }
+@keyframes aiuto-hide { to { opacity: 0; height: 0; margin: 0; padding: 0; } }
+.aiuto-in { opacity: 0; animation: aiuto-fade-up .7s cubic-bezier(.2, .7, .2, 1) forwards; animation-delay: var(--d, 0ms); }
+.aiuto-underline { transform-origin: left; transform: scaleX(0); animation: aiuto-draw .7s cubic-bezier(.2, .7, .2, 1) forwards; animation-delay: var(--d, .8s); }
+.aiuto-blob { animation: aiuto-drift 22s ease-in-out infinite; }
+.aiuto-dots span { animation: aiuto-dots 1.2s ease-in-out infinite; }
+.aiuto-dots span:nth-child(2) { animation-delay: .15s; }
+.aiuto-dots span:nth-child(3) { animation-delay: .3s; }
+.aiuto-typing { animation: aiuto-hide .2s ease forwards; animation-delay: var(--until, 0ms); overflow: hidden; }
+@keyframes aiuto-glide {
+  0% { opacity: 0; transform: translate3d(90px, var(--dy, 0px), 0); }
+  8% { opacity: 1; }
+  36% { opacity: 1; transform: translate3d(-20px, 0, 0); }
+  44%, 100% { opacity: 0; transform: translate3d(-36px, 0, 0) scale(.96); }
 }
-
-@layer components {
-  .container {
-    width: 100%;
-    margin-left: auto;
-    margin-right: auto;
-    padding-left: 1rem;
-    padding-right: 1rem;
-  }
-
-  .flex {
-    min-height: 0;
-    min-width: 0;
-  }
-
-  @media (min-width: 640px) {
-    .container {
-      padding-left: 1.5rem;
-      padding-right: 1.5rem;
-    }
-  }
-
-  @media (min-width: 1024px) {
-    .container {
-      padding-left: 2rem;
-      padding-right: 2rem;
-      max-width: 1280px;
-    }
-  }
-
-  /**
-   * זוהר הנר — אור אחד, מכוון, שיושב מאחורי הסמל במסך הפתיחה בלבד.
-   * לא רץ על כל המסך; זה בדיוק מה שיש בחדר הזה, לא יותר.
-   */
-  .merhav-candle-glow {
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    z-index: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    overflow: hidden;
-  }
-
-  .merhav-candle-glow::before {
-    content: "";
-    width: 26rem;
-    height: 26rem;
-    border-radius: 9999px;
-    background: radial-gradient(
-      circle,
-      oklch(0.78 0.13 75 / 20%) 0%,
-      oklch(0.78 0.13 75 / 6%) 45%,
-      transparent 72%
-    );
-    filter: blur(8px);
-  }
-
-  /* גלילה דקה ושקטה */
-  .merhav-scroll {
-    scrollbar-width: thin;
-    scrollbar-color: oklch(1 0 0 / 12%) transparent;
-  }
-
-  .merhav-scroll::-webkit-scrollbar {
-    width: 6px;
-  }
-
-  .merhav-scroll::-webkit-scrollbar-track {
-    background: transparent;
-  }
-
-  .merhav-scroll::-webkit-scrollbar-thumb {
-    background-color: oklch(1 0 0 / 12%);
-    border-radius: 9999px;
-  }
-
-  /* טיפוגרפיית טקסט השיחה */
-  .merhav-prose {
-    font-size: 1.0625rem;
-    line-height: 1.85;
-    letter-spacing: 0.0025em;
-  }
-
-  .merhav-prose p {
-    margin: 0;
-  }
-
-  .merhav-prose p + p {
-    margin-top: 0.85rem;
-  }
-
-  /**
-   * "דף מהיומן" — קווים אופקיים דקים מאוד מאחורי תוכן מסך המסע,
-   * כי זה בדיוק מה שהמסך הזה הוא: מה שכתבת על עצמך, כתוב בשורות.
-   * מבנה שמקודד משהו אמיתי על התוכן, לא קישוט.
-   */
-  .merhav-journal-page {
-    position: relative;
-  }
-
-  .merhav-journal-page::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    background-image: repeating-linear-gradient(
-      to bottom,
-      oklch(0.93 0.02 75 / 5%) 0,
-      oklch(0.93 0.02 75 / 5%) 1px,
-      transparent 1px,
-      transparent 1.85rem
-    );
-    -webkit-mask-image: linear-gradient(
-      to bottom,
-      transparent 0,
-      black 2rem,
-      black calc(100% - 2rem),
-      transparent 100%
-    );
-    mask-image: linear-gradient(
-      to bottom,
-      transparent 0,
-      black 2rem,
-      black calc(100% - 2rem),
-      transparent 100%
-    );
-  }
+@keyframes aiuto-marquee { to { transform: translate3d(-50%, 0, 0); } }
+@keyframes aiuto-pulse { 0%, 65% { box-shadow: 0 0 0 0 rgb(255 98 53 / .55); } 100% { box-shadow: 0 0 0 16px rgb(255 98 53 / 0); } }
+@keyframes aiuto-pop { from { opacity: 0; transform: translate3d(0, 6px, 0) scale(.9); } to { opacity: 1; transform: none; } }
+@keyframes aiuto-travel { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(0, 22px, 0); } }
+@keyframes aiuto-tap { from { transform: scale(.7); opacity: .8; } to { transform: scale(1.7); opacity: 0; } }
+.aiuto-glide { opacity: 0; animation: aiuto-glide 12s cubic-bezier(.3, .6, .3, 1) infinite; animation-delay: var(--d, 0ms); }
+.aiuto-marquee { -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
+.aiuto-track { animation: aiuto-marquee 48s linear infinite; }
+.aiuto-marquee:hover .aiuto-track { animation-play-state: paused; }
+.aiuto-pulse { animation: aiuto-pulse 3.5s ease-out 2s infinite; }
+.aiuto-pop { animation: aiuto-pop .35s cubic-bezier(.2, .7, .2, 1) both; }
+.aiuto-travel { animation: aiuto-travel 1.2s ease-in-out forwards; }
+.aiuto-tap { animation: aiuto-tap .7s ease-out forwards; }
+.aiuto-lift { transition: transform .25s cubic-bezier(.2, .7, .2, 1), box-shadow .25s; }
+.aiuto-lift:hover { transform: translate3d(0, -4px, 0); box-shadow: 0 14px 30px -12px rgb(37 42 36 / .25); }
+@keyframes aiuto-glide-phone {
+  0% { opacity: 0; transform: translate3d(70px, 0, 0); }
+  4% { opacity: 1; }
+  20% { opacity: 1; transform: translate3d(0, 0, 0); }
+  25%, 100% { opacity: 0; transform: translate3d(-40px, 0, 0); }
 }
-
-@layer utilities {
-  @media (prefers-reduced-motion: no-preference) {
-    .merhav-candle-glow::before {
-      animation: merhav-flicker 6s var(--ease-in-out-soft) infinite;
-    }
-
-    .merhav-rise {
-      animation: merhav-rise 420ms var(--ease-out-soft) both;
-    }
-
-    .merhav-fade {
-      animation: merhav-fade 700ms var(--ease-out-soft) both;
-    }
-
-    .merhav-chunk-fade {
-      display: inline;
-      animation: merhav-chunk-breathe 650ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .merhav-rise,
-    .merhav-fade,
-    .merhav-breathe,
-    .merhav-chunk-fade {
-      animation: none;
-    }
-
-    .merhav-breathe {
-      opacity: 0.7;
-    }
-  }
-
-  @keyframes merhav-chunk-breathe {
-    0% {
-      opacity: 0;
-      filter: blur(3px);
-    }
-    60% {
-      opacity: 1;
-      filter: blur(0);
-    }
-    100% {
-      opacity: 1;
-      filter: blur(0);
-    }
-  }
-
-  @keyframes merhav-flicker {
-    0%,
-    100% {
-      opacity: 1;
-      transform: scale(1);
-    }
-    50% {
-      opacity: 0.85;
-      transform: scale(1.04);
-    }
-  }
-
-  @keyframes merhav-rise {
-    from {
-      opacity: 0;
-      transform: translate3d(0, 10px, 0) scale(0.985);
-    }
-    to {
-      opacity: 1;
-      transform: translate3d(0, 0, 0) scale(1);
-    }
-  }
-
-  @keyframes merhav-fade {
-    from {
-      opacity: 0;
-    }
-    to {
-      opacity: 1;
-    }
-  }
-
-  @keyframes merhav-breathe {
-    0%,
-    100% {
-      opacity: 0.35;
-      transform: scale(0.92);
-    }
-    50% {
-      opacity: 1;
-      transform: scale(1);
-    }
-  }
-
-  /* טבעות הנשימה של הסמל — התרחבות איטית מאוד, כמו נשימה */
-  @media (prefers-reduced-motion: no-preference) {
-    .merhav-ring {
-      transform-box: fill-box;
-      transform-origin: center;
-      animation: merhav-ring-pulse 7s var(--ease-in-out-soft) infinite;
-    }
-
-    .merhav-ring-2 {
-      animation-delay: 0.5s;
-    }
-
-    .merhav-ring-3 {
-      animation-delay: 1s;
-    }
-  }
-
-  @keyframes merhav-ring-pulse {
-    0%,
-    100% {
-      transform: scale(0.94);
-    }
-    50% {
-      transform: scale(1.04);
-    }
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    .merhav-breathe {
-      animation: merhav-breathe 2.6s var(--ease-in-out-soft) infinite;
-    }
-  }
+.aiuto-glide-phone { opacity: 0; animation: aiuto-glide-phone 12s cubic-bezier(.3, .6, .3, 1) infinite; animation-delay: var(--d, 0ms); }
+:root[data-motion="off"] {
+  .aiuto-in, .aiuto-underline { animation: none; opacity: 1; transform: none; }
+  .aiuto-blob, .aiuto-dots span { animation: none; }
+  .aiuto-typing { display: none; }
+  .aiuto-glide, .aiuto-glide-phone { display: none; }
+  .aiuto-track { animation: none; width: auto !important; justify-content: center; }
+  .aiuto-track [data-dup] { display: none; }
+  .aiuto-track ul { flex-wrap: wrap; flex-shrink: 1; min-width: 0; justify-content: center; padding-inline: 1.25rem; }
+  .aiuto-marquee { -webkit-mask-image: none; mask-image: none; }
+  .aiuto-pulse, .aiuto-pop, .aiuto-travel, .aiuto-tap { animation: none; }
+  .aiuto-tap { display: none; }
+  .aiuto-lift, .aiuto-demo * { transition: none !important; }
+  .aiuto-lift:hover { transform: none; }
 }
+@keyframes bee-flap-a { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
+@keyframes bee-flap-b { 0%, 49% { opacity: 0; } 50%, 100% { opacity: 1; } }
+.bee-flap-a { animation: bee-flap-a .18s steps(1) infinite; }
+.bee-flap-b { animation: bee-flap-b .18s steps(1) infinite; }
+:root[data-motion="off"] { .bee-flap-a { animation: none; opacity: 0; } .bee-flap-b { animation: none; opacity: 1; } }
+
+/* Accessibility (WCAG 2.1 AA): hint and caption greys dark enough for 4.5:1 on white and on cream, and
+   links inside running text underlined so they never rely on colour alone. */
+:root {
+  --color-slate-400: #647083;
+  --color-slate-500: #556377;
+}
+:is(p, li, label) > a:not([class*="rounded"]):not([class*="bg-"]) { text-decoration: underline; text-underline-offset: 2px; }
+
+/* Articles on the business page. */
+.prose-article h2 { font-size: 1.6rem; font-weight: 800; margin: 2rem 0 .75rem; line-height: 1.3; }
+.prose-article h3 { font-size: 1.25rem; font-weight: 700; margin: 1.5rem 0 .5rem; }
+.prose-article p { margin: 0 0 1.1rem; }
+.prose-article ul { list-style: disc; padding-inline-start: 1.4em; margin: 0 0 1.1rem; }
+.prose-article ol { list-style: decimal; padding-inline-start: 1.4em; margin: 0 0 1.1rem; }
+.prose-article a { color: var(--color-brand-600); text-decoration: underline; }

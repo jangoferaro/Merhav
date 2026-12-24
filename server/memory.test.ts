@@ -1,140 +1,31 @@
 import { describe, expect, it } from "vitest";
-import { buildMemoryContext, normalizeMemory } from "./memory";
-import { EMPTY_MEMORY, MEMORY_LIMITS, isMemoryEmpty } from "../shared/merhav";
+import { openDb, setDb, db } from "./db";
+import { addMemory, customerContext, deleteMemory, listMemories, memoriesPrompt, memoryTools } from "./modules/memory";
 
-describe("normalizeMemory", () => {
-  it("מחזיר זיכרון ריק לקלט לא תקין", () => {
-    expect(normalizeMemory(null)).toEqual(EMPTY_MEMORY);
-    expect(normalizeMemory("טקסט")).toEqual(EMPTY_MEMORY);
-    expect(normalizeMemory(undefined)).toEqual(EMPTY_MEMORY);
+setDb(openDb(":memory:"));
+db().prepare("INSERT INTO workspaces (id, name, locale, created_at) VALUES ('m','Studio','he',0)").run();
+
+describe("memory", () => {
+  it("keeps the owner's preferences once, shows them to every agent, and forgets on request", async () => {
+    addMemory("m", "לא מפרסמים בשבת");
+    addMemory("m", "לא מפרסמים בשבת");
+    expect(listMemories("m")).toHaveLength(1);
+    expect(memoriesPrompt("m")).toContain("לא מפרסמים בשבת");
+    const [remember, forget] = memoryTools("m");
+    expect(await remember.run({ text: "תמיד להזכיר חניה חינם" } as never)).toContain("Saved");
+    const id = listMemories("m")[0].id;
+    expect(await forget.run({ id } as never)).toContain("Removed");
+    deleteMemory("m", listMemories("m")[0].id);
+    expect(memoriesPrompt("m")).toBe("");
   });
 
-  it("מסנן פריטים שאינם מחרוזות ופריטים ריקים", () => {
-    const result = normalizeMemory({
-      life: ["מנהל צוות", "", 42, null, "גר בחיפה"],
-      themes: "לא מערך",
-    });
-    expect(result.life).toEqual(["מנהל צוות", "גר בחיפה"]);
-    expect(result.themes).toEqual([]);
-  });
-
-  it("מסיר כפילויות", () => {
-    const result = normalizeMemory({
-      strengths: ["ניסה שלוש פעמים", "ניסה שלוש פעמים"],
-    });
-    expect(result.strengths).toEqual(["ניסה שלוש פעמים"]);
-  });
-
-  it("מגביל את מספר הפריטים ושומר את החדשים", () => {
-    const many = Array.from({ length: 20 }, (_, i) => `פריט ${i}`);
-    const result = normalizeMemory({ life: many });
-    expect(result.life).toHaveLength(MEMORY_LIMITS.life);
-    expect(result.life[result.life.length - 1]).toBe("פריט 19");
-  });
-
-  it("חותך פריטים ארוכים מדי", () => {
-    const result = normalizeMemory({ life: ["א".repeat(500)] });
-    expect(result.life[0].length).toBeLessThanOrEqual(180);
-  });
-
-  it("מנקה שדות טקסט", () => {
-    const result = normalizeMemory({
-      practice: "  לרשום דבר אחד  ",
-      lastFocus: 99,
-    });
-    expect(result.practice).toBe("לרשום דבר אחד");
-    expect(result.lastFocus).toBe("");
-  });
-
-  it("מנקה ומגביל את קטגוריות הזיכרון החדשות (רגשות, ערכים, מטרות)", () => {
-    const result = normalizeMemory({
-      emotions: ["בושה כשמאכזב מישהו", "בושה כשמאכזב מישהו", "חרדה לפני פגישות"],
-      values: ["נאמנות לאנשים שהוא אוהב"],
-      goals: ["לרוץ חצי מרתון", "", 5],
-    });
-    expect(result.emotions).toEqual([
-      "בושה כשמאכזב מישהו",
-      "חרדה לפני פגישות",
-    ]);
-    expect(result.values).toEqual(["נאמנות לאנשים שהוא אוהב"]);
-    expect(result.goals).toEqual(["לרוץ חצי מרתון"]);
-  });
-});
-
-describe("buildMemoryContext", () => {
-  it("מחזיר null כשאין זיכרון, כדי שהמנוע לא יתחזה להיכרות", () => {
-    expect(buildMemoryContext(EMPTY_MEMORY, false)).toBeNull();
-    expect(buildMemoryContext(EMPTY_MEMORY, true)).toBeNull();
-  });
-
-  it("כולל את תכני הזיכרון בהקשר", () => {
-    const context = buildMemoryContext(
-      {
-        ...EMPTY_MEMORY,
-        life: ["מנהל צוות בחברת תוכנה"],
-        strengths: ["נשאר עד עשר שלושה לילות"],
-        practice: "לרשום דבר אחד שהצליח",
-        lastFocus: "דדליין שלא עמד בו",
-      },
-      false
-    );
-
-    expect(context).toContain("מנהל צוות בחברת תוכנה");
-    expect(context).toContain("נשאר עד עשר שלושה לילות");
-    expect(context).toContain("לרשום דבר אחד שהצליח");
-    expect(context).toContain("דדליין שלא עמד בו");
-  });
-
-  it("כולל רגשות חוזרים, ערכים ומטרות כשיש", () => {
-    const context = buildMemoryContext(
-      {
-        ...EMPTY_MEMORY,
-        emotions: ["חרדה לפני פגישות"],
-        values: ["נאמנות לאנשים שהוא אוהב"],
-        goals: ["לרוץ חצי מרתון"],
-      },
-      false
-    );
-
-    expect(context).toContain("חרדה לפני פגישות");
-    expect(context).toContain("נאמנות לאנשים שהוא אוהב");
-    expect(context).toContain("לרוץ חצי מרתון");
-  });
-
-  it("מנחה לפתיחה מתייחסת כשזו חזרה אחרי הפסקה", () => {
-    const context = buildMemoryContext(
-      { ...EMPTY_MEMORY, lastFocus: "השיחה עם אחותו" },
-      true
-    );
-    expect(context).toContain("חזרה שלו אחרי הפסקה");
-  });
-
-  it("מנחה להמשכיות כשהשיחה נמשכת באותו מפגש", () => {
-    const context = buildMemoryContext(
-      { ...EMPTY_MEMORY, lastFocus: "השיחה עם אחותו" },
-      false
-    );
-    expect(context).toContain("השיחה נמשכת");
-  });
-
-  it("מורה למנוע לא להציג את הרשימה למשתמש", () => {
-    const context = buildMemoryContext(
-      { ...EMPTY_MEMORY, life: ["גר בתל אביב"] },
-      false
-    );
-    expect(context).toContain("אל תציג את הרשימה");
-  });
-});
-
-describe("isMemoryEmpty", () => {
-  it("מזהה זיכרון ריק", () => {
-    expect(isMemoryEmpty(EMPTY_MEMORY)).toBe(true);
-  });
-
-  it("מזהה זיכרון עם תוכן", () => {
-    expect(isMemoryEmpty({ ...EMPTY_MEMORY, life: ["עובד מהבית"] })).toBe(
-      false
-    );
-    expect(isMemoryEmpty({ ...EMPTY_MEMORY, lastFocus: "משהו" })).toBe(false);
+  it("recognises a returning customer by phone in any format, and says nothing about strangers", () => {
+    const t = Date.now();
+    db().prepare("INSERT INTO bookings (id, workspace_id, service, customer_name, phone, starts_at, ends_at, status, created_at) VALUES ('b1','m','לק ג''ל','שרית','+972520000003',?,?, 'completed', ?)").run(t - 864e5 * 20, t - 864e5 * 20 + 3600e3, t);
+    const ctx = customerContext("m", "whatsapp:+972520000003");
+    expect(ctx).toContain("שרית");
+    expect(ctx).toContain("לק ג'ל");
+    expect(customerContext("m", "052-000-0003")).toContain("שרית");
+    expect(customerContext("m", "whatsapp:+972529999999")).toBe("");
   });
 });

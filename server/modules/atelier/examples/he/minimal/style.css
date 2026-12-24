@@ -1,0 +1,76 @@
+:root{--w:min(80vw,46svh);--e:calc(var(--w)*1.18);--green:#19b45a;--red:#ee3325;--bar:58px}
+body{background:#fff;color:#000;font-family:"Miriam Libre",sans-serif;font-weight:400}
+b,h1,h2{font-weight:700}
+.nis{font-family:"Heebo",sans-serif;font-size:.92em}
+
+.chart{min-height:calc(100svh - var(--bar));padding:5svh 0 3.5svh;display:flex;flex-direction:column;justify-content:space-between;align-items:center}
+.chart h1{display:contents}
+.row{display:block;width:var(--w);text-align:center;line-height:1}
+.row b{display:inline-block;white-space:nowrap}
+.row::before{content:attr(data-a);position:absolute;left:14px;font-size:10px;line-height:1;font-weight:400;direction:ltr;unicode-bidi:isolate;margin-top:var(--m,0)}
+.r1{font-size:var(--e);line-height:.66;height:.62em}
+.r1::before{--m:calc(var(--e)*.55)}
+.r2{font-size:calc(var(--w)*.25)}
+.r2::before{--m:calc(var(--w)*.21)}
+.r3{font-size:calc(var(--w)*.17)}
+.r3::before{--m:calc(var(--w)*.14)}
+.r4{font-size:calc(var(--w)*.108)}
+.r4::before{--m:calc(var(--w)*.08)}
+.r5{font-size:calc(var(--w)*.06)}
+.r5::before{--m:calc(var(--w)*.03)}
+.r6{font-size:calc(var(--w)*.0475)}
+.r6::before{--m:calc(var(--w)*.02)}
+.r7{font-size:max(12px,calc(var(--w)*.037));line-height:1.15}
+.r7 b{white-space:normal;text-wrap:balance}
+
+.lens{padding:15svh 0 14svh;text-align:center;overflow:clip}
+h2{font-size:min(12.6vw,9svh);line-height:1}
+.lens h2{transition:filter .28s}
+.soft h2{filter:blur(5px)}
+.specs{--d:min(41vw,32svh);--b:calc(var(--d)*.25);display:flex;justify-content:center;align-items:center;margin:7svh 0 5svh;position:relative}
+.specs::before,.specs::after{content:"";position:absolute;top:44%;height:3px;background:#000;width:50vw}
+.specs::before{right:calc(50% + var(--d) + var(--b)/2 - 2px)}
+.specs::after{left:calc(50% + var(--d) + var(--b)/2 - 2px)}
+.eye{flex:none;width:var(--d);height:var(--d);border:3px solid #000;border-radius:50%;background:#fff;color:#000;padding:0;font-weight:700;font-size:calc(var(--d)*.62);line-height:1;transition:background .2s,color .2s}
+.eye.on{background:#000;color:#fff}
+.bridge{flex:none;width:calc(var(--b) + 6px);height:calc(var(--d)*.13);margin:0 -3px calc(var(--d)*.14);overflow:visible}
+.say{font-size:18px;line-height:1.35;padding:0 24px;min-height:2.7em}
+.list{margin:5svh auto 0;width:min(84vw,520px);text-align:start}
+.list div{display:grid;grid-template-columns:1fr auto;column-gap:16px;padding:15px 0;align-content:start}
+.list dt,.list dd{margin:0;font-size:25px;line-height:1.15;font-weight:700}
+.list .n{grid-column:1/-1;font-size:16px;font-weight:400;margin-top:4px}
+
+.duo{display:grid;grid-template-columns:1fr 1fr;text-align:center}
+.duo h2{grid-column:1/-1;padding:0 0 6svh}
+.half{min-height:58svh;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:.7em;text-decoration:none;color:#000}
+.half b{font-size:min(10.6vw,9svh);line-height:1}
+.half span{font-size:20px}
+[data-wa]{width:27px;height:27px;flex:none}
+.half span:has(svg){display:flex;gap:9px;align-items:center}
+.red{background:var(--red)}
+.green{background:var(--green)}
+.when{grid-column:1/-1;padding:5svh 24px 0;font-size:16px;line-height:1.6}
+.small{grid-column:1/-1;padding:4svh 24px calc(4svh + env(safe-area-inset-bottom));font-size:13px}
+.small a{display:inline-block;padding:10px 6px}
+
+.bar{position:fixed;inset-inline:0;bottom:0;height:calc(var(--bar) + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);display:flex;gap:10px;align-items:center;justify-content:center;background:var(--green);color:#000;font-weight:700;font-size:19px;text-decoration:none;transition:transform .3s}
+.bar.off{transform:translateY(105%)}
+
+/* On a wide screen the letter takes one half, as tall as the wall, and the lines go down beside it. */
+@media (min-aspect-ratio:1/1){
+  :root{--w:min(38vw,66svh);--e:min(116svh,84vw)}
+  .chart{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(6,auto);align-content:space-between;justify-items:center;padding:12svh 5vw 9svh}
+  .r1{grid-row:1/7;align-self:center;width:auto}
+  .row::before{left:18px;font-size:12px}
+  .r1::before{display:none}
+  .lens{padding:9svh 0 11svh}
+  .specs{margin:6svh 0 4svh;--d:32svh}
+  .say{font-size:max(17px,2.3svh)}
+  .say br{display:none}
+  .say{min-height:1.35em}
+  .list{display:grid;grid-template-columns:repeat(3,1fr);gap:4vw;width:min(86vw,1180px);margin-top:5svh}
+  .list div{padding:0}
+  .list dt,.list dd{font-size:max(19px,min(2vw,3svh))}
+  .list .n{font-size:max(15px,min(1.2vw,2svh))}
+  .half{min-height:56svh}
+}

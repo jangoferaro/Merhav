@@ -1,0 +1,47 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-labelledby="title"><title id="title">AIGENTI.it favicon</title><desc>Cream flowing N on the original AIUTO warm orange, green and coral gradient.</desc><defs>
+    <clipPath id="tile"><rect width="512" height="512" rx="0"/></clipPath>
+    <radialGradient id="mint" cx="-0.04" cy="-0.06" r="0.86">
+      <stop offset="0" stop-color="#12BD88"/>
+      <stop offset="0.37" stop-color="#36B58C" stop-opacity="0.93"/>
+      <stop offset="0.72" stop-color="#80B797" stop-opacity="0.38"/>
+      <stop offset="1" stop-color="#80B797" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="peach" cx="1.15" cy="-0.12" r="0.69">
+      <stop offset="0" stop-color="#FFD4CF"/>
+      <stop offset="0.40" stop-color="#EDC3B7" stop-opacity="0.85"/>
+      <stop offset="1" stop-color="#EDC3B7" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="coral" cx="-0.08" cy="1.04" r="0.83">
+      <stop offset="0" stop-color="#FFB298"/>
+      <stop offset="0.48" stop-color="#FF9A7E" stop-opacity="0.92"/>
+      <stop offset="1" stop-color="#FF9A7E" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="orange" cx="0.47" cy="0.34" r="0.58">
+      <stop offset="0" stop-color="#FF500D"/>
+      <stop offset="0.48" stop-color="#FF5716" stop-opacity="0.90"/>
+      <stop offset="1" stop-color="#FF5716" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="forest" cx="0.70" cy="1.10" r="0.68">
+      <stop offset="0" stop-color="#087B59"/>
+      <stop offset="0.30" stop-color="#247F60" stop-opacity="0.97"/>
+      <stop offset="0.57" stop-color="#739258" stop-opacity="0.74"/>
+      <stop offset="1" stop-color="#A98B50" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="amber" cx="1.16" cy="0.56" r="0.61">
+      <stop offset="0" stop-color="#FF9C25"/>
+      <stop offset="0.38" stop-color="#FF8521" stop-opacity="0.91"/>
+      <stop offset="1" stop-color="#FF8521" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <g clip-path="url(#tile)">
+    <rect width="512" height="512" fill="#FF652A"/>
+    <rect width="512" height="512" fill="url(#mint)"/>
+    <rect width="512" height="512" fill="url(#peach)"/>
+    <rect width="512" height="512" fill="url(#coral)"/>
+    <rect width="512" height="512" fill="url(#orange)"/>
+    <rect width="512" height="512" fill="url(#forest)"/>
+    <rect width="512" height="512" fill="url(#amber)"/>
+  </g>
+
+  <path d="M 10.0,264.0 C 3.0,264.0 0.0,260.0 0.0,252.0 L 0.0,51.0 C 0.0,25.0 13.0,11.0 34.0,11.0 C 60.0,11.0 72.0,32.0 86.0,64.0 L 146.0,196.0 C 150.0,205.0 157.0,207.0 158.0,191.0 L 163.0,28.0 C 163.0,18.0 169.0,14.0 178.0,14.0 L 196.0,14.0 C 205.0,14.0 210.0,19.0 210.0,29.0 L 210.0,222.0 C 210.0,251.0 198.0,267.0 178.0,267.0 C 153.0,267.0 139.0,245.0 127.0,218.0 L 68.0,86.0 C 62.0,74.0 54.0,72.0 53.0,88.0 L 48.0,251.0 C 48.0,260.0 43.0,264.0 34.0,264.0 L 10.0,264.0" fill="#FDECD6" fill-rule="evenodd" transform="translate(101.6500 51.6700) scale(1.47)"/></svg>

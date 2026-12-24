@@ -1,0 +1,196 @@
+/* Light: paper with a breath of grey green. Dark: the black cloth the trees are photographed on. One colour, seldom: the clay of their pots. */
+:root{--paper:#eff2ed;--ink:#171c19;--soft:#39423d;--line:#c9d0c8;--cloth:#1b1f1d;--clay:#84402c;--bar:72px;--edge:22px;--slow:cubic-bezier(.2,.7,.2,1)}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{background:var(--paper);color:var(--ink);font:400 19px/1.5 "Frank Ruhl Libre",serif}
+h1,h2,h3{font-weight:500;line-height:1.08;text-wrap:balance}
+h2{font-size:34px}
+a{text-decoration:none}
+:focus-visible{outline:2px solid var(--clay);outline-offset:3px}
+.cost{font-weight:500;white-space:nowrap}
+
+/* The bar: name and phone, always at hand; it grows thin on the way down */
+.bar{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:14px;height:var(--bar);padding:0 var(--edge);background:var(--paper);transition:height .4s var(--slow),box-shadow .4s}
+.thin .bar{height:56px;box-shadow:0 1px 0 var(--line)}
+.bar .name{font-size:25px;font-weight:500;margin-inline-end:auto;transition:font-size .4s var(--slow);white-space:nowrap;padding:8px 0}
+.thin .bar .name{font-size:21px}
+.bar nav{display:none}
+.bar .tel{font-size:17px;padding:10px 0;white-space:nowrap}
+.bar .wa{display:flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:50%;background:var(--ink);color:#fff;margin-inline-end:-6px}
+.bar .wa span{display:none}
+.bar .wa [data-wa]{width:22px;height:22px}
+
+/* The first screen: one tree, one line, one button */
+.first{display:flex;flex-direction:column-reverse}
+.say{padding:26px var(--edge) 30px}
+.say h1{font-size:min(10.6vw,5.6svh);letter-spacing:0}
+.say p{margin-top:12px;color:var(--soft)}
+.go{display:inline-flex;align-items:center;justify-content:center;gap:11px;min-height:54px;padding:0 24px;background:var(--clay);color:#fff;font-weight:500;font-size:19px;border-radius:3px;transition:background .3s}
+.go [data-wa]{width:22px;height:22px}
+.say .go{margin-top:20px;width:100%}
+.plate{display:block;position:relative;width:100%;padding:0;border:0;border-radius:0;overflow:hidden;background:var(--cloth);color:#eef1ec;text-align:start}
+.stage{height:min(50svh,104vw)}
+.tree{position:absolute;bottom:0;left:6px;width:calc(100% - 62px)}
+.tree img{width:100%}
+.stage .rule{right:-14px}
+.stage .size{right:-18px;top:64%;translate:100% -50%}
+.tab{position:absolute;inset-inline-start:var(--edge);top:16px;font-size:17px;line-height:1.35}
+.tab b{display:block;font-weight:500}
+/* The measure beside a tree: from the foot of its pot to its last leaf */
+.rule{position:absolute;top:0;bottom:0;width:9px;border:solid rgba(238,241,236,.6);border-width:1px 0;clip-path:inset(100% 0 0);transition:clip-path .7s .25s var(--slow)}
+.rule::before{content:"";position:absolute;top:0;bottom:0;left:4px;width:1px;background:rgba(238,241,236,.6)}
+.in>.rule,.in .rule{clip-path:inset(0)}
+.size{position:absolute;font-size:17px;line-height:1.15;text-align:center;white-space:nowrap;opacity:0;transition:opacity .5s .7s}
+.size b{display:block;font-weight:500;font-size:1.25em}
+.in .size{opacity:1}
+
+/* The trees: one ground, one line to stand on, one size */
+.trees{padding:52px 14px 20px}
+.trees .top{padding:0 8px 22px}
+.top p{margin-top:10px;color:var(--soft)}
+.trees ul{display:grid;grid-template-columns:1fr 1fr;gap:26px 10px}
+.trees .plate{aspect-ratio:1/1.12}
+.trees .plate::before{content:"";position:absolute;inset:80% 0 0;background:#262b28}
+.trees .plate::after{content:"";position:absolute;inset-inline:16%;bottom:5.5%;height:9%;background:radial-gradient(closest-side,rgba(0,0,0,.75),transparent);z-index:0}
+.trees .plate img{position:absolute;bottom:9%;left:50%;width:auto;height:calc(var(--cm,50)*1.13%);max-width:none;translate:-50% 0;transform-origin:50% 100%;transition:transform .6s var(--slow),opacity .6s;z-index:1}
+.tag{display:grid;grid-template-columns:1fr auto;padding:10px 4px 0;line-height:1.35}
+.tag h3{font-size:20px;line-height:1.3}
+.tag p{font-size:18px;color:var(--soft);grid-column:1}
+.tag .cost{color:var(--ink)}
+.tag a{grid-column:2;grid-row:1/4;align-self:end;display:grid;place-items:center;width:44px;height:44px;margin:0 0 -6px -6px;color:var(--clay)}
+.tag a [data-wa]{width:24px;height:24px}
+
+/* Prices stand under each other */
+.prices{padding:60px var(--edge) 64px}
+.prices dl{margin:20px 0 0;border-top:1px solid var(--ink)}
+.prices dl div{display:grid;grid-template-columns:1fr auto;gap:0 16px;padding:15px 0 14px;border-bottom:1px solid var(--line);transition:background .3s,box-shadow .3s}
+.prices dt{font-size:21px;line-height:1.3}
+.prices dd{margin:0;font-size:17px;color:var(--soft);grid-column:1}
+.prices .cost{grid-area:1/2;font-size:21px;line-height:1.3;color:var(--ink)}
+
+/* The people and the place */
+.photo{overflow:hidden;background:#cfd6cd}
+.photo img{width:100%;height:100%;object-fit:cover;transition:transform .7s var(--slow)}
+.who .photo{height:min(92vw,56svh)}
+.who>div{padding:30px var(--edge) 60px}
+.who p{margin-top:12px;font-size:21px;line-height:1.5;max-width:30em}
+.visit .photo{height:min(86vw,52svh)}
+.how{padding:30px var(--edge) 38px}
+.how p{margin-top:10px}
+.how p>a:not(.go,.call){border-bottom:1px solid var(--clay);padding:6px 0 2px}
+.ways{display:flex;flex-direction:column;gap:6px;margin-top:22px!important}
+.call{font-size:25px;font-weight:500;min-height:52px;display:grid;place-items:center}
+footer{padding:20px var(--edge) 34px;border-top:1px solid var(--line);font-size:17px;color:var(--soft)}
+footer a{display:inline-block;padding:10px 0}
+footer p{margin-top:8px}
+
+/* Only photographs and lines arrive, all in the same way */
+.js .stage .tree img{transform:scale(1.035);opacity:0;transform-origin:50% 100%;transition:transform .7s var(--slow),opacity .6s}
+.js .stage.in .tree img{transform:none;opacity:1}
+.js .trees .plate:not(.in) img{transform:scale(1.04) translateY(8px);opacity:0}
+.js .photo:not(.in) img{transform:scale(1.05)}
+
+/* One of them, large */
+.hall{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:var(--cloth);color:#eef1ec;overflow:hidden}
+.hall::backdrop{background:var(--cloth)}
+.hall[open]{animation:come .35s var(--slow)}
+@keyframes come{from{opacity:0}}
+.track{display:flex;height:100%;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior:contain}
+.track::-webkit-scrollbar{display:none}
+.one{flex:0 0 100%;height:100%;scroll-snap-align:center;scroll-snap-stop:always;display:flex;flex-direction:column;padding:26px 0}
+.one .pic{position:relative;order:1;flex:1;min-height:0;margin:0 58px 8svh 24px;display:flex;align-items:flex-end;justify-content:center}
+.one .hold{position:relative;max-height:100%;display:flex}
+.one img{max-height:calc(100svh - 270px);max-width:100%;width:auto;height:auto}
+.one .rule{right:-19px}
+.one .size{right:-23px;top:50%;translate:100% -50%}
+.one figcaption{display:contents}
+.one figcaption>*{margin-inline:var(--edge)}
+.one figcaption b{font-size:34px;font-weight:500;line-height:1.15;margin-bottom:6px}
+.one figcaption span{color:#b9c1ba}
+.one figcaption .go{order:2;background:#eef1ec;color:var(--ink)}
+.one figcaption .go span{color:inherit}
+.shut,.turn{position:absolute;display:grid;place-items:center;width:52px;height:52px;background:none;border:0;color:#eef1ec;padding:0}
+.shut svg,.turn svg{width:26px;height:26px}
+.shut{top:8px;inset-inline-end:8px}
+.turn{display:none}
+
+@media (hover:hover){
+.go:hover{background:#6e3322}
+.trees .plate:hover img{transform:scale(1.03)}
+.prices dl div:hover{background:#e3e8e1;box-shadow:-14px 0 #e3e8e1,14px 0 #e3e8e1}
+.bar nav a:hover,.bar .tel:hover{color:var(--clay)}
+}
+
+/* A phone on its side */
+@media (min-aspect-ratio:1/1){
+.first{display:grid;grid-template-columns:5fr 7fr;height:calc(100svh - var(--bar));min-height:300px}
+.say{align-self:end;padding:0 var(--edge) min(9svh,84px)}
+.say h1{font-size:min(5.9vw,11.4svh)}
+.say .go{width:auto}
+.stage{height:100%}
+.trees ul{grid-template-columns:repeat(3,1fr)}
+.who,.visit{display:grid;grid-template-columns:7fr 5fr}
+.who .photo,.visit .photo{height:min(100svh,54vw)}
+.who>div,.how{align-self:end;padding:40px 44px 40px}
+.one{flex-direction:row;align-items:flex-end;padding:0}
+.one .pic{align-self:stretch;margin:4svh 84px 0 0;order:2;flex:1 1 60%}
+.one img{max-height:94svh;max-width:56vw}
+.one figcaption{display:grid;justify-items:start;gap:2px;flex:0 0 min(34vw,420px);padding:0 44px 9svh 0}
+.one figcaption>*{margin:0}
+.one figcaption .go{margin-top:20px}
+}
+
+/* A computer */
+@media (min-width:1000px){
+:root{--bar:92px;--edge:min(5vw,84px)}
+body{font-size:21px}
+h2{font-size:52px}
+.bar{gap:34px}
+.bar .name{font-size:34px}
+.thin .bar{height:64px}
+.thin .bar .name{font-size:26px}
+.bar nav{display:flex;gap:32px;margin-inline-end:auto;margin-inline-start:min(5vw,70px)}
+.bar .name{margin-inline-end:0}
+.bar nav a,.bar .tel{font-size:20px;padding:10px 0;transition:color .3s}
+.bar .wa{width:auto;height:46px;border-radius:3px;padding:0 20px;gap:10px;margin:0}
+.bar .wa span{display:inline}
+.say p{margin-top:22px;font-size:23px}
+.say .go{margin-top:34px;min-height:62px;padding:0 32px;font-size:22px}
+.tab{font-size:22px;inset-inline-start:38px;top:32px}
+.tree{left:2%;width:84%}
+.stage .rule{right:-30px}
+.stage .size{right:-40px;font-size:22px}
+.trees{padding:120px var(--edge) 60px}
+.trees .top{display:flex;justify-content:space-between;align-items:flex-end;padding:0 0 44px}
+.top p{margin:0;font-size:22px}
+.trees ul{gap:56px 28px}
+.trees .plate{aspect-ratio:1/1.04}
+.tag{padding-top:16px}
+.tag h3{font-size:27px}
+.tag p{font-size:20px}
+.tag a{width:52px;height:52px}
+.tag a [data-wa]{width:29px;height:29px}
+.prices{padding:90px var(--edge) 130px;display:grid;grid-template-columns:5fr 7fr}
+.prices dl{margin:0}
+.prices dl div{padding:22px 0 21px}
+.prices dt,.prices .cost{font-size:28px}
+.prices dd{font-size:20px}
+.who .photo,.visit .photo{height:min(88svh,56vw)}
+.who>div,.how{padding:0 min(5vw,84px) 64px}
+.who p{font-size:26px;margin-top:20px}
+.visit{grid-template-columns:5fr 7fr}
+.visit .photo{order:2}
+.visit .photo img{object-position:50% 40%}
+.how p{margin-top:14px}
+.ways{align-items:flex-start;gap:14px;margin-top:34px!important}
+.call{font-size:34px}
+footer{padding:26px var(--edge) 40px}
+.one figcaption b{font-size:46px}
+.turn{display:grid;top:50%;margin-top:-26px}
+.turn.on{left:14px}
+.turn.off{right:14px}
+}
+@media (min-width:1700px){
+body{font-size:23px}
+h2{font-size:64px}
+.trees .plate{aspect-ratio:1/.98}
+}
