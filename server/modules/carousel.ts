@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { at, fell } from "../atWork";
 import { db, logActivity, newId } from "../db";
 import { assertAi, assertMedia, countAiReply } from "../plans";
 import { workspaceLocale, wsText } from "../locale";
@@ -130,6 +131,8 @@ export async function carouselText(ws: string, source: { title?: string; body: s
 export async function makeCarousel(ws: string, source: { title?: string; body: string }) {
   assertAi(ws);
   assertMedia(ws);
+  const { imageGenReady } = await import("./studio/imagegen");
+  at("carousel", ...(imageGenReady() ? ["picture"] : []), "slides");
   const t = await carouselText(ws, source);
   countAiReply(ws, "carousel");
   const group = newId();
@@ -138,7 +141,6 @@ export async function makeCarousel(ws: string, source: { title?: string; body: s
   // The cover gets a photo drawn for it when an image model is connected; without one it is set in type.
   let cover: string | null = null;
   let coverError: string | null = null;
-  const { imageGenReady } = await import("./studio/imagegen");
   if (imageGenReady() && t.coverImage) {
     try {
       const { createImageFromScratch, mediaPath } = await import("./studio");
@@ -147,8 +149,10 @@ export async function makeCarousel(ws: string, source: { title?: string; body: s
     } catch (e) {
       console.warn("carousel cover:", (e as Error).message);
       coverError = (e as Error).message.slice(0, 160);
+      fell();
     }
   }
+  at("slides");
   for (let i = 0; i < total; i++) {
     const png = await renderPng(slideHtml(ws, t, i, i === 0 ? cover : null), W, H);
     const m = saveUpload(ws, `${t.cover.title.slice(0, 60)} (${i + 1}/${total})`, png.toString("base64"), { carousel: group, index: i, of: total });

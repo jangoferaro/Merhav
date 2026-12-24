@@ -1,3 +1,4 @@
+import { at } from "../atWork";
 import { assertRecording } from "../plans";
 import { z } from "zod";
 import { db, logActivity } from "../db";
@@ -25,6 +26,7 @@ const Doc = z.object({ title: z.string().describe("short title"), document: z.st
 export async function documentFromRecording(workspaceId: string, audio: Buffer, mime: string, kind: RecordingKind, filename: string) {
   assertRecording(workspaceId);
   const locale = workspaceLocale(workspaceId);
+  at("transcribe", "recording");
   const transcript = await transcribe(audio, mime, locale, workspaceId);
   const w = db().prepare("SELECT name, business_description FROM workspaces WHERE id = ?").get(workspaceId) as { name: string; business_description: string };
   const d = await generateStructured({

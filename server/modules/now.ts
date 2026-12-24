@@ -1,3 +1,4 @@
+import { heard, type Heard } from "../atWork";
 import { db, newId, now } from "../db";
 import type { LoopEvent } from "../llm";
 import { named } from "../../shared/gallery";
@@ -5,6 +6,7 @@ import type { LastTalk, Now, NowDone, NowKind, NowLine, NowNext, NowRun, NowWait
 import { hideAccessSecrets } from "./accessSecrets";
 import { bizPaymentsOn } from "./bizPaymentsSwitch";
 import { pdb } from "./payments";
+import { alone, firstThings, moved, onSite, stepOf, type Hand } from "./steps";
 
 /**
  * What is happening for a business, in one place: the team at work, whoever asked for it (on the screen, on WhatsApp, on
@@ -25,7 +27,8 @@ const MOST = 14, TEXT = 24_000;
 /** When the system started this time: what was begun before is not in memory any more. */
 const STARTED = now();
 
-type Run = Omit<NowRun, "who" | "mine" | "text" | "log"> & {
+type Run = Omit<NowRun, "who" | "mine" | "text" | "log" | "workers"> & {
+  workers: Hand[];
   ws: string;
   agent: string;
   /** The person who asked for it on the screen, when one did. */
@@ -40,6 +43,9 @@ const board = new Map<string, Run[]>();
 /** Asked for by the owner as a rule: when nobody wrote down who it was, its end is news for them. */
 const OWNERS = new Set<NowKind>(["import", "starter", "check", "training", "twin", "broadcast", "call", "callback"]);
 
+/** Who does what in a talk is told by the agents themselves (`event`); in a piece of work by its steps (`hear`). */
+const TALKS = new Set<NowKind>(["talk", "customer", "routine", "brain"]);
+
 /** Only for tests: an empty board. `restart`: what is written down stays, as when the system starts again. */
 export const clearBoard = (restart = false) => (board.clear(), restart || db().exec("DELETE FROM works"));
 /** Writing it down is for later: it never stands in the way of the work itself. */
@@ -53,11 +59,11 @@ const note = (sql: string, ...args: (string | number)[]) => {
 
 export type Begin = { kind: NowKind; by?: string; agent?: string; title?: string; channel?: string; conversation?: string; private?: boolean; /** When it is not to be seen where its kind usually is. */ href?: string; /** The address it was asked at. */ path?: string; /** Work that no page waits for has a name of its own: what a restart cut off goes on under the same one, and it is told also when it failed at once. */ id?: string };
 export type OnBoard = ReturnType<typeof begin>;
-/** Puts a piece of work on the board. `event` tells it what the team is doing, `end` that it is over. */
+/** Puts a piece of work on the board. `event` and `hear` tell it what the team is doing, `end` that it is over. */
 export function begin(ws: string, w: Begin) {
   const before = w.id ? (db().prepare("SELECT user_id FROM works WHERE id = ? AND workspace_id = ?").get(w.id, ws) as { user_id: string } | undefined)?.user_id : "";
   const run: Run = {
-    id: w.id ?? newId(), ws, kind: w.kind, by: w.by ?? before ?? "", agent: w.agent ?? "", title: line(w.title ?? ""), stage: w.kind === "talk" ? "office.reading" : "", tool: "", channel: w.channel ?? "", since: now(), ended: 0, ok: true,
+    id: w.id ?? newId(), ws, kind: w.kind, by: w.by ?? before ?? "", agent: w.agent ?? "", title: line(w.title ?? ""), stage: w.kind === "talk" || w.kind === "customer" ? "office.reading" : "", tool: "", channel: w.channel ?? "", since: now(), ended: 0, ok: true,
     workers: [], conversation: w.conversation ?? "", private: !!w.private, href: w.href ?? "", path: w.path ?? "", text: "", log: [],
   };
   const all = board.get(ws) ?? [];
@@ -86,20 +92,28 @@ export function begin(ws: string, w: Begin) {
         if (e.name !== "delegate_task" && e.name !== "ask_teammate") run.tool = e.name;
       } else if (e.type === "agent_start") {
         run.tool = "";
-        const w = worker(e.agentId), next = { state: "working" as const, task: line(e.task, 400), tool: "" };
+        const w = worker(e.agentId), next = { state: "working" as const, task: line(e.task, 400), tool: "", does: "" };
         if (w) Object.assign(w, next);
         else run.workers.push({ id: e.agentId, name: e.name, avatar: "", ...next });
         run.log = [...run.log, { at: now(), what: "handed" as const, from: name(ws, e.parentId), to: e.name, task: line(e.task, 200) }].slice(-40);
       } else if (e.type === "agent_tool") {
         const w = worker(e.agentId);
-        if (w) w.tool = e.tool;
+        if (w) Object.assign(w, { tool: e.tool, does: "" });
       } else if (e.type === "agent_done") {
         const w = worker(e.agentId);
-        if (w) Object.assign(w, { state: e.ok ? "done" : "failed", tool: "" });
+        if (w) Object.assign(w, { state: e.ok ? "done" : "failed", tool: "", does: "" });
         run.log = [...run.log, { at: now(), what: e.ok ? ("done" as const) : ("failed" as const), from: w?.name ?? "", to: "", task: "" }].slice(-40);
       }
     },
-    stage: (s: string) => void (run.stage = s),
+    /** What is being done, from the very place where it is done (atWork.ts). In a talk: inside the tool someone uses. */
+    hear(h: Heard) {
+      if (run.ended) return;
+      if (!TALKS.has(run.kind)) return void Object.assign(run, h.part ? { part: h.part, workers: [] } : { workers: moved(run.workers, h) });
+      const does = h.step ? stepOf(h.step)?.[1] : "";
+      if (does === undefined || h.part) return;
+      if (h.who) Object.assign(worker(h.who) ?? {}, { does });
+      else if (run.tool) run.stage = does;
+    },
     /** Nobody wants it any more: nothing is told about it. */
     gone,
     /** `href`: the very thing that was made. `answer`: what the page that asked got, kept for whoever did not wait there; `error`: why not, in their words. */
@@ -108,6 +122,7 @@ export function begin(ws: string, w: Begin) {
       if (href) run.href = href;
       run.ok = ok;
       run.tool = "";
+      run.workers = run.workers.filter((w) => w.state !== "next");
       for (const w of run.workers) if (w.state === "working") Object.assign(w, { state: ok ? "done" : "failed", tool: "" });
       if (!ok && !w.id && run.ended - run.since < BEGAN) return gone();
       if (run.kind === "customer") return;
@@ -120,12 +135,24 @@ export function begin(ws: string, w: Begin) {
 export async function during<T>(ws: string, w: Begin, work: () => Promise<T> | T): Promise<T> {
   const b = begin(ws, w);
   try {
-    const out = await work();
+    const out = await heard(b.hear, async () => work());
     b.end(true);
     return out;
   } catch (e) {
     b.end(false);
     throw e;
+  }
+}
+
+/** Work that is written down elsewhere as going on (a website that is read, the first things of a new business): who does what about it, as long as it goes on here. */
+const along = new Map<string, { workers: Hand[] }>();
+export async function follow<T>(ws: string, kind: NowKind, work: () => Promise<T>): Promise<T> {
+  const id = `${ws}:${kind}`, it = { workers: [] as Hand[] };
+  along.set(id, it);
+  try {
+    return await heard((h) => void (it.workers = moved(it.workers, h)), work);
+  } finally {
+    if (along.get(id) === it) along.delete(id);
   }
 }
 
@@ -151,10 +178,10 @@ function line(s: string, most = 120) {
 }
 const name = (ws: string, id: string) => (db().prepare("SELECT name FROM agents WHERE id = ? AND workspace_id = ?").get(id, ws) as { name: string } | undefined)?.name ?? "";
 
-/** Whose desk a piece of work is on, when no talk with an agent started it. */
+/** Whose desk a piece of work is on, when no talk with an agent started it and nobody has begun yet. */
 const DESK: Partial<Record<NowKind, string>> = {
   site: "designer", siteChange: "designer", logo: "designer", brand: "designer", image: "designer", post: "designer", posts: "designer", video: "creative", clips: "creative", training: "creative", twin: "creative", music: "creative",
-  copy: "copywriter", article: "copywriter", google: "seo", launch: "cso", check: "quality", publish: "social", broadcast: "email", starter: "ceo", setup: "ceo", brief: "ceo", team: "hr", doc: "kb", callback: "frontdesk",
+  copy: "copywriter", article: "seo", google: "seo", launch: "cso", check: "quality", publish: "social", broadcast: "email", starter: "ceo", setup: "ceo", brief: "ceo", team: "hr", app: "coo", import: "research", languages: "copywriter", profile: "ceo", doc: "kb", callback: "frontdesk",
 };
 /** Where it can be seen. */
 const PLACE: Record<NowKind, string> = {
@@ -163,12 +190,12 @@ const PLACE: Record<NowKind, string> = {
   languages: "/site", profile: "/business", doc: "/brain", voice: "/settings#voice", brief: "/dashboard", publish: "/social", broadcast: "/social#message", call: "/settings#assistant", callback: "/inbox",
 };
 
-type Person = { id: string; name: string; avatar: string; catalog_key: string | null };
+type Person = { id: string; name: string; avatar: string; catalog_key: string | null; paused: string };
 type Who = { owner: boolean; user?: string; /** The office or an agent's own page is open: the answer so far and the log go along. */ talk?: boolean; /** The owner's open decisions (behind a flag; counted by the route). */ decisions?: number };
 
 /** One business's board through the eyes of one person: staff see that the team is at work for the owner, not on what. */
 function eyes(ws: string, who: Who) {
-  const team = db().prepare("SELECT id, name, avatar, catalog_key FROM agents WHERE workspace_id = ?").all(ws) as Person[];
+  const team = db().prepare("SELECT id, name, avatar, catalog_key, paused FROM agents WHERE workspace_id = ?").all(ws) as Person[];
   const personal = (db().prepare("SELECT kind FROM workspaces WHERE id = ?").get(ws) as { kind: string } | undefined)?.kind === "personal";
   const ceo = team.find((a) => a.catalog_key === "ceo")?.id;
   const desk = (kind: NowKind, id = "") => {
@@ -179,18 +206,28 @@ function eyes(ws: string, who: Who) {
     if (personal && (kind === "talk" || kind === "call" || kind === "routine")) return "/assistant";
     return (kind === "talk" && agent && agent !== ceo) || (kind === "routine" && agent) ? `/agents/${agent}` : PLACE[kind];
   };
+  /** By the names they have in this business. Whoever was let go or sent to rest is not seen at work: then only what is done is told. */
+  const hands = (list: Hand[], hide = false): NowWorker[] =>
+    list.map(({ job, lane: _l, ...w }) => {
+      const a = team.find((x) => (job ? x.catalog_key === job && !x.paused : x.id === w.id));
+      return { ...w, ...(a && { id: a.id, name: a.name, avatar: a.avatar }), ...(hide && { task: "" }) };
+    });
+  const busy = (on: NowWorker[]) => {
+    const w = on.find((x) => x.state === "working" && x.id);
+    return w && { id: w.id, name: w.name, avatar: w.avatar };
+  };
   const seen = (r: Run): NowRun => {
     // What someone else said to the team is between them; a piece made for the business is there for all who work in it.
-    const said = r.kind === "talk" || r.kind === "brain", hide = !who.owner && (r.private || (said && !!r.by && r.by !== who.user)), own = !!r.by && r.by === who.user;
+    const said = r.kind === "talk" || r.kind === "brain", hide = !who.owner && (r.private || (said && !!r.by && r.by !== who.user)), own = !!r.by && r.by === who.user, workers = hands(r.workers, hide);
     return {
-      id: r.id, kind: r.kind, who: desk(r.kind, r.agent), mine: r.by ? own : who.owner && (OWNERS.has(r.kind) || (r.kind === "talk" && r.private)), path: own ? r.path : "", title: hide ? "" : r.title, stage: r.stage, tool: r.tool, channel: r.channel, since: r.since, ended: r.ended, ok: r.ok,
+      id: r.id, kind: r.kind, who: (!TALKS.has(r.kind) && busy(workers)) || desk(r.kind, r.agent), mine: r.by ? own : who.owner && (OWNERS.has(r.kind) || (r.kind === "talk" && r.private)), path: own ? r.path : "", title: hide ? "" : r.title, stage: r.stage, tool: r.tool, channel: r.channel, since: r.since, ended: r.ended, ok: r.ok,
       href: r.href || (r.kind === "customer" && r.conversation ? `/inbox/${r.conversation}` : place(r.kind, r.agent)),
-      workers: r.workers.map((w): NowWorker => ({ ...w, avatar: team.find((a) => a.id === w.id)?.avatar ?? "", ...(hide && { task: "" }) })),
+      workers, ...(r.part && { part: r.part }),
       conversation: hide ? "" : r.conversation,
       ...(who.talk && !hide && { text: who.owner ? r.text : hideAccessSecrets(ws, r.text), log: r.log }),
     };
   };
-  return { team: team.length, desk, place, seen };
+  return { team: team.length, desk, busy, hands, place, seen };
 }
 
 export function whatsNow(ws: string, who: Who): Now {
@@ -205,10 +242,12 @@ export function whatsNow(ws: string, who: Who): Now {
     }
   };
   const count = (place: string, sql: string, ...args: (string | number)[]) => rows<{ n: number }>(place, sql, ...args)[0]?.n ?? 0;
-  const { team, desk, place, seen } = eyes(ws, who);
+  const { team, desk, busy, hands, place, seen } = eyes(ws, who);
   /** Something that is written down as going on, in the same shape as what runs in memory. */
-  const going = (kind: NowKind, id: string, since: number, x: Partial<NowRun> = {}): NowRun =>
-    ({ id, kind, who: desk(kind), mine: false, path: "", title: "", stage: "", tool: "", channel: "", since, ended: 0, ok: true, href: place(kind), workers: [], conversation: "", ...x });
+  const going = (kind: NowKind, id: string, since: number, on: Hand[], x: Partial<NowRun> = {}): NowRun => {
+    const workers = hands(on);
+    return { id, kind, who: busy(workers) ?? desk(kind), mine: false, path: "", title: "", stage: "", tool: "", channel: "", since, ended: 0, ok: true, href: place(kind), workers, conversation: "", ...x };
+  };
 
   // The team, and what is being made for someone who pressed a button.
   const running = (board.get(ws) ?? []).filter((r) => !r.ended || (r.kind === "customer" && t - r.ended < LINGER)).map((r) => seen({ ...r, ended: 0 }));
@@ -216,15 +255,18 @@ export function whatsNow(ws: string, who: Who): Now {
   // The site our designer builds (it goes on for most of an hour, and through a restart).
   type Page = { id: string; status: string; stage: string; ask: string; created_at: number; updated_at: number };
   const site = rows<Page>("site", "SELECT id, status, stage, ask, created_at, updated_at FROM site_pages WHERE workspace_id = ? AND status IN ('making','ready','live','failed') ORDER BY version DESC LIMIT 6");
-  for (const p of site) if (p.status === "making") running.push(going(p.ask ? "siteChange" : "site", p.id, p.created_at, { stage: `sitePage.stage.${p.stage || "waiting"}`, title: line(p.ask) }));
+  for (const p of site) if (p.status === "making") running.push(going(p.ask ? "siteChange" : "site", p.id, p.created_at, onSite(p.stage), { title: line(p.ask) }));
 
   // What the system goes on with by itself once it was started; after a restart too.
   type Job = { id: string; title: string; at: number };
+  const live = (kind: NowKind) => along.get(`${ws}:${kind}`)?.workers ?? [];
   const jobs = (kind: NowKind, sql: string, since: number, x: Partial<NowRun> = {}) => {
-    for (const r of rows<Job>(kind, sql, since)) running.push(going(kind, r.id ?? kind, r.at, { title: line(r.title ?? ""), ...x }));
+    for (const r of rows<Job>(kind, sql, since)) running.push(going(kind, r.id ?? kind, r.at, live(kind), { title: line(r.title ?? ""), ...x }));
   };
-  jobs("setup", "SELECT 'setup' AS id, '' AS title, started_at AS at FROM onboarding_jobs WHERE workspace_id = ? AND status = 'running' AND started_at > ?", day);
-  jobs("starter", `SELECT 'starter' AS id, '' AS title, updated_at AS at FROM starter_kits WHERE workspace_id = ? AND parts LIKE '%"running"%' AND updated_at > ?`, day);
+  for (const r of rows<{ stage: string; at: number }>("setup", "SELECT stage, started_at AS at FROM onboarding_jobs WHERE workspace_id = ? AND status = 'running' AND started_at > ?", day))
+    running.push(going("setup", "setup", r.at, [], { stage: r.stage && `welcome.stage.${r.stage}` }));
+  for (const r of rows<{ parts: string; at: number }>("starter", `SELECT parts, updated_at AS at FROM starter_kits WHERE workspace_id = ? AND parts LIKE '%"running"%' AND updated_at > ?`, day))
+    running.push(going("starter", "starter", r.at, firstThings(JSON.parse(r.parts) as Record<string, string>, live("starter"))));
   jobs("import", "SELECT 'import' AS id, url AS title, started_at AS at FROM site_imports WHERE workspace_id = ? AND status = 'running' AND started_at > ?", day);
   // It ends with a restart, and nothing writes that down: after half an hour nobody is on it any more.
   jobs("check", "SELECT 'check' AS id, '' AS title, updated_at AS at FROM site_checks WHERE workspace_id = ? AND status = 'running' AND updated_at > ?", t - HOUR / 2);
@@ -237,12 +279,12 @@ export function whatsNow(ws: string, who: Who): Now {
   const titled = (p: Post) => line(named((p.title ?? "").replace(/ \(\d+\/\d+\)$/, "")) || p.caption);
   const shown = (p: Post) => (p.kind ? `/gallery?see=media:${p.media_id}` : "/social");
   const posts = rows<Post>("posts", "SELECT p.id, p.media_id, p.caption, p.targets, p.status, p.publish_at, m.kind, m.title FROM social_posts p LEFT JOIN media m ON m.id = p.media_id WHERE p.workspace_id = ? AND p.publish_at > ? ORDER BY p.publish_at LIMIT 60", day);
-  for (const p of posts) if (p.status === "publishing" && t - p.publish_at < HOUR) running.push(going("publish", p.id, p.publish_at, { title: titled(p) }));
+  for (const p of posts) if (p.status === "publishing" && t - p.publish_at < HOUR) running.push(going("publish", p.id, p.publish_at, alone("publish"), { title: titled(p) }));
   for (const b of rows<{ id: string; body: string; status: string; created_at: number }>("broadcasts", "SELECT id, body, status, created_at FROM broadcasts WHERE workspace_id = ? AND status IN ('pending','sending') ORDER BY created_at LIMIT 5"))
-    running.push(going("broadcast", b.id, b.created_at, { title: line(b.body), stage: b.status === "pending" ? "now.stage.approval" : "" }));
+    running.push(going("broadcast", b.id, b.created_at, b.status === "pending" ? [] : alone("broadcast"), { title: line(b.body), stage: b.status === "pending" ? "now.stage.approval" : "" }));
   type Call = { id: string; to_name: string; goal: string; status: string; due_at: number; question: string; answer: string | null };
   const calls = who.owner ? rows<Call>("calls", "SELECT id, to_name, goal, status, due_at, question, answer FROM errands WHERE workspace_id = ? AND status IN ('queued','calling') ORDER BY due_at LIMIT 10") : [];
-  for (const c of calls) if (c.status === "calling") running.push(going("call", c.id, c.due_at, { title: line(c.to_name || c.goal) }));
+  for (const c of calls) if (c.status === "calling") running.push(going("call", c.id, c.due_at, [], { title: line(c.to_name || c.goal) }));
 
   const waiting = ([
     { kind: "question", n: calls.filter((c) => c.status === "calling" && c.question && c.answer === null).length, href: place("call") },

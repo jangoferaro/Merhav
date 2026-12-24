@@ -4,14 +4,14 @@ import {
   AppWindow, BookOpen, Brain, CalendarClock, Check, ChevronDown, Clapperboard, FileText, Globe, Image, Languages, Loader2, Megaphone, MessageCircle, Mic, Music, Palette, Phone, Repeat, Rocket, Send, Sparkles, Store, Upload, Users, WifiOff, X,
   type LucideIcon,
 } from "lucide-react";
-import { doing } from "@shared/doing";
-import { fmtWhen, hasKey, type MessageKey } from "@shared/i18n";
-import type { NowDone, NowKind, NowNext, NowRun } from "@shared/now";
+import type { NowDone, NowKind, NowRun } from "@shared/now";
 import { useAuth } from "../lib/auth";
 import { useI18n } from "../lib/i18n";
 import { drop, goesOn, inAir, NEWS, told, useNow, type Ask } from "../lib/now";
+import { apart, useNowWords } from "../lib/nowWords";
 import { useHash } from "../lib/place";
 import { AgentBee } from "./Bee";
+import { Chain, Crew, Face, Steps, useTurn } from "./Crew";
 import { isAt, isPersonal, visibleNav } from "./navItems";
 import { cn } from "./ui";
 
@@ -20,58 +20,16 @@ const ICON: Record<NowKind, LucideIcon> = {
   training: Clapperboard, twin: Clapperboard, music: Music, copy: FileText, article: BookOpen, app: AppWindow, team: Users, launch: Rocket, import: Globe, setup: Sparkles, starter: Sparkles, google: Store, check: Globe, languages: Languages,
   profile: Store, doc: FileText, voice: Mic, brief: FileText, publish: Megaphone, broadcast: Send, call: Phone, callback: Phone,
 };
-const first = (name: string) => name.split(" · ")[0];
 const path = (href: string) => href.split(/[?#]/)[0];
-/** A file's name or someone's words inside a sentence: they read in their own direction and leave the sentence in its. */
-const apart = (s: string) => s && `\u2068${s}\u2069`;
 const DAY = 24 * 3600e3;
 
-/** The words for what is on the board, for the bar and for whoever else shows it (the home page, the office). */
-export function useNowWords() {
-  const { t, locale } = useI18n();
-  const say = (kind: string, how: "run" | "done" | "fail", who = "") => t(`now.${how}.${kind}` as MessageKey, { who: who ? first(who) : t("now.team") });
-  // "Your request" to whoever asked; "a request" to everyone else in the business.
-  const about = (r: { kind: NowKind; mine: boolean }, how: "run" | "done" | "fail", who = "") =>
-    (r.kind === "talk" || r.kind === "brain") && !r.mine ? say("request", how, r.kind === "brain" ? t("nav.brain") : who) : say(r.kind, how, who);
-  return {
-    run: (r: NowRun) => about(r, "run", r.who?.name),
-    end: (d: NowDone) => about(d, d.ok ? "done" : "fail", d.who),
-    /** Why it did not work, for whoever asked. */
-    why: (d: NowDone) => d.error || (d.cut ? t("now.cut") : ""),
-    /** What this window itself has in the air. */
-    ask: (a: Ask) => {
-      const how = !a.ended ? "run" : a.ok ? "done" : "fail";
-      return a.file ? `${t(`now.${how}.file`)}: ${apart(a.file.name)}` : t(`now.${how}.other`);
-    },
-    far: ({ file }: Ask) => (!file ? "" : file.part >= 1 ? t("now.file.arrived") : [file.of > 1 ? t("now.file.of", { n: file.n, all: file.of }) : "", `${Math.floor(file.part * 100)}%`].filter(Boolean).join(" · ")),
-    /** What exactly happens in it this moment. */
-    step: (r: NowRun) => {
-      const busy = r.workers.filter((w) => w.state === "working");
-      if (busy.length > 1) return busy.map((w) => first(w.name)).join(", ");
-      if (busy[0]) return `${first(busy[0].name)}: ${busy[0].tool ? t(doing(busy[0].tool)) : busy[0].task || t("doing.work")}`;
-      return r.tool ? t(doing(r.tool)) : hasKey(r.stage) ? t(r.stage) : "";
-    },
-    channel: (r: NowRun) => (r.channel && r.channel !== "web" && hasKey(`channel.${r.channel}`) ? t(`channel.${r.channel}` as MessageKey) : ""),
-    for: (ms: number) => {
-      const min = Math.floor(ms / 60e3);
-      return min < 1 ? t("now.for.moment") : min < 60 ? t("now.for.min", { n: min }) : t("now.for.hours", { h: Math.floor(min / 60), m: String(min % 60).padStart(2, "0") });
-    },
-    ago: (at: number, clock: number) => {
-      const min = Math.floor((clock - at) / 60e3);
-      return min < 1 ? t("now.ago.moment") : min < 60 ? t("now.ago.min", { n: min }) : fmtWhen(locale, at, clock);
-    },
-    when: (at: number, clock: number) => fmtWhen(locale, at, clock),
-    next: (n: NowNext) => t(`now.next.${n.kind}` as MessageKey),
-    where: (n: NowNext) => n.where.map((w) => (hasKey(`now.where.${w}`) ? t(`now.where.${w}` as MessageKey) : w)).join(", "),
-  };
-}
-
-type Head = { id: string; tone: "run" | "done" | "fail" | "lost" | "calm"; icon: ReactNode; text: string; more: string; href: string; /** It is over, and this is enough of it. */ enough?: () => void };
+type Head = { id: string; tone: "run" | "done" | "fail" | "lost" | "calm"; icon: ReactNode; text: string; more: string; href: string; /** The team at it: who, and what each of them does. */ run?: NowRun; /** It is over, and this is enough of it. */ enough?: () => void };
 
 /**
  * The small bar at the top of every page: what is happening now and how, what waits for the owner, and what goes up next
- * and when. It is always there, also when nothing goes on, and stays as it is from page to page (lib/now.ts holds what
- * it shows). Pressed, it opens the whole picture.
+ * and when. While something is being made it says who is at it and what they do, from hand to hand. It is always there,
+ * also when nothing goes on, and stays as it is from page to page (lib/now.ts holds what it shows). Pressed, it opens
+ * the whole picture.
  */
 export function NowBar() {
   const { t } = useI18n(), { me } = useAuth();
@@ -126,7 +84,7 @@ export function NowBar() {
         href: d.href, enough: () => same.forEach((x) => told.enough(x.id)),
       };
     };
-    const running = (r: NowRun): Head => ({ id: r.id, tone: "run", icon: face(r), text: w.run(r), more: line(w.step(r), w.channel(r), w.for(clock - r.since), work + talks.length > 1 ? t("now.more", { n: work + talks.length - 1 }) : ""), href: r.href });
+    const running = (r: NowRun): Head => ({ id: r.id, tone: "run", icon: face(r), text: w.run(r), run: r, more: line(w.part(r), w.channel(r), w.for(clock - r.since), work + talks.length > 1 ? t("now.more", { n: work + talks.length - 1 }) : ""), href: r.href });
     const ask = (a: Ask): Head => ({
       id: `ask-${a.id}`, tone: !a.ended ? "run" : a.ok ? "done" : "fail", icon: <Pic of={a.ended ? (a.ok ? Check : X) : a.file ? Upload : Loader2} live={!a.ended} turn={!a.ended && !a.file} />, text: w.ask(a),
       more: a.ended ? line(a.error, pageOf(a)) : line(w.far(a), pageOf(a), a.file ? "" : w.for(Date.now() - a.since), work > 1 ? t("now.more", { n: work - 1 }) : ""), href: a.href, enough: a.ended ? () => drop(a.id) : undefined,
@@ -148,7 +106,7 @@ export function NowBar() {
     const office = now.team > 0 && !isPersonal(me);
     return { id: "quiet", tone: "calm", icon: <Pic of={office ? Users : Sparkles} />, text: t(office ? "now.quiet" : "now.quietNew"), more: "", href: office ? "/office" : "" };
   };
-  const h = head();
+  const h = head(), people = h.run ? w.people(h.run) : [], on = useTurn(people);
   const waiting = now?.waiting.reduce((n, x) => n + x.n, 0) ?? 0;
   const next = now?.next[0];
   const link = h.href && (h.enough ? !here(h.href) : path(h.href) !== loc) ? h.href : "";
@@ -163,14 +121,15 @@ export function NowBar() {
         )}
       >
         <button ref={bar} type="button" aria-expanded={open} aria-controls="now-panel" onClick={() => setOpen(!open)} className="flex min-w-0 flex-1 items-center gap-2.5 self-stretch py-1.5 text-start">
-          <span className="grid size-7 shrink-0 place-items-center">{h.icon}</span>
-          <span className="min-w-0 flex-1 md:flex md:items-baseline md:gap-2.5">
+          {on ? <Face of={on} or={h.icon} /> : <span className="grid size-8 shrink-0 place-items-center">{h.icon}</span>}
+          <span className="min-w-0 flex-1 md:flex md:items-center md:gap-3">
             <span className="block truncate text-sm font-medium text-slate-900 md:shrink-0">{h.text}</span>
-            {h.more && <span className="block truncate text-xs text-slate-600 md:text-sm">{h.more}</span>}
+            {on ? <Chain people={people} on={on} more={h.more} /> : h.more && <span className="block truncate text-xs text-slate-600 md:text-sm">{h.more}</span>}
           </span>
         </button>
         {link && (
-          <Link href={link} onClick={h.enough} className="shrink-0 rounded-lg px-2 py-1.5 text-sm font-medium text-brand-700 underline underline-offset-2">
+          // On a phone the room beside work that goes on is for whoever does it: pressed, the bar leads there all the same.
+          <Link href={link} onClick={h.enough} className={cn("shrink-0 rounded-lg px-2 py-1.5 text-sm font-medium text-brand-700 underline underline-offset-2", h.run && "max-md:hidden")}>
             {t(h.id === "people" || h.id === "question" ? "now.answer" : h.id === "quiet" ? "now.ask" : "now.open")}
           </Link>
         )}
@@ -185,7 +144,7 @@ export function NowBar() {
           </button>
         )}
         {next && h.id !== "next" && (
-          <button type="button" onClick={() => setOpen(!open)} className={cn(chip, "border-slate-200 bg-white text-slate-700 max-lg:md:hidden")}>
+          <button type="button" onClick={() => setOpen(!open)} className={cn(chip, "border-slate-200 bg-white text-slate-700", h.run ? "max-2xl:md:hidden" : "max-lg:md:hidden")}>
             <CalendarClock className="size-4 text-slate-500" /> {w.next(next)} {w.when(next.at, clock)}
           </button>
         )}
@@ -196,7 +155,7 @@ export function NowBar() {
         {going && going.file!.part < 1 ? (
           <span className="absolute inset-x-0 -bottom-px h-0.5" aria-hidden><span className="block h-full rounded-full bg-brand-500 transition-[width]" style={{ width: `${going.file!.part * 100}%` }} /></span>
         ) : (
-          (work > 0 || h.tone === "run") && <span className="now-line" aria-hidden />
+          (work > 0 || h.tone === "run") && <Steps people={people} />
         )}
       </div>
       {/* Heard once by a screen reader: what is ready, and what is not. */}
@@ -210,7 +169,9 @@ export function NowBar() {
                 {work + talks.length === 0 && <Nothing text={t("now.none.running")} action={now.team && !isPersonal(me) ? { href: "/office", text: t("now.ask") } : undefined} />}
                 {files.map((a) => <Row key={a.id} href={a.href} icon={<Pic of={Upload} live />} title={w.ask(a)} side={w.far(a)} lines={[t("now.file.stay")]} />)}
                 {[...team, ...talks].map((r) => (
-                  <Row key={r.id} href={r.href} icon={face(r)} title={w.run(r)} side={w.for(clock - r.since)} lines={[r.title && `"${r.title}"`, line(w.step(r), w.channel(r)), r.kind === "site" ? t("now.long.site") : ""]} />
+                  <Row key={r.id} href={r.href} icon={w.people(r).length ? <Pic of={ICON[r.kind]} live /> : face(r)} title={line(w.run(r), w.part(r))} side={w.for(clock - r.since)} lines={[r.title && `"${r.title}"`, line(w.people(r).length ? "" : w.step(r), w.channel(r)), r.kind === "site" ? t("now.long.site") : ""]}>
+                    <Crew people={w.people(r)} />
+                  </Row>
                 ))}
                 {others.map((a) => <Row key={a.id} href={a.href} icon={<Pic of={Loader2} live turn />} title={w.ask(a)} side={w.for(Date.now() - a.since)} lines={[pageOf(a)]} />)}
               </Part>
@@ -260,13 +221,14 @@ function Nothing({ text, action }: { text: string; action?: { href: string; text
     </p>
   );
 }
-function Row({ href, icon, title, lines = [], side }: { href: string; icon?: ReactNode; title: string; lines?: string[]; side?: ReactNode }) {
+function Row({ href, icon, title, lines = [], side, children }: { href: string; icon?: ReactNode; title: string; lines?: string[]; side?: ReactNode; children?: ReactNode }) {
   return (
     <Link href={href} className="-mx-2 flex items-start gap-3 rounded-lg px-2 py-2.5 hover:bg-slate-50">
       {icon && <span className="grid size-7 shrink-0 place-items-center">{icon}</span>}
       <span className="min-w-0 flex-1">
         <span className="block text-sm font-medium text-slate-900">{title}</span>
         {lines.filter(Boolean).map((l, i) => <span key={i} className="line-clamp-2 text-sm text-slate-600">{l}</span>)}
+        {children}
       </span>
       {side && <span className="shrink-0 pt-0.5 text-xs tabular-nums text-slate-600">{side}</span>}
     </Link>

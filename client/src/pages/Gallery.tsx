@@ -11,7 +11,7 @@ import { useI18n } from "../lib/i18n";
 import { useGoingUp, useNow } from "../lib/now";
 import { visit } from "../lib/place";
 import { GalleryViewer } from "../components/GalleryViewer";
-import { useNowWords } from "../components/NowBar";
+import { useNowWords } from "../lib/nowWords";
 import { BigTile, Covers, Face, ICON, colorsOf } from "../components/Tiles";
 import { Button, ErrorText, Input, Spinner, buttonCls, cn } from "../components/ui";
 
@@ -33,7 +33,7 @@ const SORTED = 9;
  * (The user, 24 Dec 2026: "categories inside the assets, because everything must, must, must be simple to operate".)
  */
 export default function GalleryPage() {
-  const { t, num } = useI18n();
+  const { t } = useI18n();
   const { now } = useNow();
   const [g, setG] = useState<Gallery | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -277,7 +277,7 @@ function Making({ run, high }: { run: NowRun; high: number }) {
       <span className="now-dot size-2.5 rounded-full bg-orange" aria-hidden />
       <span className="min-w-0">
         <span className="line-clamp-3 block text-sm font-medium text-slate-900">{w.run(run)}</span>
-        {run.title && <span className="mt-0.5 line-clamp-2 block text-xs text-slate-500">{run.title}</span>}
+        <span className="mt-0.5 line-clamp-2 block text-xs text-slate-500">{w.step(run) || run.title}</span>
       </span>
     </Link>
   );
@@ -293,7 +293,7 @@ function Texts({ pieces, making, onOpen }: { pieces: Piece[]; making: NowRun[]; 
       {making.map((r) => (
         <div key={r.id} className={cn(card, "border-dashed border-orange hover:border-orange")}>
           <span className="grid size-14 shrink-0 place-items-center"><span className="now-dot size-2.5 rounded-full bg-orange" aria-hidden /></span>
-          <span className="min-w-0"><span className="block truncate font-medium text-slate-900">{w.run(r)}</span><span className="block truncate text-sm text-slate-500">{r.title}</span></span>
+          <span className="min-w-0"><span className="block truncate font-medium text-slate-900">{w.run(r)}</span><span className="block truncate text-sm text-slate-500">{w.step(r) || r.title}</span></span>
         </div>
       ))}
       {pieces.map((p) => {

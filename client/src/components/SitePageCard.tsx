@@ -3,8 +3,9 @@ import { Check, ExternalLink, Loader2, MapPin, Monitor, Plus, Smartphone, Wand2,
 import { confirmDialog } from "../lib/dialogs";
 import { api, sendEach } from "../lib/api";
 import { useI18n } from "../lib/i18n";
-import { useGoingUp } from "../lib/now";
+import { useGoingUp, useNow } from "../lib/now";
 import type { Wish } from "@shared/siteLook";
+import { Crew } from "./Crew";
 import { shrink } from "./SiteEditor";
 import { SiteLook, type SiteExample } from "./SiteLook";
 import { Button, Card, ErrorText, Input, Textarea, cn } from "./ui";
@@ -65,7 +66,7 @@ const CHOICES: Choice[] = ["me", "things", "none"];
  * picture, and the page going online. Nothing at all where it is switched off.
  */
 export function SitePageCard({ onLive }: { onLive?: (live: boolean) => void }) {
-  const { t, locale, day } = useI18n();
+  const { t, locale, day } = useI18n(), { now } = useNow();
   const [s, setS] = useState<State | null>(null);
   const [busy, setBusy] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -271,7 +272,7 @@ export function SitePageCard({ onLive }: { onLive?: (live: boolean) => void }) {
       {p?.status === "making" && (
         <section className="space-y-3 rounded-xl bg-slate-50 p-4" aria-live="polite">
           <p className="font-medium">{t(p.wrong ? "sitePage.makingFix" : p.ask ? "sitePage.makingChange" : "sitePage.making")}</p>
-          <p className="flex items-center gap-2 text-sm text-slate-700"><Loader2 className="size-4 shrink-0 animate-spin" aria-hidden /> {t(`sitePage.stage.${p.stage || "waiting"}`)}</p>
+          <Crew people={[now?.running.find((r) => r.id === p.id)?.workers[0] ?? { id: "", name: "", avatar: "", state: "working", does: `sitePage.stage.${p.stage || "waiting"}`, tool: "", task: "" }]} />
           {p.idea && <p className="text-sm"><span className="text-slate-500">{t("sitePage.idea")}: </span>{p.idea}</p>}
           <p className="text-sm text-slate-500">{t("sitePage.canLeave")}{s.tell && ` ${t(`sitePage.hear.${s.tell}`)}`}</p>
         </section>

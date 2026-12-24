@@ -6,10 +6,11 @@
  * until the owner turns it on, and only the owner can open the Google profile. No pictures are made (photos of the
  * real place are the owner's to add). What the owner already has is never written over.
  */
+import { as } from "../atWork";
 import { rateLimit } from "../auth";
 import { db, now } from "../db";
 import { UserError } from "../errors";
-import { ended } from "./now";
+import { ended, follow } from "./now";
 import { getSiteContent, saveSiteContent } from "./site";
 
 export const PARTS = ["site", "google", "customers"] as const;
@@ -67,7 +68,7 @@ function run(ws: string) {
   // refused only because the others are still running. That refusal is free (nothing was sent): tried once more after them.
   const make = async (p: Part, last: boolean): Promise<Part | null> => {
     try {
-      await MAKE[p](ws);
+      await as(p, () => MAKE[p](ws));
       mark(ws, p, "done");
     } catch (e) {
       if (!last && e instanceof UserError && e.key === "err.budgetLimit") return p;
@@ -76,11 +77,11 @@ function run(ws: string) {
     }
     return null;
   };
-  const job = (async () => {
+  const job = follow(ws, "starter", async () => {
     const again = (await Promise.all(todo.map((p) => make(p, false)))).filter((p) => p !== null);
     for (const p of again) await make(p, true);
     ended(ws, { kind: "starter" }, !Object.values(starterStatus(ws).parts ?? {}).includes("failed"));
-  })()
+  })
     .finally(() => jobs.delete(ws));
   jobs.set(ws, job);
 }

@@ -5,6 +5,7 @@
  * 7D.13 F: OPENAI_TRANSCRIBE_SUCCESSOR_MODEL replaces gpt-4o-transcribe from its shutdown date;
  * TRANSCRIBE_FALLBACK=elevenlabs adds ElevenLabs Scribe as a second provider.
  */
+import { at } from "../atWork";
 import { UserError } from "../errors";
 import { planTranscription, transcribeFallback, type TranscriberName, type TranscriptionProvider } from "./continuity/transcription";
 
@@ -86,6 +87,7 @@ export async function transcribe(audio: Buffer, mime: string, language?: string,
   const type = mime.split(";")[0].trim().toLowerCase();
   const ext = EXT[type];
   if (!ext) throw new UserError("err.audioType");
+  at("transcribe");
   for (let i = 0; i < steps.length; i++) {
     const step = steps[i];
     try {

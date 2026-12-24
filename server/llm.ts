@@ -2,6 +2,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import { z } from "zod";
 import zlib from "node:zlib";
+import { at, through } from "./atWork";
 import { ENV } from "./env";
 import { assertAi, countAiReply } from "./plans";
 import { db, now, newId } from "./db";
@@ -282,6 +283,7 @@ export async function generateStructured<T extends z.ZodType>(opts: {
   minTokens?: number;
 }): Promise<z.infer<T>> {
   assertAi(opts.workspaceId);
+  at(opts.feature);
   const content = opts.images?.length
     ? [...opts.images.map((i) => ({ type: "image" as const, source: { type: "base64" as const, media_type: i.mime, data: i.data } })), { type: "text" as const, text: opts.prompt }]
     : opts.prompt;
@@ -447,6 +449,7 @@ export function pdfInputTokens(buf: Buffer): number {
 
 /** Extracts the plain text of a PDF so it can be stored in the business brain. */
 export async function pdfToText(workspaceId: string, base64: string): Promise<string> {
+  at("pdf");
   const model = route("pdf").model;
   // 7D.16 M1: the stream (which sends at once) is made inside the reservation, never before it.
   let stream: ReturnType<Anthropic["messages"]["stream"]> | undefined;
@@ -725,6 +728,8 @@ async function runToolLoopInner(opts: {
         });
         stream = s;
         if (!opts.finalTextOnly) s.on("text", (delta) => opts.onEvent?.({ type: "text", delta }));
+        // The web is searched inside the answer itself, for as long as that takes: told when it begins, like every other tool.
+        if (opts.webSearch) s.on("streamEvent", (e) => void (e.type === "content_block_start" && e.content_block.type === "server_tool_use" && opts.onEvent?.({ type: "tool", name: "web_search", input: {} })));
         // finalMessage() below rejects with the same error; this listener only stops an unhandled 'error' event.
         s.on("error", () => {});
         return s.finalMessage();
@@ -861,6 +866,8 @@ async function runToolLoopInner(opts: {
             const msg = e instanceof Error ? e.message : String(e);
             opts.onEvent?.({ type: "tool_result", name: use.name, ok: false, preview: msg });
             return { type: "tool_result" as const, tool_use_id: use.id, is_error: true, content: msg };
+          } finally {
+            through();
           }
         })
       );

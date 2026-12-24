@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { z } from "zod";
+import { at } from "../../atWork";
 import { ENV } from "../../env";
 import { db, newId, now, logActivity } from "../../db";
 import { UserError } from "../../errors";
@@ -50,6 +51,7 @@ export function saveUpload(workspaceId: string, filename: string, base64: string
 /** A new photo drawn from a description: kept with the business's photos, ready for posts, videos and the page. */
 export async function createImageFromScratch(workspaceId: string, description: string, aspect: Aspect, style: "photo" | "ad" = "photo") {
   assertMedia(workspaceId);
+  at("picture");
   // The picture belongs to the brand: its colours lead the grading and the props, quietly.
   const pal = hasBrandKit(workspaceId) ? getBrandKit(workspaceId).palette : null;
   const tint = pal ? `\nColour direction: let the brand colours ${pal.primary} and ${pal.accent} appear naturally in the scene (clothes, walls, objects, light), subtle, never as a filter.` : "";
@@ -238,6 +240,7 @@ export async function createContent(workspaceId: string, input: CreateInput) {
   // A corrected version of a piece that counted already needs no more room.
   const again = Number(input.notes?.again ?? 0);
   assertMedia(workspaceId, again > 1 && again <= VERSIONS ? 0 : 1);
+  at(input.format === "reel" ? "film" : "page");
   const look = defaultLook(workspaceId, input);
   const business = (hasBrandKit(workspaceId) && getBrandKit(workspaceId).name) || (db().prepare("SELECT name FROM workspaces WHERE id = ?").get(workspaceId) as { name: string }).name;
   const id = newId();

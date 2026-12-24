@@ -140,7 +140,10 @@ describe("one press", () => {
     const r = make({ format: "reel", topic: "יום אחד אצלנו" });
     await vi.waitFor(() => expect(s.there).toBe(1));
     const seen = async (who: string) => ((await (await call(who, "/now")).json()) as Now).running;
-    expect(await seen("he")).toEqual([expect.objectContaining({ kind: "clips", title: "יום אחד אצלנו", stage: "studio.stage.words", mine: true })]);
+    // Who is at it, and what comes after: no picture is made for it, so nobody is said to be making one.
+    const on = await seen("he");
+    expect(on).toEqual([expect.objectContaining({ kind: "clips", title: "יום אחד אצלנו", mine: true })]);
+    expect(on[0].workers.map((x) => [x.does, x.state])).toEqual([["now.step.words", "working"], ["now.step.film", "next"]]);
     expect(await seen("mate")).toEqual([expect.objectContaining({ kind: "clips", title: "יום אחד אצלנו", mine: false })]);
     s.open();
     const { piece } = await r;

@@ -28,7 +28,7 @@ export type Ask = {
   error: string;
 };
 const EMPTY: Board = { now: null, skew: 0, lost: false, asks: [] };
-const BUSY = 3000, OFFICE = 1500, QUIET = 20_000, AGAIN = 6000;
+const BUSY = 2000, OFFICE = 1500, QUIET = 20_000, AGAIN = 6000;
 
 let board = EMPTY;
 const watching = new Set<() => void>();

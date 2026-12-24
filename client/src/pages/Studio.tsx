@@ -34,7 +34,6 @@ const PICTURES: { key: Picture; icon: LucideIcon }[] = [
 ];
 /** For whoever does not know what to write about. */
 const STARTS = ["tip", "service", "question", "us"] as const;
-const STEPS: Record<Picture, string[]> = { new: ["words", "picture", "page"], mine: ["words", "page"], none: ["words", "page"] };
 
 type Made = { id: string; kind: "image" | "video"; title: string; caption: string; meta: { format?: Format; layout?: Layout; parts?: Parts; music?: string }; created_at: number };
 type Room = { used: number; limit: number; imageGen: boolean; branded: boolean };
@@ -121,7 +120,7 @@ export default function Studio() {
           <TwinCard />
         </div>
       ) : working ? (
-        <Working format={working.format} picture={working.picture} stage={work.run?.stage ?? ""} />
+        <AtWork run={work.run} first={["now.step.words", ...(working.picture === "new" ? ["now.step.picture" as const] : []), working.format === "reel" ? "now.step.film" : "now.step.page"]} />
       ) : (
         <Ask key={kind} format={kind} draft={draft} onDraft={(x) => setDraft((d) => ({ ...d, ...x }))} photos={photos} room={room} full={full} left={left} error={work.error} onMake={make} onSelf={(e) => compose(kind, e)} onAdded={load} />
       )}
@@ -241,14 +240,6 @@ function Ask({ format, draft, onDraft, photos, room, full, left, error, onMake, 
       </div>
     </Card>
   );
-}
-
-/** The steps of what is being made, as far as they have come. */
-function Working({ format, picture, stage }: { format: Format; picture: Picture; stage: string }) {
-  const { t } = useI18n();
-  const last = format === "reel" ? "film" : "page", at = stage.replace("studio.stage.", "") || "words";
-  const steps = STEPS[at === "picture" ? "new" : picture].map((x) => (x === "page" ? last : x));
-  return <AtWork steps={steps.map((x) => t(`studio.stage.${x}` as MessageKey))} at={Math.max(0, steps.indexOf(at))} />;
 }
 
 /** What came out, as large as there is room for, and what can be done with it. */

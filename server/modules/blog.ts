@@ -1,5 +1,6 @@
 import crypto from "node:crypto";
 import { z } from "zod";
+import { at, fell } from "../atWork";
 import { db, newId, now, logActivity } from "../db";
 import { UserError } from "../errors";
 import { writeContent } from "../writing";
@@ -76,13 +77,13 @@ const SAME_TOPIC_MS = 7 * 24 * 3600e3;
 const topicKey = (t: string) => t.toLowerCase().replace(/\s+/g, " ").trim();
 const writing = new Map<string, Promise<Post & { coverError: string | null; duplicate?: boolean }>>();
 
-export async function writePost(workspaceId: string, topic: string, /** How far it is, for whoever waits (modules/now.ts). */ stage: (s: string) => void = () => {}): Promise<Post & { coverError: string | null; duplicate?: boolean }> {
+export async function writePost(workspaceId: string, topic: string): Promise<Post & { coverError: string | null; duplicate?: boolean }> {
   const key = topicKey(topic);
   const done = db().prepare("SELECT id FROM posts WHERE workspace_id = ? AND topic = ? AND created_at > ? ORDER BY created_at DESC LIMIT 1").get(workspaceId, key, now() - SAME_TOPIC_MS) as { id: string } | undefined;
   if (done) return { ...getPost(workspaceId, done.id)!, coverError: null, duplicate: true };
   const inFlight = writing.get(`${workspaceId}\u0000${key}`);
   if (inFlight) return { ...(await inFlight), duplicate: true };
-  const job = writeNewPost(workspaceId, topic, key, stage);
+  const job = writeNewPost(workspaceId, topic, key);
   writing.set(`${workspaceId}\u0000${key}`, job);
   try {
     return await job;
@@ -91,8 +92,8 @@ export async function writePost(workspaceId: string, topic: string, /** How far 
   }
 }
 
-async function writeNewPost(workspaceId: string, topic: string, key: string, stage: (s: string) => void) {
-  stage("blog.stage.words");
+async function writeNewPost(workspaceId: string, topic: string, key: string) {
+  at("blog", ...(imageGenReady() ? ["picture"] : []));
   const locale = workspaceLocale(workspaceId);
   const w = db().prepare("SELECT name, business_description, profile FROM workspaces WHERE id = ?").get(workspaceId) as { name: string; business_description: string; profile: string };
   const p = parseProfile(w.profile);
@@ -108,13 +109,13 @@ async function writeNewPost(workspaceId: string, topic: string, key: string, sta
   let cover = "";
   let coverError: string | null = null;
   if (imageGenReady() && a.imagePrompt) {
-    stage("blog.stage.picture");
     try {
       cover = (await createImageFromScratch(workspaceId, a.imagePrompt, "landscape")).id;
     } catch (e) {
       // F10: kept and recorded, never swallowed.
       console.warn("blog cover:", (e as Error).message);
       coverError = (e as Error).message.slice(0, 160);
+      fell();
     }
   }
   const post = savePost(workspaceId, { title: a.title, excerpt: a.excerpt, body: a.body, cover_id: cover, status: "draft" });

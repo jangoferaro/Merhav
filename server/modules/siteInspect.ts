@@ -11,6 +11,7 @@
 import crypto from "node:crypto";
 import { z } from "zod";
 import type { Request } from "express";
+import { at } from "../atWork";
 import { db, logActivity, now } from "../db";
 import { ENV } from "../env";
 import { UserError } from "../errors";
@@ -24,7 +25,7 @@ import { parseProfile, type Profile } from "../../shared/profile";
 import type { SiteContent } from "../../shared/site";
 import { pageOnline } from "./atelier/store";
 import { beyondTold, type Beyond } from "./facts";
-import { ended } from "./now";
+import { ended, follow } from "./now";
 import { saveProfile } from "./profile";
 import { getSiteContent, getSiteSettings, publicSite, saveSiteSettings, siteAt, workspaceBySite } from "./site";
 import { inspectPage, type BrowserReport, type Fault } from "./siteBrowser";
@@ -202,14 +203,17 @@ export function startCheck(ws: string, opts: { publish?: boolean; anyway?: boole
     .prepare("INSERT INTO site_checks (workspace_id, status, hash, report, publish, updated_at) VALUES (?,'running','','',?,?) ON CONFLICT(workspace_id) DO UPDATE SET status = 'running', publish = excluded.publish, updated_at = excluded.updated_at")
     .run(ws, opts.publish ? (opts.anyway ? 2 : 1) : 0, now());
   const before = checkView(ws).result;
-  const job = (async () => {
+  const job = follow(ws, "check", async () => {
     await making.get(ws)?.catch(() => {});
     // The page may be edited while it is being checked: then what was seen is no longer the page, and it is checked again.
     for (let round = 0; round < 3; round++) {
       let hash = pageHash(ws);
-      let { report, shots } = await runCheck(ws, unseen.delete(ws));
+      const fresh = unseen.delete(ws);
+      at("check", ...(fresh ? ["site:look"] : []));
+      let { report, shots } = await runCheck(ws, fresh);
       if (shots.length && (await secondLook(ws, report, shots))) {
         hash = pageHash(ws);
+        at("check");
         const { look } = report;
         report = { ...(await runCheck(ws)).report, look };
       }
@@ -224,7 +228,7 @@ export function startCheck(ws: string, opts: { publish?: boolean; anyway?: boole
     if (r.publish) ended(ws, { kind: "check" }, true);
     // News only: a page that still works after an edit is not a line in the owner's day.
     if (w !== before) logActivity(ws, "site", wsText(ws, w === "ok" ? "inspect.activity.ok" : "inspect.activity.found", { name: signer(ws) || wsText(ws, "inspect.title") }), {});
-  })()
+  })
     .catch((e) => {
       console.error("[site-check]", ws, (e as Error).message);
       if (row(ws)?.publish) ended(ws, { kind: "check" }, false);

@@ -11,21 +11,31 @@ export const NOW_KINDS = [
 ] as const;
 export type NowKind = (typeof NOW_KINDS)[number];
 
-export type NowWorker = { id: string; name: string; avatar: string; state: "working" | "done" | "failed"; /** What they were asked for, and what they do about it this moment (a tool's name). */ task: string; tool: string };
+/** One of those who are on it, in their order. No name: nobody on this team has that job, and only what is done is told. */
+export type NowWorker = {
+  id: string;
+  name: string;
+  avatar: string;
+  state: "next" | "working" | "done" | "failed";
+  /** What they do this moment: words of the screens (their key), or the tool they use; and what they were asked for. */
+  does: string;
+  tool: string;
+  task: string;
+};
 /** A line of the office's log: a task handed on, or a colleague who is through with theirs. */
 export type NowLine = { at: number; what: "handed" | "done" | "failed"; from: string; to: string; task: string };
 
 export type NowRun = {
   id: string;
   kind: NowKind;
-  /** Whose desk it is on (their name and picture in the office). */
+  /** Who is at it this moment, or whose desk it is on (their name and picture in the office). */
   who: { id: string; name: string; avatar: string } | null;
   /** Asked for by the person who is looking; and the address it was asked at, so the page it was asked on knows it again. */
   mine: boolean;
   path: string;
   /** The owner's own words, or the name of the piece. Empty when it says nothing, or is not this person's to read. */
   title: string;
-  /** How far it is: a stage of its own ("building"), or a tool the team is using. */
+  /** What whoever it was asked of does this moment (words of the screens), or the tool they use. Of a piece of work the ones on it tell that (`workers`). */
   stage: string;
   tool: string;
   channel: string;
@@ -35,6 +45,8 @@ export type NowRun = {
   ok: boolean;
   href: string;
   workers: NowWorker[];
+  /** One of several alike, made one after the other: the second of three posts. */
+  part?: { n: number; of: number };
   conversation: string;
   /** Only for the office and an agent's own page (?talk=1): the answer so far, and what went on on the way. */
   text?: string;

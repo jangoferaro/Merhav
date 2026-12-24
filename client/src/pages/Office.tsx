@@ -2,7 +2,6 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation, useSearch } from "wouter";
 import { Check, Crown, MessageSquarePlus, Users, Volume2, VolumeX, X } from "lucide-react";
 import { hasKey, type MessageKey } from "@shared/i18n";
-import { doing } from "@shared/doing";
 import type { Piece } from "@shared/gallery";
 import type { NowLine, NowRun } from "@shared/now";
 import { api, type StreamEvent } from "../lib/api";
@@ -11,7 +10,7 @@ import { useI18n } from "../lib/i18n";
 import { useNow } from "../lib/now";
 import { takeBrought, useTalk } from "../lib/talk";
 import { Chat } from "../components/Chat";
-import { useNowWords } from "../components/NowBar";
+import { useNowWords } from "../lib/nowWords";
 import { AgentBee } from "../components/Bee";
 import { shownRole } from "@shared/team/shown";
 import { Button, Card, ErrorText, PageHeader, Spinner, cn } from "../components/ui";
@@ -102,7 +101,8 @@ export default function Office() {
   const desk = (r: NowRun): string => (r.kind === "talk" ? w.step(r) || t("office.reading") : hasKey(`now.desk.${r.kind}`) ? t(`now.desk.${r.kind}` as MessageKey) : w.run(r));
   const seat = (r: NowRun) => {
     if (r.who) states[r.who.id] = r.ended ? { status: r.ok ? "done" : "failed", note: "" } : { status: "working", note: [desk(r), w.channel(r)].filter(Boolean).join(" · ") };
-    for (const x of r.workers) states[x.id] = { status: x.state, note: x.tool ? t(doing(x.tool)) : x.task || t("doing.work") };
+    // Whoever has two parts in the same work sits there with the one they are at. Whoever comes later waits for their turn.
+    for (const x of r.workers) if (x.id && x.state !== "next" && !(x.state !== "working" && states[x.id]?.status === "working")) states[x.id] = { status: x.state, note: w.act(x) };
   };
   const running = now?.running ?? [], last = talk.run?.ended ? talk.run : null;
   if (last) seat(last);

@@ -140,6 +140,24 @@ body { @apply bg-slate-50 text-slate-900 antialiased; }
 .now-line { position: absolute; inset: auto 0 -1px; height: 2px; overflow: hidden; pointer-events: none; }
 .now-line::after { content: ""; position: absolute; inset: 0 auto 0 0; width: 24%; border-radius: 2px; background: var(--color-brand-500); animation: now-line 2.6s cubic-bezier(.45, 0, .55, 1) infinite; }
 .now-panel { animation: now-panel .18s cubic-bezier(.2, .7, .2, 1); }
+/* The same line, one part for each step: filled, being filled, still to come. */
+.now-steps { position: absolute; inset: auto 0 -1px; display: flex; gap: 3px; height: 3px; pointer-events: none; }
+.now-steps i { position: relative; flex: 1; overflow: hidden; background: color-mix(in srgb, var(--color-brand-500) 18%, transparent); transition: background-color .5s; }
+.now-steps i[data-state="done"] { background: var(--color-brand-500); }
+.now-steps i[data-state="failed"] { background: color-mix(in srgb, var(--color-red-600) 60%, transparent); }
+.now-steps i[data-state="working"]::after { content: ""; position: absolute; inset: 0 auto 0 0; width: 45%; background: var(--color-brand-500); animation: now-line 1.7s cubic-bezier(.45, 0, .55, 1) infinite; }
+/* The work goes from hand to hand: the next one comes in, with their tool, and the tool moves as long as they are at it. */
+@keyframes now-in { from { opacity: 0; transform: translateY(7px); } to { opacity: 1; transform: none; } }
+@keyframes now-hands { from { transform: scale(.3); } 60% { transform: scale(1.25); } to { transform: none; } }
+@keyframes now-hand { 0%, 100% { transform: rotate(-12deg); } 50% { transform: rotate(14deg); } }
+@keyframes now-dots { 0%, 70%, 100% { opacity: .25; transform: none; } 35% { opacity: 1; transform: translateY(-2px); } }
+.now-in { animation: now-in .35s cubic-bezier(.2, .7, .2, 1); }
+.now-hands { animation: now-hands .4s cubic-bezier(.2, .7, .2, 1); }
+.now-hand { animation: now-hand .9s ease-in-out infinite; }
+.now-dots { display: inline-flex; gap: 3px; }
+.now-dots i { width: 5px; height: 5px; border-radius: 50%; background: var(--color-orange); animation: now-dots 1.2s ease-in-out infinite; }
+.now-dots i:nth-child(2) { animation-delay: .15s; }
+.now-dots i:nth-child(3) { animation-delay: .3s; }
 /* In the menu: someone is at work there this moment. */
 @keyframes now-dot { 0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-orange) 45%, transparent); } 60% { box-shadow: 0 0 0 5px transparent; } }
 .now-dot { animation: now-dot 1.8s ease-out infinite; }
@@ -157,8 +175,8 @@ body { @apply bg-slate-50 text-slate-900 antialiased; }
 .bees-underline { transform-origin: right; transform: scaleX(0); animation: bees-draw .6s cubic-bezier(.2, .7, .2, 1) forwards; animation-delay: .7s; }
 .bees-toast { animation: bees-pop 2.6s ease-in-out forwards; }
 :root[data-motion="off"] {
-  .bee-bob, .bee-busy, .bees-toast, .now-panel, .now-dot, .create-sheet, .gallery-in, .late { animation: none; }
-  .now-line::after { animation: none; width: 100%; }
+  .bee-bob, .bee-busy, .bees-toast, .now-panel, .now-dot, .now-in, .now-hands, .now-hand, .now-dots i, .create-sheet, .gallery-in, .late { animation: none; }
+  .now-line::after, .now-steps i[data-state="working"]::after { animation: none; width: 100%; }
   .bee-flyer { display: none; }
   .bees-in, .bees-underline { animation: none; opacity: 1; transform: none; }
 }

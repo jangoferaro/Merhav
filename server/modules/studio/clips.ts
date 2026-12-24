@@ -4,6 +4,7 @@ import path from "node:path";
 import { spawn } from "node:child_process";
 import { createRequire } from "node:module";
 import { z } from "zod";
+import { at, heard } from "../../atWork";
 import { db, newId, now, logActivity } from "../../db";
 import { ENV } from "../../env";
 import { UserError } from "../../errors";
@@ -140,7 +141,7 @@ export async function saveVideo(ws: string, name: string, stream: NodeJS.Readabl
     .run(id, ws, name.slice(0, 120), file, size, info.duration, info.width, info.height, now());
   // On the board from now on: others may be before it in the queue. A take that becomes a Reel by itself is one piece of work.
   const seen = begin(ws, { ...BOARD, path: "/api/studio/videos", id: `video:${id}`, kind: opts.autoClip === undefined ? "video" : "clips", title: opts.autoClip || name, by: opts.by });
-  void queue(() => analyze(ws, id, seen, opts.autoClip));
+  void queue(() => heard(seen.hear, () => analyze(ws, id, seen, opts.autoClip)));
   return videoView(getVideo(ws, id)!);
 }
 
@@ -277,6 +278,7 @@ async function analyze(ws: string, id: string, seen: OnBoard, autoClip?: string)
   const v = getVideo(ws, id);
   if (!v) return seen.gone(); // deleted meanwhile
   db().prepare("UPDATE videos SET status = 'transcribing' WHERE id = ?").run(id);
+  at("spoken", "studio:highlights", ...(autoClip === undefined ? [] : ["cut"]));
   try {
     const words = await transcribeWords(path.join(dir(ws), v.file), workspaceLocale(ws));
     db().prepare("UPDATE videos SET words = ? WHERE id = ?").run(JSON.stringify(words), id);
@@ -389,6 +391,7 @@ async function renderClip(ws: string, clipId: string, seen: OnBoard) {
   const c = db().prepare("SELECT * FROM video_clips WHERE id = ?").get(clipId) as { id: string; video_id: string; title: string; opts: string };
   const v = c && getVideo(ws, c.video_id);
   if (!v) return seen.gone(); // deleted meanwhile
+  at("cut");
   const opts = JSON.parse(c.opts) as { start: number; end: number; captions: boolean; cleanup: boolean; format: ClipFormat };
   const market = workspaceLocale(ws) === "it" ? "it" : "he";
   const words = JSON.parse(v.words || "[]") as Word[];
@@ -503,7 +506,7 @@ export function startClip(ws: string, videoId: string, input: z.infer<typeof Cli
     .prepare("INSERT INTO video_clips (id, video_id, workspace_id, title, status, media_id, error, opts, created_at) VALUES (?,?,?,?,'working','','',?,?)")
     .run(id, videoId, ws, input.title.trim(), JSON.stringify({ ...input, start, end }), now());
   const on = seen ?? begin(ws, { ...BOARD, id: `clip:${id}`, kind: "clips", title: input.title || v.name, by });
-  void queue(() => renderClip(ws, id, on));
+  void queue(() => heard(on.hear, () => renderClip(ws, id, on)));
   return id;
 }
 
@@ -529,7 +532,7 @@ export function resumeVideos() {
         continue;
       }
       db().prepare(`UPDATE ${table} SET error = ? WHERE id = ?`).run(AGAIN, c.id);
-      void queue(() => work(c, seen));
+      void queue(() => heard(seen.hear, () => work(c, seen)));
       n++;
     }
   };

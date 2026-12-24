@@ -7,6 +7,7 @@
  * Everything is written down after every tool (store.ts), so a restart goes on from the desk as it was left.
  */
 import { z } from "zod";
+import { apart } from "../../atWork";
 import { db, logActivity, now, tx } from "../../db";
 import { UserError } from "../../errors";
 import { generateStructured, isBudgetStop, pricesOf, runToolLoop, type ToolImpl } from "../../llm";
@@ -155,7 +156,7 @@ export function putRightOnUs(fault: number): Page {
 
 // ---- The desk ------------------------------------------------------------------------------------------------------
 
-const STAGE: Record<string, Stage> = { plan: "idea", look_up: "idea", see_letters: "idea", make_picture: "pictures", cut_out: "pictures", touch_up: "pictures", see_picture: "pictures", drop_picture: "pictures", write_file: "building", edit_file: "building", read_file: "building", look: "looking", show_a_stranger: "looking", hand_in: "trying" };
+const STAGE: Record<string, Stage> = { plan: "idea", look_up: "search", see_letters: "idea", make_picture: "pictures", cut_out: "pictures", touch_up: "pictures", see_picture: "pictures", drop_picture: "pictures", write_file: "building", edit_file: "building", read_file: "building", look: "looking", show_a_stranger: "looking", hand_in: "trying" };
 
 export function deskOf(page: Page): Desk {
   const { ws, id } = page, at = () => getPage(ws, id)!;
@@ -586,7 +587,7 @@ export const isWorking = (id: string) => jobs.has(id);
 
 function start(page: Page) {
   if (jobs.has(page.id)) return;
-  const job = (async () => {
+  const job = apart(async () => {
     await turn();
     try {
       const p = getPage(page.ws, page.id);
@@ -607,7 +608,7 @@ function start(page: Page) {
       setCap("task", taskOf(page), null);
       done();
     }
-  })().finally(() => jobs.delete(page.id));
+  }).finally(() => jobs.delete(page.id));
   jobs.set(page.id, job);
 }
 

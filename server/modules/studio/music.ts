@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { spawn } from "node:child_process";
 import { createRequire } from "node:module";
+import { at } from "../../atWork";
 import { ENV } from "../../env";
 import { db, newId, now } from "../../db";
 import { MUSIC_OUTPUT_FORMAT, planMusic, type MusicProvider } from "../continuity/music";
@@ -110,6 +111,7 @@ export async function trackFor(ws: string, brief: string, seconds: number, opts:
   // 7D.13 F: a shut-down music model is never called (continuity/music.ts); the reason is logged for the admin.
   const plan = musicReady() ? planMusic() : "blocked";
   if (musicReady() && plan !== "blocked" && tracksThisMonth(ws) < monthlyCap()) {
+    at("music");
     for (const b of [brief, defaultBrief(ws)]) {
       try {
         const mp3 = await elevenMusic.compose(musicPrompt(b, seconds), seconds + 1, plan.modelId);

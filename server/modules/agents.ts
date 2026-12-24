@@ -1,3 +1,4 @@
+import { as, heard } from "../atWork";
 import { APPROVAL_TOOLS, canApprove, currentActor, notAllowedText, withActor, type Actor } from "../authority";
 import { hideAccessSecrets } from "./accessSecrets";
 import { ENV } from "../env";
@@ -329,7 +330,7 @@ function delegateTool(agent: Agent, specialists: Agent[], depth: number, onEvent
         // delivered goes back up with the answer, from the records (design/handback.ts), on up the chain.
         const H = (await import("../profession/design/mode")).tamarApply(agent.workspace_id) ? await import("./design/handback") : null;
         const t0 = H?.startClock() ?? 0;
-        const run = () => withAgentRun({ workspaceId: agent.workspace_id, agentId: s.id, delegatedBy: agent.id }, () =>
+        const run = () => withAgentRun({ workspaceId: agent.workspace_id, agentId: s.id, delegatedBy: agent.id }, () => as(s.id, () =>
           runAgentTurn({
             agent: s,
             channel: "web",
@@ -347,7 +348,7 @@ function delegateTool(agent: Agent, specialists: Agent[], depth: number, onEvent
               if (e.type === "agent_start" || e.type === "agent_tool" || e.type === "agent_done") onEvent?.(e);
             },
           })
-        );
+        ));
         const { value: { value: res, results }, items } = H
           ? await H.collectHandbacks(agent.workspace_id, async () => {
               const r = await run();
@@ -421,7 +422,7 @@ function peerTool(agent: Agent, peers: Agent[], onEvent?: (e: LoopEvent) => void
       onEvent?.({ type: "agent_start", agentId: s.id, parentId: agent.id, name: s.name, task: input.request.slice(0, 400) });
       try {
         const { withAgentRun, resultsBlock } = await import("../actionResults");
-        const { value: res, results } = await withAgentRun({ workspaceId: agent.workspace_id, agentId: s.id, delegatedBy: agent.id }, () =>
+        const { value: res, results } = await withAgentRun({ workspaceId: agent.workspace_id, agentId: s.id, delegatedBy: agent.id }, () => as(s.id, () =>
           runAgentTurn({
             agent: s,
             channel: "web",
@@ -434,7 +435,7 @@ function peerTool(agent: Agent, peers: Agent[], onEvent?: (e: LoopEvent) => void
               if (e.type === "tool") onEvent?.({ type: "agent_tool", agentId: s.id, tool: e.name });
             },
           })
-        );
+        ));
         onEvent?.({ type: "agent_done", agentId: s.id, ok: true, preview: res.text.slice(0, 300) });
         return (res.text || "(no answer)") + resultsBlock(results);
       } catch (err) {
@@ -692,7 +693,7 @@ async function runAgentTurnAs(opts: TurnOpts) {
   });
   const listener = opts.onEvent;
   try {
-    const out = await answerTurn({ ...opts, onEvent: (e) => (seen.event(e), listener?.(e)) }, ws, kind);
+    const out = await heard(seen.hear, () => answerTurn({ ...opts, onEvent: (e) => (seen.event(e), listener?.(e)) }, ws, kind));
     if (!opts.board?.on) seen.end(true);
     return out;
   } catch (e) {
@@ -1208,7 +1209,8 @@ export function toChatView(history: MessageParam[]) {
       continue;
     }
     const text = m.content.map((b) => (b.type === "text" ? b.text : "")).join("");
-    const tools = m.content.flatMap((b) => (b.type === "tool_use" || b.type === "server_tool_use" ? [b.name] : []));
+    // The one tool that runs at the model's side is the search on the web, whatever it takes to go through what it found.
+    const tools = m.content.flatMap((b) => (b.type === "tool_use" ? [b.name] : b.type === "server_tool_use" ? ["web_search"] : []));
     const last = out[out.length - 1];
     if (last && last.role === "assistant") {
       last.text += text;

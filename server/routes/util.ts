@@ -1,6 +1,7 @@
 import { db } from "../db";
 import type { Request, Response, NextFunction, RequestHandler } from "express";
 import { ZodError } from "zod";
+import { heard } from "../atWork";
 import { ValidationError } from "../modules/apps";
 import { errorForPerson } from "../llm";
 import { UserError } from "../errors";
@@ -53,7 +54,7 @@ type Sent = Record<string, unknown> & { copy?: { headline?: unknown } };
  */
 export const long = (
   kind: NowKind,
-  /** `seen.stage`: how far it is, as a key of the screens' words. */
+  /** Who does what about it is said where it is done (atWork.ts). `seen`: for a talk with an agent. */
   fn: (req: Request, res: Response, seen: OnBoard) => Promise<unknown> | unknown,
   about: (sent: Sent, req: Request) => Partial<Omit<Begin, "title">> & { title?: unknown } = () => ({}),
   /** Out of the answer: the library id of what was made, or the page it is on. "It is ready" then leads right to it. */
@@ -67,7 +68,7 @@ export const long = (
     const json = res.json.bind(res);
     res.json = (x: unknown) => json((answer = x));
     try {
-      await fn(req, res, seen);
+      await heard(seen.hear, async () => fn(req, res, seen));
       if (res.statusCode >= 400) return seen.end(false, { error: (answer as { error?: string } | undefined)?.error });
       const id = made?.(answer as never);
       seen.end(true, { href: id && (id.startsWith("/") ? id : `/gallery?see=media:${id}`), answer: JSON.stringify(answer) });

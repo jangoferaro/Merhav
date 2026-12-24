@@ -7,7 +7,7 @@ import { cn } from "./ui";
 import { notify } from "../lib/dialogs";
 import { doing } from "@shared/doing";
 import type { NowRun } from "@shared/now";
-import { useNowWords } from "./NowBar";
+import { useNowWords } from "../lib/nowWords";
 import { t, useI18n } from "../lib/i18n";
 
 export type ChatMessage = { role: "user" | "assistant"; text: string; tools: string[] };

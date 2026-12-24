@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { at } from "../atWork";
 import { db, now, logActivity } from "../db";
 import { ENV } from "../env";
 import { UserError } from "../errors";
@@ -13,7 +14,7 @@ import { addDocument } from "./brain";
 import { createRecord, insertApp } from "./apps";
 import { getBrandKit, saveBrandKit } from "./brandkit";
 import { saveUpload } from "./studio";
-import { ended } from "./now";
+import { ended, follow } from "./now";
 import { notifyOwner } from "./ownerline";
 
 /**
@@ -374,6 +375,7 @@ export type ImportResult = {
 };
 
 export async function scanSite(ws: string, url: string): Promise<ImportResult> {
+  at("crawl", "site-import");
   const { root, pages } = await crawl(url);
   let budget = TOTAL_CHARS;
   const parts: string[] = [];
@@ -504,7 +506,7 @@ export function startImport(ws: string, url: string, opts: { notify?: boolean } 
 /** Reads it in the background, and tells when it is done: on the screen always, on WhatsApp unless they are waiting there. */
 function read(ws: string, url: string, notify = true) {
   const over = (status: "ready" | "failed", column: "result" | "error", value: string) => db().prepare(`UPDATE site_imports SET status = ?, ${column} = ?, finished_at = ? WHERE workspace_id = ?`).run(status, value, now(), ws);
-  const job = scanSite(ws, url)
+  const job = follow(ws, "import", () => scanSite(ws, url))
     .then(async (res) => {
       over("ready", "result", JSON.stringify(res));
       // The look goes on the brand page at once: it's theirs already, and nothing customers see changes.

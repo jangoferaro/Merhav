@@ -13,7 +13,7 @@ import { BriefCard } from "../components/BriefCard";
 import { FirstSteps, type Onboarding } from "../components/FirstSteps";
 import { MeetingCard } from "../components/MeetingCard";
 import { Meters } from "../components/MetersCard";
-import { useNowWords } from "../components/NowBar";
+import { useNowWords } from "../lib/nowWords";
 import { PauseCard } from "../components/Pause";
 import { BigTile, Covers } from "../components/Tiles";
 import { Card, Spinner, cn } from "../components/ui";

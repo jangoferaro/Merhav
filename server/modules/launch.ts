@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { at, fell, part } from "../atWork";
 import { db, now, logActivity } from "../db";
 import { workspaceLocale } from "../locale";
 import { languageName } from "../../shared/locale";
@@ -49,6 +50,7 @@ export async function generateLaunch(workspaceId: string, goal = "") {
   const locale = workspaceLocale(workspaceId);
   const w = db().prepare("SELECT name, business_description, profile FROM workspaces WHERE id = ?").get(workspaceId) as { name: string; business_description: string; profile: string };
   const story = getSiteContent(workspaceId).brief.story.trim();
+  at("launch", "launch:facts");
   const plan = await writeContent({
     workspaceId,
     feature: "launch",
@@ -87,8 +89,10 @@ export async function launchPosts(workspaceId: string) {
   const { imageGenReady } = await import("./studio/imagegen");
   const { assertMedia } = await import("../plans");
   const made = [];
-  for (const d of topics) {
+  for (const [i, d] of topics.entries()) {
     assertMedia(workspaceId);
+    part(i + 1, topics.length);
+    at("studio", ...(imageGenReady() ? ["picture"] : []), "page");
     const copy = await studio.writeCopy(workspaceId, `${d.task}\n${d.post}`, "post");
     let photoIds: string[] = [];
     let photoError: string | null = null;
@@ -99,6 +103,7 @@ export async function launchPosts(workspaceId: string) {
         // F10: the post is kept as a marked text-only alternative, and the failure recorded.
         photoError = (e as Error).message.slice(0, 160);
         console.warn("launch post photo:", photoError);
+        fell();
       }
     }
     const m = await studio.createContent(workspaceId, { format: "post", layout: photoIds.length ? "photo" : "bold", photoIds, copy, title: copy.headline, ...(photoError ? { notes: { alternative: true, photoError } } : {}) });

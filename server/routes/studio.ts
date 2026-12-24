@@ -43,8 +43,8 @@ const AskSchema = z.object({
 });
 studio.post(
   "/studio/make",
-  long("post", async (req, res, seen) => {
-    const { piece, without } = await makePiece(ws(req), AskSchema.parse(req.body), seen.stage);
+  long("post", async (req, res) => {
+    const { piece, without } = await makePiece(ws(req), AskSchema.parse(req.body));
     res.json({ piece: shown(piece), without });
   }, (sent) => ({ kind: sent.format === "reel" ? "clips" : "post", title: sent.topic }), (made: { piece: { id: string } }) => made.piece.id)
 );

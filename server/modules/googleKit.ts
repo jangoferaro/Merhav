@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { at } from "../atWork";
 import { db, now } from "../db";
 import { ENV } from "../env";
 import { generateStructured } from "../llm";
@@ -48,6 +49,7 @@ export async function makeGoogleKit(ws: string): Promise<GoogleKit> {
   const p = parseProfile(w.profile);
   const locale = workspaceLocale(ws);
   const story = getSiteContent(ws).brief.story.trim();
+  at("google-kit", "google-kit:facts");
   const out = await generateStructured({
     workspaceId: ws,
     feature: "google-kit",

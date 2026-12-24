@@ -1,4 +1,5 @@
 import type { Asked, Words } from "../../../shared/studio";
+import { at, fell } from "../../atWork";
 import { db } from "../../db";
 import { UserError } from "../../errors";
 import { assertMedia } from "../../plans";
@@ -9,25 +10,24 @@ import { createContent, createImageFromScratch, getMedia, writeCopy, type Studio
  * picture. The team writes the words, draws a picture when a new one is wanted, and puts the piece together. What it was
  * made of is kept with it, so its words can be corrected later without asking anybody.
  */
-export async function makePiece(ws: string, ask: Asked, stage: (s: string) => void) {
+export async function makePiece(ws: string, ask: Asked) {
   const { format, topic, picture } = ask;
   // Room for everything it takes, and the photos themselves, before anything is paid for.
   assertMedia(ws, picture === "new" ? 2 : 1);
   if (picture === "mine" && ask.photoIds.some((id) => getMedia(ws, id)?.kind !== "upload")) throw new UserError("err.notFound", undefined, 404);
-  stage("studio.stage.words");
+  at("studio", ...(picture === "new" ? ["picture"] : []), format === "reel" ? "film" : "page");
   const c: StudioCopy = await writeCopy(ws, topic, format);
   let photoIds = picture === "mine" ? ask.photoIds : [], without = false;
   if (picture === "new") {
-    stage("studio.stage.picture");
     try {
       photoIds = [(await createImageFromScratch(ws, ask.wish?.trim() || c.imagePrompt || topic, format === "post" ? "square" : "portrait")).id];
     } catch (e) {
       // The words are written: a piece without the picture is worth more than none, and the screen says so.
       console.error("studio picture:", (e as Error).message);
       without = true;
+      fell();
     }
   }
-  stage(format === "reel" ? "studio.stage.film" : "studio.stage.page");
   const words: Words = { setup: c.setup, headline: c.headline, sub: c.sub, cta: c.cta, caption: c.caption, hashtags: c.hashtags, scenes: format === "reel" ? c.scenes.slice(0, 5) : [], music: c.music };
   const piece = await composed(ws, { format, layout: photoIds.length ? "photo" : "bold", words, photoIds });
   return { piece, without };

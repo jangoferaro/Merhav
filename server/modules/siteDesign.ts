@@ -7,6 +7,7 @@
  * never waits for it.
  */
 import { z } from "zod";
+import { at } from "../atWork";
 import { db } from "../db";
 import { generateStructured } from "../llm";
 import { workspaceLocale } from "../locale";
@@ -17,6 +18,7 @@ import { family, fontCat, kitSet, paletteOf } from "../../shared/brandkit";
 import { getBrandKit, hasBrandKit, suggestBrand } from "./brandkit";
 import { joinedSince } from "./brandStart";
 import { generateSiteContent, getSiteContent, saveSiteContent } from "./site";
+import { imageGenReady } from "./studio/imagegen";
 
 const Choice = z.object({
   why: z.string().describe("one sentence: what is true of this business alone that the page is built around"),
@@ -169,7 +171,11 @@ export async function writeSite(ws: string, opts: { images: boolean; starter?: b
   const now = making.get(ws);
   if (now) return now; // asked twice: the same page
   const c = getSiteContent(ws);
-  const written = async () => (opts.starter && c.headline.trim() ? c : generateSiteContent(ws, { images: opts.images }));
+  const written = async () => {
+    if (opts.starter && c.headline.trim()) return c;
+    at("site", "site:critic", ...(opts.images && imageGenReady() && (!c.heroId || !c.gallery.length) ? ["picture"] : []), ...(first ? ["site:design"] : []));
+    return generateSiteContent(ws, { images: opts.images });
+  };
   const first = c.design ? c.design.why === WAITING : untouched(c) && (!!opts.starter || joinedSince(ws));
   if (!first) return written();
   if (!c.design) saveSiteContent(ws, { ...c, design: { ...plainDesign([], c), why: WAITING } });

@@ -48,6 +48,7 @@ const { installTeam } = await import("./modules/team");
 const { runAgentTurn, getAgent, findOrCreateConversation } = await import("./modules/agents");
 const { clearBoard, whatsNow, begin, ended } = await import("./modules/now");
 const { createApp } = await import("./index");
+const { as, at, heard, through } = await import("./atWork");
 
 setDb(openDb(":memory:"));
 const jar: Record<string, string> = {};
@@ -100,7 +101,7 @@ describe("the board of what is happening now", () => {
     const n = await get<Now>(l, "/api/now");
     expect(n.running).toHaveLength(1);
     expect(n.running[0]).toMatchObject({ kind: "talk", title: "תכינו לי שלושה פוסטים לשבוע הבא", who: { id: ceo }, href: "/office", ended: 0, channel: "web" });
-    expect(n.running[0].workers).toEqual([{ id: id(ws, "cmo"), name: cmo, avatar: getAgent(ws, id(ws, "cmo"))!.avatar, state: "working", task: "לכתוב שלושה פוסטים", tool: "search_knowledge" }]);
+    expect(n.running[0].workers).toEqual([{ id: id(ws, "cmo"), name: cmo, avatar: getAgent(ws, id(ws, "cmo"))!.avatar, state: "working", task: "לכתוב שלושה פוסטים", tool: "search_knowledge", does: "" }]);
     expect(n.running[0].text).toBeUndefined();
     const office = (await get<Now>(l, "/api/now?talk=1")).running[0];
     expect(office.text).toBe("אני על זה. ");
@@ -287,6 +288,50 @@ describe("the board of what is happening now", () => {
     db().prepare("DELETE FROM routines WHERE id = 'byhand'").run();
   });
 
+  it("a piece of work says who does each part of it, by the names they have in this business", async () => {
+    for (const l of ["he", "it"] as const) {
+      const { ws } = l === "he" ? he : it_, writer = id(ws, "seo");
+      hold();
+      const asked = post(l, "/api/blog/write", { topic: `איך שומרים על בצק ${l}` });
+      await atWork();
+      const [run] = (await get<Now>(l, "/api/now")).running;
+      expect(run).toMatchObject({ kind: "article", who: { id: writer, name: named(ws, "seo") } });
+      // Nothing here makes pictures, so nobody is said to be about to make one.
+      expect(run.workers).toEqual([{ id: writer, name: named(ws, "seo"), avatar: getAgent(ws, writer)!.avatar, state: "working", does: "now.step.article", tool: "", task: "" }]);
+      // The owner calls her something else: that is her name. Sent to rest, nobody is said to be at it, only what is done.
+      const was = named(ws, "seo");
+      db().prepare("UPDATE agents SET name = 'Maria' WHERE id = ?").run(writer);
+      expect((await get<Now>(l, "/api/now")).running[0].workers[0]).toMatchObject({ id: writer, name: "Maria" });
+      db().prepare("UPDATE agents SET name = ?, paused = 'plan' WHERE id = ?").run(was, writer);
+      expect((await get<Now>(l, "/api/now")).running[0]).toMatchObject({ workers: [{ id: "", name: "", does: "now.step.article", state: "working" }] });
+      db().prepare("UPDATE agents SET paused = '' WHERE id = ?").run(writer);
+      s.open();
+      await asked;
+    }
+  });
+
+  it("in a talk each of the team is told by what they themselves do this moment, also when two are at it side by side", async () => {
+    const ceo = id(he.ws, "ceo"), a = id(he.ws, "cmo"), b = id(he.ws, "designer"), run = begin(he.ws, { kind: "talk", by: he.user, agent: ceo });
+    const seen = () => whatsNow(he.ws, { owner: true, user: he.user }).running[0], does = () => seen().workers.map((x) => [x.id, x.does, x.tool, x.state]);
+    const start = (who: string) => run.event({ type: "agent_start", agentId: who, parentId: ceo, name: getAgent(he.ws, who)!.name, task: "משהו" } as LoopEvent);
+    start(a), start(b);
+    run.event({ type: "agent_tool", agentId: a, tool: "create_social_content" } as LoopEvent), run.event({ type: "agent_tool", agentId: b, tool: "make_picture" } as LoopEvent);
+    await heard(run.hear, () => Promise.all([as(a, async () => at("studio", "picture", "page")), as(b, async () => at("picture"))]));
+    expect(does()).toEqual([[a, "now.step.words", "create_social_content", "working"], [b, "now.step.picture", "make_picture", "working"]]);
+    // The next tool is told by its own name again, and whoever is done is done.
+    run.event({ type: "agent_tool", agentId: a, tool: "web_search" } as LoopEvent), run.event({ type: "agent_done", agentId: b, ok: true } as LoopEvent);
+    expect(does()).toEqual([[a, "", "web_search", "working"], [b, "", "", "done"]]);
+    // Whoever leads the talk: inside the tool they use. Without one, a request to a model is only their thinking.
+    heard(run.hear, () => at("studio"));
+    expect(seen().stage).toBe("office.reading");
+    run.event({ type: "tool", name: "write_blog_post", input: {} } as LoopEvent);
+    heard(run.hear, () => at("blog", "picture"));
+    expect(seen()).toMatchObject({ who: { id: ceo }, stage: "now.step.article", tool: "write_blog_post" });
+    heard(run.hear, () => through());
+    expect(seen()).toMatchObject({ stage: "", tool: "write_blog_post" });
+    run.end(true);
+  });
+
   it("everything that takes a while is on it, wherever in the system it is asked for", async () => {
     const file = Buffer.from("שעות פתיחה: ראשון עד חמישי, תשע עד שש.").toString("base64");
     const asks: [string, object, Partial<Now["done"][0]>][] = [
@@ -361,7 +406,10 @@ describe("the board of what is happening now", () => {
     const conv = findOrCreateConversation(w, id(w, "frontdesk"), "agent", "widget", "v1", "x");
     db().prepare("UPDATE conversations SET mode = 'human' WHERE id = ?").run(conv);
     const n = await get<Now>("he", "/api/now");
-    expect(n.running).toEqual([expect.objectContaining({ kind: "site", stage: "sitePage.stage.building", href: "/site", since: t - 6e5, who: expect.objectContaining({ id: id(w, "designer") }) })]);
+    expect(n.running).toEqual([expect.objectContaining({ kind: "site", href: "/site", since: t - 6e5, who: expect.objectContaining({ id: id(w, "designer") }), workers: [expect.objectContaining({ id: id(w, "designer"), name: named(w, "designer"), state: "working", does: "sitePage.stage.building" })] })]);
+    // Whoever tries every button is not whoever built it.
+    db().prepare("UPDATE site_pages SET stage = 'trying' WHERE id = 'p1'").run();
+    expect((await get<Now>("he", "/api/now")).running[0]).toMatchObject({ who: { id: id(w, "quality") }, workers: [{ name: named(w, "quality"), does: "sitePage.stage.trying" }] });
     expect(n.waiting).toEqual([{ kind: "people", n: 1, href: "/inbox" }, { kind: "outbox", n: 1, href: "/outbox" }]);
     expect(n.next.map((x) => [x.kind, x.title, x.at, x.where])).toEqual([["post", "פוסט לשבת", t + 36e5, ["instagram", "facebook"]], ["routine", "סיכום יומי", t + 72e5, []]]);
     expect(n.done.find((d) => d.id === "s2")).toMatchObject({ kind: "publish", ok: true, href: "/social" });

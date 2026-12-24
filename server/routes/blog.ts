@@ -28,9 +28,9 @@ blog.delete(
 blog.post(
   "/blog/write",
   requireAuth,
-  long("article", async (req, res, seen) => {
+  long("article", async (req, res) => {
     const { topic } = z.object({ topic: z.string().min(3).max(1000) }).parse(req.body);
-    res.json(await writePost(ws(req), topic, seen.stage));
+    res.json(await writePost(ws(req), topic));
   }, (sent) => ({ title: sent.topic }), (p: { id: string }) => `/blog?article=${p.id}`)
 );
 

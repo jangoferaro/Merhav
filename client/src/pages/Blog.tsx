@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import { Link, useLocation, useSearch } from "wouter";
 import { ArrowRight, ExternalLink, Newspaper, Pencil, Send, Trash2 } from "lucide-react";
 import type { Gallery } from "@shared/gallery";
-import type { MessageKey } from "@shared/i18n";
 import { AtWork } from "../components/AtWork";
 import { CarouselPanel } from "../components/CarouselPanel";
 import { Markdown } from "../components/Chat";
@@ -17,7 +16,6 @@ type Post = { id: string; slug: string; title: string; excerpt: string; body: st
 type Data = { posts: Post[]; site: { slug: string; enabled: boolean } };
 /** For whoever does not know what to write about. */
 const STARTS = ["ask", "choose", "mistakes"] as const;
-const STEPS = ["words", "picture"] as const;
 const at = (id: string) => `/blog?article=${id}`;
 
 /** The blog: say what about, press once, read what came out, and put it on the site. One article is open at a time. */
@@ -55,7 +53,7 @@ export default function Blog() {
       <PageHeader title={t("blog.title")} subtitle={t("blog.subtitle")} />
       {off}
       {work.busy ? (
-        <AtWork steps={STEPS.map((s) => t(`blog.stage.${s}`))} at={Math.max(0, STEPS.findIndex((s) => work.run?.stage === `blog.stage.${s}`))} />
+        <AtWork run={work.run} first={["now.step.article", "now.step.picture"]} />
       ) : (
         <Card className="space-y-4 p-5 md:p-6">
           <div>
