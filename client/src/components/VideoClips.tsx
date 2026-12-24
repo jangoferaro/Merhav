@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from "react";
+import { Link } from "wouter";
 import { Camera, Clapperboard, Film, Trash2, Upload } from "lucide-react";
 import { api } from "../lib/api";
+import { confirmDialog } from "../lib/dialogs";
 import { useI18n } from "../lib/i18n";
-import { Button, Card, ErrorText, cn } from "./ui";
+import { Button, Card, ErrorText, buttonCls, cn } from "./ui";
 
 type Highlight = { start: number; end: number; title: string; why: string };
 type Clip = { id: string; title: string; status: "working" | "done" | "failed"; media_id: string; error: string };
@@ -89,16 +91,17 @@ export function VideoClips({ onClipDone }: { onClipDone: () => void }) {
           <h2 className="flex items-center gap-2 font-semibold"><Clapperboard className="size-4 text-brand-600" /> {t("video.title")}</h2>
           <p className="mt-1 text-sm text-slate-600">{t("video.subtitle")}</p>
         </div>
-        <div className="flex flex-wrap gap-2">
-        <a href="/studio/record" className="inline-flex items-center gap-2 rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white"><Camera className="size-4" /> {t("rec.open")}</a>
-        <Button variant="secondary" onClick={() => input.current?.click()} disabled={pct !== null}>
-          <Upload className="size-4" /> {pct !== null ? t("video.uploading", { pct }) : t("video.upload")}
-        </Button>
+        <div className="grid w-full gap-2 sm:grid-cols-2">
+          <Button className="py-3" onClick={() => input.current?.click()} disabled={pct !== null}>
+            <Upload className="size-4" aria-hidden /> {pct !== null ? t("video.uploading", { pct }) : t("video.upload")}
+          </Button>
+          <Link href="/studio/record" className={buttonCls("secondary", "py-3")}><Camera className="size-4" aria-hidden /> {t("rec.open")}</Link>
         </div>
         <input ref={input} type="file" accept="video/*" className="hidden" onChange={(e) => { upload(e.target.files?.[0]); e.target.value = ""; }} />
       </div>
 
-      <div className="flex flex-wrap items-center gap-4 text-sm">
+      {/* How a clip should come out: asked where there is something to cut. */}
+      {videos.some((v) => v.status === "ready") && <div className="flex flex-wrap items-center gap-4 text-sm">
         <label className="flex items-center gap-2"><input type="checkbox" className="size-4 accent-brand-600" checked={opts.captions} onChange={(e) => setOpts({ ...opts, captions: e.target.checked })} /> {t("video.captions")}</label>
         <label className="flex items-center gap-2"><input type="checkbox" className="size-4 accent-brand-600" checked={opts.cleanup} onChange={(e) => setOpts({ ...opts, cleanup: e.target.checked })} /> {t("video.cleanup")}</label>
         <label className="flex items-center gap-2">
@@ -109,14 +112,14 @@ export function VideoClips({ onClipDone }: { onClipDone: () => void }) {
             <option value="original">{t("video.original")}</option>
           </select>
         </label>
-      </div>
+      </div>}
       <ErrorText error={error} />
 
       {videos.map((v) => (
         <div key={v.id} className="space-y-3 rounded-xl border border-slate-200 p-4">
           <div className="flex items-center justify-between gap-3">
             <p className="flex items-center gap-2 font-medium"><Film className="size-4 text-slate-500" /> {v.name} <span className="text-xs font-normal text-slate-500">{mmss(v.duration)}</span></p>
-            <button aria-label={t("video.delete")} title={t("video.delete")} className="text-slate-400 hover:text-red-600" onClick={() => api(`/api/studio/videos/${v.id}`, { method: "DELETE" }).then(load)}><Trash2 className="size-4" /></button>
+            <button aria-label={t("video.delete")} title={t("video.delete")} className="text-slate-400 hover:text-red-600" onClick={async () => (await confirmDialog(t("gallery.del.take"), { danger: true, confirmLabel: t("common.delete") })) && api(`/api/studio/videos/${v.id}`, { method: "DELETE" }).then(load, (e: Error) => setError(e.message))}><Trash2 className="size-4" /></button>
           </div>
           {(v.status === "uploaded" || v.status === "transcribing") && <p className="animate-pulse text-sm text-slate-600">{t("video.transcribing")}</p>}
           {v.status === "failed" && <p className="text-sm text-red-600">{t("video.failed")}</p>}

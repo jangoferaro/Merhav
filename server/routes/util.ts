@@ -40,14 +40,14 @@ type Sent = Record<string, unknown> & { copy?: { headline?: unknown } };
  */
 export const long = (
   kind: NowKind,
-  fn: (req: Request, res: Response) => Promise<unknown> | unknown,
+  fn: (req: Request, res: Response, seen: { /** How far it is, as a key of the screens' words. */ stage: (s: string) => void }) => Promise<unknown> | unknown,
   about: (sent: Sent) => { kind?: NowKind; title?: unknown; href?: string } = () => ({}),
   /** Out of the answer: the library id of what was made. "It is ready" then leads right to it in the gallery. */
   made?: (answer: never) => string | undefined
 ): RequestHandler =>
   h(async (req, res) => {
     const { title, ...more } = about((req.body ?? {}) as Sent);
-    const seen = begin(ws(req), { kind, ...more, title: typeof title === "string" ? title : "" });
+    const seen = begin(ws(req), { kind, ...more, by: req.auth!.user?.id, title: typeof title === "string" ? title : "" });
     let id: string | undefined;
     if (made) {
       const json = res.json.bind(res);
@@ -57,7 +57,7 @@ export const long = (
       };
     }
     try {
-      await fn(req, res);
+      await fn(req, res, seen);
       seen.end(res.statusCode < 400, id && `/gallery?see=media:${id}`);
     } catch (e) {
       seen.end(false);

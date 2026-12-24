@@ -2,7 +2,10 @@ import express, { Router } from "express";
 import { z } from "zod";
 import { rateLimit, requireAuth } from "../auth";
 import { db } from "../db";
-import { changeMusic, createImageFromScratch, createContent, deleteMedia, getMedia, listMedia, mediaPath, saveUpload, writeCopy } from "../modules/studio";
+import { changeMusic, createImageFromScratch, deleteMedia, getMedia, listMedia, mediaPath, saveUpload, writeCopy, type MediaRow } from "../modules/studio";
+import { composed, correctPiece, makePiece } from "../modules/studio/make";
+import { hasBrandKit } from "../modules/brandkit";
+import { FORMATS } from "../../shared/studio";
 import { assertMedia, mediaThisMonth, workspacePlan } from "../plans";
 import { imageGenReady } from "../modules/studio/imagegen";
 import { h, isOwnerUser, long, ws } from "./util";
@@ -13,8 +16,11 @@ studio.use("/studio", requireAuth);
 
 studio.get(
   "/studio",
-  h((req, res) => res.json({ media: listMedia(ws(req)), used: mediaThisMonth(ws(req)), limit: workspacePlan(ws(req)).limits.media, imageGen: imageGenReady() }))
+  h((req, res) => res.json({ media: listMedia(ws(req)), used: mediaThisMonth(ws(req)), limit: workspacePlan(ws(req)).limits.media, imageGen: imageGenReady(), branded: hasBrandKit(ws(req)) }))
 );
+
+/** A piece as the screens get it: without where its file is kept. */
+const shown = ({ file: _f, workspace_id: _w, ...m }: MediaRow) => ({ ...m, meta: JSON.parse(m.meta) as Record<string, unknown> });
 
 studio.post(
   "/studio/uploads",
@@ -25,7 +31,33 @@ studio.post(
   })
 );
 
-const Format = z.enum(["post", "story", "reel"]);
+const Format = z.enum(FORMATS);
+
+/** One press: the words, a new picture when one is wanted, and the piece (modules/studio/make.ts). */
+const AskSchema = z.object({
+  format: Format,
+  topic: z.string().trim().min(2, "studio.needTopic").max(2000),
+  picture: z.enum(["mine", "new", "none"]).default("none"),
+  photoIds: z.array(z.string().max(64)).max(5).default([]),
+  wish: z.string().max(2000).optional(),
+});
+studio.post(
+  "/studio/make",
+  long("post", async (req, res, seen) => {
+    const { piece, without } = await makePiece(ws(req), AskSchema.parse(req.body), seen.stage);
+    res.json({ piece: shown(piece), without });
+  }, (sent) => ({ kind: sent.format === "reel" ? "clips" : "post", title: sent.topic }), (made: { piece: { id: string } }) => made.piece.id)
+);
+
+/** One piece with what it was made of, to correct its words, its picture or its look. */
+studio.get(
+  "/studio/piece/:id",
+  h((req, res) => {
+    const m = getMedia(ws(req), req.params.id);
+    if (!m || m.kind === "upload") return res.status(404).json({ error: tr(req, "err.notFound") });
+    res.json(shown(m));
+  })
+);
 
 studio.post(
   "/studio/generate",
@@ -52,27 +84,28 @@ const CreateSchema = z.object({
   accent: Hex,
   title: z.string().max(120).optional(),
   photoIds: z.array(z.string().max(64)).max(5).default([]),
+  // Wider than what the screen lets a person write: the writer's own words come back here too, and are held to no length.
   copy: z.object({
-    setup: z.string().max(80).optional(),
-    headline: z.string().min(1, "studio.needHeadline").max(120),
-    sub: z.string().max(200).default(""),
-    cta: z.string().max(40).default(""),
-    caption: z.string().max(2200).default(""),
+    setup: z.string().max(200).optional(),
+    headline: z.string().trim().min(1, "studio.needHeadline").max(300),
+    sub: z.string().max(600).default(""),
+    cta: z.string().max(200).default(""),
+    caption: z.string().max(5000).default(""),
     hashtags: z.array(z.string().max(60)).max(30).default([]),
-    scenes: z.array(z.object({ headline: z.string().max(120), sub: z.string().max(200).default("") })).max(5).default([]),
+    scenes: z.array(z.object({ headline: z.string().max(300), sub: z.string().max(600).default("") })).max(5).default([]),
     music: z.string().max(400).optional(),
   }),
   music: z.boolean().optional(),
+  /** The piece this one corrects. */
+  replaces: z.string().max(64).optional(),
 });
 
 studio.post(
   "/studio/create",
   long("post", async (req, res) => {
-    const input = CreateSchema.parse(req.body);
-    input.copy.scenes = input.copy.scenes.filter((s) => s.headline.trim());
-    const { file: _f, workspace_id: _w, ...m } = await createContent(ws(req), input);
-    res.json({ ...m, meta: JSON.parse(m.meta) });
-  }, (sent) => ({ kind: sent.format === "reel" ? "video" : "post", title: sent.copy?.headline }), (m: { id: string }) => m.id)
+    const { copy, replaces, ...x } = CreateSchema.parse(req.body), parts = { ...x, words: { ...copy, scenes: copy.scenes.filter((s) => s.headline.trim()) } };
+    res.json(shown(await (replaces ? correctPiece(ws(req), replaces, parts) : composed(ws(req), parts))));
+  }, (sent) => ({ kind: sent.format === "reel" ? "clips" : "post", title: sent.copy?.headline }), (m: { id: string }) => m.id)
 );
 
 studio.get(

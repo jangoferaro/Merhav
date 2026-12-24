@@ -3,6 +3,7 @@ import { ENV } from "./env";
 import { UserError } from "./errors";
 import { effectivePlan, FREE_KINDS, PLANS, TEAM_TASK_KINDS, isUnlimited, type PlanKey, type PlanLimits } from "../shared/plans";
 import { BASE_RECORDINGS } from "../shared/addons";
+import { VERSIONS } from "../shared/studio";
 import { addonState } from "./modules/addons";
 import { countedAgents } from "./productDecisions";
 
@@ -137,15 +138,17 @@ const COUNTS = {
   docs: "SELECT count(*) AS n FROM docs WHERE workspace_id = ?",
 } as const;
 
+/** What counts as a piece in the month: made here, and not a corrected version of one that counted already. */
+export const COUNTS_AS_PIECE = `(kind IN ('image','video') OR json_extract(meta, '$.generated') = 1) AND coalesce(json_extract(meta, '$.again'), 0) NOT BETWEEN 2 AND ${VERSIONS}`;
 export function mediaThisMonth(workspaceId: string) {
   const since = monthStart(workspaceId);
-  const live = (db().prepare("SELECT count(*) AS n FROM media WHERE workspace_id = ? AND (kind IN ('image','video') OR json_extract(meta, '$.generated') = 1) AND created_at >= ?").get(workspaceId, since) as { n: number }).n;
+  const live = (db().prepare(`SELECT count(*) AS n FROM media WHERE workspace_id = ? AND ${COUNTS_AS_PIECE} AND created_at >= ?`).get(workspaceId, since) as { n: number }).n;
   const gone = (db().prepare("SELECT count(*) AS n FROM media_deleted WHERE workspace_id = ? AND created_at >= ?").get(workspaceId, since) as { n: number }).n;
   return live + gone;
 }
 
-export function assertMedia(workspaceId: string) {
-  if (mediaThisMonth(workspaceId) >= workspacePlan(workspaceId).limits.media) throw new UserError("err.planLimit", { limit: workspacePlan(workspaceId).limits.media }, 402);
+export function assertMedia(workspaceId: string, adding = 1) {
+  if (mediaThisMonth(workspaceId) + adding > workspacePlan(workspaceId).limits.media) throw new UserError("err.planLimit", { limit: workspacePlan(workspaceId).limits.media }, 402);
 }
 
 /** Meeting and call recordings written up this month (deleted documents still count). */

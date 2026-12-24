@@ -1,0 +1,16 @@
+/** The studio's screen and the server speak of the same things: what is made there, out of what. */
+export const FORMATS = ["post", "story", "reel"] as const;
+export type Format = (typeof FORMATS)[number];
+
+/** Whose picture is on it: one of the business's, a new one the team draws, or none. */
+export type Picture = "mine" | "new" | "none";
+export type Asked = { format: Format; topic: string; picture: Picture; photoIds: string[]; /** What the new picture should show, in the owner's words. */ wish?: string };
+
+export type Scene = { headline: string; sub: string };
+/** Everything a piece says. */
+export type Words = { setup?: string; headline: string; sub: string; cta: string; caption: string; hashtags: string[]; scenes: Scene[]; music?: string };
+/** What a piece was made of, kept with it (media.meta.parts). */
+export type Parts = Words & { photoIds: string[]; color?: string; accent?: string };
+
+/** A correction of the same piece is no new piece in the month's count, up to this many versions. */
+export const VERSIONS = 10;

@@ -12,6 +12,14 @@ export const placeName = (u: Use) => t(`now.where.${u.where}` as MessageKey);
 /** The small copy of a picture of the library, or a picture out of a video. */
 export const smallOf = (media: string) => `/api/gallery/small/media/${media}`;
 
+/** Whether this device can hand a file on (to WhatsApp, Instagram, the phone's own photos). */
+export const canShare = () => typeof navigator !== "undefined" && !!navigator.canShare?.({ files: [new File([""], "a.png", { type: "image/png" })] }) && window.matchMedia("(pointer: coarse)").matches;
+export async function share(url: string, title: string, text: string) {
+  const blob = await fetch(url, { credentials: "same-origin" }).then((r) => (r.ok ? r.blob() : Promise.reject(new Error(String(r.status)))));
+  const file = new File([blob], `${title.replace(/[\\/:*?"<>|]+/g, " ").trim().slice(0, 60) || "file"}.${blob.type.split("/")[1]?.replace("jpeg", "jpg") ?? "bin"}`, { type: blob.type });
+  await navigator.share({ files: [file], ...(text && { text }) });
+}
+
 /** Asks first, with every place it is in use, and deletes after a yes. True: it is gone. */
 export async function deleteMedia(ids: string[]): Promise<boolean> {
   try {

@@ -1,358 +1,361 @@
 import { useEffect, useRef, useState } from "react";
-import { deleteMedia, smallOf } from "../lib/gallery";
-import { Check, Copy, Download, Film, Music, VolumeX, ImagePlus, Plus, Send, Smartphone, Sparkles, Square, Trash2, Wand2, X } from "lucide-react";
-import { PublishModal } from "../components/PublishModal";
+import { Link, useLocation, useSearch } from "wouter";
+import { Ban, Check, Clapperboard, Copy, Download, Images, Loader2, Music, Pencil, Send, Share2, Smartphone, Square, Video, VolumeX, Wand2, type LucideIcon } from "lucide-react";
+import type { Gallery } from "@shared/gallery";
 import type { MessageKey } from "@shared/i18n";
-import { ApiError, api, fileToBase64 } from "../lib/api";
-import { useCopy } from "../lib/copy";
-import { useI18n } from "../lib/i18n";
-import { VideoClips } from "../components/VideoClips";
+import type { Format, Parts, Picture } from "@shared/studio";
+import { PhotoPick, photosIn } from "../components/PhotoPick";
+import { EMPTY, PieceEditor, type Edited, type Layout } from "../components/PieceEditor";
+import { PublishModal } from "../components/PublishModal";
+import { Face } from "../components/Tiles";
 import { TwinCard } from "../components/TwinCard";
-import { Button, Card, ErrorText, Input, Label, PageHeader, Spinner, Textarea, cn } from "../components/ui";
+import { VideoClips } from "../components/VideoClips";
+import { Button, Card, ErrorText, Input, Label, PageHeader, Spinner, buttonCls, cn, inputCls } from "../components/ui";
+import { api } from "../lib/api";
+import { useCopy } from "../lib/copy";
+import { notify } from "../lib/dialogs";
+import { canShare, share, smallOf, whatName } from "../lib/gallery";
+import { useI18n } from "../lib/i18n";
+import { useNow } from "../lib/now";
+import { useHash } from "../lib/place";
 
-type Format = "post" | "story" | "reel";
-type Layout = "photo" | "split" | "bold";
-type Media = { id: string; kind: "upload" | "image" | "video"; mime: string; size: number; title: string; caption: string; meta: { format?: Format; generated?: boolean; music?: string }; created_at: number };
-type Data = { media: Media[]; used: number; limit: number; imageGen: boolean };
-type Scene = { headline: string; sub: string };
-type CopyState = { headline: string; sub: string; cta: string; caption: string; hashtags: string; scenes: Scene[]; music?: string };
+/** What is made here. The address names it (/studio#story), so a button anywhere can lead right to it. */
+const MAKES: { key: Format | "video"; icon: LucideIcon }[] = [
+  { key: "post", icon: Square },
+  { key: "story", icon: Smartphone },
+  { key: "reel", icon: Clapperboard },
+  { key: "video", icon: Video },
+];
+const PICTURES: { key: Picture; icon: LucideIcon }[] = [
+  { key: "new", icon: Wand2 },
+  { key: "mine", icon: Images },
+  { key: "none", icon: Ban },
+];
+/** For whoever does not know what to write about. */
+const STARTS = ["tip", "service", "question", "us"] as const;
+const STEPS: Record<Picture, string[]> = { new: ["words", "picture", "page"], mine: ["words", "page"], none: ["words", "page"] };
 
-const EMPTY: CopyState = { headline: "", sub: "", cta: "", caption: "", hashtags: "", scenes: [] };
-const fileUrl = (id: string, download = false) => `/api/studio/media/${id}/file${download ? "?download=1" : ""}`;
+type Made = { id: string; kind: "image" | "video"; title: string; caption: string; meta: { format?: Format; layout?: Layout; parts?: Parts; music?: string }; created_at: number };
+type Room = { used: number; limit: number; imageGen: boolean; branded: boolean };
+/** What is being asked for: it stays when another format is chosen. */
+type Draft = { topic: string; picture?: Picture; photoIds: string[]; wish: string };
+const BLANK: Draft = { topic: "", photoIds: [], wish: "" };
+/** What was asked for last on this device: whoever leaves the page and comes back sees the same steps. */
+let latest: { format: Format; picture: Picture } | null = null;
 
+/**
+ * The studio: what to make, what it is about, one press. One thing at a time: the question, the team at work, or the
+ * piece that came out of it, with everything that can be done with it.
+ */
 export default function Studio() {
-  const { t, brand, num } = useI18n();
-  const [data, setData] = useState<Data | null>(null);
-  const [format, setFormat] = useState<Format>("post");
-  const [topic, setTopic] = useState("");
-  const [publishing, setPublishing] = useState<Media | null>(null);
-  const [layout, setLayout] = useState<Layout>("photo");
-  const [color, setColor] = useState(brand.primary);
-  const [accent, setAccent] = useState(brand.key === "aiuto" ? "#F5C65D" : "#facc15");
-  const [photos, setPhotos] = useState<string[]>([]);
-  const [copy, setCopy] = useState<CopyState>(EMPTY);
-  const [busy, setBusy] = useState<"" | "copy" | "upload" | "create" | "generate" | `music:${string}`>("");
-  const [genPrompt, setGenPrompt] = useState("");
+  const { t } = useI18n();
+  const hash = useHash(), kind = MAKES.find((m) => m.key === hash)?.key ?? "post";
+  const [, go] = useLocation();
+  const opened = new URLSearchParams(useSearch()).get("piece");
+  const [room, setRoom] = useState<Room | null>(null);
+  const [g, setG] = useState<Gallery | null>(null);
+  const [piece, setPiece] = useState<Made | null>(null);
+  const [without, setWithout] = useState(false);
+  /** Asked for here and not answered yet. */
+  const [asking, setAsking] = useState<{ format: Format; picture: Picture } | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const { copied, copy: copyText } = useCopy();
-  const fileInput = useRef<HTMLInputElement>(null);
+  const [draft, setDraft] = useState(BLANK);
 
-  const load = () => api<Data>("/api/studio").then(setData);
+  const load = () => Promise.all([api<Room>("/api/studio").then(setRoom), api<Gallery>("/api/gallery").then(setG)]);
+  useEffect(() => void load(), []);
+  // Opened from the gallery, to correct it.
   useEffect(() => {
-    load();
-  }, []);
-  if (!data) return <Spinner />;
+    if (opened) api<Made>(`/api/studio/piece/${opened}`).then((m) => (setPiece(m), setWithout(false)), (e: Error) => notify(e.message));
+  }, [opened]);
 
-  const uploads = data.media.filter((m) => m.kind === "upload");
-  const created = data.media.filter((m) => m.kind !== "upload");
-  const maxPhotos = format === "reel" ? 5 : 1;
-  const run = async (what: typeof busy, fn: () => Promise<void>) => {
-    setBusy(what);
+  /** Being made for this person, also when they asked for it before they left the page and came back. */
+  const { now } = useNow(), run = now?.running.find((r) => r.mine && r.stage.startsWith("studio.stage."));
+  const was = useRef<typeof run>(undefined);
+  useEffect(() => {
+    const over = was.current;
+    was.current = run;
+    if (!over || run || asking) return;
+    // It ended while nobody here waited for the answer.
+    const end = now?.done.find((d) => d.id === over.id), id = end?.ok ? end.href.split("media:")[1] : "";
+    void load();
+    if (id && !piece) void api<Made>(`/api/studio/piece/${id}`).then((m) => (setPiece(m), setWithout(latest?.picture === "new" && !m.meta.parts?.photoIds.length)), () => {});
+    if (end && !end.ok) setError(t(`now.fail.${over.kind}` as MessageKey));
+  }, [run]);
+
+  if (!room || !g) return <Spinner />;
+  const photos = photosIn(g.pieces), last = g.pieces.filter((p) => (p.shelf === "posts" || p.shelf === "videos") && p.shots[0]).slice(0, 6);
+  const fresh = () => {
+    setPiece(null);
+    setError(null);
+    if (opened) go("/studio" + window.location.hash, { replace: true });
+  };
+  const left = room.limit - room.used, full = left <= 0;
+
+  const make = async (ask: { format: Format; topic: string; picture: Picture; photoIds: string[]; wish: string }) => {
+    latest = { format: ask.format, picture: ask.picture };
+    setAsking(ask);
     setError(null);
     try {
-      await fn();
+      const made = await api<{ piece: Made; without: boolean }>("/api/studio/make", { body: ask });
+      setPiece(made.piece);
+      setWithout(made.without);
+      setDraft(BLANK);
+      void load();
     } catch (e) {
-      setError(e instanceof ApiError || e instanceof Error ? e.message : String(e));
+      setError((e as Error).message);
     } finally {
-      setBusy("");
+      setAsking(null);
     }
   };
-
-  const togglePhoto = (id: string) =>
-    setPhotos((p) => (p.includes(id) ? p.filter((x) => x !== id) : maxPhotos === 1 ? [id] : [...p, id].slice(0, maxPhotos)));
-
-  const upload = (files: FileList | null) =>
-    files?.length &&
-    run("upload", async () => {
-      const added: string[] = [];
-      for (const f of [...files].slice(0, 10)) {
-        const m = await api<Media>("/api/studio/uploads", { method: "POST", body: { filename: f.name, base64: await fileToBase64(f) } });
-        added.push(m.id);
-      }
-      await load();
-      setPhotos((p) => (maxPhotos === 1 ? added.slice(0, 1) : [...p, ...added].slice(0, maxPhotos)));
-    });
-
-  const generate = () =>
-    run("generate", async () => {
-      const m = await api<Media>("/api/studio/generate", { method: "POST", body: { prompt: (genPrompt.trim() || topic.trim()), aspect: format === "post" ? "square" : "portrait" } });
-      await load();
-      setPhotos((p) => (maxPhotos === 1 ? [m.id] : [...p, m.id].slice(0, maxPhotos)));
-    });
-
-  const writeCopy = () =>
-    run("copy", async () => {
-      const c = await api<{ headline: string; sub: string; cta: string; caption: string; hashtags: string[]; scenes: Scene[]; imagePrompt: string; music?: string }>("/api/studio/copy", {
-        method: "POST",
-        body: { topic, format },
-      });
-      setCopy({ headline: c.headline, sub: c.sub, cta: c.cta, caption: c.caption, scenes: c.scenes, music: c.music, hashtags: c.hashtags.map((h) => `#${h.replace(/^#/, "")}`).join(" ") });
-      if (c.imagePrompt) setGenPrompt(c.imagePrompt);
-    });
-
-  const create = () =>
-    run("create", async () => {
-      await api("/api/studio/create", {
-        method: "POST",
-        body: {
-          format,
-          layout,
-          color,
-          accent,
-          photoIds: photos,
-          copy: {
-            ...copy,
-            hashtags: copy.hashtags.split(/[\s,]+/).map((h) => h.replace(/^#/, "")).filter(Boolean),
-            scenes: format === "reel" ? copy.scenes : [],
-          },
-        },
-      });
-      await load();
-    });
-
-  // Other original music under a generated video, or none: the video comes back as a new draft.
-  const music = (m: Media, none: boolean) =>
-    run(`music:${m.id}`, async () => {
-      await api(`/api/studio/media/${m.id}/music`, { method: "POST", body: { none } });
-      await load();
-    });
-
-  const remove = async (m: Media) => {
-    if (!(await deleteMedia([m.id]))) return;
-    setPhotos((p) => p.filter((x) => x !== m.id));
-    load();
+  const compose = async (format: Format, { parts: { photoIds, color, accent, ...copy }, layout }: Edited, replaces?: string) => {
+    setPiece(await api<Made>("/api/studio/create", { body: { format, layout, photoIds, copy, replaces, ...(!room.branded && { color, accent }) } }));
+    setWithout(false);
+    void load();
   };
 
-  const setScene = (i: number, patch: Partial<Scene>) => setCopy((c) => ({ ...c, scenes: c.scenes.map((s, j) => (j === i ? { ...s, ...patch } : s)) }));
-  const formats: { key: Format; icon: typeof Square }[] = [
-    { key: "post", icon: Square },
-    { key: "story", icon: Smartphone },
-    { key: "reel", icon: Film },
-  ];
-  const full = data.used >= data.limit;
-
+  const working = asking ?? (run && !piece ? latest ?? { format: run.kind === "clips" ? ("reel" as const) : ("post" as const), picture: "none" as const } : null);
   return (
-    <div className="mx-auto max-w-6xl p-6">
-      <PublishModal media={publishing} onClose={() => setPublishing(null)} />
-      <PageHeader title={t("studio.title")} subtitle={t("studio.subtitle")} actions={<span className={cn("text-sm", full ? "text-red-600" : "text-slate-500")}>{t("studio.usage", { used: num(data.used), limit: num(data.limit) })}</span>} />
-      <div id="video" className="mb-6 scroll-mt-6"><VideoClips onClipDone={load} /></div>
-      <div className="mb-6"><TwinCard /></div>
-      <div className="grid gap-6 lg:grid-cols-5">
-        <div id="post" className="scroll-mt-6 space-y-4 lg:col-span-3">
-          <Card className="space-y-4 p-5">
-            <div>
-              <Label>{t("studio.format")}</Label>
-              <div className="grid grid-cols-3 gap-2">
-                {formats.map(({ key, icon: Icon }) => (
-                  <button
-                    key={key}
-                    type="button"
-                    onClick={() => {
-                      setFormat(key);
-                      if (key !== "reel") setPhotos((p) => p.slice(0, 1));
-                    }}
-                    className={cn("flex flex-col items-center gap-1 rounded-lg border p-3 text-sm transition", format === key ? "border-brand-600 bg-brand-50 text-brand-700" : "border-slate-200 hover:bg-slate-50")}
-                  >
-                    <Icon className="size-5" />
-                    <span className="font-medium">{t(`studio.format.${key}` as MessageKey)}</span>
-                  </button>
-                ))}
-              </div>
-              <p className="mt-1 text-xs text-slate-500">{t(`studio.formatHint.${format}` as MessageKey)}</p>
-            </div>
-            <div>
-              <Label>{t("studio.topic")}</Label>
-              <Textarea rows={2} value={topic} onChange={(e) => setTopic(e.target.value)} placeholder={t("studio.topicPh")} />
-              <div className="mt-2 flex flex-wrap items-center gap-3">
-                <Button variant="secondary" onClick={writeCopy} loading={busy === "copy"} disabled={topic.trim().length < 2 || !!busy}>
-                  <Sparkles className="size-4" /> {busy === "copy" ? t("studio.writing") : t("studio.writeAi")}
-                </Button>
-                <span className="text-xs text-slate-500">{t("studio.tip")}</span>
-              </div>
-            </div>
-          </Card>
+    <div className="mx-auto max-w-4xl p-6">
+      <PageHeader title={t("studio.title")} subtitle={t("studio.subtitle")} />
+      <div className="mb-4 grid grid-cols-2 gap-2 md:grid-cols-4 md:gap-3">
+        {MAKES.map(({ key, icon: I }) => {
+          const on = kind === key && !piece;
+          return (
+            <Link key={key} href={`/studio#${key}`} onClick={() => (setPiece(null), setError(null))} aria-current={on || undefined} className={cn("flex items-center gap-2.5 rounded-xl border p-3 transition-colors md:block md:p-4", on ? "border-brand-600 bg-brand-50" : "border-slate-200 bg-white hover:border-brand-500")}>
+              <I className="size-5 shrink-0 text-brand-600 md:size-6" strokeWidth={1.6} aria-hidden />
+              <span className="block font-medium leading-tight text-slate-900 md:mt-2.5">{t(`studio.make.${key}` as MessageKey)}</span>
+              <span className="mt-0.5 hidden text-sm leading-snug text-slate-600 md:block">{t(`studio.make.${key}.text` as MessageKey)}</span>
+            </Link>
+          );
+        })}
+      </div>
 
-          <Card className="space-y-3 p-5">
-            <div className="flex items-center justify-between gap-2">
-              <div>
-                <h2 className="font-semibold">{t("studio.photos")}</h2>
-                <p className="text-xs text-slate-500">{t(maxPhotos === 1 ? "studio.photosHint.one" : "studio.photosHint.many")}</p>
-              </div>
-              <Button variant="secondary" onClick={() => fileInput.current?.click()} loading={busy === "upload"} disabled={!!busy}>
-                <ImagePlus className="size-4" /> {busy === "upload" ? t("studio.uploading") : t("studio.upload")}
-              </Button>
-              <input ref={fileInput} type="file" accept="image/jpeg,image/png,image/webp" multiple hidden onChange={(e) => { upload(e.target.files); e.target.value = ""; }} />
-            </div>
-            <div className="rounded-lg border border-dashed border-brand-200 bg-brand-50/40 p-3">
-              <p className="mb-2 flex items-center gap-2 text-sm font-medium text-brand-700"><Wand2 className="size-4" /> {t("studio.generate")}</p>
-              {data.imageGen ? (
-                <>
-                  <Textarea rows={2} value={genPrompt} onChange={(e) => setGenPrompt(e.target.value)} placeholder={t("studio.generatePh")} />
-                  <div className="mt-2 flex flex-wrap items-center gap-3">
-                    <Button onClick={generate} loading={busy === "generate"} disabled={!!busy || full || (genPrompt.trim() || topic.trim()).length < 3}>
-                      <Wand2 className="size-4" /> {busy === "generate" ? t("studio.generating") : t("studio.generate")}
-                    </Button>
-                    <span className="text-xs text-slate-500">{t("studio.generateHint")}</span>
-                  </div>
-                </>
-              ) : (
-                <p className="text-xs text-slate-500">{t("studio.generateOff")}</p>
-              )}
-            </div>
-            {uploads.length === 0 ? (
-              <p className="text-sm text-slate-500">{t("studio.noPhotos")}</p>
-            ) : (
-              <div className="grid grid-cols-4 gap-2 sm:grid-cols-6">
-                {uploads.map((m, at) => {
-                  const i = photos.indexOf(m.id);
-                  return (
-                    <div key={m.id} className="group relative">
-                      <button type="button" aria-label={m.title || t("studio.photoN", { n: at + 1 })} aria-pressed={i >= 0} onClick={() => togglePhoto(m.id)} className={cn("block aspect-square w-full overflow-hidden rounded-lg border-2", i >= 0 ? "border-brand-600" : "border-transparent")}>
-                        <img src={smallOf(m.id)} alt={m.title} className="size-full object-cover" loading="lazy" />
-                      </button>
-                      {m.meta.generated && <span className="absolute bottom-1 start-1 rounded bg-black/60 px-1 text-[10px] text-white"><Wand2 className="inline size-3" /></span>}
-                      {i >= 0 && <span className="absolute start-1 top-1 grid size-5 place-items-center rounded-full bg-brand-600 text-xs font-bold text-white">{maxPhotos === 1 ? <Check className="size-3" /> : i + 1}</span>}
-                      <button type="button" onClick={() => remove(m)} aria-label={t("common.delete")} className="absolute end-1 top-1 rounded-full bg-white/90 p-0.5 text-red-600 opacity-0 focus-visible:opacity-100 group-hover:opacity-100 pointer-coarse:opacity-100">
-                        <X className="size-3.5" />
-                      </button>
-                    </div>
-                  );
-                })}
-              </div>
-            )}
-          </Card>
-
-          <Card className="space-y-3 p-5">
-            <h2 className="font-semibold">{t("studio.design")}</h2>
-            <div className="flex flex-wrap gap-2">
-              {(["photo", "split", "bold"] as Layout[]).map((l) => (
-                <button key={l} type="button" onClick={() => setLayout(l)} className={cn("rounded-full border px-3 py-1 text-sm", layout === l ? "border-brand-600 bg-brand-50 text-brand-700" : "border-slate-200 hover:bg-slate-50")}>
-                  {t(`studio.layout.${l}` as MessageKey)}
-                </button>
-              ))}
-            </div>
-            <div className="flex flex-wrap gap-6 text-sm">
-              <label className="flex items-center gap-2">
-                <input type="color" value={color} onChange={(e) => setColor(e.target.value)} className="h-8 w-10 cursor-pointer rounded border border-slate-200" /> {t("studio.color")}
-              </label>
-              <label className="flex items-center gap-2">
-                <input type="color" value={accent} onChange={(e) => setAccent(e.target.value)} className="h-8 w-10 cursor-pointer rounded border border-slate-200" /> {t("studio.accent")}
-              </label>
-            </div>
-          </Card>
-
-          <Card className="space-y-3 p-5">
-            <h2 className="font-semibold">{t("studio.text")}</h2>
-            <div className="grid gap-3 sm:grid-cols-2">
-              <div className="sm:col-span-2">
-                <Label>{t("studio.headline")}</Label>
-                <Input value={copy.headline} maxLength={120} onChange={(e) => setCopy({ ...copy, headline: e.target.value })} />
-              </div>
-              <div>
-                <Label>{t("studio.sub")}</Label>
-                <Input value={copy.sub} maxLength={200} onChange={(e) => setCopy({ ...copy, sub: e.target.value })} />
-              </div>
-              <div>
-                <Label>{t("studio.cta")}</Label>
-                <Input value={copy.cta} maxLength={40} onChange={(e) => setCopy({ ...copy, cta: e.target.value })} />
-              </div>
-            </div>
-            {format === "reel" && (
-              <div className="space-y-2">
-                <Label>{t("studio.scenes")}</Label>
-                {copy.scenes.map((s, i) => (
-                  <div key={i} className="flex items-start gap-2">
-                    <span className="mt-2 w-14 shrink-0 text-xs text-slate-500">{t("studio.scene", { n: i + 1 })}</span>
-                    <div className="grid flex-1 gap-1 sm:grid-cols-2">
-                      <Input value={s.headline} maxLength={120} onChange={(e) => setScene(i, { headline: e.target.value })} placeholder={t("studio.headline")} />
-                      <Input value={s.sub} maxLength={200} onChange={(e) => setScene(i, { sub: e.target.value })} placeholder={t("studio.sub")} />
-                    </div>
-                    <Button variant="ghost" className="px-2" onClick={() => setCopy({ ...copy, scenes: copy.scenes.filter((_, j) => j !== i) })} aria-label={t("common.delete")}>
-                      <Trash2 className="size-4" />
-                    </Button>
-                  </div>
-                ))}
-                {copy.scenes.length < 5 && (
-                  <Button variant="ghost" className="text-sm" onClick={() => setCopy({ ...copy, scenes: [...copy.scenes, { headline: "", sub: "" }] })}>
-                    <Plus className="size-4" /> {t("studio.addScene")}
-                  </Button>
-                )}
-              </div>
-            )}
-            <div>
-              <Label>{t("studio.caption")}</Label>
-              <Textarea rows={4} value={copy.caption} maxLength={2200} onChange={(e) => setCopy({ ...copy, caption: e.target.value })} />
-            </div>
-            <div>
-              <Label hint={t("studio.hashtagsHint")}>{t("studio.hashtags")}</Label>
-              <Input value={copy.hashtags} onChange={(e) => setCopy({ ...copy, hashtags: e.target.value })} dir="auto" />
-            </div>
-            <ErrorText error={error} />
-            <div className="flex flex-wrap items-center gap-3">
-              <Button onClick={create} loading={busy === "create"} disabled={!copy.headline.trim() || !!busy || full}>
-                <Sparkles className="size-4" /> {busy === "create" ? t("studio.creating") : t("studio.create")}
-              </Button>
-              {busy === "create" && format === "reel" && <span className="text-sm text-slate-500">{t("studio.creatingVideo")}</span>}
-            </div>
-            {format === "reel" && <p className="mt-2 flex items-center gap-1.5 text-xs text-slate-500"><Music className="size-3.5" aria-hidden /> {t("studio.musicNote")}</p>}
-          </Card>
+      {piece ? (
+        <Result key={piece.id} piece={piece} without={without} photos={photos} branded={room.branded} onChange={(e) => compose(piece.meta.format ?? "post", e, piece.id)} onMusic={(m) => (setPiece(m), void load())} onAdded={load} onAnother={fresh} />
+      ) : kind === "video" ? (
+        <div className="space-y-4">
+          <VideoClips onClipDone={load} />
+          <TwinCard />
         </div>
+      ) : working ? (
+        <Working format={working.format} picture={working.picture} stage={run?.stage ?? ""} />
+      ) : (
+        <Ask key={kind} format={kind} draft={draft} onDraft={(x) => setDraft((d) => ({ ...d, ...x }))} photos={photos} room={room} full={full} left={left} error={error} onMake={make} onSelf={(e) => compose(kind, e)} onAdded={load} />
+      )}
 
-        <div className="lg:col-span-2">
-          <Card className="p-5">
-            <h2 className="mb-3 font-semibold">{t("studio.gallery")}</h2>
-            {created.length === 0 ? (
-              <p className="text-sm text-slate-500">{t("studio.galleryEmpty")}</p>
-            ) : (
-              <ul className="space-y-4">
-                {created.map((m) => (
-                  <li key={m.id} className="overflow-hidden rounded-lg border border-slate-100">
-                    {m.kind === "video" ? (
-                      <video src={fileUrl(m.id)} controls playsInline preload="metadata" className="mx-auto max-h-96 bg-black" />
-                    ) : (
-                      <img src={fileUrl(m.id)} alt={m.title} loading="lazy" className={cn("mx-auto", m.meta.format === "story" ? "max-h-96" : "w-full")} />
-                    )}
-                    <div className="space-y-2 p-3">
-                      <p className="text-sm font-medium">{m.title}</p>
-                      {m.caption && <p className="line-clamp-3 whitespace-pre-line text-xs text-slate-500">{m.caption}</p>}
-                      <div className="flex flex-wrap gap-1">
-                        <a href={fileUrl(m.id, true)} className="inline-flex items-center gap-1 rounded-lg bg-brand-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-brand-700">
-                          <Download className="size-3.5" /> {t("studio.download")}
-                        </a>
-                        {m.caption && (
-                          <Button variant="secondary" className="px-3 py-1.5 text-xs" onClick={() => copyText(m.caption, m.id)}>
-                            {copied === m.id ? <Check className="size-3.5" /> : <Copy className="size-3.5" />} {copied === m.id ? t("common.copied") : t("studio.copyCaption")}
-                          </Button>
-                        )}
-                        {m.kind !== "upload" && (
-                          <Button variant="secondary" className="px-3 py-1.5 text-xs" onClick={() => setPublishing(m)}>
-                            <Send className="size-3.5" /> {t("publish.button")}
-                          </Button>
-                        )}
-                        {m.kind === "video" && m.meta.format === "reel" && (
-                          <>
-                            <Button variant="secondary" className="px-3 py-1.5 text-xs" onClick={() => music(m, false)} loading={busy === `music:${m.id}`} disabled={!!busy}>
-                              <Music className="size-3.5" /> {t(m.meta.music ? "studio.musicOther" : "studio.musicAdd")}
-                            </Button>
-                            {m.meta.music && (
-                              <Button variant="ghost" className="px-2 py-1.5 text-xs" onClick={() => music(m, true)} disabled={!!busy} aria-label={t("studio.musicNone")} title={t("studio.musicNone")}>
-                                <VolumeX className="size-3.5" />
-                              </Button>
-                            )}
-                          </>
-                        )}
-                        <Button variant="ghost" className="px-2 py-1.5 text-xs text-red-600" onClick={() => remove(m)} aria-label={t("common.delete")}>
-                          <Trash2 className="size-3.5" />
-                        </Button>
-                      </div>
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </Card>
+      {last.length > 0 && (
+        <section className="mt-8">
+          <div className="mb-3 flex items-baseline justify-between gap-3">
+            <h2 className="font-semibold text-slate-900">{t("studio.last")}</h2>
+            <Link href="/gallery" className="text-sm font-medium text-brand-600 underline underline-offset-2">{t("studio.all")}</Link>
+          </div>
+          <div className="grid grid-cols-3 gap-2 md:grid-cols-6 md:gap-3">
+            {last.map((p) => (
+              <Link key={p.id} href={`/gallery?see=${encodeURIComponent(p.id)}`} aria-label={p.title || whatName(p.what)} className="group block overflow-hidden rounded-lg border border-slate-200 bg-white transition-colors hover:border-brand-500">
+                <span className="block aspect-[4/5]"><Face p={p} /></span>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
+      <p className="mt-6 text-sm text-slate-600">{t("studio.else")} <Link href="/office" className="font-medium text-brand-600 underline underline-offset-2">{t("studio.else.ask")}</Link></p>
+    </div>
+  );
+}
+
+/** What it is about and which picture: that is all the team needs. */
+function Ask({ format, draft, onDraft, photos, room, full, left, error, onMake, onSelf, onAdded }: {
+  format: Format;
+  draft: Draft;
+  onDraft: (x: Partial<Draft>) => void;
+  photos: ReturnType<typeof photosIn>;
+  room: Room;
+  full: boolean;
+  left: number;
+  error: string | null;
+  onMake: (ask: { format: Format; topic: string; picture: Picture; photoIds: string[]; wish: string }) => void;
+  onSelf: (e: Edited) => Promise<void>;
+  onAdded: () => Promise<unknown>;
+}) {
+  const { t, num } = useI18n();
+  const { topic, photoIds, wish } = draft;
+  const can = PICTURES.filter((p) => p.key !== "new" || room.imageGen);
+  const picture = draft.picture ?? (room.imageGen ? "new" : photos.length ? "mine" : "none");
+  const [self, setSelf] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [wrong, setWrong] = useState<string | null>(null);
+  const [missing, setMissing] = useState<"studio.needTopic" | "studio.needPhoto" | null>(null);
+  const box = useRef<HTMLTextAreaElement>(null);
+
+  if (self)
+    return (
+      <Card className="p-5 md:p-6">
+        <PieceEditor
+          format={format} start={{ ...EMPTY, photoIds, scenes: format === "reel" ? [{ headline: "", sub: "" }] : [] }} layout={photoIds.length ? "photo" : "bold"} photos={photos} branded={room.branded} busy={busy} error={wrong} save={t(`studio.go.${format}` as MessageKey)} onAdded={onAdded}
+          onCancel={() => setSelf(false)}
+          onSave={async (e) => {
+            setBusy(true);
+            setWrong(null);
+            await onSelf(e).catch((x: Error) => setWrong(x.message));
+            setBusy(false);
+          }}
+        />
+      </Card>
+    );
+  const most = format === "reel" ? 5 : 1;
+  /** Pressed with something still missing: the page says what, instead of a button that does not answer. */
+  const go = () => {
+    const lacks = topic.trim().length < 2 ? "studio.needTopic" : picture === "mine" && !photoIds.length ? "studio.needPhoto" : null;
+    setMissing(lacks);
+    if (lacks === "studio.needTopic") box.current?.focus();
+    if (!lacks) onMake({ format, topic: topic.trim(), picture, photoIds: picture === "mine" ? photoIds.slice(-most) : [], wish: picture === "new" ? wish.trim() : "" });
+  };
+  return (
+    <Card className="space-y-5 p-5 md:p-6">
+      <div>
+        <Label>{t("studio.topic")}</Label>
+        <textarea ref={box} rows={3} value={topic} onChange={(e) => (setMissing(null), onDraft({ topic: e.target.value }))} placeholder={t("studio.topicPh")} maxLength={2000} className={inputCls} />
+        <div className="mt-2 flex flex-wrap items-center gap-1.5">
+          <span className="me-1 text-sm text-slate-500">{t("studio.starts")}</span>
+          {STARTS.map((s) => (
+            <button key={s} type="button" onClick={() => (onDraft({ topic: t(`studio.start.${s}.text` as MessageKey) }), box.current?.focus())} className="rounded-full border border-slate-200 px-3 py-1 text-sm text-slate-700 transition-colors hover:border-brand-500 hover:bg-brand-50">{t(`studio.start.${s}` as MessageKey)}</button>
+          ))}
         </div>
       </div>
-    </div>
+      <div role="group" aria-label={t("studio.picture")}>
+        <p className="mb-1.5 text-sm font-medium text-slate-700">{t("studio.picture")}</p>
+        <div className={cn("grid gap-2", can.length === 3 ? "grid-cols-3" : "grid-cols-2")}>
+          {can.map(({ key, icon: I }) => (
+            <button key={key} type="button" aria-pressed={picture === key} onClick={() => onDraft({ picture: key })} className={cn("flex flex-col items-center gap-1.5 rounded-lg border px-2 py-3 text-center text-sm font-medium leading-tight transition-colors", picture === key ? "border-brand-600 bg-brand-50 text-brand-700" : "border-slate-200 text-slate-700 hover:border-brand-500")}>
+              <I className="size-5" strokeWidth={1.6} aria-hidden /> {t(`studio.picture.${key}` as MessageKey)}
+            </button>
+          ))}
+        </div>
+        {picture === "new" && (
+          <div className="mt-3">
+            <p className="mb-1.5 text-sm text-slate-600">{t("studio.picture.new.text")}</p>
+            <Input value={wish} onChange={(e) => onDraft({ wish: e.target.value })} maxLength={600} aria-label={t("studio.wish")} placeholder={t("studio.wish")} />
+          </div>
+        )}
+        {picture === "mine" && (
+          <div className="mt-3">
+            {most > 1 && <p className="mb-1.5 text-sm text-slate-600">{t("studio.picks")}</p>}
+            <PhotoPick photos={photos} chosen={photoIds.slice(-most)} most={most} onChange={(ids) => (setMissing(null), onDraft({ photoIds: ids }))} onAdded={onAdded} />
+          </div>
+        )}
+      </div>
+      <ErrorText error={missing ? t(missing) : error} />
+      <div>
+        <Button className="w-full py-3 text-base" disabled={full} onClick={go}>{t(`studio.go.${format}` as MessageKey)}</Button>
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-sm">
+          <button type="button" onClick={() => setSelf(true)} className="flex items-center gap-1.5 font-medium text-brand-600 underline underline-offset-2"><Pencil className="size-3.5" aria-hidden /> {t("studio.self")}</button>
+          {full ? (
+            <span className="text-red-700">{t("studio.full")} <Link href="/plan" className="font-medium underline underline-offset-2">{t("studio.more")}</Link></span>
+          ) : left <= 10 ? (
+            <span className="text-slate-500">{t(left === 1 ? "studio.leftOne" : "studio.left", { n: num(left) })}</span>
+          ) : null}
+        </div>
+      </div>
+    </Card>
+  );
+}
+
+/** The team at it: what is done, what is being done, what comes next. */
+function Working({ format, picture, stage }: { format: Format; picture: Picture; stage: string }) {
+  const { t } = useI18n();
+  const last = format === "reel" ? "film" : "page", at = stage.replace("studio.stage.", "") || "words";
+  const steps = STEPS[at === "picture" ? "new" : picture].map((s) => (s === "page" ? last : s)), here = Math.max(0, steps.indexOf(at));
+  return (
+    <Card className="p-6 md:p-8">
+      <ol className="mx-auto max-w-sm space-y-4" aria-live="polite">
+        {steps.map((s, i) => (
+          <li key={s} className={cn("flex items-center gap-3 text-lg", i > here && "text-slate-400", i === here && "font-bold text-slate-900", i < here && "text-slate-600")}>
+            <span className={cn("grid size-8 shrink-0 place-items-center rounded-full", i < here ? "bg-emerald-50 text-emerald-700" : i === here ? "bg-brand-50 text-brand-600" : "border border-slate-200")}>
+              {i < here ? <Check className="size-4" strokeWidth={2.5} aria-hidden /> : i === here ? <Loader2 className="size-4 animate-spin" aria-hidden /> : null}
+            </span>
+            {t(`studio.stage.${s}` as MessageKey)}
+          </li>
+        ))}
+      </ol>
+      <p className="mx-auto mt-6 max-w-sm text-sm text-slate-600">{t("studio.leave")}</p>
+    </Card>
+  );
+}
+
+/** What came out, as large as there is room for, and what can be done with it. */
+function Result({ piece: p, without, photos, branded, onChange, onMusic, onAdded, onAnother }: {
+  piece: Made;
+  without: boolean;
+  photos: ReturnType<typeof photosIn>;
+  branded: boolean;
+  onChange: (e: Edited) => Promise<void>;
+  onMusic: (m: Made) => void;
+  onAdded: () => Promise<unknown>;
+  onAnother: () => void;
+}) {
+  const { t } = useI18n();
+  const [editing, setEditing] = useState(false);
+  const [publishing, setPublishing] = useState(false);
+  const [busy, setBusy] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const { copied, copy } = useCopy();
+  const [sharing] = useState(canShare);
+  const file = `/api/studio/media/${p.id}/file`, format = p.meta.format ?? "post", tall = format !== "post";
+  const during = async (what: string, work: () => Promise<unknown>) => {
+    setBusy(what);
+    setError(null);
+    await work().catch((e: Error) => setError(e.message));
+    setBusy("");
+  };
+  const music = (none: boolean) => during(none ? "none" : "music", async () => onMusic(await api<Made>(`/api/studio/media/${p.id}/music`, { body: { none } })));
+  return (
+    <Card className="grid gap-6 p-4 md:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] md:p-6">
+      <div className="md:sticky md:top-4 md:self-start">
+        {p.kind === "video" ? (
+          <video src={file} poster={smallOf(p.id)} controls playsInline className="mx-auto max-h-[62dvh] rounded-lg bg-black" style={{ aspectRatio: "9 / 16" }} />
+        ) : (
+          <img src={file} alt={p.title} className={cn("mx-auto rounded-lg border border-slate-100", tall ? "max-h-[62dvh]" : "w-full")} style={{ aspectRatio: tall ? "9 / 16" : "4 / 5" }} />
+        )}
+      </div>
+      <div className="min-w-0">
+        {editing && p.meta.parts ? (
+          <PieceEditor format={format} start={p.meta.parts} layout={p.meta.layout ?? "photo"} photos={photos} branded={branded} busy={busy === "save"} error={error} save={t("studio.update")} onSave={(e) => during("save", () => onChange(e))} onCancel={() => setEditing(false)} onAdded={onAdded} />
+        ) : (
+          <div className="space-y-4">
+            <h2 className="flex items-center gap-2 text-xl font-bold text-slate-900"><Check className="size-5 text-emerald-600" strokeWidth={2.5} aria-hidden /> {t(`studio.ready.${format}` as MessageKey)}</h2>
+            {without && <p className="rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-800">{t("studio.noPicture")}</p>}
+            <div className="grid grid-cols-2 gap-2">
+              <Button onClick={() => setPublishing(true)}><Send className="size-4" aria-hidden /> {t("publish.button")}</Button>
+              {sharing ? (
+                <Button variant="secondary" onClick={() => share(file, p.title, p.caption).catch((e: Error) => e.name !== "AbortError" && notify(t("common.error", { status: 0 })))}><Share2 className="size-4" aria-hidden /> {t("gallery.share")}</Button>
+              ) : (
+                <a href={`${file}?download=1`} className={buttonCls("secondary")}><Download className="size-4" aria-hidden /> {t("studio.download")}</a>
+              )}
+              {p.meta.parts && <Button variant="secondary" className="col-span-2" onClick={() => setEditing(true)}><Pencil className="size-4" aria-hidden /> {t("studio.change")}</Button>}
+              {sharing && <a href={`${file}?download=1`} className={buttonCls("secondary", "col-span-2")}><Download className="size-4" aria-hidden /> {t("studio.download")}</a>}
+            </div>
+            {p.kind === "video" && format === "reel" && (
+              <div className="flex flex-wrap items-center gap-2">
+                <Button variant="ghost" onClick={() => music(false)} loading={busy === "music"} disabled={!!busy}><Music className="size-4" aria-hidden /> {t(p.meta.music ? "studio.musicOther" : "studio.musicAdd")}</Button>
+                {p.meta.music && <Button variant="ghost" onClick={() => music(true)} loading={busy === "none"} disabled={!!busy}><VolumeX className="size-4" aria-hidden /> {t("studio.musicNone")}</Button>}
+              </div>
+            )}
+            <ErrorText error={error} />
+            {p.caption && (
+              <section>
+                <div className="mb-1 flex items-center justify-between gap-2">
+                  <h3 className="text-sm font-medium text-slate-700">{t("studio.caption")}</h3>
+                  <button type="button" onClick={() => copy(p.caption)} className="flex items-center gap-1 rounded-lg px-2 py-1 text-sm text-brand-600 hover:bg-brand-50">{copied === p.caption ? <Check className="size-4" aria-hidden /> : <Copy className="size-4" aria-hidden />} {t(copied === p.caption ? "common.copied" : "studio.copyCaption")}</button>
+                </div>
+                <p dir="auto" className="whitespace-pre-line text-[15px] leading-relaxed text-slate-800 [overflow-wrap:anywhere]">{p.caption}</p>
+              </section>
+            )}
+            {p.meta.music && <p className="text-xs text-slate-500">{t("studio.musicNote")}</p>}
+            <button type="button" onClick={onAnother} className="text-sm font-medium text-brand-600 underline underline-offset-2">{t("studio.another")}</button>
+          </div>
+        )}
+      </div>
+      <PublishModal media={publishing ? { id: p.id, caption: p.caption, kind: p.kind } : null} onClose={() => setPublishing(false)} />
+    </Card>
   );
 }

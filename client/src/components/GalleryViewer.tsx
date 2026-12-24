@@ -5,18 +5,10 @@ import type { Piece, Shot, Use } from "@shared/gallery";
 import { api } from "../lib/api";
 import { useCopy } from "../lib/copy";
 import { confirmDialog, notify } from "../lib/dialogs";
-import { deleteMedia, markOf, placeName, whatName } from "../lib/gallery";
+import { canShare, deleteMedia, markOf, placeName, share, whatName } from "../lib/gallery";
 import { useI18n } from "../lib/i18n";
 import { PublishModal } from "./PublishModal";
 import { Badge, buttonCls, cn } from "./ui";
-
-/** Whether this device can hand a file on (to WhatsApp, Instagram, the phone's own photos). */
-const canShare = () => typeof navigator !== "undefined" && !!navigator.canShare?.({ files: [new File([""], "a.png", { type: "image/png" })] }) && window.matchMedia("(pointer: coarse)").matches;
-async function share(shot: Shot, title: string, text: string) {
-  const blob = await fetch(shot.full, { credentials: "same-origin" }).then((r) => (r.ok ? r.blob() : Promise.reject(new Error(String(r.status)))));
-  const file = new File([blob], `${title.replace(/[\\/:*?"<>|]+/g, " ").trim().slice(0, 60) || "file"}.${blob.type.split("/")[1]?.replace("jpeg", "jpg") ?? "bin"}`, { type: blob.type });
-  await navigator.share({ files: [file], ...(text && { text }) });
-}
 
 /** One piece, as large as the screen allows, with everything that can be done with it. Its address is its own, so it can be led to from anywhere. */
 export function GalleryViewer({ piece: p, list, onSee, onClose, onChange }: { piece: Piece; list: Piece[]; onSee: (id: string) => void; onClose: () => void; onChange: () => Promise<unknown> }) {
@@ -88,7 +80,7 @@ export function GalleryViewer({ piece: p, list, onSee, onClose, onChange }: { pi
   const slides = p.shots.length > 1, canPublish = !!shot?.media && !slides && ["posts", "videos", "pictures"].includes(p.shelf);
   const toTeam = media.length > 0 && ["posts", "videos", "pictures"].includes(p.shelf);
   const waits = p.state === "waiting";
-  const edit = p.shelf === "site" || p.shelf === "brand" || p.shelf === "articles" || (p.shelf === "pictures" && !media.length);
+  const edit = !!p.edit && (p.shelf === "site" || p.shelf === "brand" || p.shelf === "articles" || p.edit.startsWith("/studio?piece=") || (p.shelf === "pictures" && !media.length));
   const light = p.what === "logo" || p.what === "logo-dark" || p.what === "mark" || p.what === "cutout";
   const [sharing] = useState(canShare);
   const act = "w-full px-3";
@@ -157,7 +149,7 @@ export function GalleryViewer({ piece: p, list, onSee, onClose, onChange }: { pi
             : <a href={shot.file} download className={buttonCls(canPublish || waits ? "secondary" : "primary", act)}><Download className="size-4" aria-hidden /> {t("studio.download")}</a>
           )}
           {sharing && shot && p.shelf !== "articles" && p.shelf !== "site" && (
-            <button type="button" onClick={() => share(shot, name, p.text).catch((e: Error) => e.name !== "AbortError" && notify(t("common.error", { status: 0 })))} className={buttonCls("secondary", act)}><Share2 className="size-4" aria-hidden /> {t("gallery.share")}</button>
+            <button type="button" onClick={() => share(shot.full, name, p.text).catch((e: Error) => e.name !== "AbortError" && notify(t("common.error", { status: 0 })))} className={buttonCls("secondary", act)}><Share2 className="size-4" aria-hidden /> {t("gallery.share")}</button>
           )}
           {edit && !waits && <Link href={p.edit} className={buttonCls("secondary", act)}><Pencil className="size-4" aria-hidden /> {t("gallery.edit")}</Link>}
           {toTeam && <Link href={`/office?about=${encodeURIComponent(p.id)}`} className={buttonCls("secondary", cn(act, "col-span-2"))}><MessageCircle className="size-4" aria-hidden /> {t("gallery.change")}</Link>}

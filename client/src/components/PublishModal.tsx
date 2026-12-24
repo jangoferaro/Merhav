@@ -39,7 +39,7 @@ export function PublishModal({ media, onClose }: { media: { id: string; caption:
       <div className="space-y-4 p-5">
         {none ? (
           <p className="text-sm text-slate-600">
-            {t("publish.connectFirst")} <Link href="/settings" className="underline">{t("nav.settings")}</Link>
+            {t("publish.connectFirst")} <Link href="/settings#links" className="font-medium text-brand-600 underline">{t("social.connectNow")}</Link>
           </p>
         ) : (
           <>

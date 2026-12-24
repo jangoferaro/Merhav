@@ -19,7 +19,7 @@ import { deleteMedia, getMedia, mediaPath, type MediaRow } from "./studio";
 /** As many as anybody looks through; what is older is still in the studio and on the pages that use it. */
 const MOST = 600;
 
-type Meta = { brand?: string; source?: string; generated?: boolean; prompt?: string; format?: string; fromVideo?: string; carousel?: string; index?: number; design?: boolean; subject?: string };
+type Meta = { brand?: string; source?: string; generated?: boolean; prompt?: string; format?: string; fromVideo?: string; carousel?: string; index?: number; design?: boolean; subject?: string; parts?: object; replaces?: string };
 type Row = MediaRow & { m: Meta };
 type PostRow = { media_id: string; targets: string; status: string; publish_at: number; results: string };
 
@@ -106,8 +106,15 @@ const EMPTY = { title: "", text: "", asked: "", at: 0, shots: [], before: [], ai
 
 /** Everything of the library: one piece for a carousel, and one for all the versions of a piece. */
 async function fromLibrary(ws: string, uses: Map<string, Use[]>): Promise<Piece[]> {
-  const line = chains(ws), logo = getBrandKit(ws), units = new Map<string, Row[]>();
-  for (const r of library(ws)) {
+  const line = chains(ws), logo = getBrandKit(ws), units = new Map<string, Row[]>(), all = library(ws);
+  /** What the owner corrected on the studio's screen: every version leads back to the first. */
+  const from = new Map(all.flatMap((r) => (r.m.replaces ? [[r.id, r.m.replaces] as const] : [])));
+  const origin = (id: string) => {
+    for (let n = 0; n < 60 && from.get(id); n++) id = from.get(id)!;
+    return id;
+  };
+  const corrected = new Set([...from.keys()].map(origin));
+  for (const r of all) {
     if (inside(r.m) || r.id === logo.logoMediaId || r.id === logo.iconMediaId) continue;
     const key = r.m.carousel ? `carousel:${r.m.carousel}` : r.id;
     units.set(key, [...(units.get(key) ?? []), r]);
@@ -116,7 +123,7 @@ async function fromLibrary(ws: string, uses: Map<string, Use[]>): Promise<Piece[
   for (const [key, rows] of units) {
     const [r] = rows, root = line.of.get(r.id), as = r.m.format ?? "";
     if (root && line.refused(root)) continue;
-    const chain = r.m.design && r.m.subject ? `design:${as}:${r.m.subject}` : root ? `made:${as}:${root}` : key;
+    const chain = r.m.design && r.m.subject ? `design:${as}:${r.m.subject}` : root ? `made:${as}:${root}` : corrected.has(origin(r.id)) ? `again:${origin(r.id)}` : key;
     versions.set(chain, [...(versions.get(chain) ?? []), [...rows].sort(inOrder)]);
   }
   return Promise.all(
@@ -126,7 +133,7 @@ async function fromLibrary(ws: string, uses: Map<string, Use[]>): Promise<Piece[
       return {
         ...EMPTY, id: `media:${r.id}`, shelf, what, title: named(said), text: r.caption, asked: r.m.generated ? r.m.prompt ?? r.title : "", at: Math.max(...now.map((x) => x.created_at)), ai: !!r.m.generated,
         shots: await Promise.all(now.map(shotOf)), before: await Promise.all(before.map((b) => shotOf(b[0]))), uses: [...ids].flatMap((id) => uses.get(id) ?? []),
-        edit: shelf === "brand" ? "/brand" : shelf === "videos" ? "/studio#video" : "/studio#post",
+        edit: shelf === "brand" ? "/brand" : r.m.parts || r.m.format === "reel" ? `/studio?piece=${r.id}` : "",
       };
     })
   );

@@ -140,7 +140,8 @@ function eyes(ws: string, who: Who) {
     return (kind === "talk" && agent && agent !== ceo) || (kind === "routine" && agent) ? `/agents/${agent}` : PLACE[kind];
   };
   const seen = (r: Run): NowRun => {
-    const hide = !who.owner && (r.private || (!!r.by && r.by !== who.user));
+    // What someone else said to the team is between them; a piece made for the business is there for all who work in it.
+    const said = r.kind === "talk" || r.kind === "brain", hide = !who.owner && (r.private || (said && !!r.by && r.by !== who.user));
     return {
       id: r.id, kind: r.kind, who: desk(r.kind, r.agent), mine: r.by ? r.by === who.user : r.kind === "talk" && r.private && who.owner, title: hide ? "" : r.title, stage: r.stage, tool: r.tool, channel: r.channel, since: r.since, ended: r.ended, ok: r.ok,
       href: r.href || (r.kind === "customer" && r.conversation ? `/inbox/${r.conversation}` : place(r.kind, r.agent)),

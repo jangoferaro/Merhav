@@ -56,7 +56,8 @@ describe("an easy menu", () => {
       expect(routes, c.key).toContain(page);
       const file = app.match(new RegExp(`<Route path="${page}"><Private><(\\w+) />`))![1];
       const from = app.match(new RegExp(`import ${file} from "\\./pages/(\\w+)"`))![1];
-      if (id) expect(readFileSync(new URL(`../pages/${from}.tsx`, import.meta.url), "utf8"), c.key).toContain(`id="${id}"`);
+      // The studio opens on what was asked for; a longer page goes down to it.
+      if (id) expect(readFileSync(new URL(`../pages/${from}.tsx`, import.meta.url), "utf8"), c.key).toContain(page === "/studio" ? `key: "${id}"` : `id="${id}"`);
     }
   });
 

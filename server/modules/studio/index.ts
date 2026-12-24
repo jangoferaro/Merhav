@@ -11,13 +11,14 @@ import { brandFor } from "../../../shared/brand";
 import { brandFontCss, getBrandKit, hasBrandKit, logoImg } from "../brandkit";
 import { parseProfile } from "../../../shared/profile";
 import { kitSet, onColor, socialSet } from "../../../shared/brandkit";
-import { assertMedia } from "../../plans";
+import { assertMedia, COUNTS_AS_PIECE } from "../../plans";
+import { VERSIONS } from "../../../shared/studio";
 import { dropKept } from "../small";
 import { renderPng, renderPngProbe } from "./render";
 import { imageHtml, type Copy, type KeepOpts, type Look } from "./templates";
 import { renderReel } from "./video";
 import { generateImage, type Aspect } from "./imagegen";
-import { addMusic, trackFor } from "./music";
+import { addMusic, getTrack, trackFor, trackPath } from "./music";
 
 export type MediaRow = { id: string; workspace_id: string; kind: "upload" | "image" | "video"; file: string; mime: string; size: number; title: string; caption: string; meta: string; created_at: number };
 
@@ -119,7 +120,7 @@ export function deleteMedia(workspaceId: string, id: string, opts: { replaced?: 
   if (!m) return;
   // What was made this month still counts after it is deleted (a version replaced by a new one doesn't
   // count twice): deleting can't buy more of the month's allowance.
-  if (!opts.replaced) db().prepare("INSERT INTO media_deleted (workspace_id, counted, created_at) SELECT workspace_id, 1, created_at FROM media WHERE id = ? AND (kind IN ('image','video') OR json_extract(meta, '$.generated') = 1)").run(id);
+  if (!opts.replaced) db().prepare(`INSERT INTO media_deleted (workspace_id, counted, created_at) SELECT workspace_id, 1, created_at FROM media WHERE id = ? AND ${COUNTS_AS_PIECE}`).run(id);
   fs.rmSync(mediaPath(m), { force: true });
   dropKept(workspaceId, `${id}.`);
   db().prepare("DELETE FROM media WHERE id = ?").run(id);
@@ -198,6 +199,8 @@ export type CreateInput = {
   copy: { setup?: string; headline: string; sub: string; cta: string; contact?: string; caption: string; hashtags: string[]; scenes: { headline: string; sub: string }[]; music?: string };
   /** Original background music under a video (on by default when it can be made). */
   music?: boolean;
+  /** The track of the video this one corrects: other words are no reason for other music. */
+  track?: { id: string; reused: boolean };
   photoIds: string[];
   title?: string;
   /** Extra facts kept in the media's meta (e.g. that this is a marked alternative to the brief). */
@@ -232,7 +235,9 @@ function defaultLook(workspaceId: string, input: CreateInput): Look {
 }
 
 export async function createContent(workspaceId: string, input: CreateInput) {
-  assertMedia(workspaceId);
+  // A corrected version of a piece that counted already needs no more room.
+  const again = Number(input.notes?.again ?? 0);
+  assertMedia(workspaceId, again > 1 && again <= VERSIONS ? 0 : 1);
   const look = defaultLook(workspaceId, input);
   const business = (hasBrandKit(workspaceId) && getBrandKit(workspaceId).name) || (db().prepare("SELECT name FROM workspaces WHERE id = ?").get(workspaceId) as { name: string }).name;
   const id = newId();
@@ -254,7 +259,7 @@ export async function createContent(workspaceId: string, input: CreateInput) {
       { cta: input.copy.cta, business, ...(input.copy.contact ? { contact: input.copy.contact } : {}) },
       silent
     );
-    const tr = input.music === false ? null : await withMusicDetailed(workspaceId, silent, path.join(dir, file), reelSeconds(scenes.length), input.copy.music ?? "");
+    const tr = input.music === false ? null : await withMusicDetailed(workspaceId, silent, path.join(dir, file), reelSeconds(scenes.length), input.copy.music ?? "", { track: input.track });
     music = tr?.id ?? null;
     musicReused = !!tr?.reused;
     if (!music) fs.renameSync(silent, path.join(dir, file));
@@ -296,11 +301,12 @@ export async function withMusic(ws: string, silent: string, out: string, seconds
 }
 
 /** As withMusic, and whether the track is an earlier one of the business (not made for this video). */
-export async function withMusicDetailed(ws: string, silent: string, out: string, seconds: number, brief: string, opts: { fresh?: boolean } = {}) {
+export async function withMusicDetailed(ws: string, silent: string, out: string, seconds: number, brief: string, opts: { fresh?: boolean; track?: CreateInput["track"] } = {}) {
   try {
-    const t = await trackFor(ws, brief, seconds, opts);
+    // The one it had goes on under it, unless the video has outgrown it.
+    const had = opts.track ? getTrack(ws, opts.track.id) : null, keeps = !!had && had.seconds >= seconds && fs.existsSync(trackPath(had));
+    const t = keeps ? { ...had!, ...(opts.track!.reused && { reused: true as const }) } : await trackFor(ws, brief, seconds, opts);
     if (!t) return null;
-    const { trackPath } = await import("./music");
     await addMusic(silent, trackPath(t), out, seconds);
     return { id: t.id, reused: !!t.reused };
   } catch (e) {
@@ -339,6 +345,8 @@ export async function changeMusic(ws: string, mediaId: string, opts: { brief?: s
   db()
     .prepare("INSERT INTO media (id, workspace_id, kind, file, mime, size, title, caption, meta, created_at) VALUES (?,?,?,?,?,?,?,?,?,?)")
     .run(id, ws, "video", file, "video/mp4", size, m.title, m.caption, JSON.stringify({ ...rest, ...(music ? { music, musicBrief: (opts.brief?.trim() || meta.musicBrief || "").slice(0, 400), ...(reused ? { musicReused: true } : {}) } : {}) }), m.created_at);
+  // A later version of it now follows this one.
+  db().prepare("UPDATE media SET meta = json_set(meta, '$.replaces', ?) WHERE workspace_id = ? AND json_extract(meta, '$.replaces') = ?").run(id, ws, m.id);
   // What was to go up goes up with the new music.
   db().prepare("UPDATE social_posts SET media_id = ? WHERE workspace_id = ? AND media_id = ? AND status = 'scheduled'").run(id, ws, m.id);
   deleteMedia(ws, m.id, { replaced: true });
