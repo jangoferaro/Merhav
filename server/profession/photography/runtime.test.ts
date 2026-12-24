@@ -84,7 +84,8 @@ describe("switch off: nothing changes", () => {
       expect(Object.fromEntries(now.map(({ key, req }) => [key, sha(JSON.parse(asBeforeLucaLabel(JSON.stringify(norm(req)))))]))).toEqual(BASELINE);
       for (const { req } of now) expect(toolNames(req)).not.toContain("shot_knowledge");
       expect(A.shotsTrace()).toEqual([]);
-    });
+      // The whole team, in both markets: on a busy computer that takes longer than the usual five seconds.
+    }, 60_000);
 });
 
 describe("switch on: the knowledge reaches the roles that use it, and only them", () => {

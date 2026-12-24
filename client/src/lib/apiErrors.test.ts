@@ -1,8 +1,10 @@
 /** 7D.14-T5: a failed request reads as a sentence in the owner's language, never "Failed to fetch" or a proxy page. */
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { api, failureText } from "./api";
 import { he } from "../../../shared/i18n/he";
 
+// What is asked for also shows in the bar at the top of the page (now.ts): it stands on a page.
+beforeEach(() => void vi.stubGlobal("window", { location: { pathname: "/payments", search: "", hash: "" }, setTimeout, clearTimeout }));
 afterEach(() => vi.unstubAllGlobals());
 
 describe("api() failures", () => {

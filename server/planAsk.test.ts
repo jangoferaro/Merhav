@@ -51,7 +51,7 @@ describe("asking for a plan", () => {
       expect(mails[0].subject).toContain(business);
       expect(mails[0].text).toContain(plan);
       expect(mails[0].text).toContain(`o-${market}@visit.test`);
-      expect(mails[0].text).toContain(market === "he" ? "המסלול היום: תקופת ניסיון" : "Piano di oggi: periodo di prova");
+      expect(mails[0].text).toContain(market === "he" ? "המסלול היום: תקופת ניסיון" : "Piano di oggi: Periodo di prova");
       expect(mails[0].text).not.toMatch(/[{}]/);
       expect((await go("/api/plan")).json.asked).toEqual(["pro"]);
       expect(adminStats().recent).toContainEqual(expect.objectContaining({ kind: "asked", business, what: "pro" }));

@@ -144,7 +144,8 @@ describe("off and shadow: the request is the baseline, byte for byte", () => {
         // Off never touches the database: the layer's tables are not even created.
         expect((db().prepare("SELECT count(*) AS n FROM sqlite_master WHERE name = 'guidance_log'").get() as { n: number }).n).toBe(0);
       }
-    });
+      // The whole team, in both markets: on a busy computer that takes longer than the usual five seconds.
+    }, 60_000);
 });
 
 describe("apply: only the advice is added, at the end, the right rules per agent", () => {

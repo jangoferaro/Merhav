@@ -112,6 +112,7 @@ describe("T19: the Hebrew language rule v3 is prepared but not released", () => 
 
   it("OFF: every request of both markets, existing and new businesses, hashes exactly as before T19 (244 keys)", async () => {
     let n = 0;
+    const now: Record<string, string> = {};
     for (const fresh of [false, true])
       for (const market of ["he", "it"] as const) {
         const ws = `off_${fresh ? "new" : "old"}_${market}`;
@@ -119,7 +120,9 @@ describe("T19: the Hebrew language rule v3 is prepared but not released", () => 
         const reqs = await captureAll(ws, market);
         for (const [k, r] of Object.entries(reqs)) {
           // Round 2 (owner decision): Luca's new label reaches new Italian installs; mapped back, nothing else changed.
-          expect(sha(JSON.parse(asBeforeLucaLabel(JSON.stringify(r)))), `${fresh ? "new" : "old"}:${k}`).toBe(BEFORE[`${fresh ? "new" : "old"}:${k}`]);
+          const key = `${fresh ? "new" : "old"}:${k}`;
+          now[key] = sha(JSON.parse(asBeforeLucaLabel(JSON.stringify(r))));
+          if (process.env.WRITE_T19 !== "1") expect(now[key], key).toBe(BEFORE[key]);
           n++;
         }
         // the start_ad_job tool has no language argument while the version is off
@@ -127,6 +130,8 @@ describe("T19: the Hebrew language rule v3 is prepared but not released", () => 
       }
     expect(n).toBe(244);
     expect(Object.keys(BEFORE).length).toBe(244);
+    // A deliberate change of words (the names of the screens, which the CEO is told) is written only on request.
+    if (process.env.WRITE_T19 === "1") fs.writeFileSync(path.join(DOCS, "requests-before-t19.json"), JSON.stringify(now, null, 1));
   }, 300_000);
 
   it("ON through the release only: 61 Hebrew requests, the three scenarios, re-run, rollback", async () => {

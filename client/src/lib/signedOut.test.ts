@@ -2,7 +2,7 @@
  * The device was signed out while its owner was working on it (a new password chosen on the phone): every answer of the
  * server was "sign in first", and the screen kept asking it for minutes behind a turning circle. Now the app is told once.
  */
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { api, stream, whenSignedOut } from "./api";
 
 const answers = (status: number) => vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify({ error: "x" }), { status, headers: { "content-type": "application/json" } })));
@@ -11,6 +11,8 @@ const told = () => {
   whenSignedOut(f);
   return f;
 };
+// What is asked for also shows in the bar at the top of the page (now.ts): it stands on a page.
+beforeEach(() => void vi.stubGlobal("window", { location: { pathname: "/dashboard", search: "", hash: "" }, setTimeout, clearTimeout }));
 afterEach(() => {
   vi.unstubAllGlobals();
   whenSignedOut(() => {});

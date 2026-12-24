@@ -65,7 +65,8 @@ describe("CACHE_SPLIT off: every agent request is byte-identical to the code bef
     expect(Object.keys(hashes).length).toBeGreaterThan(50);
     expect(hashes).toEqual(before);
     for (const { req } of now) expect(typeof req.system).toBe("string");
-  });
+    // The whole team, twice: on a busy computer that takes longer than the usual five seconds.
+  }, 60_000);
 });
 
 describe("CACHE_SPLIT=1: a stable cached prefix, the changing part after it", () => {
