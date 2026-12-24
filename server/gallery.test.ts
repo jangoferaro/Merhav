@@ -190,7 +190,7 @@ describe("the gallery", () => {
     const g = await look(), of = (s: string) => g.pieces.filter((p) => p.shelf === s);
     expect(of("site")).toMatchObject([{ what: "page", state: "online", edit: "/site" }]);
     expect(of("site")[0].open).toMatch(/^\/p\//);
-    expect(of("articles")).toMatchObject([{ title: "כאבי גב", state: "online", edit: "/blog" }]);
+    expect(of("articles")).toMatchObject([{ title: "כאבי גב", state: "online", edit: expect.stringMatching(/^\/blog\?article=\w+/) }]);
     expect(of("apps")).toMatchObject([{ title: "הזמנה", state: "online", open: "/a/order", edit: "/apps/f1" }]);
     expect(of("docs").map((p) => [p.id, p.what])).toEqual([["doc:d1", "summary"], ["doc:d4", "doc"]]);
   });

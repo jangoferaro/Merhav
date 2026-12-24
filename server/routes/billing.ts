@@ -15,6 +15,7 @@ import { h, isOwnerUser, ws } from "./util";
 import { cancel as cardcomCancel, cardcomReady, checkout as cardcomCheckout, confirm as cardcomConfirm, subscription } from "../modules/cardcom";
 import { growAddonCheckout, growCancel, growCancelAddon, growCheckout, growConfirm, growReady, growWebhook } from "../modules/grow";
 import { activateProduct, addonCatalog, assertAddon, hasAddon } from "../modules/addons";
+import { workshopOn } from "../modules/atelier/store";
 import { ConnectInput, DOC_KINDS, IssueInput, connectInvoicing, disconnectInvoicing, invoicingStatus, issueDocument, recentDocuments, setInvoicingKind } from "../modules/invoicing";
 import { isProductKey, PRODUCT_KEYS, soldIn } from "../../shared/addons";
 
@@ -60,6 +61,8 @@ billing.get(
       subscription: subscriptionView(w),
       // Plans this business asked for in the last month, while there is no payment page to send it to.
       asked: (db().prepare("SELECT plan FROM billing_checkouts WHERE workspace_id = ? AND status = 'asked' AND created_at > ?").all(w, Date.now() - 30 * 864e5) as { plan: string }[]).map((r) => r.plan),
+      // Our designer builds this business a site of its own, once it is on a plan (or in its free month).
+      site: workshopOn(w),
     });
   })
 );

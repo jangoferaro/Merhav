@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useLocation, useSearch } from "wouter";
-import { Ban, Check, Clapperboard, Copy, Download, Images, Loader2, Music, Pencil, Send, Share2, Smartphone, Square, Video, VolumeX, Wand2, type LucideIcon } from "lucide-react";
+import { Ban, Check, Clapperboard, Copy, Download, Images, Music, Pencil, Send, Share2, Smartphone, Square, Video, VolumeX, Wand2, type LucideIcon } from "lucide-react";
 import type { Gallery } from "@shared/gallery";
 import type { MessageKey } from "@shared/i18n";
 import type { Format, Parts, Picture } from "@shared/studio";
+import { AtWork } from "../components/AtWork";
 import { PhotoPick, photosIn } from "../components/PhotoPick";
 import { EMPTY, PieceEditor, type Edited, type Layout } from "../components/PieceEditor";
 import { PublishModal } from "../components/PublishModal";
@@ -260,26 +261,12 @@ function Ask({ format, draft, onDraft, photos, room, full, left, error, onMake, 
   );
 }
 
-/** The team at it: what is done, what is being done, what comes next. */
+/** The steps of what is being made, as far as they have come. */
 function Working({ format, picture, stage }: { format: Format; picture: Picture; stage: string }) {
   const { t } = useI18n();
   const last = format === "reel" ? "film" : "page", at = stage.replace("studio.stage.", "") || "words";
-  const steps = STEPS[at === "picture" ? "new" : picture].map((s) => (s === "page" ? last : s)), here = Math.max(0, steps.indexOf(at));
-  return (
-    <Card className="p-6 md:p-8">
-      <ol className="mx-auto max-w-sm space-y-4" aria-live="polite">
-        {steps.map((s, i) => (
-          <li key={s} className={cn("flex items-center gap-3 text-lg", i > here && "text-slate-400", i === here && "font-bold text-slate-900", i < here && "text-slate-600")}>
-            <span className={cn("grid size-8 shrink-0 place-items-center rounded-full", i < here ? "bg-emerald-50 text-emerald-700" : i === here ? "bg-brand-50 text-brand-600" : "border border-slate-200")}>
-              {i < here ? <Check className="size-4" strokeWidth={2.5} aria-hidden /> : i === here ? <Loader2 className="size-4 animate-spin" aria-hidden /> : null}
-            </span>
-            {t(`studio.stage.${s}` as MessageKey)}
-          </li>
-        ))}
-      </ol>
-      <p className="mx-auto mt-6 max-w-sm text-sm text-slate-600">{t("studio.leave")}</p>
-    </Card>
-  );
+  const steps = STEPS[at === "picture" ? "new" : picture].map((x) => (x === "page" ? last : x));
+  return <AtWork steps={steps.map((x) => t(`studio.stage.${x}` as MessageKey))} at={Math.max(0, steps.indexOf(at))} />;
 }
 
 /** What came out, as large as there is room for, and what can be done with it. */

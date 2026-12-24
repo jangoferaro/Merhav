@@ -1,5 +1,5 @@
 import { clsx } from "clsx";
-import { Loader2, X } from "lucide-react";
+import { ChevronDown, Loader2, X } from "lucide-react";
 import type { ButtonHTMLAttributes, InputHTMLAttributes, ReactNode, TextareaHTMLAttributes, SelectHTMLAttributes } from "react";
 import { useEffect, useId } from "react";
 import { useI18n } from "../lib/i18n";
@@ -66,6 +66,22 @@ export function PageHeader({ title, subtitle, actions }: { title: string; subtit
       </div>
       {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
     </div>
+  );
+}
+
+/** What not everybody needs: one line that opens. */
+export function Fold({ title, text, open, className, children }: { title: ReactNode; text?: ReactNode; open?: boolean; className?: string; children: ReactNode }) {
+  return (
+    <details open={open} className={cn("group rounded-xl border border-slate-200 bg-white", className)}>
+      <summary className="flex cursor-pointer list-none items-center gap-3 rounded-xl p-4 hover:bg-slate-50 md:px-5 [&::-webkit-details-marker]:hidden">
+        <span className="min-w-0 flex-1">
+          <span className="block font-semibold text-slate-900">{title}</span>
+          {text && <span className="block text-sm text-slate-600">{text}</span>}
+        </span>
+        <ChevronDown className="size-5 shrink-0 text-slate-500 transition-transform group-open:rotate-180" aria-hidden />
+      </summary>
+      <div className="px-4 pb-5 pt-1 md:px-5">{children}</div>
+    </details>
   );
 }
 

@@ -42,7 +42,7 @@ export const long = (
   kind: NowKind,
   fn: (req: Request, res: Response, seen: { /** How far it is, as a key of the screens' words. */ stage: (s: string) => void }) => Promise<unknown> | unknown,
   about: (sent: Sent) => { kind?: NowKind; title?: unknown; href?: string } = () => ({}),
-  /** Out of the answer: the library id of what was made. "It is ready" then leads right to it in the gallery. */
+  /** Out of the answer: the library id of what was made, or the page it is on. "It is ready" then leads right to it. */
   made?: (answer: never) => string | undefined
 ): RequestHandler =>
   h(async (req, res) => {
@@ -58,7 +58,7 @@ export const long = (
     }
     try {
       await fn(req, res, seen);
-      seen.end(res.statusCode < 400, id && `/gallery?see=media:${id}`);
+      seen.end(res.statusCode < 400, id && (id.startsWith("/") ? id : `/gallery?see=media:${id}`));
     } catch (e) {
       seen.end(false);
       throw e;

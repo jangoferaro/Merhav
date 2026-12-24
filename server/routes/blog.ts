@@ -28,10 +28,10 @@ blog.delete(
 blog.post(
   "/blog/write",
   requireAuth,
-  long("article", async (req, res) => {
+  long("article", async (req, res, seen) => {
     const { topic } = z.object({ topic: z.string().min(3).max(1000) }).parse(req.body);
-    res.json(await writePost(ws(req), topic));
-  }, (sent) => ({ title: sent.topic }))
+    res.json(await writePost(ws(req), topic, seen.stage));
+  }, (sent) => ({ title: sent.topic }), (p: { id: string }) => `/blog?article=${p.id}`)
 );
 
 /** The article as an Instagram carousel in the brand: slides in the content studio, and a caption. */

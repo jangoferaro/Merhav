@@ -74,8 +74,8 @@ export function usesOf(ws: string): Map<string, Use[]> {
     const ours = pageOnline(ws), c = getSiteContent(ws);
     for (const id of new Set(ours ? onPage(ours.files, picturesOf(ours.id)).map((p) => p.media) : [c.heroId, ...c.gallery])) add(id, plain("site", "/site"));
   }
-  for (const p of db().prepare("SELECT title, cover_id, status, published_at FROM posts WHERE workspace_id = ? AND cover_id <> ''").all(ws) as { title: string; cover_id: string; status: string; published_at: number | null }[])
-    add(p.cover_id, { where: "article", planned: p.status !== "published", at: p.published_at ?? 0, title: p.title, href: "/blog" });
+  for (const p of db().prepare("SELECT id, title, cover_id, status, published_at FROM posts WHERE workspace_id = ? AND cover_id <> ''").all(ws) as { id: string; title: string; cover_id: string; status: string; published_at: number | null }[])
+    add(p.cover_id, { where: "article", planned: p.status !== "published", at: p.published_at ?? 0, title: p.title, href: `/blog?article=${p.id}` });
   for (const p of db().prepare("SELECT media_id, targets, status, publish_at, results FROM social_posts WHERE workspace_id = ? ORDER BY publish_at DESC LIMIT 1000").all(ws) as PostRow[]) {
     const went = JSON.parse(p.results || "{}") as Record<string, { ok?: boolean }>;
     for (const where of JSON.parse(p.targets) as ("instagram" | "facebook" | "google")[])
@@ -191,7 +191,7 @@ function theRest(ws: string): Piece[] {
   };
   return [
     ...all<{ id: string; slug: string; title: string; excerpt: string; cover_id: string; status: string; at: number }>("SELECT id, slug, title, excerpt, cover_id, status, coalesce(published_at, created_at) AS at FROM posts WHERE workspace_id = ? ORDER BY at DESC LIMIT 200").map(
-      (p): Piece => ({ ...EMPTY, id: `article:${p.id}`, shelf: "articles", what: "article", title: p.title, text: p.excerpt, at: p.at, state: p.status === "published" ? "online" : "draft", shots: cover(p.cover_id), open: p.status === "published" ? `/p/${slug}/blog/${p.slug}` : "", edit: "/blog" })
+      (p): Piece => ({ ...EMPTY, id: `article:${p.id}`, shelf: "articles", what: "article", title: p.title, text: p.excerpt, at: p.at, state: p.status === "published" ? "online" : "draft", shots: cover(p.cover_id), open: p.status === "published" ? `/p/${slug}/blog/${p.slug}` : "", edit: `/blog?article=${p.id}` })
     ),
     ...all<{ id: string; slug: string; name: string; published: number; at: number }>("SELECT id, slug, name, published, updated_at AS at FROM apps WHERE workspace_id = ? ORDER BY at DESC LIMIT 100").map(
       (a): Piece => ({ ...EMPTY, id: `app:${a.id}`, shelf: "apps", what: "app", title: a.name, at: a.at, state: a.published ? "online" : "draft", open: a.published ? `/a/${a.slug}` : "", edit: `/apps/${a.id}` })

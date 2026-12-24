@@ -1,12 +1,12 @@
 import { useEffect, useState } from "react";
-import { safeLink } from "../../../shared/profile";
-import { confirmDialog } from "../lib/dialogs";
-import { Check, Package } from "lucide-react";
 import { fmtDay, type MessageKey } from "@shared/i18n";
 import { formatPrice, type AddonKey, type AddonUnit, type BundleKey, type ProductKey } from "@shared/addons";
+import { safeLink } from "../../../shared/profile";
 import { api } from "../lib/api";
+import { confirmDialog } from "../lib/dialogs";
 import { useI18n } from "../lib/i18n";
-import { Badge, Button, Card, ErrorText, cn } from "./ui";
+import { useHash } from "../lib/place";
+import { Badge, Button, ErrorText, Fold, Input, Label } from "./ui";
 
 type Bought = { status: "active" | "canceled" | "past_due"; periodEnd: number } | null;
 type AddonView = {
@@ -30,6 +30,8 @@ type Data = { canBuy: boolean; addons: AddonView[]; bundles: BundleView[]; onlin
  */
 export function AddonsSection({ plan }: { plan: string }) {
   const { t, locale } = useI18n();
+  /** Folded for whoever came to look at their plan; open for whoever was sent to it. */
+  const open = useHash() === "addons";
   const [d, setD] = useState<Data | null>(null);
   const [busy, setBusy] = useState<ProductKey | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -82,72 +84,56 @@ export function AddonsSection({ plan }: { plan: string }) {
     return <Button loading={busy === k} onClick={() => buy(k)}>{t("addons.buy")}</Button>;
   };
 
-  return (
-    <section className="mt-10 space-y-4" id="addons">
-      <div>
-        <h2 className="flex items-center gap-2 text-xl font-bold"><Package className="size-5" /> {t("addons.title")}</h2>
-        <p className="text-slate-600">{t("addons.subtitle")}</p>
-        <p className="mt-1 text-sm text-slate-500">{plan === "business" ? t("addons.businessText") : d.canBuy ? t("addons.payNote") : t("addons.needPlanText")}</p>
+  const covered = plan === "business", on = d.addons.filter((a) => a.ready || a.bought || a.via), soon = d.addons.filter((a) => !on.includes(a));
+  const row = (k: ProductKey, price: React.ReactNode, end: React.ReactNode, mark?: React.ReactNode, more?: React.ReactNode) => (
+    <li key={k} className="flex flex-wrap items-center gap-x-4 gap-y-2 py-3.5">
+      <div className="min-w-0 flex-1 basis-60">
+        <p className="flex flex-wrap items-center gap-2 font-medium text-slate-900">{t(`addons.${k}.name` as MessageKey)} {mark}</p>
+        <p className="text-sm leading-relaxed text-slate-600">{t(`addons.${k}.desc` as MessageKey)} {more}</p>
       </div>
+      <span className="whitespace-nowrap">{price}</span>
+      {end}
+    </li>
+  );
+  return (
+    <section id="addons">
+    <Fold key={String(open)} open={open} title={t("addons.title")} text={t(covered ? "addons.businessText" : "addons.subtitle")}>
+      {!covered && <p className="text-sm text-slate-600">{t(!d.onlinePayment ? "addons.noPayYet" : d.canBuy ? "addons.payNote" : "addons.needPlanText")}</p>}
       <ErrorText error={error} />
       {asking && (
-        <Card className="space-y-3 p-5">
+        <div className="mt-3 space-y-3 rounded-lg bg-slate-50 p-4">
           <h3 className="font-semibold">{t("plan.payer.title")} · {t(`addons.${asking}.name` as MessageKey)}</h3>
           <div className="grid gap-3 md:grid-cols-2">
-            <label className="text-sm">{t("plan.payer.name")}<input className="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2" value={payer.fullName} onChange={(e) => setPayer({ ...payer, fullName: e.target.value })} /></label>
-            <label className="text-sm">{t("plan.payer.phone")}<input dir="ltr" type="tel" className="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2" placeholder={t("common.phoneSample")} value={payer.phone} onChange={(e) => setPayer({ ...payer, phone: e.target.value })} /></label>
+            <div><Label>{t("plan.payer.name")}</Label><Input value={payer.fullName} onChange={(e) => setPayer({ ...payer, fullName: e.target.value })} /></div>
+            <div><Label>{t("plan.payer.phone")}</Label><Input dir="ltr" type="tel" placeholder={t("common.phoneSample")} value={payer.phone} onChange={(e) => setPayer({ ...payer, phone: e.target.value })} /></div>
           </div>
           <div className="flex gap-2">
             <Button loading={busy === asking} onClick={() => buy(asking, payer)}>{t("plan.payer.go")}</Button>
             <Button variant="secondary" onClick={() => setAsking(null)}>{t("common.cancel")}</Button>
           </div>
-        </Card>
-      )}
-
-      {plan !== "business" && (
-        <div className="grid gap-4 md:grid-cols-3">
-          {d.bundles.map((b) => (
-            <Card key={b.key} className="flex flex-col gap-2 bg-brand-50 p-5">
-              <h3 className="font-semibold">{t(`addons.${b.key}.name` as MessageKey)}</h3>
-              <p className="text-sm text-slate-600">{t(`addons.${b.key}.desc` as MessageKey)}</p>
-              <p className="text-2xl font-bold">
-                {formatPrice(b.price, loc)} <s className="text-base font-normal text-slate-400">{formatPrice(b.full, loc)}</s>
-              </p>
-              <span className="text-xs font-semibold text-brand-700">{t("addons.bundleSave", { n: Math.round((1 - b.price / b.full) * 100) })}</span>
-              <ul className="space-y-1 text-sm">{b.items.map((i) => <li key={i} className="flex items-center gap-1"><Check className="size-4 text-brand-600" /> {t(`addons.${i}.name` as MessageKey)}</li>)}</ul>
-              <div className="mt-auto flex items-center justify-between pt-2">
-                {b.bought && status(b.bought)}
-                {action(b.key, b.ready, b.bought, null)}
-              </div>
-            </Card>
-          ))}
         </div>
       )}
-
-      <div className="grid gap-4 md:grid-cols-2">
-        {d.addons.map((a) => {
+      <ul className="divide-y divide-slate-100">
+        {!covered && d.bundles.filter((b) => b.ready || b.bought).map((b) => row(
+          b.key,
+          <><span className="font-bold">{formatPrice(b.price, loc)}</span> <s className="text-slate-500">{formatPrice(b.full, loc)}</s> <span className="text-sm text-slate-500">{t("addons.perMonth")}</span></>,
+          action(b.key, b.ready, b.bought, null),
+          b.bought ? status(b.bought) : <Badge color="green">{t("addons.bundleSave", { n: Math.round((1 - b.price / b.full) * 100) })}</Badge>,
+          b.items.map((i) => t(`addons.${i}.name` as MessageKey)).join(" + ")
+        ))}
+        {on.map((a) => {
           const q = a.included || a.active ? a.quota : a.quotas[tier];
-          return (
-            <Card key={a.key} className={cn("flex flex-col gap-2 p-5", !a.ready && !a.included && "opacity-75")}>
-              <div className="flex items-start justify-between gap-3">
-                <h3 className="font-semibold">{t(`addons.${a.key}.name` as MessageKey)}</h3>
-                {a.included ? <Badge color="green">{t("addons.included")}</Badge> : (
-                  <span className="whitespace-nowrap font-bold">{formatPrice(a.price, loc)} <span className="text-xs font-normal text-slate-500">{t("addons.perMonth")}</span></span>
-                )}
-              </div>
-              <p className="text-sm text-slate-600">{t(`addons.${a.key}.desc` as MessageKey)}</p>
-              {a.unit !== "none" && q > 0 && <p className="text-xs text-slate-500">{t(`addons.quota.${a.unit}` as MessageKey, { n: q })}</p>}
-              {!a.included && (
-                <div className="mt-auto flex items-center justify-between pt-2">
-                  {a.bought ? status(a.bought) : a.via ? <Badge color="green">{t("addons.active")}</Badge> : <span />}
-                  {action(a.key, a.ready, a.bought, a.via)}
-                </div>
-              )}
-              {a.included && !a.ready && <p className="text-xs text-slate-400">{t("addons.soon")}</p>}
-            </Card>
+          return row(
+            a.key,
+            a.included ? null : <><span className="font-bold">{formatPrice(a.price, loc)}</span> <span className="text-sm text-slate-500">{t("addons.perMonth")}</span></>,
+            a.included ? null : action(a.key, a.ready, a.bought, a.via),
+            a.included ? <Badge color="green">{t("addons.included")}</Badge> : a.bought ? status(a.bought) : a.via ? <Badge color="green">{t("addons.active")}</Badge> : null,
+            a.unit !== "none" && q > 0 ? `${t(`addons.quota.${a.unit}` as MessageKey, { n: q })}.` : null
           );
         })}
-      </div>
+      </ul>
+      {soon.length > 0 && <p className="mt-2 border-t border-slate-100 pt-4 text-sm leading-relaxed text-slate-600"><span className="font-medium text-slate-800">{t("addons.soon")}:</span> {soon.map((a) => t(`addons.${a.key}.name` as MessageKey)).join(", ")}.</p>}
+    </Fold>
     </section>
   );
 }
