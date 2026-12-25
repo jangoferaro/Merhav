@@ -26,7 +26,7 @@ const orNot = <T>(ws: string, who: string, p: Promise<T>) => p.catch((e) => { if
 export const Words = z.object({
   spelled: z.string().describe("The name exactly as it has to stand in the logo, letter by letter, with the marks it needs (״ in an abbreviation, an accent). The owner's own spelling; a mark that is missing may be added, a letter never"),
   sounds: z.string().describe("How it is said aloud, and where a stranger stumbles or reads something else"),
-  means: z.string().describe("What every word or initial in it stands for, as far as it is told or is plain language; what is not known is said to be not known"),
+  means: z.string().describe("What every word or first letter in it stands for: as it is told here, or in plain language. What is only your guess is called a guess"),
   finds: z.array(z.string()).min(3).max(8).describe("What a wordsmith finds in it: a second meaning, letters that come twice, a word inside the word, a rhythm, a saying it belongs to, a letter that looks like the thing"),
   second: z.string().describe("The small line under the name, exactly as it is to stand there; empty when the name is enough"),
   because: z.string().describe("Where that line comes from: the owner's own words, or a fact of the brief. Or why there is none"),
@@ -34,7 +34,8 @@ export const Words = z.object({
 });
 export type Words = z.infer<typeof Words>;
 const WRITER = (locale: L) => `You are the copywriter of a small studio, and your ear for ${locale === "he" ? "Hebrew" : "Italian"} is the best in the house. Before a logo is drawn you read the name of the business as nobody has read it: aloud, letter by letter, backwards if need be. The designer works from what you find, so you say real things about these letters and these words, none that would do for any name.
-You invent nothing about the business. The small line under the name is there when the owner asks for one, when the name is an abbreviation that was explained to you, or when nobody could guess the trade from the name; then it is two to five words, from the owner's own words or the plain name of the trade, never a slogan of yours. What the owner asked to have written is written exactly so.
+A name that is made of first letters you know by looking at it: a ״ before the last letter, points, letters that make no word. Nobody has to tell you, and what they stand for is the first thing you find out, because it is the whole story of the name: look through everything the owner said here, their services, their story, their wishes. Where it is told, those words, in their order, are the small line under the name, unless the owner wants none: a stranger who reads only the letters is left outside. Where it is told nowhere you say what you believe and how sure you are, but only what is told is written under the name.
+You invent nothing about the business. The small line under the name is there when the owner asks for one, when the name is made of first letters and it is told what they stand for, or when nobody could guess the trade from the name; then it is two to five words, from the owner's own words or the plain name of the trade, never a slogan of yours. What the owner asked to have written is written exactly so.
 Notes in English, words of the logo in ${locale === "he" ? "Hebrew" : "their own language"}.`;
 export const askWriter = (ws: string, locale: L, brief: string) =>
   orNot(ws, "words", thinking((model) => generateStructured({ workspaceId: ws, feature: "logo:words", model, schema: Words, system: WRITER(locale), prompt: brief, effort: "medium", task: "long", maxTokens: 6000 })));

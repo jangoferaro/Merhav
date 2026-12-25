@@ -18,6 +18,8 @@ import { compile, Unreadable, type Compiled, type Placed } from "./shapes";
 export type Draft = { mark?: string; small?: string; name?: string; colours?: LogoColours; title?: string; why?: string };
 export type LogoDesk = {
   name: string; locale: L;
+  /** The small line the copywriter set under the name, or nothing. */
+  second?: () => string;
   plan: () => string; setPlan: (s: string) => void;
   drafts: () => Draft[]; setDraft: (n: number, d: Draft) => void;
   /** Grounds of other businesses. */
@@ -167,6 +169,8 @@ export function logoTools(d: LogoDesk): ToolImpl[] {
           const draft = { ...at(x.n), title: x.title, why: x.why }, b = await build(draft, `d${x.n}`), say = (w: string) => void f.push({ level: "stop", what: `direction ${x.n}: ${w}` });
           if (!b) { say("nothing is drawn"); continue; }
           if (!draft.name) say("the name is not drawn");
+          const line = d.second?.() ?? "", bare = (s: string) => s.replace(/[^\p{L}\p{N}]/gu, ""), set = b.name?.letters.filter((x) => x.skip.length < [...x.text].length).map((x) => x.text) ?? [];
+          if (draft.name && line && ![set.join(""), [...set].reverse().join("")].some((x) => bare(x).includes(bare(line)))) f.push({ level: said.has(`${x.n} line`) ? "note" : "fix", what: `direction ${x.n}: the small line "${line}" is not under the name` }), said.add(`${x.n} line`);
           if (!draft.mark) say("the mark is not drawn: what stands alone in a round picture. Where the name is the logo it is the piece of it that holds the idea");
           if (!draft.colours) say("it has no colours");
           if (!inTheirLanguage(`${x.title} ${x.why}`, d.locale)) say(`the owner reads title and why: write them in ${d.locale === "he" ? "Hebrew" : "Italian"}`);

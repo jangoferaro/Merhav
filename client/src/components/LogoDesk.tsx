@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Check, Undo2 } from "lucide-react";
+import { lettersIn } from "@shared/initials";
 import { logoBoard, type LogoRoom, type LogoWork } from "@shared/logo";
 import { api } from "../lib/api";
 import { useI18n } from "../lib/i18n";
@@ -15,9 +16,12 @@ export function LogoDesk({ room, name, on, onRoom, onKit }: { room: LogoRoom; na
   const { t } = useI18n(), { now: board } = useNow();
   const { work } = room, making = work?.status === "making", run = making ? board?.running.find((r) => r.id === work.id) : undefined;
   const [seen, setSeen] = useState(0), [busy, setBusy] = useState(""), [error, setError] = useState<string | null>(null);
-  const [called, setCalled] = useState(name), [ask, setAsk] = useState(""), [again, setAgain] = useState(false);
+  const [called, setCalled] = useState(name), [ask, setAsk] = useState(""), [stands, setStands] = useState(room.stands ?? ""), [again, setAgain] = useState(false);
   useSeen("logo", work?.status === "ready" && work.made.length ? work.id : "");
   useEffect(() => setCalled(name), [name]);
+  useEffect(() => setStands(room.stands ?? ""), [room.stands]);
+  // A name of first letters: whoever sees it asks what it stands for.
+  const short = lettersIn(called);
   // The one in use stands open; before one is chosen, the one the designer recommends.
   useEffect(() => { if (work?.made.length) setSeen(Math.max(0, work.made.findIndex((m) => (on ? m.drawn.id === on : m.best)))); }, [work?.id, work?.status, on]);
   // The board says when a step is over: then what came out is read.
@@ -51,11 +55,18 @@ export function LogoDesk({ room, name, on, onRoom, onKit }: { room: LogoRoom; na
         </div>
         {room.fell && <p role="status" className="text-sm text-slate-700">{t("logo.failed")}</p>}
         {room.left ? (
-          <form className="space-y-4" onSubmit={(e) => (e.preventDefault(), void send("new", "", { name: called.trim(), ask: ask.trim() }))}>
+          <form className="space-y-4" onSubmit={(e) => (e.preventDefault(), void send("new", "", { name: called.trim(), ask: ask.trim(), ...(short && (stands.trim() || room.stands) ? { stands: stands.trim() } : {}) }))}>
             <div>
               <Label>{t("brand.name")}</Label>
               <Input value={called} maxLength={40} required onChange={(e) => setCalled(e.target.value)} />
             </div>
+            {short && (
+              <div>
+                <Label>{t("logo.stands", { word: short.word })}</Label>
+                <Input value={stands} maxLength={80} aria-label={t("logo.stands", { word: short.word })} onChange={(e) => setStands(e.target.value)} />
+                <p className="mt-1 text-sm text-slate-600">{t("logo.standsHint")}</p>
+              </div>
+            )}
             <div>
               <Label>{t("logo.wish")}</Label>
               <Textarea value={ask} maxLength={1000} rows={2} placeholder={t("logo.wishHint")} onChange={(e) => setAsk(e.target.value)} />

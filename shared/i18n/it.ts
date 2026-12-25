@@ -2156,6 +2156,8 @@ export const it: Record<MessageKey, string> = {
   "film.err.month": "I video diretti di questo mese sono già stati fatti",
   "logo.title": "Un logo disegnato solo per te",
   "logo.text": "Ci lavora la nostra squadra: chi legge il tuo nome lettera per lettera, chi cerca l'idea, chi disegna. Alla fine hai tre strade diverse. Ci vuole un po' di tempo: intanto puoi fare altro.",
+  "logo.stands": "{word} sembra una sigla. Per che cosa sta?",
+  "logo.standsHint": "Scriveremo queste parole, piccole, sotto il nome.",
   "logo.wish": "C'è qualcosa che ci vuoi, o che non ci vuoi? (facoltativo)",
   "logo.wishHint": "Per esempio: niente blu, e che si veda che lavoriamo a mano",
   "logo.go": "Disegna il mio logo",

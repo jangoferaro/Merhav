@@ -52,8 +52,8 @@ brand.delete("/brand/logo", h((req, res) => {
 const Ask = z.string().trim().max(1000);
 brand.post("/brand/drawn", h((req, res) => {
   if (!owner(req)) return res.status(403).json({ error: tr(req, "err.forbidden") });
-  const { name, ask } = z.object({ name: z.string().trim().max(40).default(""), ask: Ask.default("") }).parse(req.body ?? {});
-  makeLogo(ws(req), ask, name);
+  const { name, ask, stands } = z.object({ stands: z.string().trim().max(80).optional(), name: z.string().trim().max(40).default(""), ask: Ask.default("") }).parse(req.body ?? {});
+  makeLogo(ws(req), ask, name, stands);
   res.json({ logo: logoRoom(ws(req)) });
 }));
 brand.post("/brand/drawn/:id/:n/change", h((req, res) => {

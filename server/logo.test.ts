@@ -7,13 +7,14 @@ import fs from "node:fs";
 import type { Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { lettersIn, wordsFor } from "../shared/initials";
 import type { MessageKey } from "../shared/i18n";
 import type { Draft } from "./modules/logo/tools";
 
 type Tool = { name: string; schema: { parse: (x: unknown) => unknown }; run: (x: unknown) => Promise<string> };
 type Loop = { system: string; history: { content: string }[]; tools: Tool[]; stages?: { key: () => string; tools: (k: string) => string[] | null; card: () => Promise<string> } };
 type Talk = { system: string; say: string; tools: string[]; use: (name: string, input?: object) => Promise<string> };
-const s = vi.hoisted(() => ({ talks: [] as Talk[], designer: [] as ((t: Talk) => Promise<unknown>)[], asked: [] as { schema: unknown; prompt: string; images: unknown[]; system: string }[], drop: 0, sick: "" }));
+const s = vi.hoisted(() => ({ talks: [] as Talk[], designer: [] as ((t: Talk) => Promise<unknown>)[], asked: [] as { schema: unknown; prompt: string; images: unknown[]; system: string }[], drop: 0, sick: "", second: "" }));
 vi.mock("./llm", async (orig) => ({
   ...((await orig()) as object),
   runToolLoop: vi.fn(async (o: Loop) => {
@@ -31,7 +32,7 @@ vi.mock("./llm", async (orig) => ({
     s.asked.push(o);
     const who = o.system.startsWith("You are the copywriter") ? (o.images ? "teller" : "writer") : o.system.startsWith("You are the art director") ? "director" : "";
     if (who && s.sick === who) throw new Error("not in today");
-    if (who === "writer") return { spelled: "כפתור", sounds: "kaftor", means: "a button", finds: ["a", "THE ROOF RUNS THROUGH", "c"], second: "תיקוני בגדים", because: "the owner's words", never: [] };
+    if (who === "writer") return { spelled: "כפתור", sounds: "kaftor", means: "a button", finds: ["a", "THE ROOF RUNS THROUGH", "c"], second: s.second, because: "the owner's words", never: [] };
     if (who === "director") return { tired: ["scissors", "b", "c"], ways: [1, 2, 3].map((n) => ({ title: `way ${n}`, kind: "name", idea: `IDEA ${n}`, where: "", temper: "", colour: "", risk: "", real: n === 1 ? "an old button" : "" })), first: 2 };
     if (who === "teller") return { directions: [{ n: 1, title: "כפתור אחד", why: "רואים כפתור גדול שיושב באמצע המילה, במקום האות." }, { n: 2, title: "In English", why: "One sees a button in the middle of the word." }] };
     if (o.system.startsWith("You walk past")) return { mark: "a sewing machine", second: "", reads: "כפתור", doubt: "", wrong: "" };
@@ -122,6 +123,7 @@ describe("who has a designer for the logo", () => {
 describe("a logo, from the press to the choice", () => {
   it("is drawn, seen by a stranger, gone over once more, shown and told of; nothing changes until the owner chooses", async () => {
     const { ws, user } = business(), tell = vi.spyOn(await import("./modules/ownerline"), "writeToOwner").mockResolvedValue(true as never), was = JSON.stringify(getBrandKit(ws));
+    s.second = "תיקוני בגדים";
     s.designer.push(async (t) => {
       expect(t.say).toContain('"בלי כחול"');
       for (const x of ["THE ROOF RUNS THROUGH", '"תיקוני בגדים", exactly so', "2. way 2 (the name is the logo), the one they believe in most", "Look up first: an old button"]) expect(t.say).toContain(x);
@@ -130,6 +132,8 @@ describe("a logo, from the press to the choice", () => {
       expect(await t.use("see_what_they_have")).toContain("nothing yet");
       expect(await t.use("look_up", { what: "the button on the door of כפתור של רותי", words: "button" })).toMatch(/Not looked up|Nothing was found/);
       expect(t.system).toContain("The name is the logo");
+      // The line the copywriter set is missing: it comes back once; whoever has a reason hands in again.
+      expect(await draws(HE)(t)).toContain('the small line "תיקוני בגדים" is not under the name');
       expect(await draws(HE)(t)).toContain("Handed in.");
       expect(await t.use("ask_a_stranger", { n: 1, of: "name" })).toContain('They read: "כפתור"');
     }, async (t) => {
@@ -217,7 +221,7 @@ describe("a logo, from the press to the choice", () => {
     s.designer.push(async (t) => { expect(t.say).toContain("FROM THE COPYWRITER"); expect(t.say).not.toContain("FROM THE ART DIRECTOR"); return draws(HE)(t); });
     const l = job.makeLogo(ws, "");
     await job.logoDone(l.id);
-    s.sick = "";
+    s.sick = ""; s.second = "";
     expect(store.getLogo(ws, l.id)!.status).toBe("ready");
     s.asked.length = 0;
     store.saveLogo(l.id, { status: "making", eyes: "" });
@@ -287,6 +291,34 @@ describe("the chosen logo on the desk of whoever makes a page or a film", () => 
     await layLogo(page);
     expect(pages.picturesOf(page.id).map((p) => [p.name, p.w, p.h, !!p.cut])).toEqual([["brand-logo", 900, 300, false]]);
     expect(saysLogo(ws, pages.picturesOf(page.id), "film")).toContain("See_picture it first");
+  });
+});
+
+describe("a name of first letters", () => {
+  it("is known by looking at it: a gershayim before the last letter, or points; not a quotation, a title or a company", () => {
+    expect(["ששכ״ז", 'ששכ"ז', "ששכ''ז", "מאפיית ששכ”ז", "ש.ש.כ.ז", "B.A.R.", "S.O.L"].map((x) => lettersIn(x)?.letters.join(""))).toEqual(["ששכז", "ששכז", "ששכז", "ששכז", "ששכז", "bar", "sol"]);
+    expect(["כפתור", 'מסעדת "הבית"', "כהן בע״מ", 'ד"ר לוי', "Rossi S.r.l.", "Mario Rossi", "ג'ורג'", ""].map((x) => lettersIn(x))).toEqual(Array(8).fill(null));
+  });
+  it("finds the words in what the owner wrote, in their order, and is not fooled by the short form or by chance", () => {
+    const l = [..."ששכז"], at = (...t: string[]) => wordsFor(l, t).map((x) => x.words);
+    expect(at("קוראים לנו ככה בגלל שמע שבת כלי זהב, כמו שסבא אמר")).toEqual(["שמע שבת כלי זהב"]);
+    expect(at("ש ש כ ז", "ששכ״ז", "שמע שבת. כלי זהב", "זהב כלי שבת שמע")).toEqual([]);
+    expect(at("שלום של כל זמן", "שמע שבת כלי זהב", "שמע שבת כלי זהב")[0]).toBe("שמע שבת כלי זהב");
+    expect(wordsFor([..."bar"], ["Bottega di Arte Romana"])).toEqual([{ words: "Bottega di Arte Romana", sure: false }]);
+  });
+  it("the screen knows it from the owner's own words, the crew is told, and what the owner answers comes first", async () => {
+    const { ws } = business(), stands = () => job.logoRoom(ws).stands;
+    saveBrandKit(ws, { name: "ששכ״ז" });
+    expect(stands()).toBeUndefined();
+    db().prepare("INSERT INTO memories (workspace_id, text, created_at) VALUES (?, ?, 1), (?, ?, 1)").run(ws, "שלחתי שלשום כתובת זמנית", ws, "ששכז זה שמע שבת כלי זהב");
+    expect(stands()).toBe("שמע שבת כלי זהב");
+    expect(job.logoRoom(business().ws).stands).toBeUndefined();
+    const l = job.makeLogo(ws, "", "ששכ״ז", "שמע שבת כלי זהב טהור");
+    await job.logoDone(l.id);
+    const told = s.asked.find((a) => a.system.startsWith("You are the copywriter"))!;
+    expect(told.prompt).toContain('made of first letters (ש, ש, כ, ז). They stand for: "שמע שבת כלי זהב טהור"');
+    expect(told.system).toContain("Nobody has to tell you");
+    expect(stands()).toBe("שמע שבת כלי זהב טהור");
   });
 });
 

@@ -14,6 +14,7 @@ import { generateStructured, isBudgetStop } from "../../llm";
 import { wsText } from "../../locale";
 import { mailConfigured, sendMail } from "../../mailer";
 import { assertAi, workspacePlan } from "../../plans";
+import { lettersIn, wordsFor } from "../../../shared/initials";
 import { initialsOf, marketFonts, type BrandKit } from "../../../shared/brandkit";
 import { lookInks, paletteOfLogo, shapeSvg, tileSvg, type LogoRoom } from "../../../shared/logo";
 import { givenNote } from "../../../shared/profile";
@@ -60,10 +61,35 @@ export function logosLeft(ws: string, change = false) {
   if (fell >= 3 || EVERYBODY() - spentByAll() < purseOf({ from: change ? "x" : "" })) return 0;
   return Math.max(0, (change ? CHANGES() : NEW()) - (mine.length - fell));
 }
+/** What the owner has written about the business; of what they told the team only what speaks of the name itself, for in long talk any letters are met by chance. */
+const written = (ws: string, name: string) => {
+  const t = toldOf(ws), bare = (x: string) => x.replace(/["״”“׳'.]/g, ""), short = bare(name);
+  const said = [
+    ...(db().prepare("SELECT text FROM memories WHERE workspace_id = ? ORDER BY id DESC LIMIT 400").all(ws) as { text: string }[]).map((m) => m.text),
+    ...(db().prepare("SELECT m.content FROM messages m JOIN conversations c ON c.id = m.conversation_id WHERE c.workspace_id = ? AND c.channel IN ('owner_whatsapp','web') AND c.owner_private = 0 AND m.role = 'user' ORDER BY m.id DESC LIMIT 400").all(ws) as { content: string }[]).map((m) => m.content.slice(0, 4000)),
+  ];
+  return [t.about, t.more, ...Object.values(t.content.brief ?? {}).map(String), ...t.profile.services.flatMap((s) => [s.name, s.notes]), ...t.profile.faq.flatMap((f) => [f.q, f.a]), t.profile.otherPolicies, getBrandKit(ws).tagline, ...logosOf(ws).map((l) => l.ask),
+    ...said.filter((x) => bare(x).includes(short))].filter((x): x is string => !!x);
+};
+/** What the letters of the name stand for: as the owner said it, or found in what they wrote; `maybe`: too few letters to be sure. */
+function standsFor(ws: string, word: string, letters: string[]): { said: string; maybe: string[] } {
+  const said = getBrandKit(ws).stands;
+  if (said !== undefined) return { said, maybe: [] };
+  const found = wordsFor(letters, written(ws, word));
+  return { said: found[0]?.sure ? found[0].words.slice(0, 80) : "", maybe: found.map((x) => x.words) };
+}
+/** For the brief: whoever reads the name is told that it is made of first letters, and what we know of them. */
+function lettersNote(ws: string, name: string) {
+  const s = lettersIn(name), one = /^[א-ת]{4,6}$/.test(name.trim()) ? wordsFor([...name.trim()], written(ws, name.trim())) : [];
+  if (!s) return one.length ? `The letters of the name are the first letters of words the owner wrote elsewhere: "${one[0].words}". See whether the name is made of them.\n` : "";
+  const k = standsFor(ws, s.word, s.letters);
+  return `The name is made of first letters (${s.letters.join(", ")}). ${k.said ? `They stand for: "${k.said}", in the owner's own words` : k.maybe.length ? `The owner has not said for what. Words of theirs that begin so, perhaps by chance: ${k.maybe.map((x) => `"${x}"`).join("; ")}` : "The owner has not said for what"}.\n`;
+}
 export const logoRoom = (ws: string): LogoRoom => {
   if (!logosOn(ws)) return { on: false, left: 0, changes: 0, work: null, fell: false, back: "" };
   const all = logosOf(ws), last = all[0], fell = last?.status === "failed", shown = fell ? all.find((l) => l.status === "ready") : last;
-  return { on: true, left: logosLeft(ws), changes: logosLeft(ws, true), work: shown ? workOf(shown) : null, fell, back: all.find((l) => l.chosen >= 0 && l.before)?.id ?? "" };
+  const short = lettersIn(getBrandKit(ws).name || factsOf(ws).name), stands = short ? standsFor(ws, short.word, short.letters) : null;
+  return { ...(stands?.said ? { stands: stands.said } : {}), on: true, left: logosLeft(ws), changes: logosLeft(ws, true), work: shown ? workOf(shown) : null, fell, back: all.find((l) => l.chosen >= 0 && l.before)?.id ?? "" };
 };
 
 // ---- The desk --------------------------------------------------------------------------------------------------------
@@ -79,7 +105,7 @@ function deskOf(l: Logo, taken: ReturnType<typeof takenElsewhere>, hand: { best:
   const { ws, id } = l, f = factsOf(ws);
   let asked = 0, looked = 0;
   return {
-    name: getBrandKit(ws).name || f.name, locale: f.locale,
+    name: getBrandKit(ws).name || f.name, locale: f.locale, second: () => (l.from ? "" : (JSON.parse(getLogo(ws, id)?.crew || "{}") as Crew).words?.second.trim() ?? ""),
     plan: () => getLogo(ws, id)?.plan ?? "", setPlan: (plan) => saveLogo(id, { plan }),
     drafts: () => getLogo(ws, id)?.drafts ?? [],
     setDraft: (n, d) => { const all = getLogo(ws, id)!.drafts; all[n - 1] = d; hand.best = null; saveLogo(id, { drafts: Array.from(all, (x) => x ?? {}) }); },
@@ -104,7 +130,7 @@ function deskOf(l: Logo, taken: ReturnType<typeof takenElsewhere>, hand: { best:
 function brief(l: Logo, d: LogoDesk) {
   const x = factsOf(l.ws), t = toldOf(l.ws), b = t?.content.brief, k = getBrandKit(l.ws), said = (key: string, v?: string) => (v?.trim() ? `${key}: ${v.trim()}\n` : "");
   return `THE BUSINESS
-${said("Name, as it is to stand in the logo", d.name)}${x.name !== d.name ? said("Its full name", x.name) : ""}${said("About, in the owner's words", t?.about)}${t ? said("Not a shop", givenNote(t.profile)) : ""}${said("Their story", b?.story)}${said("What people say or fear", b?.praise)}${said("What is different here", b?.different)}${said("A small thing they always do", b?.detail)}${said("Where", [x.address, x.area].filter(Boolean).join(" | "))}${said("A line they use", k.tagline)}Services:
+${said("Name, as it is to stand in the logo", d.name)}${x.name !== d.name ? said("Its full name", x.name) : ""}${lettersNote(l.ws, d.name)}${said("About, in the owner's words", t?.about)}${t ? said("Not a shop", givenNote(t.profile)) : ""}${said("Their story", b?.story)}${said("What people say or fear", b?.praise)}${said("What is different here", b?.different)}${said("A small thing they always do", b?.detail)}${said("Where", [x.address, x.area].filter(Boolean).join(" | "))}${said("A line they use", k.tagline)}Services:
 ${x.services.map((s) => `  - ${[s.name, s.notes].filter(Boolean).join(" | ")}`).join("\n") || "  none told"}
 ${l.ask && !l.from ? `\nWHAT THE OWNER ASKS OF THE LOGO, IN THEIR OWN WORDS:\n"${l.ask}"\nIt comes before your own taste; how it is done is yours.` : ""}`;
 }
@@ -300,9 +326,10 @@ function start(l: Logo) {
 }
 
 /** The owner's press: a logo from nothing. */
-export function makeLogo(ws: string, ask: string, name = ""): Logo {
+export function makeLogo(ws: string, ask: string, name = "", stands?: string): Logo {
   allowed(ws);
-  if (name && name !== getBrandKit(ws).name) saveBrandKit(ws, { name, initials: initialsOf(name) });
+  if (name && name !== getBrandKit(ws).name) saveBrandKit(ws, { name, initials: initialsOf(name), stands: undefined });
+  if (stands !== undefined && lettersIn(getBrandKit(ws).name)) saveBrandKit(ws, { stands });
   const l = newLogo(ws, { ask: ask.trim().slice(0, 1000) });
   start(l);
   return l;

@@ -162,6 +162,8 @@ export const BrandKitSchema = z.object({
   name: z.string().max(40).default(""),
   initials: z.string().max(3).default(""),
   tagline: z.string().max(60).default(""),
+  /** What a name of first letters stands for ("ששכ״ז"), as the owner said it. Absent where there is nothing to say. */
+  stands: z.string().max(80).optional().catch(undefined),
   voice: z.enum(VOICE_IDS as [VoiceId, ...VoiceId[]]).catch("classic").default("classic"),
   layout: z.enum(LAYOUTS).catch("wordmark").default("wordmark"),
   /** A font the owner picked for the name, in place of the voice's (empty: the voice decides). */

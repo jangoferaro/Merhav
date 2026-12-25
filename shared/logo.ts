@@ -94,7 +94,8 @@ export type LogoWork = {
   made: { of: string; n: number; title: string; why: string; best: boolean; drawn: Drawn }[];
 };
 /** Whether our designer draws this business's logo, how many new ones and changes are left this month, the last work, whether the try after it came to nothing, and the work whose choice can be taken back. */
-export type LogoRoom = { on: boolean; left: number; changes: number; work: LogoWork | null; fell: boolean; back: string };
+/** `stands`: what a name of first letters stands for, as far as the owner has said it anywhere. */
+export type LogoRoom = { stands?: string; on: boolean; left: number; changes: number; work: LogoWork | null; fell: boolean; back: string };
 
 /**
  * The colours of a drawn logo as the palette of everything else that is made: primary carries white letters, accent is
