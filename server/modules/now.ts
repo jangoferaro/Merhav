@@ -6,7 +6,7 @@ import type { LastTalk, Now, NowDone, NowKind, NowLine, NowNext, NowRun, NowWait
 import { hideAccessSecrets } from "./accessSecrets";
 import { bizPaymentsOn } from "./bizPaymentsSwitch";
 import { pdb } from "./payments";
-import { alone, firstThings, moved, onFilm, onLogo, onSite, stepOf, type Hand } from "./steps";
+import { alone, firstThings, moved, onFilm, onLogo, onPoster, onSite, stepOf, type Hand } from "./steps";
 
 /**
  * What is happening for a business, in one place: the team at work, whoever asked for it (on the screen, on WhatsApp, on
@@ -262,6 +262,11 @@ export function whatsNow(ws: string, who: Who): Now {
   const films = rows<FilmRow>("films", "SELECT id, status, stage, ask, media_id, created_at, updated_at FROM films WHERE workspace_id = ? AND updated_at > ? ORDER BY created_at DESC LIMIT 6", day);
   for (const f of films) if (f.status === "making") running.push(going("clips", f.id, f.created_at, onFilm(f.stage), { title: line(f.ask), href: "/studio#reel" }));
 
+  // The posts and stories she makes one by one.
+  type PosterRow = FilmRow & { format: string; from_id: string };
+  const posters = rows<PosterRow>("posters", "SELECT id, status, stage, format, from_id, ask, media_id, created_at, updated_at FROM posters WHERE workspace_id = ? AND updated_at > ? ORDER BY created_at DESC LIMIT 12", day);
+  for (const p of posters) if (p.status === "making") running.push(going("post", p.id, p.created_at, onPoster(p.stage, !!p.from_id), { title: line(p.ask), href: `/studio#${p.format}` }));
+
   // The logo our designer draws.
   type LogoRow = { id: string; from_id: string; status: string; stage: string; ask: string; chosen: number; seen: number; created_at: number; updated_at: number };
   const logos = rows<LogoRow>("logos", "SELECT id, from_id, status, stage, ask, chosen, seen, created_at, updated_at FROM logos WHERE workspace_id = ? ORDER BY created_at DESC LIMIT 4");
@@ -330,6 +335,7 @@ export function whatsNow(ws: string, who: Who): Now {
   for (const p of posts) if (p.status === "published" || p.status === "failed") done.push({ ...other, id: p.id, kind: "publish", title: titled(p), at: p.publish_at, ok: p.status === "published", href: p.status === "published" ? shown(p) : "/social" });
   for (const p of site) if (p.status !== "making" && p.updated_at > day) done.push({ ...other, id: `${p.id}:${p.status}`, kind: p.ask ? "siteChange" : "site", title: line(p.ask), at: p.updated_at, ok: p.status !== "failed", href: "/site" });
   for (const f of films) if (f.status !== "making") done.push({ ...other, id: `${f.id}:${f.status}`, kind: "clips", title: line(f.ask), at: f.updated_at, ok: f.status === "ready", href: f.media_id ? `/gallery?see=media:${f.media_id}` : "/studio#reel" });
+  for (const p of posters) if (p.status !== "making") done.push({ ...other, id: `${p.id}:${p.status}`, kind: "post", title: line(p.ask), at: p.updated_at, ok: p.status === "ready", href: p.media_id ? `/gallery?see=media:${p.media_id}` : `/studio#${p.format}` });
   for (const l of logos) if (l.status !== "making" && l.updated_at > day) done.push({ ...other, id: `${l.id}:${l.status}`, kind: "logo", title: line(l.ask), at: l.updated_at, ok: l.status === "ready", href: "/brand" });
   // What this person asked for is all there, however much went on since; of the rest the newest.
   done.sort((a, b) => b.at - a.at);

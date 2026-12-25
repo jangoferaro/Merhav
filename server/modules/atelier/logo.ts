@@ -55,14 +55,14 @@ export async function layLogo(page: Pick<Page, "id" | "ws">) {
 }
 
 /** What whoever makes a page or a film is told of it; nothing for a business without one. */
-export function saysLogo(ws: string, pictures: Picture[], where: "page" | "film") {
+export function saysLogo(ws: string, pictures: Picture[], where: "page" | "film" | "post") {
   const here = pictures.filter((p) => p.origin === "brand");
   if (!here.length) return "";
   const k = getBrandKit(ws), c = k.logoMediaId ? null : k.drawn?.colours;
   return `
 
 THE LOGO, CHOSEN BY THE OWNER: ${here.map((p) => `${p.name} (${p.about}, ${p.w}x${p.h}${p.cut ? ", nothing behind it" : ""})`).join("; ")}.
-It is finished. ${where === "page" ? "It stands on the first screen, where a visitor looks for who this is, wide enough to be read, with the name as its alt text; it may be huge once, if the page is about that. On a page made before there was a logo it takes the place of the name in this round, and nothing else moves for it." : "It closes the film in place of the typed name: large, whole, at rest. It is not the cover."} It is laid down as it is: its proportions kept, flat, air around it. Nobody types the name in another face beside it, recolours it, tilts it, cuts it, or gives it a shadow, an outline, a ripple or depth.${c ? `
+It is finished. ${where === "page" ? "It stands on the first screen, where a visitor looks for who this is, wide enough to be read, with the name as its alt text; it may be huge once, if the page is about that. On a page made before there was a logo it takes the place of the name in this round, and nothing else moves for it." : where === "post" ? "It stands on the sheet once, small and whole, where the picture leaves it room; the idea and the line come before it." : "It closes the film in place of the typed name: large, whole, at rest. It is not the cover."} It is laid down as it is: its proportions kept, flat, air around it. Nobody types the name in another face beside it, recolours it, tilts it, cuts it, or gives it a shadow, an outline, a ripple or depth.${c ? `
 Its colours: ground ${c.ground}, main ${c.main}, accent ${c.accent}, paper ${c.paper}, ink ${c.ink}. The ${where} is of the same house: whoever saw the one knows the other. Take from them, or choose a ground that makes the logo look better; what you add has to live beside it.` : `
 See_picture it first: the ${where} is of the same house, so its colours and its temper come from there.`}`;
 }

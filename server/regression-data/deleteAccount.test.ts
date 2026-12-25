@@ -85,6 +85,8 @@ beforeAll(async () => {
   seedEverything(other);
   const d = db();
   d.prepare("UPDATE workspaces SET whatsapp_from = ?, stripe_customer = 'cus_1', stripe_subscription = 'sub_live_1', plan = 'pro' WHERE id = ?").run(LINE, ws);
+  // The seed writes 1 into every number: each business's correction belongs to a message of its own.
+  d.prepare("UPDATE corrections SET outbox_id = (SELECT id FROM outbox WHERE outbox.workspace_id = corrections.workspace_id)").run();
   // Rows tied to the business that have no workspace_id column.
   const conv = `${ws}-conversations-id`;
   d.prepare("INSERT INTO messages (conversation_id, role, content, created_at) VALUES (?, 'user', 'private customer message', 1)").run(conv);

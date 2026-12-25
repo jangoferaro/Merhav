@@ -191,6 +191,12 @@ async function main() {
       console.error("films resume:", (e as Error).message);
     }
     try {
+      const n = (await import("./modules/poster/job")).resumePosters();
+      if (n) console.log(`Posts our designer was making, resumed: ${n}`);
+    } catch (e) {
+      console.error("posts resume:", (e as Error).message);
+    }
+    try {
       const n = (await import("./modules/logo/job")).resumeLogos();
       if (n) console.log(`Logos our designer was drawing, resumed: ${n}`);
     } catch (e) {

@@ -19,3 +19,9 @@ export const VERSIONS = 10;
 export type FilmRoom = { on: boolean; left: number; now: { id: string; idea: string } | null; last: { id: string; ok: boolean; media: string } | null };
 /** Photos the owner may pick for one film. */
 export const FILM_PHOTOS = 9;
+
+/** And of our designer's posts and stories: whether she makes this business's, how many are left this month, the ones she is at, the last one of each kind, and the pieces (media) she can still change. */
+export type Still = Exclude<Format, "reel">;
+export type PosterRoom = { on: boolean; left: number; now: { id: string; format: Still; idea: string; /** The piece it is a change of. */ of: string }[]; last: { id: string; format: Still; ok: boolean; media: string; of: string }[]; open: string[] };
+/** Photos the owner may pick for one of them. */
+export const POSTER_PHOTOS = 4;

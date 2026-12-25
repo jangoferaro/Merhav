@@ -5,7 +5,8 @@ import { UserError } from "../errors";
 import { changeMusic, createImageFromScratch, deleteMedia, getMedia, listMedia, mediaPath, saveUpload, writeCopy, type MediaRow } from "../modules/studio";
 import { composed, correctPiece, makePiece } from "../modules/studio/make";
 import { filmRoom, makeFilm } from "../modules/reel/job";
-import { FILM_PHOTOS } from "../../shared/studio";
+import { changePoster, makePoster, posterRoom } from "../modules/poster/job";
+import { FILM_PHOTOS, POSTER_PHOTOS } from "../../shared/studio";
 import { hasBrandKit } from "../modules/brandkit";
 import { FORMATS } from "../../shared/studio";
 import { assertMedia, mediaThisMonth, workspacePlan } from "../plans";
@@ -18,7 +19,7 @@ studio.use("/studio", requireAuth);
 
 studio.get(
   "/studio",
-  h((req, res) => res.json({ media: listMedia(ws(req)), used: mediaThisMonth(ws(req)), limit: workspacePlan(ws(req)).limits.media, imageGen: imageGenReady(), branded: hasBrandKit(ws(req)), film: filmRoom(ws(req)) }))
+  h((req, res) => res.json({ media: listMedia(ws(req)), used: mediaThisMonth(ws(req)), limit: workspacePlan(ws(req)).limits.media, imageGen: imageGenReady(), branded: hasBrandKit(ws(req)), film: filmRoom(ws(req)), poster: posterRoom(ws(req)) }))
 );
 
 /** A piece as the screens get it: without where its file is kept. */
@@ -58,6 +59,24 @@ studio.post(
     const a = AskSchema.omit({ format: true }).extend({ photoIds: z.array(z.string().max(64)).max(FILM_PHOTOS).default([]) }).parse(req.body), wish = a.wish?.trim();
     makeFilm(ws(req), { ask: wish && a.picture === "new" ? `${a.topic}\n${wish}` : a.topic, photos: a.picture === "mine" ? a.photoIds : [], draw: a.picture === "new" });
     res.json(filmRoom(ws(req)));
+  })
+);
+
+/** A post or a story drawn from an empty sheet by our designer (modules/poster/job.ts), and a change of one, in the owner's words: both go on by themselves. */
+studio.post(
+  "/studio/poster",
+  h((req, res) => {
+    const a = AskSchema.extend({ format: z.enum(["post", "story"]), photoIds: z.array(z.string().max(64)).max(POSTER_PHOTOS).default([]) }).parse(req.body), wish = a.wish?.trim();
+    makePoster(ws(req), { format: a.format, ask: wish && a.picture === "new" ? `${a.topic}\n${wish}` : a.topic, photos: a.picture === "mine" ? a.photoIds : [], draw: a.picture === "new" });
+    res.json(posterRoom(ws(req)));
+  })
+);
+studio.post(
+  "/studio/poster/:media/change",
+  h((req, res) => {
+    const { ask } = z.object({ ask: z.string().trim().min(2, "poster.needAsk").max(1000) }).parse(req.body);
+    changePoster(ws(req), req.params.media, ask);
+    res.json(posterRoom(ws(req)));
   })
 );
 

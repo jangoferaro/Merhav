@@ -167,6 +167,16 @@ CREATE TABLE IF NOT EXISTS outbox (
   created_at INTEGER NOT NULL
 );
 
+-- How the owner rewrote a draft before sending it (modules/corrections.ts): changed sentences only, without figures or names.
+CREATE TABLE IF NOT EXISTS corrections (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  workspace_id TEXT NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE,
+  outbox_id INTEGER NOT NULL REFERENCES outbox(id) ON DELETE CASCADE,
+  before TEXT NOT NULL,
+  after TEXT NOT NULL,
+  created_at INTEGER NOT NULL
+);
+
 CREATE TABLE IF NOT EXISTS routines (
   id TEXT PRIMARY KEY,
   workspace_id TEXT NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE,
@@ -516,6 +526,32 @@ function migrate(d: DB) {
     updated_at INTEGER NOT NULL
   );
   CREATE INDEX IF NOT EXISTS films_ws ON films(workspace_id, created_at);`);
+  // The posts and stories our designer makes one by one (poster/). Kept for a month with their pictures, so a change can go on from them.
+  d.exec(`CREATE TABLE IF NOT EXISTS posters (
+    id TEXT PRIMARY KEY,
+    workspace_id TEXT NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE,
+    status TEXT NOT NULL,
+    stage TEXT NOT NULL DEFAULT '',
+    format TEXT NOT NULL,
+    ask TEXT NOT NULL DEFAULT '',
+    photos TEXT NOT NULL DEFAULT '[]',
+    draw INTEGER NOT NULL DEFAULT 0,
+    from_id TEXT NOT NULL DEFAULT '',
+    words TEXT NOT NULL DEFAULT '',
+    plan TEXT NOT NULL DEFAULT '',
+    body TEXT NOT NULL DEFAULT '',
+    css TEXT NOT NULL DEFAULT '',
+    js TEXT NOT NULL DEFAULT '',
+    caption TEXT NOT NULL DEFAULT '',
+    stood TEXT NOT NULL DEFAULT '',
+    eyes TEXT NOT NULL DEFAULT '',
+    faults TEXT NOT NULL DEFAULT '[]',
+    media_id TEXT NOT NULL DEFAULT '',
+    tries INTEGER NOT NULL DEFAULT 0,
+    created_at INTEGER NOT NULL,
+    updated_at INTEGER NOT NULL
+  );
+  CREATE INDEX IF NOT EXISTS posters_ws ON posters(workspace_id, created_at);`);
   // The logos our designer draws (logo/): what was asked, the drawings as they were written, and what the owner had before.
   d.exec(`CREATE TABLE IF NOT EXISTS logos (
     id TEXT PRIMARY KEY,

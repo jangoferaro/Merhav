@@ -10,6 +10,7 @@ import { UserError } from "./errors";
 import { normalizePhone } from "../shared/phone";
 import { workspaceLocale } from "./locale";
 import { reminderAtSend, reminderSent } from "./modules/payments";
+import { learnFrom, learningOn } from "./modules/corrections";
 
 export function getApprovals(workspaceId: string): ApprovalRules {
   const w = db().prepare("SELECT approvals FROM workspaces WHERE id = ?").get(workspaceId) as { approvals: string } | undefined;
@@ -146,7 +147,9 @@ export function outreachRef(workspaceId: string, channel: string, recipient: str
  */
 export async function approveOutboxItem(workspaceId: string, id: number, actor: Actor | undefined, editedBody?: string) {
   assertCanApprove(workspaceId, actor, "messages", `send outbox #${id}`);
+  const draft = editedBody === undefined ? undefined : (db().prepare("SELECT body, recipient FROM outbox WHERE id = ? AND workspace_id = ?").get(id, workspaceId) as { body: string; recipient: string } | undefined);
   const r = await sendOutboxItem(workspaceId, id, editedBody);
+  if (draft && editedBody !== undefined && learningOn()) learnFrom(workspaceId, id, draft.body, editedBody, draft.recipient);
   auditApproved(workspaceId, actor, "messages", `sent outbox #${id}`);
   return r;
 }

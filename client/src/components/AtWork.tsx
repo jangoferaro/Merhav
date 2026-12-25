@@ -16,15 +16,19 @@ export function Meanwhile({ on, file, className }: { on: boolean; file?: boolean
  * The team at it: who has done their part, who is at it now, who comes next. Whoever asked is free to go on to another
  * page. `first`: the steps to expect, until the board tells who does them (a moment after it was asked).
  */
-export function AtWork({ run, first, children }: { run?: NowRun; first: MessageKey[]; /** What is known of it already. */ children?: ReactNode }) {
+export function AtWork(x: { run?: NowRun; first: MessageKey[]; /** What is known of it already. */ children?: ReactNode }) {
+  return <Card className="p-6 md:p-8"><Hands {...x} /></Card>;
+}
+/** The same without a card of its own. */
+export function Hands({ run, first, children }: { run?: NowRun; first: MessageKey[]; children?: ReactNode }) {
   const { t } = useI18n(), w = useNowWords();
   const told = run ? w.people(run) : [];
   const people = told.length ? told : first.map((does, i): NowWorker => ({ id: "", name: "", avatar: "", state: i ? "next" : "working", does, tool: "", task: "" }));
   return (
-    <Card className="p-6 md:p-8">
+    <>
       <Crew people={people} big className="mx-auto max-w-sm" />
       {children}
       <p className="mx-auto mt-7 max-w-sm text-sm text-slate-600">{t("studio.leave")}</p>
-    </Card>
+    </>
   );
 }

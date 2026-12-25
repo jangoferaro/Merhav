@@ -14,6 +14,7 @@ import { brandFor } from "../../shared/brand";
 import { asLocale } from "../../shared/locale";
 import { styleFor } from "../../shared/style";
 import { customerContext, memoriesPrompt, memoriesWithIds, memoryTools } from "./memory";
+import { correctionsPrompt } from "./corrections";
 import { parseProfile, profilePrompt } from "../../shared/profile";
 import { canUseAi, canUseTeam, countAiReply, assertRoom, workspacePlan } from "../plans";
 import { agentActive, keepsProductionService } from "./agentLimit";
@@ -1023,6 +1024,8 @@ async function runTurn(opts: {
         : memoriesPrompt(ws),
       "stable",
     ],
+    // What the owner changed in earlier drafts, for whoever writes for them; never in a customer's chat. "" when off.
+    [customer || personal ? "" : correctionsPrompt(ws), "stable"],
     [ownerFacing && opts.byOwner ? `Saved preferences with ids (for forget_preference):\n${memoriesWithIds(ws) || "none yet"}` : "", "volatile"],
     // The business that sells the platform itself knows the product exactly (empty for every other business).
     [personal ? "" : (await import("./productFacts")).productFactsPrompt(ws), "stable"],

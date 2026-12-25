@@ -421,7 +421,7 @@ async function readability(page: Page, lines: Line[]): Promise<{ read: Map<numbe
   const sharp = (await import("sharp")).default, out = new Map<number, number>(), each = new Map<number, number[]>();
   const raw = async () => sharp(await page.screenshot({ type: "png", timeout: PATIENCE.ms })).removeAlpha().raw().toBuffer({ resolveWithObject: true });
   const a = await raw(), small = await sharp(a.data, { raw: a.info }).resize({ width: 48 }).raw().toBuffer();
-  const tag = await page.addStyleTag({ content: "*{color:transparent!important;-webkit-text-fill-color:transparent!important;text-shadow:none!important;transition:none!important}" }).catch(() => null);
+  const tag = await page.addStyleTag({ content: "*{color:transparent!important;-webkit-text-fill-color:transparent!important;text-shadow:none!important;transition:none!important}svg text,svg text *{fill:transparent!important;stroke:transparent!important}" }).catch(() => null);
   if (!tag) return { read: out, words: each, small };
   const b = await raw();
   await tag.evaluate((el) => (el as Element).remove());
@@ -450,6 +450,54 @@ async function readability(page: Page, lines: Line[]): Promise<{ read: Map<numbe
     each.set(l.id, l.words.map((w, i) => (room[i] < 60 || w.x < 0 || w.y < 0 || w.x + w.w > W || w.y + w.h > H ? 0 : own[i].length < Math.max(8, usual * room[i] * 0.3) ? 1 : strokes(own[i]))));
   }
   return { read: out, words: each, small };
+}
+/** Lines whose letters lie over each other. */
+function crossing(lines: Line[]): [Line, Line][] {
+  const out: [Line, Line][] = [], room = (l: Line) => l.rows.reduce((s, r) => s + r.w * r.h * 0.56, 0);
+  for (let p = 0; p < lines.length; p++)
+    for (let q = p + 1; q < lines.length; q++) {
+      const [A, B] = [lines[p], lines[q]];
+      if (A.plate !== B.plate) continue;
+      // The letters of a line, without the air above and below them.
+      const over = A.rows.reduce((sum, a) => sum + B.rows.reduce((s, b) => s + Math.max(0, Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x)) * Math.max(0, Math.min(a.y + a.h * 0.78, b.y + b.h * 0.78) - Math.max(a.y + a.h * 0.22, b.y + b.h * 0.22)), 0), 0);
+      if (over > 0.12 * Math.min(room(A), room(B))) out.push([A, B]);
+    }
+  return out;
+}
+/** Of lines whose boxes lie over each other, those whose ink does: a small line may be nested among the letters of a large one. Each is photographed alone. */
+async function touching(page: Page, pairs: [Line, Line][]): Promise<[Line, Line][]> {
+  if (!pairs.length) return [];
+  const sharp = (await import("sharp")).default, inks = new Map<number, Uint8Array | null>();
+  const raw = async () => sharp(await page.screenshot({ type: "png", timeout: PATIENCE.ms })).removeAlpha().raw().toBuffer();
+  const tag = await page.addStyleTag({ content: `*{color:transparent!important;-webkit-text-fill-color:transparent!important;text-shadow:none!important;transition:none!important}svg text,svg text *{fill:transparent!important;stroke:transparent!important}
+[data-ink]{color:#f0f!important;-webkit-text-fill-color:#f0f!important}svg text[data-ink],svg text [data-ink]{fill:#f0f!important}` }).catch(() => null);
+  if (!tag) return pairs;
+  const none = await raw();
+  for (const l of pairs.slice(0, 8).flat()) {
+    if (inks.has(l.id)) continue;
+    const there = await page.evaluate((id) => {
+      const ids = (window as unknown as { __ids?: WeakMap<Node, number> }).__ids, walk = document.createTreeWalker(document.body, NodeFilter.SHOW_ALL);
+      for (const e of document.querySelectorAll("[data-ink]")) e.removeAttribute("data-ink");
+      for (let n: Node | null = walk.currentNode; n; n = walk.nextNode())
+        if (ids?.get(n) === id) {
+          (n instanceof Element ? n : n.parentElement!).setAttribute("data-ink", "");
+          return true;
+        }
+      return false;
+    }, l.id);
+    const a = there ? await raw() : null, ink = a && new Uint8Array(a.length / 3);
+    if (a && ink) for (let i = 0; i < ink.length; i++) ink[i] = Math.abs(a[i * 3] - none[i * 3]) + Math.abs(a[i * 3 + 1] - none[i * 3 + 1]) + Math.abs(a[i * 3 + 2] - none[i * 3 + 2]) > 90 ? 1 : 0;
+    inks.set(l.id, ink?.some(Boolean) ? ink : null);
+  }
+  await page.evaluate(() => document.querySelectorAll("[data-ink]").forEach((e) => e.removeAttribute("data-ink")));
+  await tag.evaluate((el) => (el as Element).remove());
+  return pairs.filter(([a, b]) => {
+    const [p, q] = [inks.get(a.id), inks.get(b.id)];
+    if (!p || !q) return true;
+    let both = 0, small = 0, other = 0;
+    for (let i = 0; i < p.length; i++) (both += p[i] & q[i]), (small += p[i]), (other += q[i]);
+    return both > Math.max(24, 0.01 * Math.min(small, other));
+  });
 }
 /** The same picture, but for what an eye would not notice. */
 const alike = (a: Buffer, b: Buffer) => a.length === b.length && a.every((v, i) => Math.abs(v - b[i]) <= 12);
@@ -619,15 +667,7 @@ async function pass(b: Opens, w: Work, label: string, view: { width: number; hei
     }
     if (!s.controls.some((c) => ours(c) && c.reach)) away.push(y / view.height);
     const strong = s.lines.filter((l) => !l.decor && !l.under && l.clear > 0.9 && l.whole > 0.6);
-    for (let p = 0; p < strong.length; p++)
-      for (let q = p + 1; q < strong.length; q++) {
-        const [A, B] = [strong[p], strong[q]];
-        if (A.plate !== B.plate) continue;
-        // The letters of a line, without the air above and below them.
-        const over = A.rows.reduce((sum, a) => sum + B.rows.reduce((s, b) => s + Math.max(0, Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x)) * Math.max(0, Math.min(a.y + a.h * 0.78, b.y + b.h * 0.78) - Math.max(a.y + a.h * 0.22, b.y + b.h * 0.22)), 0), 0);
-        const room = (l: Line) => l.rows.reduce((s, r) => s + r.w * r.h * 0.56, 0);
-        if (over > 0.12 * Math.min(room(A), room(B))) clash.set(`${quote(A.text)} and ${quote(B.text)}`, (clash.get(`${quote(A.text)} and ${quote(B.text)}`) ?? 0) + 1);
-      }
+    for (const [A, B] of crossing(strong)) clash.set(`${quote(A.text)} and ${quote(B.text)}`, (clash.get(`${quote(A.text)} and ${quote(B.text)}`) ?? 0) + 1);
     if (y >= s.end) break;
   }
   if (o.read) {
@@ -778,6 +818,35 @@ export async function tryPage(w: Work, only?: RegExp): Promise<Fault[]> {
   }
   const rank = { stop: 0, fix: 1, note: 2 };
   return [...same].map(([what, v]) => ({ level: v.level, what: v.at.length ? `${what} [${v.at.join(", ")}]` : what })).sort((a, b) => rank[a.level] - rank[b.level]);
+}
+
+/** One line of a picture that stands still: where it is, how much of it is there, and how it reads on what is behind it (null: not to be measured). */
+export type Stood = Pick<Line, "text" | "x" | "y" | "w" | "h" | "size" | "whole" | "alone" | "glued" | "torn" | "short" | "hidden" | "decor"> & { covered: boolean; contrast: number | null; lost: string[] };
+export type Still = { png: Buffer; lines: Stood[]; crossed: [string, string][]; /** Pictures as they are laid down: pulled out of shape, or blown up. */ images: { src: string; pulled: number; blown: number }[]; heard: Heard };
+/** Something that is looked at and not walked through (a post, a story): photographed once at its own size, and every line on it measured. */
+export function still(w: Work, view: { width: number; height: number }, o: { read?: boolean } = {}): Promise<Still> {
+  return inBrowser(60_000, async (b) => {
+    const { page, heard } = await open(b, w, view);
+    await pictured(page);
+    await page.waitForTimeout(500);
+    const png = await page.screenshot({ type: "png", timeout: PATIENCE.ms });
+    if (!o.read) return { png, lines: [], crossed: [], images: [], heard };
+    const s = (await page.evaluate(survey)) as Survey, { read, words } = await readability(page, s.lines);
+    const crossed = await touching(page, crossing(s.lines.filter((l) => !l.decor && !l.under && l.clear > 0.9 && l.whole > 0.6)));
+    const images = await page.evaluate(() => [...document.images].flatMap((i) => {
+      const [w, h, W, H, fit] = [i.offsetWidth, i.offsetHeight, i.naturalWidth, i.naturalHeight, getComputedStyle(i).objectFit];
+      if (!w || !h || !W || !H) return [];
+      return [{ src: i.currentSrc || i.src, pulled: fit === "fill" ? Math.max(w / h / (W / H), W / H / (w / h)) : 1, blown: fit === "contain" ? Math.min(w / W, h / H) : Math.max(w / W, h / H) }];
+    }));
+    return {
+      png, heard, images,
+      crossed: crossed.map(([a, b]) => [a.text, b.text] as [string, string]),
+      lines: s.lines.map((l) => {
+        const r = read.get(l.id), least = l.size >= 60 ? 2.5 : 3.2, each = words.get(l.id) ?? [];
+        return { text: l.text, x: l.x, y: l.y, w: l.w, h: l.h, size: l.size, whole: l.whole, alone: l.alone, glued: l.glued, torn: l.torn, short: l.short, hidden: l.hidden, decor: l.decor, covered: r === COVERED, contrast: r === undefined || r === COVERED ? null : r, lost: l.words.filter((_, i) => each[i] && each[i] < least).map((x) => x.t) };
+      }),
+    };
+  });
 }
 
 export type { BrowserContext };

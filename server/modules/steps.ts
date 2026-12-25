@@ -67,5 +67,12 @@ export function onLogo(stage: string, change = false): Hand[] {
 }
 /** A film is our director's from its idea to its last frame; the designer is at the pictures, and others go over it with fresh eyes (reel/job.ts). */
 export const onFilm = (stage: string): Hand[] => [hand([stage === "trying" || stage === "eyes" ? "quality" : stage === "pictures" ? "designer" : "creative", `film.stage.${stage || "waiting"}` as MessageKey])];
+/** A post or a story goes from the copywriter to the designer, and someone else sees it first (poster/job.ts). A change is the designer's. */
+export function onPoster(stage: string, change = false): Hand[] {
+  const does = (s: string) => `poster.stage.${s}` as MessageKey, now = stage || "waiting";
+  if (change) return [hand([now === "trying" ? "quality" : "designer", does(now)])];
+  const way: Step[] = [["copywriter", does("words")], ["designer", does("building")], ["quality", does("eyes")], ["designer", does("again")]], at = now === "waiting" || now === "words" ? 0 : now === "eyes" ? 2 : now === "again" ? 3 : 1;
+  return way.map((s, i) => (i === at ? hand([now === "trying" ? "quality" : s[0], does(now)]) : hand(s, i < at ? "done" : "next")));
+}
 /** A whole site is our designer's from its idea to its last correction; others try every button and look at it with fresh eyes (atelier/job.ts). */
 export const onSite = (stage: string): Hand[] => [hand([stage === "trying" || stage === "eyes" ? "quality" : "designer", `sitePage.stage.${stage || "waiting"}` as MessageKey])];

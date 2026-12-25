@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { learnFrom, learningOn } from "./corrections";
 import type { ToolImpl } from "../llm";
 import { searchKnowledge } from "./brain";
 import { createRecord, describeApps, findApp, findEntity, listRecords, TRUSTED_EDIT, updateRecord } from "./apps";
@@ -417,6 +418,13 @@ export function buildTools(
               return "Started, not finished: our director is making this film now, and it takes a while. The owner hears when it is ready; it will be in the gallery, and nothing is posted by itself. This piece is under way: do not create it again, and do not say it is ready.";
             }
           }
+          if (format !== "reel") {
+            const posters = await import("./poster/job"), room = posters.posterRoom(workspaceId);
+            if (room.on && room.left && room.now.length < 3) {
+              posters.makePoster(workspaceId, { format, ask: topic, photos: [], draw: true });
+              return `Started, not finished: our designer is making this ${format} now from an empty sheet, its words and caption too, and it takes a while. The owner hears when it is ready; it will be in the gallery, and nothing is posted by itself. This piece is under way: do not create it again, and do not say it is ready.`;
+            }
+          }
           // 7D.1-D: the same piece is made once, even when two agents of one chain ask for it.
           const prod = await import("./studio/production");
           const claimed = prod.claim(workspaceId, actor, await prod.buildBrief(workspaceId, { request: topic, format }));
@@ -574,12 +582,13 @@ export function buildTools(
           // 7D.13: only who may approve messages (the owner, or staff with the owner's grant), checked now.
           const actor: Actor = currentActor() ?? (byOwner ? { kind: "owner" } : { kind: "unknown" });
           if (!canApprove(workspaceId, actor, "messages")) return notAllowedText(actor, "messages");
-          const row = db().prepare("SELECT status, body FROM outbox WHERE id = ? AND workspace_id = ?").get(id, workspaceId) as { status: string; body: string } | undefined;
+          const row = db().prepare("SELECT status, body, recipient FROM outbox WHERE id = ? AND workspace_id = ?").get(id, workspaceId) as { status: string; body: string; recipient: string } | undefined;
           if (!row || !["pending", "failed"].includes(row.status)) return `Message #${id} is not waiting for approval.`;
           // 7D.12: the owner's "send" covers the text they saw. A changed text is saved, not sent: the
           // owner sees the new version and says send again (an approval never carries a different price).
           if (action === "send" && editedText !== undefined && editedText.trim() !== row.body.trim()) {
             db().prepare("UPDATE outbox SET body = ?, status = 'pending', error = '' WHERE id = ? AND workspace_id = ? AND status IN ('pending','failed')").run(editedText.trim(), id, workspaceId);
+            if (learningOn()) learnFrom(workspaceId, id, row.body, editedText, row.recipient);
             return `Not sent yet: message #${id} now has the changed text, which the owner has not seen. Show the owner the exact new text and send it (without editedText) only after they confirm this version:\n${editedText.trim()}`;
           }
           if (action === "discard") {

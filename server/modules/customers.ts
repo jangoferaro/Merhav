@@ -138,7 +138,8 @@ export function lapsedRegulars(ws: string, at = now()) {
       const since = at - c.lastVisit;
       return since > Math.max(45 * DAY, 2 * (usualGap(c) ?? 0)) && since < 365 * DAY;
     })
-    .sort((a, b) => b.visits - a.visits || (b.lastVisit ?? 0) - (a.lastVisit ?? 0));
+    // The owner has time for a few calls: first those who were worth most to the business.
+    .sort((a, b) => b.spent - a.spent || b.visits - a.visits || (b.lastVisit ?? 0) - (a.lastVisit ?? 0));
 }
 
 export const loyalCustomers = (ws: string, at = now()) =>

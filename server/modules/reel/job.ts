@@ -13,16 +13,16 @@ import { UserError } from "../../errors";
 import { generateStructured, isBudgetStop } from "../../llm";
 import { wsText } from "../../locale";
 import { assertAi, assertMedia, workspacePlan } from "../../plans";
-import { givenNote } from "../../../shared/profile";
 import type { FilmRoom } from "../../../shared/studio";
 import { thinking } from "../atelier/brain";
 import type { Fault } from "../atelier/browser";
+import { layPhotos, own, saysBusiness } from "../atelier/desk";
 import { canDraw, drawFor } from "../atelier/draw";
 import { inTurn } from "../atelier/job";
 import { layLogo, saysLogo } from "../atelier/logo";
 import { canLift } from "../atelier/lift";
 import { NO_FILES, type Picture } from "../atelier/page";
-import { aiChoice, dropPicture, factsOf, keepPicture, localeOf, ourOwn, photosOf, pictureData, picturesOf, toldOf } from "../atelier/store";
+import { aiChoice, dropPicture, factsOf, keepPicture, localeOf, ourOwn, pictureData, picturesOf, toldOf } from "../atelier/store";
 import { conversation } from "../atelier/talk";
 import { saysFaults } from "../atelier/tools";
 import { setCap, used, withBudgetScope } from "../economy/budget";
@@ -92,9 +92,6 @@ const ideaOf = (plan: string) => {
 // ---- His desk --------------------------------------------------------------------------------------------------------
 
 const STAGE: Record<string, FilmStage> = { plan: "idea", look_up: "idea", listen: "music", compose: "music", score: "music", see_letters: "building", make_picture: "pictures", cut_out: "pictures", touch_up: "pictures", see_picture: "pictures", mark_front: "pictures", write_film: "building", edit_film: "building", look: "looking", hand_in: "trying" };
-/** What the stage needs of a picture beside itself lies with it, under a name no tool shows. */
-const own = (id: string) => picturesOf(id).filter((p) => !p.name.startsWith("."));
-
 function deskOf(f: Film): FilmDesk {
   const { ws, id } = f, at = () => getFilm(ws, id)!, page = { id, ws }, told = toldOf(ws);
   let made = 0, fell = 0;
@@ -145,36 +142,10 @@ function deskOf(f: Film): FilmDesk {
   };
 }
 
-/** The photos picked for this film, or else all the owner gave for their site; as they are, without what a phone writes into them (where, when). None when they asked for a film without pictures. */
-async function layOut(f: Film) {
-  const sharp = (await import("sharp")).default, there = new Set(picturesOf(f.id).map((p) => p.media).filter(Boolean)), site = photosOf(f.ws);
-  const kinds = { me: "the owner", place: "their place", work: "their work", product: "something they sell" } as const, names = new Set(own(f.id).map((p) => p.name));
-  const all = [...f.photos.map((id) => ({ id, kind: site.find((p) => p.id === id)?.kind ?? ("work" as const), about: site.find((p) => p.id === id)?.about ?? "", picked: true })), ...(f.draw && !f.photos.length ? site.map((p) => ({ ...p, picked: false })) : [])].slice(0, 12);
-  for (const p of all) {
-    const m = getMedia(f.ws, p.id);
-    if (!m || there.has(p.id)) continue;
-    let n = 1;
-    while (names.has(`${p.kind}-${n}`)) n++;
-    const name = `${p.kind}-${n}`;
-    try {
-      const r = await sharp(mediaPath(m)).rotate().resize(2200, 2400, { fit: "inside", withoutEnlargement: true }).webp({ quality: 88, effort: 4 }).toBuffer({ resolveWithObject: true });
-      keepPicture(f, { name, w: r.info.width, h: r.info.height, mime: "image/webp", origin: "owner", face: p.kind === "me", sold: p.kind === "product", about: `${p.picked ? "picked by the owner for this film" : kinds[p.kind]}${p.about ? `: ${p.about}` : ""}` }, r.data, p.id);
-      names.add(name);
-    } catch (e) {
-      console.warn("[film] photo:", f.ws, (e as Error).message);
-    }
-  }
-}
-
 // ---- What he is told -------------------------------------------------------------------------------------------------
 
 function brief(f: Film, d: FilmDesk) {
-  const x = d.facts, t = d.told, b = t?.content.brief, said = (k: string, v?: string) => (v?.trim() ? `${k}: ${v.trim()}\n` : ""), photos = d.pictures().filter((p) => p.origin === "owner");
-  return `THE BUSINESS
-${said("Name", x.name)}${said("About, in the owner's words", t?.about)}${t ? said("Not a shop", givenNote(t.profile)) : ""}${said("Their story", b?.story)}${said("What people say or fear", b?.praise)}${said("What is different here", b?.different)}${said("A small thing they always do", b?.detail)}${said("Where", [x.address, x.area].filter(Boolean).join(" | "))}${said("Hours", x.hours)}${said("Phone", x.phone)}Services:
-${x.services.map((s) => `  - ${[s.name, s.price || "no price told", s.duration, s.notes].filter(Boolean).join(" | ")}`).join("\n") || "  none told"}
-${photos.length ? `Photos the owner sent (see_picture shows them, up to nine at once): ${photos.map((p) => `${p.name} (${p.about}, ${p.w}x${p.h})`).join(", ")}.` : "The owner sent no photos: nobody in a picture may be taken for the owner."}
-New pictures: ${d.draw ? `yes, up to ${PICTURES()} in all.` : "no."}${saysLogo(f.ws, d.pictures(), "film")}
+  return `${saysBusiness(d, d.draw ? `yes, up to ${PICTURES()} in all.` : "no.")}${saysLogo(f.ws, d.pictures(), "film")}
 
 WHAT THE OWNER WANTS THE FILM TO BE ABOUT, IN THEIR OWN WORDS:
 "${f.ask}"
@@ -236,7 +207,7 @@ async function make(f: Film) {
   // Cut off while it was being shot: only that is left.
   if (f.stage === "shooting") return finish(f, deskOf(f), f.faults);
   // Once there is a plan the photos are there, but for those the director put away.
-  if (!f.plan) await layOut(f).then(() => layLogo(f));
+  if (!f.plan) await layPhotos(f, "film").then(() => layLogo(f));
   const d = Object.assign(deskOf(f), { lift: await canLift() }), gone = () => used("task", ws, { task: taskOf(f) }) / purse;
   let round: FilmStage | null = null, last = "";
   const tools = inTurn(filmTools(d), (name) => {
