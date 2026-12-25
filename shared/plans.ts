@@ -54,6 +54,11 @@ export const PRICES: Record<Locale, Record<PlanKey, string>> = {
   it: { free: "€0", starter: "€39", pro: "€89", business: "€199", personal: "€12" },
 };
 
+/** The files of the site our designer built, bought once to take along without a plan. The same VAT rule as above. */
+export const SITE_PRICE: Record<Locale, string> = { he: "₪1,490", it: "€390" };
+/** So long on Business in one stretch, and the files are theirs without paying. */
+export const SITE_GIFT_DAYS = 365;
+
 export const isPlanKey = (v: unknown): v is PlanKey => typeof v === "string" && (PLAN_KEYS as readonly string[]).includes(v);
 export const isUnlimited = (n: number) => n >= UNLIMITED;
 

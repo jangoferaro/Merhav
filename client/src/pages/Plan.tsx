@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Check, X } from "lucide-react";
 import type { MessageKey } from "@shared/i18n";
+import { besidePro, formatPrice } from "@shared/addons";
 import type { PlanKey, PlanLimits } from "@shared/plans";
 import { safeLink } from "../../../shared/profile";
 import { AddonsSection } from "../components/AddonsSection";
@@ -28,7 +29,52 @@ type Data = {
   asked: PlanKey[];
   /** Our designer builds this business a site of its own, on a plan. */
   site: boolean;
+  /** The files of that site, to buy once and take along. */
+  files: Files | null;
+  /** What Business includes besides, and what the same costs one by one. */
+  extras: { n: number; keys: string[]; sum: number };
+  /** Films and posts by the design team are open on Business. */
+  crew: boolean;
+  /** The smallest plan that holds what they use, in a trial that has something to go by. */
+  fits: PlanKey | null;
 };
+type Files = { price: string; state: "none" | "can" | "asked" | "yours"; gift: number | null };
+
+/** The site without us: bought once, a folder to take along. */
+function SiteFiles({ files, onChange }: { files: Files; onChange: (f: Files) => void }) {
+  const { t, day } = useI18n();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const yours = files.state === "yours";
+  const ask = async () => {
+    setBusy(true);
+    setError(null);
+    try {
+      onChange((await api<{ files: Files }>("/api/plan/site-files/ask", { body: {} })).files);
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <Card className="flex flex-wrap items-center gap-x-8 gap-y-5 p-5 md:p-6">
+      <div className="min-w-0 flex-1 basis-80 space-y-1.5">
+        <h2 className="text-xl font-bold text-slate-900">{t(yours ? "siteFiles.yours" : "siteFiles.title")}</h2>
+        <p className="leading-relaxed text-slate-700">{t(yours ? "siteFiles.yoursText" : "siteFiles.text")}</p>
+        {!yours && <p className="text-sm leading-relaxed text-slate-600">{t("siteFiles.stays")} {files.gift && t("siteFiles.gift", { date: day(files.gift) })}</p>}
+        <ErrorText error={error} />
+      </div>
+      <div className="flex w-full flex-col gap-3 sm:w-60">
+        {!yours && <p><span className="text-3xl font-extrabold text-slate-900">{files.price}</span> <span className="text-sm text-slate-500">{t("siteFiles.once")}</span></p>}
+        {yours ? <a href="/api/plan/site-files" download className="rounded-lg bg-brand-600 px-4 py-2.5 text-center font-medium text-white hover:bg-brand-700">{t("siteFiles.download")}</a>
+          : files.state === "asked" ? <p role="status" className="text-sm text-emerald-700">{t("siteFiles.asked")}</p>
+          : files.state === "none" ? <><p className="text-sm text-slate-600">{t("siteFiles.none")}</p><a href="/site" className="text-sm font-medium text-brand-600 underline underline-offset-2">{t("siteFiles.build")}</a></>
+          : <Button variant="secondary" className="w-full py-2.5" loading={busy} onClick={ask}>{t("siteFiles.ask")}</Button>}
+      </div>
+    </Card>
+  );
+}
 
 type AgentsActive = {
   limit: number | null;
@@ -164,7 +210,7 @@ const HAS = ["whatsapp", "email", "removeBranding"] as const;
 
 /** What the business has, how much of it is left, and the plans next to one another. */
 export default function Plan() {
-  const { t, num, day } = useI18n();
+  const { t, num, day, locale } = useI18n();
   const [d, setD] = useState<Data | null>(null);
   const [busy, setBusy] = useState<PlanKey | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -212,11 +258,14 @@ export default function Plan() {
       setBusy(null);
     }
   };
+  /** The plan that stands out: the one that fits what they really use, and before that is known the one that has everything. */
+  const chief: PlanKey = d.fits ?? "business";
+  const priceOf = (k: PlanKey) => d.plans.find((p) => p.key === k)?.price ?? "", full = personal ? null : besidePro({ pro: priceOf("pro"), business: priceOf("business") }, d.extras.sum);
   /** The one thing to press on a plan. */
   const take = (k: PlanKey) =>
     k === d.plan && !d.trial ? <Badge color="green">{t("plan.yours")}</Badge>
     : !d.onlinePayment && d.asked.includes(k) ? <p role="status" className="text-sm text-emerald-700">{t("plan.asked")}</p>
-    : <Button variant={personal || k === "pro" ? "primary" : "secondary"} className="w-full py-2.5" loading={busy === k} disabled={!!busy} onClick={() => (d.onlinePayment ? choose(k) : ask(k))}>{t(d.onlinePayment ? "plan.choose" : "plan.ask")}</Button>;
+    : <Button variant={personal || k === chief ? "primary" : "secondary"} className="w-full py-2.5" loading={busy === k} disabled={!!busy} onClick={() => (d.onlinePayment ? choose(k) : ask(k))}>{t(d.onlinePayment ? "plan.choose" : "plan.ask")}</Button>;
 
   const free = d.plans.find((p) => p.key === "free")?.limits, paid = d.plans.filter((p) => p.key !== "free");
   const line = (key: string, on: boolean, text: string, soon = false) => (
@@ -229,10 +278,14 @@ export default function Plan() {
     k === "phoneMinutes" && !l.phoneMinutes ? line(k, false, t("plan.phone"))
     : line(k, true, k === "apps" && l.apps === 1 ? t("plan.apps.one") : l[k] >= UNLIMITED ? t(`plan.${k}.all` as MessageKey) : `${num(l[k])} ${t(`plan.${k}` as MessageKey)}`, k === "phoneMinutes" && d.channels?.phone === false);
   const card = (p: Data["plans"][number], lines: React.ReactNode) => (
-    <Card key={p.key} className={cn("flex flex-col p-5", (p.key === d.plan && !d.trial) || personal ? "ring-2 ring-brand-600" : "")}>
-      <h3 className="text-lg font-bold text-slate-900">{name(p.key)}</h3>
+    <Card key={p.key} className={cn("flex flex-col p-5", (p.key === d.plan && !d.trial) || personal || (p.key === chief && (d.trial || d.plan === "free")) ? "ring-2 ring-brand-600" : "", p.key === chief && !personal && "max-md:order-first")}>
+      <div className="flex min-h-7 flex-wrap items-center justify-between gap-2">
+        <h3 className="text-lg font-bold text-slate-900">{name(p.key)}</h3>
+        {!personal && (d.fits ? p.key === d.fits && <Badge color="green">{t("plan.fit")}</Badge> : p.key === "business" && <Badge color="green">{t("plan.best")}</Badge>)}
+      </div>
+      {!personal && <p className="text-[15px] text-slate-600">{t(`plan.for.${p.key}` as MessageKey)}</p>}
       <p className="mt-0.5"><span className="text-3xl font-extrabold text-slate-900">{p.price}</span> <span className="text-sm text-slate-500">{t("plan.perMonth")}</span></p>
-      {d.trial && p.key === "pro" && <p className="mt-1.5 text-sm text-brand-700">{t("plan.trialLike")}</p>}
+      {!personal && <p className="mt-1 text-sm text-slate-600 md:min-h-5">{p.key === "business" && full ? t("plan.extrasWorth", { full: formatPrice(full, locale) }) : d.trial && p.key === "pro" && t("plan.trialLike")}</p>}
       <div className="mt-4 flex-1 text-[15px] text-slate-800">{lines}</div>
       <div className="mt-5">{take(p.key)}</div>
     </Card>
@@ -308,9 +361,19 @@ export default function Plan() {
             <div className="grid gap-4 md:grid-cols-3">
               {paid.map((p) => card(p, (
                 <ul className="space-y-2">
+                  {p.key === "business" && d.extras.n > 0 && (
+                    <li>
+                      <details className="group">
+                        <summary className="flex cursor-pointer list-none items-start gap-2 font-medium"><Check className="mt-0.5 size-4 shrink-0 text-emerald-600" aria-hidden /><span>{t("plan.extras", { n: num(d.extras.n) })} <span className="font-normal text-brand-600 underline underline-offset-2 group-open:hidden">{t("plan.extrasShow")}</span></span></summary>
+                        <p className="ps-6 pt-1 text-sm leading-relaxed text-slate-600">{d.extras.keys.map((k) => t(`addons.${k}.name` as MessageKey)).join(", ")}.</p>
+                      </details>
+                    </li>
+                  )}
+                  {p.key === "business" && d.crew && line("crew", true, t("plan.crew"))}
                   {MAIN.map((k) => many(p.limits, k))}
                   {d.site && line("site", true, t("plan.site"))}
                   {line("customDomain", p.limits.customDomain, t("plan.feature.customDomain"))}
+                  {p.key === "business" && d.site && line("gift", true, t("plan.giftSite"))}
                   {all && REST.map((k) => many(p.limits, k))}
                   {all && HAS.map((k) => line(k, p.limits[k], t(`plan.feature.${k}`), k === "whatsapp" && d.channels?.whatsapp === false))}
                 </ul>
@@ -327,6 +390,7 @@ export default function Plan() {
         )}
         {personal && <p className="mt-3 text-sm text-slate-600">{t("plan.vatNote")}</p>}
       </section>
+      {!personal && d.files && <SiteFiles files={d.files} onChange={(files) => setD({ ...d, files })} />}
       {!personal && <AddonsSection plan={d.trial ? "trial" : d.plan} />}
     </div>
   );

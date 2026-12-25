@@ -77,7 +77,12 @@ describe("our site and the business pages as words alone", () => {
       expect(P.questions(lines).length).toBeGreaterThan(5);
       expect(all).not.toMatch(/[<>]|undefined|&\w+;/);
       expect(all).not.toMatch(l === "he" ? /המחשה|עצירת תנועה|בואו נתחיל/ : /Kickboxing ·|Ferma le animazioni|Prova gratis/);
-      expect(new Set(lines.filter((x) => x.t === "li").map((x) => x.s)).size).toBe(lines.filter((x) => x.t === "li").length);
+      // Nothing is said twice, but for what two plans have in common.
+      const from = lines.findIndex((x) => x.t === "h3" && x.s === "Starter"), to = from + lines.slice(from).findIndex((x) => x.t === "h2");
+      const once = lines.filter((x, i) => x.t === "li" && (i < from || i >= to)).map((x) => x.s);
+      expect(new Set(once).size).toBe(once.length);
+      expect(from).toBeGreaterThan(0);
+      for (const x of l === "he" ? ["₪169", "₪399", "₪949", "₪1,490"] : ["€39", "€89", "€199", "€390"]) expect(lines.slice(from, to).map((y) => y.s).join("\n")).toContain(x);
     }
     expect(pages.it.some((x) => x.s === "WhatsApp con il team (In arrivo)")).toBe(true);
     expect(pages.it.map((x) => x.s).join()).not.toContain("BEESNESS");

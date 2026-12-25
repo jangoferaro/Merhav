@@ -12,7 +12,8 @@ import { useReveal } from "../lib/reveal";
 import { motionOff } from "../lib/motion";
 import { MotionToggle } from "../components/MotionToggle";
 import { LEGAL_IT } from "./LegalIt";
-import { TRIAL_DAYS } from "@shared/plans";
+import { PRICES, SITE_PRICE, TRIAL_DAYS } from "@shared/plans";
+import { HomePrices } from "../components/HomePrices";
 import { SiteCheck } from "../components/SiteCheck";
 
 /*
@@ -106,7 +107,8 @@ const FAQ = [
   { q: "E se l'assistente non sa rispondere?", a: "Lo dice al cliente, registra la richiesta e avvisa te. Non inventa: risponde solo con le informazioni che gli hai dato." },
   { q: "Posso parlare con il team a voce?", a: "Sì. Nell'ufficio dal vivo parli con il team e ti risponde anche a voce. I vocali su WhatsApp a Chiara, la direttrice del team, sono in arrivo." },
   { q: "Si collega alla mia agenda e alla mia email?", a: "Sì, con Google. L'agenda: gli orari occupati non vengono offerti ai clienti e ogni appuntamento finisce nel tuo calendario. Gmail, se vuoi: il team legge, riassume e prepara bozze di risposta, ma non invia mai email al posto tuo." },
-  { q: "Quanto costa?", a: `Provi gratis per ${TRIAL_DAYS} giorni tutto quello che include il piano Pro, senza carta di credito. Poi scegli il piano adatto alla tua attività, oppure resti sul piano gratuito.` },
+  { q: "Quanto costa?", a: `Provi gratis per ${TRIAL_DAYS} giorni tutto quello che include il piano Pro, senza carta di credito. Poi scegli il piano: Starter a ${PRICES.it.starter}, Pro a ${PRICES.it.pro} o Business a ${PRICES.it.business} al mese, IVA esclusa. Oppure resti sul piano gratuito.` },
+  { q: "Posso comprare solo il sito?", a: `Sì. Costruiamo il sito e, se ti piace, compri i file con un pagamento unico di ${SITE_PRICE.it} più IVA. Li metti su qualsiasi hosting e puoi andartene senza piano. La chat, l'agenda e le modifiche del team restano nel piano.` },
 ] as const;
 
 export default function LandingIt() {
@@ -126,6 +128,7 @@ export default function LandingIt() {
           <Logo className="text-2xl md:text-3xl" />
           <nav className="flex shrink-0 items-center gap-1 md:gap-2">
             <a href="#controllo" className="hidden whitespace-nowrap rounded-full px-3 py-2 text-sm font-medium text-nero/80 hover:bg-nero/5 md:inline md:px-4 md:text-base">Controllo gratuito</a>
+            <a href="#prices" className="hidden whitespace-nowrap rounded-full px-3 py-2 text-sm font-medium text-nero/80 hover:bg-nero/5 md:inline md:px-4 md:text-base">Prezzi</a>
             <Link href="/login" className="whitespace-nowrap rounded-full px-3 py-2 text-sm font-medium text-nero/80 hover:bg-nero/5 md:px-4 md:text-base">Accedi</Link>
             <Link href="/register" className="whitespace-nowrap rounded-full bg-nero px-4 py-2 text-sm font-semibold text-crema hover:bg-nero/90 md:px-5 md:text-base">Prova gratis</Link>
           </nav>
@@ -300,6 +303,8 @@ export default function LandingIt() {
           </div>
         </div>
       </section>
+
+      <HomePrices locale="it" />
 
       <section className="mx-auto max-w-3xl px-6 py-20">
         <h2 data-reveal className="text-center text-3xl font-extrabold text-nero">Domande frequenti</h2>

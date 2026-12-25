@@ -13,7 +13,7 @@ import { wsText } from "../../locale";
 import { mailConfigured, sendMail } from "../../mailer";
 import { logActivity, now } from "../../db";
 import { ownerPhoto } from "../../profession/design/carry";
-import { PRICES } from "../../../shared/plans";
+import { PRICES, SITE_PRICE } from "../../../shared/plans";
 import { FARS, LOOKS, type Far, type Look } from "../../../shared/siteLook";
 import { localHour } from "../nudges";
 import { ownerChannel, ownerEmail, teamLead, writeToOwner } from "../ownerline";
@@ -51,7 +51,7 @@ const hears = (ws: string) => ({ wa: "They get a WhatsApp message when it is rea
 /** What a plan costs, for an owner who has to be on one first. */
 const plans = (ws: string) => {
   const loc = localeOf(ws);
-  return `${at("/plan")} (a month: ${(["starter", "pro", "business"] as const).map((k) => `${wsText(ws, `plan.name.${k}`)} ${PRICES[loc][k]}`).join(", ")}, ${loc === "it" ? "before VAT" : "VAT included"}; they press the one they want there, and we write back to arrange it)`;
+  return `${at("/plan")} (a month: ${(["starter", "pro", "business"] as const).map((k) => `${wsText(ws, `plan.name.${k}`)} ${PRICES[loc][k]}`).join(", ")}, ${loc === "it" ? "before VAT" : "VAT included"}; they press the one they want there, and we write back to arrange it; on the same screen they can buy the finished site as files, once, for ${SITE_PRICE[loc]}, and go on without a plan)`;
 };
 /** What they answered about pictures made with AI: nobody asks twice, and nobody promises the designer what they did not allow. */
 const AI = { me: "new pictures of the owner out of their own photos too", things: "only of things and places, none of the owner", none: "none" } as const;

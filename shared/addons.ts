@@ -95,5 +95,18 @@ export const productReady = (k: ProductKey) => (isBundleKey(k) ? BUNDLES[k].item
 export const productPrice = (k: ProductKey, locale: Locale) => (isBundleKey(k) ? BUNDLES[k].price[locale] : ADDONS[k].price[locale]);
 export const productItems = (k: ProductKey): AddonKey[] => (isBundleKey(k) ? BUNDLES[k].items : [k]);
 
+/** Add-ons that need a phone/WhatsApp line: not sold on a server where Twilio isn't set up. */
+export const NEEDS_LINE: ReadonlySet<AddonKey> = new Set<AddonKey>(["phone", "broadcast", "ownNumber", "leadCallback", "assistantCalls"]);
+/** What Pro costs with the same add-ons, when that is more than Business; null when it is not, and then nobody is told to compare. */
+export function besidePro(prices: { pro: string; business: string }, sum: number) {
+  const n = (s: string) => Number(s.replace(/\D/g, "")), full = n(prices.pro) + sum;
+  return full > n(prices.business) ? full : null;
+}
+/** What Business includes that can be had today, and what the same costs one by one beside another plan. `line`: phone and WhatsApp work here. */
+export function extrasOf(loc: Locale, line: boolean) {
+  const keys = ADDON_KEYS.filter((k) => ADDONS[k].ready && soldIn(k, loc) && (line || !NEEDS_LINE.has(k)));
+  return { keys, sum: keys.reduce((s, k) => s + ADDONS[k].price[loc], 0) };
+}
+
 /** Shown price, in the market's currency. */
-export const formatPrice = (n: number, locale: Locale) => (locale === "he" ? `₪${n}` : `€${n}`);
+export const formatPrice = (n: number, locale: Locale) => `${locale === "he" ? "₪" : "€"}${n.toLocaleString("en-US")}`;

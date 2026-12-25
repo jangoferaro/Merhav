@@ -1,7 +1,7 @@
 import { db, now } from "../db";
 import { UserError } from "../errors";
 import { workspaceLocale } from "../locale";
-import { ADDONS, ADDON_KEYS, BUNDLE_KEYS, isProductKey, productItems, productPrice, productReady, soldIn, isBundleKey, type AddonKey, type ProductKey } from "../../shared/addons";
+import { ADDONS, ADDON_KEYS, BUNDLE_KEYS, NEEDS_LINE, extrasOf, isProductKey, productItems, productPrice, productReady, soldIn, isBundleKey, type AddonKey, type ProductKey } from "../../shared/addons";
 import { PERSONAL_CALLS, type PlanKey } from "../../shared/plans";
 // A cycle with plans.ts (it applies the add-ons to the limits): fine, both sides only use functions.
 import { workspacePlan } from "../plans";
@@ -19,11 +19,12 @@ export function boughtProducts(ws: string, at = now()): AddonRow[] {
   return (db().prepare("SELECT * FROM addon_subscriptions WHERE workspace_id = ?").all(ws) as AddonRow[]).filter((r) => r.period_end > at && r.status !== "ended");
 }
 
-/** Add-ons that need a phone/WhatsApp line: not sold on a server where Twilio isn't set up. */
-const NEEDS_TWILIO = new Set<AddonKey>(["phone", "broadcast", "ownNumber", "leadCallback", "assistantCalls"]);
+const lineReady = () => Boolean(process.env.TWILIO_ACCOUNT_SID && process.env.TWILIO_AUTH_TOKEN);
+/** What Business includes that works on this server today. */
+export const extrasHere = (ws: string) => extrasOf(workspaceLocale(ws), lineReady());
 /** On sale here and now: ready, and what it needs (Twilio) is set up. The plan page shows "coming soon" otherwise. */
 export const sellable = (k: ProductKey) =>
-  productReady(k) && productItems(k).every((i) => !NEEDS_TWILIO.has(i) || Boolean(process.env.TWILIO_ACCOUNT_SID && process.env.TWILIO_AUTH_TOKEN));
+  productReady(k) && productItems(k).every((i) => !NEEDS_LINE.has(i) || lineReady());
 
 /** Ready in the catalog, or switched on early on this server (ADDONS_ON=videoAgent,twin) to try it before it is sold. */
 export const addonLive = (k: AddonKey) => ADDONS[k].ready || (process.env.ADDONS_ON ?? "").split(",").map((x) => x.trim()).includes(k);

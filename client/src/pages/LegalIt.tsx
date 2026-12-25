@@ -100,6 +100,9 @@ export function TermsIt() {
       <p>
         Ogni nuovo account ha una prova gratuita di {TRIAL_DAYS} giorni, senza carta di credito. Al termine si può continuare con un piano a pagamento, ai prezzi indicati al momento dell'adesione, più IVA. L'abbonamento si può disdire in qualsiasi momento; la disdetta ha effetto alla fine del periodo già pagato.
       </p>
+      <p>
+        È possibile anche acquistare, con un pagamento unico al prezzo indicato sul sito più IVA, i file del sito costruito per l'attività e proseguire senza piano. Il pagamento riguarda la preparazione e la consegna dei file: pagina, immagini e caratteri, utilizzabili su qualsiasi hosting. Chi resta con il piano Business per un anno continuativo li riceve senza pagamento. Chat, agenda, modifiche e assistenza sono comprese solo nel piano.
+      </p>
       <h2>6. Limiti mensili</h2>
       <p>
         Ogni piano comprende ogni mese un numero di risposte ai clienti, di richieste al team, di immagini e video e, dove previsto, di minuti di risposta telefonica, come indicato nella pagina del piano. Quando un limite è raggiunto, le richieste dei clienti non vanno perse: passano all'attività, che le gestisce direttamente, e al telefono l'assistente invita a scrivere su WhatsApp.
@@ -110,7 +113,7 @@ export function TermsIt() {
       </p>
       <h2>8. Proprietà intellettuale</h2>
       <p>
-        I contenuti caricati dall'attività, e quelli creati per lei con il Servizio, appartengono all'attività. La piattaforma, il software e il marchio appartengono a {OPERATOR.name}.
+        I contenuti caricati dall'attività, e quelli creati per lei con il Servizio, appartengono all'attività. I file del sito consegnati all'attività, codice della pagina compreso, sono suoi da usare e modificare; i caratteri seguono la licenza allegata. La piattaforma, il software e il marchio appartengono a {OPERATOR.name}.
       </p>
       <h2>9. Responsabilità</h2>
       <p>

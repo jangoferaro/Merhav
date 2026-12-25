@@ -754,7 +754,8 @@ core.get(
     res.json(
       db()
         .prepare(
-          `SELECT w.id, w.name, w.plan, w.locale, w.whatsapp_from, w.trial_ends_at, w.created_at,
+          `SELECT w.id, w.name, w.plan, w.locale, w.whatsapp_from, w.trial_ends_at, w.created_at, w.site_owned,
+            EXISTS (SELECT 1 FROM site_pages p WHERE p.workspace_id = w.id AND p.status = 'live') AS site,
             (SELECT group_concat(u.email) FROM members m JOIN users u ON u.id = m.user_id WHERE m.workspace_id = w.id) AS emails,
             (SELECT count(*) FROM apps a WHERE a.workspace_id = w.id) AS apps,
             (SELECT count(*) FROM agents g WHERE g.workspace_id = w.id) AS agents,
@@ -799,13 +800,15 @@ core.patch(
   requireAdmin,
   h(async (req, res) => {
     const input = z
-      .object({ plan: z.enum(PLAN_KEYS).optional(), whatsapp_from: z.string().regex(/^(\+\d{7,15})?$/).optional(), trial_days: z.number().int().min(0).max(365).optional() })
+      .object({ plan: z.enum(PLAN_KEYS).optional(), whatsapp_from: z.string().regex(/^(\+\d{7,15})?$/).optional(), trial_days: z.number().int().min(0).max(365).optional(), site_owned: z.boolean().optional() })
       .parse(req.body);
     if (input.plan) db().prepare("UPDATE workspaces SET plan = ? WHERE id = ?").run(input.plan, req.params.id);
     if (input.whatsapp_from !== undefined) db().prepare("UPDATE workspaces SET whatsapp_from = ? WHERE id = ?").run(input.whatsapp_from, req.params.id);
     if (input.whatsapp_from) (await import("../modules/ownNumber")).senderSet(req.params.id, input.whatsapp_from);
     // Pilot businesses get a longer trial: set its end N days from now.
     if (input.trial_days !== undefined) db().prepare("UPDATE workspaces SET trial_ends_at = ? WHERE id = ?").run(now() + input.trial_days * 864e5, req.params.id);
+    // The files of their site were paid for: from now on they are theirs to take.
+    if (input.site_owned !== undefined) await (await import("../modules/siteFiles")).giveFiles(req.params.id, input.site_owned);
     res.json({ ok: true });
   })
 );

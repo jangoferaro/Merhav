@@ -14,6 +14,7 @@ import { db, newId, now, tx } from "../../db";
 import { UserError } from "../../errors";
 import { workspaceLocale } from "../../locale";
 import { ownerIsAdmin, workspacePlan } from "../../plans";
+import { SITE_GIFT_DAYS } from "../../../shared/plans";
 import { parseProfile } from "../../../shared/profile";
 import { wsText } from "../../locale";
 import { brandFor } from "../../../shared/brand";
@@ -89,11 +90,16 @@ export const pagesOf = (ws: string) => (db().prepare("SELECT * FROM site_pages W
  * A page made in the free month is online for that month, and after it with a plan. Until there is one, visitors see the
  * standard page and this one is kept as it is; the day they are on a plan it is back, without anybody doing anything.
  */
-export const asleep = (p: Page) => p.trial > 0 && !onPlan(p.ws) && !workspacePlan(p.ws).trial;
+export const asleep = (p: Page) => p.trial > 0 && !onPlan(p.ws) && !workspacePlan(p.ws).trial && !filesOwned(p.ws);
+/** The files of the site are theirs: bought, or a year on Business. Such a site stays online here too, plan or not. */
+export function filesOwned(ws: string) {
+  const r = db().prepare("SELECT plan, plan_since, site_owned FROM workspaces WHERE id = ?").get(ws) as { plan: string; plan_since: number; site_owned: number } | undefined;
+  return !!r && (r.site_owned > 0 || (r.plan === "business" && r.plan_since > 0 && now() - r.plan_since >= SITE_GIFT_DAYS * 86_400_000));
+}
 /** The same for whoever tells the owner: the day the free month ends for their site, made or not made yet, and whether it is over. Null: nothing of the kind. */
 export function freeUntil(ws: string): { until: number; over: boolean } | null {
   const { trial, trialEndsAt } = workspacePlan(ws), p = livePage(ws) ?? nextPage(ws);
-  if (p ? !p.trial || onPlan(ws) : !freeMonth(ws) || locked(ws)) return null;
+  if (p ? !p.trial || onPlan(ws) || filesOwned(ws) : !freeMonth(ws) || locked(ws)) return null;
   return { until: trialEndsAt ?? 0, over: !trial };
 }
 /** The page the public sees now, when it is one of ours; null when it is the standard one. */
@@ -115,8 +121,9 @@ export const nextPage = (ws: string) => {
 /** Pages of free months, by the clock (team.ts): whoever is on a plan by now has theirs like every customer, whatever comes after. */
 export function trialPages() {
   const all = db().prepare("SELECT id, workspace_id AS ws, status, trial FROM site_pages WHERE trial > 0").all() as Pick<Page, "id" | "ws" | "status" | "trial">[];
-  for (const p of all) if (onPlan(p.ws)) markTrial(p.id, 0);
-  return all.filter((p) => !onPlan(p.ws));
+  const theirs = (p: { ws: string }) => onPlan(p.ws) || filesOwned(p.ws);
+  for (const p of all) if (theirs(p)) markTrial(p.id, 0);
+  return all.filter((p) => !theirs(p));
 }
 /** 0: theirs for good. 2: they heard that the month ends. 3: that it is over. */
 export const markTrial = (id: string, now: 0 | 2 | 3) => void db().prepare("UPDATE site_pages SET trial = ? WHERE id = ?").run(now, id);

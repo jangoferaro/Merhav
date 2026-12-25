@@ -1987,7 +1987,7 @@ describe.each(["he", "it"] as const)("the team knows the site our designer build
   it("whoever does not pay yet: said plainly, and nobody can start it", async () => {
     process.env.SITE_WORKSHOP = "paying";
     const b = team(l);
-    expect(await b.lead()).toMatch(/for businesses on a paid plan[\s\S]*\/plan \(a month: Starter (₪169|€39), Pro (₪399|€89), Business (₪949|€199), [\s\S]*arrange it\)\. Never say that it has begun, or that it is free/);
+    expect(await b.lead()).toMatch(/for businesses on a paid plan[\s\S]*\/plan \(a month: Starter (₪169|€39), Pro (₪399|€89), Business (₪949|€199), [\s\S]*arrange it; [^)]*buy the finished site as files, once, for (₪1,490|€390), and go on without a plan\)\. Never say that it has begun, or that it is free/);
     expect((await b.lead()).includes("finished examples")).toBe(l === "he");
     expect(names(b.ws)).toEqual([]);
     expect(noneYet(b.ws)).toBe(false);

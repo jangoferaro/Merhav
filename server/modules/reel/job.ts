@@ -45,12 +45,12 @@ const LONG: [number, number] = [10, 20];
 
 // ---- Whom he works for, and what it may cost ------------------------------------------------------------------------
 
-/** Nobody, unless STUDIO_REEL is set. "own": the platform owner's own business. "paying": whoever is on a plan too. Everybody else has the reel as it was. */
+/** Nobody, unless STUDIO_REEL is set. "own": the platform owner's own business. "business": whoever is on Business too. "paying": whoever is on a plan too. Everybody else has the reel as it was. */
 export function filmsOn(ws: string) {
   const to = process.env.STUDIO_REEL ?? "";
-  if (!/^(own|paying)$/.test(to)) return false;
+  if (!/^(own|paying|business)$/.test(to)) return false;
   const { plan, trial } = workspacePlan(ws);
-  return ourOwn(ws) || (to === "paying" && plan !== "free" && plan !== "personal" && !trial);
+  return ourOwn(ws) || (!trial && (to === "business" ? plan === "business" : to === "paying" && plan !== "free" && plan !== "personal"));
 }
 /** What one film may cost us in dollars, its pictures included. */
 const WHOLE = () => Math.min(Number(process.env.REEL_USD) || 2, Number(process.env.BUDGET_TASK_USD) || Infinity);

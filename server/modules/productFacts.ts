@@ -1,7 +1,7 @@
 import { ENV } from "../env";
 import { translate } from "../../shared/i18n";
 import type { MessageKey } from "../../shared/i18n";
-import { PLANS, PRICES, PERSONAL_CALLS, TRIAL_DAYS, BUSINESS_PLAN_KEYS } from "../../shared/plans";
+import { PLANS, PRICES, PERSONAL_CALLS, SITE_PRICE, TRIAL_DAYS, BUSINESS_PLAN_KEYS } from "../../shared/plans";
 import { ADDONS, ADDON_KEYS, BUNDLES, BUNDLE_KEYS, soldIn } from "../../shared/addons";
 import { sellable } from "./addons";
 import { growReady } from "./grow";
@@ -76,6 +76,7 @@ export function productFacts() {
   return [
     FEATURES,
     `## מסלולים (המחירים כוללים מע"מ)\n${TRIAL_DAYS} יום ניסיון חינם עם כל מה שיש ב-Pro, בלי כרטיס אשראי (המלא נפתח אחרי אימות המייל). אחר כך בוחרים מסלול, או נשארים בחינמי.\n${plans.join("\n")}`,
+    `## קניית האתר בלי מסלול\nאתר שבנינו לעסק ועלה לאוויר אפשר לקנות בתשלום אחד, ${SITE_PRICE.he}: תיקייה עם העמוד, התמונות והגופנים, להעלאה לכל אחסון. הצ'אט, היומן והשינויים של הצוות נשארים במסלול. שנה ברצף ב-Business: הקבצים במתנה. מבקשים בעמוד המסלול.`,
     `## עוזרת אישית בלבד (לאנשים פרטיים, לא לעסק)\nנירית לבד, בלי צוות: ${PRICES.he.personal} לחודש, ${PERSONAL_CALLS.paid} שיחות בחודש (${PERSONAL_CALLS.trial} שיחות בניסיון). נרשמים ב-beesness.ai/personal.`,
     `## תוספות (Starter ו-Pro קונים לפי צורך. ב-Business כולן כלולות)\n${addons.join("\n")}`,
     `## חבילות\n${bundles.join("\n")}`,

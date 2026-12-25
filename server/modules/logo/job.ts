@@ -37,12 +37,12 @@ import { build, craft, faultsOf, logoTools, type Draft, type LogoDesk } from "./
 
 // ---- Whom it is for, and what it may cost ---------------------------------------------------------------------------
 
-/** Nobody, unless BRAND_LOGO is set. "own": the platform owner's own business. "paying": whoever is on a plan too. Everybody else has the brand screen as it was. */
+/** Nobody, unless BRAND_LOGO is set. "own": the platform owner's own business. "business": whoever is on Business too. "paying": whoever is on a plan too. Everybody else has the brand screen as it was. */
 export function logosOn(ws: string) {
   const to = process.env.BRAND_LOGO ?? "";
-  if (!/^(own|paying)$/.test(to)) return false;
+  if (!/^(own|paying|business)$/.test(to)) return false;
   const { plan, trial } = workspacePlan(ws);
-  return ourOwn(ws) || (to === "paying" && plan !== "free" && plan !== "personal" && !trial);
+  return ourOwn(ws) || (!trial && (to === "business" ? plan === "business" : to === "paying" && plan !== "free" && plan !== "personal"));
 }
 /** What one logo, and one change to it, may cost us in dollars. */
 const usd = (key: string, by: number) => Math.min(Number(process.env[key]) || by, Number(process.env.BUDGET_TASK_USD) || Infinity);

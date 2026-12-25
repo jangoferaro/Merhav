@@ -7,7 +7,7 @@ import { PLAN_KEYS } from "@shared/plans";
 import type { MessageKey } from "@shared/i18n";
 import { Button, Card, ErrorText, Input, PageHeader, Select } from "../components/ui";
 
-type W = { id: string; name: string; plan: string; locale?: string; whatsapp_from?: string; trial_ends_at?: number | null; created_at: number; emails: string; apps: number; agents: number; tokens: number };
+type W = { id: string; name: string; plan: string; locale?: string; whatsapp_from?: string; trial_ends_at?: number | null; site?: number; site_owned?: number; created_at: number; emails: string; apps: number; agents: number; tokens: number };
 
 export default function Admin() {
   const { me } = useAuth();
@@ -46,6 +46,18 @@ export default function Admin() {
                   </Select>
                 </td>
                 <td className="px-4 py-2.5 whitespace-nowrap text-xs">
+                  {!!w.site && (
+                    <button
+                      className="mb-1 block text-brand-600 underline"
+                      onClick={async () => {
+                        if (!w.site_owned && !(await confirmDialog(t("admin.siteGiveSure", { business: w.name })))) return;
+                        await api(`/api/admin/workspaces/${w.id}`, { method: "PATCH", body: { site_owned: !w.site_owned } }).catch((err) => notify(err.message));
+                        load();
+                      }}
+                    >
+                      {t(w.site_owned ? "admin.siteGiven" : "admin.siteGive")}
+                    </button>
+                  )}
                   {w.trial_ends_at && w.trial_ends_at > Date.now() ? fmtDate(w.trial_ends_at) : "—"}
                   <button
                     className="ms-2 text-brand-600 underline"

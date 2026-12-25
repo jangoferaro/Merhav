@@ -6,6 +6,7 @@ import path from "node:path";
 import crypto from "node:crypto";
 import { ENV } from "./env";
 import { migrateSchedule } from "./scheduleSchema";
+import { SITE_GIFT_DAYS } from "../shared/plans";
 
 // Loaded through require so bundlers (vite/vitest) leave the built-in module alone.
 const { DatabaseSync } = createRequire(import.meta.url)("node:sqlite") as typeof import("node:sqlite");
@@ -400,6 +401,18 @@ function migrate(d: DB) {
   // business column is not named workspace_id, which deletion clears).
   d.exec(`CREATE TABLE IF NOT EXISTS trial_ledger (key TEXT PRIMARY KEY, business TEXT NOT NULL, at INTEGER NOT NULL)`);
   addColumnIfMissing(d, "workspaces", "trial_full", "INTEGER NOT NULL DEFAULT 1");
+  // Since when a business is on its plan, and when the files of its site became its own (0: they are not): bought
+  // (modules/siteFiles.ts), or a year on Business, which stays true when the plan ends.
+  if (!(d.prepare("PRAGMA table_info(workspaces)").all() as { name: string }[]).some((c) => c.name === "plan_since")) {
+    d.exec("ALTER TABLE workspaces ADD COLUMN plan_since INTEGER NOT NULL DEFAULT 0");
+    d.exec(`UPDATE workspaces SET plan_since = ${now()} WHERE plan != 'free'`);
+  }
+  addColumnIfMissing(d, "workspaces", "site_owned", "INTEGER NOT NULL DEFAULT 0");
+  d.exec(`CREATE TRIGGER IF NOT EXISTS plan_moved AFTER UPDATE OF plan ON workspaces WHEN OLD.plan IS NOT NEW.plan BEGIN
+    UPDATE workspaces SET plan_since = CAST(strftime('%s','now') AS INTEGER) * 1000,
+      site_owned = CASE WHEN OLD.site_owned = 0 AND OLD.plan = 'business' AND OLD.plan_since > 0 AND CAST(strftime('%s','now') AS INTEGER) * 1000 - OLD.plan_since >= ${SITE_GIFT_DAYS * 864e5} THEN CAST(strftime('%s','now') AS INTEGER) * 1000 ELSE OLD.site_owned END
+      WHERE id = NEW.id;
+  END`);
   d.exec(`CREATE TABLE IF NOT EXISTS entitlement_lapses (workspace_id TEXT NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE, what TEXT NOT NULL, since INTEGER NOT NULL, PRIMARY KEY (workspace_id, what))`);
   d.exec(`CREATE TABLE IF NOT EXISTS media_deleted (workspace_id TEXT NOT NULL, counted INTEGER NOT NULL, created_at INTEGER NOT NULL)`);
   d.exec(`CREATE TABLE IF NOT EXISTS email_verify (token_hash TEXT PRIMARY KEY, user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE, expires_at INTEGER NOT NULL, used_at INTEGER)`);

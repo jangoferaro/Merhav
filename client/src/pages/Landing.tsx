@@ -9,7 +9,8 @@ import { FlappingBee } from "../components/Bee";
 import { SiteCheck } from "../components/SiteCheck";
 import LandingIt from "./LandingIt";
 import { HOME } from "@shared/home";
-import { TRIAL_DAYS } from "@shared/plans";
+import { PRICES, SITE_PRICE, TRIAL_DAYS } from "@shared/plans";
+import { HomePrices } from "../components/HomePrices";
 
 /*
  * Landing page of the Israeli market (BEESNESS.ai), built on the brand book v1.0:
@@ -79,7 +80,8 @@ const FAQ = [
   { q: "מה קורה כשהסוכן לא יודע לענות?", a: "הוא לא ממציא. הוא מעביר את השיחה אליכם עם סיכום קצר, ואתם ממשיכים מאותה נקודה." },
   { q: "אפשר לדבר עם הצוות בקול?", a: "כן. מקליטים הודעה קולית בוואטסאפ או מדברים במיקרופון במשרד, ושומעים את התשובה. לקוח ששולח הודעה קולית מקבל תשובה בכתב וגם בקול, ומי שמתקשר לעסק מקבל מענה טלפוני." },
   { q: "זה מתחבר ליומן ולמייל שלי?", a: "יומן Google מתחבר בלחיצה: הזמנים התפוסים שלכם לא נפתחים ללקוחות, וכל תור חדש נכנס ליומן. אפשר לחבר גם את Gmail, והצוות יסכם לכם מיילים ויכין טיוטות. הוא אף פעם לא שולח מייל בשמכם." },
-  { q: "כמה זה עולה?", a: `${TRIAL_DAYS} יום ניסיון עם כל מה שכלול במסלול Pro, בלי כרטיס אשראי. אחר כך בוחרים מסלול, ויש גם מסלול חינמי.` },
+  { q: "כמה זה עולה?", a: `${TRIAL_DAYS} יום ניסיון עם כל מה שכלול במסלול Pro, בלי כרטיס אשראי. אחר כך בוחרים מסלול: Starter ב-${PRICES.he.starter}, Pro ב-${PRICES.he.pro} או Business ב-${PRICES.he.business} לחודש, כולל מע"מ. יש גם מסלול חינמי.` },
+  { q: "אפשר רק לקנות אתר?", a: `כן. אנחנו בונים לכם אתר, ואם הוא מוצא חן בעיניכם קונים את הקבצים ב-${SITE_PRICE.he}, תשלום אחד. אפשר להעלות אותם לכל אחסון ולצאת בלי מסלול. הצ'אט, היומן והשינויים של הצוות נשארים במסלול.` },
 ] as const;
 
 function Bee({ className = "", reverse = false }: { className?: string; reverse?: boolean }) {
@@ -260,6 +262,7 @@ export default function Landing() {
             <a href="#office" className="transition duration-200 hover:text-ink/70">המשרד החי</a>
             <a href="#check" className="transition duration-200 hover:text-ink/70">בדיקה חינמית</a>
             <a href="#how" className="transition duration-200 hover:text-ink/70">איך זה עובד</a>
+            <a href="#prices" className="transition duration-200 hover:text-ink/70">מחירים</a>
             <a href="#faq" className="transition duration-200 hover:text-ink/70">שאלות</a>
           </nav>
           <div className="ms-auto flex items-center gap-2 md:ms-0">
@@ -436,6 +439,8 @@ export default function Landing() {
           </div>
         </div>
       </section>
+
+      <HomePrices locale="he" />
 
       {/* FAQ */}
       <section id="faq" className="scroll-mt-6 bg-white px-6 py-20 md:py-28">

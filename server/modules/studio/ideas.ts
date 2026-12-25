@@ -20,12 +20,12 @@ import { comingUp } from "./calendar";
 
 // ---- Who has it, and what it may cost --------------------------------------------------------------------------------
 
-/** Nobody, unless STUDIO_IDEAS is set ("own": the platform owner's own business; "paying": whoever is on a plan too). Everybody else has the four beginnings as they were. */
+/** Nobody, unless STUDIO_IDEAS is set ("own": the platform owner's own business; "business": whoever is on Business too. "paying": whoever is on a plan too). Everybody else has the four beginnings as they were. */
 export function ideasOn(ws: string) {
   const to = process.env.STUDIO_IDEAS ?? "";
-  if (!/^(own|paying)$/.test(to)) return false;
+  if (!/^(own|paying|business)$/.test(to)) return false;
   const { plan, trial } = workspacePlan(ws);
-  return ourOwn(ws) || (to === "paying" && plan !== "free" && plan !== "personal" && !trial);
+  return ourOwn(ws) || (!trial && (to === "business" ? plan === "business" : to === "paying" && plan !== "free" && plan !== "personal"));
 }
 /** Presses of one business in a day; what one may cost; and all of them together in a calendar month, in dollars. */
 const DAILY = () => Number(process.env.IDEAS_DAY) || 4;

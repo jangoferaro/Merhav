@@ -14,8 +14,12 @@ import { linkBase, sendMail } from "../mailer";
 import { h, isOwnerUser, ws } from "./util";
 import { cancel as cardcomCancel, cardcomReady, checkout as cardcomCheckout, confirm as cardcomConfirm, subscription } from "../modules/cardcom";
 import { growAddonCheckout, growCancel, growCancelAddon, growCheckout, growConfirm, growReady, growWebhook } from "../modules/grow";
-import { activateProduct, addonCatalog, assertAddon, hasAddon } from "../modules/addons";
-import { workshopOn } from "../modules/atelier/store";
+import { activateProduct, addonCatalog, assertAddon, extrasHere, hasAddon } from "../modules/addons";
+import { filmsOn } from "../modules/reel/job";
+import { postersOn } from "../modules/poster/job";
+import { askForFiles, folderOf, siteFilesView } from "../modules/siteFiles";
+import { fits } from "../modules/planFit";
+import { filesOwned, livePage, workshopOn } from "../modules/atelier/store";
 import { ConnectInput, DOC_KINDS, IssueInput, connectInvoicing, disconnectInvoicing, invoicingStatus, issueDocument, recentDocuments, setInvoicingKind } from "../modules/invoicing";
 import { isProductKey, PRODUCT_KEYS, soldIn } from "../../shared/addons";
 
@@ -63,6 +67,14 @@ billing.get(
       asked: (db().prepare("SELECT plan FROM billing_checkouts WHERE workspace_id = ? AND status = 'asked' AND created_at > ?").all(w, Date.now() - 30 * 864e5) as { plan: string }[]).map((r) => r.plan),
       // Our designer builds this business a site of its own, once it is on a plan (or in its free month).
       site: workshopOn(w),
+      // Its files, to buy once and take along.
+      files: isPersonal(w) ? null : siteFilesView(w),
+      // Every add-on that works here today comes with Business: how many, and what they cost one by one.
+      extras: { n: extrasHere(w).keys.length, keys: extrasHere(w).keys, sum: extrasHere(w).sum },
+      // Films and posts by our design team are open to whoever is on Business (and to nobody who only reads about it).
+      crew: process.env.STUDIO_REEL === "business" && process.env.STUDIO_POSTER === "business",
+      // The smallest plan that holds what they used so far, once there is enough to go by.
+      fits: isPersonal(w) ? null : fits(w),
     });
   })
 );
@@ -88,6 +100,30 @@ billing.post(
       for (const to of ENV.adminEmails) await sendMail({ to, subject: wsText(w, "plan.ask.mailSubject", about), text: wsText(w, "plan.ask.mailText", about) }).catch(() => false);
     }
     res.json({ ok: true });
+  })
+);
+
+billing.post(
+  "/api/plan/site-files/ask",
+  express.json(),
+  requireAuth,
+  h(async (req, res) => {
+    const w = ws(req);
+    if (!isOwnerUser(req)) return res.status(403).json({ error: tr(req, "err.forbidden") });
+    if (siteFilesView(w)?.state === "can") await askForFiles(w, { name: req.auth!.user!.name, email: req.auth!.user!.email, phone: ownerPhone(w) });
+    res.json({ files: siteFilesView(w) });
+  })
+);
+billing.get(
+  "/api/plan/site-files",
+  requireAuth,
+  h((req, res) => {
+    const w = ws(req), page = livePage(w);
+    if (!isOwnerUser(req) || !page || !filesOwned(w)) return res.status(403).json({ error: tr(req, "err.forbidden") });
+    if (!rateLimit(`site-files:${w}`, 20, 3600e3)) return res.status(429).json({ error: tr(req, "err.tooManyAttempts") });
+    res.setHeader("Content-Disposition", 'attachment; filename="site.zip"');
+    res.setHeader("Cache-Control", "private, no-store");
+    res.type("application/zip").send(folderOf(page));
   })
 );
 
