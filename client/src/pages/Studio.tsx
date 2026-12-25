@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useLocation, useSearch } from "wouter";
-import { Ban, Check, Clapperboard, Copy, Download, Images, Music, Pencil, Send, Share2, Smartphone, Square, Video, VolumeX, Wand2, type LucideIcon } from "lucide-react";
+import { Ban, Check, Clapperboard, Copy, Download, Images, Lightbulb, Music, Pencil, Send, Share2, Smartphone, Square, Video, VolumeX, Wand2, type LucideIcon } from "lucide-react";
 import type { Gallery } from "@shared/gallery";
 import type { MessageKey } from "@shared/i18n";
 import type { NowRun } from "@shared/now";
-import { FILM_PHOTOS, POSTER_PHOTOS, type FilmRoom, type Format, type Parts, type Picture, type PosterRoom } from "@shared/studio";
+import { FILM_PHOTOS, POSTER_PHOTOS, type FilmRoom, type Format, type Idea, type IdeaRoom, type Parts, type Picture, type PosterRoom } from "@shared/studio";
 import { AtWork, Hands, Meanwhile } from "../components/AtWork";
 import { PhotoPick, photosIn } from "../components/PhotoPick";
 import { EMPTY, PieceEditor, type Edited, type Layout } from "../components/PieceEditor";
@@ -20,7 +20,7 @@ import { canShare, share, smallOf, whatName } from "../lib/gallery";
 import { useI18n } from "../lib/i18n";
 import { poke, useNow } from "../lib/now";
 import { useHash } from "../lib/place";
-import { useWork } from "../lib/work";
+import { useWork, type Work } from "../lib/work";
 
 /** What is made here. The address names it (/studio#story), so a button anywhere can lead right to it. */
 const MAKES: { key: Format | "video"; icon: LucideIcon }[] = [
@@ -38,7 +38,7 @@ const PICTURES: { key: Picture; icon: LucideIcon }[] = [
 const STARTS = ["tip", "service", "question", "us"] as const;
 
 type Made = { id: string; kind: "image" | "video"; title: string; caption: string; meta: { format?: Format; layout?: Layout; parts?: Parts; music?: string; film?: string; poster?: string }; created_at: number };
-type Room = { used: number; limit: number; imageGen: boolean; branded: boolean; film: FilmRoom; poster: PosterRoom };
+type Room = { used: number; limit: number; imageGen: boolean; branded: boolean; film: FilmRoom; poster: PosterRoom; ideas: IdeaRoom };
 /** What is being asked for: it stays when another format is chosen. */
 type Draft = { topic: string; picture?: Picture; photoIds: string[]; wish: string };
 const BLANK: Draft = { topic: "", photoIds: [], wish: "" };
@@ -77,6 +77,9 @@ export default function Studio() {
     setDraft(BLANK);
     void load();
   }, { shown });
+
+  /** Ideas for whoever has none; what was found while they were away is kept with the room. */
+  const ideas = useWork<IdeaRoom>("/api/studio/ideas", (found) => setRoom((r) => r && { ...r, ideas: found }), { late: true, shown });
 
   /** Our director's film: it is made in the background, and stands on the board under its own name. */
   const filming = room?.film.now ?? null, board = useNow().now, onIt = filming ? board?.running.find((r) => r.id === filming.id) : undefined;
@@ -175,7 +178,7 @@ export default function Studio() {
       ) : working ? (
         <AtWork run={work.run} first={["now.step.words", ...(working.picture === "new" ? ["now.step.picture" as const] : []), working.format === "reel" ? "now.step.film" : "now.step.page"]} />
       ) : (
-        <Ask key={kind} format={kind} draft={draft} onDraft={(x) => setDraft((d) => ({ ...d, ...x }))} photos={photos} room={room} full={full} left={left} busy={asking} error={refused ?? work.error ?? (undone ? t(undone) : null)} onMake={make} onSelf={(e) => compose(kind, e)} onAdded={load} />
+        <Ask key={kind} format={kind} draft={draft} onDraft={(x) => setDraft((d) => ({ ...d, ...x }))} photos={photos} room={room} ideas={ideas} full={full} left={left} busy={asking} error={refused ?? work.error ?? (undone ? t(undone) : null)} onMake={make} onSelf={(e) => compose(kind, e)} onAdded={load} />
       )}
 
       {last.length > 0 && (
@@ -202,12 +205,13 @@ export default function Studio() {
 const directs = (room: Room, format: Format) => ((r) => r.on && r.left > 0)(format === "reel" ? room.film : room.poster);
 
 /** What it is about and which picture: that is all the team needs. */
-function Ask({ format, draft, onDraft, photos, room, full, left, busy: asking, error, onMake, onSelf, onAdded }: {
+function Ask({ format, draft, onDraft, photos, room, ideas, full, left, busy: asking, error, onMake, onSelf, onAdded }: {
   format: Format;
   draft: Draft;
   onDraft: (x: Partial<Draft>) => void;
   photos: ReturnType<typeof photosIn>;
   room: Room;
+  ideas: Work;
   full: boolean;
   left: number;
   busy: boolean;
@@ -254,13 +258,17 @@ function Ask({ format, draft, onDraft, photos, room, full, left, busy: asking, e
       {(format === "reel" ? room.film.on : room.poster.on) && <p className="text-[15px] leading-relaxed text-slate-700">{t(`${format === "reel" ? "film" : "poster"}.${made ? "text" : "used"}`)}</p>}
       <div>
         <Label>{t("studio.topic")}</Label>
-        <textarea ref={box} rows={3} value={topic} onChange={(e) => (setMissing(null), onDraft({ topic: e.target.value }))} placeholder={t("studio.topicPh")} maxLength={2000} className={inputCls} />
-        <div className="mt-2 flex flex-wrap items-center gap-1.5">
-          <span className="me-1 text-sm text-slate-500">{t("studio.starts")}</span>
-          {STARTS.map((s) => (
-            <button key={s} type="button" onClick={() => (onDraft({ topic: t(`studio.start.${s}.text` as MessageKey) }), box.current?.focus())} className="rounded-full border border-slate-200 px-3 py-1 text-sm text-slate-700 transition-colors hover:border-brand-500 hover:bg-brand-50">{t(`studio.start.${s}` as MessageKey)}</button>
-          ))}
-        </div>
+        <textarea ref={box} rows={topic.length > 110 ? 6 : 3} value={topic} onChange={(e) => (setMissing(null), onDraft({ topic: e.target.value }))} placeholder={t("studio.topicPh")} maxLength={2000} className={cn(inputCls, "md:h-24")} />
+        {room.ideas.on && (room.ideas.left > 0 || room.ideas.list.length > 0 || ideas.busy) ? (
+          <Ideas room={room.ideas} work={ideas} topic={topic} onAsk={() => void ideas.start({ format })} onPick={(i) => (setMissing(null), onDraft({ topic: i.ask }))} />
+        ) : (
+          <div className="mt-2 flex flex-wrap items-center gap-1.5">
+            <span className="me-1 text-sm text-slate-500">{t("studio.starts")}</span>
+            {STARTS.map((s) => (
+              <button key={s} type="button" onClick={() => (onDraft({ topic: t(`studio.start.${s}.text` as MessageKey) }), box.current?.focus())} className="rounded-full border border-slate-200 px-3 py-1 text-sm text-slate-700 transition-colors hover:border-brand-500 hover:bg-brand-50">{t(`studio.start.${s}` as MessageKey)}</button>
+            ))}
+          </div>
+        )}
       </div>
       <div role="group" aria-label={t("studio.picture")}>
         <p className="mb-1.5 text-sm font-medium text-slate-700">{t("studio.picture")}</p>
@@ -297,6 +305,43 @@ function Ask({ format, draft, onDraft, photos, room, full, left, busy: asking, e
         </div>
       </div>
     </Card>
+  );
+}
+
+/** Three ideas out of the business itself. Choosing one only writes it into the box: nothing is made, and nothing is spent, until they press below. */
+function Ideas({ room, work, topic, onAsk, onPick }: { room: IdeaRoom; work: Work; topic: string; onAsk: () => void; onPick: (i: Idea) => void }) {
+  const { t } = useI18n();
+  if (work.busy)
+    return <div className="mt-3 rounded-xl border border-slate-200 px-4 py-6"><Hands run={work.run} first={["now.step.ideas"]} /></div>;
+  const more = room.left > 0 && (
+    <button type="button" onClick={onAsk} className={cn("flex items-center gap-1.5 text-sm font-medium transition-colors", room.list.length ? "text-brand-600 underline underline-offset-2" : "rounded-full border border-brand-600 px-4 py-1.5 text-brand-700 hover:bg-brand-50")}>
+      <Lightbulb className="size-4" strokeWidth={1.6} aria-hidden /> {t(room.list.length ? "studio.ideas.more" : "studio.ideas.go")}
+    </button>
+  );
+  if (!room.list.length)
+    return (
+      <div className="mt-2.5">
+        <div className="flex flex-wrap items-center gap-2.5"><span className="text-sm text-slate-600">{t("studio.starts")}</span>{more}</div>
+        <ErrorText error={work.error} />
+      </div>
+    );
+  return (
+    <div className="mt-3">
+      <p className="mb-2 text-sm text-slate-600">{t("studio.ideas.pick")}</p>
+      <div className="grid gap-2 md:grid-cols-3">
+        {room.list.map((i) => {
+          const on = topic === i.ask;
+          return (
+            <button key={i.ask} type="button" dir="auto" aria-pressed={on} onClick={() => onPick(i)} className={cn("flex flex-col rounded-xl border px-3.5 py-3 text-start transition-colors", on ? "border-brand-600 bg-brand-50" : "border-slate-200 hover:border-brand-500")}>
+              <span className="font-medium leading-snug text-slate-900">{i.title}</span>
+              {i.why && <span className="mt-0.5 text-sm leading-snug text-slate-600">{i.why}</span>}
+            </button>
+          );
+        })}
+      </div>
+      <div className="mt-2.5">{more || <p className="text-sm text-slate-500">{t("studio.ideas.enough")}</p>}</div>
+      <ErrorText error={work.error} />
+    </div>
   );
 }
 

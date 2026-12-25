@@ -6,7 +6,7 @@
 /** Work of the team, a piece being made, or something the system does by itself. */
 export const NOW_KINDS = [
   "talk", "brain", "customer", "routine",
-  "site", "siteChange", "logo", "brand", "image", "post", "posts", "video", "moments", "clips", "training", "twin", "music", "copy", "article",
+  "site", "siteChange", "logo", "brand", "image", "post", "posts", "video", "moments", "clips", "training", "twin", "music", "ideas", "copy", "article",
   "app", "team", "launch", "import", "setup", "starter", "google", "check", "languages", "profile", "doc", "voice", "brief", "publish", "broadcast", "call", "callback",
 ] as const;
 export type NowKind = (typeof NOW_KINDS)[number];

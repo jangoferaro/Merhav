@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Link, useLocation, useSearch } from "wouter";
 import {
-  AppWindow, BookOpen, Brain, CalendarClock, Check, ChevronDown, Clapperboard, FileText, Globe, Image, Languages, Loader2, Megaphone, MessageCircle, Mic, Music, Palette, Phone, Repeat, Rocket, Send, Sparkles, Store, Upload, Users, WifiOff, X,
+  AppWindow, BookOpen, Brain, CalendarClock, Check, ChevronDown, Clapperboard, FileText, Globe, Image, Languages, Lightbulb, Loader2, Megaphone, MessageCircle, Mic, Music, Palette, Phone, Repeat, Rocket, Send, Sparkles, Store, Upload, Users, WifiOff, X,
   type LucideIcon,
 } from "lucide-react";
 import type { NowDone, NowKind, NowRun } from "@shared/now";
@@ -17,7 +17,7 @@ import { cn } from "./ui";
 
 const ICON: Record<NowKind, LucideIcon> = {
   talk: MessageCircle, brain: Brain, customer: MessageCircle, routine: Repeat, site: Globe, siteChange: Globe, logo: Palette, brand: Palette, image: Image, post: Image, posts: Image, video: Clapperboard, moments: Clapperboard, clips: Clapperboard,
-  training: Clapperboard, twin: Clapperboard, music: Music, copy: FileText, article: BookOpen, app: AppWindow, team: Users, launch: Rocket, import: Globe, setup: Sparkles, starter: Sparkles, google: Store, check: Globe, languages: Languages,
+  training: Clapperboard, twin: Clapperboard, music: Music, ideas: Lightbulb, copy: FileText, article: BookOpen, app: AppWindow, team: Users, launch: Rocket, import: Globe, setup: Sparkles, starter: Sparkles, google: Store, check: Globe, languages: Languages,
   profile: Store, doc: FileText, voice: Mic, brief: FileText, publish: Megaphone, broadcast: Send, call: Phone, callback: Phone,
 };
 const path = (href: string) => href.split(/[?#]/)[0];

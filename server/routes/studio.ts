@@ -4,6 +4,7 @@ import { rateLimit, requireAuth } from "../auth";
 import { UserError } from "../errors";
 import { changeMusic, createImageFromScratch, deleteMedia, getMedia, listMedia, mediaPath, saveUpload, writeCopy, type MediaRow } from "../modules/studio";
 import { composed, correctPiece, makePiece } from "../modules/studio/make";
+import { ideaRoom, suggest, taken } from "../modules/studio/ideas";
 import { filmRoom, makeFilm } from "../modules/reel/job";
 import { changePoster, makePoster, posterRoom } from "../modules/poster/job";
 import { FILM_PHOTOS, POSTER_PHOTOS } from "../../shared/studio";
@@ -19,7 +20,7 @@ studio.use("/studio", requireAuth);
 
 studio.get(
   "/studio",
-  h((req, res) => res.json({ media: listMedia(ws(req)), used: mediaThisMonth(ws(req)), limit: workspacePlan(ws(req)).limits.media, imageGen: imageGenReady(), branded: hasBrandKit(ws(req)), film: filmRoom(ws(req)), poster: posterRoom(ws(req)) }))
+  h((req, res) => res.json({ media: listMedia(ws(req)), used: mediaThisMonth(ws(req)), limit: workspacePlan(ws(req)).limits.media, imageGen: imageGenReady(), branded: hasBrandKit(ws(req)), film: filmRoom(ws(req)), poster: posterRoom(ws(req)), ideas: ideaRoom(ws(req)) }))
 );
 
 /** A piece as the screens get it: without where its file is kept. */
@@ -47,9 +48,16 @@ const AskSchema = z.object({
 studio.post(
   "/studio/make",
   long("post", async (req, res) => {
-    const { piece, without } = await makePiece(ws(req), AskSchema.parse(req.body));
+    const a = AskSchema.parse(req.body), { piece, without } = await makePiece(ws(req), a);
+    taken(ws(req), a.topic);
     res.json({ piece: shown(piece), without });
   }, (sent) => ({ kind: sent.format === "reel" ? "clips" : "post", title: sent.topic }), (made: { piece: { id: string } }) => made.piece.id)
+);
+
+/** Three ideas for the next piece, for an owner who has none (modules/studio/ideas.ts). */
+studio.post(
+  "/studio/ideas",
+  long("ideas", async (req, res) => res.json(await suggest(ws(req), z.object({ format: Format }).parse(req.body).format)), undefined, (room: { format: string }) => `/studio#${room.format}`)
 );
 
 /** A short film by our director (modules/reel/job.ts): it goes on by itself, and the bar tells how far it is. */
@@ -58,6 +66,7 @@ studio.post(
   h((req, res) => {
     const a = AskSchema.omit({ format: true }).extend({ photoIds: z.array(z.string().max(64)).max(FILM_PHOTOS).default([]) }).parse(req.body), wish = a.wish?.trim();
     makeFilm(ws(req), { ask: wish && a.picture === "new" ? `${a.topic}\n${wish}` : a.topic, photos: a.picture === "mine" ? a.photoIds : [], draw: a.picture === "new" });
+    taken(ws(req), a.topic);
     res.json(filmRoom(ws(req)));
   })
 );
@@ -68,6 +77,7 @@ studio.post(
   h((req, res) => {
     const a = AskSchema.extend({ format: z.enum(["post", "story"]), photoIds: z.array(z.string().max(64)).max(POSTER_PHOTOS).default([]) }).parse(req.body), wish = a.wish?.trim();
     makePoster(ws(req), { format: a.format, ask: wish && a.picture === "new" ? `${a.topic}\n${wish}` : a.topic, photos: a.picture === "mine" ? a.photoIds : [], draw: a.picture === "new" });
+    taken(ws(req), a.topic);
     res.json(posterRoom(ws(req)));
   })
 );

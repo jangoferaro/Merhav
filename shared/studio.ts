@@ -25,3 +25,8 @@ export type Still = Exclude<Format, "reel">;
 export type PosterRoom = { on: boolean; left: number; now: { id: string; format: Still; idea: string; /** The piece it is a change of. */ of: string }[]; last: { id: string; format: Still; ok: boolean; media: string; of: string }[]; open: string[] };
 /** Photos the owner may pick for one of them. */
 export const POSTER_PHOTOS = 4;
+
+/** An idea for the next piece: what it is called, what the owner would write to have it made, and what in their business it comes from. */
+export type Idea = { title: string; ask: string; why: string };
+/** Whether the team suggests ideas to this business, how often it may still be asked today, and the last ones, with what they were for. */
+export type IdeaRoom = { on: boolean; left: number; format: Format; list: Idea[] };
