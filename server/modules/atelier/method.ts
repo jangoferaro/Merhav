@@ -33,6 +33,9 @@ const PASSES = `- you can tell it to a friend in one sentence, and they see it;
 - it is seen, not explained: when a caption has to say what the picture means, the picture isn't there yet;
 - the neighbour could not use it;
 - you can really build it, out of photographs, huge letters and a little code.`;
+/** The owner of the product, 25 Dec 2026: before and after carries a message well, and must not become the rule. */
+const beforeAfter = (look: Wish["look"], photos: boolean) => `
+One way among others that carries the message in a second: before and after, how it is without this service or product and how it is with it. Weigh it where something in this trade truly changes before the eyes; a trade whose worth is a taste, a talk or a place wants another way, and it is never there because pages have one. It is one place, one frame and one light at two moments, ${look === "classic" ? "two pictures side by side, plainly named," : "and the turn between them belongs to this trade (the cloth that passes, the key that turns), not a slider with a handle in its middle,"} and the before never mocks the customer. ${photos ? "Two of the owner's own photos of one job are the best there is; a" : "A"} picture made for the page shows what the trade does and is never called a customer's result; no bodies, faces or health before and after.`;
 /** 1: where the page begins. A familiar site begins with what is true here; every other one with an idea of its own. */
 const begins = ({ look, far }: Wish) =>
   look === "classic"
@@ -109,7 +112,7 @@ ${look === "classic" ? "The wow of this one is that nothing is in the way: whoev
 
 ${askedFor(wish)}
 
-${begins(wish)}${used.length ? `\nAlready used for other businesses, so not for this one: ${used.join("; ")}.` : ""}
+${begins(wish)}${beforeAfter(wish.look, ownerPhotos)}${used.length ? `\nAlready used for other businesses, so not for this one: ${used.join("; ")}.` : ""}
 
 2. PLAN THE SCREENS BEFORE THE CODE
 ${size.screens} ${holds(wish)} For each screen write: what is seen (the composition: what is huge, what is cut by the edge, what stands in front of what), the exact words, what the scroll or the hand does${far === 1 || look === "minimal" ? ", if anything" : ""}, and which fact it carries.

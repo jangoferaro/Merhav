@@ -339,6 +339,19 @@ describe("what code finds in a film", () => {
   });
 });
 
+describe("before and after", () => {
+  it("both makers know it as one way among others, and only as the truth", async () => {
+    const film = (await import("./modules/reel/method")).method({ locale: "he", seconds: [10, 20], pictures: true, ownerPhotos: true, mayUseOwner: false, depth: true, lift: true, music: false, used: [], room: "" });
+    const { method } = await import("./modules/atelier/method"), page = (look: "classic" | "") => method({ locale: "it", wish: { look, far: 3 }, aiPictures: true, ownerPhotos: true });
+    for (const m of [film, page(""), page("classic")]) {
+      expect(m).toMatch(/before and after/i);
+      expect(m).toMatch(/not because it always works|among others/);
+      expect(m).toMatch(/customer's result/);
+    }
+    expect(film).not.toMatch(/everybody has: before and after/);
+  });
+});
+
 describe("what comes with the product", () => {
   it("the depth model that is fetched is the one that is used", () => {
     const script = fs.readFileSync(path.resolve(__dirname, "../scripts/fetch-depth.mjs"), "utf8");
