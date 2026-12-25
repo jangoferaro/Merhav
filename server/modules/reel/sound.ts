@@ -1,49 +1,46 @@
 /**
- * What a film sounds like. Both shelves are ours and cost nothing for a film: music made ahead of time on our own
- * machine (sound/music.json: its tempo, its bars and the moment it breaks out were measured from the files, so a film is
- * cut on them to the hundredth), and recorded effects (sound/sfx.json, CC0). Where the director wants the great moment,
- * the music is laid so that its own great moment falls there. The mix ends at the loudness the platforms play at.
+ * What a film sounds like: the music written for it (compose.ts; its tempo, its bars and the moment it breaks out are
+ * measured from the file, so the film is cut on them to the hundredth), and recorded effects from a shelf of ours
+ * (sound/sfx.json, CC0). Where the director wants the great moment, the music is laid so that its own great moment falls
+ * there. The mix ends at the loudness the platforms play at.
  */
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { spawn } from "node:child_process";
 import { ffmpegPath } from "../studio/video";
+import { FIRM, type Track } from "./measure";
 import type { Beats, Cue } from "./screen";
 
-export type Track = { id: string; says: string; bpm: number; first: number; /** The second at which it breaks out, or null when it goes evenly. */ drop: number | null; end: number; loud: number; bars: number[] };
 export type Effect = { id: string; kind: string; says: string; seconds: number; /** The moment in it that has to meet the picture. */ sync: number; lufs: number };
-/** The music of a film: which track, from which second of it, where it falls silent for a breath, and where it is heard as if through a wall. */
+/** A piece of music and the file it is in. */
+export type Music = { track: Track; file: string };
+/** The music of a film: which piece, from which second of it, where it falls silent for a breath, and where it is heard as if through a wall. */
 export type Score = { track: string; from: number; hush: [number, number][]; muffle?: [number, number][] };
 
 const DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), "sound");
 const read = <T>(f: string): T[] => (fs.existsSync(path.join(DIR, f)) ? (JSON.parse(fs.readFileSync(path.join(DIR, f), "utf8")) as T[]) : []);
-let shelves: { tracks: Track[]; effects: Effect[] } | null = null;
-const shelf = () => (shelves ??= { tracks: read<Track>("music.json"), effects: read<Effect>("sfx.json") });
-export const tracks = () => shelf().tracks;
-export const effects = () => shelf().effects;
-export const trackOf = (id: string) => tracks().find((t) => t.id === id);
+let shelf: Effect[] | null = null;
+export const effects = () => (shelf ??= read<Effect>("sfx.json"));
 
 /** Its shape in words a director reads at a glance. */
 export function sayTrack(t: Track) {
   const step = 240 / t.bpm, most = Math.max(...t.bars), shape = t.bars.map((b) => "▁▂▃▄▅▆▇█"[Math.max(0, Math.min(7, Math.round(7 + (b - most) / 3.2)))]).join("");
-  return `${t.id}: ${t.says} ${Math.round(t.bpm)} beats a minute, a bar is ${step.toFixed(2)} s, ${Math.floor(t.end)} s long. ${t.drop ? `It breaks out at ${t.drop.toFixed(1)} s.` : "It goes evenly, without breaking out."} ${shape}`;
+  return `${t.id}: ${t.says} ${Math.round(t.bpm)} beats a minute, a bar is ${step.toFixed(2)} s, ${Math.floor(t.end)} s long. ${t.drop ? `It breaks out at ${t.drop.toFixed(1)} s.` : "It goes evenly, without breaking out."}${t.grip < FIRM ? " It has no firm beat: cut on its great moment and on what is seen, not on beat(n)." : ""} ${shape}`;
 }
 
-/** Lays a track under a film. `lands`: the second of the film in which the track breaks out. */
-export function lay(id: string, seconds: number, o: { lands?: number; from?: number; hush?: [number, number][]; muffle?: [number, number][] } = {}): { score: Score; beats: Beats; told: string } | { why: string } {
-  const t = trackOf(id);
-  if (!t) return { why: `there is no "${id}". There are: ${tracks().map((x) => x.id).join(", ")}` };
+/** Lays a piece under a film. `lands`: the second of the film in which it breaks out. */
+export function lay(t: Track, seconds: number, o: { lands?: number; from?: number; hush?: [number, number][]; muffle?: [number, number][] } = {}): { score: Score; beats: Beats; told: string } | { why: string } {
   let from = o.from ?? t.first;
   if (o.lands !== undefined) {
-    if (!t.drop) return { why: `${id} goes evenly: it has no moment in which it breaks out. Take another one, or lay it with \`from\`.` };
+    if (!t.drop) return { why: `it goes evenly: it has no moment in which it breaks out. Lay it with \`from\`, or have another one written.` };
     from = t.drop - o.lands;
-    if (from < 0) return { why: `${id} breaks out after ${t.drop.toFixed(1)} s, so that moment cannot come later than there in the film.` };
+    if (from < 0) return { why: `it breaks out after ${t.drop.toFixed(1)} s, so that moment cannot come later than there in the film.` };
   }
-  if (from + seconds > t.end + 0.3) return { why: `${id} ends after ${(t.end - from).toFixed(1)} s from there, and the film is ${seconds} s long. ${t.drop ? `Its great moment can come at ${Math.max(0, seconds + t.drop - t.end).toFixed(1)} s of the film at the earliest.` : "Begin earlier in it."}` };
+  if (from + seconds > t.end + 0.3) return { why: `it ends after ${(t.end - from).toFixed(1)} s from there, and the film is ${seconds} s long. ${t.drop ? `Its great moment can come at ${Math.max(0, seconds + t.drop - t.end).toFixed(1)} s of the film at the earliest.` : "Begin earlier in it."}` };
   const step = 60 / t.bpm, anchor = t.drop ?? t.first, first = (((anchor - from) % (4 * step)) + 4 * step) % (4 * step), beats = { first: first > 4 * step - 0.02 ? 0 : first, step, drop: t.drop && t.drop >= from - 1e-6 ? t.drop - from : null };
   const bars = Array.from({ length: 99 }, (_, k) => beats.first + k * 4 * step).filter((x) => x < seconds).map((x) => x.toFixed(2));
-  return { score: { track: id, from, hush: o.hush ?? [], ...(o.muffle?.length ? { muffle: o.muffle } : {}) }, beats: { first: Number(beats.first.toFixed(4)), step: Number(step.toFixed(5)), drop: beats.drop === null ? null : Number(beats.drop.toFixed(4)) }, told: `A beat every ${step.toFixed(3)} s. Bars open at ${bars.join(", ")} s: bar(0) is ${bars[0]}.${beats.drop !== null ? ` It breaks out at ${beats.drop.toFixed(2)} s: drop().` : ""}${(["hush", "muffle"] as const).map((k) => (o[k]?.length ? ` ${k === "hush" ? "Silent" : "As through a wall"} from ${o[k]!.map(([a, b]) => `${a} to ${b} s`).join(", ")}.` : "")).join("")}` };
+  return { score: { track: t.id, from, hush: o.hush ?? [], ...(o.muffle?.length ? { muffle: o.muffle } : {}) }, beats: { first: Number(beats.first.toFixed(4)), step: Number(step.toFixed(5)), drop: beats.drop === null ? null : Number(beats.drop.toFixed(4)) }, told: `A beat every ${step.toFixed(3)} s. Bars open at ${bars.join(", ")} s: bar(0) is ${bars[0]}.${beats.drop !== null ? ` It breaks out at ${beats.drop.toFixed(2)} s: drop().` : ""}${(["hush", "muffle"] as const).map((k) => (o[k]?.length ? ` ${k === "hush" ? "Silent" : "As through a wall"} from ${o[k]!.map(([a, b]) => `${a} to ${b} s`).join(", ")}.` : "")).join("")}` };
 }
 
 const run = (args: string[]) =>
@@ -57,11 +54,10 @@ const run = (args: string[]) =>
 /** The loudness phones and platforms play at, and the highest peak a compressed file survives. */
 export const LOUD = { lufs: -14, peak: -1.5 };
 /** Music and effects as one track, then laid under the silent film. */
-export async function mix(silent: string, out: string, seconds: number, score: Score | null, cues: Cue[]): Promise<{ lufs: number; peak: number }> {
+export async function mix(silent: string, out: string, seconds: number, score: Score | null, cues: Cue[], music: Music | null): Promise<{ lufs: number; peak: number }> {
   const inputs: string[] = [], lines: string[] = [], names: string[] = [], add = (file: string) => (inputs.push("-i", file), inputs.length / 2 - 1);
-  const t = score && trackOf(score.track);
-  if (score && t) {
-    const n = add(path.join(DIR, "music", `${t.id}.ogg`)), hush = score.hush.map(([a, b]) => `(1-clip((t-${a.toFixed(3)})/0.05,0,1)*clip((${b.toFixed(3)}-t)/0.012,0,1))`).join("*");
+  if (score && music) {
+    const t = music.track, n = add(music.file), hush = score.hush.map(([a, b]) => `(1-clip((t-${a.toFixed(3)})/0.05,0,1)*clip((${b.toFixed(3)}-t)/0.012,0,1))`).join("*");
     // Through a wall only the lows come. It closes slowly and opens at once.
     const wall = (score.muffle ?? []).map(([a, b]) => `clip((t-${a.toFixed(3)})/0.25,0,1)*clip((${b.toFixed(3)}-t)/0.03,0,1)`).join("+"), whole = `[${n}:a]atrim=${score.from.toFixed(4)}:${(score.from + seconds).toFixed(4)},asetpts=PTS-STARTPTS,aresample=48000,volume=${(-15 - t.loud).toFixed(2)}dB,asetnsamples=256`;
     if (wall) lines.push(`${whole},asplit[m0][m1]`, `[m0]volume='1-min(1,${wall})':eval=frame[m2]`, `[m1]lowpass=f=320,lowpass=f=420,volume=3dB,volume='min(1,${wall})':eval=frame[m3]`);
@@ -102,19 +98,19 @@ export async function mix(silent: string, out: string, seconds: number, score: S
 export type Weighed = { at: number; id: string; over: number; out: number };
 /** How loud a file is, twenty times a second (in dB): all of it, or what the small speaker of a phone gives back. */
 async function curve(file: string, from: number, seconds: number, gain: number, phone = false): Promise<number[]> {
-  const said = await run(["-ss", from.toFixed(3), "-t", seconds.toFixed(3), "-i", file, "-vn", "-ac", "1", "-ar", "24000", "-af", `volume=${gain.toFixed(2)}dB,${phone ? "highpass=f=450,highpass=f=450," : ""}asetnsamples=1200,astats=metadata=1:reset=1:measure_perchannel=none:measure_overall=RMS_level,ametadata=mode=print:file=pipe\\\\:2`, "-f", "null", "-"]);
+  const said = await run(["-i", file, "-vn", "-ac", "1", "-ar", "24000", "-af", `atrim=start=${from.toFixed(3)}:duration=${seconds.toFixed(3)},asetpts=PTS-STARTPTS,volume=${gain.toFixed(2)}dB,${phone ? "highpass=f=450,highpass=f=450," : ""}asetnsamples=1200,astats=metadata=1:reset=1:measure_perchannel=none:measure_overall=RMS_level,ametadata=mode=print:file=pipe\\\\:2`, "-f", "null", "-"]);
   return [...said.matchAll(/RMS_level=(-?[\d.]+|-inf)/g)].map((m) => (m[1] === "-inf" ? -90 : Math.max(-90, Number(m[1]))));
 }
 /** For whoever cannot hear: each sound against the music at its moment (over), and against the music where it is loudest (out), in dB. */
-export async function against(seconds: number, score: Score | null, cues: Cue[]): Promise<Weighed[]> {
-  const t = score && trackOf(score.track);
-  if (!score || !t) return [];
+export async function against(seconds: number, score: Score | null, cues: Cue[], music: Music | null): Promise<Weighed[]> {
+  if (!score || !music) return [];
+  const t = music.track;
   const still = (at: number) => score.hush.some(([a, b]) => at >= a && at < b - 0.03), known = cues.flatMap(([at, id, gain]) => { const e = effects().find((x) => x.id === id); return e && at >= 0 && at < seconds ? [{ at, e, gain }] : []; });
   const over = async (phone: boolean) => {
-    const music = await curve(path.join(DIR, "music", `${t.id}.ogg`), score.from, seconds, -15 - t.loud, phone), loudest = [...music].sort((a, b) => b - a)[Math.floor(music.length / 10)] ?? -20;
+    const under = await curve(music.file, score.from, seconds, -15 - t.loud, phone), loudest = [...under].sort((a, b) => b - a)[Math.floor(under.length / 10)] ?? -20;
     return Promise.all(known.map(async ({ at, e, gain }) => {
       const top = Math.max(-90, ...(await curve(path.join(DIR, "sfx", `${e.id}.ogg`), Math.max(0, e.sync - 0.1), 0.35, 20 * Math.log10(Math.max(0.001, Math.min(3, gain))), phone)));
-      const near = music.slice(Math.max(0, Math.floor((at - 0.1) * 20)), Math.ceil((at + 0.25) * 20)).filter((_, i) => !still(at - 0.1 + i / 20));
+      const near = under.slice(Math.max(0, Math.floor((at - 0.1) * 20)), Math.ceil((at + 0.25) * 20)).filter((_, i) => !still(at - 0.1 + i / 20));
       return [top - (near.length ? near.reduce((a, b) => a + b, 0) / near.length : -40), top - loudest];
     }));
   };

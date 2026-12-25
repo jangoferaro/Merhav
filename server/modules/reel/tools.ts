@@ -1,6 +1,6 @@
 /**
  * What the director works with: the site designer's own hands for pictures and letters (atelier/tools.ts), and beside them
- * the music shelf, the film as code, and eyes to look at it. Like there, the desk is given by whoever runs the work.
+ * a composer, the film as code, and eyes to look at it. Like there, the desk is given by whoever runs the work.
  */
 import { z } from "zod";
 import { FONTS, marketFonts, type FontId } from "../../../shared/brandkit";
@@ -10,7 +10,8 @@ import { liftOut } from "../atelier/lift";
 import { saysFaults, workshopTools, type Desk } from "../atelier/tools";
 import { judge } from "./check";
 import { sheet, watch, type Beats, type Reel, type Shot } from "./screen";
-import { against, effects, lay, sayTrack, tracks, type Score } from "./sound";
+import { wrongIn, type Ask, type Written } from "./compose";
+import { against, effects, lay, sayTrack, type Music, type Score } from "./sound";
 
 export type Scored = { score: Score; beats: Beats; lands: number | null };
 export type FilmDesk = Desk & {
@@ -18,6 +19,12 @@ export type FilmDesk = Desk & {
   setFilm: (code: string) => void;
   scored: () => Scored | null;
   setScore: (s: Scored) => void;
+  /** Has a piece of music written for this film; null when there is no composer. */
+  compose: ((a: Ask) => Promise<Written>) | null;
+  /** How many more may be written. */
+  pieces: () => number;
+  /** What was written for it so far. */
+  music: () => Music[];
   /** Everything of a picture the stage needs: itself, how far everything in it is, who stands in front. */
   shots: () => Promise<Shot[]>;
   /** The words that go under the film where it is posted. */
@@ -48,9 +55,12 @@ export async function reelOf(d: Pick<FilmDesk, "film" | "shots" | "scored" | "fa
   const film = d.film(), all = await d.shots(), used = new Set(all.filter((s) => film.includes(s.name)).map((s) => s.name));
   return { film, locale: d.facts.locale, faces: facesOf(film, d.facts.locale), beats: d.scored()?.beats ?? { first: 0, step: 0.5, drop: null }, pictures: all.filter((s) => used.has(s.name.replace(/^\.(depth|front) /, ""))) };
 }
+export const musicOf = (d: Pick<FilmDesk, "music">, score: Score | null) => (score && d.music().find((m) => m.track.id === score.track)) || null;
 export async function goOver(d: FilmDesk) {
   const seen = await watch(await reelOf(d)), score = d.scored()?.score ?? null;
-  return judge({ ...seen, sounds: await against(seen.told.seconds, score, seen.told.sounds).catch(() => []) }, { facts: d.facts, given: d.given, scored: !!d.scored() });
+  // No composer, or none who answered: a film without music is then no fault of the director's.
+  const mute = !d.music().length && (!d.compose || !d.pieces());
+  return judge({ ...seen, sounds: await against(seen.told.seconds, score, seen.told.sounds, musicOf(d, score)).catch(() => []) }, { facts: d.facts, given: d.given, scored: !!d.scored() || mute });
 }
 
 /** Of the site designer's tools, those that are about pictures and letters. What they say about a page is said about a film. */
@@ -90,19 +100,44 @@ export function filmTools(d: FilmDesk): ToolImpl[] {
     ),
     tool(
       "listen",
-      "The music shelf and the sounds. Alone: every track with its tempo, its shape over time and the second at which it breaks out, and which kinds of sounds there are. With `sounds`: the sounds of these kinds, each described.",
+      "The shelf of sounds, and what was composed for this film. Alone: which kinds of sounds there are, and every piece with its tempo, its shape over time and the second at which it breaks out. With `sounds`: the sounds of these kinds, each described.",
       z.object({ sounds: z.array(z.string()).max(8).optional() }),
       async ({ sounds }) => {
         const all = effects(), kinds = [...new Set(all.map((e) => e.kind))];
         if (sounds?.length) return all.filter((e) => sounds.includes(e.kind) || sounds.includes(e.id)).map((e) => `${e.id} (${e.kind}, ${e.seconds.toFixed(1)} s): ${e.says}`).join("\n") || `There are these kinds: ${kinds.join(", ")}`;
-        return `MUSIC (each bar of its shape is one bar of the music)\n${tracks().map(sayTrack).join("\n")}\n\nKINDS OF SOUNDS\n${kinds.map((k) => `${k} (${all.filter((e) => e.kind === k).length})`).join(", ")}`;
+        const music = d.music();
+        return `${music.length ? `MUSIC WRITTEN FOR THIS FILM (each step of its shape is one bar)\n${music.map((m) => sayTrack(m.track)).join("\n")}\n\n` : ""}KINDS OF SOUNDS\n${kinds.map((k) => `${k} (${all.filter((e) => e.kind === k).length})`).join(", ")}`;
       }
     ),
+    ...(d.compose
+      ? [
+          tool(
+            "compose",
+            `Has the film's music written, for this film alone, by a composer who takes your words and your bars exactly. You get back what was measured in it: tempo, shape, the second at which it breaks out. Decide the film's length and its great moment first: the parts before the one that opens last until that moment, and all of them together last as long as the film and a bar or two more. Up to ${d.pieces()} pieces in all; the first is usually the one.`,
+            z.object({
+              name: z.string().min(1).max(40),
+              bpm: z.number().min(60).max(180),
+              sound: z.array(z.string().max(120)).min(5).max(12).describe("What it is, in English, the genre first: genre and its scene today, the lead sound, the low end, the drums, the harmony or key, the room, how it is mixed. Things that are heard, not feelings. Never the name of an artist, a song, a label"),
+              never: z.array(z.string().max(60)).max(10).describe("What must not be heard in it: what the lazy version of this genre does"),
+              parts: z.array(z.object({ name: z.string().max(40).describe("Hook, Tension, Drop, Break, Outro..."), bars: z.number().int().min(1).max(16), plays: z.array(z.string().max(120)).min(1).max(8).describe("What is heard in this part: what enters, what drops out, how it ends"), never: z.array(z.string().max(60)).max(6).optional(), opens: z.boolean().optional().describe("The one part in which the music breaks out: your great moment. None when the film flows evenly") })).min(1).max(6),
+            }),
+            async (a) => {
+              if (!d.pieces()) return "Not written: this film has had its pieces. Work with what you have (listen).";
+              const wrong = wrongIn(a);
+              if (wrong) return `Not written: ${wrong}`;
+              const r = await d.compose!(a);
+              if (!r.ok) return `Not written: ${r.why}`;
+              const t = r.track, late = r.asked !== null && t.drop !== null ? t.drop - r.asked : 0;
+              return `Written: ${sayTrack(t)}${r.asked !== null && t.drop === null ? ` You asked for it to open at ${r.asked.toFixed(1)} s, and it hardly gets louder there: say more plainly what drops out before and what comes in, or lay it with \`from\`.` : ""}${Math.abs(late) > 0.25 ? ` It opens ${Math.abs(late).toFixed(1)} s ${late > 0 ? "later" : "earlier"} than you asked: score puts it where your film needs it.` : ""} Now lay it (score, track: "${t.id}").`;
+            }
+          ),
+        ]
+      : []),
     tool(
       "score",
-      "Lays a track under the film and tells you when its beats and bars fall. Lay it again whenever your great moment moves: beat(), bar() and drop() in the film move with it.",
+      "Lays a piece written for the film under it and tells you when its beats and bars fall. Lay it again whenever your great moment moves: beat(), bar() and drop() in the film move with it.",
       z.object({
-        track: z.string(),
+        track: z.string().describe("Its id, as compose or listen gave it"),
         seconds: z.number().min(d.seconds[0]).max(d.seconds[1]).describe("How long the film is"),
         lands: T.optional().describe("The second of the film in which the music breaks out: your great moment"),
         from: T.optional().describe("Instead: from which second of the track it begins"),
@@ -110,7 +145,9 @@ export function filmTools(d: FilmDesk): ToolImpl[] {
         muffle: z.array(z.tuple([T, T])).max(3).optional().describe("Stretches in which it is heard as if through a wall or under water, [from, to]: only the lows. It opens at once at the end of each: for a door, a dive, headphones, a shop from the street"),
       }),
       async ({ track, seconds, lands, from, hush, muffle }) => {
-        const r = lay(track, seconds, { lands, from, hush, muffle });
+        const m = d.music().find((x) => x.track.id === track);
+        if (!m) return `Not laid: there is no "${track}". ${d.music().length ? `There are: ${d.music().map((x) => x.track.id).join(", ")}` : "Nothing was written yet (compose)."}`;
+        const r = lay(m.track, seconds, { lands, from, hush, muffle });
         if ("why" in r) return `Not laid: ${r.why}`;
         d.setScore({ score: r.score, beats: r.beats, lands: lands ?? null });
         return r.told;

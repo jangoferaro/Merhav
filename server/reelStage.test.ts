@@ -10,8 +10,9 @@ import sharp from "sharp";
 import { describe, expect, it } from "vitest";
 import { judge } from "./modules/reel/check";
 import { onStage, shoot, watch, type Reel, type Shot } from "./modules/reel/screen";
-import { against, effects, lay, loudness, mix, tracks } from "./modules/reel/sound";
+import { against, effects, lay, loudness, mix } from "./modules/reel/sound";
 import { hasBrowser } from "./tests/atelierPage";
+import { tune } from "./tests/fixtures/tune";
 
 const flat = (w: number, h: number, background: string) => sharp({ create: { width: w, height: h, channels: 3, background } });
 const SPOT = Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="360" height="640"><circle cx="180" cy="400" r="110" fill="#fff"/></svg>');
@@ -55,12 +56,12 @@ describe.skipIf(!hasBrowser)("the stage in a browser", () => {
   });
 
   it("is shot and mixed into a film of its length, at the loudness the platforms play at", { timeout: 90_000 }, async () => {
-    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "reel-")), silent = path.join(dir, "a.mp4"), out = path.join(dir, "b.mp4"), track = tracks().find((t) => t.drop && t.drop > 3 && t.end - t.drop > 5)!;
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "reel-")), silent = path.join(dir, "a.mp4"), out = path.join(dir, "b.mp4"), music = PIECE(dir);
     try {
-      const r = await shoot(await reelOf(FILM), silent, { scale: 0.25 }), laid = lay(track.id, 5, { lands: 2, hush: [[1.8, 2]], muffle: [[0.3, 1.8]] });
+      const r = await shoot(await reelOf(FILM), silent, { scale: 0.25 }), laid = lay(music.track, 5, { lands: 2, hush: [[1.8, 2]], muffle: [[0.3, 1.8]] });
       expect(r.frames).toBe(150);
       if ("why" in laid) throw new Error(laid.why);
-      const got = await mix(silent, out, 5, laid.score, [[2, effects().find((e) => e.kind === "impact")?.id ?? effects()[0].id, 0.8]]);
+      const got = await mix(silent, out, 5, laid.score, [[2, effects().find((e) => e.kind === "impact")?.id ?? effects()[0].id, 0.8]], music);
       expect(got.lufs).toBeGreaterThan(-16);
       expect(got.lufs).toBeLessThan(-12.5);
       expect(got.peak).toBeLessThan(0);
@@ -71,11 +72,17 @@ describe.skipIf(!hasBrowser)("the stage in a browser", () => {
   });
 });
 
+/** Eight seconds of almost nothing, then all of it. */
+const PIECE = (dir: string) => {
+  const file = path.join(dir, "m.wav");
+  fs.writeFileSync(file, tune({ bpm: 120, bars: 10, opens: 4 }));
+  return { file, track: { id: "m", says: "", bpm: 120, first: 0, drop: 8, end: 20, loud: -14, bars: [], grip: 3 } };
+};
 describe("a sound against the music", () => {
   it("one nobody hears is told apart from one that is heard", async () => {
-    const track = tracks().find((t) => t.drop && t.drop > 6 && t.end - t.drop > 7)!, laid = lay(track.id, 12, { lands: 6 }), id = effects().find((e) => e.kind.includes("whoosh"))?.id ?? effects()[0].id;
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "reel-")), music = PIECE(dir), laid = lay(music.track, 12, { lands: 6 }), id = effects().find((e) => e.kind.includes("whoosh"))?.id ?? effects()[0].id;
     if ("why" in laid) throw new Error(laid.why);
-    const [faint, clear] = await against(12, laid.score, [[8, id, 0.01], [8, id, 1.2]]);
+    const [faint, clear] = await against(12, laid.score, [[8, id, 0.01], [8, id, 1.2]], music).finally(() => fs.rmSync(dir, { recursive: true, force: true }));
     expect(faint.over).toBeLessThan(-14);
     expect(clear.over).toBeGreaterThan(-14);
     const say = (x: typeof faint) => judge({ told: { seconds: 12, sounds: [[8, id, 1]] }, moments: [], sounds: [x] }, { facts: FACTS, given: "", scored: true }).map((f) => f.what).join("\n");

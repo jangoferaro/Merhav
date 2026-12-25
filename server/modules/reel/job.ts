@@ -33,19 +33,21 @@ import { ENV } from "../../env";
 import { canDepth, depthOf } from "./depth";
 import { FRESH_EYES, method } from "./method";
 import { sheet, shoot, type Shot } from "./screen";
+import { compose, PIECES } from "./compose";
 import { mix } from "./sound";
 import { filmsBeingMade, filmsOf, forgetFilms, getFilm, ideasElsewhere, MONTH, newFilm, saveFilm, type Film, type FilmStage } from "./store";
-import { filmTools, goOver, reelOf, type FilmDesk } from "./tools";
+import { filmTools, goOver, musicOf, reelOf, type FilmDesk } from "./tools";
+import { getTrack, musicReady, trackPath } from "../studio/music";
 
 /** How long a film may be, in seconds. */
 const LONG: [number, number] = [10, 20];
 
 // ---- Whom he works for, and what it may cost ------------------------------------------------------------------------
 
-/** Nobody, unless STUDIO_REEL is set. "own": the platform owner's own business. "paying": whoever is on a plan too. Everybody else has the reel as it was. */
+/** Nobody, unless STUDIO_REEL is set and there is a composer (ElevenLabs): a film like this is cut on its music. "own": the platform owner's own business. "paying": whoever is on a plan too. Everybody else has the reel as it was. */
 export function filmsOn(ws: string) {
   const to = process.env.STUDIO_REEL ?? "";
-  if (!/^(own|paying)$/.test(to)) return false;
+  if (!/^(own|paying)$/.test(to) || !musicReady()) return false;
   const { plan, trial } = workspacePlan(ws);
   return ourOwn(ws) || (to === "paying" && plan !== "free" && plan !== "personal" && !trial);
 }
@@ -88,13 +90,13 @@ const ideaOf = (plan: string) => {
 
 // ---- His desk --------------------------------------------------------------------------------------------------------
 
-const STAGE: Record<string, FilmStage> = { plan: "idea", look_up: "idea", listen: "music", score: "music", see_letters: "building", make_picture: "pictures", cut_out: "pictures", touch_up: "pictures", see_picture: "pictures", mark_front: "pictures", write_film: "building", edit_film: "building", look: "looking", hand_in: "trying" };
+const STAGE: Record<string, FilmStage> = { plan: "idea", look_up: "idea", listen: "music", compose: "music", score: "music", see_letters: "building", make_picture: "pictures", cut_out: "pictures", touch_up: "pictures", see_picture: "pictures", mark_front: "pictures", write_film: "building", edit_film: "building", look: "looking", hand_in: "trying" };
 /** What the stage needs of a picture beside itself lies with it, under a name no tool shows. */
 const own = (id: string) => picturesOf(id).filter((p) => !p.name.startsWith("."));
 
 function deskOf(f: Film): FilmDesk {
   const { ws, id } = f, at = () => getFilm(ws, id)!, page = { id, ws }, told = toldOf(ws);
-  let made = 0;
+  let made = 0, fell = 0;
   const find = (name: string) => picturesOf(id).find((p) => p.name === name), data = (name: string) => { const p = find(name); return p ? pictureData(ws, p.file) : null; };
   const forget = (name: string) => [`.depth ${name}`, `.front ${name}`].forEach((n) => find(n) && dropPicture(page, n));
   const aside = (name: string, png: Buffer, p: Picture) => keepPicture(page, { name, w: p.w, h: p.h, mime: "image/png", origin: p.origin, about: "" }, png);
@@ -109,6 +111,14 @@ function deskOf(f: Film): FilmDesk {
     plan: () => at().plan, setPlan: (plan) => saveFilm(id, { plan }),
     film: () => at().film, setFilm: (film) => saveFilm(id, { film }),
     scored: () => at().score, setScore: (score) => saveFilm(id, { score }),
+    music: () => at().music.flatMap((track) => { const t = getTrack(ws, track.id), file = t && trackPath(t); return file && fs.existsSync(file) ? [{ track, file }] : []; }),
+    pieces: () => Math.max(0, PIECES() - at().music.length - fell),
+    compose: musicReady() ? async (a) => {
+      const r = await compose(ws, a);
+      if (r.ok) saveFilm(id, { music: [...at().music, r.track] });
+      else fell++;
+      return r;
+    } : null,
     setCaption: (caption) => saveFilm(id, { caption }),
     setFront: (name, grey) => aside(`.front ${name}`, grey, find(name)!),
     shots: async () => {
@@ -175,7 +185,7 @@ function asLeft(f: Film, d: FilmDesk) {
 Your plan:
 ${p.plan || "(none yet)"}
 
-Music: ${p.score ? JSON.stringify(p.score) : "(none yet)"}
+Music: ${p.score ? JSON.stringify(p.score) : "(none laid yet)"}${p.music.length ? `\nWritten for this film: ${p.music.map((t) => `${t.id} (${t.says})`).join("; ")}` : ""}
 
 Pictures: ${d.pictures().map((x) => `${x.name} (${x.w}x${x.h}, ${{ owner: "the owner's photo", trimmed: "the owner's photo, cut out or touched up", drawn: "made for this film", "from-owner": "made out of the owner's photo" }[x.origin]}${x.cut ? ", cut out" : ""}${picturesOf(f.id).some((q) => q.name === `.front ${x.name}`) ? ", who stands in front is marked" : ""})`).join(", ") || "none"}
 
@@ -233,7 +243,7 @@ async function make(f: Film) {
     last = name;
     if (STAGE[name]) saveFilm(id, { stage: round ?? STAGE[name] });
   });
-  const system = method({ locale: d.facts.locale, seconds: LONG, pictures: !!d.draw, ownerPhotos: d.pictures().some((p) => p.origin === "owner"), mayUseOwner: d.mayUseOwner, depth: canDepth(), lift: !!d.lift, used: ideasElsewhere(ws, d.facts.locale), room: "What you may still spend is told to you after every answer, your thinking counted in. Ask for several things in one answer where they do not wait for each other." });
+  const system = method({ locale: d.facts.locale, seconds: LONG, pictures: !!d.draw, ownerPhotos: d.pictures().some((p) => p.origin === "owner"), mayUseOwner: d.mayUseOwner, depth: canDepth(), lift: !!d.lift, music: !!d.compose, used: ideasElsewhere(ws, d.facts.locale), room: "What you may still spend is told to you after every answer, your thinking counted in. Ask for several things in one answer where they do not wait for each other." });
   const talk = (part: keyof typeof STEPS, o: { say: string; until: number; first?: boolean }) =>
     conversation({
       ws, feature: "film:make", system, tools, purse, gone, until: o.until, last: () => last, steps: STEPS[part], effort: part === "repair" ? "medium" : "high", open: `${brief(f, d)}\n\n${o.say}`, first: !!o.first,
@@ -291,15 +301,15 @@ async function finish(f: Film, d: FilmDesk, faults: Fault[]) {
   saveFilm(id, { stage: "shooting", faults });
   const file = `${newId()}.mp4`, out = path.join(mediaDir(ws), file), silent = `${out}.silent.mp4`;
   try {
-    const { told } = await shoot(await reelOf(d), silent), sound = await mix(silent, out, told.seconds, p.score?.score ?? null, told.sounds);
+    const { told } = await shoot(await reelOf(d), silent), music = musicOf(d, p.score?.score ?? null), sound = await mix(silent, out, told.seconds, p.score?.score ?? null, told.sounds, music);
     if (!getFilm(ws, id)) return void fs.rmSync(out, { force: true });
     const media = newId(), title = (ideaOf(p.plan) || p.ask).slice(0, 120);
     db().prepare("INSERT INTO media (id, workspace_id, kind, file, mime, size, title, caption, meta, created_at) VALUES (?,?,'video',?,'video/mp4',?,?,?,?,?)")
-      .run(media, ws, file, fs.statSync(out).size, title, p.caption, JSON.stringify({ format: "reel", film: id, seconds: told.seconds, sound, aiPictures: d.pictures().some((x) => (x.origin === "drawn" || x.origin === "from-owner") && p.film.includes(x.name)) }), now());
+      .run(media, ws, file, fs.statSync(out).size, title, p.caption, JSON.stringify({ format: "reel", film: id, seconds: told.seconds, sound, ...(music ? { music: music.track.id } : {}), aiPictures: d.pictures().some((x) => (x.origin === "drawn" || x.origin === "from-owner") && p.film.includes(x.name)) }), now());
     saveFilm(id, { status: "ready", stage: "", media });
     for (const x of picturesOf(id)) dropPicture(f, x.name);
     logActivity(ws, "studio", wsText(ws, "activity.videoCreated", { title: title.slice(0, 60) }), { id: media });
-    await tellOwner(ws, "ready", media);
+    await tellOwner(ws, music ? "ready" : "mute", media);
   } catch (e) {
     fs.rmSync(out, { force: true });
     throw e;
@@ -314,9 +324,9 @@ async function fail(f: Film, faults: Fault[]) {
   await tellOwner(f.ws, "failed");
 }
 /** Where they are: in their WhatsApp conversation with the team, or else by mail. Never throws. */
-async function tellOwner(ws: string, news: "ready" | "failed", media = "") {
+async function tellOwner(ws: string, news: "ready" | "mute" | "failed", media = "") {
   try {
-    const link = `${ENV.publicUrl}${news === "ready" ? `/gallery?see=media:${media}` : "/studio#reel"}`, text = wsText(ws, `film.tell.${news}`, { link });
+    const link = `${ENV.publicUrl}${news !== "failed" ? `/gallery?see=media:${media}` : "/studio#reel"}`, text = wsText(ws, `film.tell.${news}`, { link });
     if (await writeToOwner(ws, "studio", text, { recorded: true })) return;
     const to = ownerEmail(ws);
     if (to && mailConfigured()) await sendMail({ to, subject: wsText(ws, "film.tell.subject"), text });

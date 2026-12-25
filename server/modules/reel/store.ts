@@ -5,6 +5,7 @@
  */
 import { db, newId, now } from "../../db";
 import type { Fault } from "../atelier/browser";
+import type { Track } from "./measure";
 import type { Scored } from "./tools";
 
 export type FilmStage = "waiting" | "idea" | "music" | "pictures" | "building" | "looking" | "trying" | "eyes" | "again" | "shooting" | "";
@@ -16,13 +17,16 @@ export type Film = {
   /** New pictures may be made for it. */
   draw: boolean;
   plan: string; film: string; score: Scored | null; caption: string;
+  /** What was written for it, by the id it has in the business's own library. */
+  music: Track[];
   /** The version that worked before the round now going on. */
   stood: { film: string; score: Scored | null } | null;
   eyes: string; faults: Fault[]; media: string; tries: number; created: number; updated: number;
 };
-type Row = { id: string; workspace_id: string; status: FilmStatus; stage: FilmStage; ask: string; photos: string; draw: number; plan: string; film: string; score: string; caption: string; stood: string; eyes: string; faults: string; media_id: string; tries: number; created_at: number; updated_at: number };
+type Row = { id: string; workspace_id: string; status: FilmStatus; stage: FilmStage; ask: string; photos: string; draw: number; plan: string; film: string; score: string; music: string; caption: string; stood: string; eyes: string; faults: string; media_id: string; tries: number; created_at: number; updated_at: number };
 const filmOf = (r: Row): Film => ({
   id: r.id, ws: r.workspace_id, status: r.status, stage: r.stage, ask: r.ask, photos: JSON.parse(r.photos) as string[], draw: !!r.draw, plan: r.plan, film: r.film, caption: r.caption, eyes: r.eyes, media: r.media_id, tries: r.tries, created: r.created_at, updated: r.updated_at,
+  music: JSON.parse(r.music) as Track[],
   score: r.score ? (JSON.parse(r.score) as Scored) : null,
   stood: r.stood ? (JSON.parse(r.stood) as Film["stood"]) : null,
   faults: JSON.parse(r.faults) as Fault[],
@@ -39,7 +43,7 @@ export function newFilm(ws: string, o: { ask: string; photos: string[]; draw: bo
   db().prepare("INSERT INTO films (id, workspace_id, status, stage, ask, photos, draw, created_at, updated_at) VALUES (?,?,'making','waiting',?,?,?,?,?)").run(id, ws, o.ask, JSON.stringify(o.photos), o.draw ? 1 : 0, at, at);
   return getFilm(ws, id)!;
 }
-const COLUMNS = { status: String, stage: String, plan: String, film: String, caption: String, eyes: String, media: String, tries: Number, score: (v: Film["score"]) => (v ? JSON.stringify(v) : ""), stood: (v: Film["stood"]) => (v ? JSON.stringify(v) : ""), faults: (v: Fault[]) => JSON.stringify(v.slice(0, 40)) } as const;
+const COLUMNS = { status: String, stage: String, plan: String, film: String, caption: String, eyes: String, media: String, tries: Number, music: (v: Track[]) => JSON.stringify(v), score: (v: Film["score"]) => (v ? JSON.stringify(v) : ""), stood: (v: Film["stood"]) => (v ? JSON.stringify(v) : ""), faults: (v: Fault[]) => JSON.stringify(v.slice(0, 40)) } as const;
 export function saveFilm(id: string, set: Partial<Pick<Film, keyof typeof COLUMNS>>) {
   const keys = Object.keys(set) as (keyof typeof COLUMNS)[];
   if (keys.length) db().prepare(`UPDATE films SET ${keys.map((k) => `${k === "media" ? "media_id" : k} = ?`).join(", ")}, updated_at = ? WHERE id = ?`).run(...keys.map((k) => (COLUMNS[k] as (v: unknown) => string | number)(set[k])), now(), id);

@@ -102,6 +102,40 @@ async function compose(prompt: string, seconds: number, model: string | null = n
   return Buffer.from(await res.arrayBuffer());
 }
 
+/** One part of a piece written to measure: how long it is, and what is heard in it. */
+export type Part = { text: string; duration_ms: number; positive_styles: string[]; negative_styles: string[] };
+/** Eleven Music writes in parts of exact length from this model on. */
+export const PARTS_MODEL = () => process.env.REEL_MUSIC_MODEL?.trim() || "music_v2_5";
+export class MusicRefused extends Error {}
+/**
+ * A piece in parts of exact length (reel/compose.ts). Throws MusicRefused when nothing was made and nothing is paid:
+ * their rules refused the words, or the account may not. Any other error leaves open whether it was made.
+ */
+export async function composeParts(parts: Part[]): Promise<Buffer> {
+  // The finer file is for the larger plans: refused, the usual one is asked for.
+  for (const format of ["mp3_48000_192", MUSIC_OUTPUT_FORMAT]) {
+    const res = await (fetcher ?? fetch)(`https://api.elevenlabs.io/v1/music?output_format=${format}`, {
+      method: "POST",
+      headers: { "xi-api-key": process.env.ELEVENLABS_API_KEY ?? "", "Content-Type": "application/json" },
+      body: JSON.stringify({ composition_plan: { chunks: parts.map((p) => ({ ...p, context_adherence: "high" })) }, model_id: PARTS_MODEL() }),
+      signal: AbortSignal.timeout(240_000),
+    });
+    if (res.ok) return Buffer.from(await res.arrayBuffer());
+    const said = (await res.text()).slice(0, 600);
+    if (res.status >= 500) throw new Error(`music ${res.status}: ${said}`);
+    if (format !== MUSIC_OUTPUT_FORMAT && /output_format|format|192/i.test(said)) continue;
+    throw new MusicRefused(`music ${res.status}: ${said}`);
+  }
+  throw new MusicRefused("music: no format was accepted");
+}
+/** Puts a piece into the business's own library, and gives its id. */
+export function keepTrack(ws: string, mp3: Buffer, brief: string, seconds: number): string {
+  const id = newId(), file = `${id}.mp3`;
+  fs.writeFileSync(path.join(musicDir(ws), file), mp3);
+  db().prepare("INSERT INTO music_tracks (id, workspace_id, file, brief, seconds, created_at) VALUES (?,?,?,?,?,?)").run(id, ws, file, brief.slice(0, 400), Math.round(seconds), now());
+  return id;
+}
+
 /**
  * A track for a video of this length: a new one while the month's allowance lasts (if ElevenLabs
  * refuses the brief, once more with a plain one), else the latest one in the library. Null when

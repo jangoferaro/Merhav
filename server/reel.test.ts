@@ -64,7 +64,9 @@ vi.mock("./modules/reel/screen", async (orig) => {
     },
   };
 });
-vi.mock("./modules/reel/sound", async (orig) => ({ ...((await orig()) as object), mix: async (silent: string, out: string, _n: number, score: unknown) => (s.mixed.push(score), fs.copyFileSync(silent, out), { lufs: -14, peak: -1.5 }) }));
+// Measuring is tried in reelMusic.test.ts.
+vi.mock("./modules/reel/measure", async (orig) => ({ ...((await orig()) as object), measure: async () => ({ bpm: 120, first: 0, drop: 8, end: 18, bars: [-20, -20, -20, -20, -9, -9, -9, -9, -9], grip: 3 }) }));
+vi.mock("./modules/reel/sound", async (orig) => ({ ...((await orig()) as object), loudness: async () => ({ lufs: -14, peak: -1 }), mix: async (silent: string, out: string, _n: number, _score: unknown, _cues: unknown, music: unknown) => (s.mixed.push(music), fs.copyFileSync(silent, out), { lufs: -14, peak: -1.5 }) }));
 
 const { openDb, setDb, db } = await import("./db");
 setDb(openDb(":memory:"));
@@ -75,7 +77,8 @@ const job = await import("./modules/reel/job");
 const store = await import("./modules/reel/store");
 const { judge } = await import("./modules/reel/check");
 const { DEPTH_MODEL } = await import("./modules/reel/depth");
-const { effects, lay, tracks } = await import("./modules/reel/sound");
+const { effects } = await import("./modules/reel/sound");
+const { setMusicFetch } = await import("./modules/studio/music");
 const { getMedia, mediaPath, saveUpload } = await import("./modules/studio");
 const { addPhoto, chooseAi, picturesOf } = await import("./modules/atelier/store");
 const { whatsNow } = await import("./modules/now");
@@ -89,11 +92,13 @@ beforeAll(async () => {
   await new Promise((r) => server.once("listening", r));
   base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
 });
-afterAll(() => void server.close());
+afterAll(() => (setMusicFetch(null), void server.close()));
 beforeEach(() => {
   s.talks.length = s.director.length = s.shot.length = s.mixed.length = s.eyes = s.shootFails = 0;
   vi.unstubAllEnvs();
   vi.stubEnv("STUDIO_REEL", "paying");
+  vi.stubEnv("ELEVENLABS_API_KEY", "x");
+  setMusicFetch((async () => new Response("music")) as never);
   vi.stubEnv("OPENAI_API_KEY", "x");
   db().prepare("DELETE FROM films").run();
 });
@@ -106,8 +111,10 @@ const FILM = (more = "") => `reel({ seconds: 12, face: "Heebo", ink: "#111", sou
 const said = (key: MessageKey) => translate("he", key);
 const BROKEN = `reel({ seconds: 12, face: "Heebo", ink: "#111", setup() {}, draw(t) { BREAKS(); } }); // in the last round`;
 const PLAN = { idea: "גלגל שמסרב לעצור" };
+const PIECE = { name: "wheel", bpm: 120, sound: ["broken beat", "dry drums", "round bass", "E minor", "small room"], never: [], parts: [{ name: "Tension", bars: 4, plays: ["a ticking freewheel"] }, { name: "Drop", bars: 5, plays: ["all of it"], opens: true }] };
 const makes = (code: string) => async (t: Talk) => {
-  await t.use("score", { track: tracks()[0].id, seconds: 12, from: 0 });
+  const id = /track: "([^"]+)"/.exec(t.tools.includes("compose") ? await t.use("compose", PIECE) : "")?.[1];
+  if (id) expect(await t.use("score", { track: id, seconds: 12, lands: 8 })).toContain("drop()");
   await t.use("write_film", { code });
   return t.use("hand_in", { caption: "גלגל אחד, ועוד אחד. #אופניים" });
 };
@@ -120,6 +127,10 @@ describe("who has a director", () => {
     const { ws } = business();
     expect(job.filmRoom(ws)).toEqual({ on: false, left: 0, now: null, last: null });
     expect(() => job.makeFilm(ws, ask())).toThrow(said("err.notFound"));
+  });
+  it("nobody while there is no composer: a film like this is cut on its music", () => {
+    vi.stubEnv("ELEVENLABS_API_KEY", "");
+    expect(job.filmRoom(business().ws).on).toBe(false);
   });
   it("whoever is on a plan, by its size; not the free one, nor in the free month", () => {
     expect([business("free"), business("starter"), business("pro"), business("business")].map((b) => job.filmsLeft(b.ws))).toEqual([0, 2, 5, 12]);
@@ -156,7 +167,10 @@ describe("a film, from the press to the gallery", () => {
     const done = store.getFilm(ws, f.id)!, m = getMedia(ws, done.media)!;
     expect([done.status, s.eyes, s.shot]).toEqual(["ready", 1, [FILM("two")]]);
     expect([m.kind, m.caption, fs.readFileSync(mediaPath(m), "utf8")]).toEqual(["video", "גלגל אחד, ועוד אחד. #אופניים", "silent"]);
-    expect(JSON.parse(m.meta)).toMatchObject({ format: "reel", film: f.id, seconds: 12, aiPictures: false });
+    expect(JSON.parse(m.meta)).toMatchObject({ format: "reel", film: f.id, seconds: 12, music: done.music[1].id, aiPictures: false });
+    // Each round had a piece written; the film goes with the one that was laid last.
+    expect(done.music).toHaveLength(2);
+    expect(s.mixed).toMatchObject([{ track: { id: done.music[1].id } }]);
     expect(fs.readdirSync(path.dirname(mediaPath(m))).filter((x) => x.includes("silent"))).toEqual([]);
     expect(whatsNow(ws, { owner: true }).done.find((d) => d.id.startsWith(f.id))).toMatchObject({ ok: true, href: `/gallery?see=media:${m.id}` });
     expect(job.filmRoom(ws)).toMatchObject({ left: 4, now: null, last: { ok: true, media: m.id } });
@@ -196,6 +210,24 @@ describe("a film, from the press to the gallery", () => {
     const f = job.makeFilm(ws, ask());
     await job.filmDone(f.id);
     expect([store.getFilm(ws, f.id)!.status, s.shot]).toEqual(["ready", [FILM("works")]]);
+  });
+
+  it("a composer who does not answer: three tries, and the film goes without music, which the owner is told", async () => {
+    const { ws } = business(), tell = vi.spyOn(await import("./modules/ownerline"), "writeToOwner").mockResolvedValue(true as never);
+    setMusicFetch((async () => new Response("", { status: 503 })) as never);
+    s.director.push(async (t) => {
+      for (let i = 0; i < 2; i++) expect(await t.use("compose", PIECE)).toContain("did not answer");
+      await makes(FILM("quiet"))(t);
+      expect(await t.use("compose", PIECE)).toContain("has had its pieces");
+      expect(await t.use("hand_in", { caption: "גלגל" })).toContain("Everything works");
+    }, async (t) => void (await t.use("write_film", { code: FILM("quiet") })));
+    const f = job.makeFilm(ws, ask());
+    await job.filmDone(f.id);
+    const done = store.getFilm(ws, f.id)!;
+    expect([done.status, s.mixed]).toEqual(["ready", [null]]);
+    expect(JSON.parse(getMedia(ws, done.media)!.meta).music).toBeUndefined();
+    expect(tell.mock.calls[0][2]).toContain("בלי מוזיקה");
+    tell.mockRestore();
   });
 
   it("one that never works is not shown, is said plainly, and is not counted; three of them, and we stop paying", async () => {
@@ -296,12 +328,8 @@ describe("what comes with the product", () => {
     expect(script.replace(/_/g, "")).toContain(String(DEPTH_MODEL.bytes));
     expect(fs.readFileSync(path.resolve(__dirname, "../.dockerignore"), "utf8")).toContain("!scripts/fetch-depth.mjs");
   });
-  it("every track and every effect is there, and a track is laid so that it breaks out where the film does", () => {
+  it("every effect is there", () => {
     const at = path.resolve(__dirname, "modules/reel/sound");
-    for (const t of tracks()) expect(fs.existsSync(path.join(at, "music", `${t.id}.ogg`)), t.id).toBe(true);
     for (const e of effects()) expect(fs.existsSync(path.join(at, "sfx", `${e.id}.ogg`)), e.id).toBe(true);
-    const t = tracks().find((x) => x.drop && x.drop > 6 && x.end - x.drop > 9)!, laid = lay(t.id, 14, { lands: 6 }) as { score: { from: number }; beats: { drop: number } };
-    expect(laid.beats.drop).toBeCloseTo(6, 1);
-    expect(t.drop! - laid.score.from).toBeCloseTo(6, 1);
   });
 });

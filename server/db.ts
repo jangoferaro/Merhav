@@ -516,6 +516,8 @@ function migrate(d: DB) {
     updated_at INTEGER NOT NULL
   );
   CREATE INDEX IF NOT EXISTS films_ws ON films(workspace_id, created_at);`);
+  // The music written for it, as it was measured (reel/compose.ts).
+  addColumnIfMissing(d, "films", "music", "TEXT NOT NULL DEFAULT '[]'");
   // What the owner answered about pictures made with AI: also from my photos (me), only things and places (things), none.
   addColumnIfMissing(d, "workspaces", "site_ai", "TEXT NOT NULL DEFAULT ''");
   // The kind of site they asked for ('': the designer chooses) and how far its idea may go, 1 to 4 (shared/siteLook.ts).
