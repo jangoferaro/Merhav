@@ -11,7 +11,8 @@ import { workspaceLocale } from "../locale";
  * into the HTML, and serves a sitemap and robots.txt for every business page.
  */
 
-type Meta = { title: string; description: string; image: string; url: string; locale: string; jsonLd: object[] };
+/** `smallImage`: a mark, not a picture. `text`: where the same page stands as words alone (textSite.ts). */
+export type Meta = { title: string; description: string; image: string; smallImage?: boolean; text?: string; url: string; locale: string; jsonLd: object[] };
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 const clip = (s: string, n: number) => {
@@ -84,7 +85,7 @@ export function pageMeta(ws: string, post: string | null = null): Meta {
       };
     }
   }
-  return { title: c.headline ? `${w.name} · ${clip(c.headline, 60)}` : w.name, description, image, url: base, locale, jsonLd: [business] };
+  return { title: c.headline ? `${w.name} · ${clip(c.headline, 60)}` : w.name, description, image, url: base, text: `${base}/llms.txt`, locale, jsonLd: [business] };
 }
 
 /** "₪120", "120 ש\"ח", "da 30 €" → "120" / "30"; anything vaguer gives no price. */
@@ -107,12 +108,13 @@ function openingHours(hours: string) {
 export const linkTags = (m: Meta) =>
   [
     `<link rel="canonical" href="${esc(m.url)}" />`,
+    ...(m.text ? [`<link rel="alternate" type="text/markdown" href="${esc(m.text)}" />`] : []),
     `<meta property="og:type" content="website" />`,
     `<meta property="og:title" content="${esc(m.title)}" />`,
     `<meta property="og:description" content="${esc(m.description)}" />`,
     `<meta property="og:url" content="${esc(m.url)}" />`,
     `<meta property="og:locale" content="${m.locale}" />`,
-    ...(m.image ? [`<meta property="og:image" content="${esc(m.image)}" />`, `<meta name="twitter:card" content="summary_large_image" />`] : [`<meta name="twitter:card" content="summary" />`]),
+    ...(m.image ? [`<meta property="og:image" content="${esc(m.image)}" />`, `<meta name="twitter:card" content="${m.smallImage ? "summary" : "summary_large_image"}" />`] : [`<meta name="twitter:card" content="summary" />`]),
     ...m.jsonLd.map((j) => `<script type="application/ld+json">${JSON.stringify(j).replace(/</g, "\\u003c")}</script>`),
   ].join("\n    ");
 /** Puts the business's title, description, picture and structured data into the page's HTML. */
@@ -142,13 +144,18 @@ export function sitemap(host: string) {
     .join("\n")}\n</urlset>\n`;
 }
 
-/** Search engines may read the public pages, never the app or the API. */
+/**
+ * Search engines and AI assistants may read the public pages, never the app or the API. What draws those pages is open too
+ * (the scripts, the pictures, what a page asks for): with it closed, Google draws an empty page.
+ */
 export function robots(host: string) {
   const own = siteForHost(host);
   const origin = own ? `https://${host.replace(/:\d+$/, "")}` : ENV.publicUrl;
   return [
     "User-agent: *",
-    ...(own ? ["Allow: /"] : ["Allow: /$", "Allow: /p/", "Allow: /b/", "Allow: /legal/", "Allow: /privacy-policy", "Allow: /note-legali/", "Allow: /accessibilita"]),
+    ...(own ? ["Allow: /"] : ["Allow: /$", "Allow: /?", "Allow: /text$", "Allow: /llms.txt$", "Allow: /assets/", "Allow: /brand/", "Allow: /brand-fonts/", "Allow: /page-pictures/", "Allow: /favicon.ico$", "Allow: /p/", "Allow: /b/", "Allow: /legal/", "Allow: /privacy-policy", "Allow: /note-legali/", "Allow: /accessibilita"]),
+    "Allow: /api/public/site/",
+    "Allow: /api/me$",
     "Disallow: /api/",
     "Disallow: /hooks/",
     ...(own ? [] : ["Disallow: /"]),

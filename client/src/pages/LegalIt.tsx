@@ -34,7 +34,7 @@ export const LEGAL_IT = [
   { href: "/accessibilita", label: "Accessibilità" },
 ] as const;
 
-function Page({ title, children }: { title: string; children: ReactNode }) {
+function Page({ title, updated = OPERATOR.updated, children }: { title: string; updated?: string; children: ReactNode }) {
   const { brand } = useI18n();
   if (brand.key !== "aiuto") return <Redirect to="/" />;
   return (
@@ -54,7 +54,7 @@ function Page({ title, children }: { title: string; children: ReactNode }) {
       <main className="mx-auto max-w-3xl px-6 py-10">
         <p role="note" className="mb-6 rounded-lg bg-sole/50 px-4 py-2 text-sm font-bold">Bozza per l'avvocato: testo da verificare prima del lancio.</p>
         <h1 className="mb-2 text-4xl font-extrabold">{title}</h1>
-        <p className="mb-8 text-sm text-nero/75">Ultimo aggiornamento: {OPERATOR.updated}</p>
+        <p className="mb-8 text-sm text-nero/75">Ultimo aggiornamento: {updated}</p>
         <div className="space-y-5 leading-relaxed [&_h2]:mt-8 [&_h2]:text-2xl [&_h2]:font-bold [&_li]:ms-5 [&_li]:list-disc [&_ul]:space-y-1.5">{children}</div>
       </main>
     </div>
@@ -128,7 +128,7 @@ export function TermsIt() {
 
 export function PrivacyIt() {
   return (
-    <Page title="Informativa privacy">
+    <Page title="Informativa privacy" updated="25 dicembre 2026">
       <p>
         Questa informativa spiega quali dati personali tratta {OPERATOR.name}, perché, per quanto tempo e quali sono i tuoi diritti, ai sensi degli artt. 13 e 14 del Regolamento (UE) 2016/679 (GDPR) e del Codice Privacy (D.Lgs. 196/2003).
       </p>
@@ -151,6 +151,7 @@ export function PrivacyIt() {
         <li>Contenuti inseriti dall'attività: profilo, documenti, immagini, schede.</li>
         <li>Conversazioni, richieste e prenotazioni dei clienti dell'attività.</li>
         <li>Dati tecnici: indirizzo IP, tipo di browser, registri degli errori.</li>
+        <li>Alla registrazione: da dove sei arrivato (un annuncio, una ricerca o un altro sito). Lo registriamo una sola volta, senza cookie e senza seguirti.</li>
         <li>Solo con il componente aggiuntivo delle chiamate per conto del titolare: i dati personali che il titolare sceglie di salvare (per esempio nome, codice fiscale, data di nascita, indirizzo, tessera sanitaria, targa) e la trascrizione delle chiamate.</li>
       </ul>
       <p>

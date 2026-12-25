@@ -158,7 +158,7 @@ export default function LandingIt() {
             {/* The demo column: request cards glide in from the right edge, above and below the demo, never over the text. */}
             <div style={d(700)} className="aiuto-in relative pb-6 md:pb-24 md:pt-16">
               <WorkInMotion />
-              <LiveDemo />
+              <div data-nosnippet><LiveDemo /></div>
               <WorkInMotionPhone />
             </div>
           </div>
@@ -216,7 +216,7 @@ export default function LandingIt() {
             Chiara, la direttrice, guida 4 reparti: marketing, vendite, assistenza e amministrazione, ognuno con i suoi specialisti. Tu parli con Chiara, lei distribuisce il lavoro, e nell'ufficio dal vivo vedi chi sta facendo cosa. I messaggi che il team scrive di sua iniziativa aspettano il tuo ok. Il team completo lavora nella prova gratuita e nei piani Pro e Business; con Starter scegli 8 assistenti attivi.
           </p>
           <div data-reveal className="mt-12">
-            <TeamFlow />
+            <div data-nosnippet><TeamFlow /></div>
           </div>
         </div>
       </section>
@@ -228,7 +228,7 @@ export default function LandingIt() {
             <li key={x.time} data-reveal style={d(i * 90)} className="relative flex gap-4">
               <span className="relative z-10 flex h-9 w-[4.25rem] shrink-0 items-center justify-center rounded-full bg-mandarino text-sm font-bold text-nero">{x.time}</span>
               <div className="aiuto-lift flex-1 rounded-2xl border border-nero/10 bg-white p-5">
-                <h3 className="flex items-center gap-2 font-bold"><x.icon className="size-5 shrink-0 text-salvia" /> {x.title}{"soon" in x && x.soon && <span className="ms-2 inline-block shrink-0 whitespace-nowrap rounded-full bg-sole/60 px-2 py-0.5 align-middle text-xs font-semibold text-nero">In arrivo</span>}</h3>
+                <h3 className="flex items-center gap-2 font-bold"><x.icon className="size-5 shrink-0 text-salvia" /> {x.title}{"soon" in x && x.soon && <span data-note className="ms-2 inline-block shrink-0 whitespace-nowrap rounded-full bg-sole/60 px-2 py-0.5 align-middle text-xs font-semibold text-nero">In arrivo</span>}</h3>
                 <p className="mt-1.5 text-nero/80">{x.text}</p>
               </div>
             </li>
@@ -292,7 +292,7 @@ export default function LandingIt() {
               <div key={m.title} data-reveal style={d(i * 100)}>
                 <div className="aiuto-lift h-full rounded-2xl bg-white p-6">
                   <m.icon className="size-6 text-salvia" />
-                  <h3 className="mt-3 font-bold">{m.title}{"soon" in m && m.soon && <span className="ms-2 inline-block shrink-0 whitespace-nowrap rounded-full bg-sole/60 px-2 py-0.5 align-middle text-xs font-semibold text-nero">In arrivo</span>}</h3>
+                  <h3 className="mt-3 font-bold">{m.title}{"soon" in m && m.soon && <span data-note className="ms-2 inline-block shrink-0 whitespace-nowrap rounded-full bg-sole/60 px-2 py-0.5 align-middle text-xs font-semibold text-nero">In arrivo</span>}</h3>
                   <p className="mt-1 text-sm text-nero/80">{m.text}</p>
                 </div>
               </div>

@@ -25,6 +25,10 @@ export function adminStats(at = now()) {
   const signups = (db().prepare("SELECT created_at FROM workspaces WHERE created_at > ?").all(at - 14 * DAY) as { created_at: number }[]).map((r) => r.created_at);
   // 7D.17 N3: the platform's local days (its market's zone), not the server's own clock zone.
   const days = lastLocalDays(at, localeInfo(ENV.market ?? "he").timeZone, 14).map(({ from, to }) => ({ day: from, count: signups.filter((t) => t >= from && t < to).length }));
+  // What brings people, and what brings the ones who pay.
+  const from = db()
+    .prepare("SELECT json_extract(came_from, '$.channel') AS channel, json_extract(came_from, '$.campaign') AS campaign, count(*) AS n, sum(plan != 'free') AS paying FROM workspaces WHERE came_from != '' AND kind != 'bench' GROUP BY 1, 2 ORDER BY n DESC, channel LIMIT 30")
+    .all() as { channel: string; campaign: string; n: number; paying: number }[];
   const recent = db()
     .prepare(
       `SELECT * FROM (
@@ -59,6 +63,7 @@ export function adminStats(at = now()) {
       tokensMonth: n("SELECT sum(input_tokens + output_tokens) AS n FROM usage WHERE created_at > ?", at - 30 * DAY),
     },
     days,
+    from,
     sites: spentOnSites(),
     recent,
   };

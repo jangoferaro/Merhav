@@ -1,5 +1,10 @@
 @import "tailwindcss";
 
+/* The page's words, for whoever does not run it (server/modules/textSite.ts): never seen while the page is on its way. */
+.text-first {
+  display: none;
+}
+
 @theme {
   --font-sans: "Heebo", system-ui, sans-serif;
   --color-brand-50: #eef2ff;

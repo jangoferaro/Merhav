@@ -57,3 +57,59 @@ describe("business pages for WhatsApp previews and search", () => {
     expect(seo.robots("studio.co.il")).toContain("Sitemap: https://studio.co.il/sitemap.xml");
   });
 });
+
+const T = await import("./modules/textSite");
+const P = await import("./plain");
+const { plainPages } = await import("./plainPages");
+
+/** Which addresses a robots.txt opens, as Google reads it: the longest rule that fits decides, and an "allow" wins a tie. */
+const open = (txt: string) => {
+  const rules = [...txt.matchAll(/^(Allow|Disallow): (\S+)$/gm)].map(([, k, p]) => ({ ok: k === "Allow", n: p.length, re: new RegExp(`^${p.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/\\\$$/, "$")}`) }));
+  return (path: string) => rules.filter((r) => r.re.test(path)).sort((a, b) => b.n - a.n || Number(b.ok) - Number(a.ok))[0]?.ok ?? true;
+};
+
+describe("our site and the business pages as words alone", () => {
+  const pages = plainPages();
+  it("the home page's words come from the page itself, in both languages, without its buttons and illustrations", () => {
+    for (const l of ["he", "it"] as const) {
+      const lines = pages[l], all = lines.map((x) => x.s).join("\n");
+      expect(lines.filter((x) => x.t === "h1")).toHaveLength(1);
+      expect(P.questions(lines).length).toBeGreaterThan(5);
+      expect(all).not.toMatch(/[<>]|undefined|&\w+;/);
+      expect(all).not.toMatch(l === "he" ? /המחשה|עצירת תנועה|בואו נתחיל/ : /Kickboxing ·|Ferma le animazioni|Prova gratis/);
+      expect(new Set(lines.filter((x) => x.t === "li").map((x) => x.s)).size).toBe(lines.filter((x) => x.t === "li").length);
+    }
+    expect(pages.it.some((x) => x.s === "WhatsApp con il team (In arrivo)")).toBe(true);
+    expect(pages.it.map((x) => x.s).join()).not.toContain("BEESNESS");
+  });
+
+  it("robots: what draws a public page is open, and the app, the private API and other pages stay closed", () => {
+    const on = open(seo.robots("beesness.ai")), own = open(seo.robots("studio.co.il"));
+    for (const p of ["/", "/?gclid=x", "/text", "/llms.txt", "/assets/index-a.js", "/brand/beesness/bee.svg", "/api/me", "/api/public/site/dani", "/p/dani/text"]) expect([p, on(p)]).toEqual([p, true]);
+    for (const p of ["/dashboard", "/login", "/admin", "/api/meters", "/api/agents", "/api/public/site-check", "/brandx", "/textile"]) expect([p, on(p)]).toEqual([p, false]);
+    for (const p of ["/", "/api/me", "/api/public/site/studio", "/assets/a.js", "/blog/x"]) expect([p, own(p)]).toEqual([p, true]);
+    expect(own("/api/agents")).toBe(false);
+  });
+
+  it("a business page and its article carry their words; a draft and a page that is off have none", () => {
+    const lines = T.businessText("w"), html = T.withText('<head></head><div id="root"></div>', lines);
+    expect(html).toContain("<h1>המספרה של דני</h1>");
+    expect(html).toContain("<li>תספורת · ₪120");
+    expect(html).toContain("050-1234567");
+    expect(html).toContain('<a href="https://beesness.ai/p/dani/blog/winter">');
+    expect(html).not.toContain("<script>");
+    expect(T.businessText("w", "winter")[0]).toEqual({ t: "h1", s: "איך לשמור על השיער בחורף" });
+    expect(T.businessText("w", "draft")).toEqual([]);
+    // A business that gave no phone, mail or address has no empty "contact us".
+    db().prepare("INSERT INTO workspaces (id, name, locale, created_at, business_description, site_slug, site_enabled) VALUES ('bare','דוכן','he',1,'פרחים','bare',1)").run();
+    expect(T.businessText("bare")).toEqual([{ t: "h1", s: "דוכן" }, { t: "p", s: "פרחים" }]);
+  });
+
+  it("a business's own words stay words: no markup, no links that run", () => {
+    const l = P.linesOfMarkdown("## כותרת\n\nשורה **חזקה**\nהמשך [כאן](javascript:alert(1))\n\n- אחת\n- <img src=x onerror=alert(1)>");
+    expect(l).toEqual([{ t: "h2", s: "כותרת" }, { t: "p", s: "שורה חזקה המשך כאן)" }, { t: "li", s: "אחת" }, { t: "li", s: "<img src=x onerror=alert(1)>" }]);
+    expect(P.toHtml(l)).not.toContain("<img");
+    expect(P.toHtml([{ t: "li", s: "x", href: "javascript:alert(1)" }])).not.toContain("href");
+    expect(P.toMarkdown([{ t: "h1", s: "א" }, { t: "li", s: "ב", href: "/register" }], "https://beesness.ai")).toBe("# א\n\n- [ב](https://beesness.ai/register)\n");
+  });
+});

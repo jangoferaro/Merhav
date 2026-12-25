@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { NewPasswordField, PasswordInput } from "../components/PasswordField";
 import { Link } from "wouter";
 import { api } from "../lib/api";
+import { CAME_FROM } from "../lib/cameFrom";
 import { useAuth } from "../lib/auth";
 import { Logo } from "../components/Logo";
 import { Button, Card, ErrorText, Input, Label, Select } from "../components/ui";
@@ -27,7 +28,7 @@ export default function AuthPage({ mode }: { mode: "login" | "register" }) {
     setBusy(true);
     setError(null);
     try {
-      await api(mode === "login" ? "/api/auth/login" : "/api/auth/register", { body: mode === "login" ? form : { ...form, locale } });
+      await api(mode === "login" ? "/api/auth/login" : "/api/auth/register", { body: mode === "login" ? form : { ...form, locale, cameFrom: CAME_FROM } });
       await refresh();
     } catch (err) {
       setError((err as Error).message);
@@ -55,7 +56,7 @@ export default function AuthPage({ mode }: { mode: "login" | "register" }) {
           {google && (
             <>
               <a
-                href="/api/auth/google"
+                href={`/api/auth/google?from=${encodeURIComponent(JSON.stringify(CAME_FROM))}`}
                 className="flex w-full items-center justify-center gap-3 rounded-lg border border-slate-300 bg-white px-4 py-2.5 font-medium text-slate-800 transition hover:bg-slate-50"
               >
                 <svg viewBox="0 0 48 48" className="size-5" aria-hidden>

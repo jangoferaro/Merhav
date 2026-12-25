@@ -19,7 +19,7 @@ const OPERATOR = {
 };
 const contact = OPERATOR.email || "כתובת המייל תפורסם כאן עם עליית הדומיין";
 
-function Page({ title, children }: { title: string; children: ReactNode }) {
+function Page({ title, updated = OPERATOR.updated, children }: { title: string; updated?: string; children: ReactNode }) {
   // These are BEESNESS's pages; AIGENTI.it has its own legal texts.
   const { brand } = useI18n();
   if (brand.key !== "beesness") return <Redirect to="/" />;
@@ -38,7 +38,7 @@ function Page({ title, children }: { title: string; children: ReactNode }) {
       <main className="mx-auto max-w-3xl px-6 py-10">
         <p role="note" className="mb-6 rounded-lg bg-orange/15 px-4 py-2 text-sm font-bold">טיוטה לבדיקה משפטית, לפני השקה.</p>
         <h1 className="mb-2 text-4xl font-bold text-forest">{title}</h1>
-        <p className="mb-8 text-sm text-ink/75">עודכן לאחרונה: {OPERATOR.updated}</p>
+        <p className="mb-8 text-sm text-ink/75">עודכן לאחרונה: {updated}</p>
         <div className="space-y-6 leading-relaxed [&_h2]:mt-8 [&_h2]:text-2xl [&_h2]:font-bold [&_h2]:text-forest [&_li]:ms-5 [&_li]:list-disc">{children}</div>
       </main>
     </div>
@@ -83,7 +83,7 @@ export function TermsHe() {
 
 export function PrivacyHe() {
   return (
-    <Page title="מדיניות פרטיות">
+    <Page title="מדיניות פרטיות" updated="25 בדצמבר 2026">
       <p>מדיניות זו מסבירה איזה מידע {OPERATOR.name}, ח.פ. {OPERATOR.companyNo}, {OPERATOR.address}, המפעילה את {OPERATOR.brand}, אוספת ומעבדת, למה, ומה הזכויות שלכם, בהתאם לחוק הגנת הפרטיות, התשמ"א-1981 ותקנותיו.</p>
       <h2>1. שני תפקידים</h2>
       <ul>
@@ -96,6 +96,7 @@ export function PrivacyHe() {
         <li>תוכן שהעסק מזין: פרופיל, מסמכים, תמונות, רשומות באפליקציות.</li>
         <li>שיחות, פניות ותורים של לקוחות העסק.</li>
         <li>נתוני שימוש טכניים: כתובת IP, סוג דפדפן, יומני שגיאות.</li>
+        <li>בהרשמה: מאיפה הגעתם אלינו (מודעה, חיפוש או אתר אחר). זה נרשם פעם אחת, בלי עוגיות ובלי מעקב אחריכם.</li>
       </ul>
       <h2>3. למה</h2>
       <p>כדי לספק את השירות: להפעיל את הסוכנים, לשמור נתונים, לגבות תשלום, לאבטח את המערכת ולשפר אותה. איננו מוכרים מידע אישי, ואיננו משתמשים בתוכן העסק כדי לאמן מודלים.</p>

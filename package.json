@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "cross-env NODE_ENV=development tsx watch --ignore ./data server/index.ts",
-    "build": "vite build",
+    "build": "vite build && tsx server/plainPages.tsx",
     "start": "cross-env NODE_ENV=production tsx server/index.ts",
     "seed:demo": "tsx server/seedDemo.ts",
     "test": "vitest run",

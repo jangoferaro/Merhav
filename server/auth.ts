@@ -1,4 +1,5 @@
 import { actorFromRequest, withActor } from "./authority";
+import type { CameFrom } from "../shared/cameFrom";
 import { DEFAULT_LOCALE, type Locale } from "../shared/locale";
 import crypto from "node:crypto";
 import type { Request, Response, NextFunction } from "express";
@@ -47,7 +48,7 @@ declare global {
   }
 }
 
-export function createUserWithWorkspace(email: string, name: string, password: string, workspaceName: string, locale: Locale = DEFAULT_LOCALE, opts: { verified?: boolean } = {}) {
+export function createUserWithWorkspace(email: string, name: string, password: string, workspaceName: string, locale: Locale = DEFAULT_LOCALE, opts: { verified?: boolean; cameFrom?: CameFrom | null } = {}) {
   const d = db();
   const userId = newId();
   const wsId = newId();
@@ -70,6 +71,7 @@ export function createUserWithWorkspace(email: string, name: string, password: s
     d.prepare("INSERT INTO members (workspace_id, user_id, role) VALUES (?,?, 'owner')").run(wsId, userId);
     d.prepare("UPDATE workspaces SET primary_owner = ? WHERE id = ?").run(userId, wsId);
     if (opts.verified) d.prepare("UPDATE users SET email_verified = 1 WHERE id = ?").run(userId);
+    if (opts.cameFrom) d.prepare("UPDATE workspaces SET came_from = ? WHERE id = ?").run(JSON.stringify(opts.cameFrom), wsId);
     initCoreTexts(wsId, locale); // T12: a new business starts on the newest core texts of its market
     afterSignup(wsId, email, Boolean(opts.verified));
   });

@@ -625,6 +625,8 @@ function migrate(d: DB) {
   }
   // Where the business advertises, in the owner's words (asked once by the CEO; social.ts channelsPrompt).
   addColumnIfMissing(d, "workspaces", "owner_channels", "TEXT NOT NULL DEFAULT ''");
+  // What led the owner to us at sign-up, as JSON (shared/cameFrom.ts); empty for whoever signed up before it was asked.
+  addColumnIfMissing(d, "workspaces", "came_from", "TEXT NOT NULL DEFAULT ''");
   // Set at sign-in when the password would not pass today's check: the owner is asked, not forced, to change it.
   addColumnIfMissing(d, "users", "weak_password", "INTEGER NOT NULL DEFAULT 0");
   // The password before the last change (its hash) and when it was changed: typed again, it is told apart from a wrong one (auth.ts setPassword).

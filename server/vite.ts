@@ -5,6 +5,7 @@ import fs from "node:fs";
 import { ENV } from "./env";
 import { applyMarketToHtml } from "../shared/marketHtml";
 import { brandFor } from "../shared/brand";
+import { siteForHost } from "./modules/site";
 
 const root = path.resolve(import.meta.dirname, "..");
 
@@ -23,6 +24,8 @@ export async function setupClient(app: Express, isProd: boolean) {
   const { robots, sitemap, pageFor, pageMeta, injectMeta } = await import("./modules/seo");
   app.get("/robots.txt", (req, res) => res.type("text/plain").set("Cache-Control", "public, max-age=3600").send(robots(req.get("host") ?? "")));
   app.get("/sitemap.xml", (req, res) => res.type("application/xml").set("Cache-Control", "public, max-age=3600").send(sitemap(req.get("host") ?? "")));
+  const { texts, homeMeta, homeText, businessText, withText } = await import("./modules/textSite");
+  app.use(texts);
   if (!isProd) {
     const { createServer } = await import("vite");
     const vite = await createServer({
@@ -42,11 +45,13 @@ export async function setupClient(app: Express, isProd: boolean) {
     const index = path.join(dist, "index.html");
     if (!fs.existsSync(index)) return res.status(500).send("Run `npm run build` first.");
     indexHtml ??= applyMarketToHtml(fs.readFileSync(index, "utf8"), ENV.market);
-    // A business page: its own title, description, picture and structured data, for link previews and search.
+    // Our home page and every business page: title, description, picture, structured data and the words themselves, for
+    // link previews, search engines and AI assistants, which do not all run the page.
     let html = indexHtml;
     try {
       const page = pageFor(req.get("host") ?? "", req.path);
-      if (page) html = injectMeta(indexHtml, pageMeta(page.ws, page.post));
+      if (page) html = withText(injectMeta(indexHtml, pageMeta(page.ws, page.post)), businessText(page.ws, page.post));
+      else if (req.path === "/" && !siteForHost(req.get("host") ?? "")) html = withText(injectMeta(indexHtml, { ...homeMeta(), text: `${ENV.publicUrl}/llms.txt` }), homeText());
     } catch (e) {
       console.error("page meta:", (e as Error).message);
     }

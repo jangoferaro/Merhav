@@ -220,6 +220,8 @@ type Stats = {
   revenue: { plans: number; addons: number; total: number };
   activity: { conversationsWeek: number; messagesWeek: number; bookingsWeek: number; activeBusinessesWeek: number; tokensMonth: number };
   days: { day: number; count: number }[];
+  /** What led the ones who signed up to us; the other server may be of an earlier version. */
+  from?: { channel: string; campaign: string; n: number; paying: number }[];
   recent: { kind: "signup" | "plan" | "asked" | "addon" | "page" | "wrong"; business: string; what: string; amount: number; at: number; fault?: number; done?: number }[];
   /** What the designer's pages cost this month; the other server may be of an earlier version. */
   sites?: { on: boolean; usd: number; most: number; repair: number };
@@ -289,6 +291,23 @@ function StatsCard({ s, onFix }: { s: Stats; onFix?: (fault: number) => Promise<
           ))}
         </div>
       </div>
+      {s.from && (
+        <div>
+          <p className="text-sm font-medium">{t("admin.stats.from")}</p>
+          <p className="mb-2 text-xs text-slate-500">{t("admin.stats.fromHint")}</p>
+          <ul className="divide-y divide-slate-100 text-sm">
+            {s.from.map((r) => (
+              <li key={`${r.channel} ${r.campaign}`} className="flex flex-wrap justify-between gap-2 py-1.5">
+                <span>
+                  <span className="font-semibold">{t(`admin.from.${r.channel}` as MessageKey)}</span>
+                  {r.campaign && <> · <bdi>{r.campaign}</bdi></>}
+                </span>
+                <span className="text-slate-500">{t("admin.stats.fromLine", { n: num(r.n), p: num(r.paying) })}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
       {s.recent.length > 0 && (
         <div>
           <p className="mb-2 text-sm font-medium">{t("admin.stats.recent")}</p>

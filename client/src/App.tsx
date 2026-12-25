@@ -120,7 +120,7 @@ function Routes() {
       <Route path="/register">{me?.user ? <Redirect to="/welcome" /> : <AuthPage mode="register" />}</Route>
       <Route path="/">{me === null ? <Spinner /> : me.site ? <SitePage slug={me.site} /> : me.user ? <Redirect to="/dashboard" /> : <Landing />}</Route>
       <Route path="/p/:slug/blog/:post">{(p) => <BlogPostPage slug={p.slug} post={p.post} />}</Route>
-      <Route path="/blog/:post">{(p) => (me?.site ? <BlogPostPage slug={me.site} post={p.post} /> : <Redirect to="/" />)}</Route>
+      <Route path="/blog/:post">{(p) => (me === null ? <Spinner /> : me.site ? <BlogPostPage slug={me.site} post={p.post} /> : <Redirect to="/" />)}</Route>
       <Route path="/p/:slug">{(p) => <SitePage slug={p.slug} />}</Route>
       <Route path="/personal">{me === null ? <Spinner /> : me.user ? <Redirect to="/assistant" /> : <PersonalLanding />}</Route>
       <Route path="/welcome">{me === null ? <Spinner /> : !me.user ? <SignIn /> : me.workspace?.kind === "personal" ? <Redirect to="/assistant" /> : <Welcome />}</Route>

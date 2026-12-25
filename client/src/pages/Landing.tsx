@@ -8,6 +8,8 @@ import { MotionToggle } from "../components/MotionToggle";
 import { FlappingBee } from "../components/Bee";
 import { SiteCheck } from "../components/SiteCheck";
 import LandingIt from "./LandingIt";
+import { HOME } from "@shared/home";
+import { TRIAL_DAYS } from "@shared/plans";
 
 /*
  * Landing page of the Israeli market (BEESNESS.ai), built on the brand book v1.0:
@@ -77,7 +79,7 @@ const FAQ = [
   { q: "מה קורה כשהסוכן לא יודע לענות?", a: "הוא לא ממציא. הוא מעביר את השיחה אליכם עם סיכום קצר, ואתם ממשיכים מאותה נקודה." },
   { q: "אפשר לדבר עם הצוות בקול?", a: "כן. מקליטים הודעה קולית בוואטסאפ או מדברים במיקרופון במשרד, ושומעים את התשובה. לקוח ששולח הודעה קולית מקבל תשובה בכתב וגם בקול, ומי שמתקשר לעסק מקבל מענה טלפוני." },
   { q: "זה מתחבר ליומן ולמייל שלי?", a: "יומן Google מתחבר בלחיצה: הזמנים התפוסים שלכם לא נפתחים ללקוחות, וכל תור חדש נכנס ליומן. אפשר לחבר גם את Gmail, והצוות יסכם לכם מיילים ויכין טיוטות. הוא אף פעם לא שולח מייל בשמכם." },
-  { q: "כמה זה עולה?", a: "30 יום ניסיון עם כל מה שכלול במסלול Pro, בלי כרטיס אשראי. אחר כך בוחרים מסלול, ויש גם מסלול חינמי." },
+  { q: "כמה זה עולה?", a: `${TRIAL_DAYS} יום ניסיון עם כל מה שכלול במסלול Pro, בלי כרטיס אשראי. אחר כך בוחרים מסלול, ויש גם מסלול חינמי.` },
 ] as const;
 
 function Bee({ className = "", reverse = false }: { className?: string; reverse?: boolean }) {
@@ -224,7 +226,12 @@ function OfficeDemo() {
 const cta = "inline-flex items-center justify-center gap-2 rounded-lg bg-orange px-7 py-3.5 text-lg font-bold text-ink transition duration-200 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-orange/30";
 
 export default function Landing() {
-  const { locale } = useI18n();
+  const { locale, brand } = useI18n();
+  // The title it is found by, while it is on the screen.
+  useEffect(() => {
+    document.title = HOME[locale].title;
+    return () => void (document.title = brand.name);
+  }, [locale, brand.name]);
   // The Italian market (AIGENTI.it) has its own page, written for B&B and agriturismo owners.
   useReveal(locale !== "it");
   if (locale === "it") return <LandingIt />;
@@ -277,12 +284,12 @@ export default function Landing() {
             <p className="bees-in mt-3 max-w-lg text-lg text-ink/75" style={{ "--d": "460ms" } as CSSProperties}>לעסקים קטנים ולעצמאים בישראל. כל סוכן מקבל תפקיד, מעביר את הקשר ומקדם את הצעד הבא.</p>
             <div className="bees-in mt-9 flex flex-wrap items-center gap-4" style={{ "--d": "560ms" } as CSSProperties}>
               <Link href="/register" className={cta}>הכירו את הצוות שלכם</Link>
-              <span className="text-sm text-ink/70">30 יום ניסיון. בלי כרטיס אשראי.</span>
+              <span className="text-sm text-ink/70">{TRIAL_DAYS} יום ניסיון. בלי כרטיס אשראי.</span>
             </div>
           </div>
 
           {/* The work passes with the contact: marketing, leads, sales. */}
-          <TeamFlow />
+          <div data-nosnippet><TeamFlow /></div>
         </div>
         {/* Phones: a second bee low across the bottom of the hero, under the team illustration. */}
         <div className="absolute inset-x-0 bottom-0 h-14 md:hidden" aria-hidden>
@@ -355,7 +362,7 @@ export default function Landing() {
               ))}
             </ul>
           </div>
-          <OfficeDemo />
+          <div data-nosnippet><OfficeDemo /></div>
         </div>
       </section>
 

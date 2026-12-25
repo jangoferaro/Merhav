@@ -37,6 +37,7 @@ import { actorFromRequest } from "../authority";
 import { isPaused, pausedAt, setPaused } from "../modules/pause";
 import { siteForHost } from "../modules/site";
 import { PLAN_KEYS } from "../../shared/plans";
+import { readCameFrom } from "../../shared/cameFrom";
 import { DEFAULT_LOCALE, LOCALE_CODES } from "../../shared/locale";
 import { reqLocale, tr, workspaceLocale, wsText } from "../locale";
 import { fmtWhen } from "../../shared/i18n";
@@ -53,6 +54,8 @@ const RegisterInput = z.object({
   locale: LocaleInput.default(DEFAULT_LOCALE),
   /** "personal": the assistant alone, for a person (Israel only). */
   kind: z.enum(["business", "personal"]).default("business"),
+  /** What led them here (shared/cameFrom.ts); whatever is not one of ours is dropped, never a reason to refuse a sign-up. */
+  cameFrom: z.unknown().transform(readCameFrom).optional(),
 }).superRefine((v, ctx) => {
   const problem = passwordProblem(v.password, { email: v.email, name: v.name, business: v.workspaceName });
   if (problem) ctx.addIssue({ code: "custom", path: ["password"], message: problem });
@@ -71,7 +74,7 @@ core.post(
     if (exists) return res.status(409).json({ error: tr(req, "err.emailTaken") });
     const locale = ENV.market ?? input.locale;
     if (input.kind === "personal" && locale !== "he") return res.status(400).json({ error: tr(req, "err.forbidden") });
-    const { userId, workspaceId } = createUserWithWorkspace(input.email, input.name, input.password, input.workspaceName, locale);
+    const { userId, workspaceId } = createUserWithWorkspace(input.email, input.name, input.password, input.workspaceName, locale, { cameFrom: input.cameFrom });
     if (input.kind === "personal") (await import("../modules/personal")).setupPersonal(workspaceId);
     noteSignupNetwork(workspaceId, ipBucket(req.ip));
     startSession(res, userId, workspaceId, req);

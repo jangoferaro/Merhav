@@ -61,7 +61,8 @@ export function I18nProvider({ children }: { children: ReactNode }) {
     const info = localeInfo(locale);
     document.documentElement.lang = locale;
     document.documentElement.dir = info.dir;
-    document.title = brandFor(locale).name;
+    // The home page keeps the title it is found by (shared/home.ts).
+    if (window.location.pathname !== "/") document.title = brandFor(locale).name;
     document.documentElement.dataset.brand = brandFor(locale).key;
   }, [locale]);
 
@@ -79,6 +80,9 @@ export function I18nProvider({ children }: { children: ReactNode }) {
   );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
+
+/** A page drawn with nobody signed in and no browser: the build takes the words of our home pages this way (server/plainPages.tsx). */
+export const InLocale = ({ locale, children }: { locale: Locale; children: ReactNode }) => <Ctx.Provider value={{ locale, setLocale: () => {}, locked: true }}>{children}</Ctx.Provider>;
 
 export function useI18n() {
   const { locale, setLocale, locked } = useContext(Ctx);

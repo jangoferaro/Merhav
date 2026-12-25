@@ -193,16 +193,29 @@ describe("the other ways in, before the address was confirmed", () => {
   describe("with Google", () => {
     afterEach(() => vi.restoreAllMocks());
     /** Google says whose address it is; everything else goes to our own server as usual. */
-    async function google(b: ReturnType<typeof browser>, email: string) {
+    async function google(b: ReturnType<typeof browser>, email: string, from = "") {
       const real = globalThis.fetch, part = (x: unknown) => Buffer.from(JSON.stringify(x)).toString("base64url");
       vi.spyOn(globalThis, "fetch").mockImplementation(async (url, init) =>
         String(url).startsWith("https://oauth2.googleapis.com/")
           ? new Response(JSON.stringify({ id_token: `h.${part({ aud: "client", email, email_verified: true, name: "נועה", exp: now() / 1000 + 600 })}.s` }), { status: 200 })
           : real(url, init)
       );
-      const state = new URL((await b("/api/auth/google")).to).searchParams.get("state");
+      const state = new URL((await b(`/api/auth/google${from && `?from=${encodeURIComponent(from)}`}`)).to).searchParams.get("state");
       return b(`/api/auth/google/callback?code=c&state=${state}`);
     }
+
+    it("a new business remembers what led to it, whichever way it signed up; nonsense is dropped and stops nobody", async () => {
+      const led = { channel: "google_ads", source: "google", campaign: "horef", page: "/" };
+      const kept = (email: string) => (db().prepare("SELECT w.came_from AS c FROM workspaces w JOIN members m ON m.workspace_id = w.id JOIN users u ON u.id = m.user_id WHERE u.email = ?").get(email) as { c: string }).c;
+      expect((await google(browser(), "led1@visit.test", JSON.stringify(led))).to).toBe("/welcome");
+      expect(JSON.parse(kept("led1@visit.test"))).toEqual(led);
+      expect((await google(browser(), "led2@visit.test", "{x")).to).toBe("/welcome");
+      expect(kept("led2@visit.test")).toBe("");
+      for (const [email, cameFrom, want] of [["led3@visit.test", led, JSON.stringify(led)], ["led4@visit.test", 7, ""]] as const) {
+        expect((await browser()("/api/auth/register", { body: { name: "נועה", email, password: PASS, workspaceName: "קרמיקה", cameFrom } })).status).toBe(200);
+        expect(kept(email)).toBe(want);
+      }
+    });
 
     it("asks first; 'mine' lets them in, and the password and what they connected stay", async () => {
       const o = await open(), b = browser(), r = await google(b, o.email);

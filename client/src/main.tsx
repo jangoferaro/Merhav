@@ -7,6 +7,8 @@ import App from "./App";
 import { ErrorBoundary } from "./components/ErrorBoundary";
 import { guardAgainstPageTranslation } from "./lib/translateGuard";
 import { initMotion } from "./lib/motion";
+// Read before anything moves on from the address they arrived at.
+import "./lib/cameFrom";
 initMotion();
 // Fonts are served by us, not by Google: no visitor IP goes to a third party (GDPR).
 import "@fontsource/rubik/hebrew-400.css";
