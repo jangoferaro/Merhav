@@ -25,6 +25,7 @@ export const joinedSince = (ws: string) => ((db().prepare("SELECT created_at FRO
  * Each is a world, not a pair: one deep colour that owns it, one bright that lives beside it, a spark for the smallest detail,
  * and a paper that is a colour itself. (Measured 2026-12-24: all 29 papers were a shade of white, and the second colour only
  * the first one again, darker or lighter; that is what made different businesses look alike.)
+ * The last twelve are pairs of equals, warm against cool, after the taste of the owner of the product (taste.ts, 25 Dec 2026).
  */
 const SETS = {
   tomato: ["#C9200F", "#0F6B45", "#FFC629", "#1D0E0B", "#FFE4DC", "a crate of tomatoes at the market: red skin, a green stalk, the yellow price card"],
@@ -56,6 +57,18 @@ const SETS = {
   "flag-pink": ["#00703C", "#E0306E", "#FFADD0", "#05230F", "#FFE1EE", "a green awning over candy floss: bold and cheerful"],
   "sea-blush": ["#0B6C9E", "#F0563F", "#FFB8CE", "#07202F", "#D9F2FF", "a pink towel by the sea, a red buoy: swimming, soap, babies, clear air"],
   "ember-ice": ["#B83B0A", "#1E4FA3", "#8ECFFF", "#24100A", "#DDF1FF", "a kiln and the water beside it: ovens, ceramics, fire that is minded"],
+  "lime-lavender": ["#5B45D6", "#C2185B", "#D3E45F", "#15103A", "#EBE6FF", "young lime leaves with the violet of their shadow, one pink bud: fresh, awake, new"],
+  "mango-violet": ["#5A3FE0", "#E0402F", "#FFBE1A", "#140E38", "#F0E6FF", "a cut mango on a violet cloth, a red chilli: loud, generous, on holiday"],
+  "raspberry-lemon": ["#C8154B", "#12715C", "#FFF07A", "#2B0612", "#FFE2EA", "lemon curd on raspberries, one leaf: sweets, summer, good humour"],
+  "denim-peach": ["#4A5DAA", "#C23B4E", "#F6BDA2", "#101736", "#E4E9FF", "a peach in the pocket of washed denim: easy, warm, a little shy"],
+  "teal-candy": ["#01706F", "#D2355F", "#FFC6EC", "#04211F", "#D9F6F2", "pink candy in a teal tin: beauty, sweets, a shop with a bell on its door"],
+  "ultramarine-custard": ["#3547CC", "#E2502F", "#FFF0A0", "#0B1140", "#E3E8FF", "custard in an ultramarine bowl: clear, cheerful, sure of itself"],
+  "elf-rose": ["#0F6B5B", "#C22A4E", "#FF93A8", "#06231E", "#DBF5EC", "a rose against dark glass-green leaves: flowers, hands, old gardens"],
+  "poppy-sky": ["#BF1A42", "#2A4FB5", "#C3D5FF", "#28060F", "#E3ECFF", "a poppy field under a pale sky: open air, courage, spring"],
+  "midnight-mint": ["#0B3263", "#E2553C", "#CBFFBA", "#06182F", "#E0FBD8", "mint ice cream by the sea at midnight: cool, exact, awake"],
+  "dusk-cerise": ["#34275A", "#F0A02C", "#FF6F91", "#150E28", "#F5E6FF", "the last pink over a town already dark, one lamp: music, night, drinks"],
+  "rust-periwinkle": ["#BC3A08", "#2F5FB8", "#B4B8FF", "#260D03", "#E6EAFF", "a rusty boat among periwinkles: bold, odd, remembered"],
+  "court-ball": ["#26501B", "#E2468A", "#DDE255", "#0D1C08", "#E6F5D8", "a tennis ball on a green court, a pink towel: play, movement, sun"],
 } as const satisfies Record<string, readonly [string, string, string, string, string, string]>;
 export type ColourSet = keyof typeof SETS;
 export const COLOUR_SETS = Object.keys(SETS) as ColourSet[];
@@ -130,15 +143,15 @@ export const TEXT_FACES: Record<"he" | "it", FontId[]> = {
 
 /** A colour the owner may have named as theirs, and the sets it leads: those are always on the list. */
 const NAMED: [RegExp, ColourSet[]][] = [
-  [/אדו(?:ם|מה)|\bross[oa]\b/i, ["tomato", "red-pink", "cherry-ice"]],
-  [/ורו(?:ד|דה)|פוקסיה|\brosa\b|fucsia/i, ["magenta-sun", "raspberry-mint", "cobalt-pink"]],
-  [/כחו(?:ל|לה)|\bblu\b/i, ["royal-lemon", "denim-red", "navy-mint"]],
+  [/אדו(?:ם|מה)|\bross[oa]\b/i, ["tomato", "red-pink", "cherry-ice", "poppy-sky"]],
+  [/ורו(?:ד|דה)|פוקסיה|\brosa\b|fucsia/i, ["magenta-sun", "raspberry-mint", "cobalt-pink", "teal-candy", "raspberry-lemon"]],
+  [/כחו(?:ל|לה)|\bblu\b/i, ["royal-lemon", "denim-red", "navy-mint", "ultramarine-custard"]],
   [/תכלת|\bazzurr[oa]\b|\bceleste\b/i, ["sea-blush", "grass-sky", "walnut-sky"]],
   [/טורקיז|\bturchese\b/i, ["lagoon-shell", "teal-tangerine"]],
   [/ירו(?:ק|קה)|\bverde\b/i, ["grass-sky", "forest-apricot", "bottle-pink"]],
-  [/סגו(?:ל|לה)|לילך|\bviola\b|\blilla\b/i, ["aubergine-mint", "plum-apricot", "olive-lilac"]],
+  [/סגו(?:ל|לה)|לילך|\bviola\b|\blilla\b/i, ["aubergine-mint", "plum-apricot", "olive-lilac", "lime-lavender", "mango-violet"]],
   [/כתו(?:ם|מה)|\barancion[ei]\b/i, ["ember-ice", "night-orange", "teal-tangerine"]],
-  [/צהו(?:ב|בה)|\bgiall[oa]\b/i, ["black-lemon", "royal-lemon", "petrol-butter"]],
+  [/צהו(?:ב|בה)|\bgiall[oa]\b/i, ["black-lemon", "royal-lemon", "petrol-butter", "mango-violet"]],
   [/שחו(?:ר|רה)|\bner[oa]\b/i, ["black-sky", "black-lemon", "graphite-salmon"]],
   [/בורדו|\bbordeaux\b/i, ["burgundy-coral", "cherry-ice"]],
   [/צבע[^.]{0,12} חום|\bmarrone\b/i, ["walnut-sky", "chocolate-pistachio"]],
