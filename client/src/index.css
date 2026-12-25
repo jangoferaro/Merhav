@@ -59,6 +59,20 @@
 html, body, #root { height: 100%; }
 body { @apply bg-slate-50 text-slate-900 antialiased; }
 
+/*
+ * In the hand, like an app: no grey flash, no waiting for a second tap, no page that grows when a field is touched (iOS
+ * does that under 16px and does not shrink back), no letters marked by a long press on a button. What is pressed answers
+ * at once. Text that is content can still be marked, and the page can still be made larger.
+ */
+html { -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+:is(button, a, summary, label, [role="button"], [role="tab"]) { touch-action: manipulation; }
+:is(button, summary, [role="button"], [role="tab"]) { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+@layer base { @media (pointer: coarse) { :is(input, textarea, select) { font-size: 1rem; } } }
+@media (pointer: coarse) {
+  :is(input, textarea, select):is(.text-xs, .text-sm, [class*="text-[1"]) { font-size: 1rem; }
+  :is(button, summary, a[class], [role="button"], [role="tab"]):not(:disabled, [aria-disabled="true"]):active { opacity: .62; }
+}
+
 /* A slider with a few stops (SiteLook.tsx): its line and stops are drawn under it, and the thumb is large enough for a finger. Its first and last stop stand at the middle of the first and the last of four columns. */
 .steps { appearance: none; display: block; width: calc(75% + 1.75rem); height: 2.75rem; margin-inline: calc(12.5% - .875rem); background: none; cursor: pointer; touch-action: pan-y; outline: none; }
 .steps::-webkit-slider-runnable-track { height: 1.75rem; background: none; }

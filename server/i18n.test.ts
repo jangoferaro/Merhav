@@ -244,6 +244,8 @@ describe("market html", () => {
     expect(he).toContain('href="/brand/beesness/favicon.ico?v=2"');
     expect(he).toContain("<title>BEESNESS.ai</title>");
     expect(he).not.toContain("aiuto");
+    // The bar of a phone's browser takes the colour of the page.
+    expect([it, he].map((h) => /name="theme-color" content="(#\w+)"/.exec(h)?.[1])).toEqual(["#fefaf3", "#f7f4ee"]);
     expect(applyMarketToHtml(html, null)).toBe(html);
   });
 });

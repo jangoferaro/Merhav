@@ -83,7 +83,7 @@ export function Shell({ children }: { children: ReactNode }) {
         )}
         {me?.workspace && <PauseBanner />}
         {/* relative: what is hidden for the eye but not for a screen reader (sr-only) stays inside the page it belongs to, and does not stretch the window under it. */}
-        <main className="relative min-h-0 flex-1 overflow-y-auto"><ErrorBoundary key={loc} inside>{children}</ErrorBoundary></main>
+        <main className="relative min-h-0 flex-1 overflow-y-auto overscroll-contain"><ErrorBoundary key={loc} inside>{children}</ErrorBoundary></main>
         {bar.length > 0 && <PhoneBar items={bar} onCreate={() => setCreating(true)} onMenu={() => setOpen(true)} menuOpen={open} />}
       </div>
     </div>

@@ -326,6 +326,12 @@ describe("what code finds in a film", () => {
     expect(found((m) => say(m, 4, 7.5, [{ ...line("ועוד אחד"), pale: 0.9 }]))).toContain("hardly differs");
     expect(found((m) => say(m, 4, 7.5, [line("ועוד אחד", [200, 1700, 880, 1860])]))).toContain("platform lays its own buttons");
   });
+  it("cuts from one resting picture to the next, and none when something is under way", () => {
+    // Three pictures: at every cut all the light changes; `still` says how much moves within each.
+    const cut = (still: number) => found((m) => m.forEach((x, i) => (x.light = x.light.map((_, k) => 40 + [0, 60, 20, 80][Math.floor(x.t / 3.02)] + k + Math.sin(i * 1.7 + k) * still))));
+    expect(cut(0.12)).toContain("dead cuts at 3.1 s");
+    expect(cut(2)).not.toContain("dead cut");
+  });
   it("a number nobody gave, and an end without a name", () => {
     expect(found((m) => say(m, 4, 7.5, [line("כבר 3200 גלגלים")]))).toContain("3200");
     expect(found((m) => say(m, 4, 7.5, [line("פנצ'ר ב-40 ₪")]))).not.toContain("40");

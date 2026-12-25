@@ -86,6 +86,9 @@ export function judge({ told, moments, sounds }: Watched, o: { facts: Facts; /**
     if ((j - i) * step > 1.3) ((j - i) * step > 2.4 ? fix : note)(`nothing moves from ${s1(moments[i].t)} to ${s1(moments[j].t)}`);
     i = j;
   }
+  // A cut from rest to rest: the eye stops with the one picture and has to start again with the next.
+  const cuts = change.flatMap((v, i) => (i > 1 && i < change.length - 2 && v > 9 && v > 5 * Math.max(change[i - 1], change[i + 1], 0.4) ? [i] : [])), dead = cuts.filter((i) => Math.max(change[i - 1], change[i - 2]) < 0.35 && Math.max(change[i + 1], change[i + 2]) < 0.35);
+  if (dead.length) (dead.length > 1 && dead.length > cuts.length / 3 ? fix : note)(`${dead.length > 1 ? "dead cuts" : "a dead cut"} at ${dead.map((i) => s1(moments[i + 1].t)).join(", ")}: it rests before it and rests after it. Cut while something is under way, and let the next picture come in already moving, the same way`);
   const mean = moments.map((m) => m.light.reduce((a, b) => a + b, 0) / m.light.length), swings: number[] = [];
   let way = 0, from = mean[0];
   mean.forEach((v, i) => {

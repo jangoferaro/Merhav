@@ -31,5 +31,5 @@ export function applyMarketToHtml(html: string, market: Locale | null): string {
   const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
   return html
     .replace(/<html[^>]*>/, `<html lang="${market}" dir="${info.dir}" data-market="${market}" data-brand="${brand.key}">`)
-    .replace(/<title>[^<]*<\/title>/, `<title>${esc(brand.name)}</title>${ICONS[brand.key] ? `\n    ${ICONS[brand.key]}` : ""}`);
+    .replace(/<title>[^<]*<\/title>/, `<title>${esc(brand.name)}</title>\n    <meta name="theme-color" content="${brand.key === "aiuto" ? "#fefaf3" : "#f7f4ee"}" />${ICONS[brand.key] ? `\n    ${ICONS[brand.key]}` : ""}`);
 }
