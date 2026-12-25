@@ -131,9 +131,7 @@ export function filmTools(d: FilmDesk): ToolImpl[] {
               return `Written: ${sayTrack(t)}${r.asked !== null && t.drop === null ? ` You asked for it to open at ${r.asked.toFixed(1)} s, and it hardly gets louder there: say more plainly what drops out before and what comes in, or lay it with \`from\`.` : ""}${Math.abs(late) > 0.25 ? ` It opens ${Math.abs(late).toFixed(1)} s ${late > 0 ? "later" : "earlier"} than you asked: score puts it where your film needs it.` : ""} Now lay it (score, track: "${t.id}").`;
             }
           ),
-        ]
-      : []),
-    tool(
+          tool(
       "score",
       "Lays a piece written for the film under it and tells you when its beats and bars fall. Lay it again whenever your great moment moves: beat(), bar() and drop() in the film move with it.",
       z.object({
@@ -153,6 +151,8 @@ export function filmTools(d: FilmDesk): ToolImpl[] {
         return r.told;
       }
     ),
+        ]
+      : []),
     ...shared(d),
     ...(d.lift
       ? [

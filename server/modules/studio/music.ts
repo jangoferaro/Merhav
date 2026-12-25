@@ -107,6 +107,9 @@ export type Part = { text: string; duration_ms: number; positive_styles: string[
 /** Eleven Music writes in parts of exact length from this model on. */
 export const PARTS_MODEL = () => process.env.REEL_MUSIC_MODEL?.trim() || "music_v2_5";
 export class MusicRefused extends Error {}
+/** A key of its own opens the composer for the director's films alone: ELEVENLABS_API_KEY also turns on voices, captions, effects and music everywhere else. */
+const composerKey = () => process.env.REEL_ELEVENLABS_KEY?.trim() || process.env.ELEVENLABS_API_KEY || "";
+export const composerReady = () => Boolean(composerKey()) && (!process.env.VITEST || fetcher !== null);
 /**
  * A piece in parts of exact length (reel/compose.ts). Throws MusicRefused when nothing was made and nothing is paid:
  * their rules refused the words, or the account may not. Any other error leaves open whether it was made.
@@ -116,7 +119,7 @@ export async function composeParts(parts: Part[]): Promise<Buffer> {
   for (const format of ["mp3_48000_192", MUSIC_OUTPUT_FORMAT]) {
     const res = await (fetcher ?? fetch)(`https://api.elevenlabs.io/v1/music?output_format=${format}`, {
       method: "POST",
-      headers: { "xi-api-key": process.env.ELEVENLABS_API_KEY ?? "", "Content-Type": "application/json" },
+      headers: { "xi-api-key": composerKey(), "Content-Type": "application/json" },
       body: JSON.stringify({ composition_plan: { chunks: parts.map((p) => ({ ...p, context_adherence: "high" })) }, model_id: PARTS_MODEL() }),
       signal: AbortSignal.timeout(240_000),
     });

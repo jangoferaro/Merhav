@@ -37,17 +37,17 @@ import { compose, PIECES } from "./compose";
 import { mix } from "./sound";
 import { filmsBeingMade, filmsOf, forgetFilms, getFilm, ideasElsewhere, MONTH, newFilm, saveFilm, type Film, type FilmStage } from "./store";
 import { filmTools, goOver, musicOf, reelOf, type FilmDesk } from "./tools";
-import { getTrack, musicReady, trackPath } from "../studio/music";
+import { getTrack, composerReady, trackPath } from "../studio/music";
 
 /** How long a film may be, in seconds. */
 const LONG: [number, number] = [10, 20];
 
 // ---- Whom he works for, and what it may cost ------------------------------------------------------------------------
 
-/** Nobody, unless STUDIO_REEL is set and there is a composer (ElevenLabs): a film like this is cut on its music. "own": the platform owner's own business. "paying": whoever is on a plan too. Everybody else has the reel as it was. */
+/** Nobody, unless STUDIO_REEL is set. "own": the platform owner's own business. "paying": whoever is on a plan too. Everybody else has the reel as it was. */
 export function filmsOn(ws: string) {
   const to = process.env.STUDIO_REEL ?? "";
-  if (!/^(own|paying)$/.test(to) || !musicReady()) return false;
+  if (!/^(own|paying)$/.test(to)) return false;
   const { plan, trial } = workspacePlan(ws);
   return ourOwn(ws) || (to === "paying" && plan !== "free" && plan !== "personal" && !trial);
 }
@@ -113,7 +113,7 @@ function deskOf(f: Film): FilmDesk {
     scored: () => at().score, setScore: (score) => saveFilm(id, { score }),
     music: () => at().music.flatMap((track) => { const t = getTrack(ws, track.id), file = t && trackPath(t); return file && fs.existsSync(file) ? [{ track, file }] : []; }),
     pieces: () => Math.max(0, PIECES() - at().music.length - fell),
-    compose: musicReady() ? async (a) => {
+    compose: composerReady() ? async (a) => {
       const r = await compose(ws, a);
       if (r.ok) saveFilm(id, { music: [...at().music, r.track] });
       else fell++;

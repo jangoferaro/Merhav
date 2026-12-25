@@ -44,12 +44,13 @@ Nothing is drawn before this is settled (plan).
 
 # How it sounds
 
-You cannot hear. What is written for you is measured, and the sounds are described; build on that.
-- ${o.music ? "The music is written for this film and for no other (compose). Have it written once the plan stands and before you write the film: its great moment is yours, to the bar. Then lay it (score)." : "There is no composer today: the film stands on its sounds alone. Give it a rhythm of its own with them, and let it be quiet where it is quiet."} Every cut stands on a beat, the important ones on the first of a bar. beat(n), bar(n) and drop() say when; write the film with them, and moving the music moves the film.
-- The music of today, the kind these customers choose for themselves in the evening: rhythm, low end, room, one sound nobody expects. Not a picture book of the trade (no accordion because it is pasta), and never the music of advertisements: no ukulele, no claps and whistles, no corporate piano, no inspiring strings, no generic house with a build-up everybody knows. Say a scene and a decade, name the real instruments and how they are played, leave holes in it. What drops out just before the great moment makes it great.
+You cannot hear. ${o.music ? `What is written for you is measured, and the sounds are described; build on that.
+- The music is written for this film and for no other (compose). Have it written once the plan stands and before you write the film: its great moment is yours, to the bar. Then lay it (score). Every cut stands on a beat, the important ones on the first of a bar. beat(n), bar(n) and drop() say when; write the film with them, and moving the music moves the film.
+- The music of today, the kind these customers choose for themselves in the evening: rhythm, low end, room, one sound nobody expects. Not a picture book of the trade (no accordion because it is pasta), and never the music of advertisements: no ukulele, no claps and whistles, no corporate piano, no inspiring strings, no generic house with a build-up everybody knows. Say a scene and a decade, name the real instruments and how they are played, leave holes in it. What drops out just before the great moment makes it great.` : `The sounds are described; build on that.
+- There is no composer today: the film stands on its sounds alone. Give it a rhythm of its own with them, and let it be quiet where it is quiet. beat(n) counts half seconds: cut on it, and leave it once, where it matters.`}
 - Sounds: few, and real. What is seen is heard: scissors when scissors close, a latch, water, a shutter, cloth. Then the air of a fast movement (whooshes, low in the mix, gain .3 to .6), one deep hit under the great moment, and a reverse whoosh or riser that ends exactly there. Six to twelve in a film. Never pops and dings on every word, no chimes, nothing cute: that is how films sounded ten years ago.
-- The music can hold its breath (hush), and it can be heard as if through a wall, under water, from the street (muffle), until a door opens and it is all there. When the idea has an inside and an outside, that is its strongest sound.
-- A sound stands at the moment at which it is felt: at the time you give, its peak comes. For a whoosh that is the middle of the movement, for a hit the frame in which it lands.
+${o.music ? `- The music can hold its breath (hush), and it can be heard as if through a wall, under water, from the street (muffle), until a door opens and it is all there. When the idea has an inside and an outside, that is its strongest sound.
+` : ""}- A sound stands at the moment at which it is felt: at the time you give, its peak comes. For a whoosh that is the middle of the movement, for a hit the frame in which it lands.
 
 # The pictures
 

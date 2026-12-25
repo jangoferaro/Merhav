@@ -2150,7 +2150,7 @@ export const it: Record<MessageKey, string> = {
   "film.activity.failed": "Il video breve non è venuto abbastanza bene, quindi non è stato mostrato. Puoi riprovare nello studio",
   "film.tell.subject": "Novità sul tuo video",
   "film.tell.ready": "Il tuo nuovo video è pronto 🎬\nNon è ancora stato pubblicato. Guardalo qui: {link}",
-  "film.tell.mute": "Il tuo nuovo video è pronto 🎬\nQuesta volta ha gli effetti sonori ma non la musica, perché il servizio che la compone non ha risposto. Non è ancora stato pubblicato. Guardalo qui: {link}",
+  "film.tell.mute": "Il tuo nuovo video è pronto 🎬\nHa gli effetti sonori ma non la musica: puoi aggiungere un brano quando lo pubblichi. Non è ancora stato pubblicato. Guardalo qui: {link}",
   "film.tell.failed": "Il video non è venuto abbastanza bene, quindi non te lo mostriamo. Questo tentativo non conta e puoi riprovare qui: {link}",
   "film.err.busy": "Il team sta già lavorando a un video. Potrai chiedere il prossimo quando sarà pronto",
   "film.err.month": "I video diretti di questo mese sono già stati fatti",

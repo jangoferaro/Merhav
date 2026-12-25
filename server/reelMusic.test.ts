@@ -18,7 +18,7 @@ const { setMusicFetch } = await import("./modules/studio/music");
 type Ask = Parameters<typeof partsOf>[0];
 
 const ASK: Ask = { name: "Two rooms", bpm: 120, sound: ["UK garage, today's club version", "dry rimshot shuffle", "round sub bass", "E minor", "small dark room"], never: ["claps"], parts: [{ name: "Tension", bars: 4, plays: ["only a rimshot and a held bass note"], never: ["full drums"] }, { name: "Drop", bars: 5, plays: ["full drums and bass at once"], opens: true }] };
-const sent: { url: string; body: { model_id: string; prompt?: string; composition_plan: { chunks: { text: string; duration_ms: number; positive_styles: string[]; negative_styles: string[] }[] } } }[] = [];
+const sent: { url: string; key: string; body: { model_id: string; prompt?: string; composition_plan: { chunks: { text: string; duration_ms: number; positive_styles: string[]; negative_styles: string[] }[] } } }[] = [];
 let answers: (() => Response)[] = [];
 const good = () => new Response(new Uint8Array(tune({ bpm: 120, bars: 9, opens: 4 })));
 const no = (status: number, body: object) => () => new Response(JSON.stringify(body), { status });
@@ -28,8 +28,8 @@ const business = () => createUserWithWorkspace(`tune${++n}@example.com`, "Dana",
 beforeEach(() => {
   sent.length = 0;
   answers = [];
-  vi.stubEnv("ELEVENLABS_API_KEY", "x");
-  setMusicFetch((async (url: string, init: RequestInit) => (sent.push({ url, body: JSON.parse(String(init.body)) }), (answers.shift() ?? good)())) as never);
+  vi.stubEnv("REEL_ELEVENLABS_KEY", "films-only");
+  setMusicFetch((async (url: string, init: RequestInit) => (sent.push({ url, key: (init.headers as Record<string, string>)["xi-api-key"], body: JSON.parse(String(init.body)) }), (answers.shift() ?? good)())) as never);
 });
 afterAll(() => (setMusicFetch(null), vi.unstubAllEnvs()));
 
@@ -61,6 +61,7 @@ describe("having it written", () => {
     if (!r.ok) throw new Error(r.why);
     const { url, body } = sent[0], [a, b] = body.composition_plan.chunks;
     expect(url).toContain("/v1/music?output_format=mp3_48000_192");
+    expect(sent[0].key).toBe("films-only");
     expect([body.model_id, body.prompt, a.text, a.duration_ms, b.duration_ms]).toEqual(["music_v2_5", undefined, "[Tension]", 8000, 10_000]);
     expect(a.positive_styles).toEqual(expect.arrayContaining([ASK.sound[0], "120 BPM", "instrumental only"]));
     expect(b.positive_styles).not.toContain(ASK.sound[0]);

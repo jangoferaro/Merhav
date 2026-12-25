@@ -78,7 +78,7 @@ const store = await import("./modules/reel/store");
 const { judge } = await import("./modules/reel/check");
 const { DEPTH_MODEL } = await import("./modules/reel/depth");
 const { effects } = await import("./modules/reel/sound");
-const { setMusicFetch } = await import("./modules/studio/music");
+const { musicReady, setMusicFetch } = await import("./modules/studio/music");
 const { getMedia, mediaPath, saveUpload } = await import("./modules/studio");
 const { addPhoto, chooseAi, picturesOf } = await import("./modules/atelier/store");
 const { whatsNow } = await import("./modules/now");
@@ -97,7 +97,7 @@ beforeEach(() => {
   s.talks.length = s.director.length = s.shot.length = s.mixed.length = s.eyes = s.shootFails = 0;
   vi.unstubAllEnvs();
   vi.stubEnv("STUDIO_REEL", "paying");
-  vi.stubEnv("ELEVENLABS_API_KEY", "x");
+  vi.stubEnv("REEL_ELEVENLABS_KEY", "x");
   setMusicFetch((async () => new Response("music")) as never);
   vi.stubEnv("OPENAI_API_KEY", "x");
   db().prepare("DELETE FROM films").run();
@@ -128,10 +128,6 @@ describe("who has a director", () => {
     expect(job.filmRoom(ws)).toEqual({ on: false, left: 0, now: null, last: null });
     expect(() => job.makeFilm(ws, ask())).toThrow(said("err.notFound"));
   });
-  it("nobody while there is no composer: a film like this is cut on its music", () => {
-    vi.stubEnv("ELEVENLABS_API_KEY", "");
-    expect(job.filmRoom(business().ws).on).toBe(false);
-  });
   it("whoever is on a plan, by its size; not the free one, nor in the free month", () => {
     expect([business("free"), business("starter"), business("pro"), business("business")].map((b) => job.filmsLeft(b.ws))).toEqual([0, 2, 5, 12]);
     const { ws } = business("free");
@@ -160,6 +156,8 @@ describe("a film, from the press to the gallery", () => {
     const f = job.makeFilm(ws, ask());
     expect(() => job.makeFilm(ws, ask())).toThrow(said("film.err.busy"));
     expect(job.filmRoom(ws).now?.id).toBe(f.id);
+    // The composer's key turns on nothing else.
+    expect(musicReady()).toBe(false);
     const run = whatsNow(ws, { owner: true }).running.find((r) => r.id === f.id)!;
     expect([run.kind, run.title, run.workers[0].does, run.href]).toEqual(["clips", "תיקון אופניים", "film.stage.waiting", "/studio#reel"]);
     const mails = sentMail.length;
@@ -226,8 +224,22 @@ describe("a film, from the press to the gallery", () => {
     const done = store.getFilm(ws, f.id)!;
     expect([done.status, s.mixed]).toEqual(["ready", [null]]);
     expect(JSON.parse(getMedia(ws, done.media)!.meta).music).toBeUndefined();
-    expect(tell.mock.calls[0][2]).toContain("בלי מוזיקה");
+    expect(tell.mock.calls[0][2]).toContain("אין בו מוזיקה");
     tell.mockRestore();
+  });
+
+  it("without a composer the director is told so, and a film on its sounds alone is no fault", async () => {
+    vi.stubEnv("REEL_ELEVENLABS_KEY", "");
+    const { ws } = business();
+    s.director.push(async (t) => {
+      expect(t.tools).not.toContain("compose");
+      expect(t.system).toContain("There is no composer today");
+      await t.use("write_film", { code: FILM("quiet") });
+      expect(await t.use("hand_in", { caption: "גלגל" })).toContain("Everything works");
+    }, makes(FILM("quiet")));
+    const f = job.makeFilm(ws, ask());
+    await job.filmDone(f.id);
+    expect([store.getFilm(ws, f.id)!.status, s.mixed]).toEqual(["ready", [null]]);
   });
 
   it("one that never works is not shown, is said plainly, and is not counted; three of them, and we stop paying", async () => {
