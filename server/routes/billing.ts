@@ -1,19 +1,21 @@
 import { whatsappConfigured } from "../channels";
 import express, { Router } from "express";
-import crypto from "node:crypto";
 import { z } from "zod";
 import { db, logActivity } from "../db";
 import { ENV } from "../env";
 import { ipBucket, rateLimit, requireAdmin, requireAuth } from "../auth";
 import { workspacePlan, usageCounts } from "../plans";
 import { agentLimitState } from "../modules/agentLimit";
-import { BUSINESS_PLAN_KEYS, PLANS, PRICES, isPlanKey, type PlanKey } from "../../shared/plans";
+import { BUSINESS_PLAN_KEYS, PLANS, PRICES } from "../../shared/plans";
 import { isPersonal } from "../modules/personal";
 import { workspaceLocale, tr, wsText } from "../locale";
-import { linkBase, sendMail } from "../mailer";
+import { sendMail } from "../mailer";
 import { h, isOwnerUser, ws } from "./util";
 import { cancel as cardcomCancel, cardcomReady, checkout as cardcomCheckout, confirm as cardcomConfirm, subscription } from "../modules/cardcom";
-import { growAddonCheckout, growCancel, growCancelAddon, growCheckout, growConfirm, growReady, growWebhook } from "../modules/grow";
+import { growAddonCheckout, growCancel, growCheckout, growConfirm, growReady, growWebhook } from "../modules/grow";
+import { paddleCancel, paddleCard, paddleChange, paddleCheckout, paddleConfirm, paddleFor, paddleReady, paddleWebhook, validPaddleSignature } from "../modules/paddle";
+import { PAY_SCRIPT, payPage } from "../modules/payPage";
+import { cancelAddon, stopAddons } from "../modules/addonCharges";
 import { activateProduct, addonCatalog, assertAddon, extrasHere, hasAddon } from "../modules/addons";
 import { filmsOn } from "../modules/reel/job";
 import { postersOn } from "../modules/poster/job";
@@ -32,17 +34,11 @@ function ownerPhone(w: string) {
 /** What the plan page shows about the paid subscription (never the token). */
 function subscriptionView(w: string) {
   const s = subscription(w);
-  return s ? { plan: s.plan, status: s.status, periodEnd: s.period_end, last4: s.last4, amount: s.amount } : null;
+  // `own`: the plan and the card of this subscription are changed on it, without a new one.
+  return s ? { plan: s.plan, status: s.status, periodEnd: s.period_end, last4: s.last4, amount: s.amount, own: s.provider === "paddle" } : null;
 }
 
 export const billing = Router();
-
-/** Swappable for tests. */
-let fetchImpl: typeof fetch = (...a) => fetch(...a);
-export const setBillingFetch = (f: typeof fetch) => (fetchImpl = f);
-
-const priceId = (plan: PlanKey) => process.env[`STRIPE_PRICE_${plan.toUpperCase()}`] || "";
-const stripeReady = () => Boolean(ENV.stripeKey && BUSINESS_PLAN_KEYS.filter((p) => p !== "free").every((p) => priceId(p)));
 
 billing.get(
   "/api/plan",
@@ -57,7 +53,7 @@ billing.get(
       agentsActive,
       // A personal account sees only its own plan; a business never sees it.
       plans: (isPersonal(w) ? (["personal"] as const) : BUSINESS_PLAN_KEYS).map((k) => ({ key: k, price: PRICES[workspaceLocale(w)][k], limits: PLANS[k] })),
-      onlinePayment: stripeReady() || cardcomReady() || growReady(),
+      onlinePayment: paddleFor(w) || cardcomReady() || growReady(),
       // A line not set up on this server yet: the plan cards say "soon" rather than sell it.
       channels: { whatsapp: whatsappConfigured(), phone: Boolean(process.env.TWILIO_ACCOUNT_SID && process.env.TWILIO_AUTH_TOKEN) },
       // Grow needs the payer's full name and Israeli mobile on the payment page.
@@ -69,6 +65,8 @@ billing.get(
       site: workshopOn(w),
       // Its files, to buy once and take along.
       files: isPersonal(w) ? null : siteFilesView(w),
+      // Paid here at once; without a payment page the owner asks.
+      filesPay: paddleFor(w),
       // Every add-on that works here today comes with Business: how many, and what they cost one by one.
       extras: { n: extrasHere(w).keys.length, keys: extrasHere(w).keys, sum: extrasHere(w).sum },
       // Films and posts by our design team are open to whoever is on Business (and to nobody who only reads about it).
@@ -127,7 +125,18 @@ billing.get(
   })
 );
 
-/** Starts a Stripe Checkout subscription for a plan; returns the page to send the owner to. */
+/** The files of the site, paid once. */
+billing.post(
+  "/api/plan/site-files/checkout",
+  requireAuth,
+  h(async (req, res) => {
+    const w = ws(req), state = siteFilesView(w)?.state;
+    if (!isOwnerUser(req) || (state !== "can" && state !== "asked")) return res.status(403).json({ error: tr(req, "err.forbidden") });
+    res.json({ url: await paddleCheckout(w, "site") });
+  })
+);
+
+/** Starts the subscription to a plan; returns the payment page to send the owner to. */
 billing.post(
   "/api/billing/checkout",
   express.json(),
@@ -136,7 +145,11 @@ billing.post(
     const { plan, fullName, phone } = z.object({ plan: z.enum(["starter", "pro", "business", "personal"]), fullName: z.string().max(80).optional(), phone: z.string().max(20).optional() }).parse(req.body);
     // The personal plan is for personal accounts only, and they buy nothing else.
     if ((plan === "personal") !== isPersonal(ws(req))) return res.status(400).json({ error: tr(req, "err.forbidden") });
-    // Israel: Grow (direct debit run by Grow, invoices included), else Cardcom. Stripe for other markets.
+    // Italy: Paddle. Israel: Grow (direct debit run by Grow, invoices included), else Cardcom.
+    if (paddleFor(ws(req))) {
+      if (!isOwnerUser(req)) return res.status(403).json({ error: tr(req, "err.forbidden") });
+      return res.json({ url: await paddleCheckout(ws(req), plan) });
+    }
     if (growReady()) {
       if (!isOwnerUser(req)) return res.status(403).json({ error: tr(req, "err.forbidden") });
       return res.json({ url: await growCheckout(ws(req), plan, { fullName: fullName ?? req.auth!.user?.name ?? "", phone: phone ?? ownerPhone(ws(req)), email: req.auth!.user?.email ?? "" }) });
@@ -145,89 +158,52 @@ billing.post(
       if (!isOwnerUser(req)) return res.status(403).json({ error: tr(req, "err.forbidden") });
       return res.json({ url: await cardcomCheckout(ws(req), plan) });
     }
-    if (!stripeReady() || plan === "personal") return res.status(400).json({ error: tr(req, "err.billingNotConfigured") });
-    if (!isOwnerUser(req)) return res.status(403).json({ error: tr(req, "err.forbidden") });
-    const w = ws(req);
-    const base = linkBase(`${req.protocol}://${req.get("host")}`);
-    const form = new URLSearchParams({
-      mode: "subscription",
-      "line_items[0][price]": priceId(plan),
-      "line_items[0][quantity]": "1",
-      success_url: `${base}/plan?paid=1`,
-      cancel_url: `${base}/plan`,
-      client_reference_id: w,
-      "metadata[workspace_id]": w,
-      "metadata[plan]": plan,
-      "subscription_data[metadata][workspace_id]": w,
-      "subscription_data[metadata][plan]": plan,
-    });
-    const customer = (db().prepare("SELECT stripe_customer FROM workspaces WHERE id = ?").get(w) as { stripe_customer: string | null }).stripe_customer;
-    if (customer) form.set("customer", customer);
-    else if (req.auth!.user?.email) form.set("customer_email", req.auth!.user.email);
-    const r = await fetchImpl("https://api.stripe.com/v1/checkout/sessions", {
-      method: "POST",
-      headers: { Authorization: `Bearer ${ENV.stripeKey}`, "Content-Type": "application/x-www-form-urlencoded" },
-      body: form,
-    });
-    const data = (await r.json().catch(() => ({}))) as { url?: string; error?: { message?: string } };
-    if (!r.ok || !data.url) return res.status(502).json({ error: data.error?.message ?? "Stripe error" });
-    res.json({ url: data.url });
+    return res.status(400).json({ error: tr(req, "err.billingNotConfigured") });
   })
 );
 
-/** Stripe signs webhooks: v1 = HMAC-SHA256(secret, `${t}.${raw body}`). */
-export function validStripeSignature(raw: string, header: string | undefined, secret: string, tolerance = 300, nowSec = Math.floor(Date.now() / 1000)) {
-  if (!header || !secret) return false;
-  const parts = Object.fromEntries(header.split(",").map((p) => p.split("=", 2) as [string, string]));
-  const t = Number(parts.t);
-  if (!t || Math.abs(nowSec - t) > tolerance) return false;
-  const expected = crypto.createHmac("sha256", secret).update(`${t}.${raw}`).digest("hex");
-  return header
-    .split(",")
-    .filter((p) => p.startsWith("v1="))
-    .some((p) => {
-      const given = Buffer.from(p.slice(3));
-      const want = Buffer.from(expected);
-      return given.length === want.length && crypto.timingSafeEqual(given, want);
-    });
-}
-
-function setPlan(workspaceId: string, plan: PlanKey, extra: { customer?: string; subscription?: string | null } = {}) {
-  const exists = db().prepare("SELECT 1 FROM workspaces WHERE id = ?").get(workspaceId);
-  if (!exists) return;
-  db()
-    .prepare("UPDATE workspaces SET plan = ?, stripe_customer = coalesce(?, stripe_customer), stripe_subscription = ? WHERE id = ?")
-    .run(plan, extra.customer ?? null, extra.subscription === undefined ? null : extra.subscription, workspaceId);
-  logActivity(workspaceId, "plan", wsText(workspaceId, "activity.planChanged", { plan }));
-}
-
+/** The owner moves the running subscription to another plan, or goes to the page where the card is changed (Paddle). */
 billing.post(
-  "/hooks/stripe",
-  express.raw({ type: "*/*", limit: "1mb" }),
-  h((req, res) => {
-    const raw = Buffer.isBuffer(req.body) ? req.body.toString("utf8") : "";
-    if (!validStripeSignature(raw, req.get("Stripe-Signature"), ENV.stripeWebhookSecret)) return res.status(400).json({ error: "bad signature" });
-    const event = JSON.parse(raw) as { id?: string; type: string; data: { object: Record<string, any> } };
-    const o = event.data.object;
-    // Each event once: a retry or a replay changes nothing.
-    if (event.id && db().prepare("INSERT OR IGNORE INTO stripe_events (id, created_at) VALUES (?,?)").run(String(event.id), Date.now()).changes === 0) return res.json({ received: true });
-    // Only the subscription the business has now: a late event about an older (or already ended) one is ignored.
-    const current = (w: string) => (db().prepare("SELECT stripe_subscription FROM workspaces WHERE id = ?").get(w) as { stripe_subscription: string | null } | undefined)?.stripe_subscription;
-    if (event.type === "checkout.session.completed" || event.type === "checkout.session.async_payment_succeeded") {
-      const w = o.metadata?.workspace_id ?? o.client_reference_id;
-      // Paid, not only finished: with a bank debit the money may still not come (then Stripe sends async_payment_succeeded).
-      const paid = o.payment_status === "paid" || o.payment_status === "no_payment_required";
-      if (w && paid && isPlanKey(o.metadata?.plan)) setPlan(w, o.metadata.plan, { customer: o.customer, subscription: o.subscription });
-    } else if (event.type === "customer.subscription.updated") {
-      const w = o.metadata?.workspace_id;
-      if (w && isPlanKey(o.metadata?.plan) && current(w) === o.id) setPlan(w, ["active", "trialing", "past_due"].includes(o.status) ? o.metadata.plan : "free", { subscription: o.id });
-    } else if (event.type === "customer.subscription.deleted") {
-      const w = o.metadata?.workspace_id;
-      if (w && current(w) === o.id) setPlan(w, "free", { subscription: null });
-    }
-    res.json({ received: true });
+  "/api/billing/change",
+  express.json(),
+  requireAuth,
+  h(async (req, res) => {
+    const { plan } = z.object({ plan: z.enum(["starter", "pro", "business"]) }).parse(req.body);
+    if (!isOwnerUser(req) || isPersonal(ws(req))) return res.status(403).json({ error: tr(req, "err.forbidden") });
+    await paddleChange(ws(req), plan);
+    res.json({ subscription: subscriptionView(ws(req)) });
   })
 );
+billing.post(
+  "/api/billing/card",
+  requireAuth,
+  h(async (req, res) => {
+    if (!isOwnerUser(req)) return res.status(403).json({ error: tr(req, "err.forbidden") });
+    res.json({ url: await paddleCard(ws(req)) });
+  })
+);
+
+/** Paddle's messages (signed). They only say where to look: the state itself is read back from Paddle (paddle.ts). */
+billing.post(
+  "/hooks/paddle",
+  express.raw({ type: "*/*", limit: "1mb" }),
+  h(async (req, res) => {
+    const raw = Buffer.isBuffer(req.body) ? req.body.toString("utf8") : "";
+    if (!validPaddleSignature(raw, req.get("Paddle-Signature"), process.env.PADDLE_WEBHOOK_SECRET ?? "")) return res.status(400).json({ error: "bad signature" });
+    try {
+      await paddleWebhook(JSON.parse(raw));
+    } catch (e) {
+      // Not taken: Paddle sends it again.
+      console.error("paddle webhook:", (e as Error).message);
+      return res.status(500).json({ ok: false });
+    }
+    res.json({ ok: true });
+  })
+);
+
+/** The payment page: Paddle's window opens on it by itself, for the sale named in the address. Also where the links in Paddle's e-mails lead. */
+billing.get("/paga", (_req, res, next) => (paddleReady() ? res.setHeader("Cache-Control", "no-store").type("html").send(payPage()) : next()));
+billing.get("/paga.js", (_req, res, next) => (paddleReady() ? res.type("js").send(PAY_SCRIPT) : next()));
 
 /**
  * Cardcom calls this when a payment page finishes. Its body is only a hint: the deal is read back
@@ -251,22 +227,21 @@ billing.post(
   requireAuth,
   h(async (req, res) => {
     const open = db().prepare("SELECT lp_id, provider FROM billing_checkouts WHERE workspace_id = ? AND status = 'pending' AND created_at > ?").all(ws(req), Date.now() - 3 * 3600e3) as { lp_id: string; provider: string }[];
-    for (const o of open) await (o.provider === "grow" ? growConfirm(o.lp_id) : cardcomConfirm(o.lp_id)).catch((e) => console.error("billing sync:", (e as Error).message));
-    res.json({ ...workspacePlan(ws(req)), subscription: subscriptionView(ws(req)) });
+    const done = await Promise.all(open.map((o) => (o.provider === "paddle" ? paddleConfirm(o.lp_id) : o.provider === "grow" ? growConfirm(o.lp_id) : cardcomConfirm(o.lp_id)).catch((e) => (console.error("billing sync:", (e as Error).message), false))));
+    // `waiting`: nothing was confirmed yet (the money can take a few seconds to show), so the page may ask again.
+    res.json({ ...workspacePlan(ws(req)), subscription: subscriptionView(ws(req)), waiting: open.length > 0 && !done.includes(true) });
   })
 );
 
 /**
- * Stops every charge before a business is deleted: the Stripe subscription at Stripe (otherwise the card
- * keeps being charged with no account left to cancel from), and Grow / Cardcom renewals.
+ * Stops every charge before a business is deleted, the plan's and the add-ons' (otherwise the card keeps
+ * being charged with no account left to cancel from).
  */
 export async function stopAllCharges(w: string) {
-  const sub = (db().prepare("SELECT stripe_subscription FROM workspaces WHERE id = ?").get(w) as { stripe_subscription: string | null } | undefined)?.stripe_subscription;
-  if (sub && ENV.stripeKey) {
-    const r = await fetchImpl(`https://api.stripe.com/v1/subscriptions/${encodeURIComponent(sub)}`, { method: "DELETE", headers: { Authorization: `Bearer ${ENV.stripeKey}` } });
-    if (!r.ok && r.status !== 404) throw new Error(`stripe cancel: ${r.status}`);
-  }
-  if (subscription(w)?.provider === "grow") await growCancel(w);
+  await stopAddons(w);
+  const by = subscription(w)?.provider;
+  if (by === "paddle") await paddleCancel(w, "now");
+  else if (by === "grow") await growCancel(w);
   else cardcomCancel(w);
 }
 
@@ -275,7 +250,9 @@ billing.post(
   requireAuth,
   h(async (req, res) => {
     if (!isOwnerUser(req)) return res.status(403).json({ error: tr(req, "err.forbidden") });
-    if (subscription(ws(req))?.provider === "grow") await growCancel(ws(req));
+    const by = subscription(ws(req))?.provider;
+    if (by === "paddle") await paddleCancel(ws(req));
+    else if (by === "grow") await growCancel(ws(req));
     else cardcomCancel(ws(req));
     res.json({ subscription: subscriptionView(ws(req)) });
   })
@@ -312,7 +289,7 @@ billing.post(
 billing.get(
   "/api/addons",
   requireAuth,
-  h((req, res) => res.json({ ...addonCatalog(ws(req)), onlinePayment: growReady(), payer: growReady() ? { fullName: req.auth!.user?.name ?? "", phone: ownerPhone(ws(req)) } : null }))
+  h((req, res) => res.json({ ...addonCatalog(ws(req)), onlinePayment: growReady() || paddleFor(ws(req)), payer: growReady() ? { fullName: req.auth!.user?.name ?? "", phone: ownerPhone(ws(req)) } : null }))
 );
 
 billing.post(
@@ -322,6 +299,7 @@ billing.post(
   h(async (req, res) => {
     if (!isOwnerUser(req)) return res.status(403).json({ error: tr(req, "err.forbidden") });
     const { product, fullName, phone } = z.object({ product: z.enum(PRODUCT_KEYS), fullName: z.string().max(80).optional(), phone: z.string().max(20).optional() }).parse(req.body);
+    if (paddleFor(ws(req))) return res.json({ url: await paddleCheckout(ws(req), `addon:${product}`) });
     if (!growReady()) return res.status(400).json({ error: tr(req, "err.billingNotConfigured") });
     res.json({ url: await growAddonCheckout(ws(req), product, { fullName: fullName ?? req.auth!.user?.name ?? "", phone: phone ?? ownerPhone(ws(req)), email: req.auth!.user?.email ?? "" }) });
   })
@@ -334,7 +312,7 @@ billing.post(
   h(async (req, res) => {
     if (!isOwnerUser(req)) return res.status(403).json({ error: tr(req, "err.forbidden") });
     const { product } = z.object({ product: z.enum(PRODUCT_KEYS) }).parse(req.body);
-    await growCancelAddon(ws(req), product);
+    await cancelAddon(ws(req), product);
     res.json(addonCatalog(ws(req)));
   })
 );

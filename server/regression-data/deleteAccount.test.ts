@@ -4,7 +4,7 @@
  * Part 1 seeds one row in EVERY table that has a workspace_id column (found from the live schema, so new
  * tables are covered automatically), plus the rows tied to the business without a workspace_id column,
  * plus its files in DATA_DIR, then deletes the business through the real route and asserts nothing is
- * left. Part 2: the paid Stripe subscription must be cancelled when the business is deleted.
+ * left. Part 2: what Paddle charges every month, the plan and the add-on, must be cancelled when the business is deleted.
  * Assertions describe the SECURE behaviour.
  */
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
@@ -14,9 +14,9 @@ import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";
 
-// Stripe configured (Italy market bills with Stripe), before any server module reads ENV.
-process.env.STRIPE_SECRET_KEY = "sk_test_dummy";
-for (const p of ["STARTER", "PRO", "BUSINESS"]) process.env[`STRIPE_PRICE_${p}`] = `price_${p.toLowerCase()}`;
+// Paddle configured (the Italian market pays through it), before any server module reads ENV.
+process.env.PUBLIC_URL = "https://it.example";
+Object.assign(process.env, { PADDLE_API_KEY: "pdl_sdbx_apikey_dummy", PADDLE_CLIENT_TOKEN: "test_x", PADDLE_WEBHOOK_SECRET: "s" });
 
 const { db, openDb, setDb } = await import("../../server/db");
 setDb(openDb(":memory:"));
@@ -76,7 +76,7 @@ function seedEverything(id: string) {
 beforeAll(async () => {
   vi.stubGlobal("fetch", async (url: string | URL, init?: RequestInit) => {
     calls.push({ url: String(url), method: init?.method ?? "GET" });
-    return new Response("{}", { status: 200, headers: { "content-type": "application/json" } });
+    return new Response('{"data":{}}', { status: 200, headers: { "content-type": "application/json" } });
   });
   const a = createUserWithWorkspace("owner@del.test", "Owner", "sunset-garden-42", "Bottega", "it", { verified: true });
   ws = a.workspaceId;
@@ -84,7 +84,9 @@ beforeAll(async () => {
   seedEverything(ws);
   seedEverything(other);
   const d = db();
-  d.prepare("UPDATE workspaces SET whatsapp_from = ?, stripe_customer = 'cus_1', stripe_subscription = 'sub_live_1', plan = 'pro' WHERE id = ?").run(LINE, ws);
+  d.prepare("UPDATE workspaces SET whatsapp_from = ?, plan = 'pro' WHERE id = ?").run(LINE, ws);
+  d.prepare("UPDATE subscriptions SET provider = 'paddle', ext_id = 'sub_plan1', status = 'active' WHERE workspace_id = ?").run(ws);
+  d.prepare("UPDATE addon_subscriptions SET provider = 'paddle', ext_id = 'sub_addon1', status = 'canceled' WHERE workspace_id = ?").run(ws);
   // The seed writes 1 into every number: each business's correction belongs to a message of its own.
   d.prepare("UPDATE corrections SET outbox_id = (SELECT id FROM outbox WHERE outbox.workspace_id = corrections.workspace_id)").run();
   // Rows tied to the business that have no workspace_id column.
@@ -146,8 +148,8 @@ describe("delete a business: every trace goes", () => {
     }).toEqual({ wa_pending: 0, wa_inbound: 0, conversation_records: 0 });
   });
 
-  it("[D1] the Stripe subscription is cancelled, so the deleted business is not charged again", () => {
-    const cancelled = calls.some((c) => c.url.startsWith("https://api.stripe.com/v1/subscriptions/sub_live_1") && c.method === "DELETE");
-    expect(cancelled).toBe(true);
+  it("[D1] the plan and the add-on are cancelled at Paddle, so the deleted business is not charged again", () => {
+    const cancelled = calls.filter((c) => c.method === "POST" && c.url.endsWith("/cancel")).map((c) => c.url);
+    expect(cancelled.sort()).toEqual(["sub_addon1", "sub_plan1"].map((id) => `https://sandbox-api.paddle.com/subscriptions/${id}/cancel`));
   });
 });

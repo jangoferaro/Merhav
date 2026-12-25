@@ -47,11 +47,11 @@ export function createApp() {
       res.setHeader("Strict-Transport-Security", "max-age=15552000");
       // A strict content policy, in report-only mode for now: the browser blocks nothing yet, it only
       // reports what the policy would have stopped, so we can tighten it once the reports are quiet.
-      const widget = req.path.startsWith("/w/");
+      const widget = req.path.startsWith("/w/"), pay = req.path === "/paga";
       res.setHeader("Content-Security-Policy-Report-Only", [
-        "default-src 'self'", "script-src 'self'", "style-src 'self'", "style-src-attr 'unsafe-inline'",
+        "default-src 'self'", `script-src 'self'${pay ? " https://cdn.paddle.com https://sandbox-cdn.paddle.com" : ""}`, `style-src 'self'${pay ? " 'unsafe-inline' https://cdn.paddle.com https://sandbox-cdn.paddle.com" : ""}`, "style-src-attr 'unsafe-inline'",
         "img-src 'self' data: blob:", "media-src 'self' blob:", "font-src 'self' data:", "connect-src 'self'",
-        widget ? "frame-src 'none'" : "frame-src 'self' https://tavus.daily.co https://*.daily.co",
+        widget ? "frame-src 'none'" : pay ? "frame-src https://buy.paddle.com https://sandbox-buy.paddle.com" : "frame-src 'self' https://tavus.daily.co https://*.daily.co",
         widget ? "frame-ancestors *" : "frame-ancestors 'self'",
         "form-action 'self'", "base-uri 'none'", "object-src 'none'", "report-uri /api/csp-report",
       ].join("; "));
@@ -63,7 +63,7 @@ export function createApp() {
       (req as typeof req & { businessDomain?: boolean }).businessDomain = true;
       // Express matches paths whatever their letter case, so the check does too.
       const p = req.path.toLowerCase();
-      const appPage = /^\/(login|register|forgot|reset|invite|welcome|dashboard|brain|apps|agents|outbox|results|meeting|google-kit|business|brand|calendar|inbox|settings|plan|studio|launch|social|office|admin|decisions|payments)(\/|$)/.test(p) || p === "/blog" || p === "/blog/";
+      const appPage = /^\/(login|register|forgot|reset|invite|welcome|dashboard|brain|apps|agents|outbox|results|meeting|google-kit|business|brand|calendar|inbox|settings|plan|studio|launch|social|office|admin|decisions|payments|paga|paga\.js)(\/|$)/.test(p) || p === "/blog" || p === "/blog/";
       const appApi = /^\/api\/(auth|team|invites|workspaces|account|keys|admin|mcp)(\/|$)/.test(p);
       if (appPage || appApi) return res.status(404).type("text").send("Not found");
     }

@@ -153,6 +153,7 @@ export async function growConfirm(processId: string, notified: Tx = {}) {
     .run(ws, plan, tx.cardSuffix ?? "", row.amount, addMonth(now()), now(), tx.directDebitId ?? ddId, tx.transactionId, tx.transactionToken, tx.asmachta);
   db().prepare("UPDATE workspaces SET plan = ? WHERE id = ?").run(plan, ws);
   logActivity(ws, "plan", wsText(ws, "activity.planChanged", { plan: PLAN_NAME[plan] }));
+  if (plan === "business") await (await import("./addonCharges")).includedNow(ws);
   // A plan change made a new direct debit: the old one stops.
   if (old?.provider === "grow" && old.tx_id && old.tx_id !== tx.transactionId) await stopDirectDebit(old).catch((e) => console.error("grow: old direct debit:", (e as Error).message));
   await approve(tx, processId, row.token);

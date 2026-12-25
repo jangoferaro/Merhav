@@ -2,7 +2,7 @@
  * 7D.17-N10: the ONE connection layer between a business and ITS OWN external payment provider.
  *
  * The owner's decision (7D.17, both markets): BEESNESS / AIGENTI never process their customers' money.
- *  - Our subscription billing of the businesses (grow.ts, cardcom.ts, Stripe, routes/billing.ts) is unchanged
+ *  - Our subscription billing of the businesses (grow.ts, cardcom.ts, paddle.ts, routes/billing.ts) is unchanged
  *    and is never used for end-customer money: its providers can't be registered here and our own merchant
  *    identifiers can't be connected as a business's account.
  *  - A business collects online only through a provider account of its own that it connected here: the money
@@ -54,7 +54,7 @@ export interface PayAdapter {
 }
 
 /** Providers of OUR subscription billing: never a business's collection provider. */
-export const PLATFORM_BILLING_PROVIDERS = new Set(["grow", "meshulam", "cardcom", "stripe"]);
+export const PLATFORM_BILLING_PROVIDERS = new Set(["grow", "meshulam", "cardcom", "stripe", "paddle"]);
 /** Our own merchant identifiers (subscription billing): a business can never connect them as its account. */
 function platformAccounts(): string[] {
   return [process.env.GROW_USER_ID, process.env.GROW_PAGE_CODE, process.env.CARDCOM_TERMINAL, process.env.CARDCOM_API_NAME, process.env.STRIPE_ACCOUNT_ID]

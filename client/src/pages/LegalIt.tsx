@@ -101,6 +101,9 @@ export function TermsIt() {
         Ogni nuovo account ha una prova gratuita di {TRIAL_DAYS} giorni, senza carta di credito. Al termine si può continuare con un piano a pagamento, ai prezzi indicati al momento dell'adesione, più IVA. L'abbonamento si può disdire in qualsiasi momento; la disdetta ha effetto alla fine del periodo già pagato.
       </p>
       <p>
+        Il pagamento online, quando è attivo, è gestito da Paddle.com Market Limited, che vende il Servizio come rivenditore autorizzato (merchant of record): incassa il pagamento, calcola l'IVA, emette la fattura e gestisce i rimborsi, secondo le condizioni di acquisto che Paddle mostra al momento del pagamento. Se cambi piano durante il mese, paghi solo la differenza per i giorni che restano. Se passi a un piano meno caro, la differenza resta a tuo credito per gli addebiti successivi. Se un addebito mensile non va a buon fine e non viene regolarizzato entro 7 giorni, l'abbonamento termina e l'attività passa al piano gratuito.
+      </p>
+      <p>
         È possibile anche acquistare, con un pagamento unico al prezzo indicato sul sito più IVA, i file del sito costruito per l'attività e proseguire senza piano. Il pagamento riguarda la preparazione e la consegna dei file: pagina, immagini e caratteri, utilizzabili su qualsiasi hosting. Chi resta con il piano Business per un anno continuativo li riceve senza pagamento. Chat, agenda, modifiche e assistenza sono comprese solo nel piano.
       </p>
       <h2>6. Limiti mensili</h2>
@@ -178,7 +181,8 @@ export function PrivacyIt() {
         <li>Per le risposte vocali e le telefonate, quando vengono attivate: OpenAI (Stati Uniti) per la trascrizione dei messaggi vocali e delle chiamate, ElevenLabs (Stati Uniti) per la sintesi vocale delle risposte, Twilio (Stati Uniti) per la telefonia e WhatsApp. Di norma l'audio delle chiamate non viene registrato né conservato. Se il titolare attiva "La tua voce", la sua registrazione viene inviata a ElevenLabs per creare una copia della sua voce, solo con il suo consenso esplicito; non la conserviamo sui nostri server e il titolare può eliminare la voce in qualsiasi momento, anche presso ElevenLabs.</li>
         <li>Per le riunioni video con la direttrice, quando il titolare le attiva: durante la riunione Tavus (Stati Uniti) riceve la voce del titolare e, se la lascia accesa, l'immagine della sua fotocamera, per generare in tempo reale le risposte. La riunione viene trascritta: la trascrizione resta tra le conversazioni dell'attività, come le altre chat con il team, e serve a preparare il riepilogo. L'audio e il video non vengono registrati né conservati da noi.</li>
         <li>Per il gemello digitale, quando il titolare lo attiva: il video di addestramento del titolare viene inviato a Tavus (Stati Uniti) per creare il suo avatar, solo con il suo consenso esplicito. Il file viene cancellato dai nostri server al termine della preparazione, e il titolare può eliminare l'avatar in qualsiasi momento, anche presso Tavus.</li>
-        <li>Quando vengono attivati: il servizio di invio email e il fornitore dei pagamenti.</li>
+        <li>Quando viene attivato: il servizio di invio email.</li>
+        <li>Paddle.com Market Limited (Regno Unito), quando paghi online: riceve i dati che inserisci nella pagina di pagamento (email, indirizzo di fatturazione, partita IVA e dati della carta) come titolare autonomo, per incassare, emettere la fattura e rispettare gli obblighi fiscali. Noi non vediamo i dati completi della carta: riceviamo solo le ultime 4 cifre e lo stato dell'abbonamento.</li>
       </ul>
       <p>
         I trasferimenti verso gli Stati Uniti avvengono sulla base del Data Privacy Framework UE-USA, se il fornitore vi aderisce, o delle Clausole contrattuali standard approvate dalla Commissione europea (art. 46 GDPR).
@@ -190,7 +194,7 @@ export function PrivacyIt() {
       <h2>7. Sicurezza</h2>
       <p>I dati sono conservati su un server protetto, con backup giornalieri. Le password sono cifrate e le connessioni avvengono in HTTPS.</p>
       <h2>8. Cookie</h2>
-      <p>Usiamo solo cookie tecnici: quello di sessione, necessario per restare collegati, e, se entri con Google, uno di sicurezza che dura 10 minuti. Non usiamo cookie di profilazione né strumenti di analisi di terze parti. I caratteri del sito sono ospitati sui nostri server.</p>
+      <p>Usiamo solo cookie tecnici: quello di sessione, necessario per restare collegati, e, se entri con Google, uno di sicurezza che dura 10 minuti. Non usiamo cookie di profilazione né strumenti di analisi di terze parti. Nella pagina di pagamento la finestra di Paddle può usare i propri cookie, necessari per il pagamento e per prevenire le frodi. I caratteri del sito sono ospitati sui nostri server.</p>
       <h2>9. I tuoi diritti</h2>
       <p>
         Puoi chiedere l'accesso, la rettifica, la cancellazione, la limitazione e la portabilità dei tuoi dati e opporti al trattamento (artt. 15–22 GDPR), scrivendo a {privacyContact}. Il titolare di un'attività può anche cancellare da solo l'attività e l'account, in Impostazioni → "Elimina l'attività e l'account". Se sei cliente di un'attività, scrivi prima all'attività: la aiuteremo a rispondere. Hai anche il diritto di proporre reclamo al Garante per la protezione dei dati personali (garanteprivacy.it).

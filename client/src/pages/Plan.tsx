@@ -22,7 +22,7 @@ type Data = {
   onlinePayment: boolean;
   channels?: { whatsapp: boolean; phone: boolean };
   payer: { fullName: string; phone: string; email: string } | null;
-  subscription: { plan: PlanKey; status: "active" | "canceled" | "past_due"; periodEnd: number; last4: string; amount: number } | null;
+  subscription: { plan: PlanKey; status: "active" | "canceled" | "past_due"; periodEnd: number; last4: string; amount: number; own?: boolean } | null;
   /** 7D.13-P: active agents within the plan; paused ones are kept, never deleted. */
   agentsActive?: AgentsActive;
   /** Plans the owner asked us for, where there is no payment page yet. */
@@ -31,6 +31,8 @@ type Data = {
   site: boolean;
   /** The files of that site, to buy once and take along. */
   files: Files | null;
+  /** They are paid for here at once. */
+  filesPay?: boolean;
   /** What Business includes besides, and what the same costs one by one. */
   extras: { n: number; keys: string[]; sum: number };
   /** Films and posts by the design team are open on Business. */
@@ -41,7 +43,7 @@ type Data = {
 type Files = { price: string; state: "none" | "can" | "asked" | "yours"; gift: number | null };
 
 /** The site without us: bought once, a folder to take along. */
-function SiteFiles({ files, onChange }: { files: Files; onChange: (f: Files) => void }) {
+function SiteFiles({ files, pay, onChange }: { files: Files; pay: boolean; onChange: (f: Files) => void }) {
   const { t, day } = useI18n();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -50,6 +52,7 @@ function SiteFiles({ files, onChange }: { files: Files; onChange: (f: Files) => 
     setBusy(true);
     setError(null);
     try {
+      if (pay) return void window.location.assign(safeLink((await api<{ url: string }>("/api/plan/site-files/checkout", { method: "POST" })).url) || "/plan");
       onChange((await api<{ files: Files }>("/api/plan/site-files/ask", { body: {} })).files);
     } catch (e) {
       setError((e as Error).message);
@@ -68,7 +71,7 @@ function SiteFiles({ files, onChange }: { files: Files; onChange: (f: Files) => 
       <div className="flex w-full flex-col gap-3 sm:w-60">
         {!yours && <p><span className="text-3xl font-extrabold text-slate-900">{files.price}</span> <span className="text-sm text-slate-500">{t("siteFiles.once")}</span></p>}
         {yours ? <a href="/api/plan/site-files" download className="rounded-lg bg-brand-600 px-4 py-2.5 text-center font-medium text-white hover:bg-brand-700">{t("siteFiles.download")}</a>
-          : files.state === "asked" ? <p role="status" className="text-sm text-emerald-700">{t("siteFiles.asked")}</p>
+          : files.state === "asked" && !pay ? <p role="status" className="text-sm text-emerald-700">{t("siteFiles.asked")}</p>
           : files.state === "none" ? <><p className="text-sm text-slate-600">{t("siteFiles.none")}</p><a href="/site" className="text-sm font-medium text-brand-600 underline underline-offset-2">{t("siteFiles.build")}</a></>
           : <Button variant="secondary" className="w-full py-2.5" loading={busy} onClick={ask}>{t("siteFiles.ask")}</Button>}
       </div>
@@ -218,17 +221,48 @@ export default function Plan() {
   // Grow needs the payer's full name and mobile: asked once, before the payment page.
   const [asking, setAsking] = useState<PlanKey | null>(null);
   const [payer, setPayer] = useState({ fullName: "", phone: "" });
+  const [confirming, setConfirming] = useState(false);
   const load = () => api<Data>("/api/plan").then(setD);
   useEffect(() => {
     // Back from the payment page: confirm the payment with the provider first, then show the plan.
-    if (new URLSearchParams(window.location.search).get("paid") === "1") api("/api/billing/sync", { method: "POST", body: {}, quiet: true }).catch(() => {}).finally(load);
+    let here = true;
+    const paid = async () => {
+      // The money can take a few seconds to show at the provider's.
+      for (let i = 0; here && i < 8; i++) {
+        const r = await api<{ waiting?: boolean }>("/api/billing/sync", { method: "POST", body: {}, quiet: true }).catch(() => null);
+        if (!r?.waiting) return;
+        setConfirming(true);
+        await new Promise((go) => setTimeout(go, 1500));
+      }
+    };
+    if (new URLSearchParams(window.location.search).get("paid") === "1") void paid().then(() => { if (here) void load().then(() => setConfirming(false)); });
     else void load();
+    return () => void (here = false);
   }, []);
-  if (!d) return <Spinner />;
+  if (!d) return <>{confirming && <p role="status" className="p-6 pb-0 text-center text-slate-700">{t("plan.confirming")}</p>}<Spinner /></>;
   const personal = d.plans.length === 1 && d.plans[0].key === "personal";
   const name = (k: PlanKey) => t(`plan.name.${k}` as MessageKey);
 
+  /** Where the card is changed. */
+  const changeCard = async () => {
+    setError(null);
+    try {
+      const { url } = await api<{ url: string }>("/api/billing/card", { method: "POST" });
+      if (safeLink(url)) window.location.assign(safeLink(url));
+    } catch (e) {
+      setError((e as Error).message);
+    }
+  };
   const choose = async (k: PlanKey, details?: { fullName: string; phone: string }) => {
+    // A subscription that is running moves to the other plan; the payment page is for a first one.
+    if (d.subscription?.own && d.subscription.status !== "past_due") {
+      const again = d.subscription.status === "canceled" && k === d.subscription.plan;
+      if (!(await confirmDialog(again ? t("plan.sub.againConfirm", { date: day(d.subscription.periodEnd), price: priceOf(k) }) : t("plan.change.confirm", { plan: name(k), price: priceOf(k) })))) return;
+      setBusy(k);
+      setError(null);
+      await api("/api/billing/change", { body: { plan: k } }).then(load, (e: Error) => setError(e.message));
+      return setBusy(null);
+    }
     if (d.payer && !details) {
       setPayer({ fullName: d.payer.fullName, phone: d.payer.phone });
       setAsking(k);
@@ -263,7 +297,7 @@ export default function Plan() {
   const priceOf = (k: PlanKey) => d.plans.find((p) => p.key === k)?.price ?? "", full = personal ? null : besidePro({ pro: priceOf("pro"), business: priceOf("business") }, d.extras.sum);
   /** The one thing to press on a plan. */
   const take = (k: PlanKey) =>
-    k === d.plan && !d.trial ? <Badge color="green">{t("plan.yours")}</Badge>
+    k === d.plan && !d.trial && (d.subscription?.status !== "past_due" || d.subscription.own) ? <Badge color="green">{t("plan.yours")}</Badge>
     : !d.onlinePayment && d.asked.includes(k) ? <p role="status" className="text-sm text-emerald-700">{t("plan.asked")}</p>
     : <Button variant={personal || k === chief ? "primary" : "secondary"} className="w-full py-2.5" loading={busy === k} disabled={!!busy} onClick={() => (d.onlinePayment ? choose(k) : ask(k))}>{t(d.onlinePayment ? "plan.choose" : "plan.ask")}</Button>;
 
@@ -302,17 +336,20 @@ export default function Plan() {
           <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-slate-50 p-3 text-sm">
             <p>
               {d.subscription.status === "active"
-                ? t("plan.sub.active", { date: day(d.subscription.periodEnd), amount: num(d.subscription.amount), last4: d.subscription.last4 })
+                ? t(d.subscription.last4 ? "plan.sub.active" : "plan.sub.activeOther", { date: day(d.subscription.periodEnd), amount: num(d.subscription.amount), last4: d.subscription.last4 })
                 : d.subscription.status === "canceled"
                   ? t("plan.sub.canceled", { date: day(d.subscription.periodEnd) })
-                  : t("plan.sub.pastDue")}
+                  : t(d.subscription.own ? "plan.sub.pastDueOwn" : "plan.sub.pastDue")}
             </p>
-            {d.subscription.status === "active" && (
+            <div className="flex flex-wrap gap-x-5 gap-y-2">
+            {d.subscription.own && d.subscription.status !== "canceled" && <button type="button" className="text-slate-600 underline underline-offset-2" onClick={changeCard}>{t("plan.sub.card")}</button>}
+            {d.subscription.own && d.subscription.status === "canceled" && <button type="button" className="text-slate-600 underline underline-offset-2" disabled={!!busy} onClick={() => choose(d.subscription!.plan)}>{t("plan.sub.again")}</button>}
+            {(d.subscription.status === "active" || (d.subscription.own && d.subscription.status === "past_due")) && (
               <button
                 type="button"
                 className="text-slate-600 underline underline-offset-2"
                 onClick={async () => {
-                  if (!(await confirmDialog(t("plan.sub.cancelConfirm"), { danger: true }))) return;
+                  if (!(await confirmDialog(t(d.subscription?.status === "past_due" ? "plan.sub.cancelUnpaid" : "plan.sub.cancelConfirm"), { danger: true }))) return;
                   await api("/api/billing/cancel", { method: "POST", body: {} });
                   void load();
                 }}
@@ -320,6 +357,7 @@ export default function Plan() {
                 {t("plan.sub.cancel")}
               </button>
             )}
+            </div>
           </div>
         )}
         {!personal && (
@@ -390,7 +428,7 @@ export default function Plan() {
         )}
         {personal && <p className="mt-3 text-sm text-slate-600">{t("plan.vatNote")}</p>}
       </section>
-      {!personal && d.files && <SiteFiles files={d.files} onChange={(files) => setD({ ...d, files })} />}
+      {!personal && d.files && <SiteFiles files={d.files} pay={!!d.filesPay} onChange={(files) => setD({ ...d, files })} />}
       {!personal && <AddonsSection plan={d.trial ? "trial" : d.plan} />}
     </div>
   );
