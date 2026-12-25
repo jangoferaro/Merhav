@@ -420,6 +420,11 @@ describe("the board of what is happening now", () => {
     const ready = await get<Now>("he", "/api/now");
     expect(ready.running).toEqual([]);
     expect(ready.waiting[0]).toEqual({ kind: "site", n: 1, href: "/site" });
+    // Once the owner has looked at it the bar stops calling; whoever only works there cannot say so for them.
+    const waits = async () => (await get<Now>("he", "/api/now")).waiting.some((w) => w.kind === "site"), look = (who: string, what: string) => fetch(`${base}/api/now/seen/${what}`, { method: "POST", headers: { cookie: jar[who] } }).then((r) => r.status);
+    expect([await look("mate", "site/p1"), await waits()]).toEqual([403, true]);
+    expect([await look("he", "nothing/p1"), await waits(), await look("he", "site/p1"), await waits()]).toEqual([200, true, 200, false]);
+    db().prepare("UPDATE site_pages SET seen = 0 WHERE id = 'p1'").run();
     expect(ready.done).toContainEqual(expect.objectContaining({ kind: "site", ok: true }));
     // A place that cannot be read does not take the others with it.
     const quiet = vi.spyOn(console, "error").mockImplementation(() => {});

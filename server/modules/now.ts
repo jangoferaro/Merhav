@@ -253,8 +253,8 @@ export function whatsNow(ws: string, who: Who): Now {
   const running = (board.get(ws) ?? []).filter((r) => !r.ended || (r.kind === "customer" && t - r.ended < LINGER)).map((r) => seen({ ...r, ended: 0 }));
 
   // The site our designer builds (it goes on for most of an hour, and through a restart).
-  type Page = { id: string; status: string; stage: string; ask: string; created_at: number; updated_at: number };
-  const site = rows<Page>("site", "SELECT id, status, stage, ask, created_at, updated_at FROM site_pages WHERE workspace_id = ? AND status IN ('making','ready','live','failed') ORDER BY version DESC LIMIT 6");
+  type Page = { id: string; status: string; stage: string; ask: string; seen: number; created_at: number; updated_at: number };
+  const site = rows<Page>("site", "SELECT id, status, stage, ask, seen, created_at, updated_at FROM site_pages WHERE workspace_id = ? AND status IN ('making','ready','live','failed') ORDER BY version DESC LIMIT 6");
   for (const p of site) if (p.status === "making") running.push(going(p.ask ? "siteChange" : "site", p.id, p.created_at, onSite(p.stage), { title: line(p.ask) }));
 
   // The film our director makes, the same way.
@@ -263,9 +263,9 @@ export function whatsNow(ws: string, who: Who): Now {
   for (const f of films) if (f.status === "making") running.push(going("clips", f.id, f.created_at, onFilm(f.stage), { title: line(f.ask), href: "/studio#reel" }));
 
   // The logo our designer draws.
-  type LogoRow = { id: string; status: string; stage: string; ask: string; chosen: number; created_at: number; updated_at: number };
-  const logos = rows<LogoRow>("logos", "SELECT id, status, stage, ask, chosen, created_at, updated_at FROM logos WHERE workspace_id = ? ORDER BY created_at DESC LIMIT 4");
-  for (const l of logos) if (l.status === "making") running.push(going("logo", l.id, l.created_at, onLogo(l.stage), { title: line(l.ask) }));
+  type LogoRow = { id: string; from_id: string; status: string; stage: string; ask: string; chosen: number; seen: number; created_at: number; updated_at: number };
+  const logos = rows<LogoRow>("logos", "SELECT id, from_id, status, stage, ask, chosen, seen, created_at, updated_at FROM logos WHERE workspace_id = ? ORDER BY created_at DESC LIMIT 4");
+  for (const l of logos) if (l.status === "making") running.push(going("logo", l.id, l.created_at, onLogo(l.stage, !!l.from_id), { title: line(l.ask) }));
 
   // What the system goes on with by itself once it was started; after a restart too.
   type Job = { id: string; title: string; at: number };
@@ -298,8 +298,8 @@ export function whatsNow(ws: string, who: Who): Now {
 
   const waiting = ([
     { kind: "question", n: calls.filter((c) => c.status === "calling" && c.question && c.answer === null).length, href: place("call") },
-    { kind: "site", n: site.some((p) => p.status === "ready") ? 1 : 0, href: "/site" },
-    { kind: "logo", n: who.owner && logos[0]?.status === "ready" && logos[0].chosen === -1 && t - logos[0].updated_at < 7 * 24 * HOUR ? 1 : 0, href: "/brand" },
+    { kind: "site", n: site.some((p) => p.status === "ready" && !p.seen) ? 1 : 0, href: "/site" },
+    { kind: "logo", n: who.owner && logos[0]?.status === "ready" && logos[0].chosen === -1 && !logos[0].seen && t - logos[0].updated_at < 7 * 24 * HOUR ? 1 : 0, href: "/brand" },
     { kind: "transcript", n: count("transcripts", "SELECT count(*) AS n FROM videos WHERE workspace_id = ? AND status = 'check'"), href: "/studio#video" },
     { kind: "people", n: count("people", "SELECT count(*) AS n FROM conversations WHERE workspace_id = ? AND mode = 'human'"), href: "/inbox" },
     { kind: "bookings", n: count("bookings", "SELECT count(*) AS n FROM bookings WHERE workspace_id = ? AND status = 'pending' AND starts_at > ?", t), href: "/calendar" },
@@ -385,3 +385,7 @@ export function lastTalk(ws: string, agent: string | null, user: string, owner: 
 }
 /** Messages in a talk (tools counted) after which the next words begin a new one: the whole of it is read again at every answer. */
 const LONG = 80;
+
+/** The owner has opened what waited for them: it stays where it is until they decide, and the bar stops calling. */
+export const SEEN = { logo: "logos", site: "site_pages" } as const;
+export const markSeen = (ws: string, kind: keyof typeof SEEN, id: string) => db().prepare(`UPDATE ${SEEN[kind]} SET seen = 1 WHERE id = ? AND workspace_id = ? AND status = 'ready'`).run(id, ws).changes > 0;

@@ -353,6 +353,7 @@ function start(f: Film) {
         saveFilm(p.id, { tries: p.tries + 1 });
         setCap("task", taskOf(p), WHOLE(), "film");
         await withBudgetScope({ task: taskOf(p) }, () => make(p));
+        console.log(`[film] ${p.id}: $${used("task", p.ws, { task: taskOf(p) }).toFixed(2)}`);
       } catch (e) {
         if (e instanceof Stopped) return;
         console.error("[film]", p.ws, p.id, (e as Error).message);
@@ -386,6 +387,8 @@ export function makeFilm(ws: string, o: { ask: string; photos: string[]; draw: b
 }
 /** After a restart: a film that was being made goes on; one that fell three times is given up, and says so. */
 export function resumeFilms() {
+  const usd = spentByAll();
+  if (usd) console.log(`[film] this month, all of them: $${usd.toFixed(2)}`);
   const cut = filmsBeingMade();
   for (const f of cut) f.tries < TRIES ? start(f) : void fail(f, [{ level: "stop", what: "started three times and never finished" }]);
   return cut.length;

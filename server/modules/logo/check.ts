@@ -68,6 +68,9 @@ export function coloursOf(c: LogoColours, o: { accent: boolean; spark: boolean; 
   pair(c.ink, c.paper, 9, "ink on paper");
   if (contrast(c.paper, "#FFFFFF") > 1.35) out.push({ level: "fix", what: `paper is a light page: ${c.paper} is too dark for one` });
   if (o.accent) { pair(c.accent, c.ground, 2, "accent on ground"); pair(c.accentOnPaper, c.paper, 2, "accentOnPaper on paper"); }
+  // Yellow does not get darker, it gets brown.
+  const [L, A, B] = ok(c.accentOnPaper), hue = (Math.atan2(B, A) * 180) / Math.PI, [l0] = ok(c.accent);
+  if ((o.accent || o.spark) && l0 - L > 0.1 && L < 0.72 && hue > 62 && hue < 112 && Math.hypot(A, B) > 0.06) out.push({ level: "note", what: `accentOnPaper ${c.accentOnPaper} is the yellow made dark: on white it looks brown. Another full colour of this world there, or the colour of onPaper` });
   if (o.both) for (const [a, b, on, where] of [[c.main, c.accent, c.ground, "on ground"], [c.onPaper, c.accentOnPaper, c.paper, "on paper"]] as const) {
     const x = printed(a, b, on);
     if (Math.min(apartBy(x, a), apartBy(x, b), apartBy(x, on)) < 0.1) out.push({ level: "fix", what: `where main and accent lie over each other ${where} it becomes ${x}, too near one of its neighbours: choose two inks that make a clear third one` });
@@ -82,7 +85,7 @@ export async function checkDrawn(d: Drawn, o: { name: string; letters: { text: s
   const out: Fault[] = [], add = (level: Fault["level"], what: string) => void out.push({ level, what }), [, , w, h] = d.mark.box;
   if (Math.max(w, h) / Math.min(w, h) > 1.7) add("fix", `the mark is ${Math.round(w)} by ${Math.round(h)}: in a round picture and on a tab it becomes tiny. It should be near square`);
   const big = thin(await bits(d.mark), 256, 4);
-  if (big.lost > 0.05) add("fix", `${Math.round(big.lost * 100)}% of the mark is thinner than a thirtieth of its width: these parts break up when it is small, most of them around ${place(d.mark, big.lostAt, 256)}. Make them heavier or leave them out`);
+  if (big.lost > 0.05) add("fix", `the mark: ${Math.round(big.lost * 100)}% of it is thinner than a thirtieth of its width. These parts break up when it is small, most of them around ${place(d.mark, big.lostAt, 256)}. Make them heavier or leave them out`);
   if (big.filled > 0.05) add("fix", `the white inside the mark is in places narrower than a thirtieth of its width, most of all around ${place(d.mark, big.filledAt, 256)}: it closes when it is small. Open the gaps`);
   const tab = thin(await bits(d.small ?? d.mark), 256, 7);
   if (tab.lost > 0.14 || tab.filled > 0.14) add(o.small ? "fix" : "note", `at 16 pixels ${tab.lost > 0.14 ? `${Math.round(tab.lost * 100)}% of its strokes are thinner` : "openings are narrower"} than one pixel. ${o.small ? "Your small one has to be simpler still" : "Draw a simpler one for that size (small), or make them heavier"}`);

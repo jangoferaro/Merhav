@@ -219,5 +219,14 @@ export function useNow(office = false, on = true): Board {
   }, [office]);
   return useSyncExternalStore(on ? watch : nothing, () => (on ? board : EMPTY), () => EMPTY);
 }
+/** Its page shows what waited for this person (`id`: that one, and it is ready): the bar has called them, and stops. */
+export function useSeen(kind: "logo" | "site", id = "") {
+  const calls = !!useNow().now?.waiting.some((w) => w.kind === kind);
+  // That it is ready is no news any more either.
+  useEffect(() => void (id && told.enough(`${id}:ready`)), [id]);
+  useEffect(() => {
+    if (id && calls) void fetch(`/api/now/seen/${kind}/${id}`, { method: "POST", credentials: "same-origin" }).then(look, () => {});
+  }, [kind, id, calls]);
+}
 /** Whether something asked for at this address is still going on, or that very one has ended. */
 export const workAt = (path: string, id: string) => !!board.now && (board.now.running.some((r) => r.path === path) || board.now.done.some((d) => d.id === id));

@@ -33,6 +33,12 @@ export async function sizes(d: Drawn) {
   for (const z of [64, 40, 24, 16]) { over.push({ input: await S(Buffer.from(sheet(512, 512, at(z > 40 ? d.mark : small, "#111111", 8, 8, 496), c.paper))).resize(z, z).png().toBuffer(), left: x, top: 600 }); x += z + 40; }
   return S(Buffer.from(base)).composite(over).jpeg({ quality: 92 }).toBuffer();
 }
+/** A drawing from near, in black: its left half over its right one, so that every joint, gap and corner is seen. What is about square stays whole. */
+export function close(s: Shape) {
+  const [x, y, w, h] = s.box, two = w / h > 1.5, pw = two ? w * 0.54 : w, k = Math.min(1300 / pw, 760 / h), W = Math.round(pw * k), H = Math.round(h * k), m = 30;
+  const part = (from: number, top: number) => `<svg x="${m}" y="${top}" width="${W}" height="${H}" viewBox="${from} ${y} ${pw} ${h}">${inkOf(s, "#111111")}</svg>`;
+  return jpg(sheet(W + 2 * m, (two ? 2 : 1) * (H + m) + m, part(x, m) + (two ? part(x + w - pw, H + 2 * m) : "")));
+}
 export const board = (d: Drawn) => jpg(logoBoard(d));
 /** Several side by side: do they differ, does each hold its own? */
 export async function together(all: Drawn[]) {

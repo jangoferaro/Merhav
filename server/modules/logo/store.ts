@@ -8,7 +8,7 @@ import { db, newId, now } from "../../db";
 import type { Fault } from "../atelier/browser";
 import type { Draft } from "./tools";
 
-export type LogoStage = "waiting" | "idea" | "drawing" | "letters" | "colours" | "looking" | "eyes" | "again" | "trying" | "";
+export type LogoStage = "waiting" | "words" | "direction" | "idea" | "search" | "drawing" | "letters" | "colours" | "looking" | "eyes" | "again" | "signing" | "finish" | "telling" | "trying" | "";
 /** One direction as the owner sees it. The faces go into the brand kit with it. */
 export type Direction = { /** Its place on the desk. */ at: number; title: string; why: string; drawn: Drawn; font: FontId | ""; weight: number };
 export type Logo = {
@@ -21,11 +21,13 @@ export type Logo = {
   best: number; chosen: number;
   /** The brand as it was before the owner chose. */
   before: Partial<BrandKit> | null;
+  /** What the others of the crew said (crew.ts), as it is kept: `words`, `direct`, and the second look, `sign`. */
+  crew: string;
   eyes: string; faults: Fault[]; tries: number; created: number; updated: number;
 };
-type Row = { id: string; workspace_id: string; status: Logo["status"]; stage: LogoStage; ask: string; from_id: string; from_at: number; plan: string; drafts: string; made: string; best: number; chosen: number; had: string; eyes: string; faults: string; tries: number; created_at: number; updated_at: number };
+type Row = { id: string; workspace_id: string; status: Logo["status"]; stage: LogoStage; ask: string; from_id: string; from_at: number; plan: string; drafts: string; made: string; best: number; chosen: number; had: string; crew: string; eyes: string; faults: string; tries: number; created_at: number; updated_at: number };
 const logoOf = (r: Row): Logo => ({
-  id: r.id, ws: r.workspace_id, status: r.status, stage: r.stage, ask: r.ask, from: r.from_id, fromAt: r.from_at, plan: r.plan, eyes: r.eyes, best: r.best, chosen: r.chosen, tries: r.tries, created: r.created_at, updated: r.updated_at,
+  id: r.id, ws: r.workspace_id, status: r.status, stage: r.stage, ask: r.ask, from: r.from_id, fromAt: r.from_at, plan: r.plan, eyes: r.eyes, crew: r.crew, best: r.best, chosen: r.chosen, tries: r.tries, created: r.created_at, updated: r.updated_at,
   drafts: JSON.parse(r.drafts) as Draft[], faults: JSON.parse(r.faults) as Fault[], before: r.had ? (JSON.parse(r.had) as Logo["before"]) : null,
   made: (JSON.parse(r.made) as Direction[]).filter((d) => DrawnSchema.safeParse(d.drawn).success),
 });
@@ -42,7 +44,7 @@ export function newLogo(ws: string, o: { ask: string; from?: string; fromAt?: nu
   return getLogo(ws, id)!;
 }
 const json = (v: unknown) => JSON.stringify(v);
-const COLUMNS = { status: String, stage: String, plan: String, eyes: String, tries: Number, best: Number, chosen: Number, drafts: json, made: json, faults: (v: Fault[]) => json(v.slice(0, 40)), before: (v: Logo["before"]) => (v ? json(v) : "") } as const;
+const COLUMNS = { status: String, stage: String, plan: String, crew: String, eyes: String, tries: Number, best: Number, chosen: Number, drafts: json, made: json, faults: (v: Fault[]) => json(v.slice(0, 40)), before: (v: Logo["before"]) => (v ? json(v) : "") } as const;
 export function saveLogo(id: string, set: Partial<Pick<Logo, keyof typeof COLUMNS>>) {
   const keys = Object.keys(set) as (keyof typeof COLUMNS)[];
   if (keys.length) db().prepare(`UPDATE logos SET ${keys.map((k) => `${k === "before" ? "had" : k} = ?`).join(", ")}, updated_at = ? WHERE id = ?`).run(...keys.map((k) => (COLUMNS[k] as (v: unknown) => string | number)(set[k])), now(), id);

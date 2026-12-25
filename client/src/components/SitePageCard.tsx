@@ -3,7 +3,7 @@ import { Check, ExternalLink, Loader2, MapPin, Monitor, Plus, Smartphone, Wand2,
 import { confirmDialog } from "../lib/dialogs";
 import { api, sendEach } from "../lib/api";
 import { useI18n } from "../lib/i18n";
-import { useGoingUp, useNow } from "../lib/now";
+import { useGoingUp, useNow, useSeen } from "../lib/now";
 import type { Wish } from "@shared/siteLook";
 import { Crew } from "./Crew";
 import { shrink } from "./SiteEditor";
@@ -75,6 +75,7 @@ export function SitePageCard({ onLive }: { onLive?: (live: boolean) => void }) {
   /** Typed, and not kept yet. */
   const [typed, setTyped] = useState<string | null>(null);
 
+  useSeen("site", s?.page?.status === "ready" ? s.page.id : "");
   const top = useRef<HTMLDivElement>(null);
   const said = useRef<HTMLDivElement>(null);
   // An answer that comes under the edge of the screen is brought into sight.

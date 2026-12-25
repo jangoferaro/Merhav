@@ -538,6 +538,10 @@ function migrate(d: DB) {
     updated_at INTEGER NOT NULL
   );
   CREATE INDEX IF NOT EXISTS logos_ws ON logos(workspace_id, created_at);`);
+  // Whether the owner has looked at what came out: then the bar no longer calls them to it (modules/now.ts).
+  // What the copywriter and the art director said before a logo was drawn.
+  addColumnIfMissing(d, "logos", "crew", "TEXT NOT NULL DEFAULT ''");
+  for (const t of ["logos", "site_pages"]) addColumnIfMissing(d, t, "seen", "INTEGER NOT NULL DEFAULT 0");
   // The music written for it, as it was measured (reel/compose.ts).
   addColumnIfMissing(d, "films", "music", "TEXT NOT NULL DEFAULT '[]'");
   // What the owner answered about pictures made with AI: also from my photos (me), only things and places (things), none.

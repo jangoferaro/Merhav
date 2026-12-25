@@ -77,6 +77,8 @@ export const SITES: Site[] = [
   S("film:make", "server/modules/reel/job.ts", "anthropic", "agent-loop", "our director makes a short film from an empty file", ["public", "judgement"], "advanced", BU),
   S("film:eyes", "server/modules/reel/job.ts", "anthropic", "structured", "someone who never saw the film says what they see, before the owner does", ["judgement"], "advanced", BU),
   S("logo:make", "server/modules/logo/job.ts", "anthropic", "agent-loop", "our designer draws a business's logo from nothing", ["public", "judgement"], "advanced", BU),
+  S("logo:words", "server/modules/logo/crew.ts", "anthropic", "structured", "our copywriter reads the name before a logo is drawn, and writes what the owner reads beside it", ["public", "judgement"], "advanced", BU),
+  S("logo:direct", "server/modules/logo/crew.ts", "anthropic", "structured", "our art director says which three ways a logo could go", ["public", "judgement"], "advanced", BU),
   S("logo:eyes", "server/modules/logo/job.ts", "anthropic", "structured", "someone who never saw the logo says what they see in it, before the owner does", ["judgement"], "advanced", BU),
   S("site:eyes", "server/modules/atelier/job.ts", "anthropic", "structured", "someone who never saw the page says what they see, before the owner does", ["judgement"], "advanced", BU),
   S("site:glance", "server/modules/atelier/glance.ts", "anthropic", "structured", "a stranger reads the phone's first screen of a new page for a moment", ["judgement"], "advanced", BU),

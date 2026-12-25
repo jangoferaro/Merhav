@@ -58,9 +58,14 @@ export const firstThings = (parts: Record<string, string>, live: Hand[]): Hand[]
     ...(live.find((x) => x.lane === lane) ?? hand(step)), state: parts[lane] === "running" ? "working" : parts[lane] === "done" ? "done" : "failed",
   }));
 
+/** A logo goes from hand to hand (logo/job.ts): the copywriter, the art director, the designer, twice under the art director's eyes, and the copywriter again. A change is the designer's. */
+const LOGO: readonly (readonly [job: string, stage: string])[] = [["copywriter", "words"], ["creative", "direction"], ["designer", "drawing"], ["creative", "eyes"], ["designer", "again"], ["creative", "signing"], ["designer", "finish"], ["copywriter", "telling"]];
+export function onLogo(stage: string, change = false): Hand[] {
+  const way = change ? LOGO.filter(([, s]) => s === "drawing") : LOGO, known = way.findIndex(([, s]) => s === stage), at = known >= 0 ? known : !stage || stage === "waiting" ? 0 : way.findIndex(([, s]) => s === "drawing");
+  const does = (s: string) => `logo.stage.${s}` as MessageKey;
+  return way.map(([job, s], i) => (i === at ? hand([stage === "trying" ? "quality" : job, does(stage || "waiting")]) : hand([job, does(s)], i < at ? "done" : "next")));
+}
 /** A film is our director's from its idea to its last frame; the designer is at the pictures, and others go over it with fresh eyes (reel/job.ts). */
-/** A logo our designer draws. */
-export const onLogo = (stage: string): Hand[] => [hand([stage === "trying" ? "quality" : stage === "eyes" ? "creative" : "designer", `logo.stage.${stage || "waiting"}` as MessageKey])];
 export const onFilm = (stage: string): Hand[] => [hand([stage === "trying" || stage === "eyes" ? "quality" : stage === "pictures" ? "designer" : "creative", `film.stage.${stage || "waiting"}` as MessageKey])];
 /** A whole site is our designer's from its idea to its last correction; others try every button and look at it with fresh eyes (atelier/job.ts). */
 export const onSite = (stage: string): Hand[] => [hand([stage === "trying" || stage === "eyes" ? "quality" : "designer", `sitePage.stage.${stage || "waiting"}` as MessageKey])];

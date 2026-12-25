@@ -58,7 +58,7 @@ const tool = <S extends z.ZodType>(name: string, description: string, schema: S,
 const list = (a: string[]) => a.map((x) => `- ${x}`).join("\n");
 const flat = (s: string) => ` ${s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim()} `, digits = (s: string) => s.replace(/\D/g, "");
 /** What is looked up leaves the house: never who this business is, nor how to reach it. */
-const tells = (s: string, f: Facts) => (flat(f.name).length > 4 && flat(s).includes(flat(f.name))) || (digits(f.phone).length > 6 && digits(s).includes(digits(f.phone).slice(-7))) || (!!f.email.trim() && s.toLowerCase().includes(f.email.trim().toLowerCase()));
+export const tells = (s: string, f: Facts) => (flat(f.name).length > 4 && flat(s).includes(flat(f.name))) || (digits(f.phone).length > 6 && digits(s).includes(digits(f.phone).slice(-7))) || (!!f.email.trim() && s.toLowerCase().includes(f.email.trim().toLowerCase()));
 /** Is this sentence in the page's language, and not in English? */
 export const inTheirLanguage = (t: string, l: "he" | "it") => (l === "he" ? (t.match(/[א-ת]/g)?.length ?? 0) > (t.match(/[a-z]/gi)?.length ?? 0) : (t.match(/\b(the|and|of|is|are|with|that|its|a|on|you|your)\b/gi)?.length ?? 0) <= (t.match(/\b(il|lo|la|i|gli|le|un|una|di|che|e|è|si|con|per|del|della|dal|nel|al|non|a)\b|\bl'/gi)?.length ?? 0));
 const jpg = async (b: Buffer, long = 1400) => (await import("sharp")).default(b).rotate().resize(long, long, { fit: "inside", withoutEnlargement: true }).flatten({ background: "#8a8f98" }).jpeg({ quality: 88 }).toBuffer();

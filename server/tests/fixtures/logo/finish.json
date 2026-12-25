@@ -1,0 +1,28 @@
+{
+ "sketch": {
+  "mark": "<svg viewBox=\"0 0 400 400\"><path d=\"M70 60H330V170A130 120 0 0 1 230 290V330H170V290A130 120 0 0 1 70 170Z\"/><rect x=\"135\" y=\"40\" width=\"24\" height=\"150\" fill=\"ground\"/><rect x=\"241\" y=\"40\" width=\"24\" height=\"150\" fill=\"ground\"/><path d=\"M170 325H230C235 350 290 350 300 365A16 16 0 0 1 285 390H115A16 16 0 0 1 100 365C110 350 165 350 170 325Z\"/></svg>",
+  "name": "<svg viewBox=\"0 0 1000 480\"><letters face=\"Rubik\" weight=\"900\" size=\"260\" x=\"720\" y=\"260\" anchor=\"end\">שכ״ז</letters><letters face=\"Rubik\" weight=\"500\" size=\"66\" x=\"715\" y=\"370\" anchor=\"end\">שמע שבת כלי זהב</letters><mark x=\"715\" y=\"62\" size=\"320\"/></svg>",
+  "colours": {
+   "ground": "#2B6048",
+   "main": "#E9F2C2",
+   "accent": "#F2C744",
+   "paper": "#F8FBE4",
+   "onPaper": "#2B6048",
+   "accentOnPaper": "#C68A2B",
+   "ink": "#14251C"
+  }
+ },
+ "finished": {
+  "mark": "<svg viewBox=\"700 0 370 370\"><path fill=\"main\" d=\"M770 60H1000V120C1000 172 962 204 918 210C911 211 907 218 907 228V246C907 260 916 268 930 270L950 273C964 275 972 285 972 300H798C798 285 806 275 820 273L840 270C854 268 863 260 863 246V228C863 218 859 211 852 210C808 204 770 172 770 120Z\"/><path d=\"M832 40H854V139A11 11 0 0 1 832 139Z\" fill=\"ground\"/><path d=\"M916 40H938V139A11 11 0 0 1 916 139Z\" fill=\"ground\"/></svg>",
+  "name": "<svg viewBox=\"0 0 1112 500\"><letters face=\"Rubik\" weight=\"900\" size=\"240\" x=\"1000\" y=\"300\" anchor=\"end\" skip=\"0 1 2 3 4\">ששכ״ז</letters><path d=\"M524 60H754V200C754 262 712 300 650 300H628C566 300 524 262 524 200Z\"/><path d=\"M330 60H426C474 60 508 94 508 142V218C508 266 474 300 426 300H330V222H420C434 222 442 214 442 200V160C442 146 434 138 420 138H330Z\"/><path d=\"M276 60H314L306 138H284ZM224 60H262L254 138H232Z\"/><path d=\"M96 60H208V138H186V300H120V138H96Z\"/><path d=\"M586 40H608V221A11 11 0 0 1 586 221Z\" fill=\"ground\"/><path d=\"M670 40H692V221A11 11 0 0 1 670 221Z\" fill=\"ground\"/><path fill=\"accent\" d=\"M770 60H1000V120C1000 172 962 204 918 210C911 211 907 218 907 228V246C907 260 916 268 930 270L950 273C964 275 972 285 972 300H798C798 285 806 275 820 273L840 270C854 268 863 260 863 246V228C863 218 859 211 852 210C808 204 770 172 770 120Z\"/><path d=\"M832 40H854V139A11 11 0 0 1 832 139Z\" fill=\"ground\"/><path d=\"M916 40H938V139A11 11 0 0 1 916 139Z\" fill=\"ground\"/><letters face=\"Rubik\" weight=\"500\" size=\"120.8\" x=\"548\" y=\"424\" anchor=\"middle\">שמע שבת כלי זהב</letters></svg>",
+  "colours": {
+   "ground": "#1F5A45",
+   "main": "#F3EDCF",
+   "accent": "#F5C22E",
+   "paper": "#F7F4E2",
+   "onPaper": "#1F5A45",
+   "accentOnPaper": "#1F5A45",
+   "ink": "#10241B"
+  }
+ }
+}

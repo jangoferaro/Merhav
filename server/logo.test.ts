@@ -13,7 +13,7 @@ import type { Draft } from "./modules/logo/tools";
 type Tool = { name: string; schema: { parse: (x: unknown) => unknown }; run: (x: unknown) => Promise<string> };
 type Loop = { system: string; history: { content: string }[]; tools: Tool[]; stages?: { key: () => string; tools: (k: string) => string[] | null; card: () => Promise<string> } };
 type Talk = { system: string; say: string; tools: string[]; use: (name: string, input?: object) => Promise<string> };
-const s = vi.hoisted(() => ({ talks: [] as Talk[], designer: [] as ((t: Talk) => Promise<unknown>)[], asked: [] as { schema: unknown; prompt: string; images: unknown[] }[], drop: 0 }));
+const s = vi.hoisted(() => ({ talks: [] as Talk[], designer: [] as ((t: Talk) => Promise<unknown>)[], asked: [] as { schema: unknown; prompt: string; images: unknown[]; system: string }[], drop: 0, sick: "" }));
 vi.mock("./llm", async (orig) => ({
   ...((await orig()) as object),
   runToolLoop: vi.fn(async (o: Loop) => {
@@ -29,6 +29,11 @@ vi.mock("./llm", async (orig) => ({
   }),
   generateStructured: vi.fn(async (o: { schema: unknown; prompt: string; images: unknown[]; system: string }) => {
     s.asked.push(o);
+    const who = o.system.startsWith("You are the copywriter") ? (o.images ? "teller" : "writer") : o.system.startsWith("You are the art director") ? "director" : "";
+    if (who && s.sick === who) throw new Error("not in today");
+    if (who === "writer") return { spelled: "כפתור", sounds: "kaftor", means: "a button", finds: ["a", "THE ROOF RUNS THROUGH", "c"], second: "תיקוני בגדים", because: "the owner's words", never: [] };
+    if (who === "director") return { tired: ["scissors", "b", "c"], ways: [1, 2, 3].map((n) => ({ title: `way ${n}`, kind: "name", idea: `IDEA ${n}`, where: "", temper: "", colour: "", risk: "", real: n === 1 ? "an old button" : "" })), first: 2 };
+    if (who === "teller") return { directions: [{ n: 1, title: "כפתור אחד", why: "רואים כפתור גדול שיושב באמצע המילה, במקום האות." }, { n: 2, title: "In English", why: "One sees a button in the middle of the word." }] };
     if (o.system.startsWith("You walk past")) return { mark: "a sewing machine", second: "", reads: "כפתור", doubt: "", wrong: "" };
     return { directions: [1, 2, 3].map((n) => ({ n, reads: "כפתור", idea: "a button", typed: false, grade: n === 2 ? 9 : 7, clumsy: ["THE FOOT IS THIN"], lift: "one gap" })), alike: "", drop: s.drop };
   }),
@@ -52,7 +57,7 @@ const { deskOf } = await import("./modules/atelier/job");
 const { workshopTools } = await import("./modules/atelier/tools");
 const { aiLine, NO_FILES } = await import("./modules/atelier/page");
 const { saveUpload } = await import("./modules/studio");
-const { whatsNow } = await import("./modules/now");
+const { markSeen, whatsNow } = await import("./modules/now");
 const { capFor } = await import("./modules/economy/budget");
 const { logoHtml, contrast } = await import("../shared/brandkit");
 const { DrawnSchema, logoBoard, paletteOfLogo, printed, tileSvg } = await import("../shared/logo");
@@ -61,6 +66,7 @@ const { translate } = await import("../shared/i18n");
 const drawings = (l: "he" | "it") => JSON.parse(fs.readFileSync(new URL(`./tests/fixtures/logo/${l}.json`, import.meta.url), "utf8")) as Required<Draft>[];
 const HE = drawings("he"), IT = drawings("it");
 let n = 0, server: Server, base = "";
+vi.setConfig({ testTimeout: 20_000 });
 beforeAll(async () => {
   server = createApp().listen(0);
   await new Promise((r) => server.once("listening", r));
@@ -118,6 +124,11 @@ describe("a logo, from the press to the choice", () => {
     const { ws, user } = business(), tell = vi.spyOn(await import("./modules/ownerline"), "writeToOwner").mockResolvedValue(true as never), was = JSON.stringify(getBrandKit(ws));
     s.designer.push(async (t) => {
       expect(t.say).toContain('"בלי כחול"');
+      for (const x of ["THE ROOF RUNS THROUGH", '"תיקוני בגדים", exactly so', "2. way 2 (the name is the logo), the one they believe in most", "Look up first: an old button"]) expect(t.say).toContain(x);
+      expect(t.system).toContain("You are not alone");
+      expect(t.tools).toEqual(expect.arrayContaining(["look_up", "see_what_they_have", "letter_outlines", "ask_a_stranger"]));
+      expect(await t.use("see_what_they_have")).toContain("nothing yet");
+      expect(await t.use("look_up", { what: "the button on the door of כפתור של רותי", words: "button" })).toMatch(/Not looked up|Nothing was found/);
       expect(t.system).toContain("The name is the logo");
       expect(await draws(HE)(t)).toContain("Handed in.");
       expect(await t.use("ask_a_stranger", { n: 1, of: "name" })).toContain('They read: "כפתור"');
@@ -125,19 +136,31 @@ describe("a logo, from the press to the choice", () => {
       expect(t.say).toContain("Direction 2: 9 of 10");
       expect(t.say).toContain("THE FOOT IS THIN");
       expect(t.say).toContain(HE[0].name.slice(0, 80));
+    }, async (t) => {
+      // The art director looked a second time: two of them, and nothing but the last touch.
+      expect(t.say).toContain("The last touch");
+      expect(t.say.match(/THE FOOT IS THIN/g)).toHaveLength(2);
     });
     const l = job.makeLogo(ws, "בלי כחול");
+    expect(whatsNow(ws, { user, owner: true }).running[0].workers.map((w) => w.state)).toEqual(["working", ...Array(7).fill("next")]);
     expect(whatsNow(ws, { user, owner: true }).running.map((r) => r.kind)).toEqual(["logo"]);
     expect(() => job.makeLogo(ws, "")).toThrow(said("logo.err.busy"));
     await job.logoDone(l.id);
     const done = store.getLogo(ws, l.id)!;
-    expect([done.status, done.made.length, done.best, s.talks.length]).toEqual(["ready", 3, 0, 2]);
+    expect([done.status, done.made.length, done.best, s.talks.length]).toEqual(["ready", 3, 0, 3]);
+    expect(s.asked.map((a) => a.system.slice(0, 24))).toEqual(["You are the copywriter o", "You are the art director", "You walk past a sign and", "You run a design studio ", "You run a design studio ", "You are the copywriter o"]);
+    expect(s.asked[4].prompt).toContain("You have seen them once and said this");
+    // What the owner reads is the copywriter's; what did not come in their language stays as the designer said it.
+    expect(done.made.map((m) => m.title)).toEqual(["כפתור אחד", HE[1].title, HE[2].title]);
     expect(JSON.stringify(getBrandKit(ws))).toBe(was);
     expect(tell.mock.calls.map((c) => c[2])).toEqual([expect.stringContaining("/brand")]);
     tell.mockRestore();
     expect(capFor("task", `logo:${l.id}`)).not.toBe(2);
     const board = whatsNow(ws, { user, owner: true });
     expect([board.waiting.map((w) => w.kind), board.done[0]]).toMatchObject([["logo"], { kind: "logo", ok: true, href: "/brand" }]);
+    // Looked at and not chosen yet: the bar stops calling, and the three are still there to choose from.
+    expect([markSeen(business().ws, "logo", l.id), markSeen(ws, "logo", l.id)]).toEqual([false, true]);
+    expect([whatsNow(ws, { user, owner: true }).waiting, job.logoRoom(ws).work?.made.length]).toEqual([[], 3]);
   });
 
   it("the one that was chosen is the logo everywhere, with its colours; the way back gives back what was there", async () => {
@@ -183,7 +206,24 @@ describe("a logo, from the press to the choice", () => {
     s.designer.push(draws(HE), async (t) => void (await t.use("draw_name", { n: 2, svg: `<svg viewBox="0 0 400 400"><letters face="Rubik" weight="800" size="100" x="20" y="200">משהו אחר</letters></svg>` })));
     const l = job.makeLogo(ws, "");
     await job.logoDone(l.id);
-    expect(store.getLogo(ws, l.id)!.made.map((m) => m.title)).toEqual(HE.map((d) => d.title));
+    expect(store.getLogo(ws, l.id)!.made.map((m) => m.title)).toEqual(["כפתור אחד", HE[1].title, HE[2].title]);
+    expect(store.getLogo(ws, l.id)!.drafts[1].name).toBe(HE[1].name);
+  });
+
+  it("whoever does not come to work holds nobody up, and after a restart nobody is asked again", async () => {
+    const { ws } = business(), says = (x: string) => s.asked.filter((a) => a.system.startsWith(x)).length;
+    s.asked.length = 0;
+    s.sick = "director";
+    s.designer.push(async (t) => { expect(t.say).toContain("FROM THE COPYWRITER"); expect(t.say).not.toContain("FROM THE ART DIRECTOR"); return draws(HE)(t); });
+    const l = job.makeLogo(ws, "");
+    await job.logoDone(l.id);
+    s.sick = "";
+    expect(store.getLogo(ws, l.id)!.status).toBe("ready");
+    s.asked.length = 0;
+    store.saveLogo(l.id, { status: "making", eyes: "" });
+    job.resumeLogos();
+    await job.logoDone(l.id);
+    expect([says("You are the art director"), says("You are the copywriter")]).toEqual([0, 1]);
   });
 
   it("nothing to show is said plainly and not counted; three of them, and we stop paying", async () => {
@@ -282,6 +322,17 @@ describe("what comes out of a drawing", () => {
       expect((await checkTogether(built.map((b) => b!.drawn), [])).filter((f) => f.level === "stop")).toEqual([]);
     }
   });
+  it("a ruler goes over the name: gaps, joints, corners and the small line; a finished drawing passes", async () => {
+    const { build, craft } = await import("./modules/logo/tools"), two = JSON.parse(fs.readFileSync("server/tests/fixtures/logo/finish.json", "utf8")) as Record<"sketch" | "finished", Draft>;
+    const of = async (d: Draft) => { const b = (await build(d, "x"))!; return [...(await craft(b, "name")).faults, ...(await craft(b, "mark")).faults]; };
+    const sketch = await of(two.sketch), said = sketch.map((f) => f.what).join("\n");
+    expect(sketch.filter((f) => f.level === "fix").map((f) => f.what.slice(0, 24))).toEqual(["the name: the gaps are no", "the mark: a curve breaks "].map((x) => x.slice(0, 24)));
+    for (const x of ["two tempers", "pressed against"]) expect(said).toContain(x);
+    expect(await of(two.finished)).toEqual([]);
+    // A line that nearly stands on the edge of the letters.
+    const off = await of({ ...two.finished, name: two.finished.name!.replace('x="548" y="424"', 'x="560" y="424"') });
+    expect(off.map((f) => f.what).join()).toMatch(/nearly stands on an edge of the name and misses it/);
+  });
   it("a mark that is a disc fills the round picture; another one stands inside it", async () => {
     const disc = (await build(HE[2], "a"))!.drawn, other = (await build(HE[1], "b"))!.drawn;
     expect([disc.mark.disc, other.mark.disc]).toEqual([true, undefined]);
@@ -289,6 +340,28 @@ describe("what comes out of a drawing", () => {
     expect(tileSvg(other)).toContain(`fill="${HE[1].colours.ground}"/>`);
     expect(await isDisc((await compile(`<svg viewBox="0 0 400 400"><rect x="50" y="50" width="300" height="300"/></svg>`)).shape)).toBe(false);
     expect(logoBoard(disc)).not.toMatch(/undefined|NaN/);
+  });
+  it("even, joint, corner and fit do the measuring: one white, filled corners, a line from edge to edge", async () => {
+    const { measure } = await import("./modules/logo/craft"), svg = (x: string) => `<svg viewBox="0 0 1200 500">${x}</svg>`, turns = (d: string) => (d.match(/[QC]/g) ?? []).length;
+    const a = await compile(svg('<letters face="Rubik" weight="900" size="240" x="1000" y="300" anchor="end" even="14">שכרז</letters>')), gaps = (await measure(a.shape)).gaps.map((g) => g.gap);
+    expect(gaps).toHaveLength(3);
+    for (const g of gaps) expect(Math.abs(g - 14)).toBeLessThan(2.5);
+    expect(a.shape.box[0] + a.shape.box[2]).toBeCloseTo(1000, 0);
+    const fit = await compile(svg('<letters face="Rubik" weight="500" fit="96 1000" y="424">שמע שבת</letters>'));
+    expect([fit.shape.box[0], fit.shape.box[0] + fit.shape.box[2]].map(Math.round)).toEqual([96, 1000]);
+    const row = await compile(svg('<g even="20"><rect x="500" width="50" height="90"/><rect x="10" width="60" height="90"/><g><rect x="200" width="40" height="90"/><rect x="215" width="10" height="50" fill="ground"/></g></g>'));
+    expect(row.shape.box).toEqual([10, 0, 190, 90]);
+    const T = '<rect width="200" height="60"/><rect x="70" width="60" height="200"/><rect x="95" y="100" width="10" height="100" fill="ground"/>', plain = await compile(svg(T)), eased = await compile(svg(`<g joint="20">${T}</g>`)), soft = await compile(svg(`<g corner="6">${T}</g>`));
+    expect([turns(plain.shape.one), eased.shape.box]).toEqual([0, plain.shape.box]);
+    expect([turns(eased.shape.one) > 1, turns(soft.shape.one) > 7]).toEqual([true, true]);
+    // The slit is narrower than the curve and stays open.
+    expect((await measure(eased.shape)).pieces).toHaveLength(1);
+    expect(eased.shape.one).toMatch(/95 1[0-9]{2}|105 1[0-9]{2}/);
+    // Two posts nearer to each other than the curve can turn: it is said, not filled in silence.
+    const U = (j: number) => compile(svg(`<g joint="${j}"><rect width="40" height="200"/><rect x="70" width="40" height="200"/><rect y="160" width="110" height="40"/></g>`));
+    await expect(U(15)).rejects.toThrow(/closes a gap/);
+    expect((await U(14)).shape.box).toEqual([0, 0, 110, 200]);
+    await expect(compile(svg('<g joint="9"><rect width="50" height="50"/><rect x="40" width="50" height="50" fill="accent"/></g>'))).rejects.toThrow(/one body in one paint/);
   });
   it("grow makes fatter, clear cuts one gap, two inks make a third", async () => {
     const one = (more: string) => compile(`<svg viewBox="0 0 400 400"><rect x="0" y="0" width="200" height="200"/><rect x="100" y="100" width="200" height="200" ${more}/></svg>`);

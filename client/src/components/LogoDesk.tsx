@@ -3,7 +3,7 @@ import { Check, Undo2 } from "lucide-react";
 import { logoBoard, type LogoRoom, type LogoWork } from "@shared/logo";
 import { api } from "../lib/api";
 import { useI18n } from "../lib/i18n";
-import { poke, useNow } from "../lib/now";
+import { poke, useNow, useSeen } from "../lib/now";
 import { AtWork } from "./AtWork";
 import { Button, Card, ErrorText, Input, Label, Textarea, cn } from "./ui";
 
@@ -16,6 +16,7 @@ export function LogoDesk({ room, name, on, onRoom, onKit }: { room: LogoRoom; na
   const { work } = room, making = work?.status === "making", run = making ? board?.running.find((r) => r.id === work.id) : undefined;
   const [seen, setSeen] = useState(0), [busy, setBusy] = useState(""), [error, setError] = useState<string | null>(null);
   const [called, setCalled] = useState(name), [ask, setAsk] = useState(""), [again, setAgain] = useState(false);
+  useSeen("logo", work?.status === "ready" && work.made.length ? work.id : "");
   useEffect(() => setCalled(name), [name]);
   // The one in use stands open; before one is chosen, the one the designer recommends.
   useEffect(() => { if (work?.made.length) setSeen(Math.max(0, work.made.findIndex((m) => (on ? m.drawn.id === on : m.best)))); }, [work?.id, work?.status, on]);
