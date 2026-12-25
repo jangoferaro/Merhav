@@ -7,7 +7,8 @@ import type { Fault } from "../atelier/browser";
 import { letterSheet } from "../atelier/letters";
 import { inTheirLanguage, saysFaults } from "../atelier/tools";
 import type { L } from "../atelier/page";
-import { checkDrawn, checkTogether } from "./check";
+import { checkDrawn, checkTogether, isDisc } from "./check";
+import { outline } from "./letters";
 import { bare, board, drawing, sizes, together } from "./look";
 import { compile, Unreadable, type Compiled } from "./shapes";
 
@@ -23,21 +24,24 @@ export type LogoDesk = {
   want: [number, number];
   show: (image: Buffer, name: string) => string;
   /** Someone who is told nothing says what they see; null when they have been asked often enough. Not there: nobody to ask. */
-  stranger?: (image: Buffer) => Promise<string | null>;
+  stranger?: (image: Buffer, of: "mark" | "name") => Promise<string | null>;
   handIn: (pick: number) => void;
 };
 const tool = <S extends z.ZodType>(name: string, description: string, schema: S, run: (i: z.infer<S>) => Promise<string>): ToolImpl =>
   ({ name, description, schema, inputSchema: z.toJSONSchema(schema) as ToolImpl["inputSchema"], run }) as unknown as ToolImpl;
 
-const BLACK: LogoColours = { ground: "#111111", main: "#ffffff", accent: "#ffffff", paper: "#ffffff", onPaper: "#111111", accentOnPaper: "#111111", ink: "#111111" };
-export type Built = { drawn: Drawn; mark: Compiled; small: Compiled | null; name: Compiled | null };
+/** Before it has colours: black, and the accent in grey, so what lies on the mark is seen. */
+const BLACK: LogoColours = { ground: "#111111", main: "#ffffff", accent: "#8f8f8f", paper: "#ffffff", onPaper: "#111111", accentOnPaper: "#8a8a8a", ink: "#111111" };
+/** `sign`: whether the mark is drawn; until then the name stands in for it. */
+export type Built = { sign: boolean; drawn: Drawn; mark: Compiled; small: Compiled | null; name: Compiled | null };
 export async function build(d: Draft, id: string): Promise<Built | null> {
-  if (!d.mark) return null;
-  const mark = await compile(d.mark), small = d.small ? await compile(d.small) : null, name = d.name ? await compile(d.name, mark.shape) : null;
-  return { mark, small, name, drawn: { id, mark: mark.shape, ...(small ? { small: small.shape } : {}), name: name?.shape ?? mark.shape, colours: d.colours ?? BLACK } };
+  if (!d.mark && !d.name) return null;
+  const mark = await compile((d.mark ?? d.name)!), small = d.small ? await compile(d.small) : null, name = d.name ? (d.mark ? await compile(d.name, mark.shape) : mark) : null;
+  for (const x of d.mark ? [mark, small] : []) if (x && (await isDisc(x.shape))) x.shape.disc = true;
+  return { sign: !!d.mark, mark, small, name, drawn: { id, mark: mark.shape, ...(small ? { small: small.shape } : {}), name: name?.shape ?? mark.shape, colours: d.colours ?? BLACK } };
 }
-export const faultsOf = (b: Built, d: Draft, name: string) =>
-  checkDrawn(b.drawn, { name, letters: b.name?.letters ?? null, inks: new Set([...b.mark.inks, ...(b.name?.inks ?? [])]), small: !!d.small, coloured: !!d.colours });
+export const faultsOf = async (b: Built, d: Draft, name: string) =>
+  (await checkDrawn(b.drawn, { name, letters: b.name?.letters ?? null, inks: new Set([...b.mark.inks, ...(b.name?.inks ?? [])]), small: !!d.small, coloured: !!d.colours })).filter((f) => b.sign || !/^(the mark|the white inside the mark|at 16 pixels)/.test(f.what));
 
 const N = z.number().int().min(1).max(3).describe("Which direction: 1, 2 or 3"), SVG = z.string().min(20).max(24_000), PART = z.enum(["mark", "small", "name"]);
 export function logoTools(d: LogoDesk): ToolImpl[] {
@@ -47,10 +51,10 @@ export function logoTools(d: LogoDesk): ToolImpl[] {
     let b: Built | null;
     try { b = await build(next, `d${n}`); }
     catch (e) { if (e instanceof Unreadable || /<letters>|has no letters/.test((e as Error).message)) return `Not kept. ${(e as Error).message}`; throw e; }
-    if (!b) return "Not kept: draw the mark first (draw_mark).";
+    if (!b) return "Not kept: draw the mark or the name first.";
     d.setDraft(n, next);
-    const f = (await faultsOf(b, next, d.name)).filter((x) => part === "name" || !/^the name/.test(x.what));
-    const c = b[part]!, places = part === "name" ? c.letters.map((l) => `"${l.text}": ${[...l.text].filter((x) => x !== " ").map((ch, i) => `${ch} ${l.box[i]?.map((v) => Math.round(v)).join(",") ?? ""}`).join(" | ")}`).join("\n") : "";
+    const f = (await faultsOf(b, next, d.name)).filter((x) => !(part === "name" ? /^(the mark|the white inside|at 16 pixels)/ : /^the name/).test(x.what));
+    const c = b[part]!, places = part === "name" ? c.letters.map((l) => [l.text, [...l.text].filter((x) => x !== " ").flatMap((ch, i) => (l.skip.includes(i) || !l.box[i] ? [] : [`${ch} ${l.box[i].map((v) => Math.round(v)).join(",")}`]))] as const).filter(([, x]) => x.length).map(([text, x]) => `"${text}": ${x.join(" | ")}`).join("\n") : "";
     return `${d.show(await drawing(c.shape, c.view), `${n}-${part}`)}\n${part === "mark" ? `${d.show(await sizes(b.drawn), `${n}-sizes`)}\n` : ""}It reaches from ${c.shape.box.slice(0, 2).map(Math.round).join(",")} to ${Math.round(c.shape.box[0] + c.shape.box[2])},${Math.round(c.shape.box[1] + c.shape.box[3])}.${places ? `\nWhere each letter stands (left, top, right, bottom):\n${places}` : ""}${f.length ? `\n\n${saysFaults(f)}` : ""}`;
   };
   const all = async () => (await Promise.all(d.drafts().map((x, i) => (x ? build(x, `d${i + 1}`) : null)))).map((b, i) => (b ? { b, i } : null)).filter((x) => !!x);
@@ -59,7 +63,7 @@ export function logoTools(d: LogoDesk): ToolImpl[] {
       z.object({
         material: z.string().min(40).max(1500).describe("What there is to work with: the name, its words and letters, the things and movements of this trade, what is true only of this business"),
         ideas: z.array(z.string().min(15).max(240)).min(10).max(16).describe("One sentence each: what one sees, and what it is at the same time"),
-        chosen: z.array(z.object({ idea: z.number().int().min(1).describe("Its number in the list"), because: z.string().max(240).describe("Why it would not do for the business next door"), silhouette: z.string().max(160).describe("Its outline in a few words, as a blot") })).min(1).max(3),
+        chosen: z.array(z.object({ idea: z.number().int().min(1).describe("Its number in the list"), kind: z.enum(["name", "sign"]).describe("name: the drawn name is the logo. sign: a mark that stands beside the name"), because: z.string().max(240).describe("Why it would not do for the business next door"), silhouette: z.string().max(160).describe("Its outline in a few words, as a blot") })).min(1).max(3),
       }),
       async (p) => { d.setPlan(JSON.stringify(p, null, 1)); return `Written down. Read the three once more: does each show something else, in another outline? Which of them would a machine have proposed for any business of this trade? Change that one now.`; }),
     tool("see_letters", "Shows the name (or a part of it) in the typefaces there are. Without faces: all of them, each once.",
@@ -69,10 +73,19 @@ export function logoTools(d: LogoDesk): ToolImpl[] {
         if (only?.length && !wanted?.length) return `None of these is here. There are: ${faces.map((id) => FONTS[id].name).join(", ")}`;
         return (await letterSheet(text, wanted?.length ? wanted : [...faces], d.locale, !!wanted?.length)).map((s, i) => d.show(s, `letters-${i + 1}`)).join("\n");
       }),
+    tool("letter_outlines", "Gives single letters of a typeface as paths, to be drawn on by hand: move their points, cut them, join them, put something else in their place.",
+      z.object({ letters: z.string().min(1).max(6), face: z.string(), weight: z.number().int().min(100).max(900), size: z.number().min(20).max(1000) }),
+      async (i) => {
+        const id = faces.find((f) => f === i.face.trim() || FONTS[f].name.toLowerCase() === i.face.trim().toLowerCase());
+        if (!id) return `There is no such typeface here. There are: ${faces.map((f) => FONTS[f].name).join(", ")}`;
+        try {
+          return `Each stands on the baseline y=0 with its left side at x=0.\n${outline({ text: i.letters, face: id, weight: i.weight, size: i.size }).glyphs.map((g) => `${g.ch} (${Math.round(g.box[2] - g.box[0])} wide, from y ${Math.round(g.box[1])} to ${Math.round(g.box[3])}): ${g.d.replace(/-?\d+\.\d+/g, (n) => String(+Number(n).toFixed(1)))}`).join("\n")}`;
+        } catch (e) { return (e as Error).message; }
+      }),
     tool("draw_mark", "Draws the mark of a direction from the beginning, and shows it large on a grid and at every size.",
       z.object({ n: N, svg: SVG, small: z.boolean().optional().describe("This is the simpler one for a browser's tab and other places under 40 pixels; only when the mark itself is too fine there") }),
       async ({ n, svg, small }) => keep(n, { ...at(n), [small ? "small" : "mark"]: svg }, small ? "small" : "mark")),
-    tool("draw_name", "Draws the name of the business with the mark: the logo as it stands over a door.", z.object({ n: N, svg: SVG }), async ({ n, svg }) => keep(n, { ...at(n), name: svg }, "name")),
+    tool("draw_name", "Draws the name of the business, with the mark or as the drawing itself: the logo as it stands over a door. Where the name is the logo this comes first.", z.object({ n: N, svg: SVG }), async ({ n, svg }) => keep(n, { ...at(n), name: svg }, "name")),
     tool("edit_drawing", "Changes a drawing without writing it again: each `find` stands in it exactly once and is replaced.",
       z.object({ n: N, part: PART, edits: z.array(z.object({ find: z.string().min(1), replace: z.string() })).min(1).max(20) }),
       async ({ n, part, edits }) => {
@@ -84,7 +97,7 @@ export function logoTools(d: LogoDesk): ToolImpl[] {
     tool("set_colours", "Gives a direction its colours, and shows it in them.", z.object({ n: N, colours: LogoColoursSchema, from: z.string().max(200).describe("The one real thing they come from") }),
       async ({ n, colours }) => {
         const next = { ...at(n), colours }, b = await build(next, `d${n}`);
-        if (!b) return "Draw the mark first.";
+        if (!b) return "Draw the mark or the name first.";
         d.setDraft(n, next);
         const f = await faultsOf(b, next, d.name);
         return `${d.show(await board(b.drawn), `${n}-board`)}${f.length ? `\n\n${saysFaults(f)}` : ""}`;
@@ -98,10 +111,10 @@ export function logoTools(d: LogoDesk): ToolImpl[] {
         const b = await build(at(n), `d${n}`);
         return b ? d.show(await (as === "sizes" ? sizes : board)(b.drawn), `${n}-${as}`) : "Nothing is drawn there yet.";
       }),
-    ...(d.stranger ? [tool("ask_a_stranger", "Someone who knows neither the business nor its name sees the bare mark, in black, and says what it is.", z.object({ n: N }),
-      async ({ n }) => {
+    ...(d.stranger ? [tool("ask_a_stranger", "Someone who knows neither the business nor its name sees it bare, in black: the mark, and says what it is; or the name, and reads it aloud.", z.object({ n: N, of: z.enum(["mark", "name"]) }),
+      async ({ n, of }) => {
         const b = await build(at(n), `d${n}`);
-        return b ? (await d.stranger!(await bare(b.drawn))) ?? "They have been asked often enough: trust your own eyes now." : "Nothing is drawn there yet.";
+        return b ? (await d.stranger!(await bare(b.drawn, of), of)) ?? "They have been asked often enough: trust your own eyes now." : "Nothing is drawn there yet.";
       })] : []),
     tool("hand_in", "Hands the directions in, with what the owner reads. It is looked over first; what is broken comes back.",
       z.object({ directions: z.array(z.object({ n: N, title: z.string().min(2).max(40), why: z.string().min(20).max(260) })).min(d.want[0]).max(d.want[1]), recommend: N }),
@@ -111,6 +124,7 @@ export function logoTools(d: LogoDesk): ToolImpl[] {
           const draft = { ...at(x.n), title: x.title, why: x.why }, b = await build(draft, `d${x.n}`), say = (w: string) => void f.push({ level: "stop", what: `direction ${x.n}: ${w}` });
           if (!b) { say("nothing is drawn"); continue; }
           if (!draft.name) say("the name is not drawn");
+          if (!draft.mark) say("the mark is not drawn: what stands alone in a round picture. Where the name is the logo it is the piece of it that holds the idea");
           if (!draft.colours) say("it has no colours");
           if (!inTheirLanguage(`${x.title} ${x.why}`, d.locale)) say(`the owner reads title and why: write them in ${d.locale === "he" ? "Hebrew" : "Italian"}`);
           f.push(...(await faultsOf(b, draft, d.name)).map((y) => ({ ...y, what: `direction ${x.n}: ${y.what}` })));

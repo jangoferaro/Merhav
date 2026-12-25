@@ -3,7 +3,7 @@ import { isPiece, named, type Gallery, type Piece, type Shelf, type Shot, type U
 import { family, kitSet, paletteOf } from "../../shared/brandkit";
 import { fmtWhen } from "../../shared/i18n";
 import { workspaceLocale } from "../locale";
-import { byModel, onPage } from "./atelier/page";
+import { byModel, onPage, owned } from "./atelier/page";
 import { livePage, nextPage, pageOnline, picturesOf, pictureAt, type Page } from "./atelier/store";
 import { ASSETS, brandMark, getBrandKit, hasBrandKit } from "./brandkit";
 import { getSiteContent, getSiteSettings } from "./site";
@@ -170,7 +170,7 @@ async function fromSite(ws: string): Promise<Piece[]> {
     if (!p || p.status === "making") continue;
     const shown = new Set(onPage(p.files, picturesOf(p.id)).map((x) => x.name));
     for (const x of picturesOf(p.id)) {
-      if (x.origin === "owner" || x.approved === false || !shown.has(x.name) || seen.has(x.file)) continue;
+      if (owned(x) || x.approved === false || !shown.has(x.name) || seen.has(x.file)) continue;
       seen.add(x.file);
       const drawn = byModel(x), up = p.id === online?.id;
       out.push({

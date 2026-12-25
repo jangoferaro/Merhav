@@ -57,6 +57,7 @@ export async function brandDigest(ws: string): Promise<string> {
   if (kitOn && k.palette) lines.push(`palette: ${cut(Object.entries(k.palette).map(([n, c]) => `${n} ${c}`).join(", "), 160)}`);
   if (k.font || k.bodyFont) lines.push(`fonts: name ${k.font || "(by voice)"}, text ${k.bodyFont || "(by voice)"}`);
   if (k.logoMediaId) lines.push("logo: the owner's own file, used as is");
+  else if (k.drawn) lines.push("logo: drawn, chosen by the owner; used as is, flat, never set again in type");
   const head = "The brand, from this business's own brand kit and visual language (a digest of the stored fields; brand_visual_language get shows all):";
   let body = "";
   for (const l of lines) {

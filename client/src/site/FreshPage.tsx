@@ -35,6 +35,8 @@ export default function FreshPage({ site, t, wa, extras, languages, onChat, onRe
   const spot = [pal.accent, pal.primary, paper].find((x) => x !== field && contrast(x, field) >= 1.8) ?? paper;
   const on = (bg: string) => onColor(bg, ink, mix("#FFFFFF", paper, 0.5));
   const soft = mix(paper, field, 0.1);
+  /** A card on the field: a paper of nearly the same tint would be lost on it. */
+  const tile = contrast(paper, field) >= 1.25 ? paper : "#FFFFFF";
   /** Two darks this close look like one of them went wrong. */
   const near = (a: string, b: string) => contrast(a, b) < 1.5;
   // The last two surfaces of a page, the way in and the footer: each in a colour of its own.
@@ -358,7 +360,7 @@ export default function FreshPage({ site, t, wa, extras, languages, onChat, onRe
                 <div className="mt-7">{cta(spot, "w-full sm:w-auto", true)}</div>
                 {photo && <img src={photo} alt="" className="mt-8 aspect-[4/3] w-full rounded-[var(--card)] object-cover" />}
               </div>
-              {services.length > 0 && <div className={cn("sx-fade self-end", !standing && (FLOWS.has(d.band) ? "pb-3 md:pb-5" : "pb-8 md:pb-12"))}>{tiles([paper, spot === paper ? soft : spot])}</div>}
+              {services.length > 0 && <div className={cn("sx-fade self-end", !standing && (FLOWS.has(d.band) ? "pb-3 md:pb-5" : "pb-8 md:pb-12"))}>{tiles([tile, spot === paper ? soft : spot])}</div>}
             </div>
           </div>
         </section>

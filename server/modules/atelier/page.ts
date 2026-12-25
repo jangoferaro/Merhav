@@ -38,8 +38,8 @@ export type Picture = {
   w: number;
   h: number;
   mime: string;
-  /** The owner's own photo; the same, cut out or touched up; drawn by the picture model; drawn from the owner's photos. */
-  origin: "owner" | "trimmed" | "drawn" | "from-owner";
+  /** The owner's own photo; the same, cut out or touched up; drawn by the picture model; drawn from the owner's photos; the business's logo. */
+  origin: "owner" | "trimmed" | "drawn" | "from-owner" | "brand";
   /** Its background was taken out. */
   cut?: boolean;
   /** The owner is in it. */
@@ -52,6 +52,8 @@ export type Picture = {
 };
 /** Made by the picture model, wholly or out of the owner's photo: the owner approves it, and the page says so. */
 export const byModel = (p: Pick<Picture, "origin">) => p.origin === "drawn" || p.origin === "from-owner";
+/** What the owner gave or chose: nobody draws over it, throws it away or is asked about it. */
+export const owned = (p: Pick<Picture, "origin"> | undefined) => p?.origin === "owner" || p?.origin === "brand";
 /** A picture as a phone gets it: as sharp as its screen can show even when only a part of it is seen, and half the weight. */
 export async function forPhone(picture: Buffer): Promise<Buffer> {
   const sharp = (await import("sharp")).default;
@@ -68,7 +70,7 @@ const AI_LINE: Record<L, [all: string, some: string, verb: string, also: string]
 };
 /** What the page says about its pictures ({{ai}}): empty when all of them are the owner's own photos. */
 export function aiLine(f: Files, pictures: Picture[], locale: L) {
-  const here = onPage(f, pictures), made = here.filter(byModel);
+  const here = onPage(f, pictures).filter((p) => p.origin !== "brand"), made = here.filter(byModel);
   if (!made.length) return "";
   const [all, some, verb, also] = AI_LINE[locale];
   return `${made.length === here.length ? all : some} ${made.some((p) => p.origin === "from-owner") ? also : verb}`;

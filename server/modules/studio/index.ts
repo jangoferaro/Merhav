@@ -9,7 +9,7 @@ import { writeContent } from "../../writing";
 import { workspaceLocale, wsText } from "../../locale";
 import { languageName } from "../../../shared/locale";
 import { brandFor } from "../../../shared/brand";
-import { brandFontCss, getBrandKit, hasBrandKit, logoImg } from "../brandkit";
+import { brandFontCss, getBrandKit, hasBrandKit, logoPicture } from "../brandkit";
 import { parseProfile } from "../../../shared/profile";
 import { kitSet, onColor, socialSet } from "../../../shared/brandkit";
 import { assertMedia, COUNTS_AS_PIECE } from "../../plans";
@@ -232,7 +232,7 @@ function defaultLook(workspaceId: string, input: CreateInput): Look {
     fonts: kit ? brandFontCss(socialSet(kitSet(kit, market)), true, { display: "Display", body: "Body" }) : undefined,
     paper: pal?.paper,
     ink: pal?.ink,
-    logo: kit ? logoImg(workspaceId, kit) : null,
+    logo: kit ? logoPicture(workspaceId, kit) : null,
     onColor: pal ? onColor(pal.primary, pal.ink, pal.paper) : undefined,
   };
 }

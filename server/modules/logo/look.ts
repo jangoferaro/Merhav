@@ -40,4 +40,4 @@ export async function together(all: Drawn[]) {
   return jpg(sheet(w * all.length, 660, all.map(one).join("")));
 }
 /** For someone who is told nothing: the bare shape, as large as a thumbnail and larger, in black. */
-export const bare = (d: Drawn) => jpg(sheet(900, 460, inFrame(d.mark, "#111111", { x: 60, y: 60, w: 340, h: 340 }) + inFrame(d.mark, "#111111", { x: 520, y: 190, w: 72, h: 72 }) + inFrame(d.small ?? d.mark, "#111111", { x: 680, y: 212, w: 28, h: 28 })));
+export const bare = (d: Drawn, of: "mark" | "name" = "mark") => of === "name" ? jpg(sheet(900, 460, inFrame(d.name, "#111111", { x: 60, y: 40, w: 780, h: 270 }) + inFrame(d.name, "#111111", { x: 380, y: 360, w: 140, h: 60 }))) : jpg(sheet(900, 460, inFrame(d.mark, "#111111", { x: 60, y: 60, w: 340, h: 340 }) + inFrame(d.mark, "#111111", { x: 520, y: 190, w: 72, h: 72 }) + inFrame(d.small ?? d.mark, "#111111", { x: 680, y: 212, w: 28, h: 28 })));

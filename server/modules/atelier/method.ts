@@ -7,7 +7,7 @@
  * English for the model; every word on the page itself is in the business's language.
  */
 import { NO_WISH, type Wish } from "../../../shared/siteLook";
-import { DRAWN, PAIR } from "../taste";
+import { DRAWN, GRADIENT, LIT, PAIR } from "../taste";
 import type { L } from "./page";
 import { KIT_GUIDE } from "./kit";
 import { askedFor, judgedAs, SIZE } from "./look";
@@ -143,6 +143,7 @@ You brief a photographer who does exactly what you write and nothing more. One p
 ${look === "classic" ? "- A photograph stands whole here, straight and large, in a plain frame of its own, with no words across it, and nothing breaks out of its place. Only what is sold may be taken out of its photograph, to stand in such a frame on one even ground." : "- The strongest pictures on a page stand free, without a frame: ask for a cut-out, on a backdrop of the very colour it will stand on in the page. Clear and saturated, and not a colour the subject itself has. Then put huge words behind it, let it break out of its block, give it a shadow that falls the way the light does."}
 - What lies on a ground seen from above is photographed from above, and what stands on one seen from the side, from the side: with another angle than its ground it floats.
 - Show a small thing from the side everyone knows it by. From straight above, or half unwrapped, a sweet is a propeller, and a caption has to say what it is.
+- A plain place becomes a picture when it is ${LIT}. For one world of pictures, not for what is sold.
 - A material filling the whole frame (a surface, a cloth, a wall) can become letters, ground, an edge.
 - Or nothing on the page is photographed: all of it is ${DRAWN}. One hand for the whole page, never one drawing among photographs. It suits who is personal, playful or young, and a trade whose photographs all look alike; what is sold is still shown as it is.
 - No writing, labels, screens or logos in a picture: they come out as scribbles. No hands doing something complicated, unless you check every finger.
@@ -166,6 +167,7 @@ Decide it together with ${far === 1 ? "what the page says" : "the idea"}, before
 - One colour owns the page. A friend who saw it for a moment can name it ("the butter-yellow one"): it is the ground, or it is the one thing that is not quiet.
 - The ink is a very dark shade that belongs to it, not plain black; the lightest tone belongs to it too, and is not plain white by accident. Then one accent from elsewhere, once or twice, where the eye has to land. Three that live together, and one guest.
 - ${PAIR} On a page one of the two leads (there is more of it), and the other takes over a whole screen where something turns. What is to be read in small letters stands in the ink or in the lightest tone, never in one of the pair on the other.
+- One screen of the page may be a gradient instead of a flat ground, when the idea asks for it (a sky, heat, sleep, water, an hour of the day): ${GRADIENT} It is large, slow and alone; never on a button, a card or a letter.
 - Two that are near each other in hue and equally strong fight, and so do three of any kind.
 - Colour changes on the way only because something happened (it got late, the water came clean), and then ground, ink and light change together, as one light does. A new colour for every screen is a set of posters.
 - The pictures belong to it: name the colour and the light in every brief, and bring in what disagrees with touch_up.

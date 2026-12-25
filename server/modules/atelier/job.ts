@@ -25,13 +25,14 @@ import { seeOnce } from "../visual/see";
 import { readPage } from "./check";
 import { cover, film, tryPage, type Fault, type Work } from "./browser";
 import { canDraw, drawFor, MOST } from "./draw";
+import { layLogo, saysLogo } from "./logo";
 import { ASKS, askStranger, glance } from "./glance";
 import { canLift } from "./lift";
 import { asBuilt, BRAVER } from "./look";
 import { lookUp, LOOK_UPS } from "./lookUp";
 import { FRESH_EYES, method } from "./method";
 import { saveSiteSettings } from "../site";
-import { byModel, onPage, waNumber, type Files, type Picture } from "./page";
+import { byModel, onPage, owned, waNumber, type Files, type Picture } from "./page";
 import { aiChoice, asleep, dropPicture, factsFor, factsOf, forgetOldPages, freeMonth, getPage, keepCard, keepPicture, localeOf, locked, lostOn, MONTH, newPage, ourOwn, pagesBeingMade, pagesOf, passOver, photosOf, pictureData, picturesOf, sayAbout, savePage, toldOf, trialUsd, wordsOf, workshopOn, type Kept, type Page, type Spot, type Stage } from "./store";
 import { tellOwner } from "./team";
 import { saysFaults, workshopTools, type Desk } from "./tools";
@@ -285,7 +286,7 @@ function brief(page: Page, desk: Desk) {
 ${said("Name", f.name)}${said("About, in the owner's words", t.about)}${said("Not a shop", givenNote(t.profile))}${said("Their story", b.story)}${said("What people say or fear", b.praise)}${said("What is different here", b.different)}${said("A small thing they always do", b.detail)}${said("Where", [f.address, f.area].filter(Boolean).join(" | "))}${said("Hours", f.hours)}${said("Phone", `${f.phone}${f.phone.trim() && !waNumber(f) ? ` (this number has no WhatsApp: {{wa:…}} opens ${f.email.trim() ? "a mail" : "a call"} instead, and {{whatsapp}} draws that; never write the word WhatsApp)` : ""}`)}${said("Email", f.email)}${f.book ? "Visitors can book by themselves: {{book}}\n" : ""}Services:
 ${f.services.map((s, i) => `  ${i + 1}. ${[s.name, s.price || "no price told", s.duration, s.notes].filter(Boolean).join(" | ")}`).join("\n") || "  none told"}
 ${f.faq.length ? `Questions customers ask:\n${f.faq.map((q, i) => `  ${i + 1}. ${q.q} ${q.a}`).join("\n")}\n` : ""}${photos.length ? `Photos the owner sent (see_picture shows them, up to nine at once): ${photos.map((p) => `${p.name} (${p.about}${listed(p)}, ${p.w}x${p.h})`).join(", ")}.` : "The owner sent no photos: no face that could be taken for the owner."}
-Pictures from the picture model: ${desk.draw ? `yes, up to ${MOST()} in all. ${photos.length ? (ai === "me" ? `The owner agreed to new pictures made out of these photos.${photos.some((p) => p.face) ? "" : " None of them shows the owner, so nobody in a new picture may be taken for the owner."}` : "Only of things and places: the owner does not want new pictures made out of their photos.") : ""} Every one is shown to the owner before the page goes online.` : "no."}${words ? `
+Pictures from the picture model: ${desk.draw ? `yes, up to ${MOST()} in all. ${photos.length ? (ai === "me" ? `The owner agreed to new pictures made out of these photos.${photos.some((p) => p.face) ? "" : " None of them shows the owner, so nobody in a new picture may be taken for the owner."}` : "Only of things and places: the owner does not want new pictures made out of their photos.") : ""} Every one is shown to the owner before the page goes online.` : "no."}${saysLogo(page.ws, desk.pictures(), "page")}${words ? `
 
 WHAT THE OWNER ${page.ask ? "ASKED FOR BEFORE IT WAS BUILT (what they ask now comes first)" : "ASKS FOR"}, IN THEIR OWN WORDS:
 "${words}"
@@ -299,7 +300,7 @@ function asLeft(page: Page, desk: Desk) {
 Your plan:
 ${p.plan || "(none yet)"}
 
-Pictures: ${desk.pictures().map((x) => `${x.name} (${x.w}x${x.h}, ${{ owner: "the owner's photo", trimmed: "the owner's photo, cut out or touched up", drawn: "made for this page", "from-owner": "made out of the owner's photo" }[x.origin]}${x.cut && x.origin !== "trimmed" ? ", cut out" : ""})`).join(", ") || "none"}
+Pictures: ${desk.pictures().map((x) => `${x.name} (${x.w}x${x.h}, ${{ owner: "the owner's photo", trimmed: "the owner's photo, cut out or touched up", drawn: "made for this page", "from-owner": "made out of the owner's photo", brand: "the logo" }[x.origin]}${x.cut && x.origin !== "trimmed" ? ", cut out" : ""})`).join(", ") || "none"}
 
 The files:
 ${p.files.body ? all(p.files) : "(nothing written yet)"}`;
@@ -424,6 +425,7 @@ async function standing(page: Page, desk: Desk, o: { whole: boolean; found?: Fau
 async function make(page: Page) {
   const { ws, id } = page;
   await layOut(page);
+  await layLogo(page);
   const desk = Object.assign(deskOf(page), { lift: await canLift() }), locale = desk.facts.locale, photos = desk.pictures().some((p) => p.origin === "owner");
   let round: Stage | null = null, last = "";
   const purse = PURSE(page), gone = () => used("task", ws, { task: taskOf(page) }) / purse;
@@ -506,7 +508,7 @@ async function finish(page: Page, faults: Fault[]) {
   }
   // What nobody uses is not kept.
   const used = new Set(onPage(p.files, picturesOf(id)).map((x) => x.name));
-  for (const x of picturesOf(id)) if (!used.has(x.name) && x.origin !== "owner") dropPicture(p, x.name);
+  for (const x of picturesOf(id)) if (!used.has(x.name) && !owned(x)) dropPicture(p, x.name);
   for (const f of faults.filter((x) => x.level === "fix")) console.warn("[atelier] left on the page:", ws, id, f.what);
   await cover(workOf(p)).then((jpg) => keepCard(p, jpg)).catch((e) => console.warn("[atelier] share picture:", ws, (e as Error).message));
   if (!getPage(ws, id)) return;

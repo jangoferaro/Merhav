@@ -8,6 +8,7 @@ import { ASSETS, brandFile, brandFontCss, brandFontFile, getBrandKit, saveBrandK
 import { BrandKitSchema, FONTS, VOICE_IDS, marketFonts, nearestWeight, voiceSet, type FontId, type VoiceId } from "../../shared/brandkit";
 import { changeOf } from "../../shared/changeOf";
 import { saveUpload } from "../modules/studio";
+import { changeLogo, chooseLogo, drawnFile, logoRoom, makeLogo, undoLogo } from "../modules/logo/job";
 
 /** The brand kit: read, change, ideas, the logo upload, and the files (logo, profile picture, cover...). */
 export const brand = Router();
@@ -19,12 +20,12 @@ const market = (req: import("express").Request) => (workspaceLocale(ws(req)) ===
 
 brand.get("/brand", h((req, res) => {
   const k = getBrandKit(ws(req));
-  res.json({ kit: k, market: market(req), logoUrl: k.logoMediaId ? `/api/studio/media/${k.logoMediaId}/file` : null });
+  res.json({ kit: k, market: market(req), logoUrl: k.logoMediaId ? `/api/studio/media/${k.logoMediaId}/file` : null, logo: logoRoom(ws(req)) });
 }));
 
 brand.put("/brand", h((req, res) => {
   if (!owner(req)) return res.status(403).json({ error: tr(req, "err.forbidden") });
-  const patch = changeOf(BrandKitSchema.omit({ ideas: true })).parse(req.body);
+  const patch = changeOf(BrandKitSchema.omit({ ideas: true, drawn: true })).parse(req.body);
   // Another font picked by hand comes in its own weight, not in the one our designer set the last one in.
   res.json({ kit: saveBrandKit(ws(req), "font" in patch && !patch.weight ? { ...patch, weight: undefined } : patch) });
 }));
@@ -45,6 +46,39 @@ brand.post("/brand/logo", h((req, res) => {
 brand.delete("/brand/logo", h((req, res) => {
   if (!owner(req)) return res.status(403).json({ error: tr(req, "err.forbidden") });
   res.json({ kit: saveBrandKit(ws(req), { logoMediaId: "" }) });
+}));
+
+/** The logo our designer draws: ask for one, ask for a change to a direction, take one, and back to what there was. */
+const Ask = z.string().trim().max(1000);
+brand.post("/brand/drawn", h((req, res) => {
+  if (!owner(req)) return res.status(403).json({ error: tr(req, "err.forbidden") });
+  const { name, ask } = z.object({ name: z.string().trim().max(40).default(""), ask: Ask.default("") }).parse(req.body ?? {});
+  makeLogo(ws(req), ask, name);
+  res.json({ logo: logoRoom(ws(req)) });
+}));
+brand.post("/brand/drawn/:id/:n/change", h((req, res) => {
+  if (!owner(req)) return res.status(403).json({ error: tr(req, "err.forbidden") });
+  changeLogo(ws(req), req.params.id, Number(req.params.n), z.object({ ask: Ask.min(2) }).parse(req.body).ask);
+  res.json({ logo: logoRoom(ws(req)) });
+}));
+brand.post("/brand/drawn/:id/:n/choose", h((req, res) => {
+  if (!owner(req)) return res.status(403).json({ error: tr(req, "err.forbidden") });
+  const kit = chooseLogo(ws(req), req.params.id, Number(req.params.n));
+  res.json({ kit, logo: logoRoom(ws(req)) });
+}));
+brand.post("/brand/drawn/:id/back", h((req, res) => {
+  if (!owner(req)) return res.status(403).json({ error: tr(req, "err.forbidden") });
+  const kit = undoLogo(ws(req), req.params.id);
+  res.json({ kit, logo: logoRoom(ws(req)) });
+}));
+/** For a print shop or a sign maker: outlines, that stay sharp at any size. */
+brand.get("/brand/drawn/:what.svg", h((req, res) => {
+  const svg = drawnFile(ws(req), req.params.what);
+  if (!svg) return res.status(404).json({ error: tr(req, "err.notFound") });
+  res.setHeader("Content-Type", "image/svg+xml");
+  res.setHeader("Cache-Control", "no-store");
+  res.setHeader("Content-Disposition", `attachment; filename="${req.params.what}.svg"`);
+  res.send(svg);
 }));
 
 brand.get("/brand/asset/:kind", h(async (req, res) => {

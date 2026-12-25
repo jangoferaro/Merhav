@@ -6,7 +6,7 @@ import { workspaceLocale, wsText } from "../locale";
 import { languageName } from "../../shared/locale";
 import { writeContent } from "../writing";
 import { kitSet, onColor, paletteOf, family, socialSet } from "../../shared/brandkit";
-import { brandFontCss, getBrandKit, logoImg } from "./brandkit";
+import { brandFontCss, getBrandKit, logoPicture } from "./brandkit";
 import { getMedia, saveUpload } from "./studio";
 import { renderPng } from "./studio/render";
 import { rich } from "./studio/templates";
@@ -45,7 +45,7 @@ export function slideHtml(ws: string, t: CarouselText, i: number, photo: string 
   const p = paletteOf(k);
   const set = socialSet(kitSet(k, m));
   const total = t.points.length + 2;
-  const logo = logoImg(ws, k);
+  const logo = logoPicture(ws, k);
   const disp = `font-family:'${family(set.display)}',serif;font-weight:${set.weight};${set.upper ? "text-transform:uppercase;" : ""}`;
   const body = `font-family:'${family(set.body)}',sans-serif`;
   const onPrimary = onColor(p.primary, p.ink, p.paper);

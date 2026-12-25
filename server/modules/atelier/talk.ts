@@ -75,7 +75,7 @@ export async function conversation(o: {
       onAnswer: (s) => void (said = s),
       note: () => tally(left(), said),
       stages: {
-        key: (tokens = 0) => String(tokens > HEAVY * (/^(write|edit)_(file|film)$/.test(o.last()) ? 1 : 1.4) ? ++sat : sat),
+        key: (tokens = 0) => String(tokens > HEAVY * (/^((write|edit)_(file|film)|draw_(mark|name)|edit_drawing)$/.test(o.last()) ? 1 : 1.4) ? ++sat : sat),
         tools: (k) => (k === "0" && o.first ? null : all),
         card: async () => o.desk(sat),
       },

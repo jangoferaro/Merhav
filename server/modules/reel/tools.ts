@@ -5,7 +5,7 @@
 import { z } from "zod";
 import { FONTS, marketFonts, type FontId } from "../../../shared/brandkit";
 import type { ToolImpl } from "../../llm";
-import type { Picture } from "../atelier/page";
+import { owned, type Picture } from "../atelier/page";
 import { liftOut } from "../atelier/lift";
 import { saysFaults, workshopTools, type Desk } from "../atelier/tools";
 import { judge } from "./check";
@@ -209,7 +209,7 @@ export function filmTools(d: FilmDesk): ToolImpl[] {
       if (!d.film().trim()) return "There is no film yet.";
       if (i.caption) d.setCaption?.(i.caption.trim());
       try {
-        const f = await goOver(d), bad = f.filter((x) => x.level !== "note").length, idle = d.pictures().filter((p: Picture) => p.origin !== "owner" && !d.film().includes(p.name));
+        const f = await goOver(d), bad = f.filter((x) => x.level !== "note").length, idle = d.pictures().filter((p: Picture) => !owned(p) && !d.film().includes(p.name));
         return `${bad ? `Not yet: ${bad} thing${bad > 1 ? "s" : ""} to settle.` : "Everything works. The film is handed in."}${f.length ? `\n\n${saysFaults(f)}` : ""}${idle.length ? `\n\nMade and not used: ${idle.map((p) => p.name).join(", ")}.` : ""}`;
       } catch (e) {
         return wrong(e);

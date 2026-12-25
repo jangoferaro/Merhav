@@ -7,7 +7,7 @@
  * English for the model; every word on the screen is in the business's language.
  */
 import type { L } from "../atelier/page";
-import { GRADIENT, PAIR } from "../taste";
+import { GRADIENT, LIT, PAIR } from "../taste";
 
 const LANGUAGE: Record<L, string> = {
   he: `The words are in Hebrew, for people in Israel. Write as the owner talks: everyday Israeli Hebrew, short, warm, never translated from English and never advertising talk ("חוויה מושלמת", "ברמה אחרת"). Speak to viewers in the plural (כתבו לנו, בואו). Hebrew has no capitals; do not space its letters out. Letters come in from the right: a line that is read arrives in that order, and the film's own movement is easier from right to left. A line with English or digits inside it is laid out by itself; look at it once.`,
@@ -42,7 +42,7 @@ Nothing is drawn before this is settled (plan).
 
 # How it looks
 
-- Photographs first. Then grounds with a life of their own: silk of five colours that belong together (${GRADIENT}), light falling across a wall, a surface of this trade seen from so near that it becomes a pattern (steel, dough, wool, water). Never one flat colour for a whole scene, except behind the name at the end, and never a pattern that only repeats.
+- Photographs first. Then grounds with a life of their own: silk of five colours that belong together (${GRADIENT}), a place ${LIT}, a surface of this trade seen from so near that it becomes a pattern (steel, dough, wool, water). Never one flat colour for a whole scene, except behind the name at the end, and never a pattern that only repeats.
 - One light, one family of colours, taken from the real thing of this trade. One colour owns the film and one small one answers it, or a pair does. ${PAIR} In a film the turn itself is a cut: the ground becomes the letters and the letters the ground. Not beige and brown because it is a craft, not violet and blue because it is a machine.
 - Letters are part of the picture: behind the subject's shoulder, seen through by the photograph, as large as the frame, laid on a floor with rx, coming up from behind an edge. One typeface, at most two. See your own words in it before you choose (see_letters).
 - A camera, not an effect: it moves for a reason and keeps moving a little. In a photograph it travels (push, dx) while the focus goes from one thing to another. Something small always lives: dust in the light, steam, a shimmer, grain.

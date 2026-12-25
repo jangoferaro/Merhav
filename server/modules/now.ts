@@ -6,7 +6,7 @@ import type { LastTalk, Now, NowDone, NowKind, NowLine, NowNext, NowRun, NowWait
 import { hideAccessSecrets } from "./accessSecrets";
 import { bizPaymentsOn } from "./bizPaymentsSwitch";
 import { pdb } from "./payments";
-import { alone, firstThings, moved, onFilm, onSite, stepOf, type Hand } from "./steps";
+import { alone, firstThings, moved, onFilm, onLogo, onSite, stepOf, type Hand } from "./steps";
 
 /**
  * What is happening for a business, in one place: the team at work, whoever asked for it (on the screen, on WhatsApp, on
@@ -262,6 +262,11 @@ export function whatsNow(ws: string, who: Who): Now {
   const films = rows<FilmRow>("films", "SELECT id, status, stage, ask, media_id, created_at, updated_at FROM films WHERE workspace_id = ? AND updated_at > ? ORDER BY created_at DESC LIMIT 6", day);
   for (const f of films) if (f.status === "making") running.push(going("clips", f.id, f.created_at, onFilm(f.stage), { title: line(f.ask), href: "/studio#reel" }));
 
+  // The logo our designer draws.
+  type LogoRow = { id: string; status: string; stage: string; ask: string; chosen: number; created_at: number; updated_at: number };
+  const logos = rows<LogoRow>("logos", "SELECT id, status, stage, ask, chosen, created_at, updated_at FROM logos WHERE workspace_id = ? ORDER BY created_at DESC LIMIT 4");
+  for (const l of logos) if (l.status === "making") running.push(going("logo", l.id, l.created_at, onLogo(l.stage), { title: line(l.ask) }));
+
   // What the system goes on with by itself once it was started; after a restart too.
   type Job = { id: string; title: string; at: number };
   const live = (kind: NowKind) => along.get(`${ws}:${kind}`)?.workers ?? [];
@@ -294,6 +299,7 @@ export function whatsNow(ws: string, who: Who): Now {
   const waiting = ([
     { kind: "question", n: calls.filter((c) => c.status === "calling" && c.question && c.answer === null).length, href: place("call") },
     { kind: "site", n: site.some((p) => p.status === "ready") ? 1 : 0, href: "/site" },
+    { kind: "logo", n: who.owner && logos[0]?.status === "ready" && logos[0].chosen === -1 && t - logos[0].updated_at < 7 * 24 * HOUR ? 1 : 0, href: "/brand" },
     { kind: "transcript", n: count("transcripts", "SELECT count(*) AS n FROM videos WHERE workspace_id = ? AND status = 'check'"), href: "/studio#video" },
     { kind: "people", n: count("people", "SELECT count(*) AS n FROM conversations WHERE workspace_id = ? AND mode = 'human'"), href: "/inbox" },
     { kind: "bookings", n: count("bookings", "SELECT count(*) AS n FROM bookings WHERE workspace_id = ? AND status = 'pending' AND starts_at > ?", t), href: "/calendar" },
@@ -324,6 +330,7 @@ export function whatsNow(ws: string, who: Who): Now {
   for (const p of posts) if (p.status === "published" || p.status === "failed") done.push({ ...other, id: p.id, kind: "publish", title: titled(p), at: p.publish_at, ok: p.status === "published", href: p.status === "published" ? shown(p) : "/social" });
   for (const p of site) if (p.status !== "making" && p.updated_at > day) done.push({ ...other, id: `${p.id}:${p.status}`, kind: p.ask ? "siteChange" : "site", title: line(p.ask), at: p.updated_at, ok: p.status !== "failed", href: "/site" });
   for (const f of films) if (f.status !== "making") done.push({ ...other, id: `${f.id}:${f.status}`, kind: "clips", title: line(f.ask), at: f.updated_at, ok: f.status === "ready", href: f.media_id ? `/gallery?see=media:${f.media_id}` : "/studio#reel" });
+  for (const l of logos) if (l.status !== "making" && l.updated_at > day) done.push({ ...other, id: `${l.id}:${l.status}`, kind: "logo", title: line(l.ask), at: l.updated_at, ok: l.status === "ready", href: "/brand" });
   // What this person asked for is all there, however much went on since; of the rest the newest.
   done.sort((a, b) => b.at - a.at);
   const rest = done.filter((d) => !d.mine).slice(0, 8);

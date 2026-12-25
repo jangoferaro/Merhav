@@ -8,7 +8,7 @@ import { languageName } from "../../../shared/locale";
 import { parseProfile } from "../../../shared/profile";
 import { kitSet, paletteOf, family, socialSet } from "../../../shared/brandkit";
 import { writeContent } from "../../writing";
-import { brandFontCss, getBrandKit, logoImg } from "../brandkit";
+import { brandFontCss, getBrandKit, logoPicture } from "../brandkit";
 import { mediaDir, withMusic } from "./index";
 import { renderAnimation } from "./render";
 import { mixSfx, type SfxEvent } from "./sfx";
@@ -58,7 +58,7 @@ export function filmHtml(ws: string, f: FilmText): { html: string; seconds: numb
   const market = workspaceLocale(ws) === "it" ? "it" : "he";
   const p = paletteOf(k);
   const set = socialSet(kitSet(k, market));
-  const logo = logoImg(ws, k);
+  const logo = logoPicture(ws, k);
   const disp = `font-family:'${family(set.display)}',sans-serif;font-weight:${set.weight}`;
   const body = `font-family:'${family(set.body)}',sans-serif`;
   const M = 88;

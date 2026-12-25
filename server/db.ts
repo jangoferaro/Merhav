@@ -516,6 +516,28 @@ function migrate(d: DB) {
     updated_at INTEGER NOT NULL
   );
   CREATE INDEX IF NOT EXISTS films_ws ON films(workspace_id, created_at);`);
+  // The logos our designer draws (logo/): what was asked, the drawings as they were written, and what the owner had before.
+  d.exec(`CREATE TABLE IF NOT EXISTS logos (
+    id TEXT PRIMARY KEY,
+    workspace_id TEXT NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE,
+    status TEXT NOT NULL,
+    stage TEXT NOT NULL DEFAULT '',
+    ask TEXT NOT NULL DEFAULT '',
+    from_id TEXT NOT NULL DEFAULT '',
+    from_at INTEGER NOT NULL DEFAULT 0,
+    plan TEXT NOT NULL DEFAULT '',
+    drafts TEXT NOT NULL DEFAULT '[]',
+    made TEXT NOT NULL DEFAULT '[]',
+    best INTEGER NOT NULL DEFAULT -1,
+    chosen INTEGER NOT NULL DEFAULT -1,
+    had TEXT NOT NULL DEFAULT '',
+    eyes TEXT NOT NULL DEFAULT '',
+    faults TEXT NOT NULL DEFAULT '[]',
+    tries INTEGER NOT NULL DEFAULT 0,
+    created_at INTEGER NOT NULL,
+    updated_at INTEGER NOT NULL
+  );
+  CREATE INDEX IF NOT EXISTS logos_ws ON logos(workspace_id, created_at);`);
   // The music written for it, as it was measured (reel/compose.ts).
   addColumnIfMissing(d, "films", "music", "TEXT NOT NULL DEFAULT '[]'");
   // What the owner answered about pictures made with AI: also from my photos (me), only things and places (things), none.

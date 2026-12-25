@@ -19,6 +19,7 @@ import { thinking } from "../atelier/brain";
 import type { Fault } from "../atelier/browser";
 import { canDraw, drawFor } from "../atelier/draw";
 import { inTurn } from "../atelier/job";
+import { layLogo, saysLogo } from "../atelier/logo";
 import { canLift } from "../atelier/lift";
 import { NO_FILES, type Picture } from "../atelier/page";
 import { aiChoice, dropPicture, factsOf, keepPicture, localeOf, ourOwn, photosOf, pictureData, picturesOf, toldOf } from "../atelier/store";
@@ -173,7 +174,7 @@ function brief(f: Film, d: FilmDesk) {
 ${said("Name", x.name)}${said("About, in the owner's words", t?.about)}${t ? said("Not a shop", givenNote(t.profile)) : ""}${said("Their story", b?.story)}${said("What people say or fear", b?.praise)}${said("What is different here", b?.different)}${said("A small thing they always do", b?.detail)}${said("Where", [x.address, x.area].filter(Boolean).join(" | "))}${said("Hours", x.hours)}${said("Phone", x.phone)}Services:
 ${x.services.map((s) => `  - ${[s.name, s.price || "no price told", s.duration, s.notes].filter(Boolean).join(" | ")}`).join("\n") || "  none told"}
 ${photos.length ? `Photos the owner sent (see_picture shows them, up to nine at once): ${photos.map((p) => `${p.name} (${p.about}, ${p.w}x${p.h})`).join(", ")}.` : "The owner sent no photos: nobody in a picture may be taken for the owner."}
-New pictures: ${d.draw ? `yes, up to ${PICTURES()} in all.` : "no."}
+New pictures: ${d.draw ? `yes, up to ${PICTURES()} in all.` : "no."}${saysLogo(f.ws, d.pictures(), "film")}
 
 WHAT THE OWNER WANTS THE FILM TO BE ABOUT, IN THEIR OWN WORDS:
 "${f.ask}"
@@ -187,7 +188,7 @@ ${p.plan || "(none yet)"}
 
 Music: ${p.score ? JSON.stringify(p.score) : "(none laid yet)"}${p.music.length ? `\nWritten for this film: ${p.music.map((t) => `${t.id} (${t.says})`).join("; ")}` : ""}
 
-Pictures: ${d.pictures().map((x) => `${x.name} (${x.w}x${x.h}, ${{ owner: "the owner's photo", trimmed: "the owner's photo, cut out or touched up", drawn: "made for this film", "from-owner": "made out of the owner's photo" }[x.origin]}${x.cut ? ", cut out" : ""}${picturesOf(f.id).some((q) => q.name === `.front ${x.name}`) ? ", who stands in front is marked" : ""})`).join(", ") || "none"}
+Pictures: ${d.pictures().map((x) => `${x.name} (${x.w}x${x.h}, ${{ owner: "the owner's photo", trimmed: "the owner's photo, cut out or touched up", drawn: "made for this film", "from-owner": "made out of the owner's photo", brand: "the logo" }[x.origin]}${x.cut ? ", cut out" : ""}${picturesOf(f.id).some((q) => q.name === `.front ${x.name}`) ? ", who stands in front is marked" : ""})`).join(", ") || "none"}
 
 The film:
 ${p.film || "(nothing written yet)"}`;
@@ -235,7 +236,7 @@ async function make(f: Film) {
   // Cut off while it was being shot: only that is left.
   if (f.stage === "shooting") return finish(f, deskOf(f), f.faults);
   // Once there is a plan the photos are there, but for those the director put away.
-  if (!f.plan) await layOut(f);
+  if (!f.plan) await layOut(f).then(() => layLogo(f));
   const d = Object.assign(deskOf(f), { lift: await canLift() }), gone = () => used("task", ws, { task: taskOf(f) }) / purse;
   let round: FilmStage | null = null, last = "";
   const tools = inTurn(filmTools(d), (name) => {

@@ -1,0 +1,48 @@
+[
+ {
+  "name": "<svg viewBox=\"0 0 1135.3 533\"><letters face=\"Anton\" weight=\"400\" size=\"100\" x=\"100\" y=\"200\" skip=\"0 1 2 3 4 5 6 7 8 9 10\">Controvento</letters><g transform=\"matrix(1 0 0.47 1 70 70)\"><path fill-rule=\"evenodd\" d=\"M44,0H90.5A44,44 0 0 1 134.5,44V87.5 H74.7 V54 H59.7 V136 H74.7 V102.5 H134.5 V174A16,16 0 0 1 118.5,190H16A16,16 0 0 1 0,174V44A44,44 0 0 1 44,0Z\"/><path fill-rule=\"evenodd\" d=\"M191.5,0H246A44,44 0 0 1 290,44V174A16,16 0 0 1 274,190H163.5A16,16 0 0 1 147.5,174V44A44,44 0 0 1 191.5,0ZM211.2,54H226.2V136H211.2V54Z\"/><path fill-rule=\"evenodd\" d=\"M303,0 356,0 399.6,114 399.6,0 448.2,0 448.2,190 395.2,190 351.6,76 351.6,190 303,190Z\"/><path fill-rule=\"evenodd\" d=\"M461.2,0 593,0 593,60 557.4,60 557.4,190 496.8,190 496.8,60 461.2,60Z\"/><path fill-rule=\"evenodd\" d=\"M606,0 H704.5 A40,40 0 0 1 744.5,40 V81.3 A28,28 0 0 1 721.5,108.3 L744.5,128.3 V190 H682.7 V130.3 H667.7 V190 H606 ZM667.7,50 682.7,50 682.7,84 667.7,84Z\"/><path fill-rule=\"evenodd\" d=\"M801.5,0H856A44,44 0 0 1 900,44V174A16,16 0 0 1 884,190H773.5A16,16 0 0 1 757.5,174V44A44,44 0 0 1 801.5,0ZM821.2,54H836.2V136H821.2V54Z\"/></g><g transform=\"matrix(1 0 -0.47 1 159.3 273)\"><path fill-rule=\"evenodd\" d=\"M0,0 72.9,0 91.1,117.8 109.3,0 182.2,0 138.5,190 43.7,190Z\"/><path fill-rule=\"evenodd\" d=\"M195.2,0 355.9,0 355.9,57.8 262.7,57.8 262.7,72.8 355.9,72.8 355.9,117.2 262.7,117.2 262.7,132.2 355.9,132.2 355.9,190 195.2,190Z\"/><path fill-rule=\"evenodd\" d=\"M368.9,0 437.4,0 493.6,114 493.6,0 556.4,0 556.4,190 488,190 431.7,76 431.7,190 368.9,190Z\"/><path fill-rule=\"evenodd\" d=\"M569.4,0 744.5,0 744.5,60 697.2,60 697.2,190 616.7,190 616.7,60 569.4,60Z\"/><path fill-rule=\"evenodd\" d=\"M773.5,0H884A16,16 0 0 1 900,16V146A44,44 0 0 1 856,190H801.5A44,44 0 0 1 757.5,146V16A16,16 0 0 1 773.5,0ZM821.2,54H836.2V136H821.2V54Z\"/></g></svg>",
+  "mark": "<svg viewBox=\"0 0 400 400\"><g transform=\"matrix(0.9068 0 0.4262 0.9068 66.1 20)\"><path fill-rule=\"evenodd\" d=\"M48,0H158A48,48 0 0 1 206,48V174A16,16 0 0 1 190,190H16A16,16 0 0 1 0,174V48A48,48 0 0 1 48,0ZM90,54H116V136H90V54Z\"/></g><g transform=\"matrix(0.9068 0 -0.4262 0.9068 147.1 207.7)\"><path fill-rule=\"evenodd\" d=\"M16,0H190A16,16 0 0 1 206,16V142A48,48 0 0 1 158,190H48A48,48 0 0 1 0,142V16A16,16 0 0 1 16,0ZM90,54H116V136H90V54Z\"/></g></svg>",
+  "colours": {
+   "ground": "#FA4616",
+   "main": "#DDF2FF",
+   "accent": "#DDF2FF",
+   "paper": "#F0F8FE",
+   "onPaper": "#D9330A",
+   "accentOnPaper": "#D9330A",
+   "ink": "#2C0F08"
+  },
+  "title": "Prua",
+  "why": "Contro piega da una parte e vento dall'altra: insieme fanno una freccia che entra nella bora come la prua di una nave. Nel tondo restano le due O finali. L'arancione è il minio che Marta conosce dall'Arsenale."
+ },
+ {
+  "name": "<svg viewBox=\"-40 0 1152 557\"><letters face=\"Fredoka\" weight=\"700\" size=\"100\" x=\"300\" y=\"200\" skip=\"0 1 2 3 4 5 6 7 8 9 10\">controvento</letters><g transform=\"translate(271 303.5) scale(1)\"><path fill=\"accent\" d=\"M-251,-90 C-250,-46 -236,-6 -234,34 C-233,60 -238,78 -245,94 C-252,112 -228,124 -218,106 C-206,86 -200,62 -201,34 C-202,-8 -210,-50 -207,-90 Z\"/><path fill=\"none\" stroke=\"main\" stroke-width=\"58\" d=\"M14,-154.5 H0 A154.5,154.5 0 0 0 0,154.5 H14\"/><path fill=\"main\" d=\"M-98,-152 L-178,-134 C-191,-131 -198,-140 -204,-152 C-214,-170 -241,-167 -246,-145 L-256,-97 C-258,-83 -250,-73 -238,-71 L-130,-50 Z\"/></g><rect fill=\"none\" stroke=\"main\" stroke-width=\"46\" x=\"323\" y=\"143\" width=\"112\" height=\"130\" rx=\"56\"/><path fill=\"none\" stroke=\"main\" stroke-width=\"46\" d=\"M496,120 V296\"/><path fill=\"none\" stroke=\"main\" stroke-width=\"46\" d=\"M496,296 V200 A57,57 0 0 1 553,143 H553 A57,57 0 0 1 610,200 V296\"/><rect x=\"473\" y=\"120\" width=\"80\" height=\"23\"/><path fill=\"none\" stroke=\"main\" stroke-width=\"46\" d=\"M701,70 V231 A42,42 0 0 0 743,273 H744\"/><path fill=\"none\" stroke=\"main\" stroke-width=\"46\" d=\"M648,143 H744\"/><path fill=\"none\" stroke=\"main\" stroke-width=\"46\" d=\"M782,120 V296\"/><path fill=\"none\" stroke=\"main\" stroke-width=\"46\" d=\"M782,296 V199 A56,56 0 0 1 838,143 H867\"/><rect x=\"759\" y=\"120\" width=\"79\" height=\"23\"/><rect fill=\"none\" stroke=\"main\" stroke-width=\"46\" x=\"905\" y=\"143\" width=\"114\" height=\"130\" rx=\"57\"/><path d=\"M296,311 H345.7 L375,420.1 L404.3,311 H454 L401,487 H349 Z\"/><path fill=\"none\" stroke=\"main\" stroke-width=\"46\" d=\"M474,399 H580 V387 A53,53 0 0 0 527,334 H527 A53,53 0 0 0 474,387 V411 A53,53 0 0 0 527,464 H597\"/><path fill=\"none\" stroke=\"main\" stroke-width=\"46\" d=\"M641,311 V487\"/><path fill=\"none\" stroke=\"main\" stroke-width=\"46\" d=\"M641,487 V389.5 A55.5,55.5 0 0 1 696.5,334 H696.5 A55.5,55.5 0 0 1 752,389.5 V487\"/><rect x=\"618\" y=\"311\" width=\"78.5\" height=\"23\"/><path fill=\"none\" stroke=\"main\" stroke-width=\"46\" d=\"M843,261 V422 A42,42 0 0 0 885,464 H878\"/><path fill=\"none\" stroke=\"main\" stroke-width=\"46\" d=\"M790,334 H878\"/><rect fill=\"none\" stroke=\"main\" stroke-width=\"46\" x=\"916\" y=\"334\" width=\"103\" height=\"130\" rx=\"51.5\"/></svg>",
+  "mark": "<svg viewBox=\"0 0 400 400\"><g transform=\"translate(284 200) scale(0.96)\"><path fill=\"accent\" d=\"M-251,-90 C-250,-46 -236,-6 -234,34 C-233,60 -238,78 -245,94 C-252,112 -228,124 -218,106 C-206,86 -200,62 -201,34 C-202,-8 -210,-50 -207,-90 Z\"/><path fill=\"none\" stroke=\"main\" stroke-width=\"66\" d=\"M60,-152 H0 A152,152 0 0 0 0,152 H60\"/><path fill=\"main\" d=\"M-98,-152 L-178,-134 C-191,-131 -198,-140 -204,-152 C-214,-170 -241,-167 -246,-145 L-256,-97 C-258,-83 -250,-73 -238,-71 L-130,-50 Z\"/></g></svg>",
+  "colours": {
+   "ground": "#FF8AB3",
+   "main": "#1A2A6C",
+   "accent": "#FFFFFF",
+   "paper": "#FFF3F7",
+   "onPaper": "#1A2A6C",
+   "accentOnPaper": "#F0508E",
+   "ink": "#10183D"
+  },
+  "title": "Presa bassa",
+  "why": "La C è il manubrio di una bici da corsa, con la sua leva del freno: è lì che metti le mani quando hai la bora in faccia, ed è il lavoro che fai ogni giorno. Il rosa è quello della maglia del Giro."
+ },
+ {
+  "mark": "<svg viewBox=\"0 0 400 400\"><path fill=\"none\" stroke=\"main\" stroke-width=\"24\" d=\"M140,150 C152,212 176,230 214,230 H288 C326,230 342,196 346,130\"/><path fill=\"accent\" d=\"M92,84 C66,84 40,86 22,96 C10,103 4,114 4,130 C16,124 30,123 44,125 C62,127 78,132 92,138 Z\"/><path d=\"M392,40 C342,46 306,92 250,96 C206,99 172,58 126,58 C88,58 62,84 62,118 C62,154 88,180 126,180 C172,180 204,194 254,194 C336,194 388,136 392,40 Z\"/><circle fill=\"ground\" cx=\"112\" cy=\"106\" r=\"12\"/><path d=\"M212,212 H292 V250 H212 Z\"/><path d=\"M228,248 H278 L250.8,384 H200.8 Z\"/></svg>",
+  "name": "<svg viewBox=\"0 -190 1240 910\"><g transform=\"matrix(1 0 -0.2 1 130 0)\"><letters face=\"Rammetto One\" weight=\"400\" size=\"265\" x=\"60\" y=\"432\" gap=\"-8\" skip=\"3\">contro</letters><path transform=\"translate(619.4 432) scale(0.8833333333333333)\" d=\"M9.7,-182.1 L26.4,-182.1 L26.4,-280.7547169811321 L114,-280.7547169811321 L114,-182.1 L155.4,-182.1 L155.4,-135.6 L114,-135.6 L114,-89.6 Q114,-69.7 122.9,-60.1 Q131.8,-50.4 155.4,-50.4 L155.4,-13.2 Q142.8,-4.7 126.7,0.5 Q110.6,5.7 93.9,5.7 Q75.4,5.7 60.1,-2.1 Q44.8,-9.8 35.6,-24.5 Q26.4,-39.1 26.4,-59.5 L26.4,-135.6 L9.7,-135.6 Z\"/><letters face=\"Rammetto One\" weight=\"400\" size=\"300\" x=\"82\" y=\"640\" gap=\"-8\" skip=\"3\">vento</letters><path transform=\"translate(720.3 640) scale(1)\" d=\"M9.7,-182.1 L26.4,-182.1 L26.4,-192 L114,-201 L114,-182.1 L155.4,-182.1 L155.4,-135.6 L114,-135.6 L114,-89.6 Q114,-69.7 122.9,-60.1 Q131.8,-50.4 155.4,-50.4 L155.4,-13.2 Q142.8,-4.7 126.7,0.5 Q110.6,5.7 93.9,5.7 Q75.4,5.7 60.1,-2.1 Q44.8,-9.8 35.6,-24.5 Q26.4,-39.1 26.4,-59.5 L26.4,-135.6 L9.7,-135.6 Z\"/></g><g transform=\"translate(380.514 -183.0) scale(1.548)\"><path fill=\"none\" stroke=\"main\" stroke-width=\"24\" d=\"M140,150 C152,212 176,230 214,230 H288 C326,230 342,196 346,130\"/><path fill=\"accent\" d=\"M92,84 C66,84 40,86 22,96 C10,103 4,114 4,130 C16,124 30,123 44,125 C62,127 78,132 92,138 Z\"/><path d=\"M392,40 C342,46 306,92 250,96 C206,99 172,58 126,58 C88,58 62,84 62,118 C62,154 88,180 126,180 C172,180 204,194 254,194 C336,194 388,136 392,40 Z\"/><circle fill=\"ground\" cx=\"112\" cy=\"106\" r=\"12\"/><path d=\"M212,212 H292 V250 H212 Z\"/></g></svg>",
+  "small": "<svg viewBox=\"0 0 400 400\"><path fill=\"none\" stroke=\"main\" stroke-width=\"34\" d=\"M136,150 C146,218 176,242 222,242 H280 C326,242 344,200 348,120\"/><path fill=\"accent\" d=\"M104,78 C70,78 40,80 20,92 C6,102 0,116 0,138 C18,128 40,128 104,146 Z\"/><path d=\"M398,24 C344,32 306,78 250,82 C206,85 176,42 126,42 C84,42 54,70 54,110 C54,148 84,176 126,176 C166,176 200,186 254,186 C340,186 396,130 398,24 Z\"/><circle fill=\"ground\" cx=\"118\" cy=\"98\" r=\"18\"/><path d=\"M224,240 H292 L264,388 H196 Z\"/></svg>",
+  "colours": {
+   "ground": "#007A94",
+   "main": "#F6FCF8",
+   "accent": "#FFC629",
+   "paper": "#EFF8F8",
+   "onPaper": "#00657C",
+   "accentOnPaper": "#E08E00",
+   "ink": "#06262E"
+  },
+  "title": "Il gabbiano in sella",
+  "why": "Vedi un gabbiano fermo contro la bora; poi ti accorgi che il corpo è una sella e la zampa è il reggisella, piantato nella t del nome. È Trieste ed è la tua officina, in un disegno solo."
+ }
+]

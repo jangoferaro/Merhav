@@ -36,6 +36,7 @@ import {
   type FontSet,
   type VoiceId,
 } from "../../shared/brandkit";
+import { lookInks, shapeSvg, tileSvg } from "../../shared/logo";
 import { LATIN_FACES } from "../../shared/extraFonts";
 import { OwnDesign, joinedSince, offerFor, ownConcepts, ownSystem } from "./brandStart";
 import { dropKept, kept, smaller } from "./small";
@@ -155,7 +156,8 @@ function keepIdeas(ws: string, k: BrandKit, said: string[], lines: string[], des
   const concepts = designs(name);
   const ideas = { ...k.ideas, names, taglines: lines.map((x) => x.trim().slice(0, 60)).filter(Boolean).slice(0, 3), concepts };
   const patch: Partial<BrandKit> = { ideas };
-  if ((apply || !k.palette) && concepts[0]) Object.assign(patch, { name, initials: initialsOf(name) }, conceptPatch(concepts[0], k));
+  // The logo the owner chose from our designer keeps its colours and its letters.
+  if ((apply || !k.palette) && !k.drawn && concepts[0]) Object.assign(patch, { name, initials: initialsOf(name) }, conceptPatch(concepts[0], k));
   return saveBrandKit(ws, patch);
 }
 
@@ -226,6 +228,9 @@ export function logoImg(ws: string, k: BrandKit) {
   return `data:${m.mime};base64,${fs.readFileSync(mediaPath(m)).toString("base64")}`;
 }
 
+/** The same, or the one our designer drew, in its colours for a light ground: for posts, carousels and films of a conversation. */
+export const logoPicture = (ws: string, k: BrandKit) => logoImg(ws, k) ?? (k.drawn ? `data:image/svg+xml;base64,${Buffer.from(shapeSvg(k.drawn.name, lookInks(k.drawn.colours, "paper"), { height: 400 })).toString("base64")}` : null);
+
 /** This run of the program: another one may draw the same brand differently. */
 const RUN = process.env.RAILWAY_GIT_COMMIT_SHA || String(Date.now());
 /** Names what the brand looks like now: the same until something of it changes. */
@@ -252,6 +257,7 @@ export async function renderBrandAsset(ws: string, kind: AssetKind) {
   const transparent = "transparent" in ASSETS[kind];
   const upload = logoImg(ws, k);
   const set = kitSet(k, m);
+  const drawn = upload ? null : k.drawn, ground = drawn?.colours.ground;
   const logo = (tone: "color" | "light" | "dark", size: number, layout?: BrandKit["layout"]) =>
     upload ? `<img src="${upload}" style="max-width:100%;max-height:100%;object-fit:contain">` : logoHtml(k, m, { tone, size, layout });
   const box = (inner: string, bg: string, pad = 0.12) =>
@@ -275,17 +281,19 @@ export async function renderBrandAsset(ws: string, kind: AssetKind) {
         ? `<img src="data:${icon.mime};base64,${fs.readFileSync(mediaPath(icon)).toString("base64")}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">`
         : upload
         ? box(logo("color", 0), p.paper, 0.1)
+        : drawn
+        ? tileSvg(drawn, w)
         : `<div style="position:absolute;inset:0;background:${p.primary};display:flex;align-items:center;justify-content:center;color:${onColor(p.primary, p.ink, p.paper)};font-family:'${family(set.display)}';font-weight:${set.weight};font-size:${ini.length > 1 ? 380 : 520}px;line-height:1">${ini}</div>`;
       break;
     }
     case "cover":
-      body = `<div style="position:absolute;inset:0;background:${p.primary}"></div><div style="position:absolute;inset:auto 0 0 0;height:10px;background:${p.accent}"></div>${box(logo("light", 120), "transparent", 0.18)}`;
+      body = drawn ? box(shapeSvg(drawn.name, lookInks(drawn.colours, "room"), { height: 300 }), ground!, 0.18) : `<div style="position:absolute;inset:0;background:${p.primary}"></div><div style="position:absolute;inset:auto 0 0 0;height:10px;background:${p.accent}"></div>${box(logo("light", 120), "transparent", 0.18)}`;
       break;
     case "card":
-      body = `<div style="position:absolute;inset:0;background:${p.paper}"></div><div style="position:absolute;inset:0 auto 0 0;width:18px;background:${p.primary}"></div>${box(logo("color", 96), "transparent", 0.16)}`;
+      body = drawn ? box(logo("color", 96), "#FFFFFF", 0.2) : `<div style="position:absolute;inset:0;background:${p.paper}"></div><div style="position:absolute;inset:0 auto 0 0;width:18px;background:${p.primary}"></div>${box(logo("color", 96), "transparent", 0.16)}`;
       break;
     case "post":
-      body = `<div style="position:absolute;inset:0;background:${p.paper}"></div><div style="position:absolute;inset:40px;border:3px solid ${p.primary}"></div>${box(logo("color", 120), "transparent", 0.2)}`;
+      body = drawn ? box(shapeSvg(drawn.name, lookInks(drawn.colours, "room"), { width: 860 }), ground!, 0.1) : `<div style="position:absolute;inset:0;background:${p.paper}"></div><div style="position:absolute;inset:40px;border:3px solid ${p.primary}"></div>${box(logo("color", 120), "transparent", 0.2)}`;
       break;
   }
   const html = `<!doctype html><html dir="${m === "he" ? "rtl" : "ltr"}"><head><meta charset="utf-8"><style>

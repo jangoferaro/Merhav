@@ -35,7 +35,7 @@ const ATTRS: Record<string, string> = {
   svg: "xmlns viewBox", g: "", path: "d", rect: "x y width height rx ry", circle: "cx cy r", ellipse: "cx cy rx ry", line: "x1 y1 x2 y2", polyline: "points", polygon: "points",
   letters: "face weight size x y anchor gap skip shift", mark: "x y size",
 };
-const COMMON = "id fill stroke stroke-width stroke-linecap stroke-linejoin fill-rule transform".split(" ");
+const COMMON = "id fill stroke stroke-width stroke-linecap stroke-linejoin fill-rule grow clear transform".split(" ");
 export class Unreadable extends Error {}
 const no = (s: string): never => { throw new Unreadable(s); };
 function read(src: string): Node {
@@ -103,24 +103,27 @@ function written(p: P) {
 export type Placed = { text: string; face: FontId; weight: number; skip: number[]; box: [number, number, number, number][] };
 /** `shape` is what is kept; `letters` says where each letter came to stand; `inks` what it is painted with; `view` the frame it was drawn in. */
 export type Compiled = { shape: Shape; letters: Placed[]; inks: Set<string>; view: [number, number, number, number]; usesMark: boolean };
-const INKS = ["main", "accent", "spark", "ground", "none"], BY_NAME = new Map(Object.entries(FONTS).flatMap(([id, f]) => [[id, id], [f.name.toLowerCase(), id]] as [string, FontId][]));
+const INKS = ["main", "accent", "both", "spark", "ground", "none"], BY_NAME = new Map(Object.entries(FONTS).flatMap(([id, f]) => [[id, id], [f.name.toLowerCase(), id]] as [string, FontId][]));
 
 export async function compile(src: string, mark?: Shape): Promise<Compiled> {
   if (src.length > 24_000) no("this drawing is too long for a logo: fewer, larger shapes");
   const K = await cutter(), svg = read(src), view = nums(svg.at.viewBox ?? "") as Compiled["view"];
   if (view.length !== 4 || !(view[2] > 0 && view[3] > 0)) no('the <svg> needs a viewBox="x y width height"');
-  const layers: { ink: "main" | "accent"; p: P }[] = [], letters: Placed[] = [], inks = new Set<string>(), one = K.NewPath();
+  const layers: { ink: Shape["parts"][number][0]; p: P }[] = [], letters: Placed[] = [], inks = new Set<string>(), one = K.NewPath();
   let usesMark = false;
   const op = (a: P, b: P, how: "UNION" | "DIFFERENCE") => { if (!a.op(b, K.PathOp[how])) no("two shapes here cannot be joined: move one of them a hair, or draw it more simply"); };
   /** What is laid down now lies over all that came before it. */
-  const lay = (p: P, ink: string, lines = false) => {
+  const lay = (p: P, ink: string, o: { grow: number; clear: number; join: unknown }) => {
     if (!p.simplify()) no("a shape here crosses itself in a way that cannot be cleaned: draw it more simply");
+    const rim = (by: number, join: unknown) => { const r = p.copy(); if (!r.stroke({ width: by * 2, join, cap: K.StrokeCap.BUTT, miter_limit: 6 })) no("a shape here has no outline to work on"); return r; };
+    if (o.grow) { const r = rim(Math.abs(o.grow), o.join); op(p, r, o.grow > 0 ? "UNION" : "DIFFERENCE"); r.delete(); }
+    if (o.clear > 0 && ink !== "ground") { const r = rim(o.clear, K.StrokeJoin.MITER); op(r, p, "UNION"); for (const l of layers) op(l.p, r, "DIFFERENCE"); op(one, r, "DIFFERENCE"); r.delete(); }
     inks.add(ink);
     if (ink === "ground") { for (const l of layers) op(l.p, p, "DIFFERENCE"); op(one, p, "DIFFERENCE"); return; }
-    const as = ink === "main" ? "main" : "accent", top = layers[layers.length - 1];
+    const as = ink === "main" || ink === "both" ? ink : "accent", top = layers[layers.length - 1];
     if (top?.ink === as) op(top.p, p, "UNION");
     else layers.push({ ink: as, p: p.copy() });
-    op(one, p, ink === "spark" && !lines ? "DIFFERENCE" : ink === "spark" ? "DIFFERENCE" : "UNION");
+    op(one, p, ink === "spark" || ink === "both" ? "DIFFERENCE" : "UNION");
   };
   const walk = (n: Node, m0: M, st0: Record<string, string>) => {
     const m = by(m0, matrix(n.at.transform)), st = { ...st0 };
@@ -131,19 +134,21 @@ export async function compile(src: string, mark?: Shape): Promise<Compiled> {
     const put = (d: string, more: M = [1, 0, 0, 1, 0, 0]) => {
       const t = by(m, more), full: [number, number, number, number, number, number, number, number, number] = [t[0], t[2], t[4], t[1], t[3], t[5], 0, 0, 1];
       const path = () => K.FromSVGString(d) ?? no(`d="${d.slice(0, 40)}…" cannot be read`);
+      const said = (k: string) => { const v = Number(st[k] ?? 0); return Number.isFinite(v) ? v : no(`${k}="${st[k]}" is not a number`); };
+      const how = { grow: said("grow"), clear: said("clear"), join: K.StrokeJoin[(st["stroke-linejoin"] ?? "miter").toUpperCase() as "MITER"] ?? K.StrokeJoin.MITER };
       const fill = st.fill ?? "main", stroke = st.stroke ?? "none", w = Number(st["stroke-width"] ?? 1);
       if (fill !== "none" && n.tag !== "line") {
         const p = path();
         if (st["fill-rule"] === "evenodd") p.setFillType(K.FillType.EVENODD);
         p.transform(...full);
-        lay(p, fill);
+        lay(p, fill, how);
         p.delete();
       }
       if (stroke !== "none") {
         const p = path();
         if (!(w > 0) || !p.stroke({ width: w, miter_limit: 8, join: K.StrokeJoin[(st["stroke-linejoin"] ?? "miter").toUpperCase() as "MITER"] ?? no("stroke-linejoin is miter, round or bevel"), cap: K.StrokeCap[(st["stroke-linecap"] ?? "butt").toUpperCase() as "BUTT"] ?? no("stroke-linecap is butt, round or square") })) no("a line here has no width");
         p.transform(...full);
-        lay(p, stroke, true);
+        lay(p, stroke, { ...how, grow: 0 });
         p.delete();
       }
     };

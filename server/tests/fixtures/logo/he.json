@@ -1,0 +1,47 @@
+[
+ {
+  "name": "<svg viewBox=\"0 -60 1130 460\">\n<letters face=\"Rubik\" weight=\"900\" size=\"300\" x=\"1090\" y=\"340\" anchor=\"end\" skip=\"0 1 2 3 4\">כפתור</letters>\n<path d=\"M882 60H1034A56 56 0 0 1 1090 116V284A56 56 0 0 1 1034 340H882V262H986A16 16 0 0 0 1002 246V154A16 16 0 0 0 986 138H882Z\"/>\n<path d=\"M626 60H810A56 56 0 0 1 866 116V340H626V262H782V154A16 16 0 0 0 766 138H700V172A16 16 0 0 1 684 188H642A16 16 0 0 1 626 172Z\"/>\n<path d=\"M722 62V46H732V8H722V-8H782V8H772V46H782V62Z\" fill=\"accent\"/>\n<path d=\"M654 180H674V222H718V246H654Z\"/>\n<rect x=\"860\" y=\"184\" width=\"50\" height=\"32\"/>\n<circle cx=\"940\" cy=\"200\" r=\"46\" fill=\"accent\"/>\n<g fill=\"ground\"><circle cx=\"926\" cy=\"186\" r=\"9.5\"/><circle cx=\"954\" cy=\"186\" r=\"9.5\"/><circle cx=\"926\" cy=\"214\" r=\"9.5\"/><circle cx=\"954\" cy=\"214\" r=\"9.5\"/></g>\n<path d=\"M376 60H554A56 56 0 0 1 610 116V340H526V154A16 16 0 0 0 510 138H476V284A56 56 0 0 1 420 340H362V262H392V138H376Z\"/>\n<path d=\"M246 60H290A56 56 0 0 1 346 116V340H262V138H246Z\"/>\n<path d=\"M40 60H174A56 56 0 0 1 230 116V340H146V154A16 16 0 0 0 130 138H40Z\"/>\n</svg>\n",
+  "mark": "<svg viewBox=\"0 0 400 400\"><g transform=\"translate(-612 34)\"><path d=\"M626 60H810A56 56 0 0 1 866 116V340H626V262H782V154A16 16 0 0 0 766 138H700V172A16 16 0 0 1 684 188H642A16 16 0 0 1 626 172Z\"/>\n<path d=\"M722 62V46H732V8H722V-8H782V8H772V46H782V62Z\" fill=\"accent\"/>\n<path d=\"M654 180H674V222H718V246H654Z\"/>\n<rect x=\"860\" y=\"184\" width=\"30\" height=\"32\"/>\n<circle cx=\"918\" cy=\"200\" r=\"60\" fill=\"accent\"/>\n<g fill=\"ground\"><circle cx=\"900\" cy=\"182\" r=\"12\"/><circle cx=\"936\" cy=\"182\" r=\"12\"/><circle cx=\"900\" cy=\"218\" r=\"12\"/><circle cx=\"936\" cy=\"218\" r=\"12\"/></g></g></svg>",
+  "colours": {
+   "ground": "#FF7A24",
+   "main": "#1E2470",
+   "accent": "#CFE6FF",
+   "paper": "#E9F3FF",
+   "onPaper": "#1E2470",
+   "accentOnPaper": "#E85A00",
+   "ink": "#12153F"
+  },
+  "title": "המכונה של אילנה",
+  "why": "האות פ היא מכונת תפירה: יש לה מחט, רגלית וסליל חוט על הגג, והגלגל שלה הוא כפתור שנכנס לתוך הכ. זו המכונה שהלקוחות שלכם יושבים לידה על השרפרף ומחכים."
+ },
+ {
+  "name": "<svg viewBox=\"-110 -40 1340 640\">\n<letters face=\"Shlomo\" weight=\"700\" size=\"400\" x=\"600\" y=\"400\" anchor=\"middle\" skip=\"0 1 2 3 4\">כפתור</letters>\n<path d=\"M990 100H1105C1170 100 1200 155 1200 250C1200 345 1170 400 1105 400H936L964 310H1098C1140 310 1154 290 1154 250C1154 210 1140 190 1098 190H980C958 190 946 168 946 138C946 110 948 90 952 74L966 70C966 92 972 100 986 100Z\"/>\n<path d=\"M694 100H840C892 100 906 140 906 200V340L886 400H640L666 310H860V220C860 200 850 190 832 190H706C692 198 688 210 700 218H752A36 36 0 0 1 752 290H662C660 250 660 214 676 190C666 190 654 168 654 138C654 110 656 90 660 74L674 70C674 92 680 100 694 100Z\"/>\n<path d=\"M402 100H550C596 100 610 130 610 176V376L588 400H564V218C564 200 556 190 538 190H428C408 226 450 296 450 346C450 384 434 400 408 400H338L360 310H396C398 276 374 232 396 190C374 190 362 168 362 138C362 110 364 90 368 74L382 70C382 92 388 100 402 100Z\"/>\n<path d=\"M230 100H252C298 100 312 130 312 176V376L290 400H266V218C266 200 258 190 240 190H224C202 190 190 168 190 138C190 110 192 90 196 74L210 70C210 92 216 100 230 100Z\"/>\n<path d=\"M-26 100H90C140 100 154 130 154 180V376L132 400H108V218C108 200 98 190 80 190H-32C-54 190 -66 168 -66 138C-66 110 -64 90 -60 74L-46 70C-46 92 -40 100 -26 100Z\"/>\n<circle cx=\"1070\" cy=\"250\" r=\"46\" fill=\"accent\"/><circle cx=\"1087.5\" cy=\"258.2\" r=\"7.8\" fill=\"ground\"/><circle cx=\"1061.8\" cy=\"267.5\" r=\"7.8\" fill=\"ground\"/><circle cx=\"1052.5\" cy=\"241.8\" r=\"7.8\" fill=\"ground\"/><circle cx=\"1078.2\" cy=\"232.5\" r=\"7.8\" fill=\"ground\"/>\n<circle cx=\"502\" cy=\"250\" r=\"46\" fill=\"accent\"/><circle cx=\"517.8\" cy=\"238.9\" r=\"7.8\" fill=\"ground\"/><circle cx=\"513.1\" cy=\"265.8\" r=\"7.8\" fill=\"ground\"/><circle cx=\"486.2\" cy=\"261.1\" r=\"7.8\" fill=\"ground\"/><circle cx=\"490.9\" cy=\"234.2\" r=\"7.8\" fill=\"ground\"/>\n<circle cx=\"270\" cy=\"34\" r=\"46\" fill=\"accent\"/><circle cx=\"279.7\" cy=\"50.7\" r=\"7.8\" fill=\"ground\"/><circle cx=\"253.3\" cy=\"43.7\" r=\"7.8\" fill=\"ground\"/><circle cx=\"260.3\" cy=\"17.3\" r=\"7.8\" fill=\"ground\"/><circle cx=\"286.7\" cy=\"24.3\" r=\"7.8\" fill=\"ground\"/>\n<circle cx=\"776\" cy=\"452\" r=\"36\" fill=\"accent\"/><circle cx=\"790.2\" cy=\"446.8\" r=\"6.1\" fill=\"ground\"/><circle cx=\"781.2\" cy=\"466.2\" r=\"6.1\" fill=\"ground\"/><circle cx=\"761.8\" cy=\"457.2\" r=\"6.1\" fill=\"ground\"/><circle cx=\"770.8\" cy=\"437.8\" r=\"6.1\" fill=\"ground\"/>\n<circle cx=\"776\" cy=\"540\" r=\"36\" fill=\"accent\"/><circle cx=\"790.2\" cy=\"545.2\" r=\"6.1\" fill=\"ground\"/><circle cx=\"770.8\" cy=\"554.2\" r=\"6.1\" fill=\"ground\"/><circle cx=\"761.8\" cy=\"534.8\" r=\"6.1\" fill=\"ground\"/><circle cx=\"781.2\" cy=\"525.8\" r=\"6.1\" fill=\"ground\"/>\n<rect x=\"1000\" y=\"428\" width=\"140\" height=\"44\" rx=\"22\" fill=\"accent\"/></svg>",
+  "mark": "<svg viewBox=\"0 0 400 400\"><g transform=\"translate(-997 -63) scale(1.12)\"><path d=\"M990 100H1105C1170 100 1200 155 1200 250C1200 345 1170 400 1105 400H936L964 310H1098C1140 310 1154 290 1154 250C1154 210 1140 190 1098 190H980C958 190 946 168 946 138C946 110 948 90 952 74L966 70C966 92 972 100 986 100Z\"/><circle cx=\"1070\" cy=\"250\" r=\"46\" fill=\"accent\"/><circle cx=\"1087.5\" cy=\"258.2\" r=\"7.8\" fill=\"ground\"/><circle cx=\"1061.8\" cy=\"267.5\" r=\"7.8\" fill=\"ground\"/><circle cx=\"1052.5\" cy=\"241.8\" r=\"7.8\" fill=\"ground\"/><circle cx=\"1078.2\" cy=\"232.5\" r=\"7.8\" fill=\"ground\"/></g></svg>",
+  "colours": {
+   "ground": "#DE2418",
+   "main": "#FFD6E4",
+   "accent": "#FFC21A",
+   "paper": "#FFE8F0",
+   "onPaper": "#C81C12",
+   "accentOnPaper": "#8A0F3C",
+   "ink": "#3A0710"
+  },
+  "title": "ניקוד מכפתורים",
+  "why": "השם כתוב באותיות ספר עבות עם הניקוד המלא שלו, והנקודות הן כפתורים. האדום, הוורוד והצהוב באים מהתיאטרון: וילון, פודרה ואורות במה, כמו עשרים השנים שאילנה תפרה שם."
+ },
+ {
+  "mark": "<svg viewBox=\"0 0 400 400\">\n<circle cx=\"200\" cy=\"200\" r=\"190\"/>\n<path d=\"M118 118H282V282H118\" fill=\"none\" stroke=\"ground\" stroke-width=\"66\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>\n<g><circle cx=\"118\" cy=\"118\" r=\"15\"/><circle cx=\"282\" cy=\"118\" r=\"15\"/><circle cx=\"118\" cy=\"282\" r=\"15\"/><circle cx=\"282\" cy=\"282\" r=\"15\"/></g>\n</svg>\n",
+  "name": "<svg viewBox=\"0 0 1250 400\">\n<letters face=\"Fredoka\" weight=\"700\" size=\"300\" x=\"1200\" y=\"300\" anchor=\"end\" skip=\"0 1 2 3 4\">כפתור</letters>\n<mark x=\"840\" y=\"10\" size=\"380\"/>\n<g fill=\"none\" stroke=\"main\" stroke-width=\"66\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n<path d=\"M635 118V200H703M635 118H785V282H625\"/>\n<path d=\"M394 118H543V282M430 118V282H388\"/>\n<path d=\"M306 118V282\"/>\n<path d=\"M76 118H224V282\"/>\n</g></svg>\n",
+  "colours": {
+   "ground": "#0F7C48",
+   "main": "#DCC4FF",
+   "accent": "#DCC4FF",
+   "paper": "#F1E8FF",
+   "onPaper": "#0B6A3C",
+   "accentOnPaper": "#0B6A3C",
+   "ink": "#06301C"
+  },
+  "title": "כ תפורה בכפתור",
+  "why": "כפתור עגול עם ארבעה חורים, והחוט שעובר ביניהם מצייר את האות כ. הוא עומד בראש השם, וגם לבד על תווית, על שקית או בתמונה העגולה שלכם. הירוק והסגול הם מעיל והבטנה שלו."
+ }
+]

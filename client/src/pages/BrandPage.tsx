@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Check, ChevronDown, Download, Loader2, RefreshCw, Trash2, Upload, Wand2 } from "lucide-react";
 import { FONTS, LAYOUTS, VOICE_IDS, family, fontCat, kitSet, logoHtml, marketFonts, paletteFromColors, paletteOf, type BrandKit, type Concept, type FontCat, type FontId, type LogoLayout, type Palette, type VoiceId } from "@shared/brandkit";
+import { lookInks, shapeSvg, type LogoRoom } from "@shared/logo";
 import type { MessageKey } from "@shared/i18n";
 import { api, sendEach } from "../lib/api";
 import { useGoingUp } from "../lib/now";
@@ -8,6 +9,7 @@ import { useWork } from "../lib/work";
 import { Meanwhile } from "../components/AtWork";
 import { useI18n } from "../lib/i18n";
 import { FitLogo } from "../components/FitLogo";
+import { LogoDesk } from "../components/LogoDesk";
 import { Button, Card, ErrorText, Input, Label, PageHeader, Spinner, cn } from "../components/ui";
 
 /**
@@ -15,7 +17,7 @@ import { Button, Card, ErrorText, Input, Label, PageHeader, Spinner, cn } from "
  * all looks on the things a business uses, and the files to download. Everything else in the system
  * (the page, posts, videos) takes its look from here.
  */
-type Res = { kit: BrandKit; market: "he" | "it"; logoUrl: string | null };
+type Res = { kit: BrandKit; market: "he" | "it"; logoUrl: string | null; logo: LogoRoom };
 
 /** Loads every voice's fonts and the whole font catalog once, so the choices show in their own letters. */
 function useAllFonts(market: "he" | "it") {
@@ -141,7 +143,9 @@ export default function BrandPage() {
   const started = !!kit.palette;
   // Designs we once made for this business, and none of them on: a press brings the brand back, nothing is made again.
   const first = kit.ideas.concepts[0];
-  const own = !!data.logoUrl;
+  const own = !!data.logoUrl, drawn = own ? undefined : kit.drawn, look = drawn?.colours;
+  // The logo our designer draws: it takes the place of the three typed ones wherever it is there to be had.
+  const desk = data.logo.on && <LogoDesk room={data.logo} name={kit.name} on={drawn?.id} onRoom={(logo) => setData((d) => (d ? { ...d, logo } : d))} onKit={() => load().then(() => setV((x) => x + 1))} />;
   const fonts = marketFonts(market);
   const set = kitSet(kit, market);
   const conceptPatch = (c: Concept): Partial<BrandKit> => ({ font: c.font, weight: c.weight, bodyFont: c.bodyFont, layout: c.layout, palette: c.palette });
@@ -155,17 +159,18 @@ export default function BrandPage() {
     return (
       <div className="mx-auto max-w-3xl p-6">
         <PageHeader title={t("brand.title")} subtitle={t("brand.subtitle")} />
-        <Card className="space-y-5 p-8 text-center">
+        {desk}
+        <Card className={cn("space-y-5 p-8 text-center", desk && "mt-6")}>
           <Wand2 className="mx-auto size-10 text-brand-600" />
-          <h2 className="text-xl font-bold">{t(first ? "brand.stillHere" : "brand.startTitle")}</h2>
-          <p className="text-slate-600">{t(first ? "brand.stillHereText" : "brand.startText")}</p>
+          <h2 className="text-xl font-bold">{t(first ? "brand.stillHere" : desk ? "brand.quickTitle" : "brand.startTitle")}</h2>
+          <p className="text-slate-600">{t(first ? "brand.stillHereText" : desk ? "brand.quickText" : "brand.startText")}</p>
           <div className="flex flex-wrap justify-center gap-3">
             {first && (
               <Button onClick={() => save({ ...conceptPatch(first), name: kit.name || kit.ideas.names[0] || "", tagline: kit.tagline || first.tagline || kit.ideas.taglines[0] || "" })} disabled={!!busy}>
                 {busy === "save" ? <Loader2 className="size-4 animate-spin" /> : <RefreshCw className="size-4" />} {t("brand.bringBack")}
               </Button>
             )}
-            <Button variant={first ? "secondary" : undefined} onClick={() => ideas(true)} disabled={!!busy}>
+            <Button variant={first || desk ? "secondary" : undefined} onClick={() => ideas(true)} disabled={!!busy}>
               {busy === "ideas" ? <Loader2 className="size-4 animate-spin" /> : <Wand2 className="size-4" />} {t("brand.make")}
             </Button>
             <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-slate-300 px-4 py-2 font-medium hover:bg-slate-50">
@@ -183,21 +188,24 @@ export default function BrandPage() {
     <div className="mx-auto max-w-5xl space-y-6 p-6">
       <PageHeader title={t("brand.title")} subtitle={t("brand.subtitle")} />
 
+      {/* What is to be asked for or chosen stands first; a drawn logo in use is shown before the desk it came from. */}
+      {!drawn && desk}
       {/* The logo, big, on light and on the brand colour. */}
       <div className="grid gap-4 md:grid-cols-2">
-        <div className="flex min-h-56 min-w-0 items-center justify-center rounded-2xl p-8" style={{ background: pal.paper }}>
+        <div className="flex min-h-56 min-w-0 items-center justify-center rounded-2xl p-8" style={{ background: look?.paper ?? pal.paper }}>
           {own ? <img src={data.logoUrl!} alt={kit.name} className="max-h-40 max-w-full object-contain" /> : preview({ size: 52 })}
         </div>
-        <div className="flex min-h-56 min-w-0 items-center justify-center rounded-2xl p-8" style={{ background: pal.primary }}>
-          {own ? <img src={data.logoUrl!} alt="" className="max-h-40 max-w-full rounded-lg bg-white/95 object-contain p-3" /> : preview({ size: 52, tone: "light" })}
+        <div className="flex min-h-56 min-w-0 items-center justify-center rounded-2xl p-8" style={{ background: look?.ground ?? pal.primary }}>
+          {own ? <img src={data.logoUrl!} alt="" className="max-h-40 max-w-full rounded-lg bg-white/95 object-contain p-3" /> : drawn ? <FitLogo html={shapeSvg(drawn.name, lookInks(drawn.colours, "room"), { height: 120, label: kit.name })} /> : preview({ size: 52, tone: "light" })}
         </div>
       </div>
       <ErrorText error={error} />
       <Meanwhile on={busy === "ideas"} />
+      {drawn && desk}
 
-      {current && <p className="-mt-2 text-center text-sm text-slate-600">{current.why}</p>}
+      {current && !drawn && <p className="-mt-2 text-center text-sm text-slate-600">{current.why}</p>}
       {/* The designer's three directions: we decide, they pick. Each says in one line why. */}
-      {!own && kit.ideas.concepts.length > 0 && (
+      {!own && !drawn && kit.ideas.concepts.length > 0 && (
         <Card className="space-y-4 p-5">
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
@@ -235,7 +243,7 @@ export default function BrandPage() {
 
       {/* Name, tagline, and the owner's own logo. */}
       <Card className="grid gap-4 p-5 md:grid-cols-2">
-        <div>
+        {!drawn && !(data.logo.on && data.logo.left) && <div>
           <Label>{t("brand.name")}</Label>
           <Input value={kit.name} onChange={(e) => setData({ ...data, kit: { ...kit, name: e.target.value, initials: "" } })} onBlur={() => save({ name: kit.name, initials: "" })} />
           {kit.ideas.names.length > 0 && (
@@ -243,7 +251,7 @@ export default function BrandPage() {
               {kit.ideas.names.map((n) => <button key={n} type="button" onClick={() => save({ name: n, initials: "" })} className="rounded-full bg-slate-100 px-3 py-1 text-sm hover:bg-slate-200">{n}</button>)}
             </div>
           )}
-        </div>
+        </div>}
         <div>
           <Label>{t("brand.tagline")}</Label>
           <Input value={kit.tagline} onChange={(e) => setData({ ...data, kit: { ...kit, tagline: e.target.value } })} onBlur={() => save({ tagline: kit.tagline })} />
@@ -286,6 +294,17 @@ export default function BrandPage() {
             </div>
           ))}
         </div>
+        {drawn && (
+          <div className="border-t border-slate-100 pt-4">
+            <h3 className="text-sm font-semibold">{t("logo.outlines")}</h3>
+            <p className="text-sm text-slate-500">{t("logo.outlinesHint")}</p>
+            <div className="mt-2 flex flex-wrap gap-x-5 gap-y-1">
+              {(["logo", "one-colour", "mark", "round"] as const).map((k) => (
+                <a key={k} href={`/api/brand/drawn/${k}.svg`} className="inline-flex min-h-11 items-center gap-1 text-sm text-brand-700 hover:underline"><Download className="size-4" /> {t(`logo.outline.${k}` as MessageKey)}</a>
+              ))}
+            </div>
+          </div>
+        )}
       </Card>
       {/* Everything else is here for whoever wants to play; closed by default so the page stays calm. */}
       <details className="group rounded-2xl border border-slate-200 bg-white">
@@ -295,7 +314,7 @@ export default function BrandPage() {
         </summary>
         <div className="space-y-6 border-t border-slate-100 p-5">
         {/* Our logos: layouts in the chosen voice, then the voice itself. */}
-        {!own && (
+        {!own && !drawn && (
           <Card className="space-y-5 p-5">
             <div>
               <h2 className="font-semibold">{t("brand.layouts")}</h2>

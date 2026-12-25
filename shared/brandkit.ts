@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { EXTRA_FONTS } from "./extraFonts";
+import { DrawnSchema, lookInks, shapeSvg } from "./logo";
 
 /**
  * The business's brand kit: its logo (uploaded, or set in type by us when there is none), its colours
@@ -176,6 +177,8 @@ export const BrandKitSchema = z.object({
   motion: z.enum(["lyrical", "snap"]).catch("lyrical").default("lyrical"),
   /** A square mark for round crops (profile pictures), when the brand has one (studio media id). */
   iconMediaId: z.string().max(64).default(""),
+  /** The logo our designer drew and the owner chose (server/modules/logo). Set by the server alone; an uploaded one still comes before it. */
+  drawn: DrawnSchema.optional().catch(undefined),
   /** What we proposed: names, taglines, voices and palettes that fit this business. */
   ideas: z
     .object({
@@ -269,6 +272,11 @@ const HIGH: Partial<Record<FontId, number>> = { carmelit: 0.1 };
  */
 export function logoHtml(k: BrandKit, market: "he" | "it", opts: { size?: number; tone?: LogoTone; layout?: LogoLayout; voice?: VoiceId; font?: FontId; weight?: number; palette?: Palette; name?: string; tagline?: string } = {}) {
   const size = opts.size ?? 48;
+  // Drawn by our designer: shapes, in its own colours. Only a proposal that is shown in other letters is still set in type.
+  if (k.drawn && !opts.font && !opts.voice && !opts.layout && !opts.palette && opts.name === undefined) {
+    const [, , w, h] = k.drawn.name.box, high = size * Math.min(2.8, Math.max(1.1, 3.6 / (w / h) ** 0.6));
+    return shapeSvg(k.drawn.name, lookInks(k.drawn.colours, opts.tone === "light" ? "light" : opts.tone === "dark" ? "dark" : "paper"), { height: high, label: k.name });
+  }
   const p = opts.palette ?? paletteOf(k);
   const set = kitSet(opts.weight || opts.font ? { ...k, weight: opts.weight } : k, market, { voice: opts.voice, font: opts.font });
   const layout = opts.layout ?? k.layout;

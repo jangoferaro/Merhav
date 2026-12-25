@@ -16,7 +16,7 @@ import { liftOut, type Where } from "./lift";
 import { asBuilt, SIZE } from "./look";
 import type { LookedUp } from "./lookUp";
 import { retouch } from "./retouch";
-import { onPage, type Facts, type Files, type Picture } from "./page";
+import { owned, onPage, type Facts, type Files, type Picture } from "./page";
 
 export type Shape = "wide" | "tall" | "square" | "panorama";
 /** The picture model's sizes, sharp on a large screen too; a provider may draw smaller and keep the proportions. */
@@ -162,11 +162,12 @@ export function workshopTools(d: Desk): ToolImpl[] {
               for (const n of from) {
                 const x = d.pictures().find((q) => q.name === n);
                 if (!x) return `There is no picture called "${n}". There are: ${d.pictures().map((q) => q.name).join(", ") || "none"}`;
+                if (x.origin === "brand") return "The logo is never drawn anew, and no picture is made out of it. Lay it on the page as it is.";
                 if (x.sold) return `"${n}" is something this business sells: whoever orders it gets what they saw, so it is never drawn anew. Crop it, open its light (touch_up), take away what stands around it (cut_out), and lay it on a ground of your own.`;
                 if (x.origin !== "drawn" && !d.mayUseOwner) return "The owner did not agree to new pictures made from their photos. Use the photo as it is, or draw something else.";
               }
               if (p.cut_out && !p.backdrop) return "A cut-out needs `backdrop`: the colour it will stand on in the page.";
-              if (d.pictures().find((q) => q.name === p.name)?.origin === "owner") return "That is the owner's own photo. Give the new picture another name.";
+              if (owned(d.pictures().find((q) => q.name === p.name))) return "That name belongs to the owner's own photo or logo. Give the new picture another name.";
               // The owner in a new picture is this very person: every photo of theirs goes along, whichever was named.
               const names = new Set(from), face = !p.nobody && d.pictures().some((q) => names.has(q.name) && q.face);
               if (face) for (const q of d.pictures()) if (q.face && q.origin === "owner" && names.size < 4) names.add(q.name);
@@ -225,7 +226,8 @@ export function workshopTools(d: Desk): ToolImpl[] {
         const { name, as, box, keep, leave } = q as { name: string; as: string } & Partial<Where>;
         const from = d.pictures().find((p) => p.name === name), data = from && d.data(name);
         if (!from || !data) return `There is no picture called "${name}".`;
-        if (d.pictures().find((q) => q.name === as)?.origin === "owner") return "That is the owner's own photo. Give the new picture another name.";
+        if (from.origin === "brand") return "The logo stays exactly as the owner chose it.";
+        if (owned(d.pictures().find((q) => q.name === as))) return "That name belongs to the owner's own photo or logo. Give the new picture another name.";
         const xmp = from.origin === "owner" || from.origin === "trimmed" ? "" : madeWithAi(from.origin);
         const c = box ? await liftOut(data, `${name}:${data.length}`, { box, keep, leave }, 1800, xmp) : await cutOut(data, 1400, xmp);
         if (!c.ok) return `Not possible: ${c.why}${!box && d.lift ? ". Say where the thing stands (`box`, `keep`, `leave`), and it comes out of an ordinary photograph too" : ""}`;
@@ -256,7 +258,8 @@ export function workshopTools(d: Desk): ToolImpl[] {
       async ({ name, as, ...t }) => {
         const from = d.pictures().find((p) => p.name === name), data = from && d.data(name), to = as ?? name;
         if (!from || !data) return `There is no picture called "${name}". There are: ${d.pictures().map((q) => q.name).join(", ") || "none"}`;
-        if (d.pictures().find((q) => q.name === to)?.origin === "owner") return "The owner's own photo stays as it is. Give the new picture a name (`as`).";
+        if (from.origin === "brand") return "The logo stays exactly as the owner chose it.";
+        if (owned(d.pictures().find((q) => q.name === to))) return "The owner's own photo stays as it is. Give the new picture a name (`as`).";
         if (t.crop && t.corners) return "`crop` or `corners`, not both: the corners are a crop already.";
         if (t.erase?.length && !from.cut) return "Only a cut-out has something to erase. On a photograph, `cover` lays a clean piece over a flaw.";
         // Whoever knows the owner will see this picture: light, colour and framing only.
@@ -293,7 +296,7 @@ export function workshopTools(d: Desk): ToolImpl[] {
     tool("drop_picture", "Throws away a picture you will not use.", z.object({ name: z.string() }), async ({ name }) => {
       const p = d.pictures().find((q) => q.name === name);
       if (!p) return `There is no picture called "${name}".`;
-      if (p.origin === "owner") return "The owner's own photos stay.";
+      if (owned(p)) return "The owner's own photos and logo stay.";
       d.drop(name);
       return "Gone.";
     }),
@@ -351,7 +354,7 @@ export function workshopTools(d: Desk): ToolImpl[] {
         ]
       : []),
     tool("hand_in", "When you think it is ready: reads every line, then opens the page on eight screens, scrolls it, presses every button, follows every link, shows a stranger the phone's first screen for a moment, and lists what is wrong. Takes about a minute.", z.object({}), async () => {
-      const mine = d.pictures(), used = new Set(onPage(d.files(), mine)), unused = mine.filter((p) => p.origin !== "owner" && !used.has(p));
+      const mine = d.pictures(), used = new Set(onPage(d.files(), mine)), unused = mine.filter((p) => !owned(p) && !used.has(p));
       const f = [...readPage(d.files(), d.facts, d.pictures(), d.told, wish()).faults];
       if (!f.some((x) => x.level === "stop")) f.push(...(await tryPage(work())), ...((await d.glance?.()) ?? []));
       if (unused.length) f.push({ level: "note", what: `pictures you made and did not use: ${unused.map((p) => p.name).join(", ")} (drop_picture)` });

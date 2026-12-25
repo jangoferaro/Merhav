@@ -70,7 +70,7 @@ export function visualLanguageText(ws: string) {
   const kit = [
     k.name && `Name in the logo: ${k.name}`,
     k.tagline && `Tagline: ${k.tagline}`,
-    `Brand voice preset: ${k.voice}; logo layout: ${k.layout}${k.logoMediaId ? " (the owner's own logo file: use it as is)" : ""}`,
+    `Brand voice preset: ${k.voice}; logo layout: ${k.layout}${k.logoMediaId ? " (the owner's own logo file: use it as is)" : k.drawn ? " (a drawn logo the owner chose: use it as is, flat, never set again in type)" : ""}`,
     k.palette && `Palette: ${JSON.stringify(k.palette)}`,
     (k.font || k.bodyFont) && `Fonts: name ${k.font || "(by voice)"}, text ${k.bodyFont || "(by voice)"}`,
     `Motion: ${k.motion}`,

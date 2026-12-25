@@ -190,6 +190,12 @@ async function main() {
     } catch (e) {
       console.error("films resume:", (e as Error).message);
     }
+    try {
+      const n = (await import("./modules/logo/job")).resumeLogos();
+      if (n) console.log(`Logos our designer was drawing, resumed: ${n}`);
+    } catch (e) {
+      console.error("logos resume:", (e as Error).message);
+    }
   });
 }
 
