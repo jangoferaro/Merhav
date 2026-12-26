@@ -13,6 +13,15 @@ export const takeBrought = () => {
   return words;
 };
 
+/** What a post is to be about, chosen on another page: the studio opens with it written in the box. */
+let asked = "";
+export const bringAsk = (words: string) => void (asked = words);
+export const takeAsk = () => {
+  const words = asked;
+  asked = "";
+  return words;
+};
+
 /**
  * The last talk with an agent (or the business brain), found again when its page opens: what was said, a question that is
  * being answered this moment with the answer so far, or one that was never answered and why. `at` is where to ask for it.

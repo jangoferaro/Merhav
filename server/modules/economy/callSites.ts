@@ -74,6 +74,7 @@ export const SITES: Site[] = [
   S("site:critic", "server/modules/site.ts", "anthropic", "structured", "judges the site", ["judgement"], "advanced", BU),
   S("site:design", "server/modules/siteDesign.ts", "anthropic", "structured", "how a new business page is laid out, and the message its visitors send", ["public", "judgement"], "advanced", BU),
   S("site:build", "server/modules/atelier/job.ts", "anthropic", "agent-loop", "our designer builds a business's page from an empty file", ["public", "judgement"], "advanced", BU),
+  S("chances:offer", "server/modules/chances.ts", "anthropic", "structured", "one offer a week, out of the business's own numbers and calendar", ["customer-words", "judgement"], "advanced", BU),
   S("studio:ideas", "server/modules/studio/ideas.ts", "anthropic", "structured", "ideas for the next post, story or short film, when the owner asks for some", ["customer-words", "judgement"], "advanced", BU),
   S("poster:words", "server/modules/poster/words.ts", "anthropic", "structured", "the copywriter finds the words of a post or a story, several ways", ["public", "judgement"], "advanced", BU),
   S("poster:make", "server/modules/poster/job.ts", "anthropic", "agent-loop", "our designer makes a post or a story from an empty sheet", ["public", "judgement"], "advanced", BU),

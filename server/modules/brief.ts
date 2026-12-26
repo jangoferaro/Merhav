@@ -15,6 +15,7 @@ import { getBookingSettings } from "./booking";
 import { getApprovals } from "../approvals";
 import { isPaused } from "./pause";
 import { givenLine } from "./given";
+import { chancesOn, toTell } from "./chances";
 
 /**
  * The morning brief: one short message a day instead of many pings. What happened since yesterday,
@@ -121,7 +122,7 @@ export async function composeBrief(workspaceId: string) {
   if (x.bookingRequests) lines.push(wsText(workspaceId, "brief.bookingRequests", { n: x.bookingRequests }));
   if (x.paymentClaims) lines.push(wsText(workspaceId, "brief.paymentClaims", { n: x.paymentClaims }));
   // Regulars who stopped coming: once a week (Sunday in Israel, Monday in Italy), not every morning.
-  if (x.lapsedRegulars.length && localParts(workspaceId).weekday === (workspaceLocale(workspaceId) === "it" ? 1 : 0))
+  if (x.lapsedRegulars.length && !chancesOn(workspaceId) && localParts(workspaceId).weekday === (workspaceLocale(workspaceId) === "it" ? 1 : 0))
     lines.push(
       wsText(workspaceId, x.lapsedRegulars.length === 1 ? "brief.lapsedOne" : "brief.lapsed", {
         n: x.lapsedRegulars.length,
@@ -141,11 +142,15 @@ export async function composeBrief(workspaceId: string) {
   // (one action a day, not two).
   let step: Awaited<ReturnType<typeof launchBriefStep>> = null;
   if (lead) step = await launchBriefStep(workspaceId).catch((e) => (console.error("launch step:", (e as Error).message), null));
+  // Where money waits (chances.ts): one thing a day at most, ready on the home page. It stands in for the idea of the day.
+  const chance = step || early || isPaused(workspaceId) ? null : toTell(workspaceId);
   if (step) {
     if (!early) lines.push("");
     lines.push(wsText(workspaceId, "brief.launchStep", { day: step.day, task: step.task }));
     if (step.text) lines.push(wsText(workspaceId, step.isPost ? "brief.launchPost" : "brief.launchText"), step.text);
     lines.push(wsText(workspaceId, "brief.launchDone"));
+  } else if (chance) {
+    lines.push("", wsText(workspaceId, "brief.chance", { title: chance.title, why: chance.why, link: chance.link }));
   } else if (lead?.department === "ceo" && !early) {
     try {
       idea = await contentIdea(workspaceId);

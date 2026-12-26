@@ -880,6 +880,8 @@ async function runTurn(opts: {
       tools.push(...ownerProductionTools(ws));
       const { customerTools } = await import("./customers");
       tools.push(...customerTools(ws));
+      const { chancesOn, chanceTools } = await import("./chances");
+      if (chancesOn(ws)) tools.push(...chanceTools(ws));
       // Calls made for the owner, by their personal assistant (the "assistantCalls" add-on).
       const { errandTools, errandStatus } = await import("./errands");
       if (errandStatus(ws).active) tools.push(...errandTools(ws));

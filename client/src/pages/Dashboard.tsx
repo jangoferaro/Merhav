@@ -10,6 +10,7 @@ import { useI18n } from "../lib/i18n";
 import { useNow } from "../lib/now";
 import { bring } from "../lib/talk";
 import { BriefCard } from "../components/BriefCard";
+import { Chances } from "../components/Chances";
 import { FirstSteps, type Onboarding } from "../components/FirstSteps";
 import { MeetingCard } from "../components/MeetingCard";
 import { Meters } from "../components/MetersCard";
@@ -48,6 +49,7 @@ export default function Dashboard() {
   return (
     <div className="mx-auto max-w-6xl space-y-6 p-4 md:p-6">
       <h1 className="text-2xl font-bold text-slate-900">{t("dashboard.hello", { name: (me?.user?.name ?? "").split(" ")[0] })}</h1>
+      <Chances />
       {/* Whoever has no customers here yet is not asked about customers who did not come back. */}
       <Ask fresh={!data.counts.conversations} />
       {!!now?.waiting.length && (

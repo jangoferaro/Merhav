@@ -105,6 +105,7 @@ export const ROUTES: Record<string, RouteDef> = {
   "site:lookup": { tier: "economy", model: "claude-haiku-5-5", effort: "medium", why: "finds on the web how a real thing looks (a road sign, a tool), for the page's designer, who holds it against pictures (SITE_LOOKUP_MODEL picks the model)", prove: "12 things with a published standard, he/it: shape, colours and writing right, nothing guessed" },
   "site:glance": { tier: "advanced", why: "reads a new page's first screen as a stranger, small, for a moment" },
   "studio:highlights": { tier: "standard", model: SONNET, effort: "medium", why: "pick moments from a given transcript", prove: "8 recordings: chosen moments within the transcript, blind" },
+  "chances:offer": { tier: "advanced", why: "creative: an offer that fits this business only, out of its own numbers" },
   "studio:ideas": { tier: "advanced", why: "creative: ideas for the next piece, out of what is known of the business" },
   "studio:script": { tier: "advanced", why: "creative: a film script" },
   design_concepts: { tier: "advanced", why: "creative concepts (S2 tests cheaper makers)" },

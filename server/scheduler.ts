@@ -72,6 +72,7 @@ export function startScheduler() {
       await step("reminders", prepareReminders);
       await step("budget-stale", async () => (await import("./modules/economy/budget")).expireStale());
       await step("backup", async () => (await import("./modules/backup")).dueBackup());
+      await step("offers", async () => (await import("./modules/chances")).dueOffers());
       await step("briefs", async () => (await import("./modules/brief")).dueBriefs());
       await step("alerts", async () => (await import("./modules/alerts")).dueAlerts());
       await step("interviews", async () => (await import("./modules/interview")).dueInterviews());

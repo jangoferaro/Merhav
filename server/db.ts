@@ -437,6 +437,7 @@ function migrate(d: DB) {
     from_date TEXT NOT NULL, to_date TEXT NOT NULL, notes TEXT NOT NULL DEFAULT '', status TEXT NOT NULL DEFAULT 'waiting',
     offered_at INTEGER, conversation_id TEXT, created_at INTEGER NOT NULL);
   CREATE INDEX IF NOT EXISTS waitlist_ws ON waitlist(workspace_id, status);
+  CREATE TABLE IF NOT EXISTS chance_sent (workspace_id TEXT NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE, phone TEXT NOT NULL, kind TEXT NOT NULL, sent_at INTEGER NOT NULL, PRIMARY KEY (workspace_id, phone, kind));
   CREATE TABLE IF NOT EXISTS recalls (workspace_id TEXT NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE, phone TEXT NOT NULL, sent_at INTEGER NOT NULL, PRIMARY KEY (workspace_id, phone));`);
   // The owner's one switch: everything back to people (no AI replies, nothing sent on its own).
   addColumnIfMissing(d, "workspaces", "paused_at", "INTEGER");
@@ -605,6 +606,7 @@ function migrate(d: DB) {
   addColumnIfMissing(d, "workspaces", "site_words", "TEXT NOT NULL DEFAULT ''");
   // The ideas for a post the team suggested last (modules/studio/ideas.ts).
   addColumnIfMissing(d, "workspaces", "studio_ideas", "TEXT NOT NULL DEFAULT ''");
+  addColumnIfMissing(d, "workspaces", "chances", "TEXT NOT NULL DEFAULT ''");
   // What the business sells, as it was photographed: never drawn anew.
   addColumnIfMissing(d, "site_page_pictures", "sold", "INTEGER NOT NULL DEFAULT 0");
   // What the owner needs from the team (customers, answering, booking, assistant, content), in their words too.

@@ -13,6 +13,7 @@ import { Face } from "../components/Tiles";
 import { TwinCard } from "../components/TwinCard";
 import { VideoClips } from "../components/VideoClips";
 import { Button, Card, ErrorText, Input, Label, PageHeader, Spinner, buttonCls, cn, inputCls } from "../components/ui";
+import { takeAsk } from "../lib/talk";
 import { api } from "../lib/api";
 import { useCopy } from "../lib/copy";
 import { notify } from "../lib/dialogs";
@@ -58,7 +59,11 @@ export default function Studio() {
   const [g, setG] = useState<Gallery | null>(null);
   const [piece, setPiece] = useState<Made | null>(null);
   const [without, setWithout] = useState(false);
-  const [draft, setDraft] = useState(BLANK);
+  const [draft, setDraft] = useState<Draft>(BLANK);
+  useEffect(() => {
+    const topic = takeAsk();
+    if (topic) setDraft({ ...BLANK, topic });
+  }, []);
 
   const load = () => Promise.all([api<Room>("/api/studio").then(setRoom), api<Gallery>("/api/gallery").then(setG)]);
   useEffect(() => void load(), []);
