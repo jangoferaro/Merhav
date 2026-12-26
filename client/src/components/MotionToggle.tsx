@@ -11,10 +11,11 @@ export function MotionToggle() {
       type="button"
       onClick={() => setOn(!on)}
       aria-pressed={!on}
-      className="fixed bottom-4 start-4 z-50 flex items-center gap-1.5 rounded-full bg-ink/80 px-3 py-1.5 text-xs font-medium text-cream shadow-md backdrop-blur transition hover:bg-ink"
+      className="fixed bottom-4 start-4 z-50 flex items-center gap-1.5 rounded-full bg-ink/80 p-2.5 text-xs font-medium text-cream shadow-md backdrop-blur transition hover:bg-ink md:px-3 md:py-1.5"
     >
       {on ? <Pause className="size-3.5" /> : <Play className="size-3.5" />}
-      {on ? t("motion.stop") : t("motion.start")}
+      {/* On a phone only the sign: the words covered the buttons it passed over. */}
+      <span className="max-md:sr-only">{on ? t("motion.stop") : t("motion.start")}</span>
     </button>
   );
 }

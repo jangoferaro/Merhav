@@ -16,8 +16,6 @@ client/src/**/*.test.ts
 # Release: test, lab and QA material stays out of the image
 scripts
 !scripts/start.sh
-!scripts/agents-eval
-scripts/agents-eval/atelier-photos
 !scripts/fetch-sam.mjs
 !scripts/fetch-depth.mjs
 server/**/fixtures

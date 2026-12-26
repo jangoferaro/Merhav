@@ -4,6 +4,7 @@ import { BookOpen, Brain, CalendarCheck, CheckCircle2, ChevronDown, Clapperboard
 import { useI18n } from "../lib/i18n";
 import { useReveal } from "../lib/reveal";
 import { motionOff } from "../lib/motion";
+import { Worth } from "../components/Worth";
 import { MotionToggle } from "../components/MotionToggle";
 import { FlappingBee } from "../components/Bee";
 import { SeeHer } from "../components/SeeHer";
@@ -261,7 +262,7 @@ export default function Landing() {
             <a href="#team" className="transition duration-200 hover:text-ink/70">הצוות</a>
             <a href="#office" className="transition duration-200 hover:text-ink/70">המשרד החי</a>
             <a href="#check" className="transition duration-200 hover:text-ink/70">תראו אותה עונה</a>
-            <a href="#how" className="transition duration-200 hover:text-ink/70">איך זה עובד</a>
+            <a href="#worth" className="transition duration-200 hover:text-ink/70">כמה זה חוסך</a>
             <a href="#prices" className="transition duration-200 hover:text-ink/70">מחירים</a>
             <a href="#faq" className="transition duration-200 hover:text-ink/70">שאלות</a>
           </nav>
@@ -437,6 +438,8 @@ export default function Landing() {
           </div>
         </div>
       </section>
+
+      <Worth />
 
       <HomePrices locale="he" />
 
