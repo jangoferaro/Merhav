@@ -73,12 +73,43 @@ const rules = (locale: Locale) =>
 
 const marked = (facts: string) => `<business>\n${facts.replace(/<\/?business>/gi, "")}\n</business>`;
 
+/** A line a customer asks about: money, hours, days, a phone number. */
+const ASKED = /[₪€$]|ש"ח|ש״ח|שקל|\beuro\b|\d{1,2}[:.]\d{2}|\d[\d\s-]{7,}\d|ראשון|שישי|שבת|luned|venerd|sabato|domenica/i;
+/** Read last: customers don't ask what is written there. */
+const LEGAL = /privacy|terms|legal|cookie|accessib|termini|note-legali|תקנון|פרטיות|נגישות|תנאי/i;
+const spelled = (url: string) => {
+  try {
+    return decodeURIComponent(url);
+  } catch {
+    return url;
+  }
+};
+
+/** What fits: the beginning, and out of the rest the lines that customers ask about. Prices often stand at the bottom of one long page. */
+function fitted(text: string, max: number): string {
+  if (text.length <= max) return text;
+  const cut = text.lastIndexOf("\n", max * 0.6), head = text.slice(0, cut > max * 0.3 ? cut : Math.floor(max * 0.6));
+  const lines = text.slice(head.length).split("\n");
+  const take = new Set<number>();
+  let room = max - head.length;
+  const add = (i: number) => {
+    if (i < 0 || i >= lines.length || take.has(i) || !lines[i].trim() || lines[i].length + 1 > room) return;
+    take.add(i);
+    room -= lines[i].length + 1;
+  };
+  // With the line before and after it: a price says nothing without the name of what it buys.
+  lines.forEach((l, i) => ASKED.test(l) && [i, i - 1, i - 2, i + 1].forEach(add));
+  lines.forEach((_, i) => add(i));
+  return `${head}\n${lines.filter((_, i) => take.has(i)).join("\n")}`;
+}
+
 export function factsOf(pages: PageInfo[]): string {
   let room = READ_CHARS;
   const out: string[] = [];
-  for (const p of pages) {
+  const asked = pages.filter((p, i) => !i || !LEGAL.test(spelled(p.url))), legal = pages.filter((p) => !asked.includes(p));
+  for (const [i, p] of [...asked, ...legal].entries()) {
     if (room <= 0) break;
-    const body = p.text.slice(0, Math.min(4500, room));
+    const body = fitted(p.text, Math.min(i ? 4500 : 8000, room));
     room -= body.length;
     out.push([`Page: ${p.title}`, p.description, body].filter(Boolean).join("\n"));
   }

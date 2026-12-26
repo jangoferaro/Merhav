@@ -56,8 +56,8 @@ export function homeMeta(): Meta {
   const org = { "@type": "Organization", name: brand.name, legalName: COMPANY, url, logo: icon };
   return {
     ...HOME[l],
-    image: icon,
-    smallImage: true,
+    // What a person sees when the link is sent to them. AIGENTI has no such picture yet: its mark.
+    ...(brand.key === "beesness" ? { image: `${root()}/brand/beesness/share.jpg` } : { image: icon, smallImage: true }),
     url,
     locale: l === "it" ? "it_IT" : "he_IL",
     jsonLd: [

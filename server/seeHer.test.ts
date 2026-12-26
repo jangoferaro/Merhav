@@ -54,6 +54,24 @@ beforeEach(() => {
 });
 
 describe("see her answer", () => {
+  it("finds the prices at the bottom of one long page, and reads the terms last", async () => {
+    const long = `<h1>מוסך השרון</h1>${"<p>אנחנו מטפלים ברכבים שלכם באהבה ובסבלנות.</p>".repeat(260)}<h3>החלפת שמן</h3><p>₪420 כולל פילטר</p>${"<p>עוד מילים על המוסך שלנו ועל הצוות.</p>".repeat(260)}<p>פתוח ראשון עד חמישי 8:00-17:00</p><a href="/terms">תנאים</a><a href="/services">שירותים</a>`;
+    Object.assign(SITES, {
+      "https://garage.example": page(long),
+      "https://garage.example/terms": page(`<h1>תנאי שימוש</h1>${"<p>סעיף ארוך מאוד של תנאי השימוש באתר.</p>".repeat(400)}`),
+      "https://garage.example/services": page("<h1>שירותים</h1><p>בדיקה לפני טסט: 150 ₪, חצי שעה.</p>"),
+    });
+    await seeSite("garage.example", "he");
+    const read = opened[0].system[0].text;
+    expect(read).toContain("החלפת שמן");
+    expect(read).toContain("₪420 כולל פילטר");
+    expect(read).toContain("8:00-17:00");
+    expect(read).toContain("בדיקה לפני טסט: 150 ₪");
+    expect(read.indexOf("בדיקה לפני טסט")).toBeLessThan(read.indexOf("תנאי שימוש"));
+    // Not a word more than before: it costs the same.
+    expect(/<business>([\s\S]*)<\/business>/.exec(read)![1].length).toBeLessThan(14_300);
+  });
+
   it("reads the site and answers a customer of that business", async () => {
     const r = await seeSite("noa.example", "he");
     expect(r).toMatchObject({ name: "סטודיו נועה", url: "https://noa.example/", left: TURNS });
