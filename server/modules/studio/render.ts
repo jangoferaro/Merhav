@@ -294,7 +294,7 @@ export function renderStage(html: string, outFile: string): Promise<{ seconds: n
     try {
       for (let i = 1; i < 3; i++) pages.push(await openStage(b, html));
       const n = Math.round(first.seconds * first.fps), shots = new Map<number, Promise<Buffer>>();
-      const ff = spawn(ffmpegPath(), ["-y", "-f", "image2pipe", "-framerate", String(first.fps), "-c:v", "mjpeg", "-i", "-", "-vf", "fps=30,scale=in_range=pc:out_range=tv,format=yuv420p", "-c:v", "libx264", "-preset", "fast", "-crf", "19", "-maxrate", "12M", "-bufsize", "24M", "-movflags", "+faststart", outFile], { stdio: ["pipe", "ignore", "pipe"] });
+      const ff = spawn(ffmpegPath(), ["-y", "-f", "image2pipe", "-framerate", String(first.fps), "-c:v", "mjpeg", "-i", "-", "-vf", "fps=30,scale=in_range=pc:out_range=tv,format=yuv420p", "-c:v", "libx264", "-preset", "fast", "-crf", "19", "-maxrate", "8M", "-bufsize", "12M", "-movflags", "+faststart", outFile], { stdio: ["pipe", "ignore", "pipe"] });
       let err = "";
       ff.stderr.on("data", (d) => (err = (err + d).slice(-2000)));
       ff.stdin.on("error", () => {});

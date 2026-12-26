@@ -73,7 +73,7 @@ export function StyleAsk({ style, topic, photoIds, photos, left, full, error, on
 }) {
   const { t } = useI18n(), [least, most] = STYLE[style].pics, chosen = photoIds.slice(-most);
   const [missing, setMissing] = useState(false), top = useRef<HTMLDivElement>(null);
-  useEffect(() => top.current?.scrollIntoView({ block: "start" }), []);
+  useEffect(() => void top.current?.scrollIntoView({ block: "start" }), []);
   const go = () => (most && chosen.length < least ? setMissing(true) : onMake(most ? chosen : []));
   return (
     <div ref={top} className="scroll-mt-4">
