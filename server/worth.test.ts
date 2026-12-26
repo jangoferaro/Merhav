@@ -5,7 +5,7 @@ import { PAID, payback, worth } from "../shared/worth";
 describe("what it saves", () => {
   it("counts only what they pay for, against the smallest plan that includes it", () => {
     expect(worth({ posts: 800, booking: 99 })).toEqual({ plan: "starter", today: 899, ours: 169, left: 730 });
-    expect(worth(Object.fromEntries(PAID.map((p) => [p.key, p.month])))).toEqual({ plan: "pro", today: 1158, ours: 399, left: 759 });
+    expect(worth(Object.fromEntries(PAID.map((p) => [p.key, p.month])))).toEqual({ plan: "pro", today: 3053, ours: 399, left: 2654 });
   });
   it("says so when it saves nothing", () => {
     expect(worth({ phone: 159 }).left).toBe(-240);

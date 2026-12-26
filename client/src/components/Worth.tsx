@@ -8,7 +8,7 @@ const digits = (s: string) => Number(s.replace(/[^\d]/g, "").slice(0, 6));
 
 /** What they pay today against what it costs here, in their own numbers. When it doesn't save, it says so. */
 export function Worth() {
-  const [on, setOn] = useState<Record<Paid["key"], boolean>>({ posts: true, phone: true, site: true, booking: true });
+  const [on, setOn] = useState<Record<Paid["key"], boolean>>({ secretary: true, posts: true, design: true, site: true, phone: true, booking: true });
   const [sum, setSum] = useState(() => Object.fromEntries(PAID.map((p) => [p.key, p.month])) as Record<Paid["key"], number>);
   const [customer, setCustomer] = useState(250);
   const r = worth(Object.fromEntries(PAID.filter((p) => on[p.key]).map((p) => [p.key, sum[p.key]])));
@@ -35,7 +35,7 @@ export function Worth() {
           </ul>
           <details className="mt-4 text-ink/75">
             <summary className="cursor-pointer py-1 font-bold">מאיפה המספרים?</summary>
-            <p className="mt-2">אלה המחירים הנמוכים שמצאנו ב-{CHECKED}. שנו אותם למה שאתם משלמים.</p>
+            <p className="mt-2">אלה מחירים שפורסמו בישראל, ונבדקו ב-{CHECKED}. שנו אותם למה שאתם משלמים.</p>
             <ul className="mt-2 list-disc space-y-1 ps-5">{PAID.map((p) => <li key={p.key}>{p.from}</li>)}</ul>
           </details>
         </div>
