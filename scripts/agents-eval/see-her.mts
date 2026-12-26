@@ -9,9 +9,11 @@ import http from "node:http";
 import https from "node:https";
 import path from "node:path";
 
-const CAP = 0.95, SMALL = 0.06, NEXT = 0.07; // stops while one more first answer still fits under the dollar
 const dry = /^http:\/\/127\.0\.0\.1:/.test(process.env.ANTHROPIC_BASE_URL ?? "");
 const run = process.env.EVAL_RUN ?? "";
+// The first run (see-1) spent 0.861 of the dollar. The second one tries what was mended after it, inside what is left.
+const CAP = 0.13, SMALL = 0.012, NEXT = 0.045;
+const AGAIN = ["pilatesbykris.co.il", "", "www.ilficoelortica.it"];
 const OUT = path.join(process.env.EVAL_ROOT || "/data/agents-eval", run.replace(/[^\w-]/g, "") || "none");
 const PORT = Number(process.env.PORT ?? 8080);
 fs.mkdirSync(OUT, { recursive: true });
@@ -87,7 +89,7 @@ async function main() {
       const seen = url ? await seeSite(url, l) : await seeTold(TOLD, l);
       Object.assign(row, { firstMs: Date.now() - t0, firstUsd: spentToday() - before, name: seen.name, about: seen.about, said: [...seen.said] });
       for (const text of [ask, ...(l === "he" ? HE : IT)]) {
-        if (spentToday() + (model === "small" ? 0.005 : 0.03 + SMALL) > CAP) break;
+        if (spentToday() + (model === "small" ? 0.005 : 0.015 + SMALL) > CAP) break;
         const t = Date.now(), a = await askHer(seen.id, text);
         (row.said as unknown[]).push({ from: "customer", text }, { from: "her", text: a.text, ms: Date.now() - t });
       }
@@ -99,10 +101,10 @@ async function main() {
     log(`${model} ${out.length} usd ${spentToday().toFixed(3)} ${row.error ? "ERROR " + row.error : "ok"}`);
     return true;
   }
-  const list = [...SITES, { l: "he" as const, url: "", ask: "כמה עולה הכנה לטסט? אתם פתוחים בשישי?" }];
+  const list = [...SITES, { l: "he" as const, url: "", ask: "כמה עולה הכנה לטסט? אתם פתוחים בשישי?" }].filter((x) => AGAIN.includes(x.url)).sort((a, b) => AGAIN.indexOf(a.url) - AGAIN.indexOf(b.url));
   for (const s of list) if (!(await one("main", s.l, s.url, s.ask))) break;
   // What was read, to hold every answer against: no model in it, so no cost.
-  for (const s of SITES) facts.set(s.url, await crawl(s.url, { maxPages: 6, maxMs: 25_000 }).then((r) => factsOf(r.pages), (e) => `ERROR ${e.message}`));
+  for (const s of SITES.filter((x) => AGAIN.includes(x.url))) facts.set(s.url, await crawl(s.url, { maxPages: 6, maxMs: 25_000 }).then((r) => factsOf(r.pages), (e) => `ERROR ${e.message}`));
   // The same businesses with the small model, in what is left of the same dollar.
   (ENV as { customerModel: string }).customerModel = "claude-haiku-5-5";
   forgetMeetings();

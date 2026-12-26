@@ -1,5 +1,4 @@
 import { z } from "zod";
-import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import { ENV } from "../env";
 import { llm, recordUsage } from "../llm";
 import { db, newId, now } from "../db";
@@ -41,18 +40,31 @@ const keep = <T>(m: Map<string, T>, key: string, v: T) => {
   m.set(key, v);
 };
 
-const First = z.object({
-  businessName: z.string().describe("the business's name as it is written there, without a slogan"),
-  about: z.string().describe("up to 12 words: what the business does, plainly"),
-  question: z.string().describe("one message from a customer who wants to buy or book: the most useful question that what is written DOES answer. Written like a person on a phone at night: short, everyday words, no formal opening."),
-  answer: z.string().describe("her answer to it, by all the rules"),
-});
+/**
+ * Asked for in plain marks and not as structured output: an output format of its own would make the first answer and
+ * the conversation after it two different requests, and what was read would be paid for twice (measured 26 Dec 2026).
+ */
+const FIRST = [
+  "Show the owner how you answer. Write exactly these four, each inside its own marks, and nothing else:",
+  "<name>the business's name as it is written there, without a slogan</name>",
+  "<about>up to 12 words: what the business does, plainly</about>",
+  "<question>one message from a customer who wants to buy or book: the most useful question that what is written DOES answer. Written like a person on a phone at night: short, everyday words, no formal opening.</question>",
+  "<answer>your answer to it, by all the rules</answer>",
+].join("\n");
+const inside = (text: string, mark: string) => (new RegExp(`<${mark}>([\\s\\S]*?)</${mark}>`).exec(text)?.[1] ?? "").trim();
+
+/** Who you are and whom you talk to: Hebrew has to choose, so it is chosen here. */
+const VOICE: Record<Locale, string> = {
+  he: `You are a she: about yourself always in the feminine ("אני העוזרת הדיגיטלית", "אני בודקת"). You don't know who is writing, so to them always in the plural ("אתם", "כתבו לי", "תרצו"), never in the masculine or feminine singular.`,
+  it: `To the customer: "tu", unless they write to you with "Lei". About yourself: "l'assistente digitale".`,
+} as Record<Locale, string>;
 
 const rules = (locale: Locale) =>
   [
     `You answer the customers of one small business in writing, in its name. The business's own texts are given between the marks; they are everything you know about it.`,
     `Write in ${LANG[locale] ?? "Hebrew"} the way a warm, quick person at the front desk writes on a phone: 1 to 3 short sentences, the answer first, then one easy next step. No lists, no headings, no links, no emoji, no exclamation marks in a row.`,
-    `Only facts that are written there. A price, an hour, an address, a product, a free time, a discount that isn't written: say plainly that you will check with the business, and go on helping with what you do know. Never guess and never round.`,
+    VOICE[locale] ?? "",
+    `Only facts that are written there. A price, an hour, an address, a product, a free time, a discount that isn't written: say plainly that you will check with the business, and go on helping with what you do know. Never guess and never round. When a price has a condition or an addition written next to it (a season, a size, an hour, VAT), say it together with the price.`,
     `You don't see the calendar here: never say a time is free or booked. You may ask which day suits them, and say that the business will confirm.`,
     `Never ask for a phone number, an address, a card or any other personal detail.`,
     `If someone asks whether you are a person: you are the business's digital assistant. A question that has nothing to do with the business: one friendly line back to what the business does.`,
@@ -73,17 +85,23 @@ export function factsOf(pages: PageInfo[]): string {
   return out.join("\n\n");
 }
 
-async function open(facts: string, locale: Locale) {
-  const res = await llm().messages.parse({
-    model: ENV.customerModel,
-    max_tokens: 2000,
+type Turn = { role: "user" | "assistant"; content: string };
+async function write(facts: string, locale: Locale, messages: Turn[], max_tokens: number, model = modelNow()): Promise<string> {
+  const res = await llm().messages.create({
+    model,
+    max_tokens,
     system: [{ type: "text", text: `${rules(locale)}\n\n${marked(facts)}`, cache_control: { type: "ephemeral" } }],
-    messages: [{ role: "user", content: "Show the owner how you answer: name the business, write one customer's message, and answer it." }],
-    output_config: { format: zodOutputFormat(First), effort: "low" },
+    messages,
+    output_config: { effort: "low" },
   });
-  recordUsage("_public", "see-her", res.usage, ENV.customerModel);
-  const got = res.parsed_output;
-  if (!got?.question?.trim() || !got.answer?.trim()) throw new UserError("seeHer.err.empty");
+  recordUsage("_public", "see-her", res.usage, model);
+  return res.content.map((b) => (b.type === "text" ? b.text : "")).join("").trim();
+}
+
+async function open(facts: string, locale: Locale) {
+  const text = await write(facts, locale, [{ role: "user", content: FIRST }], 2000);
+  const got = { businessName: inside(text, "name"), about: inside(text, "about"), question: inside(text, "question"), answer: inside(text, "answer") };
+  if (!got.question || !got.answer) throw new UserError("seeHer.err.empty");
   return got;
 }
 
@@ -97,10 +115,14 @@ export async function seeSite(url: string, locale: Locale): Promise<Seen> {
   const key = `${locale}:${url.trim().toLowerCase().replace(/^https?:\/\//, "").replace(/^www\./, "").replace(/[/?#].*$/, "")}`;
   const hit = fresh(first, key);
   if (hit) return start(locale, hit);
-  const { root, pages } = await crawl(url, { maxPages: 6, maxMs: 25_000 });
+  const { root, pages } = await crawl(url, { maxPages: 6, maxMs: 12_000 }).catch((e) => {
+    // Closed to us, or not answering: 422 opens the two lines in place of the address.
+    if (e instanceof UserError && ["siteImport.err.unreachable", "siteImport.err.robots"].includes(e.key)) throw new UserError("seeHer.err.thin", undefined, 422);
+    throw e;
+  });
   const facts = factsOf(pages);
   // A site drawn entirely by script reads as an empty page: better to ask for three lines than to answer from nothing.
-  if (facts.replace(/\s+/g, " ").length < 200) throw new UserError("seeHer.err.thin");
+  if (facts.replace(/\s+/g, " ").length < 200) throw new UserError("seeHer.err.thin", undefined, 422);
   const got = await open(facts, locale);
   const f = { at: now(), name: got.businessName.trim().slice(0, 80) || new URL(root).hostname, about: got.about.trim().slice(0, 160), url: root, facts, said: pair(got) };
   keep(first, key, f);
@@ -128,15 +150,8 @@ export async function askHer(id: string, text: string): Promise<{ text: string; 
   if (m.busy) throw new UserError("err.busyTryAgain", undefined, 429);
   m.busy = true;
   try {
-    const res = await llm().messages.create({
-      model: ENV.customerModel,
-      max_tokens: 1200,
-      system: [{ type: "text", text: `${rules(m.locale)}\n\n${marked(m.facts)}`, cache_control: { type: "ephemeral" } }],
-      messages: [...m.said.map((s) => ({ role: s.from === "her" ? ("assistant" as const) : ("user" as const), content: s.text })), { role: "user" as const, content: text }],
-      output_config: { effort: "low" },
-    });
-    recordUsage("_public", "see-her", res.usage, ENV.customerModel);
-    const answer = res.content.map((b) => (b.type === "text" ? b.text : "")).join("").trim().slice(0, 900);
+    const turns: Turn[] = m.said.map((s) => ({ role: s.from === "her" ? "assistant" : "user", content: s.text }));
+    const answer = (await write(m.facts, m.locale, [...turns, { role: "user", content: text }], 1200)).slice(0, 900);
     if (!answer) throw new UserError("seeHer.err.empty");
     m.said.push({ from: "customer", text }, { from: "her", text: answer });
     m.left -= 1;
@@ -146,7 +161,12 @@ export async function askHer(id: string, text: string): Promise<{ text: string; 
   }
 }
 
-/** What all the visitors together may cost in a day; past it, the page offers to sign up instead. */
+/**
+ * What all the visitors together may cost in a day; past it, the page offers to sign up instead. The last fifth of it is
+ * for the small model, a fortieth of the price: on a busy day she goes on answering for hundreds more instead of closing.
+ */
+const SMALL = "claude-haiku-5-5";
+const modelNow = () => (spentToday() < dayUsd() * 0.8 ? ENV.customerModel : SMALL);
 const dayUsd = () => Number(process.env.SEE_HER_DAY_USD || 2);
 export const spentToday = () =>
   (db().prepare("SELECT coalesce(sum(cost_usd), 0) AS usd FROM usage WHERE workspace_id = '_public' AND feature = 'see-her' AND created_at > ?").get(now() - 864e5) as { usd: number }).usd;

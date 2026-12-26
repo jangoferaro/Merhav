@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "rea
 import { Link } from "wouter";
 import { ArrowUp, Loader2 } from "lucide-react";
 import { useI18n } from "../lib/i18n";
-import { api } from "../lib/api";
+import { api, ApiError } from "../lib/api";
 import { motionOff } from "../lib/motion";
 
 /**
@@ -82,7 +82,10 @@ export function SeeHer({ theme, children }: { theme: SeeHerTheme; children: Reac
         setSaid((x) => [...x, s]);
       }
     } catch (err) {
-      if (round.current === mine) setError(err instanceof Error ? err.message : String(err));
+      if (round.current !== mine) return;
+      setError(err instanceof Error ? err.message : String(err));
+      // Their site doesn't open to us: the two lines are already there, nothing to look for.
+      if (err instanceof ApiError && err.status === 422) setNoSite(true);
     } finally {
       if (round.current === mine) setBusy(false);
     }

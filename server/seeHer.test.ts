@@ -3,20 +3,22 @@ import os from "node:os";
 import path from "node:path";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-type Asked = { system: { text: string }[]; messages: { role: string; content: string }[] };
+type Asked = { model: string; system: { text: string }[]; messages: { role: string; content: string }[] };
 const opened: Asked[] = [];
 const asked: Asked[] = [];
 let reply = "כן, אפשר. לאיזה יום נוח לך?";
+const FIRST = "<name>סטודיו נועה</name>\n<about>פילאטיס בקבוצות קטנות</about>\n<question>היי, כמה עולה שיעור?</question>\n<answer>שיעור עולה 80 ₪. רוצים לבוא להתנסות?</answer>";
+let first = FIRST;
 let slow: Promise<void> | null = null;
 vi.mock("./llm", async (orig) => ({
   ...((await orig()) as object),
   llm: () => ({
     messages: {
-      parse: vi.fn(async (o: Asked) => {
-        opened.push(o);
-        return { usage: { input_tokens: 5000, output_tokens: 200 }, parsed_output: { businessName: "סטודיו נועה", about: "פילאטיס בקבוצות קטנות", question: "היי, כמה עולה שיעור?", answer: "שיעור עולה 80 ₪. רוצה לבוא להתנסות?" } };
-      }),
       create: vi.fn(async (o: Asked) => {
+        if (/<question>/.test(o.messages[0].content)) {
+          opened.push(o);
+          return { usage: { input_tokens: 5000, output_tokens: 200 }, content: [{ type: "text", text: first }] };
+        }
         asked.push(structuredClone(o));
         await slow;
         return { usage: { input_tokens: 100, output_tokens: 60, cache_read_input_tokens: 5000 }, content: [{ type: "text", text: reply }] };
@@ -46,6 +48,7 @@ beforeEach(() => {
   forgetMeetings();
   opened.length = asked.length = reads = 0;
   slow = null;
+  first = FIRST;
   db().prepare("DELETE FROM usage").run();
 });
 
@@ -81,8 +84,29 @@ describe("see her answer", () => {
   });
 
   it("asks for words when the site gives nothing to read, and pays nothing for it", async () => {
-    await expect(seeSite("empty.example", "he")).rejects.toMatchObject({ key: "seeHer.err.thin" });
+    await expect(seeSite("empty.example", "he")).rejects.toMatchObject({ key: "seeHer.err.thin", status: 422 });
+    await expect(seeSite("closed.example", "he")).rejects.toMatchObject({ key: "seeHer.err.thin", status: 422 });
     expect(opened).toHaveLength(0);
+  });
+
+  it("reads the same words in the conversation as in the first answer, so they are paid for once", async () => {
+    const r = await seeSite("noa.example", "he");
+    await askHer(r.id, "ויש חניה?");
+    const { messages: _a, ...one } = opened[0] as Asked & { max_tokens?: number }, { messages: _b, ...two } = asked[0] as Asked & { max_tokens?: number };
+    delete one.max_tokens, delete two.max_tokens;
+    expect(two).toEqual(one);
+  });
+
+  it("an answer without its marks is not shown", async () => {
+    first = "Sorry";
+    await expect(seeSite("noa.example", "he")).rejects.toMatchObject({ key: "seeHer.err.empty" });
+  });
+
+  it("on a busy day goes on with the small model before it closes", async () => {
+    const r = await seeSite("noa.example", "he");
+    db().prepare("UPDATE usage SET cost_usd = 1.7").run();
+    await askHer(r.id, "ויש חניה?");
+    expect([opened[0].model === asked[0].model, asked[0].model, roomToday()]).toEqual([false, "claude-haiku-5-5", true]);
   });
 
   it("ends after a few messages, takes one at a time, and doesn't count a failure", async () => {
