@@ -241,7 +241,7 @@ export function listPosts(ws: string) {
 }
 
 export function cancelPost(ws: string, id: string) {
-  db().prepare("DELETE FROM social_posts WHERE id = ? AND workspace_id = ? AND status = 'scheduled'").run(id, ws);
+  db().prepare("DELETE FROM social_posts WHERE id = ? AND workspace_id = ? AND status IN ('scheduled','ready')").run(id, ws);
 }
 
 /** Scheduler: publish what is due. */

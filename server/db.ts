@@ -419,6 +419,9 @@ function migrate(d: DB) {
   addColumnIfMissing(d, "sessions", "created_at", "INTEGER NOT NULL DEFAULT 0");
   d.prepare("UPDATE sessions SET created_at = ? WHERE created_at = 0").run(Date.now());
   addColumnIfMissing(d, "api_keys", "created_by", "TEXT NOT NULL DEFAULT ''");
+  // What a key opens: "" everything a key may do; "posts" only the posts the owner handed to Muse (modules/muse.ts).
+  addColumnIfMissing(d, "api_keys", "scope", "TEXT NOT NULL DEFAULT ''");
+  addColumnIfMissing(d, "api_keys", "used_at", "INTEGER NOT NULL DEFAULT 0");
   // Knowledge a staff member added (not the owner): the team reads it, but it doesn't steer owner actions.
   addColumnIfMissing(d, "docs", "by_owner", "INTEGER NOT NULL DEFAULT 1");
   // The business's one primary owner (who opened it): no other owner can remove them or delete the business.

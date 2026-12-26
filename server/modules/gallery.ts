@@ -78,8 +78,8 @@ export function usesOf(ws: string): Map<string, Use[]> {
     add(p.cover_id, { where: "article", planned: p.status !== "published", at: p.published_at ?? 0, title: p.title, href: `/blog?article=${p.id}` });
   for (const p of db().prepare("SELECT media_id, targets, status, publish_at, results FROM social_posts WHERE workspace_id = ? ORDER BY publish_at DESC LIMIT 1000").all(ws) as PostRow[]) {
     const went = JSON.parse(p.results || "{}") as Record<string, { ok?: boolean }>;
-    for (const where of JSON.parse(p.targets) as ("instagram" | "facebook" | "google")[])
-      if (p.status === "scheduled" || went[where]?.ok) add(p.media_id, { where, planned: p.status === "scheduled", at: p.publish_at, title: "", href: "/social" });
+    for (const where of JSON.parse(p.targets) as ("instagram" | "facebook" | "google" | "muse")[])
+      if (p.status === "scheduled" || p.status === "ready" || went[where]?.ok) add(p.media_id, { where, planned: p.status === "scheduled" || p.status === "ready", at: p.publish_at, title: "", href: "/social" });
   }
   return all;
 }

@@ -5,6 +5,7 @@ import fs from "node:fs";
 import { ENV } from "./env";
 import { applyMarketToHtml } from "../shared/marketHtml";
 import { brandFor } from "../shared/brand";
+import { museOpen } from "./modules/muse";
 import { siteForHost } from "./modules/site";
 
 const root = path.resolve(import.meta.dirname, "..");
@@ -33,7 +34,7 @@ export async function setupClient(app: Express, isProd: boolean) {
       // The dev server never serves the database or the data folder (/@fs/ reaches the whole repo).
       server: { middlewareMode: true, fs: { deny: [".env", ".env.*", "**/data/**", "**/*.db", "**/*.db-*"] } },
       appType: "spa",
-      plugins: [{ name: "market-html", transformIndexHtml: (html: string) => applyMarketToHtml(html, ENV.market) }],
+      plugins: [{ name: "market-html", transformIndexHtml: (html: string) => applyMarketToHtml(html, ENV.market, { muse: museOpen() }) }],
     });
     app.use(vite.middlewares);
     return;
@@ -44,7 +45,7 @@ export async function setupClient(app: Express, isProd: boolean) {
   app.get("*", (req, res) => {
     const index = path.join(dist, "index.html");
     if (!fs.existsSync(index)) return res.status(500).send("Run `npm run build` first.");
-    indexHtml ??= applyMarketToHtml(fs.readFileSync(index, "utf8"), ENV.market);
+    indexHtml ??= applyMarketToHtml(fs.readFileSync(index, "utf8"), ENV.market, { muse: museOpen() });
     // Our home page and every business page: title, description, picture, structured data and the words themselves, for
     // link previews, search engines and AI assistants, which do not all run the page.
     let html = indexHtml;

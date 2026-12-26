@@ -19,6 +19,7 @@ import { OwnNumberCard } from "../components/OwnNumberCard";
 import { VoiceCloneCard } from "../components/VoiceCloneCard";
 import { MeetingCard } from "../components/MeetingCard";
 import { PauseCard } from "../components/Pause";
+import { MuseCard } from "../components/Muse";
 import { SocialCard } from "../components/SocialCard";
 import { MemoriesCard } from "../components/MemoriesCard";
 import { ApprovalsCard } from "../components/ApprovalsCard";
@@ -31,7 +32,7 @@ import { ChangePasswordCard } from "../components/PasswordField";
 const PLACES = [
   { key: "business", icon: Store, holds: [] },
   { key: "phone", icon: MessageCircle, holds: ["whatsapp", "own-number", "assistant", "voice", "video"] },
-  { key: "links", icon: Plug, holds: ["google", "social", "invoicing"] },
+  { key: "links", icon: Plug, holds: ["muse", "google", "social", "invoicing"] },
   { key: "team", icon: Users, holds: ["pause"] },
   { key: "account", icon: ShieldCheck, holds: ["password"] },
 ] as const;
@@ -137,6 +138,7 @@ export default function Settings() {
           )}
           {at === "links" && (
             <>
+              <div id="muse" className="scroll-mt-20"><MuseCard /></div>
               <div id="google" className="scroll-mt-20"><GoogleCard /></div>
               <div id="social" className="scroll-mt-20"><SocialCard /></div>
               <div id="invoicing" className="scroll-mt-20"><InvoicingCard /></div>

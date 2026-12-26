@@ -314,7 +314,7 @@ export function whatsNow(ws: string, who: Who): Now {
     { kind: "decisions", n: (who.owner && who.decisions) || 0, href: "/decisions" },
   ] satisfies NowWait[]).filter((w) => w.n > 0);
 
-  const next: NowNext[] = posts.filter((p) => p.status === "scheduled").map((p) => ({ kind: p.kind === "video" ? "video" : "post", title: titled(p), at: p.publish_at, href: shown(p), where: places(p.targets) }));
+  const next: NowNext[] = posts.filter((p) => p.status === "scheduled" || (p.status === "ready" && p.publish_at > t)).map((p) => ({ kind: p.kind === "video" ? "video" : "post", title: titled(p), at: p.publish_at, href: shown(p), where: places(p.targets) }));
   if (who.owner) {
     for (const c of calls) if (c.status === "queued") next.push({ kind: "call", title: line(c.to_name || c.goal), at: c.due_at, href: place("call"), where: [] });
     for (const c of rows<{ name: string; phone: string; due_at: number }>("callbacks", "SELECT name, phone, due_at FROM lead_callbacks WHERE workspace_id = ? AND status = 'queued' ORDER BY due_at LIMIT 5"))

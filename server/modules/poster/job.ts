@@ -261,7 +261,7 @@ async function finish(p: Poster, d: PosterDesk, faults: Fault[]) {
   db().prepare("INSERT INTO media (id, workspace_id, kind, file, mime, size, title, caption, meta, created_at) VALUES (?,?,'image',?,'image/png',?,?,?,?,?)")
     .run(media, ws, file, png.length, title, caption, JSON.stringify({ format: p.format, poster: id, aiPictures: onPage({ ...NO_FILES, ...drawingOf(q) }, d.pictures()).some(byModel), ...(was ? { replaces: was.id, again: (n || 1) + 1 } : {}) }), now());
   // What was to go up goes up changed.
-  if (was) db().prepare("UPDATE social_posts SET media_id = ?, caption = CASE WHEN caption = ? THEN ? ELSE caption END WHERE workspace_id = ? AND media_id = ? AND status = 'scheduled'").run(media, was.caption, caption, ws, was.id);
+  if (was) db().prepare("UPDATE social_posts SET media_id = ?, caption = CASE WHEN caption = ? THEN ? ELSE caption END WHERE workspace_id = ? AND media_id = ? AND status IN ('scheduled','ready')").run(media, was.caption, caption, ws, was.id);
   savePoster(id, { status: "ready", stage: "", media, caption, faults, stood: null });
   logActivity(ws, "studio", wsText(ws, "activity.imageCreated", { title: title.slice(0, 60) }), { id: media });
   await tellOwner(ws, p.format, "ready", media);

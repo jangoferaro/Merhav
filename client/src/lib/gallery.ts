@@ -40,7 +40,7 @@ export function markOf(p: Piece): { text: string; tone: "wait" | "live" | "plain
   if (p.state) return { text: t(`gallery.state.${p.state}` as MessageKey), tone: "plain" };
   const planned = p.uses.find((u) => u.planned && u.where !== "article"), site = p.uses.find((u) => u.where === "site"), article = p.uses.find((u) => u.where === "article");
   if (planned) return { text: t("gallery.mark.planned"), tone: "plain" };
-  if (p.uses.some((u) => u.where === "instagram" || u.where === "facebook" || u.where === "google")) return { text: t("gallery.mark.posted"), tone: "live" };
+  if (p.uses.some((u) => u.where === "instagram" || u.where === "facebook" || u.where === "google" || u.where === "muse")) return { text: t("gallery.mark.posted"), tone: "live" };
   return site ? { text: t("gallery.mark.site"), tone: "live" } : article ? { text: t("gallery.mark.article"), tone: "plain" } : null;
 }
 

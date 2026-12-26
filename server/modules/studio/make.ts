@@ -47,7 +47,7 @@ export async function correctPiece(ws: string, id: string, x: Compose) {
   const sound = m.format === "reel" && x.format === "reel" ? { music: !!m.music, ...(m.music ? { track: { id: m.music, reused: !!m.musicReused }, words: { ...x.words, music: m.musicBrief ?? x.words.music } } : {}) } : {};
   const piece = await composed(ws, { ...x, ...sound, replaces: id, again: (m.again ?? 1) + 1 });
   db()
-    .prepare("UPDATE social_posts SET media_id = ?, caption = CASE WHEN caption = ? THEN ? ELSE caption END WHERE workspace_id = ? AND media_id = ? AND status = 'scheduled'")
+    .prepare("UPDATE social_posts SET media_id = ?, caption = CASE WHEN caption = ? THEN ? ELSE caption END WHERE workspace_id = ? AND media_id = ? AND status IN ('scheduled','ready')")
     .run(piece.id, was.caption, piece.caption, ws, id);
   return piece;
 }

@@ -174,7 +174,7 @@ export function readCookie(req: Request, name: string): string | null {
 export function resolveAuth(req: Request): AuthContext | null {
   const bearer = req.headers.authorization?.match(/^Bearer\s+(.+)$/i)?.[1];
   if (bearer) {
-    const row = db().prepare("SELECT workspace_id FROM api_keys WHERE key_hash = ?").get(sha256(bearer)) as
+    const row = db().prepare("SELECT workspace_id FROM api_keys WHERE key_hash = ? AND scope = ''").get(sha256(bearer)) as
       | { workspace_id: string }
       | undefined;
     return row ? { user: null, workspaceId: row.workspace_id, via: "api_key" } : null;
@@ -219,12 +219,19 @@ export function requireAdmin(req: Request, res: Response, next: NextFunction) {
   next();
 }
 
-export function createApiKey(workspaceId: string, name: string, createdBy = "") {
+/** A key that opens one thing only. `resolveAuth` does not know it, so it opens nothing else anywhere. */
+export function limitedKey(req: Request, scope: string) {
+  const bearer = req.headers.authorization?.match(/^Bearer\s+(\S+)$/i)?.[1];
+  const row = bearer && scope ? (db().prepare("SELECT id, workspace_id FROM api_keys WHERE key_hash = ? AND scope = ?").get(sha256(bearer), scope) as { id: string; workspace_id: string } | undefined) : undefined;
+  return row ? { id: row.id, workspaceId: row.workspace_id } : null;
+}
+
+export function createApiKey(workspaceId: string, name: string, createdBy = "", scope = "") {
   const raw = `mv_${crypto.randomBytes(24).toString("base64url")}`;
   const id = newId();
   db()
-    .prepare("INSERT INTO api_keys (id, workspace_id, name, key_hash, prefix, created_at, created_by) VALUES (?,?,?,?,?,?,?)")
-    .run(id, workspaceId, name, sha256(raw), raw.slice(0, 7), now(), createdBy);
+    .prepare("INSERT INTO api_keys (id, workspace_id, name, key_hash, prefix, created_at, created_by, scope) VALUES (?,?,?,?,?,?,?,?)")
+    .run(id, workspaceId, name, sha256(raw), raw.slice(0, 7), now(), createdBy, scope);
   return { id, key: raw };
 }
 

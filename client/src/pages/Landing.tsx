@@ -7,6 +7,7 @@ import { motionOff } from "../lib/motion";
 import { Worth } from "../components/Worth";
 import { MotionToggle } from "../components/MotionToggle";
 import { FlappingBee } from "../components/Bee";
+import { MuseHome, museTold } from "../components/MuseHome";
 import { SeeHer } from "../components/SeeHer";
 import LandingIt from "./LandingIt";
 import { HOME } from "@shared/home";
@@ -262,6 +263,7 @@ export default function Landing() {
             <a href="#team" className="transition duration-200 hover:text-ink/70">הצוות</a>
             <a href="#office" className="transition duration-200 hover:text-ink/70">המשרד החי</a>
             <a href="#check" className="transition duration-200 hover:text-ink/70">תראו אותה עונה</a>
+            {museTold() && <a href="#muse" lang="en" className="transition duration-200 hover:text-ink/70">Muse</a>}
             <a href="#worth" className="transition duration-200 hover:text-ink/70">כמה זה חוסך</a>
             <a href="#prices" className="transition duration-200 hover:text-ink/70">מחירים</a>
             <a href="#faq" className="transition duration-200 hover:text-ink/70">שאלות</a>
@@ -313,6 +315,8 @@ export default function Landing() {
           </SeeHer>
         </div>
       </section>
+
+      {museTold() && <MuseHome />}
 
       {/* The team */}
       <section id="team" className="scroll-mt-6 px-6 py-20 md:py-28">

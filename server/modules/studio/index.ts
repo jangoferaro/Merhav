@@ -132,7 +132,7 @@ export function deleteMedia(workspaceId: string, id: string, opts: { replaced?: 
 
 /** Nothing goes on showing what is not there any more: a page would have an empty frame in it, a planned post would fail when its time comes. */
 function letGo(workspaceId: string, id: string) {
-  db().prepare("DELETE FROM social_posts WHERE workspace_id = ? AND media_id = ? AND status = 'scheduled'").run(workspaceId, id);
+  db().prepare("DELETE FROM social_posts WHERE workspace_id = ? AND media_id = ? AND status IN ('scheduled','ready')").run(workspaceId, id);
   db().prepare("DELETE FROM site_photos WHERE workspace_id = ? AND media_id = ?").run(workspaceId, id);
   db().prepare("UPDATE posts SET cover_id = '' WHERE workspace_id = ? AND cover_id = ?").run(workspaceId, id);
   const w = db().prepare("SELECT site_content, brand_kit FROM workspaces WHERE id = ?").get(workspaceId) as { site_content: string | null; brand_kit: string | null } | undefined;
@@ -352,7 +352,7 @@ export async function changeMusic(ws: string, mediaId: string, opts: { brief?: s
   // A later version of it now follows this one.
   db().prepare("UPDATE media SET meta = json_set(meta, '$.replaces', ?) WHERE workspace_id = ? AND json_extract(meta, '$.replaces') = ?").run(id, ws, m.id);
   // What was to go up goes up with the new music.
-  db().prepare("UPDATE social_posts SET media_id = ? WHERE workspace_id = ? AND media_id = ? AND status = 'scheduled'").run(id, ws, m.id);
+  db().prepare("UPDATE social_posts SET media_id = ? WHERE workspace_id = ? AND media_id = ? AND status IN ('scheduled','ready')").run(id, ws, m.id);
   deleteMedia(ws, m.id, { replaced: true });
   return getMedia(ws, id)!;
 }

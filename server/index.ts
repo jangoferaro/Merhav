@@ -16,6 +16,7 @@ import { profile } from "./routes/profile";
 import { calendar } from "./routes/calendar";
 import { google } from "./routes/google";
 import { growth, shareRoute } from "./routes/growth";
+import { muse } from "./routes/muse";
 import { googleLogin } from "./routes/googleLogin";
 import { voice } from "./routes/voice";
 import { billing } from "./routes/billing";
@@ -64,7 +65,7 @@ export function createApp() {
       // Express matches paths whatever their letter case, so the check does too.
       const p = req.path.toLowerCase();
       const appPage = /^\/(login|register|forgot|reset|invite|welcome|dashboard|brain|apps|agents|outbox|results|meeting|google-kit|business|brand|calendar|inbox|settings|plan|studio|launch|social|office|admin|decisions|payments|paga|paga\.js)(\/|$)/.test(p) || p === "/blog" || p === "/blog/";
-      const appApi = /^\/api\/(auth|team|invites|workspaces|account|keys|admin|mcp)(\/|$)/.test(p);
+      const appApi = /^\/api\/(auth|team|invites|workspaces|account|keys|admin|mcp|muse)(\/|$)/.test(p);
       if (appPage || appApi) return res.status(404).type("text").send("Not found");
     }
     // The app's own data (inbox, customers, settings) is never kept by a browser or a cache in between.
@@ -115,6 +116,7 @@ export function createApp() {
     });
   });
   app.all("/api/mcp", (_req, res) => res.status(405).set("Allow", "POST").json({ jsonrpc: "2.0", error: { code: -32000, message: "Method not allowed" }, id: null }));
+  app.use("/api", muse);
   app.use("/api", nowRoutes);
   app.use("/api", gallery);
   app.use("/api", core);

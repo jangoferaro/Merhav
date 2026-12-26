@@ -30,7 +30,7 @@ export type Shot = {
 
 /** Somewhere a piece is in use, or will be. */
 export type Use = {
-  where: "logo" | "site" | "article" | "instagram" | "facebook" | "google";
+  where: "logo" | "site" | "article" | "instagram" | "facebook" | "google" | "muse";
   /** It goes up later, at `at`. */
   planned: boolean;
   at: number;
