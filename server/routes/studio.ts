@@ -5,6 +5,8 @@ import { UserError } from "../errors";
 import { changeMusic, createImageFromScratch, deleteMedia, getMedia, listMedia, mediaPath, saveUpload, writeCopy, type MediaRow } from "../modules/studio";
 import { composed, correctPiece, makePiece } from "../modules/studio/make";
 import { ideaRoom, suggest, taken } from "../modules/studio/ideas";
+import { correctStyle, makeStyle, styleRoom } from "../modules/styles/make";
+import { STYLES } from "../../shared/styles";
 import { filmRoom, makeFilm } from "../modules/reel/job";
 import { changePoster, makePoster, posterRoom } from "../modules/poster/job";
 import { FILM_PHOTOS, POSTER_PHOTOS } from "../../shared/studio";
@@ -20,7 +22,7 @@ studio.use("/studio", requireAuth);
 
 studio.get(
   "/studio",
-  h((req, res) => res.json({ media: listMedia(ws(req)), used: mediaThisMonth(ws(req)), limit: workspacePlan(ws(req)).limits.media, imageGen: imageGenReady(), branded: hasBrandKit(ws(req)), film: filmRoom(ws(req)), poster: posterRoom(ws(req)), ideas: ideaRoom(ws(req)) }))
+  h((req, res) => res.json({ media: listMedia(ws(req)), used: mediaThisMonth(ws(req)), limit: workspacePlan(ws(req)).limits.media, imageGen: imageGenReady(), branded: hasBrandKit(ws(req)), film: filmRoom(ws(req)), poster: posterRoom(ws(req)), ideas: ideaRoom(ws(req)), styles: styleRoom(ws(req)) }))
 );
 
 /** A piece as the screens get it: without where its file is kept. */
@@ -58,6 +60,23 @@ studio.post(
 studio.post(
   "/studio/ideas",
   long("ideas", async (req, res) => res.json(await suggest(ws(req), z.object({ format: Format }).parse(req.body).format)), undefined, (room: { format: string }) => `/studio#${room.format}`)
+);
+
+/** A short film in a style they chose by looking (modules/styles/make.ts); and the same one with other words or colours, which costs nothing. */
+studio.post(
+  "/studio/style",
+  long("clips", async (req, res) => {
+    const a = z.object({ style: z.enum(STYLES), topic: z.string().trim().max(2000).default(""), photoIds: z.array(z.string().max(64)).max(7).default([]) }).parse(req.body), piece = await makeStyle(ws(req), a);
+    taken(ws(req), a.topic);
+    res.json(shown(piece));
+  }, (sent) => ({ title: sent.topic }), (m: { id: string }) => m.id)
+);
+studio.post(
+  "/studio/style/:media",
+  long("clips", async (req, res) => {
+    const x = z.object({ words: z.record(z.string().max(8), z.string().max(120)), look: z.number().int().min(0).max(20) }).parse(req.body);
+    res.json(shown(await correctStyle(ws(req), req.params.media, x)));
+  }, undefined, (m: { id: string }) => m.id)
 );
 
 /** A short film by our director (modules/reel/job.ts): it goes on by itself, and the bar tells how far it is. */

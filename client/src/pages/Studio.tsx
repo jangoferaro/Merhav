@@ -5,11 +5,13 @@ import type { Gallery } from "@shared/gallery";
 import type { MessageKey } from "@shared/i18n";
 import type { NowRun } from "@shared/now";
 import { FILM_PHOTOS, POSTER_PHOTOS, type FilmRoom, type Format, type Idea, type IdeaRoom, type Parts, type Picture, type PosterRoom } from "@shared/studio";
+import type { StyleParts, StyleRoom } from "@shared/styles";
 import { AtWork, Hands, Meanwhile } from "../components/AtWork";
 import { PhotoPick, photosIn } from "../components/PhotoPick";
 import { EMPTY, PieceEditor, type Edited, type Layout } from "../components/PieceEditor";
 import { PublishModal } from "../components/PublishModal";
 import { Face } from "../components/Tiles";
+import { BackToStyles, StyleAsk, StyleFix, StyleGallery, styleNamed } from "../components/Styles";
 import { TwinCard } from "../components/TwinCard";
 import { VideoClips } from "../components/VideoClips";
 import { Button, Card, ErrorText, Input, Label, PageHeader, Spinner, buttonCls, cn, inputCls } from "../components/ui";
@@ -38,8 +40,8 @@ const PICTURES: { key: Picture; icon: LucideIcon }[] = [
 /** For whoever does not know what to write about. */
 const STARTS = ["tip", "service", "question", "us"] as const;
 
-type Made = { id: string; kind: "image" | "video"; title: string; caption: string; meta: { format?: Format; layout?: Layout; parts?: Parts; music?: string; film?: string; poster?: string }; created_at: number };
-type Room = { used: number; limit: number; imageGen: boolean; branded: boolean; film: FilmRoom; poster: PosterRoom; ideas: IdeaRoom };
+type Made = { id: string; kind: "image" | "video"; title: string; caption: string; meta: { format?: Format; layout?: Layout; parts?: Parts; music?: string; film?: string; poster?: string; style?: StyleParts }; created_at: number };
+type Room = { used: number; limit: number; imageGen: boolean; branded: boolean; film: FilmRoom; poster: PosterRoom; ideas: IdeaRoom; styles: StyleRoom };
 /** What is being asked for: it stays when another format is chosen. */
 type Draft = { topic: string; picture?: Picture; photoIds: string[]; wish: string };
 const BLANK: Draft = { topic: "", photoIds: [], wish: "" };
@@ -54,7 +56,8 @@ export default function Studio() {
   const { t } = useI18n();
   const hash = useHash(), kind = MAKES.find((m) => m.key === hash)?.key ?? "post";
   const [, go] = useLocation();
-  const opened = new URLSearchParams(useSearch()).get("piece");
+  const asked = new URLSearchParams(useSearch()), opened = asked.get("piece"), style = styleNamed(asked.get("style"));
+  const [plain, setPlain] = useState(false);
   const [room, setRoom] = useState<Room | null>(null);
   const [g, setG] = useState<Gallery | null>(null);
   const [piece, setPiece] = useState<Made | null>(null);
@@ -78,6 +81,16 @@ export default function Studio() {
     if (shown) {
       setPiece(made.piece);
       setWithout(made.without);
+    }
+    setDraft(BLANK);
+    void load();
+  }, { shown });
+
+  /** A film in a style they chose by looking. */
+  const styled = useWork<Made>("/api/studio/style", (made) => {
+    if (shown) {
+      setPiece(made);
+      setWithout(false);
     }
     setDraft(BLANK);
     void load();
@@ -118,7 +131,8 @@ export default function Studio() {
   const fresh = () => {
     setPiece(null);
     work.setError(null);
-    if (opened) go("/studio" + window.location.hash, { replace: true });
+    styled.setError(null);
+    if (opened || style) go("/studio" + window.location.hash, { replace: true });
   };
   const left = room.limit - room.used, full = left <= 0;
 
@@ -160,7 +174,7 @@ export default function Studio() {
         {MAKES.map(({ key, icon: I }) => {
           const on = kind === key && !piece;
           return (
-            <Link key={key} href={`/studio#${key}`} onClick={() => (setPiece(null), work.setError(null))} aria-current={on || undefined} className={cn("flex items-center gap-2.5 rounded-xl border p-3 transition-colors md:block md:p-4", on ? "border-brand-600 bg-brand-50" : "border-slate-200 bg-white hover:border-brand-500")}>
+            <Link key={key} href={`/studio#${key}`} onClick={() => (setPiece(null), setPlain(false), work.setError(null), styled.setError(null))} aria-current={on || undefined} className={cn("flex items-center gap-2.5 rounded-xl border p-3 transition-colors md:block md:p-4", on ? "border-brand-600 bg-brand-50" : "border-slate-200 bg-white hover:border-brand-500")}>
               <I className="size-5 shrink-0 text-brand-600 md:size-6" strokeWidth={1.6} aria-hidden />
               <span className="block font-medium leading-tight text-slate-900 md:mt-2.5">{t(`studio.make.${key}` as MessageKey)}</span>
               <span className="mt-0.5 hidden text-sm leading-snug text-slate-600 md:block">{t(`studio.make.${key}.text` as MessageKey)}</span>
@@ -170,7 +184,7 @@ export default function Studio() {
       </div>
 
       {piece ? (
-        <Result key={piece.id} piece={piece} without={without} photos={photos} branded={room.branded} onChange={(e) => compose(piece.meta.format ?? "post", e, piece.id)} canChange={room.poster.open.includes(piece.id)} changing={drawing ? { run: atIt } : null} failed={room.poster.last.some((l) => l.of === piece.id && !l.ok)} onAsk={(ask) => change(piece.id, ask)} onMusic={(m) => (setPiece(m), void load())} onAdded={load} onAnother={fresh} />
+        <Result key={piece.id} piece={piece} without={without} photos={photos} branded={room.branded} onChange={(e) => compose(piece.meta.format ?? "post", e, piece.id)} canChange={room.poster.open.includes(piece.id)} changing={drawing ? { run: atIt } : null} failed={room.poster.last.some((l) => l.of === piece.id && !l.ok)} onAsk={(ask) => change(piece.id, ask)} onMusic={(m) => (setPiece(m), void load())} onStyled={(m) => (setPiece(m), void load())} onAdded={load} onAnother={fresh} />
       ) : kind === "video" ? (
         <div className="space-y-4">
           <VideoClips onClipDone={load} />
@@ -182,8 +196,17 @@ export default function Studio() {
         <AtWork run={atIt} first={["poster.stage.words", "poster.stage.building", "poster.stage.eyes", "poster.stage.again"]}>{drawing.idea && <p dir="auto" className="mx-auto mt-6 max-w-sm font-medium text-slate-900">{t("poster.idea", { idea: drawing.idea })}</p>}</AtWork>
       ) : working ? (
         <AtWork run={work.run} first={["now.step.words", ...(working.picture === "new" ? ["now.step.picture" as const] : []), working.format === "reel" ? "now.step.film" : "now.step.page"]} />
+      ) : kind === "reel" && styled.busy ? (
+        <AtWork run={styled.run} first={["now.step.script", "now.step.film"]} />
+      ) : kind === "reel" && room.styles.on && style ? (
+        <StyleAsk key={style} style={style} topic={draft.topic} photoIds={draft.photoIds} photos={photos} left={room.styles.left} full={full} error={styled.error} onTopic={(topic) => setDraft((d) => ({ ...d, topic }))} onPhotos={(photoIds) => setDraft((d) => ({ ...d, photoIds }))} onAdded={load} onMake={(photoIds) => void styled.start({ style, topic: draft.topic.trim(), photoIds })} />
+      ) : kind === "reel" && room.styles.on && !plain ? (
+        <StyleGallery left={room.styles.left} error={styled.error} onPlain={() => setPlain(true)} />
       ) : (
+        <>
+        {kind === "reel" && room.styles.on && <p className="mb-3"><BackToStyles onClick={() => setPlain(false)} /></p>}
         <Ask key={kind} format={kind} draft={draft} onDraft={(x) => setDraft((d) => ({ ...d, ...x }))} photos={photos} room={room} ideas={ideas} full={full} left={left} busy={asking} error={refused ?? work.error ?? (undone ? t(undone) : null)} onMake={make} onSelf={(e) => compose(kind, e)} onAdded={load} />
+        </>
       )}
 
       {last.length > 0 && (
@@ -351,7 +374,7 @@ function Ideas({ room, work, topic, onAsk, onPick }: { room: IdeaRoom; work: Wor
 }
 
 /** What came out, as large as there is room for, and what can be done with it. */
-function Result({ piece: p, without, photos, branded, canChange, changing, failed, onAsk, onChange, onMusic, onAdded, onAnother }: {
+function Result({ piece: p, without, photos, branded, canChange, changing, failed, onAsk, onChange, onMusic, onStyled, onAdded, onAnother }: {
   piece: Made;
   without: boolean;
   photos: ReturnType<typeof photosIn>;
@@ -363,6 +386,7 @@ function Result({ piece: p, without, photos, branded, canChange, changing, faile
   onAsk: (ask: string) => Promise<void>;
   onChange: (e: Edited) => Promise<void>;
   onMusic: (m: Made) => void;
+  onStyled: (m: Made) => void;
   onAdded: () => Promise<unknown>;
   onAnother: () => void;
 }) {
@@ -382,6 +406,7 @@ function Result({ piece: p, without, photos, branded, canChange, changing, faile
     setBusy("");
   };
   const music = useWork<Made>(`/api/studio/media/${p.id}/music`, onMusic), [none, setNone] = useState(false);
+  const styling = useWork<Made>(`/api/studio/style/${p.id}`, onStyled);
   const change = (none: boolean) => (setNone(none), void music.start({ none }));
   return (
     <Card className="grid gap-6 p-4 md:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] md:p-6">
@@ -422,6 +447,7 @@ function Result({ piece: p, without, photos, branded, canChange, changing, faile
                 </div>
               </div>
             )}
+            {p.meta.style && <StyleFix parts={p.meta.style} work={styling} />}
             {p.kind === "video" && format === "reel" && !p.meta.film && (
               <div className="flex flex-wrap items-center gap-2">
                 <Button variant="ghost" onClick={() => change(false)} loading={music.busy && !none} disabled={music.busy}><Music className="size-4" aria-hidden /> {t(p.meta.music ? "studio.musicOther" : "studio.musicAdd")}</Button>
@@ -429,7 +455,7 @@ function Result({ piece: p, without, photos, branded, canChange, changing, faile
                 <Meanwhile on={music.busy} className="basis-full" />
               </div>
             )}
-            <ErrorText error={music.error ?? error ?? (failed ? t("poster.failed") : null)} />
+            <ErrorText error={styling.error ?? music.error ?? error ?? (failed ? t("poster.failed") : null)} />
             {p.caption && (
               <section>
                 <div className="mb-1 flex items-center justify-between gap-2">
@@ -440,7 +466,7 @@ function Result({ piece: p, without, photos, branded, canChange, changing, faile
               </section>
             )}
             {p.meta.music && <p className="text-xs text-slate-500">{t("studio.musicNote")}</p>}
-            <button type="button" onClick={onAnother} className="text-sm font-medium text-brand-600 underline underline-offset-2">{t("studio.another")}</button>
+            <button type="button" onClick={onAnother} className="text-sm font-medium text-brand-600 underline underline-offset-2">{t(p.meta.style ? "style.other" : "studio.another")}</button>
           </div>
         )}
       </div>

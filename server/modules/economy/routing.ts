@@ -107,6 +107,7 @@ export const ROUTES: Record<string, RouteDef> = {
   "studio:highlights": { tier: "standard", model: SONNET, effort: "medium", why: "pick moments from a given transcript", prove: "8 recordings: chosen moments within the transcript, blind" },
   "chances:offer": { tier: "advanced", why: "creative: an offer that fits this business only, out of its own numbers" },
   "studio:ideas": { tier: "advanced", why: "creative: ideas for the next piece, out of what is known of the business" },
+  "studio:style": { tier: "advanced", why: "creative: the few words of a short film, out of what is known of the business and its pictures" },
   "studio:script": { tier: "advanced", why: "creative: a film script" },
   design_concepts: { tier: "advanced", why: "creative concepts (S2 tests cheaper makers)" },
   design_plan: { tier: "advanced", why: "the design plan (S3)" },

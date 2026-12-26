@@ -79,6 +79,7 @@ export const SITES: Site[] = [
   S("poster:words", "server/modules/poster/words.ts", "anthropic", "structured", "the copywriter finds the words of a post or a story, several ways", ["public", "judgement"], "advanced", BU),
   S("poster:make", "server/modules/poster/job.ts", "anthropic", "agent-loop", "our designer makes a post or a story from an empty sheet", ["public", "judgement"], "advanced", BU),
   S("poster:eyes", "server/modules/poster/job.ts", "anthropic", "structured", "someone who never saw the piece says what they see, before the owner does", ["judgement"], "advanced", BU),
+  S("studio:style", "server/modules/styles/make.ts", "anthropic", "structured", "the few words of a short film in the style the owner chose, with their pictures in sight", ["customer-words", "judgement", "public"], "advanced", BU),
   S("film:make", "server/modules/reel/job.ts", "anthropic", "agent-loop", "our director makes a short film from an empty file", ["public", "judgement"], "advanced", BU),
   S("film:eyes", "server/modules/reel/job.ts", "anthropic", "structured", "someone who never saw the film says what they see, before the owner does", ["judgement"], "advanced", BU),
   S("logo:make", "server/modules/logo/job.ts", "anthropic", "agent-loop", "our designer draws a business's logo from nothing", ["public", "judgement"], "advanced", BU),

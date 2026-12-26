@@ -224,6 +224,8 @@ const crossTenant: Probe[] = [
   ["GET", `/api/studio/media/${mediaB}/file`],
   ["POST", "/api/studio/media/reelB/music", { none: true }],
   ["GET", "/api/studio/piece/reelB"],
+  ["POST", "/api/studio/style/reelB", { words: { w1: "x" }, look: 0 }],
+  ["POST", "/api/studio/style", { style: "riso", photoIds: [mediaB] }],
   ["POST", "/api/studio/create", { format: "reel", layout: "bold", copy: { headline: "x" }, replaces: "reelB" }],
   ["POST", "/api/studio/make", { format: "post", topic: "pwned", picture: "mine", photoIds: [mediaB] }],
   ["DELETE", `/api/studio/media/${mediaB}`],

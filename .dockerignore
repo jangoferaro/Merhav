@@ -18,6 +18,7 @@ scripts
 !scripts/start.sh
 !scripts/fetch-sam.mjs
 !scripts/fetch-depth.mjs
+!scripts/fetch-person.mjs
 server/**/fixtures
 server/**/__snapshots__
 server/**/evidence.ts

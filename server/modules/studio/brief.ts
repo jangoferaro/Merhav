@@ -104,7 +104,7 @@ export async function crackBrief(ws: string, topic: string, opts: { concept?: st
       "What is NOT an idea: a list of the business's services or departments, a slogan, 'we are here for you', a feature tour. " +
       "An idea has a turn: a before and an after, a problem and its answer, something the customer recognises from their own day, shown so they feel it. " +
       "Its pictures are the customer's real evidence (the phone lighting up at 23:40, the paper diary full of crossed-out names), never generic studio props (desk lamps, notebooks, ring lights). " +
-      "The first second decides whether anyone sees the rest: words on screen at once, and one of the openings that work in measured films: the problem in one line, the result first, a question answered within seconds, or the name card. " +
+      "The first second decides whether anyone sees the rest: words on screen at once, and one of the openings that work in measured films: the problem in one line, the result first, a question answered within seconds, or the name card. Most people are gone after three seconds: by then somebody who has never heard of the business knows what it offers, in plain words, never kept for the end. " +
       (given
         ? "This time the business's creative lead has already chosen the idea (below, THE CREATIVE LEAD'S IDEA). It is theirs: do not replace it and write no alternatives. Your one concept is that idea, and your work is to develop it: how it plays, why only this business could run it, the customer, the moment, the tension, the truth, the promise and the film format that carries it best. "
         : free

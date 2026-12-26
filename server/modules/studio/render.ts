@@ -276,6 +276,63 @@ export function renderFrameStills(o: { frame: (f: number) => string; width: numb
   return job;
 }
 
+type Stage = Window & { ready?: number; broke?: string; D?: number; FPS?: number; draw?: (t: number) => void; spilled?: () => string[] };
+/** A page that draws any moment it is asked for (`draw(t)`, modules/styles/stage): open and ready. */
+async function openStage(b: Browser, html: string, scale = 1) {
+  const page = await b.newPage({ viewport: { width: 1080, height: 1920 }, deviceScaleFactor: scale });
+  await page.route("**", (r) => (/^(data|blob|about):/.test(r.request().url()) ? r.continue() : r.abort()));
+  await page.setContent(html, { waitUntil: "load" });
+  await page.waitForFunction(() => (window as Stage).ready || (window as Stage).broke, undefined, { timeout: 30_000 });
+  const s = await page.evaluate(() => { const w = window as Stage; return { broke: w.broke ?? "", seconds: w.D ?? 0, fps: w.FPS ?? 30, spilled: w.spilled?.() ?? [] }; });
+  if (s.broke) throw new Error(`stage: ${s.broke}`);
+  return { page, ...s, shot: async (t: number) => (await page.evaluate((x) => (window as Stage).draw!(x), t), page.screenshot({ type: "jpeg", quality: 93, clip: { x: 0, y: 0, width: 1080, height: 1920 } })) };
+}
+/** The whole of it as a video, 30 pictures a second; a few pages side by side draw it, so nobody waits long behind it. */
+export function renderStage(html: string, outFile: string): Promise<{ seconds: number; spilled: string[] }> {
+  return withBrowser(async (b) => {
+    const { spawn } = await import("node:child_process"), { ffmpegPath } = await import("./video"), first = await openStage(b, html), pages = [first];
+    try {
+      for (let i = 1; i < 3; i++) pages.push(await openStage(b, html));
+      const n = Math.round(first.seconds * first.fps), shots = new Map<number, Promise<Buffer>>();
+      const ff = spawn(ffmpegPath(), ["-y", "-f", "image2pipe", "-framerate", String(first.fps), "-c:v", "mjpeg", "-i", "-", "-vf", "fps=30,scale=in_range=pc:out_range=tv,format=yuv420p", "-c:v", "libx264", "-preset", "fast", "-crf", "19", "-maxrate", "12M", "-bufsize", "24M", "-movflags", "+faststart", outFile], { stdio: ["pipe", "ignore", "pipe"] });
+      let err = "";
+      ff.stderr.on("data", (d) => (err = (err + d).slice(-2000)));
+      ff.stdin.on("error", () => {});
+      const done = new Promise<void>((yes, no) => (ff.on("error", no), ff.on("close", (c) => (c === 0 ? yes() : no(new Error(`ffmpeg failed (${c}): ${err.split("\n").slice(-4).join(" ")}`))))));
+      done.catch(() => {});
+      try {
+        const lane = pages.map(() => Promise.resolve() as Promise<unknown>);
+        const ask = (f: number) => { const l = f % pages.length, s = lane[l].then(() => pages[l].shot(f / first.fps)); s.catch(() => {}); lane[l] = s.catch(() => {}); shots.set(f, s); };
+        for (let f = 0; f < n; f++) {
+          for (let k = f; k < Math.min(n, f + 2 * pages.length); k++) if (!shots.has(k)) ask(k);
+          const s = await shots.get(f)!;
+          shots.delete(f);
+          if (!ff.stdin.write(s)) await Promise.race([new Promise((r) => ff.stdin.once("drain", r)), done]);
+        }
+        ff.stdin.end();
+        await done;
+      } catch (e) {
+        ff.kill("SIGKILL");
+        throw e;
+      }
+      return { seconds: n / first.fps, spilled: first.spilled };
+    } finally {
+      await Promise.all(pages.map((p) => p.page.close().catch(() => {})));
+    }
+  }, 240_000);
+}
+export function stageStills(html: string, at: number[], scale = 0.5): Promise<{ seconds: number; spilled: string[]; images: Buffer[] }> {
+  return withBrowser(async (b) => {
+    const s = await openStage(b, html, scale), images: Buffer[] = [];
+    try {
+      for (const k of at) images.push(await s.shot(k * (s.seconds - 0.04)));
+      return { seconds: s.seconds, spilled: s.spilled, images };
+    } finally {
+      await s.page.close();
+    }
+  }, 120_000);
+}
+
 /** Every run of text on a designed page (a post, a slide): its words, its box, its font, and whether a box cuts it. */
 export type TextRun = { text: string; box: Box; family: string; font: boolean; clipped: boolean };
 const MEASURE_TEXT = `() => {
