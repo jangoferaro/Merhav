@@ -9,7 +9,10 @@ export const PLAN_KEYS = ["free", "starter", "pro", "business", "personal"] as c
 /** The plans a business chooses from. "personal" is the assistant alone, for a person (Israel only). */
 export const BUSINESS_PLAN_KEYS = ["free", "starter", "pro", "business"] as const;
 export type PlanKey = (typeof PLAN_KEYS)[number];
-export const TRIAL_DAYS = 30;
+export const TRIAL_DAYS = 14;
+/** Whoever signed up before this moment was promised thirty days, and keeps them. */
+export const LONGER_TRIAL_UNTIL = Date.UTC(2026, 11, 26, 12);
+export const trialDaysOf = (createdAt: number) => (createdAt < LONGER_TRIAL_UNTIL ? 30 : TRIAL_DAYS);
 
 export type PlanLimits = {
   /** AI replies per calendar month: agent turns (all channels), business-brain answers, AI building. */

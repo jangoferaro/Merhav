@@ -60,7 +60,7 @@ const AI = { me: "new pictures of the owner out of their own photos too", things
 async function stands(ws: string): Promise<{ is: string; todo: string }> {
   const j = await job(), live = livePage(ws), next = nextPage(ws), wait = j.waits(ws), n = j.leftOf(ws).changes;
   // What it costs them, and what is left: an owner asks for the price before anything else.
-  const free = freeMonth(ws), mine = `part of their ${free ? "free month" : "plan"}`;
+  const free = freeMonth(ws), mine = `part of their ${free ? "free trial" : "plan"}`;
   // A site made in the free month: online in that month, and after it with a plan. Nobody may find that out only when it is gone.
   const month = freeUntil(ws), kept = "without one the standard page takes its place, and this site is kept as it is until they are";
   const stays = month && !month.over ? ` It is ${mine}, which ends on ${j.dayOf(ws, month.until)}. After that day it stays online only when they are on a plan (${plans(ws)}); ${kept}. Say so when they ask what it costs or how long it stays, plainly and never as a threat.` : "";
@@ -75,7 +75,7 @@ async function stands(ws: string): Promise<{ is: string; todo: string }> {
     };
   if (next) {
     const waiting = j.toApprove(next).filter((x) => x.approved !== true).length;
-    if (asleep(next)) return { is: `A site was built for them in their free month, and never put online. That month is over.${idea(next.plan)}`, todo: `It is kept as it is, and goes online once they are on a plan: ${plans(ws)}. Until then visitors see the standard page.` };
+    if (asleep(next)) return { is: `A site was built for them in their free trial, and never put online. That trial is over.${idea(next.plan)}`, todo: `It is kept as it is, and goes online once they are on a plan: ${plans(ws)}. Until then visitors see the standard page.` };
     return {
       is: `A ${live ? "new version" : "site"} is ready and waits for the owner to look at it; it is not online yet.${idea(next.plan)}`,
       todo: `On that screen they scroll through it,${waiting ? ` say yes or no to each picture made with AI (${waiting} still wait for that),` : ""} and put it online with one press. You cannot do that for them (publish_business_page is only for the standard page). ${locked(ws) ? "Changes are for businesses on a paid plan, and this one is not on one now." : `${change} What they sent or asked for while it was being built is not on it yet: it goes into their next change.${anew}`}${stays}`,
@@ -85,7 +85,7 @@ async function stands(ws: string): Promise<{ is: string; todo: string }> {
     const s = getSiteSettings(ws);
     if (asleep(live))
       return {
-        is: `It was built in their free month, which is over, and they are on no plan: visitors see the standard page now, and the site is kept as it is.${idea(live.plan)}`,
+        is: `It was built in their free trial, which is over, and they are on no plan: visitors see the standard page now, and the site is kept as it is.${idea(live.plan)}`,
         todo: `It is back online by itself the moment they are on a plan: ${plans(ws)}. Changes come with a plan too. Say it plainly when the site comes up; never say that it is lost.`,
       };
     return {
@@ -109,7 +109,7 @@ async function stands(ws: string): Promise<{ is: string; todo: string }> {
   ].filter(Boolean).join(" ");
   return {
     is: "None has been built for them yet, and it can begin now.",
-    todo: `It is ${mine}, at no extra price, the pictures made for it too: ${sites === 1 ? "one new site" : `${sites} new sites`}${free ? "" : " in any 30 days"}${later ? `, and after it ${later < j.LIMITS().changes ? "at least " : ""}${later === 1 ? "one change" : `${later} changes`} to it in that time` : ""}.${month ? ` That month ends on ${j.dayOf(ws, month.until)}: after it the site stays online only with a paid plan; ${kept}. Say that together with the offer, in the same message. Changes to it, and further sites, come with a plan too: ${plans(ws)}.` : ""} It is one page, for phone and computer, with their services, prices, hours and contact details straight from the business profile (a price changed there changes on it too), and, when their number has WhatsApp, a button that opens a ready message there. Offer it in one line when they want a website or more customers, or find their page ordinary: once, never pushing. ${first} What makes it good is theirs: photos from their phone, of themselves, the place, the work and what they sell (${photos || "none"} so far; best added on that screen, many at once and in their full size; one they send here can go in too), and their own words (${words.length ? `still missing: ${words.join(", ")}` : "all there"}). Ask for one thing at a time, and begin without it when they would rather not wait. They may choose the kind of site and how far its idea goes${examplesFor(localeOf(ws)).length ? " (finished examples of the kinds can be opened on that screen: tell them so once)" : ""}, or leave both to the designer; what else they ask for on it goes along in their own words (wants)${wordsOf(ws) ? `, and this they have asked for already: "${wordsOf(ws)}"` : ""}. After a clear yes to exactly this, start it with build_site_page.`.replace(/ {2,}/g, " "),
+    todo: `It is ${mine}, at no extra price, the pictures made for it too: ${sites === 1 ? "one new site" : `${sites} new sites`}${free ? "" : " in any 30 days"}${later ? `, and after it ${later < j.LIMITS().changes ? "at least " : ""}${later === 1 ? "one change" : `${later} changes`} to it in that time` : ""}.${month ? ` That trial ends on ${j.dayOf(ws, month.until)}: after it the site stays online only with a paid plan; ${kept}. Say that together with the offer, in the same message. Changes to it, and further sites, come with a plan too: ${plans(ws)}.` : ""} It is one page, for phone and computer, with their services, prices, hours and contact details straight from the business profile (a price changed there changes on it too), and, when their number has WhatsApp, a button that opens a ready message there. Offer it in one line when they want a website or more customers, or find their page ordinary: once, never pushing. ${first} What makes it good is theirs: photos from their phone, of themselves, the place, the work and what they sell (${photos || "none"} so far; best added on that screen, many at once and in their full size; one they send here can go in too), and their own words (${words.length ? `still missing: ${words.join(", ")}` : "all there"}). Ask for one thing at a time, and begin without it when they would rather not wait. They may choose the kind of site and how far its idea goes${examplesFor(localeOf(ws)).length ? " (finished examples of the kinds can be opened on that screen: tell them so once)" : ""}, or leave both to the designer; what else they ask for on it goes along in their own words (wants)${wordsOf(ws) ? `, and this they have asked for already: "${wordsOf(ws)}"` : ""}. After a clear yes to exactly this, start it with build_site_page.`.replace(/ {2,}/g, " "),
   };
 }
 

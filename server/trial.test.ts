@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterAll, describe, expect, it, vi } from "vitest";
 import { db, openDb, setDb } from "./db";
 
 setDb(openDb(":memory:"));
@@ -7,6 +7,9 @@ const t = await import("./modules/trial");
 const { deleteWorkspace } = await import("./modules/deleteAccount");
 const trialEnd = (ws: string) => (db().prepare("SELECT trial_ends_at FROM workspaces WHERE id = ?").get(ws) as { trial_ends_at: number }).trial_ends_at;
 const DAY = 864e5;
+// After the change of 26 December 2026: new businesses get fourteen days.
+vi.useFakeTimers({ toFake: ["Date"], now: Date.UTC(2027, 0, 5, 10) });
+afterAll(() => void vi.useRealTimers());
 
 describe("one trial per business", () => {
   it("e-mail spellings are one person", () => {
@@ -15,12 +18,27 @@ describe("one trial per business", () => {
     expect(t.siteKey("https://www.Studio.co.il/about")).toBe("site:studio.co.il");
   });
 
-  it("sign-up gives a short trial; verifying the e-mail makes it the full 30 days", () => {
+  it("sign-up gives a short trial; verifying the e-mail makes it the full fourteen days", () => {
     const a = createUserWithWorkspace("dana@biz.co.il", "דנה", "tramonto-verde-42", "סטודיו");
     expect(trialEnd(a.workspaceId)).toBeLessThan(Date.now() + 4 * DAY);
     db().prepare("UPDATE users SET email_verified = 1 WHERE id = ?").run(a.userId);
     t.onEmailVerified(a.userId);
-    expect(trialEnd(a.workspaceId)).toBeGreaterThan(Date.now() + 29 * DAY);
+    expect(trialEnd(a.workspaceId)).toBeGreaterThan(Date.now() + 13 * DAY);
+    expect(trialEnd(a.workspaceId)).toBeLessThanOrEqual(Date.now() + 14 * DAY);
+  });
+
+  it("whoever signed up before the change keeps the thirty days they were promised, also when they verify after it", () => {
+    const at = Date.now(), signed = Date.UTC(2026, 11, 26, 9);
+    try {
+      vi.setSystemTime(signed);
+      const google = createUserWithWorkspace("before@g.co.il", "לפני", "tramonto-verde-42", "ותיקים", "he", { verified: true });
+      const late = createUserWithWorkspace("late@g.co.il", "לפני", "tramonto-verde-42", "מאחרים");
+      vi.setSystemTime(Date.UTC(2027, 0, 12, 9)); // seventeen days on
+      t.onEmailVerified(late.userId);
+      for (const x of [google, late]) expect(trialEnd(x.workspaceId)).toBe(signed + 30 * DAY);
+    } finally {
+      vi.setSystemTime(at);
+    }
   });
 
   it("deleting and signing up again, or another spelling of the e-mail, brings no new trial", () => {
@@ -35,7 +53,7 @@ describe("one trial per business", () => {
     t.noteIdentity(x.workspaceId, "phone", "+972501234567");
     t.noteIdentity(x.workspaceId, "site", "one.co.il");
     const y = createUserWithWorkspace("y@two.com", "Y", "tramonto-verde-42", "Two", "he", { verified: true });
-    expect(trialEnd(y.workspaceId)).toBeGreaterThan(Date.now() + 29 * DAY);
+    expect(trialEnd(y.workspaceId)).toBeGreaterThan(Date.now() + 13 * DAY);
     t.noteIdentity(y.workspaceId, "phone", "+972501234567");
     expect(trialEnd(y.workspaceId)).toBeLessThanOrEqual(Date.now());
     const z = createUserWithWorkspace("z@three.com", "Z", "tramonto-verde-42", "Three", "he", { verified: true });
@@ -64,8 +82,8 @@ describe("abusing the free trial", () => {
       t.onEmailVerified(u.userId);
       full.push(u.workspaceId);
     }
-    // The first ones got the full month; the one past the bar keeps the short trial.
-    for (const ws of full.slice(0, t.FULL_TRIALS_PER_NETWORK)) expect(trialEnd(ws)).toBeGreaterThan(Date.now() + 29 * DAY);
+    // The first ones got the full trial; the one past the bar keeps the short trial.
+    for (const ws of full.slice(0, t.FULL_TRIALS_PER_NETWORK)) expect(trialEnd(ws)).toBeGreaterThan(Date.now() + 13 * DAY);
     expect(trialEnd(full.at(-1)!)).toBeLessThan(Date.now() + 4 * DAY);
 
     // Another network is not affected.
@@ -73,7 +91,7 @@ describe("abusing the free trial", () => {
     t.noteSignupNetwork(other.workspaceId, "198.51.100.7");
     db().prepare("UPDATE users SET email_verified = 1 WHERE id = ?").run(other.userId);
     t.onEmailVerified(other.userId);
-    expect(trialEnd(other.workspaceId)).toBeGreaterThan(Date.now() + 29 * DAY);
+    expect(trialEnd(other.workspaceId)).toBeGreaterThan(Date.now() + 13 * DAY);
 
     // A Google sign-up (already verified) from the crowded network is shortened too.
     const g = createUserWithWorkspace("google@net-test.co.il", "בעלים", "x".repeat(24), "עסק גוגל", "he", { verified: true });

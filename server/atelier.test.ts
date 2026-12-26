@@ -1242,7 +1242,7 @@ describe("what pages may cost in a month", () => {
     expect(fails(() => job.buildPage(a.ws, { from: store.pagesOf(a.ws)[0].id, ask: "x" }))).toBe("sitePage.err.trial");
     // What the team says of it: part of the free month, and what comes after it belongs to the plans.
     const says1 = async (ws: string) => sitePrompt(ws, { id: "m", catalog_key: "ceo" }, { starts: true });
-    expect(await says1(b.ws)).toMatch(/It is part of their free month, at no extra price, the pictures made for it too: one new site\. That month ends on [\d.]+: after it the site stays online only with a paid plan; .*Say that together with the offer, in the same message\. Changes to it, and further sites, come with a plan too: .*₪169/);
+    expect(await says1(b.ws)).toMatch(/It is part of their free trial, at no extra price, the pictures made for it too: one new site\. That trial ends on [\d.]+: after it the site stays online only with a paid plan; .*Say that together with the offer, in the same message\. Changes to it, and further sites, come with a plan too: .*₪169/);
     store.savePage(store.pagesOf(a.ws)[0].id, { status: "ready" });
     expect(job.waits(a.ws)).toEqual({ why: "trial", until: 0 });
     for (const x of ["For now no change can begin", translate("he", "sitePage.err.trial"), "₪169", "none can begin for now"]) expect(await says1(a.ws)).toContain(x);
@@ -2175,7 +2175,7 @@ describe.each(["he", "it"] as const)("the team knows the site our designer build
       // Before anything is built: on the screen, in the offer and in the talk.
       expect((await card()).month).toEqual({ until, over: false });
       expect(await nextNudge(b.ws)).toMatchObject({ key: "siteNew", says: "siteMonth" });
-      expect(await b.lead()).toContain(`That month ends on ${month.date}`);
+      expect(await b.lead()).toContain(`That trial ends on ${month.date}`);
       const p = await ready(b);
       job.publishPage(b.ws, p.id);
       expect([await seen(), (await card()).month, store.getPage(b.ws, p.id)!.trial]).toEqual(["theirs", { until, over: false }, 1]);

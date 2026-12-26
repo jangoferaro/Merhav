@@ -1,6 +1,6 @@
 import crypto from "node:crypto";
 import { db, now, logActivity } from "../db";
-import { TRIAL_DAYS } from "../../shared/plans";
+import { trialDaysOf } from "../../shared/plans";
 import { wsText } from "../locale";
 
 /**
@@ -85,7 +85,7 @@ function endTrial(ws: string) {
 /** At sign-up: the trial's length (0 when this e-mail already had one). */
 export function signupTrialEnd(email: string, verified: boolean) {
   if (usedBy(emailKey(email), "")) return now();
-  return now() + (verified ? TRIAL_DAYS : PROVISIONAL_DAYS) * 864e5;
+  return now() + (verified ? trialDaysOf(now()) : PROVISIONAL_DAYS) * 864e5;
 }
 
 /** The new business is recorded under its owner's e-mail (once verified, the trial is the full one). */
@@ -116,7 +116,8 @@ export function onEmailVerified(userId: string) {
     }
     // Verifying late (after the short trial ran out) still gets the rest of the full one.
     const plan = (db().prepare("SELECT plan FROM workspaces WHERE id = ?").get(w.id) as { plan: string }).plan;
-    if (plan === "free" && w.created_at + TRIAL_DAYS * 864e5 > now()) db().prepare("UPDATE workspaces SET trial_ends_at = ?, trial_full = 1 WHERE id = ?").run(w.created_at + TRIAL_DAYS * 864e5, w.id);
+    const full = w.created_at + trialDaysOf(w.created_at) * 864e5;
+    if (plan === "free" && full > now()) db().prepare("UPDATE workspaces SET trial_ends_at = ?, trial_full = 1 WHERE id = ?").run(full, w.id);
     else db().prepare("UPDATE workspaces SET trial_full = 1 WHERE id = ?").run(w.id);
   }
 }
