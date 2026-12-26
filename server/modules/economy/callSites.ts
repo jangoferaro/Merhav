@@ -109,6 +109,7 @@ export const SITES: Site[] = [
   // --- direct SDK calls outside budgeted(): usage row only, no reservation ---
   S("niqqud", "server/modules/niqqud.ts", "anthropic", "text", "Hebrew vowel points before speech (letters checked in code)", [], "cheap", ["usage"]),
   S("site-check", "server/modules/siteCheck.ts", "anthropic", "structured", "public site check (no workspace: '_public')", ["public"], "cheap", ["usage"]),
+  S("see-her", "server/modules/seeHer.ts", "anthropic", "text", "the home page's demo: she answers a customer of the visitor's business (no workspace: '_public'; a daily ceiling in dollars)", ["public", "customer-words"], "advanced", ["usage"]),
   // --- paid services, not text models ---
   S("tts", "server/modules/tts.ts", "openai", "tts", "voice answers (OpenAI TTS / gpt-audio / ElevenLabs); usage row, estimated from characters", ["customer-words"], "advanced", ["usage"]),
   S("stt", "server/modules/transcribe.ts", "openai", "stt", "voice notes, dictation, meetings; usage row, estimated from minutes", [], "cheap", ["usage"]),

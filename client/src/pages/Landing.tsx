@@ -6,7 +6,7 @@ import { useReveal } from "../lib/reveal";
 import { motionOff } from "../lib/motion";
 import { MotionToggle } from "../components/MotionToggle";
 import { FlappingBee } from "../components/Bee";
-import { SiteCheck } from "../components/SiteCheck";
+import { SeeHer } from "../components/SeeHer";
 import LandingIt from "./LandingIt";
 import { HOME } from "@shared/home";
 import { PRICES, SITE_PRICE, TRIAL_DAYS } from "@shared/plans";
@@ -260,7 +260,7 @@ export default function Landing() {
           <nav className="ms-auto hidden items-center gap-7 font-medium md:flex">
             <a href="#team" className="transition duration-200 hover:text-ink/70">הצוות</a>
             <a href="#office" className="transition duration-200 hover:text-ink/70">המשרד החי</a>
-            <a href="#check" className="transition duration-200 hover:text-ink/70">בדיקה חינמית</a>
+            <a href="#check" className="transition duration-200 hover:text-ink/70">תראו אותה עונה</a>
             <a href="#how" className="transition duration-200 hover:text-ink/70">איך זה עובד</a>
             <a href="#prices" className="transition duration-200 hover:text-ink/70">מחירים</a>
             <a href="#faq" className="transition duration-200 hover:text-ink/70">שאלות</a>
@@ -304,14 +304,12 @@ export default function Landing() {
         שיווק <span className="mx-3 text-orange">•</span> לידים <span className="mx-3 text-orange">•</span> מכירות
       </div>
 
-      {/* The free check: their own site, read for them */}
+      {/* The result itself: their own business, answering its customer */}
       <section id="check" className="scroll-mt-6 bg-white px-6 py-20 md:py-24">
-        <div className="mx-auto max-w-4xl">
-          <h2 data-reveal className="text-4xl font-bold md:text-5xl">בדיקה חינמית לעסק שלכם.</h2>
-          <p data-reveal className="mt-4 max-w-2xl text-lg text-ink/75">כתבו את כתובת האתר. תוך פחות מדקה תראו מה הבנו על העסק, ואיפה לקוחות נשארים בלי תשובה.</p>
-          <div className="mt-8">
-            <SiteCheck theme={{ card: "bg-cream", button: "bg-orange text-ink hover:-translate-y-0.5 hover:shadow-lg hover:shadow-orange/30", muted: "text-ink/70", gap: "text-orange", ok: "text-forest", input: "bg-cream text-ink ring-1 ring-forest/20 focus-visible:ring-orange" }} />
-          </div>
+        <div className="mx-auto max-w-6xl">
+          <SeeHer theme={{ button: "bg-orange text-ink hover:-translate-y-0.5 hover:shadow-lg hover:shadow-orange/30", input: "bg-cream text-ink ring-1 ring-forest/20 focus-visible:ring-orange", muted: "text-ink/70", bar: "bg-forest text-cream", her: "bg-orange text-ink", ground: "bg-cream", night: "bg-forest text-cream" }}>
+            <h2 data-reveal className="text-4xl font-bold md:text-5xl">הדביקו את האתר שלכם. תראו אותה עונה ללקוח.</h2>
+          </SeeHer>
         </div>
       </section>
 

@@ -117,7 +117,14 @@ export default function Welcome() {
   const QUESTIONS = zero ? [...BASE.slice(0, -1), ...(isStandInName(me?.workspace?.name ?? "") ? [NAME] : []), STORY, PUBLIC, { ...BASE[BASE.length - 1], hint: "welcome.hint.phoneZero" as const }] : BASE;
   const [step, setStep] = useState(-2); // -2: your name; -1: hello; 0..n-1: questions; n: building / done
   const [answers, setAnswers] = useState<{ q: string; a: string }[]>([]);
-  const [text, setText] = useState("");
+  // What they told about the business on the home page, if they did: already written for them.
+  const [text, setText] = useState(() => {
+    try {
+      return localStorage.getItem("see-her-told") ?? "";
+    } catch {
+      return "";
+    }
+  });
   const [followup, setFollowup] = useState("");
   const [asked, setAsked] = useState(""); // the first answer when a follow-up is open
   const [busy, setBusy] = useState(false);

@@ -14,7 +14,7 @@ import { MotionToggle } from "../components/MotionToggle";
 import { LEGAL_IT } from "./LegalIt";
 import { PRICES, SITE_PRICE, TRIAL_DAYS } from "@shared/plans";
 import { HomePrices } from "../components/HomePrices";
-import { SiteCheck } from "../components/SiteCheck";
+import { SeeHer } from "../components/SeeHer";
 
 /*
  * Landing page for the Italian market (AIGENTI.it), written for every small business owner:
@@ -127,7 +127,7 @@ export default function LandingIt() {
         <header className="relative z-10 mx-auto flex max-w-6xl items-center justify-between gap-3 px-5 py-4 md:px-6 md:py-5">
           <Logo className="text-2xl md:text-3xl" />
           <nav className="flex shrink-0 items-center gap-1 md:gap-2">
-            <a href="#controllo" className="hidden whitespace-nowrap rounded-full px-3 py-2 text-sm font-medium text-nero/80 hover:bg-nero/5 md:inline md:px-4 md:text-base">Controllo gratuito</a>
+            <a href="#controllo" className="hidden whitespace-nowrap rounded-full px-3 py-2 text-sm font-medium text-nero/80 hover:bg-nero/5 md:inline md:px-4 md:text-base">Guardala rispondere</a>
             <a href="#prices" className="hidden whitespace-nowrap rounded-full px-3 py-2 text-sm font-medium text-nero/80 hover:bg-nero/5 md:inline md:px-4 md:text-base">Prezzi</a>
             <Link href="/login" className="whitespace-nowrap rounded-full px-3 py-2 text-sm font-medium text-nero/80 hover:bg-nero/5 md:px-4 md:text-base">Accedi</Link>
             <Link href="/register" className="whitespace-nowrap rounded-full bg-nero px-4 py-2 text-sm font-semibold text-crema hover:bg-nero/90 md:px-5 md:text-base">Prova gratis</Link>
@@ -170,12 +170,10 @@ export default function LandingIt() {
 
       <main>
       <section id="controllo" aria-labelledby="aiuto-check-title" className="scroll-mt-6 px-6 pb-16 pt-4">
-        <div className="mx-auto max-w-4xl rounded-3xl bg-white p-6 shadow-sm md:p-10">
-          <h2 id="aiuto-check-title" data-reveal className="text-3xl font-extrabold text-nero md:text-4xl">Controllo gratuito della tua attività</h2>
-          <p data-reveal className="mt-3 max-w-2xl text-lg text-nero/80">Scrivi l'indirizzo del tuo sito. In meno di un minuto vedi cosa abbiamo capito della tua attività e dove i clienti restano senza risposta.</p>
-          <div className="mt-8">
-            <SiteCheck theme={{ card: "bg-[#fefaf3]", button: "bg-nero text-crema hover:bg-nero/90", muted: "text-nero/75", gap: "text-mandarino", ok: "text-salvia", input: "bg-[#fefaf3] text-nero ring-1 ring-nero/15 focus-visible:ring-mandarino" }} />
-          </div>
+        <div className="mx-auto max-w-5xl rounded-3xl bg-white p-6 shadow-sm md:p-10">
+          <SeeHer theme={{ button: "bg-nero text-crema hover:bg-nero/90", input: "bg-[#fefaf3] text-nero ring-1 ring-nero/15 focus-visible:ring-mandarino", muted: "text-nero/75", bar: "bg-nero text-crema", her: "bg-mandarino/20 text-nero", ground: "bg-[#fefaf3]", night: "bg-nero text-crema" }}>
+            <h2 id="aiuto-check-title" data-reveal className="text-3xl font-extrabold text-nero md:text-4xl">Incolla il tuo sito. Guardala rispondere a un cliente.</h2>
+          </SeeHer>
         </div>
       </section>
 

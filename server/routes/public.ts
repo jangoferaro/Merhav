@@ -21,6 +21,7 @@ import { conversationMode, storeWhileHuman } from "../modules/handoff";
 import { workspaceByBookingToken } from "../modules/booking";
 import { workspacePlan } from "../plans";
 import { checkSite } from "../modules/siteCheck";
+import { askHer, roomToday, seeSite, seeTold, Told } from "../modules/seeHer";
 import { marketingConsentText, privacyNotice, publicPrivacy, recordConsent, workspacePrivacy } from "../privacy";
 
 /** Everything here is reachable without logging in. */
@@ -40,6 +41,30 @@ pub.post(
     if (!rateLimit(`sitecheck:${ip}`, 4, 3600e3) || !rateLimit(`sitecheck-day:${ip}`, 10, 864e5)) return res.status(429).json({ error: tr(req, "siteCheck.err.tooMany") });
     if (!rateLimit("sitecheck-all", 150, 864e5)) return res.status(429).json({ error: tr(req, "siteCheck.err.busy") });
     res.json(await checkSite(url, reqLocale(req)));
+  })
+);
+
+/**
+ * "See her answer" on the home page: the visitor's own business, read from its site or told in three lines, and
+ * her answer to one of its customers. Limits per visitor, and a daily ceiling in dollars for everyone together.
+ */
+pub.post(
+  "/api/public/see-her",
+  h(async (req, res) => {
+    const b = z.union([z.object({ url: z.string().trim().min(3).max(300) }), z.object({ told: Told })]).parse(req.body);
+    const ip = ipBucket(req.ip);
+    if (!rateLimit(`seeher:${ip}`, 4, 3600e3) || !rateLimit(`seeher-day:${ip}`, 8, 864e5)) return res.status(429).json({ error: tr(req, "seeHer.err.tooMany") });
+    if (!rateLimit("seeher-all", 150, 864e5) || !roomToday()) return res.status(429).json({ error: tr(req, "seeHer.err.busy") });
+    res.json("url" in b ? await seeSite(b.url, reqLocale(req)) : await seeTold(b.told, reqLocale(req)));
+  })
+);
+pub.post(
+  "/api/public/see-her/:id",
+  h(async (req, res) => {
+    const { text } = z.object({ text: z.string().trim().min(1).max(400) }).parse(req.body);
+    if (!rateLimit(`seeher-say:${ipBucket(req.ip)}`, 40, 864e5)) return res.status(429).json({ error: tr(req, "seeHer.err.tooMany") });
+    if (!roomToday()) return res.status(429).json({ error: tr(req, "seeHer.err.busy") });
+    res.json(await askHer(req.params.id, text));
   })
 );
 

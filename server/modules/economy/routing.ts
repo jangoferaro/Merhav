@@ -84,6 +84,7 @@ export const ROUTES: Record<string, RouteDef> = {
   brief: { tier: "economy", model: HAIKU, effort: "low", why: "morning brief: one content idea for today from given facts (owner-facing, no money)", prove: "E4: 20 briefs he/it blind vs main model; no invented offer or price" },
   niqqud: { tier: "economy", model: HAIKU, effort: "low", why: "vowel points for speech; the letters are checked in code (NIQQUD_MODEL picks the model)", prove: "E3: 40 sentences he: letters identical (code) + gender forms right vs a native reader" },
   "site-check": { tier: "economy", model: HAIKU, effort: "low", why: "public site check: summarise a few pages, list unanswered questions (CUSTOMER_MODEL picks the model)", prove: "10 sites: nothing invented, questions not answered on the pages" },
+  "see-her": { tier: "standard", model: SONNET, effort: "low", why: "the home page's demo: answers a customer of a business just read from its site (CUSTOMER_MODEL picks the model)", prove: "20 sites he/it: nothing said that isn't written there, sounds like a person" },
   "gbp:reply": { tier: "standard", model: SONNET, effort: "medium", why: "public reply to a Google review (customer-facing words: advanced until proven)", prove: "E5: 20 reviews he/it incl. angry ones, blind; no promise, no admission, policy-safe" },
   "site:rewrite": { tier: "standard", model: SONNET, effort: "medium", why: "rewrite site copy to answer a given critique", prove: "8 sites blind" },
   "site:critic": { tier: "advanced", why: "judges the business's site" },
