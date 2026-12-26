@@ -3548,6 +3548,7 @@ export const it: Record<MessageKey, string> = {
   "doing.diary": "Guardo l'agenda",
   "doing.money": "Controllo i pagamenti",
   "doing.numbers": "Guardo i numeri dell'attività",
+  "doing.chances": "Ricerca di occasioni",
   "doing.customers": "Apro le schede dei clienti",
   "doing.picture": "Lavoro a un'immagine",
   "doing.design": "Penso al design",

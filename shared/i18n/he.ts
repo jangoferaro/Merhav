@@ -3551,6 +3551,7 @@ export const he = {
   "doing.diary": "עבודה ביומן",
   "doing.money": "בדיקת התשלומים",
   "doing.numbers": "מבט על הנתונים של העסק",
+  "doing.chances": "חיפוש הזדמנויות",
   "doing.customers": "מבט בכרטיסי הלקוחות",
   "doing.picture": "עבודה על תמונה",
   "doing.design": "מחשבה על העיצוב",

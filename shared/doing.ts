@@ -8,6 +8,7 @@ const DOING: Record<string, string> = {
   diary: "list_appointments list_stays check_stay_availability book_stay find_stay change_stay cancel_stay join_waitlist prepare_stay_message",
   money: "get_payment_balance list_open_balances payments_summary create_payment_request create_payment_link note_payment_claim customer_says_paid send_payment_reminder record_payment refund_payment credit_payment write_off_payment cancel_payment_request set_payment_dispute dismiss_payment_claim issue_receipt",
   numbers: "business_snapshot list_service_cases",
+  chances: "money_chances",
   customers: "customers check_marketing_consent",
   picture: "make_ai_image edit_ai_image plan_ai_image plan_ai_edit process_image cut_out use_photo compose_layers read_layers revise_layers render_still derive_formats send_profile_picture",
   design: "brand_visual_language recall_design_knowledge propose_directions choose_direction choose_method design_toolbox visual_catalog record_design_learning ask_concept_team reject_concepts start_ad_job finish_ad_job",
