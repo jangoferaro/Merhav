@@ -266,7 +266,7 @@ const norm = (u: URL) => {
 };
 
 /** Reads up to MAX_PAGES pages of the site: the home page, its sitemap, then the most useful links first. */
-export async function crawl(start: string, opts: { maxPages?: number; maxMs?: number; onHtml?: (html: string, url: string) => void } = {}) {
+export async function crawl(start: string, opts: { maxPages?: number; maxMs?: number; onHtml?: (html: string, url: string) => void; only?: (path: string) => boolean } = {}) {
   const maxPages = opts.maxPages ?? MAX_PAGES;
   const maxMs = opts.maxMs ?? MAX_MS;
   const root = allowedUrl(/^https?:\/\//i.test(start.trim()) ? start.trim() : `https://${start.trim()}`);
@@ -284,7 +284,7 @@ export async function crawl(start: string, opts: { maxPages?: number; maxMs?: nu
   const seen = new Set(queue.map((q) => q.url));
   const add = (raw: string, score: number) => {
     const u = allowedUrl(raw);
-    if (!u || !sameSite(u, root) || SKIP.test(u.pathname + u.search) || !allowed(u.pathname + u.search)) return;
+    if (!u || !sameSite(u, root) || SKIP.test(u.pathname + u.search) || !allowed(u.pathname + u.search) || opts.only?.(u.pathname) === false) return;
     const k = norm(u);
     if (seen.has(k)) return;
     seen.add(k);

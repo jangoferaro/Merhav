@@ -28,6 +28,7 @@ vi.mock("./llm", async (orig) => ({
 }));
 
 const { db, openDb, setDb } = await import("./db");
+const { ENV } = await import("./env");
 setDb(openDb(path.join(fs.mkdtempSync(path.join(os.tmpdir(), "sh-")), "app.db")));
 const { setSiteFetcher } = await import("./modules/siteImport");
 const { askHer, forgetMeetings, roomToday, seeSite, seeTold, TURNS } = await import("./modules/seeHer");
@@ -75,6 +76,23 @@ describe("see her answer", () => {
     expect(asked[1].messages.map((m) => m.role)).toEqual(["user", "assistant", "user", "assistant", "user"]);
     await askHer(b.id, "שלום");
     expect(asked[2].messages).toHaveLength(3);
+  });
+
+  it("our own address is ours: no customer's page is read into it, and each customer's page stands alone", async () => {
+    const was = ENV.publicUrl, at = "https://www.ours.example";
+    ENV.publicUrl = at;
+    const long = (what: string) => page(`<p>${`${what}. `.repeat(40)}</p><a href="/p/salon">x</a><a href="/p/garage">y</a>`);
+    Object.assign(SITES, { [at]: long("הצוות שלנו"), [`${at}/p/salon`]: long("מספרה של דנה"), [`${at}/p/garage`]: long("מוסך יוסי") });
+    try {
+      await seeSite(at, "he");
+      expect(opened.at(-1)!.system[0].text).toContain("הצוות שלנו");
+      expect(opened.at(-1)!.system[0].text).not.toMatch(/מספרה|מוסך/);
+      await seeSite(`${at}/p/salon`, "he");
+      expect(opened.at(-1)!.system[0].text).toContain("מספרה של דנה");
+      expect(opened.at(-1)!.system[0].text).not.toMatch(/הצוות שלנו|מוסך/);
+    } finally {
+      ENV.publicUrl = was;
+    }
   });
 
   it("three lines are enough for a business with no site", async () => {

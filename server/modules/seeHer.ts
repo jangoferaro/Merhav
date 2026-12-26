@@ -111,11 +111,17 @@ const start = (locale: Locale, f: { name: string; about: string; url: string; fa
   return { id: m.id, name: f.name, about: f.about, url: f.url, said: f.said, left: m.left };
 };
 
+/** On our own address every /p/<name> is another business: one of them is read alone, and our home page without them. */
+const oneOfOurs = (path: string) => /^\/p\/[^/]+/.exec(path)?.[0] ?? "";
+
 export async function seeSite(url: string, locale: Locale): Promise<Seen> {
-  const key = `${locale}:${url.trim().toLowerCase().replace(/^https?:\/\//, "").replace(/^www\./, "").replace(/[/?#].*$/, "")}`;
+  const bare = url.trim().toLowerCase().replace(/^https?:\/\//, "").replace(/^www\./, ""), host = bare.replace(/[/?#].*$/, "");
+  const ours = !!ENV.publicUrl && host === new URL(ENV.publicUrl).host.replace(/^www\./, "");
+  const shop = ours ? oneOfOurs(bare.slice(host.length).replace(/[?#].*$/, "")) : "";
+  const key = `${locale}:${host}${shop}`;
   const hit = fresh(first, key);
   if (hit) return start(locale, hit);
-  const { root, pages } = await crawl(url, { maxPages: 6, maxMs: 12_000 }).catch((e) => {
+  const { root, pages } = await crawl(url, { maxPages: 6, maxMs: 12_000, only: ours ? (path) => oneOfOurs(path) === shop : undefined }).catch((e) => {
     // Closed to us, or not answering: 422 opens the two lines in place of the address.
     if (e instanceof UserError && ["siteImport.err.unreachable", "siteImport.err.robots"].includes(e.key)) throw new UserError("seeHer.err.thin", undefined, 422);
     throw e;
